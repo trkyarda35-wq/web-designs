@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Characteristic Simulator — The Northern Lights Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f6f7; --navy:#0e2740; --navy-2:#17395c; --navy-3:#071624; --navy-4:#0b1f33;
+  --brass:#b98f3e; --brass-2:#d8b36a; --amber:#e8a020; --warn:#d4562a;
+  --line:rgba(185,143,62,.34); --line-2:rgba(255,255,255,.15);
+  --serif:"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans Condensed","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--navy-3);color:#cfdee8;font-family:var(--serif);font-size:15px;line-height:1.7;
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(185,143,62,.13),transparent 55%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.2;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+.wrap{max-width:1300px;margin:0 auto;padding:0 22px}
+a{color:var(--brass-2)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+h1,h2,h3{color:#f0f5f8}
+
+.bar{background:#050f19;color:#7f99ab;font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding-top:7px;padding-bottom:7px}
+.bar b{color:var(--brass-2);font-weight:600}
+.mast .wrap{padding:16px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.mark{font-size:clamp(15px,2.3vw,21px);font-weight:700;letter-spacing:.06em;margin:0;color:#fff}
+.mark small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.26em;color:var(--brass);font-weight:500;margin-top:3px}
+nav.primary{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+nav.primary ul{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0}
+nav.primary a{display:block;padding:11px 20px;font-family:var(--sans);font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  text-decoration:none;color:#b4c8d6;border-right:1px solid var(--line);position:relative}
+nav.primary li:first-child a{border-left:1px solid var(--line)}
+nav.primary a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav.primary a[aria-current="page"]{background:var(--brass);color:#17110a;font-weight:600}
+
+.intro{padding:34px 0 22px}
+.intro h1{font-size:clamp(24px,4.4vw,42px);margin:0 0 8px;letter-spacing:.01em}
+.intro p{max-width:74ch;color:#93aec2;font-style:italic;margin:0}
+
+/* console layout */
+.console{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start;padding-bottom:30px}
+.panel{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+.panel > h2,.panel > h3{margin:0;font-family:var(--sans);font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+  color:#0b1f33;background:var(--brass);padding:8px 13px;font-weight:600}
+.pbody{padding:15px 13px}
+.fieldset{border:0;margin:0 0 16px;padding:0}
+.fieldset legend{font-family:var(--sans);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass-2);padding:0 0 7px}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;border:1px solid var(--line-2);padding:7px 8px;font-family:var(--sans);font-size:11.5px;
+  letter-spacing:.08em;text-transform:uppercase;color:#a9c0cf;text-align:center;cursor:pointer}
+.opt input:checked + span{background:#e8eef2;color:#0b1f33;border-color:#e8eef2;font-weight:600}
+.opt input:focus-visible + span{outline:2px solid var(--amber);outline-offset:2px}
+.opt input:disabled + span{opacity:.32;cursor:not-allowed}
+.stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line-2)}
+.stepper button{flex:0 0 38px;height:36px;background:rgba(255,255,255,.05);border:0;color:#d7e4ec;font-size:18px;cursor:pointer;font-family:var(--mono)}
+.stepper button:hover:not(:disabled){background:var(--brass);color:#17110a}
+.stepper button:disabled{opacity:.3;cursor:not-allowed}
+.stepper output{flex:1;text-align:center;font-family:var(--mono);font-size:17px;color:var(--brass-2)}
+input[type=range]{width:100%;accent-color:var(--brass);background:transparent}
+.rangerow{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#7f99ab;margin-top:2px}
+.bigval{font-family:var(--mono);font-size:26px;color:var(--brass-2);line-height:1}
+.hintline{font-family:var(--sans);font-size:11px;letter-spacing:.06em;color:#7f99ab;margin-top:8px;line-height:1.5}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.btn{background:transparent;border:1px solid var(--brass);color:var(--brass-2);font-family:var(--sans);font-size:11px;
+  letter-spacing:.18em;text-transform:uppercase;padding:8px 12px;cursor:pointer}
+.btn:hover{background:var(--brass);color:#17110a}
+.btn.solid{background:var(--brass);color:#17110a;font-weight:600}
+.btn.solid:hover{background:var(--brass-2)}
+
+/* display stack */
+.stack{display:grid;gap:18px}
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:20px;border:1px solid var(--line);
+  background:#040d16;position:relative;overflow:hidden}
+.lampwell{width:132px;height:132px;border-radius:50%;background:#0c1f2f;border:1px solid rgba(255,255,255,.13);
+  display:grid;place-items:center;position:relative;flex:none}
+.lampwell .glass{width:78px;height:78px;border-radius:50%;background:#132a3d;position:relative}
+.lampwell .ring{position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.11)}
+.abbr{font-family:var(--mono);font-size:clamp(24px,5.2vw,46px);color:var(--brass-2);letter-spacing:.02em;line-height:1.1;word-break:break-word}
+.plain{font-family:var(--serif);font-size:clamp(14px,2vw,18px);font-style:italic;color:#b6ccdb;margin-top:8px}
+.metaline{font-family:var(--sans);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#6f8a9d;margin-top:10px}
+canvas{display:block;width:100%;background:#04101a}
+.canvascase{border:1px solid var(--line);position:relative}
+.canvascase .cap{position:absolute;left:10px;top:8px;font-family:var(--sans);font-size:10px;letter-spacing:.24em;
+  text-transform:uppercase;color:#7f99ab;pointer-events:none;z-index:2}
+.canvascase .cap2{position:absolute;right:10px;top:8px;font-family:var(--mono);font-size:10px;color:var(--brass);z-index:2}
+
+/* lower grid */
+.lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;padding-bottom:60px}
+.calcgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass-2);margin-bottom:5px}
+.field input[type=number]{width:100%;background:#061420;border:1px solid var(--line-2);color:#e6eff5;font-family:var(--mono);
+  font-size:16px;padding:8px 10px}
+.field input[type=number]:focus{outline:none;border-color:var(--brass)}
+.result{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.result .big{font-family:var(--mono);font-size:clamp(26px,5vw,40px);color:#fff;line-height:1}
+.result .big em{font-style:normal;color:var(--brass);font-size:.45em;letter-spacing:.12em}
+.workings{font-family:var(--mono);font-size:11.5px;color:#8ba6b9;margin-top:8px;line-height:1.8}
+.workings b{color:var(--brass-2);font-weight:500}
+.curve{margin-top:12px;background:#061420;border:1px solid var(--line-2)}
+.curve svg{display:block;width:100%;height:auto}
+
+/* quiz */
+.quizhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.score{font-family:var(--mono);font-size:13px;color:var(--brass-2)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.answers button{background:#061420;border:1px solid var(--line-2);color:#cfe0ea;font-family:var(--mono);font-size:13px;
+  padding:11px 8px;cursor:pointer;text-align:left}
+.answers button:hover:not(:disabled){border-color:var(--brass);color:#fff}
+.answers button:disabled{cursor:default;opacity:.85}
+.answers button.right{background:#12492f;border-color:#3fe08a;color:#d6ffe9}
+.answers button.wrong{background:#4a1a12;border-color:#e06a4a;color:#ffd9cd}
+.verdict{font-family:var(--serif);font-style:italic;margin-top:10px;min-height:1.7em;color:#b6ccdb}
+.pips{display:flex;gap:4px;margin-top:10px}
+.pip{width:16px;height:5px;background:rgba(255,255,255,.16)}
+.pip.hit{background:#3fe08a}.pip.miss{background:#e06a4a}
+
+footer{background:#040d16;color:#6f8a9d;font-family:var(--sans);font-size:12px;padding:28px 0 42px;border-top:4px solid var(--brass)}
+footer .sig{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:960px){
+  .console{grid-template-columns:1fr}
+  .readout{grid-template-columns:1fr;justify-items:center;text-align:center}
+}
+@media (max-width:560px){
+  .optgrid{grid-template-columns:1fr}
+  .calcgrid,.answers{grid-template-columns:1fr}
+  nav.primary a{padding:10px 13px;font-size:11px;letter-spacing:.13em}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <span>Board Instrument <b>No. 6</b> &middot; Characteristic Simulator</span>
+  <span>For instruction only &middot; not for navigation</span>
+  <span>Clock: <b id="clk">--:--:--</b> UT</span>
+</div></div>
+
+<header class="mast"><div class="wrap">
+  <h1 class="mark">THE NORTHERN LIGHTS BOARD<small>Keepers of forty-one lights and eleven buoys</small></h1>
+  <div style="font-family:var(--mono);font-size:11px;color:#6f8a9d;text-align:right">BUILD &amp; READ A CHARACTER<br>Timings to 40 ms</div>
+</div></header>
+
+<nav class="primary" aria-label="Primary"><div class="wrap" style="padding:0">
+  <ul>
+    <li><a href="index.html">The Board</a></li>
+    <li><a href="lights.html">The Register</a></li>
+    <li><a href="characteristic.html" aria-current="page">Characteristic Simulator</a></li>
+    <li><a href="optics.html">The Lens Hall</a></li>
+  </ul>
+</div></nav>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>The Characteristic Simulator</h1>
+    <p>Set a class, a group, a period and a colour. The lamp will keep that rhythm exactly, the diagram will scroll beneath the playhead in real time, and the abbreviation and its plain reading will be written out as they would appear in the List of Lights.</p>
+  </section>
+
+  <div class="console">
+    <!-- ---------- controls ---------- -->
+    <form class="panel" id="builder" aria-label="Characteristic builder">
+      <h2>Builder</h2>
+      <div class="pbody">
+        <fieldset class="fieldset">
+          <legend>Class of light</legend>
+          <div class="optgrid" id="clsGrid"></div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend id="grpLeg">Flashes in the group</legend>
+          <div class="stepper">
+            <button type="button" id="grpDown" aria-label="Fewer flashes in the group">&minus;</button>
+            <output id="grpOut" for="grpDown grpUp">3</output>
+            <button type="button" id="grpUp" aria-label="More flashes in the group">+</button>
+          </div>
+          <p class="hintline" id="grpHint">Group flashing and group occulting only.</p>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>Period</legend>
+          <div class="bigval" id="perVal">20.0 s</div>
+          <input type="range" id="per" min="2" max="30" step="0.5" value="20" aria-label="Period in seconds">
+          <div class="rangerow"><span>2 s</span><span>30 s</span></div>
+          <p class="hintline" id="perHint">The whole cycle, flash to flash.</p>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>Colour</legend>
+          <div class="optgrid" style="grid-template-columns:1fr 1fr 1fr">
+            <label class="opt"><input type="radio" name="col" value="W" checked><span>White</span></label>
+            <label class="opt"><input type="radio" name="col" value="R"><span>Red</span></label>
+            <label class="opt"><input type="radio" name="col" value="G"><span>Green</span></label>
+          </div>
+        </fieldset>
+
+        <div class="btnrow">
+          <button type="button" class="btn" id="loadSkerry">Load Skerryvane</button>
+          <button type="button" class="btn" id="loadNorwick">Load Norwick Tail</button>
+        </div>
+        <p class="hintline">Two entries from the register, loaded exactly as measured, for comparison against your own.</p>
+      </div>
+    </form>
+
+    <!-- ---------- display ---------- -->
+    <div class="stack">
+      <div class="readout">
+        <div class="lampwell"><div class="ring"></div><div class="glass" id="glass"></div></div>
+        <div>
+          <div class="abbr" id="abbr">Fl(3) W 20s</div>
+          <div class="plain" id="plain">Group flashing white, three flashes every twenty seconds.</div>
+          <div class="metaline" id="meta">Light 1.5 s of 20.0 s &middot; duty 7.5% &middot; 3 flashes per period</div>
+        </div>
+      </div>
+
+      <div class="canvascase">
+        <span class="cap">Timing diagram &mdash; scrolling under the playhead</span>
+        <span class="cap2" id="tcap">t = 0.00 s</span>
+        <canvas id="tdia" height="190" aria-label="Scrolling timing diagram of the characteristic under construction" role="img"></canvas>
+      </div>
+
+      <div class="canvascase">
+        <span class="cap">As seen from a vessel &mdash; 6 miles off, height of eye 3 m</span>
+        <span class="cap2" id="scap">bearing 041&deg;</span>
+        <canvas id="sea" height="230" aria-label="Night sea scene showing the light as seen from a vessel" role="img"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="lower">
+    <!-- ---------- range calculator ---------- -->
+    <section class="panel" aria-labelledby="rng-h">
+      <h2 id="rng-h">Geographic Range</h2>
+      <div class="pbody">
+        <p style="margin:0 0 14px;font-size:14px;color:#a8c0d0">The distance at which the light first breaks the horizon, taken as
+          <span style="font-family:var(--mono);color:var(--brass-2)">2.03&radic;H + 2.03&radic;h</span>, with heights in metres and the answer in sea miles.
+          It is a matter of the curve of the earth alone &mdash; the lamp may be brighter or dimmer without altering it by a yard.</p>
+        <div class="calcgrid">
+          <div class="field">
+            <label for="H">Elevation of light, H (m)</label>
+            <input type="number" id="H" value="44" min="1" max="200" step="1">
+          </div>
+          <div class="field">
+            <label for="h">Height of eye, h (m)</label>
+            <input type="number" id="h" value="3" min="0.5" max="60" step="0.5">
+          </div>
+        </div>
+        <div class="btnrow" style="margin-top:10px">
+          <button type="button" class="btn" data-hoe="1.8">Open boat 1.8 m</button>
+          <button type="button" class="btn" data-hoe="3">Yacht 3 m</button>
+          <button type="button" class="btn" data-hoe="12">Coaster 12 m</button>
+          <button type="button" class="btn" data-hoe="28">Tanker 28 m</button>
+        </div>
+        <div class="result">
+          <div class="big" id="rangeOut">17.0 <em>SEA MILES</em></div>
+          <div class="workings" id="workings"></div>
+        </div>
+        <div class="curve">
+          <svg id="curveSvg" viewBox="0 0 520 170" role="img" aria-label="Diagram of the curve of the earth between light and observer"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- quiz ---------- -->
+    <section class="panel" aria-labelledby="quiz-h">
+      <h2 id="quiz-h">Identification Drill</h2>
+      <div class="pbody">
+        <div class="quizhead">
+          <p style="margin:0;font-size:14px;color:#a8c0d0;max-width:44ch">A light is exhibited somewhere out there. Time it, count it, and name it from the register. Six rounds.</p>
+          <span class="score" id="score">Round 0/6 &middot; 0 correct</span>
+        </div>
+        <div class="canvascase" style="margin-top:12px">
+          <span class="cap" id="qcap">Awaiting the drill</span>
+          <canvas id="qsea" height="150" aria-label="Night scene with an unidentified light flashing" role="img"></canvas>
+        </div>
+        <div class="answers" id="answers"></div>
+        <p class="verdict" id="verdict">Press <b>Begin the drill</b> and watch the horizon.</p>
+        <div class="pips" id="pips" aria-hidden="true"></div>
+        <div class="btnrow" style="margin-top:12px">
+          <button type="button" class="btn solid" id="quizBtn">Begin the drill</button>
+          <button type="button" class="btn" id="replayBtn" disabled>Watch again from the start</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <p>Instrument No. 6 is kept in the watch room at Kilnbrae and is used in the examination of relief keepers. Its timings are checked against the Board's own clock each quarter.</p>
+  <p class="sig">A fictional authority &middot; not to be used for navigation &middot; <a href="lights.html">back to the register</a></p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COLOURS = {W:"#ffe9bd", R:"#ff4436", G:"#3fe08a"};
+var COLNAME = {W:"white", R:"red", G:"green"};
+
+/* ============ pattern engine ============ */
+var CLASSES = [
+  {k:"F",   label:"Fixed",          abbr:"F",   group:false, period:false},
+  {k:"Fl",  label:"Flashing",       abbr:"Fl",  group:false, period:true},
+  {k:"FlG", label:"Group Flashing", abbr:"Fl",  group:true,  period:true},
+  {k:"Oc",  label:"Occulting",      abbr:"Oc",  group:true,  period:true},
+  {k:"Iso", label:"Isophase",       abbr:"Iso", group:false, period:true},
+  {k:"Q",   label:"Quick",          abbr:"Q",   group:false, period:false},
+  {k:"LFl", label:"Long Flash",     abbr:"LFl", group:false, period:true},
+  {k:"Al",  label:"Alternating",    abbr:"Al",  group:false, period:true}
+];
+function classDef(k){ for(var i=0;i<CLASSES.length;i++) if(CLASSES[i].k===k) return CLASSES[i]; return CLASSES[1]; }
+
+function minPeriod(k, n){
+  switch(k){
+    case "FlG": return n*0.5 + (n-1)*2.0 + 1.5;
+    case "Oc":  return n>1 ? n*1.0 + (n-1)*0.8 + 1.5 : 3;
+    case "LFl": return 4;
+    case "Iso": return 2;
+    case "Al":  return 4;
+    default:    return 2;
+  }
+}
+/* returns [{d,on,c}] */
+function buildPattern(k, n, period, col){
+  var segs = [], i, used = 0, c = COLOURS[col];
+  function push(d,on,cc){ if(d>0.002) segs.push({d:d,on:on,c:cc||c}); }
+  if (k === "F"){ push(4,1); return segs; }
+  if (k === "Q"){ push(0.3,1); push(0.7,0); return segs; }
+  if (k === "Iso"){ push(period/2,1); push(period/2,0); return segs; }
+  if (k === "LFl"){ push(2.0,1); push(period-2.0,0); return segs; }
+  if (k === "Al"){
+    var other = col === "W" ? "R" : "W";
+    var halfA = period/2;
+    push(1.0, 1, COLOURS[col]);   push(halfA-1.0, 0, COLOURS[col]);
+    push(1.0, 1, COLOURS[other]); push(halfA-1.0, 0, COLOURS[other]);
+    return segs;
+  }
+  if (k === "Oc"){
+    if (n <= 1){ push(period-1.0,1); push(1.0,0); return segs; }
+    for (i=0;i<n;i++){
+      push(1.0,0); used += 1.0;
+      if (i < n-1){ push(0.8,1); used += 0.8; }
+    }
+    push(Math.max(0.4, period-used), 1);
+    return segs;
+  }
+  /* Fl / FlG */
+  var fl = (k === "FlG") ? 0.5 : Math.min(1.0, Math.max(0.4, period*0.14));
+  var cnt = (k === "FlG") ? n : 1;
+  for (i=0;i<cnt;i++){
+    push(fl,1); used += fl;
+    if (i < cnt-1){ push(2.0,0); used += 2.0; }
+  }
+  push(Math.max(0.3, period-used), 0);
+  return segs;
+}
+var WORDS=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen",
+"fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+var TENS=["","","twenty","thirty","forty","fifty","sixty"];
+function numWord(n){
+  var r = Math.round(n*2)/2, half = (r % 1) !== 0;
+  var w = Math.floor(r);
+  var base = w <= 20 ? WORDS[w] : (w%10 ? TENS[Math.floor(w/10)]+"-"+WORDS[w%10] : TENS[Math.floor(w/10)]);
+  return half ? base + " and a half" : base;
+}
+function abbrevFor(s){
+  var d = classDef(s.cls), a = d.abbr;
+  if (s.cls === "FlG") a += "(" + s.grp + ")";
+  if (s.cls === "Oc" && s.grp > 1) a += "(" + s.grp + ")";
+  var colTxt = s.cls === "Al" ? (s.col === "W" ? "WR" : "W" + s.col) : s.col;
+  var per = d.period ? " " + fmtPeriod(s.period) + "s" : "";
+  return a + " " + colTxt + per;
+}
+function fmtPeriod(p){ return (p % 1 === 0) ? String(p) : p.toFixed(1); }
+function readingFor(s){
+  var c = COLNAME[s.col], p = numWord(s.period);
+  switch(s.cls){
+    case "F":   return "Fixed " + c + ", shown without interruption.";
+    case "Fl":  return "Flashing " + c + ", one flash every " + p + " seconds.";
+    case "FlG": return "Group flashing " + c + ", " + numWord(s.grp) + " flashes every " + p + " seconds.";
+    case "Oc":  return s.grp > 1
+        ? "Group occulting " + c + ", " + numWord(s.grp) + " eclipses every " + p + " seconds."
+        : "Occulting " + c + ", the light shown longer than the eclipse, every " + p + " seconds.";
+    case "Iso": return "Isophase " + c + ", light and darkness of equal length, every " + p + " seconds.";
+    case "Q":   return "Quick " + c + ", sixty flashes to the minute, continuously.";
+    case "LFl": return "Long-flashing " + c + ", a flash of two seconds every " + p + " seconds.";
+    case "Al":  return "Alternating " + c + " and " + (s.col === "W" ? "red" : "white") + ", the colour changing every " + numWord(s.period/2) + " seconds.";
+  }
+  return "";
+}
+
+/* ============ state ============ */
+var state = { cls:"FlG", grp:3, period:20, col:"W" };
+var pattern = [], periodTotal = 20;
+
+function recompute(){
+  var d = classDef(state.cls);
+  var mp = minPeriod(state.cls, state.grp);
+  if (d.period && state.period < mp) state.period = Math.ceil(mp*2)/2;
+  pattern = buildPattern(state.cls, state.grp, state.period, state.col);
+  periodTotal = pattern.reduce(function(a,s){return a+s.d;},0);
+  paintUI();
+}
+function paintUI(){
+  var d = classDef(state.cls);
+  document.getElementById("abbr").textContent = abbrevFor(state);
+  document.getElementById("plain").textContent = readingFor(state);
+  var lit = pattern.reduce(function(a,s){ return a + (s.on ? s.d : 0); },0);
+  var flashes = pattern.filter(function(s){return s.on;}).length;
+  document.getElementById("meta").textContent =
+    "Light " + lit.toFixed(1) + " s of " + periodTotal.toFixed(1) + " s · duty " +
+    Math.round(lit/periodTotal*100) + "% · " + flashes + (flashes===1?" light phase":" light phases") + " per period";
+  document.getElementById("perVal").textContent = state.period.toFixed(1) + " s";
+  document.getElementById("per").value = state.period;
+  document.getElementById("per").disabled = !d.period;
+  document.getElementById("perHint").textContent = d.period
+    ? "Minimum for this class and group: " + minPeriod(state.cls, state.grp).toFixed(1) + " s."
+    : (state.cls === "Q" ? "Quick lights are specified by rate, not by period — sixty to the minute." : "A fixed light has no period.");
+  document.getElementById("grpOut").textContent = state.grp;
+  var canGroup = d.group;
+  document.getElementById("grpUp").disabled = !canGroup || state.grp >= (state.cls==="Oc"?4:6);
+  document.getElementById("grpDown").disabled = !canGroup || state.grp <= (state.cls==="Oc"?1:2);
+  document.getElementById("grpLeg").textContent = state.cls === "Oc" ? "Eclipses in the group" : "Flashes in the group";
+  document.getElementById("grpHint").textContent = canGroup
+    ? (state.cls==="Oc" ? "One to four eclipses; two or more is written Oc(n)." : "Two to six flashes, written in brackets.")
+    : "Not available for " + d.label.toLowerCase() + " lights.";
+  Array.prototype.slice.call(document.querySelectorAll("input[name=cls]")).forEach(function(r){
+    r.checked = r.value === state.cls;
+  });
+  Array.prototype.slice.call(document.querySelectorAll("input[name=col]")).forEach(function(r){
+    r.checked = r.value === state.col;
+    r.disabled = state.cls === "Al" && r.value === "G";
+  });
+  if (state.cls === "Al" && state.col === "G") { state.col = "W"; }
+}
+
+/* build class radios */
+var cg = document.getElementById("clsGrid");
+CLASSES.forEach(function(c){
+  var l = document.createElement("label");
+  l.className = "opt";
+  l.innerHTML = '<input type="radio" name="cls" value="'+c.k+'"'+(c.k===state.cls?" checked":"")+'><span>'+c.label+'</span>';
+  cg.appendChild(l);
+});
+cg.addEventListener("change", function(e){
+  if (e.target.name !== "cls") return;
+  state.cls = e.target.value;
+  if (state.cls === "FlG" && state.grp < 2) state.grp = 2;
+  if (state.cls === "Oc" && state.grp > 4) state.grp = 4;
+  if (state.cls === "Al" && state.col === "G") state.col = "W";
+  recompute();
+});
+document.getElementById("grpUp").addEventListener("click", function(){ state.grp++; recompute(); });
+document.getElementById("grpDown").addEventListener("click", function(){ state.grp--; recompute(); });
+document.getElementById("per").addEventListener("input", function(e){
+  state.period = parseFloat(e.target.value); recompute();
+});
+document.getElementById("builder").addEventListener("change", function(e){
+  if (e.target.name === "col"){ state.col = e.target.value; recompute(); }
+});
+document.getElementById("builder").addEventListener("submit", function(e){ e.preventDefault(); });
+document.getElementById("loadSkerry").addEventListener("click", function(){
+  state = {cls:"FlG", grp:3, period:20, col:"W"}; recompute();
+});
+document.getElementById("loadNorwick").addEventListener("click", function(){
+  state = {cls:"Al", grp:1, period:12, col:"W"}; recompute();
+});
+
+/* ============ canvases ============ */
+function fit(cv){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = cv.clientWidth || 600, h = parseInt(cv.getAttribute("height"),10);
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  cv.style.height = h + "px";
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx:ctx, w:w, h:h};
+}
+var tdia = document.getElementById("tdia"), seaC = document.getElementById("sea"), qC = document.getElementById("qsea");
+var T = fit(tdia), S = fit(seaC), Q = fit(qC);
+var stars = [], qstars = [];
+function makeStars(n, w, h){
+  var a = [], sd = 4242;
+  function r(){ sd = (sd*1103515245+12345)&0x7fffffff; return sd/0x7fffffff; }
+  for (var i=0;i<n;i++) a.push([r()*w, r()*h, 0.3+r()*1.0, 0.2+r()*0.7]);
+  return a;
+}
+function resize(){
+  T = fit(tdia); S = fit(seaC); Q = fit(qC);
+  stars = makeStars(90, S.w, S.h*0.55);
+  qstars = makeStars(50, Q.w, Q.h*0.55);
+  drawCurve();
+}
+var rt; window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(resize, 140); });
+
+/* segment lookup */
+function segAt(pat, total, t){
+  var x = ((t % total) + total) % total, acc = 0;
+  for (var i=0;i<pat.length;i++){ acc += pat[i].d; if (x < acc) return pat[i]; }
+  return pat[pat.length-1];
+}
+
+/* --- scrolling timing diagram --- */
+var PPS = 34; /* pixels per second */
+function drawTiming(t){
+  var ctx = T.ctx, w = T.w, h = T.h;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = "#04101a"; ctx.fillRect(0,0,w,h);
+  var headX = Math.round(w*0.66);
+  var baseY = h - 52, topY = 42;
+  var tLeft = t - headX/PPS, tRight = t + (w-headX)/PPS;
+  /* second ticks */
+  ctx.strokeStyle = "rgba(255,255,255,.08)"; ctx.lineWidth = 1;
+  ctx.font = "10px 'IBM Plex Mono', monospace"; ctx.fillStyle = "#5d7688"; ctx.textAlign = "center";
+  var s0 = Math.floor(tLeft);
+  for (var s = s0; s <= tRight; s++){
+    var x = headX + (s - t)*PPS;
+    var major = (s % 5 === 0);
+    ctx.strokeStyle = major ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.06)";
+    ctx.beginPath(); ctx.moveTo(x, 30); ctx.lineTo(x, baseY+ (major?10:5)); ctx.stroke();
+    if (major) ctx.fillText(String(s % 600), x, baseY + 24);
+  }
+  /* period boundaries + bars */
+  var pStart = Math.floor(tLeft / periodTotal) * periodTotal;
+  for (var p = pStart; p <= tRight; p += periodTotal){
+    var px = headX + (p - t)*PPS;
+    ctx.strokeStyle = "rgba(185,143,62,.5)"; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(px, 26); ctx.lineTo(px, baseY+12); ctx.stroke(); ctx.setLineDash([]);
+    /* draw this period's segments */
+    var acc = 0;
+    for (var i=0;i<pattern.length;i++){
+      var sg = pattern[i];
+      var x1 = headX + (p + acc - t)*PPS, x2 = x1 + sg.d*PPS;
+      acc += sg.d;
+      if (x2 < -20 || x1 > w+20) continue;
+      if (sg.on){
+        ctx.fillStyle = sg.c;
+        ctx.globalAlpha = 0.92;
+        ctx.fillRect(x1, topY, Math.max(1.5, x2-x1), baseY-topY);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1;
+        ctx.strokeRect(x1+0.5, topY+0.5, Math.max(1.5,x2-x1)-1, baseY-topY-1);
+      } else {
+        ctx.fillStyle = "rgba(255,255,255,.09)";
+        ctx.fillRect(x1, baseY-5, Math.max(1,x2-x1), 5);
+      }
+    }
+  }
+  /* base line */
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, baseY+0.5); ctx.lineTo(w, baseY+0.5); ctx.stroke();
+  /* playhead */
+  ctx.strokeStyle = "#d4562a"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(headX, 24); ctx.lineTo(headX, baseY+14); ctx.stroke();
+  ctx.fillStyle = "#d4562a";
+  ctx.beginPath(); ctx.moveTo(headX-6, 24); ctx.lineTo(headX+6, 24); ctx.lineTo(headX, 32); ctx.closePath(); ctx.fill();
+  ctx.textAlign = "left"; ctx.fillStyle = "#b98f3e";
+  ctx.font = "10px 'IBM Plex Sans Condensed', sans-serif";
+  ctx.fillText("NOW", headX + 8, 20);
+  ctx.fillStyle = "#5d7688";
+  ctx.fillText("DARK", 10, baseY + 24);
+  document.getElementById("tcap").textContent = "t = " + (t % periodTotal).toFixed(2) + " s of " + periodTotal.toFixed(2);
+}
+
+/* --- night sea --- */
+function drawSea(ctx, w, h, t, lightX, pat, total, opts){
+  opts = opts || {};
+  ctx.clearRect(0,0,w,h);
+  var horizon = Math.round(h*0.52);
+  var g = ctx.createLinearGradient(0,0,0,horizon);
+  g.addColorStop(0,"#020a12"); g.addColorStop(1,"#0a2136");
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,horizon);
+  var st = opts.stars || stars;
+  ctx.fillStyle = "#cfe3f1";
+  for (var i=0;i<st.length;i++){
+    if (st[i][1] > horizon-4) continue;
+    ctx.globalAlpha = st[i][3] * (0.7 + 0.3*Math.sin(t*1.7 + i));
+    ctx.fillRect(st[i][0], st[i][1], st[i][2], st[i][2]);
+  }
+  ctx.globalAlpha = 1;
+  var g2 = ctx.createLinearGradient(0,horizon,0,h);
+  g2.addColorStop(0,"#08202f"); g2.addColorStop(1,"#020a11");
+  ctx.fillStyle = g2; ctx.fillRect(0,horizon,w,h-horizon);
+  ctx.strokeStyle = "rgba(120,170,200,.35)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,horizon+.5); ctx.lineTo(w,horizon+.5); ctx.stroke();
+
+  var seg = segAt(pat, total, t);
+  var on = seg && seg.on;
+  var col = seg ? seg.c : "#ffe9bd";
+  var ly = horizon - 3;
+
+  /* swell */
+  ctx.strokeStyle = "rgba(120,170,200,.13)";
+  for (var r=0;r<7;r++){
+    var y = horizon + 6 + r*r*1.9 + (r+1)*3;
+    if (y > h) break;
+    ctx.beginPath();
+    for (var x=0;x<=w;x+=12){
+      var yy = y + Math.sin((x*0.035) + t*(0.7+r*0.12) + r)*(1.1 + r*0.5);
+      if (x===0) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+    }
+    ctx.stroke();
+  }
+
+  if (on){
+    /* halo */
+    var rad = ctx.createRadialGradient(lightX, ly, 0, lightX, ly, opts.halo || 66);
+    rad.addColorStop(0, col);
+    rad.addColorStop(0.18, hexA(col,0.55));
+    rad.addColorStop(1, hexA(col,0));
+    ctx.fillStyle = rad;
+    ctx.beginPath(); ctx.arc(lightX, ly, opts.halo || 66, 0, Math.PI*2); ctx.fill();
+    /* reflection path on water */
+    var refl = ctx.createLinearGradient(0, horizon, 0, h);
+    refl.addColorStop(0, hexA(col,0.42)); refl.addColorStop(1, hexA(col,0));
+    ctx.fillStyle = refl;
+    ctx.beginPath();
+    ctx.moveTo(lightX-2, horizon);
+    ctx.lineTo(lightX + (w*0.06), h);
+    ctx.lineTo(lightX - (w*0.06), h);
+    ctx.closePath(); ctx.fill();
+    /* broken water sparkle */
+    ctx.fillStyle = hexA(col,0.5);
+    for (var k=0;k<16;k++){
+      var yy2 = horizon + 4 + k*((h-horizon)/17);
+      var spread = (yy2-horizon)*0.32;
+      var xx = lightX + Math.sin(t*2.1 + k*1.7)*spread;
+      ctx.fillRect(xx, yy2, 3 + (yy2-horizon)*0.06, 1.2);
+    }
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(lightX, ly, 3.2, 0, Math.PI*2); ctx.fill();
+  } else {
+    ctx.fillStyle = "rgba(200,220,235,.16)";
+    ctx.beginPath(); ctx.arc(lightX, ly, 1.6, 0, Math.PI*2); ctx.fill();
+  }
+
+  if (opts.rail){
+    /* vessel bow rail in the foreground */
+    ctx.strokeStyle = "rgba(8,18,26,.96)"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, h-16);
+    ctx.quadraticCurveTo(w*0.5, h-34, w, h-16);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    for (var p2=0;p2<=8;p2++){
+      var px2 = (w/8)*p2;
+      var py2 = h-16 - (1-Math.pow((px2-w/2)/(w/2),2))*18;
+      ctx.beginPath(); ctx.moveTo(px2, py2); ctx.lineTo(px2, h); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(4,12,18,.97)"; ctx.fillRect(0, h-9, w, 9);
+  }
+}
+function hexA(hex, a){
+  var c = hex.replace("#","");
+  var n = parseInt(c,16);
+  return "rgba(" + ((n>>16)&255) + "," + ((n>>8)&255) + "," + (n&255) + "," + a + ")";
+}
+
+/* ============ master loop ============ */
+var alive = true, raf = null, visible = true;
+var glass = document.getElementById("glass");
+function frame(now){
+  raf = null;
+  if (!alive || !visible){ return; }
+  var t = now/1000;
+  /* lamp */
+  var sg = segAt(pattern, periodTotal, t);
+  if (sg && sg.on){
+    glass.style.background = sg.c;
+    glass.style.boxShadow = "0 0 46px 14px " + hexA(sg.c,.75) + ", 0 0 110px 34px " + hexA(sg.c,.3);
+  } else {
+    glass.style.background = "#132a3d";
+    glass.style.boxShadow = "none";
+  }
+  drawTiming(t);
+  drawSea(S.ctx, S.w, S.h, t, S.w*0.62, pattern, periodTotal, {rail:true, halo:72});
+  if (quiz.pattern){
+    drawSea(Q.ctx, Q.w, Q.h, t - quiz.t0, quiz.x*Q.w, quiz.pattern, quiz.total, {stars:qstars, halo:46});
+  }
+  raf = requestAnimationFrame(frame);
+}
+function go(){ if (!raf && alive && visible) raf = requestAnimationFrame(frame); }
+document.addEventListener("visibilitychange", function(){
+  visible = !document.hidden;
+  if (!visible && raf){ cancelAnimationFrame(raf); raf = null; } else go();
+});
+if ("IntersectionObserver" in window){
+  var live = document.querySelectorAll(".console, .lower"), seen = [false,false];
+  var io = new IntersectionObserver(function(en){
+    en.forEach(function(e){
+      seen[e.target.classList.contains("console") ? 0 : 1] = e.isIntersecting;
+    });
+    alive = seen[0] || seen[1];
+    if (alive) go(); else if (raf){ cancelAnimationFrame(raf); raf = null; }
+  },{threshold:0});
+  Array.prototype.slice.call(live).forEach(function(el){ io.observe(el); });
+}
+
+/* ============ clock ============ */
+setInterval(function(){
+  var d = new Date();
+  document.getElementById("clk").textContent =
+    String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")+":"+String(d.getUTCSeconds()).padStart(2,"0");
+}, 1000);
+
+/* ============ range calculator ============ */
+var Hin = document.getElementById("H"), hin = document.getElementById("h");
+function calcRange(){
+  var H = Math.max(0, parseFloat(Hin.value) || 0);
+  var he = Math.max(0, parseFloat(hin.value) || 0);
+  var dL = 2.03*Math.sqrt(H), dO = 2.03*Math.sqrt(he), tot = dL + dO;
+  document.getElementById("rangeOut").innerHTML = tot.toFixed(1) + ' <em>SEA MILES</em>';
+  document.getElementById("workings").innerHTML =
+     "2.03 &times; &radic;" + H.toFixed(0) + " = <b>" + dL.toFixed(2) + "</b> M &nbsp;(distance to the horizon from the light)<br>"
+   + "2.03 &times; &radic;" + he.toFixed(1) + " = <b>" + dO.toFixed(2) + "</b> M &nbsp;(distance to the horizon from the eye)<br>"
+   + "Sum = <b>" + tot.toFixed(2) + "</b> M = <b>" + (tot*1.852).toFixed(2) + "</b> km &nbsp;&middot;&nbsp; rising bearing at "
+   + (tot*1852).toFixed(0) + " m<br>"
+   + "At half that distance the light stands <b>" + (Math.atan(H/(tot/2*1852))*180/Math.PI*60).toFixed(1) + "&prime;</b> above the horizon.";
+  drawCurve(dL, dO, H, he);
+}
+function drawCurve(dL, dO, H, he){
+  if (dL === undefined){ var Hv = parseFloat(Hin.value)||44, hv = parseFloat(hin.value)||3;
+    dL = 2.03*Math.sqrt(Hv); dO = 2.03*Math.sqrt(hv); H = Hv; he = hv; }
+  var tot = dL + dO || 1;
+  var svg = document.getElementById("curveSvg");
+  var W = 520, Ht = 170, left = 40, right = 480, span = right-left;
+  var lx = left, ox = right, tx = left + (dL/tot)*span;
+  var baseY = 130, sag = 34;
+  function arcY(x){ var u = (x-left)/span; return baseY + sag*Math.pow((u-(dL/tot))*2.0,2)*0.9; }
+  var s = '<rect width="520" height="170" fill="#061420"/>';
+  var pts = "";
+  for (var x=left;x<=right;x+=6){ pts += (x===left?"M":"L") + x.toFixed(1) + " " + arcY(x).toFixed(1) + " "; }
+  s += '<path d="'+pts+'" fill="none" stroke="#2c5570" stroke-width="1.6"/>';
+  s += '<path d="'+pts+' L480 170 L40 170 Z" fill="#08202f" opacity=".8"/>';
+  var lyy = arcY(lx) - Math.min(66, 12 + H*0.9);
+  var oyy = arcY(ox) - Math.min(46, 8 + he*1.6);
+  s += '<line x1="'+lx+'" y1="'+arcY(lx).toFixed(1)+'" x2="'+lx+'" y2="'+lyy.toFixed(1)+'" stroke="#b98f3e" stroke-width="2.4"/>';
+  s += '<circle cx="'+lx+'" cy="'+lyy.toFixed(1)+'" r="5" fill="#ffe9bd"/>';
+  s += '<circle cx="'+lx+'" cy="'+lyy.toFixed(1)+'" r="11" fill="#ffe9bd" opacity=".2"/>';
+  s += '<line x1="'+ox+'" y1="'+arcY(ox).toFixed(1)+'" x2="'+ox+'" y2="'+oyy.toFixed(1)+'" stroke="#7fa8c2" stroke-width="2"/>';
+  s += '<path d="M'+(ox-12)+' '+oyy.toFixed(1)+' l24 0 l-5 9 l-14 0 Z" fill="#7fa8c2"/>';
+  s += '<line x1="'+lx+'" y1="'+lyy.toFixed(1)+'" x2="'+tx.toFixed(1)+'" y2="'+arcY(tx).toFixed(1)+'" stroke="#ffe9bd" stroke-width="1" stroke-dasharray="5 4" opacity=".75"/>';
+  s += '<line x1="'+tx.toFixed(1)+'" y1="'+arcY(tx).toFixed(1)+'" x2="'+ox+'" y2="'+oyy.toFixed(1)+'" stroke="#ffe9bd" stroke-width="1" stroke-dasharray="5 4" opacity=".75"/>';
+  s += '<circle cx="'+tx.toFixed(1)+'" cy="'+arcY(tx).toFixed(1)+'" r="3" fill="#d4562a"/>';
+  s += '<text x="'+tx.toFixed(1)+'" y="'+(arcY(tx)+18).toFixed(1)+'" fill="#d4562a" font-family="IBM Plex Sans Condensed,sans-serif" font-size="9" letter-spacing="1.5" text-anchor="middle">TANGENT</text>';
+  s += '<text x="'+lx+'" y="'+(lyy-12).toFixed(1)+'" fill="#b98f3e" font-family="IBM Plex Mono,monospace" font-size="10" text-anchor="middle">H '+H.toFixed(0)+'m</text>';
+  s += '<text x="'+ox+'" y="'+(oyy-12).toFixed(1)+'" fill="#7fa8c2" font-family="IBM Plex Mono,monospace" font-size="10" text-anchor="middle">h '+he.toFixed(1)+'m</text>';
+  s += '<text x="'+((lx+tx)/2).toFixed(1)+'" y="26" fill="#8ba6b9" font-family="IBM Plex Mono,monospace" font-size="10" text-anchor="middle">'+dL.toFixed(1)+' M</text>';
+  s += '<text x="'+((tx+ox)/2).toFixed(1)+'" y="26" fill="#8ba6b9" font-family="IBM Plex Mono,monospace" font-size="10" text-anchor="middle">'+dO.toFixed(1)+' M</text>';
+  s += '<line x1="'+lx+'" y1="34" x2="'+ox+'" y2="34" stroke="#8ba6b9" stroke-width=".8"/>';
+  s += '<path d="M'+lx+' 30 l0 8M'+ox+' 30 l0 8" stroke="#8ba6b9" stroke-width=".8"/>';
+  svg.innerHTML = s;
+}
+Hin.addEventListener("input", calcRange);
+hin.addEventListener("input", calcRange);
+Array.prototype.slice.call(document.querySelectorAll("[data-hoe]")).forEach(function(b){
+  b.addEventListener("click", function(){ hin.value = b.getAttribute("data-hoe"); calcRange(); });
+});
+
+/* ============ identification drill ============ */
+var BANK = [
+  {abbr:"Fl(3) W 20s", cls:"FlG", grp:3, period:20, col:"W", name:"Skerryvane Head"},
+  {abbr:"Fl W 5s",     cls:"Fl",  grp:1, period:5,  col:"W", name:"Brendan's Stack"},
+  {abbr:"Oc R 8s",     cls:"Oc",  grp:1, period:8,  col:"R", name:"Corrieburn Point"},
+  {abbr:"Iso W 6s",    cls:"Iso", grp:1, period:6,  col:"W", name:"Muckle Gorse"},
+  {abbr:"Fl(2) W 10s", cls:"FlG", grp:2, period:10, col:"W", name:"The Sisters Rock"},
+  {abbr:"Q W",         cls:"Q",   grp:1, period:1,  col:"W", name:"Varne Ledge"},
+  {abbr:"LFl W 10s",   cls:"LFl", grp:1, period:10, col:"W", name:"Ardnacraig"},
+  {abbr:"Fl G 3s",     cls:"Fl",  grp:1, period:3,  col:"G", name:"Kilnbrae Sands"},
+  {abbr:"Fl(4) W 25s", cls:"FlG", grp:4, period:25, col:"W", name:"Hesketh Skerries"},
+  {abbr:"Al WR 12s",   cls:"Al",  grp:1, period:12, col:"W", name:"Norwick Tail"},
+  {abbr:"Oc(2) W 12s", cls:"Oc",  grp:2, period:12, col:"W", name:"Portlaggan"},
+  {abbr:"Fl R 6s",     cls:"Fl",  grp:1, period:6,  col:"R", name:"Drumskellig Bar"}
+];
+var quiz = {running:false, round:0, correct:0, answer:null, pattern:null, total:1, x:0.5, t0:0, results:[], locked:false};
+var ROUNDS = 6;
+var answersEl = document.getElementById("answers");
+var verdictEl = document.getElementById("verdict");
+var scoreEl = document.getElementById("score");
+var pipsEl = document.getElementById("pips");
+var quizBtn = document.getElementById("quizBtn");
+var replayBtn = document.getElementById("replayBtn");
+
+function shuffle(a){
+  for (var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t2=a[i]; a[i]=a[j]; a[j]=t2; }
+  return a;
+}
+function renderPips(){
+  var s = "";
+  for (var i=0;i<ROUNDS;i++){
+    var cls2 = quiz.results[i] === true ? " hit" : quiz.results[i] === false ? " miss" : "";
+    s += '<span class="pip'+cls2+'"></span>';
+  }
+  pipsEl.innerHTML = s;
+}
+function newRound(){
+  quiz.round++;
+  quiz.locked = false;
+  var pick = BANK[Math.floor(Math.random()*BANK.length)];
+  quiz.answer = pick;
+  quiz.pattern = buildPattern(pick.cls, pick.grp, pick.period, pick.col);
+  quiz.total = quiz.pattern.reduce(function(a,s){return a+s.d;},0);
+  quiz.x = 0.18 + Math.random()*0.64;
+  quiz.t0 = performance.now()/1000;
+  var opts = [pick];
+  var pool = BANK.filter(function(b){ return b.abbr !== pick.abbr; });
+  shuffle(pool);
+  opts = shuffle(opts.concat(pool.slice(0,3)));
+  answersEl.innerHTML = opts.map(function(o){
+    return '<button type="button" data-a="'+o.abbr+'">'+o.abbr+'</button>';
+  }).join("");
+  document.getElementById("qcap").textContent = "Round " + quiz.round + " of " + ROUNDS + " — time it";
+  verdictEl.textContent = "Count the flashes and time the period. Four characteristics from the register are offered.";
+  scoreEl.textContent = "Round " + quiz.round + "/" + ROUNDS + " · " + quiz.correct + " correct";
+  replayBtn.disabled = false;
+  go();
+}
+answersEl.addEventListener("click", function(e){
+  var b = e.target.closest("button[data-a]");
+  if (!b || quiz.locked || !quiz.running) return;
+  quiz.locked = true;
+  var chosen = b.getAttribute("data-a");
+  var right = chosen === quiz.answer.abbr;
+  quiz.results[quiz.round-1] = right;
+  if (right) quiz.correct++;
+  Array.prototype.slice.call(answersEl.querySelectorAll("button")).forEach(function(x){
+    x.disabled = true;
+    if (x.getAttribute("data-a") === quiz.answer.abbr) x.classList.add("right");
+    else if (x === b) x.classList.add("wrong");
+  });
+  verdictEl.innerHTML = right
+    ? "Correct. <b>" + quiz.answer.abbr + "</b> — that is " + quiz.answer.name + ". " + readingFor(quiz.answer)
+    : "Not so. It was <b>" + quiz.answer.abbr + "</b>, " + quiz.answer.name + ". " + readingFor(quiz.answer);
+  scoreEl.textContent = "Round " + quiz.round + "/" + ROUNDS + " · " + quiz.correct + " correct";
+  renderPips();
+  if (quiz.round >= ROUNDS){
+    quizBtn.textContent = "Run the drill again";
+    quiz.running = false;
+    var pct = quiz.correct/ROUNDS;
+    var remark = pct === 1 ? "A clean sheet. The Clerk would sign your certificate on the spot."
+      : pct >= 0.66 ? "A creditable performance. Two more seasons and you may keep a watch alone."
+      : pct >= 0.34 ? "Passable in fair weather. Practise the group flashers; they are what catch people out."
+      : "The examination is failed. Go back to the register and read the periods aloud until they stick.";
+    verdictEl.innerHTML += "<br><br><b>Drill complete: " + quiz.correct + " of " + ROUNDS + ".</b> " + remark;
+    document.getElementById("qcap").textContent = "Drill complete";
+  } else {
+    setTimeout(function(){ if (quiz.running === false) return; newRound(); }, 2600);
+  }
+});
+quizBtn.addEventListener("click", function(){
+  quiz = {running:true, round:0, correct:0, answer:null, pattern:null, total:1, x:0.5, t0:0, results:[], locked:false};
+  quizBtn.textContent = "Restart the drill";
+  renderPips();
+  newRound();
+});
+replayBtn.addEventListener("click", function(){
+  if (!quiz.pattern) return;
+  quiz.t0 = performance.now()/1000;
+  verdictEl.textContent = "Watching again from the top of the period.";
+});
+renderPips();
+
+/* ============ boot ============ */
+resize();
+recompute();
+calcRange();
+go();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1226">
+<meta name="description" content="Token packs with bulk discounts, a cheapest-basket calculator, party packages, the autumn tournament schedule and an interactive pixel floor map.">
+<title>Tokens, Parties & Tournaments — Quarter Drop Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============ QUARTER DROP ARCADE — locked 16 colour ramp ============ */
+:root{
+  --void:#1a1226; --blue:#29366f; --teal:#3b7d8c; --lime:#8bd93b;
+  --yellow:#ffd93b; --orange:#f8813f; --red:#e0334a; --pink:#ff77a8;
+  --white:#fff1e8; --ink:#0e0a16;
+  --g1:#221a30; --g2:#2d2438; --g3:#4a4058; --g4:#6b6280; --g5:#948ba8; --g6:#c0b8d0;
+  --u:4px;                 /* the pixel unit. everything is a multiple of this */
+  --shell:1240px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--white); overflow-x:hidden;
+  font-family:'VT323','Courier New',ui-monospace,monospace;
+  font-size:21px; line-height:1.32; letter-spacing:.01em;
+  background-color:var(--void);
+  background-image:
+    linear-gradient(180deg,#241a34 0 25%,#1f1730 25% 50%,#1a1226 50% 75%,#150e20 75% 100%),
+    repeating-linear-gradient(90deg,rgba(255,241,232,.022) 0 4px,rgba(0,0,0,0) 4px 8px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 4px,rgba(0,0,0,0) 4px 8px);
+  background-size:100% 100%,8px 8px,8px 8px;
+  background-attachment:fixed;
+  image-rendering:pixelated;
+}
+img,svg{image-rendering:pixelated}
+svg{shape-rendering:crispEdges}
+::selection{background:var(--yellow);color:var(--void)}
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background:var(--ink);border-left:4px solid var(--g2)}
+::-webkit-scrollbar-thumb{background:var(--g3);border:4px solid var(--ink)}
+::-webkit-scrollbar-thumb:hover{background:var(--lime)}
+:focus-visible{outline:4px solid var(--lime);outline-offset:3px}
+a{color:var(--yellow);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:400}
+p{margin:0 0 1em}
+.pxtxt{display:block;width:100%;height:auto}
+[data-art]{display:inline-block;line-height:0}
+[data-art] svg{display:block;width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.shell{width:min(100% - 32px,var(--shell));margin-inline:auto}
+
+/* ---------- pixel type ---------- */
+.ps{font-family:'Press Start 2P','VT323',ui-monospace,monospace;letter-spacing:.02em;line-height:1.6;
+    font-variant-numeric:tabular-nums;text-transform:uppercase}
+.tag{font-family:'Press Start 2P',ui-monospace,monospace;font-size:9px;letter-spacing:.14em;line-height:1.9;text-transform:uppercase}
+.lbl{font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:var(--g5)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- pixel frames ---------- */
+.frame{position:relative;background:var(--g1);border:var(--u) solid var(--g3);box-shadow:8px 8px 0 0 rgba(6,4,10,.72)}
+.frame--lit{border-color:var(--yellow)}
+.frame--in{background:var(--ink)}
+.plate{background:var(--ink);border:var(--u) solid var(--g2);
+  background-image:repeating-linear-gradient(135deg,rgba(255,241,232,.03) 0 4px,rgba(0,0,0,0) 4px 8px)}
+.dither{background-image:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 4px,rgba(0,0,0,0) 4px 8px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.32) 0 4px,rgba(0,0,0,0) 4px 8px)}
+.rule{height:var(--u);background:repeating-linear-gradient(90deg,var(--g3) 0 8px,transparent 8px 16px);border:0;margin:0}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-block;font-family:'Press Start 2P',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--void);background:var(--yellow);border:0;padding:12px 16px;cursor:pointer;
+  box-shadow:0 4px 0 0 var(--orange),0 8px 0 0 rgba(6,4,10,.7);transition:none}
+.btn:hover{background:var(--white);box-shadow:0 4px 0 0 var(--pink),0 8px 0 0 rgba(6,4,10,.7)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 0 var(--orange),0 4px 0 0 rgba(6,4,10,.7)}
+.btn--gh{background:transparent;color:var(--g6);box-shadow:0 0 0 4px var(--g3) inset}
+.btn--gh:hover{background:var(--g2);color:var(--white);box-shadow:0 0 0 4px var(--lime) inset}
+.btn--sm{font-size:9px;padding:9px 11px}
+
+/* ---------- CRT treatment ---------- */
+.crt{position:fixed;inset:0;pointer-events:none;z-index:9000}
+.crt i{position:absolute;inset:0;display:block}
+.scan{background:repeating-linear-gradient(180deg,rgba(8,5,13,.5) 0 2px,rgba(8,5,13,0) 2px 4px)}
+.rgb{opacity:.14;mix-blend-mode:screen;
+  background:repeating-linear-gradient(90deg,#ff0040 0 1px,#00ff66 1px 2px,#0066ff 2px 3px)}
+.vig{background:radial-gradient(115% 125% at 50% 46%,
+  rgba(0,0,0,0) 0 46%,rgba(0,0,0,.10) 46% 58%,rgba(0,0,0,.22) 58% 68%,
+  rgba(0,0,0,.38) 68% 78%,rgba(0,0,0,.56) 78% 88%,rgba(0,0,0,.80) 88% 100%)}
+.flick{background:var(--white);opacity:0}
+.bloom{background:radial-gradient(90% 60% at 50% 0%,rgba(255,217,59,.06) 0 40%,rgba(0,0,0,0) 40% 100%)}
+
+/* ---------- marquee bulbs ---------- */
+.bulbs{display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 6px;
+  background:var(--ink);overflow:hidden;border-bottom:var(--u) solid var(--g2)}
+.bulbs--btm{border-bottom:0;border-top:var(--u) solid var(--g2)}
+.bulb{flex:0 0 auto;display:block;color:var(--g3)}
+.bulb svg{display:block}
+
+/* ---------- nav ---------- */
+.top{position:sticky;top:0;z-index:800;background:var(--ink);
+  border-bottom:var(--u) solid var(--g3);box-shadow:0 8px 0 0 rgba(6,4,10,.5)}
+.top__in{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;
+  width:min(100% - 16px,var(--shell));margin-inline:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:12px 14px 12px 0;margin-right:auto}
+.brand__c{display:block}
+.brand__t{font-family:'Press Start 2P',ui-monospace,monospace;font-size:11px;color:var(--yellow);
+  letter-spacing:.06em;line-height:1.5}
+.brand__s{display:block;font-family:'VT323',monospace;font-size:16px;color:var(--g5);letter-spacing:.2em}
+.nav{display:flex;flex-wrap:wrap}
+.nav__a{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:56px;
+  font-family:'Press Start 2P',ui-monospace,monospace;font-size:9px;letter-spacing:.08em;
+  color:var(--g5);border-left:var(--u) solid var(--g2);background:transparent}
+.nav__a:last-child{border-right:var(--u) solid var(--g2)}
+.nav__k{color:var(--g3);font-size:9px}
+.nav__a:hover{color:var(--white);background:var(--g2)}
+.nav__a:hover .nav__k{color:var(--lime)}
+.nav__a.on{color:var(--void);background:var(--yellow);box-shadow:inset 0 -8px 0 0 var(--orange)}
+.nav__a.on .nav__k{color:var(--red)}
+
+/* ---------- footer ---------- */
+.foot{margin-top:64px;background:var(--ink);border-top:var(--u) solid var(--g3)}
+.foot__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px;padding:36px 0 26px}
+.foot h4{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--lime);letter-spacing:.1em;margin-bottom:12px}
+.foot p,.foot li{color:var(--g5);margin:0 0 4px}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot a:hover{color:var(--white);text-decoration:underline}
+.foot__bar{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;
+  padding:14px 0;border-top:var(--u) solid var(--g2);color:var(--g5);font-size:18px}
+.foot__bar b{color:var(--g5);font-weight:400}
+
+/* ---------- shared bits ---------- */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:'Press Start 2P',monospace;font-size:9px;
+  letter-spacing:.16em;color:var(--void);background:var(--lime);padding:7px 10px;text-transform:uppercase}
+.kicker--y{background:var(--yellow)}
+.kicker--p{background:var(--pink)}
+.kicker--t{background:var(--teal);color:var(--white)}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.chase{animation:chase 1.2s steps(1) infinite}
+@keyframes chase{0%{color:var(--yellow)}16%{color:var(--orange)}32%{color:var(--g3)}100%{color:var(--g3)}}
+.rev{opacity:0;transform:translateY(12px)}
+.rev.in{opacity:1;transform:none;transition:opacity .001s steps(1),transform .24s steps(3)}
+@keyframes phos{0%,96%{opacity:0}96.5%{opacity:.05}97%{opacity:0}98%{opacity:.028}98.5%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .flick{animation:phos 6.5s steps(1) infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .blink,.chase{animation:none!important}
+  .rev{opacity:1!important;transform:none!important}
+  *{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+}
+@media (max-width:640px){
+  body{font-size:20px}
+  .brand__s{display:none}
+  .nav__a{min-height:46px;padding:0 9px;font-size:8px}
+  .foot{margin-top:44px}
+}
+/* ================= TOKENS & EVENTS ================= */
+.tband{background:var(--ink);border-bottom:var(--u) solid var(--g3);padding:44px 0 40px;
+  background-image:repeating-linear-gradient(45deg,rgba(255,217,59,.05) 0 4px,rgba(0,0,0,0) 4px 12px)}
+.tband__in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:30px;align-items:center}
+.tband .pxtxt{max-width:520px}
+.tband p{color:var(--g6);max-width:44ch;margin-top:16px}
+.bigprice{text-align:center;border:var(--u) solid var(--yellow);background:var(--void);padding:20px 14px;
+  box-shadow:0 0 0 4px var(--ink),10px 10px 0 rgba(6,4,10,.7)}
+.bigprice b{display:block;font-family:'Press Start 2P',monospace;font-size:clamp(26px,7vw,52px);color:var(--yellow);
+  line-height:1.2;text-shadow:0 6px 0 #7a4a08}
+.bigprice span{display:block;color:var(--g5);letter-spacing:.18em;margin-top:12px;text-transform:uppercase}
+
+.sec{padding:56px 0 0}
+.sec__h{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.sec__h h2{font-family:'Press Start 2P',monospace;font-size:clamp(13px,2.6vw,20px);color:var(--white);letter-spacing:.04em}
+.sec__h p{color:var(--g5);margin:0;max-width:42ch}
+
+/* ---- token packs ---- */
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:18px}
+.pack{position:relative;background:var(--g1);border:var(--u) solid var(--g3);padding:18px 14px 16px;text-align:center;
+  box-shadow:8px 8px 0 rgba(6,4,10,.6)}
+.pack:hover{border-color:var(--yellow)}
+.pack.best{border-color:var(--lime);box-shadow:8px 8px 0 rgba(6,4,10,.6),0 0 0 4px var(--void)}
+.pack__flag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:var(--lime);color:var(--void);font-family:'Press Start 2P',monospace;font-size:8px;
+  letter-spacing:.14em;padding:6px 9px}
+.coinbox{position:relative;width:76px;height:76px;margin:6px auto 12px}
+.coinbox span{position:absolute;inset:0;opacity:0}
+.coinbox span:nth-child(1){opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .pack:hover .coinbox span,.pack:focus-within .coinbox span{animation:fr .56s steps(1) infinite}
+  .pack:hover .coinbox span:nth-child(1),.pack:focus-within .coinbox span:nth-child(1){animation-delay:0s}
+  .pack:hover .coinbox span:nth-child(2),.pack:focus-within .coinbox span:nth-child(2){animation-delay:-.42s}
+  .pack:hover .coinbox span:nth-child(3),.pack:focus-within .coinbox span:nth-child(3){animation-delay:-.28s}
+  .pack:hover .coinbox span:nth-child(4),.pack:focus-within .coinbox span:nth-child(4){animation-delay:-.14s}
+}
+@keyframes fr{0%,24.9%{opacity:1}25%,100%{opacity:0}}
+.pack h3{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--yellow);letter-spacing:.08em}
+.pack__n{display:block;font-family:'Press Start 2P',monospace;font-size:20px;color:var(--white);margin:12px 0 2px}
+.pack__u{color:var(--g5);font-size:19px;letter-spacing:.12em;text-transform:uppercase}
+.pack__p{margin:12px 0 0;padding-top:12px;border-top:4px solid var(--g2);
+  font-family:'Press Start 2P',monospace;font-size:15px;color:var(--lime)}
+.pack__r{display:block;color:var(--g5);font-size:19px;margin-top:8px;letter-spacing:.06em}
+.pack__save{display:inline-block;margin-top:10px;background:var(--red);color:var(--white);
+  font-family:'Press Start 2P',monospace;font-size:8px;padding:5px 7px;letter-spacing:.1em}
+.pack__note{color:var(--g5);font-size:18px;margin:10px 0 0;line-height:1.3}
+
+/* ---- calculator ---- */
+.calc{margin-top:26px;background:var(--ink);border:var(--u) solid var(--g3);padding:20px;
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);gap:24px;align-items:center}
+.calc h3{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--pink);letter-spacing:.1em;margin-bottom:8px}
+.calc p{color:var(--g5);font-size:19px}
+.calc__val{font-family:'Press Start 2P',monospace;font-size:22px;color:var(--yellow);margin:10px 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:var(--g2);
+  border:4px solid var(--g3);cursor:pointer;margin:8px 0 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:26px;background:var(--yellow);
+  border:0;box-shadow:0 0 0 4px var(--void)}
+input[type=range]::-moz-range-thumb{width:22px;height:26px;background:var(--yellow);border:0;border-radius:0}
+.calc__out{background:var(--g1);border:4px solid var(--g2);padding:16px}
+.calc__out ul{list-style:none;margin:0 0 12px;padding:0}
+.calc__out li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:4px solid var(--g2);
+  color:var(--g6);font-size:20px}
+.calc__out li b{color:var(--white);font-weight:400;font-variant-numeric:tabular-nums}
+.calc__tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-family:'Press Start 2P',monospace;font-size:14px;color:var(--lime)}
+.calc__sv{color:var(--pink);font-size:19px;margin-top:10px;font-family:'VT323',monospace}
+
+/* ---- floor map ---- */
+.mapsec{margin-top:64px;background:var(--ink);border-block:var(--u) solid var(--g3);padding:44px 0 48px}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:26px;align-items:start}
+.mapbox{background:var(--void);border:var(--u) solid var(--g3);padding:12px;overflow-x:auto}
+.mapbox svg{display:block;width:100%;min-width:520px;height:auto}
+.zone{cursor:pointer}
+.zone:focus{outline:none}
+.zone .zfill{transition:none}
+.zone:hover .zfill,.zone:focus .zfill{opacity:.92}
+.zone .zedge{opacity:.5}
+.zone:hover .zedge,.zone:focus .zedge{opacity:1}
+.zone:focus-visible .zedge{fill:#fff1e8}
+.mapinfo{background:var(--g1);border:var(--u) solid var(--g3);padding:18px;min-height:230px}
+.mapinfo h3{font-family:'Press Start 2P',monospace;font-size:12px;letter-spacing:.08em;color:var(--yellow);line-height:1.6}
+.mapinfo .cnt{font-family:'Press Start 2P',monospace;font-size:26px;color:var(--white);margin:14px 0 4px}
+.mapinfo .cnt small{font-family:'VT323',monospace;font-size:19px;color:var(--g5);letter-spacing:.14em;display:block;margin-top:6px}
+.mapinfo p{color:var(--g6);margin:14px 0 0;font-size:20px}
+.mapinfo ul{list-style:none;margin:12px 0 0;padding:0}
+.mapinfo li{color:var(--g5);font-size:19px;border-top:4px solid var(--g2);padding:5px 0}
+.maplegend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:16px;color:var(--g5);font-size:19px}
+.maplegend span{display:flex;align-items:center;gap:8px}
+.maplegend i{width:14px;height:14px;display:block}
+
+/* ---- party table ---- */
+.ptable{width:100%;min-width:640px;border-collapse:collapse}
+.pwrap{overflow-x:auto;border:var(--u) solid var(--g3);background:var(--g1)}
+.ptable th,.ptable td{padding:13px 14px;text-align:left;border-bottom:4px solid var(--g2);font-size:20px;color:var(--g6)}
+.ptable thead th{background:var(--ink);color:var(--white);font-family:'Press Start 2P',monospace;font-size:10px;
+  letter-spacing:.08em;line-height:1.7;vertical-align:bottom}
+.ptable thead th span{display:block;color:var(--lime);font-family:'VT323',monospace;font-size:19px;
+  letter-spacing:.1em;margin-top:6px}
+.ptable tbody th{font-weight:400;color:var(--g5);letter-spacing:.1em;text-transform:uppercase;width:22%}
+.ptable td b{color:var(--white);font-weight:400}
+.ptable tr:hover td{background:var(--g2)}
+.ptable tr.price td{color:var(--yellow);font-family:'Press Start 2P',monospace;font-size:13px}
+
+/* ---- tournaments ---- */
+.tours{list-style:none;margin:0;padding:0}
+.tour{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,220px);gap:18px;align-items:center;
+  padding:16px 0;border-top:4px solid var(--g2)}
+.tour:hover{background:var(--g1)}
+.tour__d{background:var(--blue);border:4px solid var(--teal);text-align:center;padding:10px 6px}
+.tour__d b{display:block;font-family:'Press Start 2P',monospace;font-size:18px;color:var(--white)}
+.tour__d span{display:block;color:var(--lime);letter-spacing:.2em;font-size:18px;margin-top:4px}
+.tour h3{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--white);letter-spacing:.06em;line-height:1.6}
+.tour p{color:var(--g5);margin:8px 0 0;font-size:20px}
+.tour__m{text-align:right}
+.tour__m b{display:block;color:var(--yellow);font-family:'Press Start 2P',monospace;font-size:11px}
+.tour__m span{display:block;color:var(--g5);font-size:19px;margin-top:6px;letter-spacing:.06em}
+@media (max-width:900px){
+  .tband__in,.calc,.mapwrap{grid-template-columns:1fr}
+  .tour{grid-template-columns:84px minmax(0,1fr)}
+  .tour__m{grid-column:1/-1;text-align:left;border-top:4px solid var(--g2);padding-top:10px}
+  .tour__m span{margin-top:2px}
+}
+</style>
+</head>
+<body data-page="tok">
+<div class="crt" aria-hidden="true"><i class="scan"></i><i class="rgb"></i><i class="vig"></i><i class="bloom"></i><i class="flick"></i></div>
+<a class="sr" href="#main">Skip to main content</a>
+<div class="bulbs" aria-hidden="true"></div>
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="./index.html">
+      <span class="brand__c" data-art="coin" data-size="34" aria-hidden="true"></span>
+      <span><span class="brand__t">QUARTER DROP</span><span class="brand__s">BELMONT AVE &middot; BASEMENT</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav__a" href="./index.html"><span class="nav__k">01</span>ATTRACT</a>
+      <a class="nav__a" href="./cabinets.html"><span class="nav__k">02</span>CABINETS</a>
+      <a class="nav__a" href="./highscores.html"><span class="nav__k">03</span>HI-SCORES</a>
+      <a class="nav__a on" aria-current="page" href="./tokens.html"><span class="nav__k">04</span>TOKENS</a>
+      <a class="nav__a" href="./play.html"><span class="nav__k">05</span>PLAY</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="tband">
+    <div class="shell tband__in">
+      <div>
+        <h1 class="sr">Tokens, parties and tournaments at Quarter Drop Arcade</h1>
+        <span class="kicker kicker--y">Quarters welcome. Tokens cheaper.</span>
+        <div style="margin-top:16px" data-pxtxt="TOKENS" data-ramp="#ffd93b,#f8813f,#e0334a" data-sx="3" aria-hidden="true"></div>
+        <p>The change machine takes ones, fives and tens, and it is louder than every cabinet in the room
+           combined. Buy in bulk and the price per play falls off a cliff. Tokens never expire and they
+           work in the pinballs too.</p>
+      </div>
+      <div class="bigprice">
+        <b>25&cent;</b>
+        <span>A credit &mdash; since 1987</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec shell" aria-labelledby="packh">
+    <div class="sec__h">
+      <div><span class="kicker">Buy in</span><h2 id="packh" style="margin-top:12px">TOKEN PACKS</h2></div>
+      <p>Every pack is the same brass token, stamped with the Belmont address. Collect them if you like &mdash;
+         plenty of people do.</p>
+    </div>
+    <div class="packs" id="packs"></div>
+
+    <div class="calc">
+      <div>
+        <h3>HOW MANY DO YOU NEED?</h3>
+        <p>Drag it. We work out the cheapest way to buy that many tokens out of the packs above,
+           including the times when buying more is cheaper than buying exactly enough.</p>
+        <div class="calc__val" id="calcVal">40 TOKENS</div>
+        <label class="sr" for="calcRange">Number of tokens</label>
+        <input type="range" id="calcRange" min="4" max="400" step="1" value="40">
+        <p style="margin-top:10px;color:var(--g5);font-size:18px">
+          Roughly one token per play. A decent night is 30&ndash;50. A birthday is 300 and a lot of shouting.</p>
+      </div>
+      <div class="calc__out" role="status" aria-live="polite">
+        <ul id="calcList"></ul>
+        <div class="calc__tot"><span>TOTAL</span><span id="calcTot">$0.00</span></div>
+        <div class="calc__sv" id="calcSave"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mapsec" aria-labelledby="maph">
+    <div class="shell">
+      <div class="sec__h" style="margin-bottom:22px">
+        <div><span class="kicker kicker--t">Basement level</span><h2 id="maph" style="margin-top:12px">THE FLOOR MAP</h2></div>
+        <p>Hover or tab through a zone. Ceiling is low along the north wall &mdash; tall players, mind the beam
+           between Pinball row and the bar.</p>
+      </div>
+      <div class="mapwrap">
+        <div class="mapbox" id="mapbox"></div>
+        <aside class="mapinfo" id="mapinfo" aria-live="polite">
+          <h3>PICK A ZONE</h3>
+          <p>Five zones, sixty cabinets, one boiler that clanks on the half hour. Hover a block on the map
+             or tab into it to see what lives there.</p>
+          <ul>
+            <li>Stairs down from the Belmont Ave door</li>
+            <li>Change machine is immediately on your left</li>
+            <li>Restrooms past the Redemption wall</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="maplegend" id="maplegend"></div>
+    </div>
+  </section>
+
+  <section class="sec shell" aria-labelledby="partyh">
+    <div class="sec__h">
+      <div><span class="kicker kicker--p">Book the room</span><h2 id="partyh" style="margin-top:12px">PARTY PACKAGES</h2></div>
+      <p>All three include a reserved zone, a staff member who knows how to fix a stuck coin mech,
+         and a paper crown nobody asked for.</p>
+    </div>
+    <div class="pwrap">
+      <table class="ptable">
+        <caption class="sr">Party packages compared</caption>
+        <thead>
+          <tr>
+            <th scope="col">Package</th>
+            <th scope="col">THE BIRTHDAY<span>Weekends, daytime</span></th>
+            <th scope="col">THE LOCK-IN<span>After close, Fri &amp; Sat</span></th>
+            <th scope="col">WHOLE BASEMENT<span>By arrangement</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Duration</th><td>2 hours</td><td>4 hours</td><td>6 hours</td></tr>
+          <tr><th scope="row">Guests</th><td>Up to 8</td><td>Up to 20</td><td>Up to 60</td></tr>
+          <tr><th scope="row">Tokens each</th><td><b>40</b></td><td><b>80</b></td><td><b>Freeplay</b> &mdash; all 60 cabs</td></tr>
+          <tr><th scope="row">Zone reserved</th><td>Redemption corner</td><td>Fighters + Racers</td><td>Entire basement</td></tr>
+          <tr><th scope="row">Food</th><td>Pizza &amp; soda</td><td>Pizza, wings, soda</td><td>Full spread + bar tab</td></tr>
+          <tr><th scope="row">Staff</th><td>1 attendant</td><td>2 attendants</td><td>4 attendants + Marv</td></tr>
+          <tr><th scope="row">Tournament run for you</th><td>&mdash;</td><td><b>Yes</b> &mdash; 8 player bracket</td><td><b>Yes</b> &mdash; 32 player bracket</td></tr>
+          <tr><th scope="row">Deposit</th><td>$50</td><td>$150</td><td>$600</td></tr>
+          <tr class="price"><th scope="row" style="color:var(--g5)">Price</th><td>$220</td><td>$780</td><td>$2,400</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="color:var(--g5);margin-top:16px;font-size:20px">
+      Booking is a phone call and a handshake. Leave a message on the machine and Marv will get back to you
+      between 4pm and closing, usually while something is on fire.</p>
+  </section>
+
+  <section class="sec shell" aria-labelledby="tourh" style="padding-bottom:20px">
+    <div class="sec__h">
+      <div><span class="kicker">Autumn season</span><h2 id="tourh" style="margin-top:12px">TOURNAMENT SCHEDULE</h2></div>
+      <p>Sign-up sheet lives on the clipboard by the change machine. Show up fifteen minutes early or
+         you get bracketed out.</p>
+    </div>
+    <ul class="tours" id="tours"></ul>
+  </section>
+</main>
+<footer class="foot">
+  <div class="bulbs bulbs--btm" aria-hidden="true"></div>
+  <div class="shell">
+    <div class="foot__grid">
+      <div>
+        <h4>Quarter Drop</h4>
+        <p>1487 N Belmont Ave &mdash; basement level<br>Chicago, IL 60657</p>
+        <p>Buzzer marked <b>QD</b>. Two flights down, past the boiler.<br>Mind the low beam by the Pinball row.</p>
+      </div>
+      <div>
+        <h4>Hours</h4>
+        <ul>
+          <li>MON &mdash; closed (repair day)</li>
+          <li>TUE &ndash; THU &mdash; 4pm &rarr; midnight</li>
+          <li>FRI &ndash; SAT &mdash; 2pm &rarr; 2am</li>
+          <li>SUN &mdash; noon &rarr; 10pm</li>
+          <li>Kids welcome until 8pm sharp</li>
+        </ul>
+      </div>
+      <div>
+        <h4>The floor</h4>
+        <ul>
+          <li><a href="./index.html">Attract mode</a></li>
+          <li><a href="./cabinets.html">All 24 featured cabinets</a></li>
+          <li><a href="./highscores.html">Hall of fame</a></li>
+          <li><a href="./tokens.html">Tokens, parties &amp; tournaments</a></li>
+          <li><a href="./play.html">Play Nebula Warden</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>House rules</h4>
+        <ul>
+          <li>One quarter on the bezel = next game.</li>
+          <li>No sitting on the pinball glass. Ever.</li>
+          <li>Tilt is a skill issue, not a bug.</li>
+          <li>Stuck token? Find Marv. He has the key.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__bar">
+      <span>&copy; 1987&ndash;2026 <b>Quarter Drop Amusements</b></span>
+      <span>60 cabinets &middot; 4 pinballs &middot; 1 very loud change machine</span>
+      <span>Cash, card or tokens &middot; No refunds on a sticky stick &mdash; tell Marv, he'll fix it</span>
+    </div>
+  </div>
+</footer>
+<script>
+/* ============ QUARTER DROP — shared pixel engine ============ */
+var PAL={'0':'#1a1226','1':'#29366f','2':'#3b7d8c','3':'#8bd93b','4':'#ffd93b','5':'#f8813f',
+'6':'#e0334a','7':'#ff77a8','8':'#fff1e8','9':'#0e0a16','a':'#6b6280','b':'#c0b8d0',
+'c':'#4a4058','d':'#948ba8','e':'#2d2438'};
+
+/* 5x7 pixel font — hand-plotted */
+var FONT={
+'A':'.###./#...#/#...#/#####/#...#/#...#/#...#',
+'B':'####./#...#/#...#/####./#...#/#...#/####.',
+'C':'.###./#...#/#..../#..../#..../#...#/.###.',
+'D':'####./#...#/#...#/#...#/#...#/#...#/####.',
+'E':'#####/#..../#..../####./#..../#..../#####',
+'F':'#####/#..../#..../####./#..../#..../#....',
+'G':'.###./#...#/#..../#.###/#...#/#...#/.###.',
+'H':'#...#/#...#/#...#/#####/#...#/#...#/#...#',
+'I':'#####/..#../..#../..#../..#../..#../#####',
+'J':'..###/...#./...#./...#./...#./#..#./.##..',
+'K':'#...#/#..#./#.#../##.../#.#../#..#./#...#',
+'L':'#..../#..../#..../#..../#..../#..../#####',
+'M':'#...#/##.##/#.#.#/#...#/#...#/#...#/#...#',
+'N':'#...#/##..#/#.#.#/#..##/#...#/#...#/#...#',
+'O':'.###./#...#/#...#/#...#/#...#/#...#/.###.',
+'P':'####./#...#/#...#/####./#..../#..../#....',
+'Q':'.###./#...#/#...#/#...#/#.#.#/#..#./.##.#',
+'R':'####./#...#/#...#/####./#.#../#..#./#...#',
+'S':'.####/#..../#..../.###./....#/....#/####.',
+'T':'#####/..#../..#../..#../..#../..#../..#..',
+'U':'#...#/#...#/#...#/#...#/#...#/#...#/.###.',
+'V':'#...#/#...#/#...#/#...#/#...#/.#.#./..#..',
+'W':'#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#',
+'X':'#...#/#...#/.#.#./..#../.#.#./#...#/#...#',
+'Y':'#...#/#...#/.#.#./..#../..#../..#../..#..',
+'Z':'#####/....#/...#./..#../.#.../#..../#####',
+'0':'.###./#...#/#..##/#.#.#/##..#/#...#/.###.',
+'1':'..#../.##../..#../..#../..#../..#../.###.',
+'2':'.###./#...#/....#/...#./..#../.#.../#####',
+'3':'#####/...#./..##./....#/....#/#...#/.###.',
+'4':'...#./..##./.#.#./#..#./#####/...#./...#.',
+'5':'#####/#..../####./....#/....#/#...#/.###.',
+'6':'..##./.#.../#..../####./#...#/#...#/.###.',
+'7':'#####/....#/...#./..#../.#.../.#.../.#...',
+'8':'.###./#...#/#...#/.###./#...#/#...#/.###.',
+'9':'.###./#...#/#...#/.####/....#/...#./.##..',
+' ':'...../...../...../...../...../...../.....',
+'-':'...../...../...../#####/...../...../.....',
+'.':'...../...../...../...../...../.##../.##..',
+'!':'..#../..#../..#../..#../..#../...../..#..',
+"'":'..#../..#../...../...../...../...../.....',
+'&':'.##../#..#./.##../##.#./#..##/#..#./.##.#',
+'/':'....#/...#./...#./..#../.#.../.#.../#....',
+':':'...../.##../.##../...../.##../.##../.....',
+'?':'.###./#...#/....#/..##./..#../...../..#..'
+};
+
+/* build a boolean grid from lines of text */
+function textGrid(lines){
+  var w=0,i,j;
+  for(i=0;i<lines.length;i++) w=Math.max(w,lines[i].length*6-1);
+  var h=lines.length*9-2, g=[];
+  for(j=0;j<h;j++){ g.push(new Array(w).fill(0)); }
+  for(i=0;i<lines.length;i++){
+    var s=lines[i].toUpperCase(), oy=i*9;
+    var lw=s.length*6-1, off=Math.floor((w-lw)/2);
+    for(var c=0;c<s.length;c++){
+      var gl=FONT[s[c]]||FONT['?'], rows=gl.split('/'), ox=off+c*6;
+      for(var y=0;y<7;y++) for(var x=0;x<5;x++)
+        if(rows[y][x]==='#') g[oy+y][ox+x]=1;
+    }
+  }
+  return {g:g,w:w,h:h};
+}
+
+/* Render pixel text as a genuine outlined+shadowed pixel-art SVG */
+function pixelText(lines,opt){
+  opt=opt||{};
+  var ramp=opt.ramp||['#ffd93b','#ffd93b','#f8813f','#f8813f','#e0334a','#e0334a','#e0334a'];
+  var out=opt.outline||'#fff1e8', sh=opt.shadow||'#0e0a16', sx=opt.sx===undefined?2:opt.sx;
+  var t=textGrid(lines), g=t.g, W=t.w, H=t.h, x,y;
+  var pad=2+Math.abs(sx), vw=W+pad*2, vh=H+pad*2;
+  function on(x,y){ return y>=0&&y<H&&x>=0&&x<W&&g[y][x]===1; }
+  var shadow='',outline='',fill='';
+  for(y=0;y<H;y++)for(x=0;x<W;x++){
+    if(on(x,y)){
+      var col=ramp[Math.min(ramp.length-1,Math.floor(y/H*ramp.length))];
+      fill+='<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="1" height="1" fill="'+col+'"/>';
+      shadow+='<rect x="'+(x+pad+sx)+'" y="'+(y+pad+sx)+'" width="1" height="1" fill="'+sh+'"/>';
+    } else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)||on(x-1,y-1)||on(x+1,y-1)||on(x-1,y+1)||on(x+1,y+1)){
+      outline+='<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="1" height="1" fill="'+out+'"/>';
+    }
+  }
+  return '<svg class="pxtxt" viewBox="0 0 '+vw+' '+vh+'" width="100%" preserveAspectRatio="xMidYMid meet" '+
+    'shape-rendering="crispEdges" role="img" aria-label="'+lines.join(' ').replace(/"/g,'')+'">'+
+    shadow+outline+fill+'</svg>';
+}
+
+/* Render an art-string sprite (array of rows, chars index PAL) as SVG rects */
+function artSVG(art,opt){
+  opt=opt||{};
+  var w=art[0].length,h=art.length,r='',y,x,run,ch;
+  for(y=0;y<h;y++){
+    x=0;
+    while(x<w){
+      ch=art[y][x];
+      if(ch==='.'){x++;continue;}
+      run=1; while(x+run<w&&art[y][x+run]===ch) run++;
+      r+='<rect x="'+x+'" y="'+y+'" width="'+run+'" height="1" fill="'+(PAL[ch]||'#f0f')+'"/>';
+      x+=run;
+    }
+  }
+  var extra=opt.inner||'';
+  if(opt.raw) return r+extra;
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="display:block;width:100%;height:auto" shape-rendering="crispEdges" '+
+    (opt.label?'role="img" aria-label="'+opt.label+'"':'aria-hidden="true"')+
+    ' preserveAspectRatio="xMidYMid meet">'+(opt.bg?'<rect width="'+w+'" height="'+h+'" fill="'+opt.bg+'"/>':'')+r+extra+'</svg>';
+}
+
+/* draw an art-string sprite to a 2d canvas context */
+function drawArt(ctx,art,px,py,flip){
+  var h=art.length,w=art[0].length,y,x,ch;
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    ch=art[y][x]; if(ch==='.')continue;
+    ctx.fillStyle=PAL[ch]||'#f0f';
+    ctx.fillRect(px+(flip?w-1-x:x),py+y,1,1);
+  }
+}
+
+/* ---- marquee bulb strips ---- */
+var BULB='.###./#####/#####/#####/.###.';
+function bulbSVG(){
+  var rows=BULB.split('/'),r='',y,x;
+  for(y=0;y<5;y++)for(x=0;x<5;x++) if(rows[y][x]==='#')
+    r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="currentColor"/>';
+  return '<svg viewBox="0 0 5 5" width="15" height="15" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+}
+function fillBulbs(){
+  var strips=document.querySelectorAll('.bulbs'),i,k;
+  for(i=0;i<strips.length;i++){
+    var n=Math.max(9,Math.floor(strips[i].clientWidth/25)),html='';
+    for(k=0;k<n;k++) html+='<span class="bulb chase" style="animation-delay:'+(-(k%6)*0.2).toFixed(1)+'s">'+bulbSVG()+'</span>';
+    strips[i].innerHTML=html;
+  }
+}
+
+/* ---- scroll reveals ---- */
+function wireReveals(){
+  var els=document.querySelectorAll('.rev');
+  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in');}); return; }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
+  },{rootMargin:'0px 0px -8% 0px',threshold:.12});
+  els.forEach(function(e){io.observe(e);});
+}
+
+/* ---- mount page headline ---- */
+function mountPixelHeads(){
+  document.querySelectorAll('[data-pxtxt]').forEach(function(el){
+    var lines=el.getAttribute('data-pxtxt').split('|');
+    var ramp=el.getAttribute('data-ramp');
+    el.innerHTML=pixelText(lines,{ramp:ramp?ramp.split(','):undefined,
+      outline:el.getAttribute('data-out')||undefined,sx:+(el.getAttribute('data-sx')||2)});
+  });
+}
+function boot(){ fillBulbs(); mountPixelHeads(); mountArts(); wireReveals(); if(window.pageInit) pageInit(); }
+
+
+/* ---- named sprites used in chrome ---- */
+var ART={
+coin:['..55555..','.5544455.','554488455','544899845','544899845','544899845','554488455','.5544455.','..55555..'],
+skull:['.8888.','888888','8.88.8','888888','.8888.','.8..8.'],
+heart:['.6.6.','66666','66666','.666.','..6..'],
+joy:['..999..','.99999.','..666..','..666..','.99999.','9999999'],
+tok:['.4444.','488884','484484','484484','488884','.4444.']
+};
+function mountArts(){
+  document.querySelectorAll('[data-art]').forEach(function(el){
+    var a=ART[el.getAttribute('data-art')]; if(!a)return;
+    var sz=el.getAttribute('data-size');
+    if(sz) el.style.width=sz+'px';
+    el.innerHTML=artSVG(a,{});
+  });
+}
+
+function R(x,y,w,h,f){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'; }
+
+/* draw pixel-font text onto a canvas (no anti-aliasing anywhere) */
+function drawText(ctx,str,x,y,color,scale){
+  scale=scale||1; ctx.fillStyle=color; str=String(str).toUpperCase();
+  for(var i=0;i<str.length;i++){
+    var gl=FONT[str.charAt(i)]; if(!gl) continue;
+    var rows=gl.split('/');
+    for(var ry=0;ry<7;ry++)for(var rx=0;rx<5;rx++)
+      if(rows[ry].charAt(rx)==='#') ctx.fillRect(x+i*6*scale+rx*scale,y+ry*scale,scale,scale);
+  }
+}
+function pad0(n,w){ var s=String(Math.max(0,Math.floor(n))); while(s.length<w)s='0'+s; return s; }
+
+/* ---------------- coin frames ---------------- */
+var COIN_F=[
+ ['..55555..','.5544455.','554488455','544899845','544899845','544899845','554488455','.5544455.','..55555..'],
+ ['...555...','..55455..','..54845..','..54845..','..54845..','..54845..','..54845..','..55455..','...555...'],
+ ['....5....','....5....','....4....','....4....','....4....','....4....','....4....','....5....','....5....'],
+ ['...555...','..55455..','..54845..','..54845..','..54845..','..54845..','..54845..','..55455..','...555...']
+];
+function tint(art,map){
+  return art.map(function(row){
+    var o='',i;
+    for(i=0;i<row.length;i++){ var c=row.charAt(i); o+=(map[c]||c); }
+    return o;
+  });
+}
+function coinStack(map){
+  var h='',i;
+  for(i=0;i<COIN_F.length;i++) h+='<span>'+artSVG(tint(COIN_F[i],map),{})+'</span>';
+  return h;
+}
+
+var PACKS=[
+ {n:'POCKET',t:4,c:100,map:{'5':'6','4':'5','8':'4'},note:'One handful. Enough for a look around and one bad idea.'},
+ {n:'ROLL',t:25,c:500,map:{'5':'a','4':'b','8':'8'},note:'The standard after-work purchase. Fits in a coat pocket.'},
+ {n:'STACK',t:60,c:1000,best:1,map:{'5':'5','4':'4','8':'8'},note:'What most people should buy. Lasts a proper evening.'},
+ {n:'BUCKET',t:140,c:2000,map:{'5':'2','4':'3','8':'8'},note:'Comes in an actual bucket. You will be seen carrying it.'},
+ {n:'THE DROP',t:400,c:5000,map:{'5':'6','4':'7','8':'8'},note:'Four hundred tokens, a shirt, and your name on the wall by the stairs.'}
+];
+function money(c){ return '$'+(c/100).toFixed(2); }
+function renderPacks(){
+  var h='',i;
+  for(i=0;i<PACKS.length;i++){
+    var p=PACKS[i], per=p.c/p.t, save=Math.round((1-per/25)*100);
+    h+='<div class="pack'+(p.best?' best':'')+'" tabindex="0">'+
+       (p.best?'<div class="pack__flag">BEST VALUE</div>':'')+
+       '<div class="coinbox" aria-hidden="true">'+coinStack(p.map)+'</div>'+
+       '<h3>'+p.n+'</h3>'+
+       '<span class="pack__n num">'+p.t+'</span>'+
+       '<span class="pack__u">tokens</span>'+
+       '<p class="pack__p num">'+money(p.c)+'</p>'+
+       '<span class="pack__r num">'+per.toFixed(1)+'&cent; per play</span>'+
+       (save>0?'<div><span class="pack__save">SAVE '+save+'%</span></div>':'')+
+       '<p class="pack__note">'+p.note+'</p>'+
+    '</div>';
+  }
+  document.getElementById('packs').innerHTML=h;
+}
+
+/* ---------------- cheapest-basket calculator (exact DP) ---------------- */
+var MAXT=400, dp=null, from=null;
+function buildDP(){
+  dp=new Array(MAXT+1); from=new Array(MAXT+1);
+  dp[0]=0; from[0]=-1;
+  for(var n=1;n<=MAXT;n++){
+    dp[n]=Infinity;
+    for(var i=0;i<PACKS.length;i++){
+      var prev=Math.max(0,n-PACKS[i].t), cost=dp[prev]+PACKS[i].c;
+      if(cost<dp[n]){ dp[n]=cost; from[n]=i; }
+    }
+  }
+}
+function basket(n){
+  var counts={},cur=n,got=0,guard=0;
+  while(cur>0&&guard++<200){
+    var i=from[cur]; counts[i]=(counts[i]||0)+1; got+=PACKS[i].t;
+    cur=Math.max(0,cur-PACKS[i].t);
+  }
+  return {counts:counts,cost:dp[n],got:got};
+}
+function renderCalc(n){
+  var b=basket(n), h='', k;
+  for(k in b.counts){
+    var p=PACKS[k];
+    h+='<li><span>'+b.counts[k]+' &times; '+p.n+'</span><b>'+money(p.c*b.counts[k])+'</b></li>';
+  }
+  h+='<li><span>Tokens in hand</span><b>'+b.got+'</b></li>';
+  h+='<li><span>Effective rate</span><b>'+(b.cost/b.got).toFixed(1)+'&cent;</b></li>';
+  document.getElementById('calcList').innerHTML=h;
+  document.getElementById('calcTot').textContent=money(b.cost);
+  document.getElementById('calcVal').textContent=n+' TOKEN'+(n===1?'':'S');
+  var single=b.got*25, save=single-b.cost;
+  var upTo=b.got,m;
+  for(m=MAXT;m>b.got;m--){ if(dp[m]<=b.cost){ upTo=m; break; } }
+  var nudge=upTo>b.got?' For the same $'+(b.cost/100).toFixed(2)+' you could walk out with <b style="color:var(--yellow);font-weight:400">'+upTo+'</b>.':'';
+  document.getElementById('calcSave').innerHTML=(save>0
+    ? 'You save <b style="color:var(--lime);font-weight:400">'+money(save)+'</b> against feeding quarters in one at a time.'
+    : 'Exactly the quarter price. One pack bigger and it stops being.')+nudge;
+}
+
+/* ---------------- basement floor map ---------------- */
+var ZONES=[
+ {id:'bar',n:'THE BAR',c:'#3b7d8c',cabs:8,x:6,y:6,w:40,h:18,cols:8,
+  d:'Eight cocktail-table cabinets doubling as drink tables, plus twelve stools and a jukebox that only holds 45s.',
+  l:['Drafts, cans, and a coffee machine','Cocktail tables: puzzle + classics','Nobody under 21 past 8pm']},
+ {id:'fight',n:'FIGHTERS CORNER',c:'#e0334a',cabs:14,x:54,y:6,w:76,h:20,cols:12,
+  d:'Fourteen cabinets in two facing rows so the crowd can stand in the middle. Loudest corner in the building by a mile.',
+  l:['Thursday ladder, 8pm sharp','New sticks on cabs 20 through 26','Winner stays on. Always has.']},
+ {id:'pin',n:'PINBALL ROW',c:'#ff77a8',cabs:6,x:6,y:30,w:18,h:48,cols:2,
+  d:'Six machines against the cold wall, levelled with shims and checked every Monday. Freeplay on Tuesdays, 6 to 9.',
+  l:['Mind the low beam overhead','Tilt is set tight. Deliberately.','No sitting on the glass']},
+ {id:'race',n:'RACERS',c:'#ffd93b',cabs:9,x:30,y:30,w:44,h:26,cols:5,
+  d:'Nine driving cabs including three sit-downs and the linked pair. Wheels recalibrated last month, pedals rebuilt in June.',
+  l:['Two linked cabs for split screen','Sit-downs have working feedback','Free seat cushion on request']},
+ {id:'red',n:'REDEMPTION',c:'#f8813f',cabs:12,x:82,y:32,w:48,h:30,cols:8,
+  d:'Skee-ball, the claw, a coin pusher and nine ticket cabinets. Prize wall runs from a plastic spider up to a real skateboard.',
+  l:['Tickets never expire either','Prize wall restocked Fridays','The claw is not rigged. Probably.']}
+];
+function mapSVG(){
+  var s='',x,y,i,z,cx,cy,n;
+  s+=R(0,0,136,84,'#0e0a16');
+  s+=R(2,2,132,80,'#1a1226');
+  for(y=2;y<82;y+=4) for(x=2;x<134;x+=4)
+    if(((x+y)/4)%2===0) s+=R(x,y,2,2,'#221a30');
+  /* walls */
+  s+=R(0,0,136,2,'#4a4058')+R(0,82,136,2,'#4a4058')+R(0,0,2,84,'#4a4058')+R(134,0,2,84,'#4a4058');
+  /* stairs down from Belmont Ave (top right) */
+  for(i=0;i<5;i++) s+=R(120+i*2,2,2,10,i%2?'#6b6280':'#948ba8');
+  /* change machine + corridor classics wall */
+  s+=R(108,66,14,12,'#2d2438')+R(110,68,10,4,'#8bd93b')+R(112,74,6,2,'#0e0a16');
+  for(i=0;i<11;i++) s+=R(28+i*6,66,4,7,'#2d2438')+R(28+i*6,66,4,1,'#948ba8')+R(29+i*6,69,2,1,'#6b6280');
+  /* zones */
+  for(i=0;i<ZONES.length;i++){
+    z=ZONES[i];
+    s+='<g class="zone" data-z="'+i+'" tabindex="0" role="button" aria-label="'+z.n+', '+z.cabs+' machines">';
+    s+='<rect class="zedge" x="'+(z.x-2)+'" y="'+(z.y-2)+'" width="'+(z.w+4)+'" height="'+(z.h+4)+'" fill="'+z.c+'"/>';
+    s+=R(z.x,z.y,z.w,z.h,'#0e0a16');
+    s+='<rect class="zfill" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" fill="'+z.c+'" opacity="0.22"/>';
+    for(n=0;n<z.cabs;n++){
+      cx=z.x+3+(n%z.cols)*5; cy=z.y+3+Math.floor(n/z.cols)*9;
+      s+=R(cx,cy,3,6,'#0e0a16')+R(cx,cy,3,1,z.c)+R(cx+1,cy+2,1,2,'#fff1e8')+R(cx,cy+5,3,1,'#4a4058');
+    }
+    s+='</g>';
+  }
+  return '<svg viewBox="0 0 136 84" shape-rendering="crispEdges" role="img" '+
+    'aria-label="Pixel floor plan of the Quarter Drop basement showing five zones">'+s+'</svg>';
+}
+function showZone(i){
+  var z=ZONES[i],h='';
+  h+='<h3 style="color:'+z.c+'">'+z.n+'</h3>';
+  h+='<div class="cnt num">'+pad0(z.cabs,2)+'<small>MACHINES IN THIS ZONE</small></div>';
+  h+='<p>'+z.d+'</p><ul>';
+  for(var k=0;k<z.l.length;k++) h+='<li>'+z.l[k]+'</li>';
+  h+='</ul>';
+  document.getElementById('mapinfo').innerHTML=h;
+}
+
+/* ---------------- tournaments ---------------- */
+var TOURS=[
+ {m:'SEP',d:'12',n:'FRIDAY FIGHTER LADDER',c:'Titan Knuckle &middot; cab 22',
+  p:'Double elimination, 32 slots, first-to-three. Winner stays on the wall until somebody takes it off them.',
+  e:'3 TOKENS',pr:'60% of the pot'},
+ {m:'SEP',d:'19',n:'NEBULA WARDEN ENDURANCE',c:'Nebula Warden &middot; cab 07',
+  p:'One credit. Three lives. Longest run of the night takes it. Bring a chair, this one goes past midnight.',
+  e:'$5 FLAT',pr:'A year of freeplay'},
+ {m:'SEP',d:'26',n:'BLOCKWORKS 40-LINE SPRINT',c:'Blockworks &middot; cab 03',
+  p:'Fastest forty lines. Three attempts each, best time counts, and the clock is the one on the cabinet.',
+  e:'2 TOKENS',pr:'$100 bar tab'},
+ {m:'OCT',d:'03',n:'ASPHALT TIME TRIAL',c:'Asphalt Comet &middot; cab 44',
+  p:'Night stage, three laps, no assists. Wheel is calibrated the morning of and nobody gets to touch it after.',
+  e:'$5 FLAT',pr:'Trophy + wall plaque'},
+ {m:'OCT',d:'10',n:'ALLEY WOLVES 3-UP',c:'Alley Wolves &middot; cab 12',
+  p:'Teams of three, one continue between you, furthest stage wins. Arguments are part of the format.',
+  e:'6 TOKENS',pr:'Three buckets of tokens'},
+ {m:'OCT',d:'31',n:'THE MIDNIGHT LOCK-IN',c:'Every cabinet on the floor',
+  p:'Doors lock at midnight, everything goes freeplay until four in the morning. Costumes get you two dollars off.',
+  e:'$30 DOOR',pr:'Survival, mostly'}
+];
+function renderTours(){
+  var h='',i;
+  for(i=0;i<TOURS.length;i++){
+    var t=TOURS[i];
+    h+='<li class="tour rev">'+
+      '<div class="tour__d"><b>'+t.d+'</b><span>'+t.m+'</span></div>'+
+      '<div><h3>'+t.n+'</h3><p>'+t.p+'</p>'+
+      '<p style="color:var(--g5);font-size:19px">'+t.c+'</p></div>'+
+      '<div class="tour__m"><b>'+t.e+'</b><span>ENTRY</span><span style="color:var(--lime)">'+t.pr+'</span></div>'+
+    '</li>';
+  }
+  document.getElementById('tours').innerHTML=h;
+}
+
+function pageInit(){
+  renderPacks(); buildDP(); renderCalc(40); renderTours();
+  var rg=document.getElementById('calcRange');
+  rg.addEventListener('input',function(){ renderCalc(+rg.value); });
+
+  document.getElementById('mapbox').innerHTML=mapSVG();
+  var lg='';
+  ZONES.forEach(function(z,i){ lg+='<span><i style="background:'+z.c+'"></i>'+z.n+' &middot; '+z.cabs+'</span>'; });
+  lg+='<span><i style="background:#2d2438"></i>CLASSICS WALL &middot; 11</span>';
+  document.getElementById('maplegend').innerHTML=lg;
+  [].forEach.call(document.querySelectorAll('.zone'),function(g){
+    var i=+g.getAttribute('data-z');
+    g.addEventListener('mouseenter',function(){ showZone(i); });
+    g.addEventListener('focus',function(){ showZone(i); });
+    g.addEventListener('click',function(){ showZone(i); });
+    g.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){ showZone(i); e.preventDefault(); }
+    });
+  });
+}
+
+/* run everything only once the whole page script has been parsed */
+if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded',boot);
+var _rt; window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(fillBulbs,200);});
+</script>
+</body>
+</html>

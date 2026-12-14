@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Chronorail — Rolling Stock</title>
+<meta name="description" content="The Meridian consist: Observation Salon, Chronometric Sleeper, the dining car L'Éphémère, Steerage Compartment and the Meridian Class Displacement Locomotive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Josefin+Sans:wght@200;300;400;500;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mid:#0d2b33; --mid-d:#061418; --mid-2:#123a45; --mid-3:#1a5866;
+  --brass:#c08a3e; --brass-lt:#f0d9a0; --brass-dk:#7d5520; --brass-mid:#d9ab63;
+  --ox:#5c2027; --ox-lt:#8e3540;
+  --cream:#f4ead6; --cream-2:#d9cbaa;
+  --dim:#8fa8ad; --dim-2:#63838a;
+  --cy:#5fe3d6; --cy-d:#1f8a80;
+  --disp:'Poiret One','Josefin Sans',ui-sans-serif,system-ui,sans-serif;
+  --deco:'Cinzel Decorative',Georgia,'Times New Roman',serif;
+  --sans:'Josefin Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --nav-h:62px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mid-d);color:var(--cream);font-family:var(--sans);font-size:16.5px;line-height:1.62;font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-variant-numeric:tabular-nums}
+::selection{background:var(--brass);color:#08191d}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:2px}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:400;line-height:1.06}
+p{margin:0}
+svg{display:block}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#08191d}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--brass-mid),var(--brass-dk));border:3px solid #08191d;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--brass-lt)}
+.skip{position:absolute;left:-999px;top:0;z-index:999;background:var(--brass);color:#08191d;padding:10px 16px;font-family:var(--mono);font-size:12px}
+.skip:focus{left:8px;top:8px}
+
+/* nav (shared) */
+.nav{position:fixed;inset:0 0 auto 0;height:var(--nav-h);z-index:400;display:flex;align-items:center;gap:20px;padding:0 clamp(12px,2.6vw,34px);background:linear-gradient(180deg,rgba(6,20,24,.96),rgba(6,20,24,.86));backdrop-filter:blur(12px) saturate(1.3);border-bottom:1px solid rgba(192,138,62,.34);box-shadow:0 1px 0 rgba(240,217,160,.07),0 10px 30px -18px #000}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto}
+.brand .mark{width:32px;height:32px;flex:0 0 auto}
+.bt b{display:block;font-family:var(--deco);font-weight:700;font-size:13.5px;letter-spacing:.18em;color:var(--brass-lt);line-height:1}
+.bt i{display:block;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.38em;color:var(--dim-2);margin-top:3px}
+.links{display:flex;gap:1px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{position:relative;text-decoration:none;color:var(--dim);white-space:nowrap;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;padding:9px 13px 8px;transition:color .25s}
+.links a::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:1px;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.links a:hover{color:var(--cream)}
+.links a:hover::after{transform:scaleX(1)}
+.links a.on{color:var(--brass-lt)}
+.links a.on::after{transform:scaleX(1);background:linear-gradient(90deg,var(--brass-dk),var(--brass-lt),var(--brass-dk))}
+.links a.on::before{content:"◆";position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-size:6px;color:var(--brass)}
+.navclock{flex:0 0 auto;text-align:right;display:none}
+.navclock span{display:block;font-family:var(--mono);font-size:13px;color:var(--cy);letter-spacing:.06em;text-shadow:0 0 12px rgba(95,227,214,.5)}
+.navclock em{display:block;font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.24em;color:var(--dim-2)}
+@media(min-width:1080px){.navclock{display:block}}
+
+.wrap{width:min(1320px,93vw);margin-inline:auto}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.36em;text-transform:uppercase;color:var(--brass);display:flex;align-items:center;gap:11px}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* footer (shared) */
+.foot{margin-top:96px;border-top:1px solid rgba(192,138,62,.28);background:linear-gradient(180deg,#08191d,#040e11);padding:0 0 46px}
+.footband{height:26px;background:repeating-linear-gradient(90deg,rgba(192,138,62,.34) 0 1px,transparent 1px 9px),linear-gradient(180deg,rgba(192,138,62,.12),transparent);border-bottom:1px solid rgba(192,138,62,.2)}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:34px;padding:44px 0 34px}
+.fcols h4{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:14px}
+.fcols a,.fcols li{display:block;font-size:14px;color:var(--dim);text-decoration:none;padding:3px 0;transition:color .2s}
+.fcols a:hover{color:var(--brass-lt)}
+.fcols ul{list-style:none;margin:0;padding:0}
+.fine{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;padding-top:24px;border-top:1px solid rgba(192,138,62,.16);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim-2);text-transform:uppercase}
+.diamondrule{display:flex;align-items:center;gap:12px;color:var(--brass);margin:0 0 4px}
+.diamondrule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(192,138,62,.55),transparent)}
+
+/* ══════════ PAGE: ROLLING STOCK ══════════ */
+.rshero{padding:calc(var(--nav-h) + clamp(40px,6vw,86px)) 0 clamp(20px,3vw,40px);
+  background:linear-gradient(180deg,#0f333d,#061418 78%);border-bottom:1px solid rgba(192,138,62,.22);
+  text-align:center;position:relative;overflow:hidden}
+.rshero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;mix-blend-mode:overlay;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1px,transparent 0);background-size:3px 3px}
+.rshero .eyebrow{justify-content:center}
+.rshero .eyebrow::after{content:"";width:26px;height:1px;background:linear-gradient(270deg,transparent,var(--brass))}
+.rshero h1{font-family:var(--disp);font-size:clamp(40px,10vw,150px);line-height:.86;color:var(--cream);margin:16px 0 12px;letter-spacing:.01em}
+.rshero p{max-width:62ch;margin-inline:auto;color:#b3c6c9;font-size:clamp(15px,1.5vw,18px)}
+
+/* consist strip */
+.consist{padding:26px 0 clamp(34px,5vw,60px);position:relative}
+.consistscroll{min-width:0;overflow-x:auto}
+.consistsvg{min-width:1080px;width:100%;height:auto}
+.cbtn{cursor:pointer}
+.cbtn rect.body,.cbtn path.body{transition:fill .3s,stroke .3s}
+.cbtn:hover .body{stroke:#f0d9a0}
+.cbtn.on .body{stroke:#5fe3d6}
+.cbtn text{transition:fill .3s}
+.cbtn:hover text.lbl{fill:#f4ead6}
+.consistnote{text-align:center;margin-top:12px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim-2)}
+
+/* bays */
+.bay{padding:clamp(46px,7vw,96px) 0;border-top:1px solid rgba(192,138,62,.16);position:relative}
+.bay:nth-child(even){background:linear-gradient(180deg,rgba(18,58,69,.28),transparent)}
+.baygrid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,3.4vw,48px);align-items:start}
+@media(min-width:960px){
+  .baygrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bay.flip .baytext{order:2}
+}
+.baynum{font-family:var(--deco);font-size:clamp(58px,11vw,150px);line-height:.8;color:transparent;
+  -webkit-text-stroke:1px rgba(192,138,62,.55);letter-spacing:.02em;margin-bottom:6px;display:block}
+.baytext{min-width:0}
+.baytext h2{font-family:var(--disp);font-size:clamp(28px,4vw,52px);color:var(--cream);margin:0 0 6px}
+.baytext .sub{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--cy);margin-bottom:16px}
+.baytext p{color:#b0c3c6;font-size:15.4px;margin-bottom:16px;max-width:56ch}
+.amen{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 18px}
+.amen li{display:flex;gap:9px;padding:6px 0;font-size:13.6px;color:var(--dim);border-bottom:1px solid rgba(192,138,62,.1)}
+.amen li::before{content:"◆";color:var(--brass);font-size:6.5px;line-height:2.1;flex:0 0 auto}
+.drawwrap{min-width:0;border:1px solid rgba(192,138,62,.3);background:linear-gradient(180deg,rgba(10,33,41,.9),rgba(6,20,24,.9));padding:12px}
+.drawwrap .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--brass);padding:4px 4px 10px;display:flex;justify-content:space-between}
+.drawscroll{min-width:0;overflow-x:auto}
+.draw{min-width:640px;width:100%;height:auto}
+.spec{width:100%;border-collapse:collapse;margin-top:18px;font-size:13.4px}
+.spec th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim-2);
+  padding:8px 0;border-bottom:1px solid rgba(192,138,62,.14);width:46%;font-weight:400}
+.spec td{padding:8px 0;border-bottom:1px solid rgba(192,138,62,.14);color:var(--cream-2);font-family:var(--mono);font-size:12.5px;text-align:right}
+
+/* cross-section */
+.xsec{padding:clamp(52px,8vw,110px) 0 0}
+.xhead{text-align:center;max-width:660px;margin:0 auto clamp(26px,4vw,44px)}
+.xhead .eyebrow{justify-content:center}
+.xhead .eyebrow::after{content:"";width:26px;height:1px;background:linear-gradient(270deg,transparent,var(--brass))}
+.xhead h2{font-family:var(--disp);font-size:clamp(30px,5vw,66px);color:var(--cream);margin:14px 0 10px}
+.xhead p{color:var(--dim);font-size:15px}
+.xgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:center}
+@media(min-width:900px){.xgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+.xstage{min-width:0;border:1px solid rgba(192,138,62,.3);background:radial-gradient(70% 90% at 50% 40%,#123a45,#061418);padding:16px}
+.zone{cursor:crosshair}
+.zone .fillz{fill:transparent;transition:fill .25s}
+.zone:hover .fillz,.zone.on .fillz{fill:rgba(95,227,214,.18)}
+.zone .outl{transition:stroke .25s,stroke-width .25s}
+.zone:hover .outl,.zone.on .outl{stroke:#5fe3d6;stroke-width:2}
+.xread{min-width:0;border:1px solid rgba(192,138,62,.3);background:linear-gradient(180deg,rgba(18,58,69,.5),rgba(6,20,24,.75));padding:24px;min-height:230px}
+.xread .num{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--brass)}
+.xread h3{font-family:var(--deco);font-size:clamp(19px,2.4vw,27px);color:var(--brass-lt);margin:10px 0 10px;letter-spacing:.04em}
+.xread p{color:#b6c8cb;font-size:14.8px}
+.xread dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;font-family:var(--mono);font-size:11px}
+.xread dt{color:var(--dim-2);letter-spacing:.08em;text-transform:uppercase}
+.xread dd{margin:0;color:var(--cream-2)}
+.zonelist{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.zonelist button{background:transparent;border:1px solid rgba(192,138,62,.3);color:var(--dim-2);cursor:pointer;
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:6px 9px;transition:all .25s}
+.zonelist button:hover,.zonelist button.on{border-color:var(--cy);color:var(--cy)}
+
+/* engine cutaway */
+.engine{padding:clamp(52px,8vw,110px) 0 0}
+.engwrap{min-width:0;border:1px solid rgba(192,138,62,.34);background:linear-gradient(180deg,rgba(10,33,41,.92),rgba(6,20,24,.96));padding:clamp(14px,2vw,24px)}
+.engscroll{min-width:0;overflow-x:auto}
+.engsvg{min-width:900px;width:100%;height:auto}
+.part{cursor:pointer}
+.part .pfill{transition:fill .25s}
+.part:hover .pfill,.part.on .pfill{fill:rgba(95,227,214,.22)}
+.part .lead{transition:stroke .25s}
+.part:hover .lead,.part.on .lead{stroke:#5fe3d6}
+.part .tag{transition:fill .25s}
+.part:hover .tag,.part.on .tag{fill:#5fe3d6}
+@keyframes gear1{to{transform:rotate(360deg)}}
+@keyframes gear2{to{transform:rotate(-360deg)}}
+.engpanel{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:20px}
+@media(min-width:800px){.engpanel{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
+.partread{min-width:0;border-top:1px solid rgba(192,138,62,.26);padding-top:18px}
+.partread .num{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--brass)}
+.partread h3{font-family:var(--deco);font-size:22px;color:var(--brass-lt);margin:8px 0 10px}
+.partread p{color:#b6c8cb;font-size:14.6px;max-width:62ch}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.gauge{border:1px solid rgba(192,138,62,.26);padding:12px;text-align:center}
+.gauge em{font-style:normal;display:block;font-family:var(--mono);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim-2)}
+.gauge b{display:block;font-family:var(--mono);font-size:20px;color:var(--cy);margin-top:6px}
+.gauge span{display:block;font-family:var(--mono);font-size:9px;color:var(--dim-2);margin-top:2px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Meridian Chronorail — home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#7d5520"/></linearGradient></defs>
+      <path d="M20 1.6 36.4 11v18L20 38.4 3.6 29V11z" fill="none" stroke="url(#bg1)" stroke-width="1.5"/>
+      <g stroke="url(#bg1)" stroke-width=".8" opacity=".65"><path d="M20 5v30M7.5 12.5 32.5 27.5M32.5 12.5 7.5 27.5"/></g>
+      <path d="M12.5 26V14l7.5 8 7.5-8v12" fill="none" stroke="#f0d9a0" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="1.6" fill="#5fe3d6"/>
+    </svg>
+    <span class="bt"><b>MERIDIAN</b><i>CHRONORAIL</i></span>
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="./index.html">Concourse</a>
+    <a href="./routes.html">Network</a>
+    <a href="./timetable.html">Timetable</a>
+    <a href="./carriages.html" class="on" aria-current="page">Rolling Stock</a>
+    <a href="./regulations.html">Regulations</a>
+  </nav>
+  <div class="navclock"><span id="navClock">00:00:00</span><em>Meridian Standard</em></div>
+</header>
+
+<main id="main">
+
+<section class="rshero">
+  <div class="wrap">
+    <p class="eyebrow">The Consist</p>
+    <h1>Rolling Stock</h1>
+    <p>Five vehicle types, built to Meridian gauge by the Vaux &amp; Hollander works at Kirchendorf, and rebuilt on a twelve-year cycle. Every panel is brass-bound, every window is triple-laminated against chronal shear, and every seat faces the direction of displacement — because the alternative makes people ill in ways medicine has no name for.</p>
+  </div>
+</section>
+
+<!-- ══════════ CONSIST STRIP ══════════ -->
+<section class="consist wrap" aria-labelledby="consH">
+  <h2 id="consH" style="position:absolute;left:-9999px">Train formation</h2>
+  <div class="consistscroll">
+    <svg class="consistsvg" viewBox="0 0 1140 150" role="img" aria-label="Formation diagram: locomotive, observation salon, dining car, sleeper and steerage compartment, coupled in order.">
+      <defs>
+        <linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+        <linearGradient id="cbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c525f"/><stop offset=".55" stop-color="#123a45"/><stop offset="1" stop-color="#0a2129"/></linearGradient>
+      </defs>
+      <!-- rail -->
+      <path d="M10 118h1120" stroke="url(#cb)" stroke-width="2"/>
+      <g stroke="rgba(192,138,62,.3)" stroke-width="1">
+        <path d="M20 118v10M60 118v10M100 118v10M140 118v10M180 118v10M220 118v10M260 118v10M300 118v10M340 118v10M380 118v10M420 118v10M460 118v10M500 118v10M540 118v10M580 118v10M620 118v10M660 118v10M700 118v10M740 118v10M780 118v10M820 118v10M860 118v10M900 118v10M940 118v10M980 118v10M1020 118v10M1060 118v10M1100 118v10"/>
+      </g>
+      <!-- locomotive -->
+      <a href="#bay5"><g class="cbtn" data-b="bay5" aria-label="Jump to the Meridian Class Displacement Locomotive">
+        <path class="body" d="M20 112V64c0-18 12-30 34-34l40-8c16-3 30 2 40 12l26 26v52z" fill="url(#cbody)" stroke="url(#cb)" stroke-width="1.6"/>
+        <path d="M42 60h60M42 70h68" stroke="rgba(240,217,160,.35)" stroke-width="1"/>
+        <circle cx="118" cy="72" r="9" fill="none" stroke="#5fe3d6" stroke-width="1.4"/><circle cx="118" cy="72" r="3" fill="#5fe3d6"/>
+        <rect x="30" y="86" width="110" height="8" fill="#5c2027"/>
+        <circle cx="46" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="72" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="112" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <text class="lbl" x="80" y="144" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#7e9ba1" letter-spacing="1.6">ENGINE</text>
+      </g></a>
+      <!-- observation salon -->
+      <a href="#bay1"><g class="cbtn" data-b="bay1" aria-label="Jump to the Observation Salon">
+        <path class="body" d="M172 112V60c0-8 6-14 14-14h180c8 0 14 6 14 14v52z" fill="url(#cbody)" stroke="url(#cb)" stroke-width="1.6"/>
+        <path d="M182 58h188" stroke="rgba(240,217,160,.3)"/>
+        <g fill="#0b2c34" stroke="rgba(95,227,214,.5)" stroke-width=".9">
+          <rect x="188" y="64" width="42" height="20" rx="3"/><rect x="238" y="64" width="42" height="20" rx="3"/>
+          <rect x="288" y="64" width="42" height="20" rx="3"/><rect x="338" y="64" width="26" height="20" rx="3"/>
+        </g>
+        <rect x="176" y="90" width="204" height="7" fill="#5c2027"/>
+        <circle cx="204" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="228" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="324" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="348" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <text class="lbl" x="276" y="144" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#7e9ba1" letter-spacing="1.6">SALON</text>
+      </g></a>
+      <!-- dining -->
+      <a href="#bay3"><g class="cbtn" data-b="bay3" aria-label="Jump to the dining car L'Éphémère">
+        <path class="body" d="M394 112V60c0-8 6-14 14-14h180c8 0 14 6 14 14v52z" fill="url(#cbody)" stroke="url(#cb)" stroke-width="1.6"/>
+        <path d="M470 46v-12h12v12" fill="none" stroke="url(#cb)" stroke-width="1.6"/>
+        <g fill="#0b2c34" stroke="rgba(240,217,160,.45)" stroke-width=".9">
+          <path d="M410 84V72a10 10 0 0 1 20 0v12z"/><path d="M440 84V72a10 10 0 0 1 20 0v12z"/>
+          <path d="M500 84V72a10 10 0 0 1 20 0v12z"/><path d="M530 84V72a10 10 0 0 1 20 0v12z"/>
+          <path d="M560 84V72a10 10 0 0 1 20 0v12z"/>
+        </g>
+        <rect x="398" y="90" width="204" height="7" fill="#5c2027"/>
+        <circle cx="426" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="450" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="546" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="570" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <text class="lbl" x="498" y="144" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#7e9ba1" letter-spacing="1.6">DINING</text>
+      </g></a>
+      <!-- sleeper -->
+      <a href="#bay2"><g class="cbtn" data-b="bay2" aria-label="Jump to the Chronometric Sleeper">
+        <path class="body" d="M616 112V60c0-8 6-14 14-14h180c8 0 14 6 14 14v52z" fill="url(#cbody)" stroke="url(#cb)" stroke-width="1.6"/>
+        <g fill="#0b2c34" stroke="rgba(240,217,160,.4)" stroke-width=".9">
+          <rect x="628" y="64" width="24" height="18" rx="2"/><rect x="658" y="64" width="24" height="18" rx="2"/>
+          <rect x="688" y="64" width="24" height="18" rx="2"/><rect x="718" y="64" width="24" height="18" rx="2"/>
+          <rect x="748" y="64" width="24" height="18" rx="2"/><rect x="778" y="64" width="24" height="18" rx="2"/>
+        </g>
+        <rect x="620" y="90" width="204" height="7" fill="#5c2027"/>
+        <circle cx="648" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="672" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="768" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="792" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <text class="lbl" x="720" y="144" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#7e9ba1" letter-spacing="1.6">SLEEPER</text>
+      </g></a>
+      <!-- steerage -->
+      <a href="#bay4"><g class="cbtn" data-b="bay4" aria-label="Jump to the Steerage Compartment">
+        <path class="body" d="M838 112V62c0-6 5-11 11-11h258c6 0 11 5 11 11v50z" fill="url(#cbody)" stroke="url(#cb)" stroke-width="1.6"/>
+        <g fill="#0b2c34" stroke="rgba(240,217,160,.28)" stroke-width=".8">
+          <rect x="850" y="62" width="18" height="14"/><rect x="876" y="62" width="18" height="14"/><rect x="902" y="62" width="18" height="14"/>
+          <rect x="928" y="62" width="18" height="14"/><rect x="954" y="62" width="18" height="14"/><rect x="980" y="62" width="18" height="14"/>
+          <rect x="1006" y="62" width="18" height="14"/><rect x="1032" y="62" width="18" height="14"/><rect x="1058" y="62" width="18" height="14"/>
+        </g>
+        <g fill="rgba(192,138,62,.4)"><circle cx="852" cy="100" r="1.6"/><circle cx="882" cy="100" r="1.6"/><circle cx="912" cy="100" r="1.6"/><circle cx="942" cy="100" r="1.6"/><circle cx="972" cy="100" r="1.6"/><circle cx="1002" cy="100" r="1.6"/><circle cx="1032" cy="100" r="1.6"/><circle cx="1062" cy="100" r="1.6"/><circle cx="1092" cy="100" r="1.6"/></g>
+        <rect x="842" y="86" width="272" height="6" fill="#5c2027"/>
+        <circle cx="874" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="898" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="1056" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <circle cx="1080" cy="112" r="9" fill="#08202a" stroke="url(#cb)" stroke-width="1.6"/>
+        <text class="lbl" x="978" y="144" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#7e9ba1" letter-spacing="1.6">STEERAGE</text>
+      </g></a>
+      <!-- couplings -->
+      <g stroke="url(#cb)" stroke-width="2"><path d="M146 104h26M380 104h14M602 104h14M824 104h14"/></g>
+      <text x="570" y="24" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="11" fill="#c08a3e" letter-spacing="6">FORMATION 4·A — STANDARD RAKE</text>
+    </svg>
+  </div>
+  <p class="consistnote">Select a vehicle to jump to its plate · 178 m over buffers · tare 412 t</p>
+</section>
+
+<!-- ══════════ BAY I — OBSERVATION SALON ══════════ -->
+<article class="bay" id="bay1">
+  <div class="wrap baygrid">
+    <div class="baytext reveal">
+      <span class="baynum">I</span>
+      <h2>Observation Salon</h2>
+      <p class="sub">Belvédère Class · Vehicles 401–408</p>
+      <p>The forward vehicle, and the reason people book eighteen months ahead. Six metres of curved laminate glass wrap the leading end so that the timeline arrives visually before it arrives physically — a phenomenon the Company describes in its brochures as "the approach", and which its engineers describe as "the reason we replaced the glass".</p>
+      <p>Twenty-one armchairs on a stepped deck, each on its own gimbal so that the horizon stays level through a displacement. Marquetry panels in walnut and satinwood depict the network as it stood in 1913. Do not touch the marquetry.</p>
+      <ul class="amen">
+        <li>Panoramic laminate glazing</li>
+        <li>Gimballed armchairs, 21</li>
+        <li>Steward call at every seat</li>
+        <li>Private promenade deck</li>
+        <li>Chronoscope viewing rail</li>
+        <li>Library of period newspapers</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="drawwrap">
+        <p class="lbl"><span>Elevation &amp; Plan · 1:120</span><span>Drg. VH-401/E</span></p>
+        <div class="drawscroll">
+          <svg class="draw" viewBox="0 0 700 300" role="img" aria-label="Side elevation and interior plan of the Observation Salon, showing panoramic glazing at the leading end and three ranks of armchairs.">
+            <defs>
+              <linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+              <linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e5866"/><stop offset=".5" stop-color="#123a45"/><stop offset="1" stop-color="#0a2129"/></linearGradient>
+            </defs>
+            <!-- elevation -->
+            <path d="M40 130V60c0-10 8-18 18-18h520c22 0 42 14 58 34l24 30v24z" fill="url(#s1)" stroke="url(#b1)" stroke-width="1.8"/>
+            <path d="M48 56h570" stroke="rgba(240,217,160,.34)" stroke-width="1"/>
+            <path d="M40 100h620" stroke="url(#b1)" stroke-width="1.2"/>
+            <rect x="40" y="104" width="620" height="10" fill="#5c2027"/>
+            <text x="350" y="112" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="7" fill="#f0d9a0" letter-spacing="4">MERIDIAN CHRONORAIL</text>
+            <g fill="#0a2d36" stroke="rgba(95,227,214,.5)" stroke-width="1">
+              <rect x="60" y="64" width="58" height="30" rx="3"/><rect x="126" y="64" width="58" height="30" rx="3"/>
+              <rect x="192" y="64" width="58" height="30" rx="3"/><rect x="258" y="64" width="58" height="30" rx="3"/>
+              <rect x="324" y="64" width="58" height="30" rx="3"/><rect x="390" y="64" width="58" height="30" rx="3"/>
+              <rect x="456" y="64" width="58" height="30" rx="3"/>
+            </g>
+            <path d="M524 94V64c0-10 8-18 18-18h30c18 0 34 12 48 30l18 22z" fill="rgba(95,227,214,.14)" stroke="#5fe3d6" stroke-width="1.3"/>
+            <g stroke="rgba(192,138,62,.5)" stroke-width=".8"><path d="M546 46v48M572 46v48M598 56v38"/></g>
+            <!-- bogies -->
+            <g fill="#08202a" stroke="url(#b1)" stroke-width="1.4">
+              <circle cx="110" cy="130" r="13"/><circle cx="150" cy="130" r="13"/>
+              <circle cx="530" cy="130" r="13"/><circle cx="570" cy="130" r="13"/>
+            </g>
+            <path d="M90 118h90M510 118h90" stroke="url(#b1)" stroke-width="2"/>
+            <path d="M20 143h660" stroke="url(#b1)" stroke-width="1.6"/>
+            <text x="350" y="160" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">ELEVATION — LEADING END TO RIGHT · 23.4 m</text>
+            <!-- plan -->
+            <rect x="40" y="192" width="620" height="76" rx="30" fill="#0a2129" stroke="url(#b1)" stroke-width="1.6"/>
+            <path d="M40 230h620" stroke="rgba(95,227,214,.18)" stroke-width="16"/>
+            <text x="60" y="234" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#4f7078" letter-spacing="1.6">AISLE</text>
+            <g fill="#14434a" stroke="#2f7a80" stroke-width="1">
+              <rect x="112" y="200" width="26" height="22" rx="3"/><rect x="146" y="200" width="26" height="22" rx="3"/>
+              <rect x="180" y="200" width="26" height="22" rx="3"/><rect x="214" y="200" width="26" height="22" rx="3"/>
+              <rect x="248" y="200" width="26" height="22" rx="3"/><rect x="282" y="200" width="26" height="22" rx="3"/>
+              <rect x="316" y="200" width="26" height="22" rx="3"/>
+              <rect x="112" y="240" width="26" height="22" rx="3"/><rect x="146" y="240" width="26" height="22" rx="3"/>
+              <rect x="180" y="240" width="26" height="22" rx="3"/><rect x="214" y="240" width="26" height="22" rx="3"/>
+              <rect x="248" y="240" width="26" height="22" rx="3"/><rect x="282" y="240" width="26" height="22" rx="3"/>
+              <rect x="316" y="240" width="26" height="22" rx="3"/>
+            </g>
+            <g fill="#14434a" stroke="#2f7a80" stroke-width="1">
+              <rect x="380" y="200" width="30" height="24" rx="4"/><rect x="420" y="200" width="30" height="24" rx="4"/>
+              <rect x="460" y="200" width="30" height="24" rx="4"/><rect x="500" y="200" width="30" height="24" rx="4"/>
+              <rect x="380" y="238" width="30" height="24" rx="4"/><rect x="420" y="238" width="30" height="24" rx="4"/>
+              <rect x="460" y="238" width="30" height="24" rx="4"/>
+            </g>
+            <path d="M556 196a44 44 0 0 1 0 68" fill="none" stroke="#5fe3d6" stroke-width="1.4"/>
+            <text x="600" y="234" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#5fe3d6" letter-spacing="1.4">OBS. NOSE</text>
+            <rect x="52" y="198" width="42" height="66" rx="4" fill="none" stroke="rgba(192,138,62,.45)"/>
+            <text x="73" y="234" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7" fill="#7d9aa1" letter-spacing="1.2">VEST.</text>
+            <text x="350" y="288" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">INTERIOR PLAN — 21 GIMBALLED ARMCHAIRS</text>
+          </svg>
+        </div>
+      </div>
+      <table class="spec">
+        <caption style="position:absolute;left:-9999px">Observation Salon specification</caption>
+        <tbody>
+        <tr><th scope="row">Length over buffers</th><td>23.4 m</td></tr>
+        <tr><th scope="row">Tare weight</th><td>61.2 t</td></tr>
+        <tr><th scope="row">Seated capacity</th><td>21</td></tr>
+        <tr><th scope="row">Bogies</th><td>2 × VH gimbal-damped</td></tr>
+        <tr><th scope="row">Coil draw at displacement</th><td>440 kΩ·s</td></tr>
+        <tr><th scope="row">Glazing</th><td>Triple laminate, 48 mm</td></tr>
+        <tr><th scope="row">Built</th><td>Vaux &amp; Hollander, 1931</td></tr>
+        <tr><th scope="row">Last rebuild</th><td>Meridian Works, 2019</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+
+<!-- ══════════ BAY II — SLEEPER ══════════ -->
+<article class="bay flip" id="bay2">
+  <div class="wrap baygrid">
+    <div class="baytext reveal">
+      <span class="baynum">II</span>
+      <h2>Chronometric Sleeper</h2>
+      <p class="sub">Nocturne Class · Vehicles 512–531</p>
+      <p>Eleven compartments, forty-four berths, and a corridor lined in oxblood leather that has absorbed a century of conversations it is not at liberty to repeat. Each berth carries its own chronometer, wound nightly by the attendant, and each chronometer is checked against the Master before the train is released.</p>
+      <p>Sleeping through a displacement is permitted and indeed encouraged; the Company holds that the passenger who dreams through the fourteenth century arrives in a better humour than the one who watches it.</p>
+      <ul class="amen">
+        <li>11 compartments, 44 berths</li>
+        <li>Individual chronometers</li>
+        <li>Oxblood leather corridor</li>
+        <li>Night attendant, two per car</li>
+        <li>Stabilised bunk gimbals</li>
+        <li>Morning chronogram service</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="drawwrap">
+        <p class="lbl"><span>Elevation &amp; Plan · 1:120</span><span>Drg. VH-512/E</span></p>
+        <div class="drawscroll">
+          <svg class="draw" viewBox="0 0 700 300" role="img" aria-label="Side elevation and interior plan of the Chronometric Sleeper, showing eleven compartments off a side corridor.">
+            <defs><linearGradient id="b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+            <linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e5866"/><stop offset=".5" stop-color="#123a45"/><stop offset="1" stop-color="#0a2129"/></linearGradient></defs>
+            <rect x="40" y="44" width="620" height="86" rx="14" fill="url(#s2)" stroke="url(#b2)" stroke-width="1.8"/>
+            <path d="M40 58h620" stroke="rgba(240,217,160,.3)"/>
+            <g fill="#0a2d36" stroke="rgba(240,217,160,.45)" stroke-width=".9">
+              <rect x="58" y="66" width="34" height="26" rx="2"/><rect x="100" y="66" width="34" height="26" rx="2"/>
+              <rect x="142" y="66" width="34" height="26" rx="2"/><rect x="184" y="66" width="34" height="26" rx="2"/>
+              <rect x="226" y="66" width="34" height="26" rx="2"/><rect x="268" y="66" width="34" height="26" rx="2"/>
+              <rect x="310" y="66" width="34" height="26" rx="2"/><rect x="352" y="66" width="34" height="26" rx="2"/>
+              <rect x="394" y="66" width="34" height="26" rx="2"/><rect x="436" y="66" width="34" height="26" rx="2"/>
+              <rect x="478" y="66" width="34" height="26" rx="2"/>
+            </g>
+            <rect x="530" y="60" width="112" height="36" rx="3" fill="#0a2129" stroke="rgba(192,138,62,.5)"/>
+            <text x="586" y="82" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#7d9aa1" letter-spacing="1.6">ATTENDANT</text>
+            <!-- roof vents -->
+            <g stroke="url(#b2)" stroke-width="1.2"><path d="M80 44v-8M160 44v-8M240 44v-8M320 44v-8M400 44v-8M480 44v-8"/></g>
+            <rect x="40" y="100" width="620" height="10" fill="#5c2027"/>
+            <text x="350" y="108" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="7" fill="#f0d9a0" letter-spacing="4">CHRONOMETRIC SLEEPER</text>
+            <g fill="#08202a" stroke="url(#b2)" stroke-width="1.4">
+              <circle cx="110" cy="130" r="13"/><circle cx="150" cy="130" r="13"/>
+              <circle cx="530" cy="130" r="13"/><circle cx="570" cy="130" r="13"/>
+            </g>
+            <path d="M90 118h90M510 118h90" stroke="url(#b2)" stroke-width="2"/>
+            <path d="M20 143h660" stroke="url(#b2)" stroke-width="1.6"/>
+            <text x="350" y="160" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">ELEVATION · 22.8 m · 11 COMPARTMENTS</text>
+            <!-- plan -->
+            <rect x="40" y="192" width="620" height="76" rx="8" fill="#0a2129" stroke="url(#b2)" stroke-width="1.6"/>
+            <path d="M40 254h620" stroke="rgba(92,32,39,.6)" stroke-width="16"/>
+            <text x="350" y="258" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#c99aa0" letter-spacing="1.8">SIDE CORRIDOR — OXBLOOD LEATHER</text>
+            <g fill="#14434a" stroke="#2f7a80" stroke-width="1">
+              <rect x="58" y="198" width="46" height="42" rx="2"/><rect x="108" y="198" width="46" height="42" rx="2"/>
+              <rect x="158" y="198" width="46" height="42" rx="2"/><rect x="208" y="198" width="46" height="42" rx="2"/>
+              <rect x="258" y="198" width="46" height="42" rx="2"/><rect x="308" y="198" width="46" height="42" rx="2"/>
+              <rect x="358" y="198" width="46" height="42" rx="2"/><rect x="408" y="198" width="46" height="42" rx="2"/>
+              <rect x="458" y="198" width="46" height="42" rx="2"/><rect x="508" y="198" width="46" height="42" rx="2"/>
+              <rect x="558" y="198" width="46" height="42" rx="2"/>
+            </g>
+            <g fill="#5f8188" font-family="'IBM Plex Mono',monospace" font-size="8" text-anchor="middle">
+              <text x="81" y="223">1</text><text x="131" y="223">2</text><text x="181" y="223">3</text><text x="231" y="223">4</text>
+              <text x="281" y="223">5</text><text x="331" y="223">6</text><text x="381" y="223">7</text><text x="431" y="223">8</text>
+              <text x="481" y="223">9</text><text x="531" y="223">10</text><text x="581" y="223">11</text>
+            </g>
+            <text x="350" y="288" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">INTERIOR PLAN — 44 BERTHS, FOUR PER COMPARTMENT</text>
+          </svg>
+        </div>
+      </div>
+      <table class="spec">
+        <caption style="position:absolute;left:-9999px">Chronometric Sleeper specification</caption>
+        <tbody>
+        <tr><th scope="row">Length over buffers</th><td>22.8 m</td></tr>
+        <tr><th scope="row">Tare weight</th><td>58.7 t</td></tr>
+        <tr><th scope="row">Berths</th><td>44 (11 × 4)</td></tr>
+        <tr><th scope="row">Bogies</th><td>2 × VH stabilised</td></tr>
+        <tr><th scope="row">Coil draw at displacement</th><td>390 kΩ·s</td></tr>
+        <tr><th scope="row">Chronometers carried</th><td>44 + 2 master</td></tr>
+        <tr><th scope="row">Built</th><td>Vaux &amp; Hollander, 1936</td></tr>
+        <tr><th scope="row">Last rebuild</th><td>Meridian Works, 2021</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+
+<!-- ══════════ BAY III — DINING ══════════ -->
+<article class="bay" id="bay3">
+  <div class="wrap baygrid">
+    <div class="baytext reveal">
+      <span class="baynum">III</span>
+      <h2>Dining Car <em style="font-style:normal;color:var(--brass-lt)">L&rsquo;Éphémère</em></h2>
+      <p class="sub">Single Vehicle · No. 600</p>
+      <p>Thirty-eight covers under nine arched windows, a galley that produces four services a day, and a wine list organised by vintage rather than by year of consumption — a distinction that matters enormously aboard this train and nowhere else.</p>
+      <p>The kitchen operates on a fixed local time regardless of displacement, which means the soufflé is timed against the Master Chronometer and not against the century outside. Chef Bellay has never lost one. She would like this noted.</p>
+      <ul class="amen">
+        <li>38 covers, two sittings</li>
+        <li>Nine arched windows</li>
+        <li>Galley on fixed local time</li>
+        <li>Cellar of 340 bottles</li>
+        <li>Captain's table, seats six</li>
+        <li>Silver service throughout</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="drawwrap">
+        <p class="lbl"><span>Elevation &amp; Plan · 1:120</span><span>Drg. VH-600/E</span></p>
+        <div class="drawscroll">
+          <svg class="draw" viewBox="0 0 700 300" role="img" aria-label="Side elevation and interior plan of the dining car L'Éphémère, showing arched windows, tables for two and four, and the galley.">
+            <defs><linearGradient id="b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+            <linearGradient id="s3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e5866"/><stop offset=".5" stop-color="#123a45"/><stop offset="1" stop-color="#0a2129"/></linearGradient></defs>
+            <rect x="40" y="42" width="620" height="88" rx="14" fill="url(#s3)" stroke="url(#b3)" stroke-width="1.8"/>
+            <path d="M300 42v-14h16v14M330 42v-10h10v10" fill="none" stroke="url(#b3)" stroke-width="1.4"/>
+            <g fill="#0a2d36" stroke="rgba(240,217,160,.5)" stroke-width="1">
+              <path d="M58 94V72a17 17 0 0 1 34 0v22z"/><path d="M104 94V72a17 17 0 0 1 34 0v22z"/>
+              <path d="M150 94V72a17 17 0 0 1 34 0v22z"/><path d="M196 94V72a17 17 0 0 1 34 0v22z"/>
+              <path d="M242 94V72a17 17 0 0 1 34 0v22z"/><path d="M288 94V72a17 17 0 0 1 34 0v22z"/>
+              <path d="M334 94V72a17 17 0 0 1 34 0v22z"/><path d="M380 94V72a17 17 0 0 1 34 0v22z"/>
+              <path d="M426 94V72a17 17 0 0 1 34 0v22z"/>
+            </g>
+            <rect x="486" y="62" width="156" height="34" rx="3" fill="#0d2b33" stroke="rgba(192,138,62,.55)"/>
+            <g stroke="rgba(192,138,62,.4)" stroke-width=".8"><path d="M510 62v34M540 62v34M570 62v34M600 62v34"/></g>
+            <text x="564" y="112" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#8fa8ad" letter-spacing="1.6">GALLEY</text>
+            <rect x="40" y="100" width="440" height="10" fill="#5c2027"/>
+            <text x="260" y="108" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="7.5" fill="#f0d9a0" letter-spacing="5">L&#8217;ÉPHÉMÈRE</text>
+            <g fill="#08202a" stroke="url(#b3)" stroke-width="1.4">
+              <circle cx="110" cy="130" r="13"/><circle cx="150" cy="130" r="13"/>
+              <circle cx="530" cy="130" r="13"/><circle cx="570" cy="130" r="13"/>
+            </g>
+            <path d="M90 118h90M510 118h90" stroke="url(#b3)" stroke-width="2"/>
+            <path d="M20 143h660" stroke="url(#b3)" stroke-width="1.6"/>
+            <text x="350" y="160" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">ELEVATION · 23.0 m · NINE ARCHED LIGHTS</text>
+            <!-- plan -->
+            <rect x="40" y="188" width="620" height="80" rx="10" fill="#0a2129" stroke="url(#b3)" stroke-width="1.6"/>
+            <path d="M40 228h440" stroke="rgba(95,227,214,.16)" stroke-width="15"/>
+            <g fill="none" stroke="#c08a3e" stroke-width="1.1">
+              <rect x="62" y="194" width="40" height="26" rx="2"/><rect x="114" y="194" width="40" height="26" rx="2"/>
+              <rect x="166" y="194" width="40" height="26" rx="2"/><rect x="218" y="194" width="40" height="26" rx="2"/>
+              <rect x="270" y="194" width="40" height="26" rx="2"/><rect x="322" y="194" width="40" height="26" rx="2"/>
+              <rect x="62" y="238" width="40" height="26" rx="2"/><rect x="114" y="238" width="40" height="26" rx="2"/>
+              <rect x="166" y="238" width="40" height="26" rx="2"/><rect x="218" y="238" width="40" height="26" rx="2"/>
+              <rect x="270" y="238" width="40" height="26" rx="2"/><rect x="322" y="238" width="40" height="26" rx="2"/>
+            </g>
+            <rect x="380" y="194" width="88" height="70" rx="4" fill="none" stroke="#5fe3d6" stroke-width="1.3"/>
+            <text x="424" y="233" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#5fe3d6" letter-spacing="1.2">CAPTAIN&#8217;S</text>
+            <rect x="486" y="194" width="156" height="70" rx="4" fill="rgba(192,138,62,.09)" stroke="rgba(192,138,62,.5)"/>
+            <text x="564" y="226" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#c08a3e" letter-spacing="1.4">GALLEY &amp; CELLAR</text>
+            <text x="564" y="242" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7" fill="#7d9aa1" letter-spacing="1.2">340 BOTTLES</text>
+            <text x="350" y="288" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">INTERIOR PLAN — 38 COVERS</text>
+          </svg>
+        </div>
+      </div>
+      <table class="spec">
+        <caption style="position:absolute;left:-9999px">Dining car specification</caption>
+        <tbody>
+        <tr><th scope="row">Length over buffers</th><td>23.0 m</td></tr>
+        <tr><th scope="row">Tare weight</th><td>64.9 t</td></tr>
+        <tr><th scope="row">Covers</th><td>38 (two sittings)</td></tr>
+        <tr><th scope="row">Galley</th><td>Fixed local time, 4 services</td></tr>
+        <tr><th scope="row">Cellar capacity</th><td>340 bottles</td></tr>
+        <tr><th scope="row">Coil draw at displacement</th><td>410 kΩ·s</td></tr>
+        <tr><th scope="row">Built</th><td>Vaux &amp; Hollander, 1929</td></tr>
+        <tr><th scope="row">Last rebuild</th><td>Meridian Works, 2023</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+
+<!-- ══════════ BAY IV — STEERAGE ══════════ -->
+<article class="bay flip" id="bay4">
+  <div class="wrap baygrid">
+    <div class="baytext reveal">
+      <span class="baynum">IV</span>
+      <h2>Steerage Compartment</h2>
+      <p class="sub">Commuter Class · Vehicles 700–748</p>
+      <p>Fifty-six numbered places on varnished benches, high windows, riveted panelling and no pretence whatsoever. It is the cheapest way across five thousand years and the only carriage where passengers routinely talk to one another, which the Company regards as an acceptable risk.</p>
+      <p>The chronal shielding is identical to that fitted in the Salon. What differs is the upholstery, the carpet and the number of people prepared to admit they travelled this way.</p>
+      <ul class="amen">
+        <li>56 numbered bench places</li>
+        <li>Buffet counter, 06:00–23:00</li>
+        <li>Shared temporal locker, 12 kg</li>
+        <li>High clerestory lights</li>
+        <li>Full chronal shielding</li>
+        <li>Standing permitted at the ends</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="drawwrap">
+        <p class="lbl"><span>Elevation &amp; Plan · 1:120</span><span>Drg. VH-700/E</span></p>
+        <div class="drawscroll">
+          <svg class="draw" viewBox="0 0 700 300" role="img" aria-label="Side elevation and interior plan of the Steerage Compartment, showing high windows, riveted panels and bench seating.">
+            <defs><linearGradient id="b4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+            <linearGradient id="s4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17495a"/><stop offset=".5" stop-color="#0f333d"/><stop offset="1" stop-color="#081d24"/></linearGradient>
+            <pattern id="riv" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.5" fill="rgba(192,138,62,.5)"/></pattern></defs>
+            <rect x="40" y="46" width="620" height="84" rx="8" fill="url(#s4)" stroke="url(#b4)" stroke-width="1.8"/>
+            <rect x="40" y="96" width="620" height="34" fill="url(#riv)"/>
+            <g fill="#0a2d36" stroke="rgba(240,217,160,.34)" stroke-width=".9">
+              <rect x="58" y="58" width="28" height="20"/><rect x="96" y="58" width="28" height="20"/><rect x="134" y="58" width="28" height="20"/>
+              <rect x="172" y="58" width="28" height="20"/><rect x="210" y="58" width="28" height="20"/><rect x="248" y="58" width="28" height="20"/>
+              <rect x="286" y="58" width="28" height="20"/><rect x="324" y="58" width="28" height="20"/><rect x="362" y="58" width="28" height="20"/>
+              <rect x="400" y="58" width="28" height="20"/><rect x="438" y="58" width="28" height="20"/><rect x="476" y="58" width="28" height="20"/>
+              <rect x="514" y="58" width="28" height="20"/><rect x="552" y="58" width="28" height="20"/><rect x="590" y="58" width="28" height="20"/>
+            </g>
+            <rect x="40" y="86" width="620" height="8" fill="#5c2027"/>
+            <text x="350" y="93" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="6.5" fill="#f0d9a0" letter-spacing="4">STEERAGE — THIRD DISPLACEMENT</text>
+            <g fill="#08202a" stroke="url(#b4)" stroke-width="1.4">
+              <circle cx="110" cy="130" r="13"/><circle cx="150" cy="130" r="13"/>
+              <circle cx="530" cy="130" r="13"/><circle cx="570" cy="130" r="13"/>
+            </g>
+            <path d="M90 118h90M510 118h90" stroke="url(#b4)" stroke-width="2"/>
+            <path d="M20 143h660" stroke="url(#b4)" stroke-width="1.6"/>
+            <text x="350" y="160" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">ELEVATION · 24.1 m · RIVETED PANELLING</text>
+            <!-- plan -->
+            <rect x="40" y="190" width="620" height="78" rx="6" fill="#0a2129" stroke="url(#b4)" stroke-width="1.6"/>
+            <path d="M40 229h620" stroke="rgba(95,227,214,.13)" stroke-width="14"/>
+            <g fill="#14434a" stroke="#2f7a80" stroke-width="1">
+              <rect x="56" y="196" width="36" height="24"/><rect x="96" y="196" width="36" height="24"/><rect x="136" y="196" width="36" height="24"/>
+              <rect x="176" y="196" width="36" height="24"/><rect x="216" y="196" width="36" height="24"/><rect x="256" y="196" width="36" height="24"/>
+              <rect x="296" y="196" width="36" height="24"/><rect x="336" y="196" width="36" height="24"/><rect x="376" y="196" width="36" height="24"/>
+              <rect x="416" y="196" width="36" height="24"/><rect x="456" y="196" width="36" height="24"/><rect x="496" y="196" width="36" height="24"/>
+              <rect x="536" y="196" width="36" height="24"/><rect x="576" y="196" width="36" height="24"/>
+              <rect x="56" y="238" width="36" height="24"/><rect x="96" y="238" width="36" height="24"/><rect x="136" y="238" width="36" height="24"/>
+              <rect x="176" y="238" width="36" height="24"/><rect x="216" y="238" width="36" height="24"/><rect x="256" y="238" width="36" height="24"/>
+              <rect x="296" y="238" width="36" height="24"/><rect x="336" y="238" width="36" height="24"/><rect x="376" y="238" width="36" height="24"/>
+              <rect x="416" y="238" width="36" height="24"/><rect x="456" y="238" width="36" height="24"/><rect x="496" y="238" width="36" height="24"/>
+              <rect x="536" y="238" width="36" height="24"/><rect x="576" y="238" width="36" height="24"/>
+            </g>
+            <text x="350" y="288" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">INTERIOR PLAN — 56 BENCH PLACES, FOUR ABREAST</text>
+          </svg>
+        </div>
+      </div>
+      <table class="spec">
+        <caption style="position:absolute;left:-9999px">Steerage Compartment specification</caption>
+        <tbody>
+        <tr><th scope="row">Length over buffers</th><td>24.1 m</td></tr>
+        <tr><th scope="row">Tare weight</th><td>49.4 t</td></tr>
+        <tr><th scope="row">Seated capacity</th><td>56</td></tr>
+        <tr><th scope="row">Bogies</th><td>2 × VH plain</td></tr>
+        <tr><th scope="row">Coil draw at displacement</th><td>355 kΩ·s</td></tr>
+        <tr><th scope="row">Luggage allowance</th><td>12 kg, shared locker</td></tr>
+        <tr><th scope="row">Built</th><td>Vaux &amp; Hollander, 1948</td></tr>
+        <tr><th scope="row">Last rebuild</th><td>Meridian Works, 2024</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+
+<!-- ══════════ BAY V — LOCOMOTIVE ══════════ -->
+<article class="bay" id="bay5">
+  <div class="wrap baygrid">
+    <div class="baytext reveal">
+      <span class="baynum">V</span>
+      <h2>Meridian Class</h2>
+      <p class="sub">Displacement Locomotive · Nos. 1–9, named</p>
+      <p>Nine machines, each 34 metres long, each named after a river that has changed course. <em style="font-style:normal;color:var(--brass-lt)">Meander</em>, <em style="font-style:normal;color:var(--brass-lt)">Oxus</em>, <em style="font-style:normal;color:var(--brass-lt)">Scamander</em>, <em style="font-style:normal;color:var(--brass-lt)">Kosi</em>, <em style="font-style:normal;color:var(--brass-lt)">Tarim</em>, <em style="font-style:normal;color:var(--brass-lt)">Huang</em>, <em style="font-style:normal;color:var(--brass-lt)">Indus</em>, <em style="font-style:normal;color:var(--brass-lt)">Amu</em>, and No. 9, which the crews call <em style="font-style:normal;color:var(--brass-lt)">Lethe</em> and which the register does not name at all.</p>
+      <p>The displacement coil array occupies the forward two-thirds. The driver's verandah sits at the rear, behind the causality damper, because the Board decided in 1934 that no driver should be in front of the field when it opens. The reasoning has never been published.</p>
+      <ul class="amen">
+        <li>Displacement coil array, 12 rings</li>
+        <li>Vernier throttle, 400 detents</li>
+        <li>Chronometric governor</li>
+        <li>Causality damper, twin stage</li>
+        <li>Brass condenser drum</li>
+        <li>Crew of four, verandah aft</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="drawwrap">
+        <p class="lbl"><span>Elevation · 1:150</span><span>Drg. MC-001/E</span></p>
+        <div class="drawscroll">
+          <svg class="draw" viewBox="0 0 700 300" role="img" aria-label="Side elevation of the Meridian Class displacement locomotive, showing the streamlined nose, coil rings, brass banding and the driver's verandah at the rear.">
+            <defs><linearGradient id="b5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+            <linearGradient id="s5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e5866"/><stop offset=".45" stop-color="#123a45"/><stop offset="1" stop-color="#081d24"/></linearGradient>
+            <radialGradient id="fld"><stop offset="0" stop-color="#5fe3d6" stop-opacity=".55"/><stop offset="1" stop-color="#5fe3d6" stop-opacity="0"/></radialGradient></defs>
+            <ellipse cx="86" cy="92" rx="80" ry="60" fill="url(#fld)"/>
+            <path d="M56 130V78c0-24 18-42 46-48l300-14c30-1 52 8 66 26l40 50v38z" fill="url(#s5)" stroke="url(#b5)" stroke-width="2"/>
+            <path d="M120 34c-40 6-58 26-58 48v14h420l-30-42c-12-16-30-24-56-23z" fill="rgba(240,217,160,.06)"/>
+            <!-- coil rings -->
+            <g stroke="#5fe3d6" stroke-width="1.6" opacity=".75" fill="none">
+              <path d="M104 122V66"/><path d="M126 120V58"/><path d="M148 118V52"/><path d="M170 116V46"/>
+              <path d="M192 114V42"/><path d="M214 112V38"/><path d="M236 110V34"/><path d="M258 108V32"/>
+            </g>
+            <g stroke="url(#b5)" stroke-width="1.1" fill="none"><path d="M290 108V30M312 108V30M334 108V30"/></g>
+            <!-- brass bands -->
+            <rect x="56" y="94" width="452" height="9" fill="#5c2027"/>
+            <path d="M56 92h452M56 105h452" stroke="url(#b5)" stroke-width="1.2"/>
+            <text x="282" y="101" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="7" fill="#f0d9a0" letter-spacing="5">MERIDIAN CLASS · No. 3 SCAMANDER</text>
+            <!-- verandah -->
+            <rect x="400" y="42" width="100" height="46" rx="4" fill="#0a2129" stroke="url(#b5)" stroke-width="1.4"/>
+            <g fill="#0a2d36" stroke="rgba(95,227,214,.55)" stroke-width="1"><rect x="410" y="50" width="36" height="26" rx="2"/><rect x="454" y="50" width="36" height="26" rx="2"/></g>
+            <text x="450" y="100" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="6.5" fill="#f0d9a0" letter-spacing="1.4">VERANDAH</text>
+            <!-- lamp -->
+            <circle cx="70" cy="76" r="9" fill="none" stroke="#5fe3d6" stroke-width="1.4"/><circle cx="70" cy="76" r="3.4" fill="#5fe3d6"/>
+            <!-- bogies -->
+            <g fill="#08202a" stroke="url(#b5)" stroke-width="1.5">
+              <circle cx="112" cy="130" r="15"/><circle cx="152" cy="130" r="15"/><circle cx="192" cy="130" r="15"/>
+              <circle cx="382" cy="130" r="15"/><circle cx="422" cy="130" r="15"/><circle cx="462" cy="130" r="15"/>
+            </g>
+            <path d="M92 115h120M362 115h120" stroke="url(#b5)" stroke-width="2.4"/>
+            <path d="M20 147h660" stroke="url(#b5)" stroke-width="1.8"/>
+            <g stroke="rgba(192,138,62,.35)" stroke-width="1"><path d="M40 147v8M90 147v8M140 147v8M190 147v8M240 147v8M290 147v8M340 147v8M390 147v8M440 147v8M490 147v8M540 147v8M590 147v8M640 147v8"/></g>
+            <text x="350" y="176" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">ELEVATION · 34.2 m OVER BUFFERS · 168 t</text>
+            <!-- gear train detail -->
+            <g transform="translate(140,240)">
+              <g class="g1"><circle r="34" fill="none" stroke="url(#b5)" stroke-width="1.5"/><circle r="9" fill="none" stroke="url(#b5)" stroke-width="1.2"/>
+                <g stroke="url(#b5)" stroke-width="3"><path d="M0 -34v-8"/><path d="M24 -24l6-6"/><path d="M34 0h8"/><path d="M24 24l6 6"/><path d="M0 34v8"/><path d="M-24 24l-6 6"/><path d="M-34 0h-8"/><path d="M-24 -24l-6-6"/></g></g>
+            </g>
+            <g transform="translate(212,240)">
+              <g class="g2"><circle r="24" fill="none" stroke="url(#b5)" stroke-width="1.4"/><circle r="7" fill="none" stroke="url(#b5)" stroke-width="1.1"/>
+                <g stroke="url(#b5)" stroke-width="2.6"><path d="M0 -24v-7"/><path d="M17 -17l5-5"/><path d="M24 0h7"/><path d="M17 17l5 5"/><path d="M0 24v7"/><path d="M-17 17l-5 5"/><path d="M-24 0h-7"/><path d="M-17 -17l-5-5"/></g></g>
+            </g>
+            <text x="176" y="290" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#5f8188" letter-spacing="1.8">REGULATOR GEAR TRAIN — 3:2</text>
+            <g fill="none" stroke="rgba(192,138,62,.4)" stroke-width="1">
+              <rect x="300" y="200" width="330" height="80" rx="4"/>
+            </g>
+            <text x="465" y="220" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7.5" fill="#c08a3e" letter-spacing="2">NAMED MEMBERS OF THE CLASS</text>
+            <text x="465" y="240" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#8fa8ad" letter-spacing="1.2">1 MEANDER · 2 OXUS · 3 SCAMANDER</text>
+            <text x="465" y="256" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#8fa8ad" letter-spacing="1.2">4 KOSI · 5 TARIM · 6 HUANG · 7 INDUS</text>
+            <text x="465" y="272" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#8fa8ad" letter-spacing="1.2">8 AMU · 9 [ENTRY WITHHELD]</text>
+          </svg>
+        </div>
+      </div>
+      <table class="spec">
+        <caption style="position:absolute;left:-9999px">Meridian Class locomotive specification</caption>
+        <tbody>
+        <tr><th scope="row">Length over buffers</th><td>34.2 m</td></tr>
+        <tr><th scope="row">Working weight</th><td>168 t</td></tr>
+        <tr><th scope="row">Coil rings</th><td>12 (8 primary, 4 trim)</td></tr>
+        <tr><th scope="row">Peak field</th><td>2.4 MΩ·s</td></tr>
+        <tr><th scope="row">Maximum displacement</th><td>5,400 years, single hop</td></tr>
+        <tr><th scope="row">Crew</th><td>4 (driver, regulator, two stewards)</td></tr>
+        <tr><th scope="row">Built</th><td>Meridian Works, 1934–1952</td></tr>
+        <tr><th scope="row">In traffic</th><td>9 of 9</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+
+<!-- ══════════ CROSS-SECTION ══════════ -->
+<section class="xsec wrap" aria-labelledby="xH">
+  <div class="xhead reveal">
+    <p class="eyebrow">Section A–A</p>
+    <h2 id="xH">Through the Carriage</h2>
+    <p>A transverse section of a standard Meridian coach. Move over a zone to name it — every carriage on the network is built to this envelope, whatever is fitted inside.</p>
+  </div>
+  <div class="xgrid">
+    <div class="xstage reveal">
+      <svg viewBox="0 0 520 420" role="img" aria-label="Transverse cross-section of a Meridian coach with labelled zones from roof conduit to chronal skirt." style="width:100%;height:auto">
+        <defs>
+          <linearGradient id="xb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+        </defs>
+        <!-- body shell -->
+        <path d="M96 340V126c0-34 28-62 62-62h204c34 0 62 28 62 62v214z" fill="#0c2c35" stroke="url(#xb)" stroke-width="2"/>
+        <!-- structural detail, drawn beneath the interactive zones -->
+        <g pointer-events="none">
+          <path d="M96 136h328" stroke="url(#xb)" stroke-width="1.2"/>
+          <path d="M186 78h148v34H186z" fill="rgba(95,227,214,.1)"/>
+          <g stroke="rgba(192,138,62,.5)" stroke-width=".8"><path d="M222 78v34M260 78v34M298 78v34"/></g>
+          <path d="M100 168h72v70h-72zM348 168h72v70h-72z" fill="rgba(95,227,214,.12)"/>
+          <g fill="#14434a" stroke="#2f7a80" stroke-width="1">
+            <rect x="112" y="252" width="70" height="26" rx="3"/><rect x="112" y="286" width="70" height="30" rx="3"/>
+            <rect x="338" y="252" width="70" height="26" rx="3"/><rect x="338" y="286" width="70" height="30" rx="3"/>
+          </g>
+          <path d="M202 320h116" stroke="rgba(95,227,214,.3)" stroke-width="6"/>
+          <path d="M120 344h280v28H120z" fill="#081d24" stroke="url(#xb)" stroke-width="1.2"/>
+          <g stroke="url(#xb)" stroke-width="1"><path d="M160 344v28M200 344v28M240 344v28M280 344v28M320 344v28"/></g>
+          <circle cx="180" cy="392" r="18" fill="#08202a" stroke="url(#xb)" stroke-width="1.8"/>
+          <circle cx="340" cy="392" r="18" fill="#08202a" stroke="url(#xb)" stroke-width="1.8"/>
+          <path d="M40 410h440" stroke="url(#xb)" stroke-width="1.6"/>
+          <path d="M84 330h352" stroke="#5fe3d6" stroke-width="2" opacity=".55"/>
+          <!-- deco fan in ceiling -->
+          <g fill="none" stroke="rgba(192,138,62,.45)" stroke-width=".9">
+            <path d="M260 64a52 52 0 0 0-52 52"/><path d="M260 64a52 52 0 0 1 52 52"/>
+            <path d="M260 78a38 38 0 0 0-38 38"/><path d="M260 78a38 38 0 0 1 38 38"/>
+          </g>
+          <text x="260" y="410" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5f8188" letter-spacing="2.4">SECTION A–A · MERIDIAN ENVELOPE 3.14 m</text>
+        </g>
+        <g id="zones">
+          <g class="zone" data-z="0" tabindex="0" role="button" aria-label="Roof coil conduit">
+            <path class="fillz outl" d="M158 64h204c34 0 62 28 62 62v10H96v-10c0-34 28-62 62-62z" stroke="rgba(240,217,160,.4)" stroke-width="1"/>
+          </g>
+          <g class="zone" data-z="1" tabindex="0" role="button" aria-label="Clerestory light">
+            <path class="fillz outl" d="M186 78h148v34H186z" stroke="rgba(95,227,214,.45)" stroke-width="1"/>
+          </g>
+          <g class="zone" data-z="2" tabindex="0" role="button" aria-label="Luggage rack">
+            <path class="fillz outl" d="M104 138h96v22h-96zM320 138h96v22h-96z" stroke="rgba(240,217,160,.4)" stroke-width="1"/>
+          </g>
+          <g class="zone" data-z="3" tabindex="0" role="button" aria-label="Laminate window">
+            <path class="fillz outl" d="M100 168h72v70h-72zM348 168h72v70h-72z" stroke="rgba(95,227,214,.5)" stroke-width="1"/>
+          </g>
+          <g class="zone" data-z="4" tabindex="0" role="button" aria-label="Seating deck">
+            <path class="fillz outl" d="M100 244h94v76h-94zM326 244h94v76h-94z" stroke="rgba(240,217,160,.42)" stroke-width="1"/>
+          </g>
+          <g class="zone" data-z="5" tabindex="0" role="button" aria-label="Central aisle">
+            <path class="fillz outl" d="M202 168h116v152H202z" stroke="rgba(95,227,214,.35)" stroke-width="1"/>
+          </g>
+          <g class="zone" data-z="6" tabindex="0" role="button" aria-label="Underfloor stabiliser">
+            <path class="fillz outl" d="M120 344h280v28H120z" stroke="rgba(240,217,160,.4)" stroke-width="1"/>
+          </g>
+          <g class="zone" data-z="7" tabindex="0" role="button" aria-label="Chronal skirt">
+            <path class="fillz outl" d="M84 330h352v14H84z" stroke="rgba(95,227,214,.4)" stroke-width="1"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="xread reveal" id="xread" aria-live="polite">
+      <p class="num">ZONE 05</p>
+      <h3>Central Aisle</h3>
+      <p>Nine hundred millimetres clear, carpeted in a stepped-chevron weave, and kept clear at all times. During displacement the aisle is the only part of the carriage that is not gimballed — it is the fixed reference against which everything else is allowed to move.</p>
+      <dl><dt>Width</dt><dd>900 mm</dd><dt>Finish</dt><dd>Chevron weave, oxblood</dd><dt>Gimballed</dt><dd>No — fixed datum</dd></dl>
+      <div class="zonelist" id="zoneList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ENGINE CUTAWAY ══════════ -->
+<section class="engine wrap" aria-labelledby="eH">
+  <div class="xhead reveal">
+    <p class="eyebrow">Sectional Drawing</p>
+    <h2 id="eH">Inside the Displacement Engine</h2>
+    <p>Cutaway of Meridian Class No. 3 <em style="font-style:normal;color:var(--brass-lt)">Scamander</em>, drawn at the 2019 rebuild. Select a numbered part for its function and rating.</p>
+  </div>
+  <div class="engwrap reveal">
+    <div class="engscroll">
+      <svg class="engsvg" viewBox="0 0 1000 430" role="img" aria-label="Cutaway drawing of the Meridian Class displacement locomotive with ten numbered and labelled parts.">
+        <defs>
+          <linearGradient id="eb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+          <linearGradient id="es" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4d5c"/><stop offset=".5" stop-color="#102f39"/><stop offset="1" stop-color="#081d24"/></linearGradient>
+          <radialGradient id="ef"><stop offset="0" stop-color="#5fe3d6" stop-opacity=".45"/><stop offset="1" stop-color="#5fe3d6" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="130" cy="250" rx="120" ry="90" fill="url(#ef)"/>
+        <!-- body -->
+        <path d="M70 330V222c0-38 30-66 74-72l500-24c46-2 78 14 96 44l60 96v64z" fill="url(#es)" stroke="url(#eb)" stroke-width="2.2"/>
+        <path d="M70 300h730" stroke="rgba(240,217,160,.24)" stroke-width="1"/>
+        <!-- rails -->
+        <path d="M30 386h940" stroke="url(#eb)" stroke-width="2"/>
+        <g stroke="rgba(192,138,62,.32)" stroke-width="1"><path d="M60 386v10M120 386v10M180 386v10M240 386v10M300 386v10M360 386v10M420 386v10M480 386v10M540 386v10M600 386v10M660 386v10M720 386v10M780 386v10M840 386v10M900 386v10"/></g>
+        <g fill="#08202a" stroke="url(#eb)" stroke-width="1.6">
+          <circle cx="150" cy="356" r="26"/><circle cx="212" cy="356" r="26"/><circle cx="274" cy="356" r="26"/>
+          <circle cx="580" cy="356" r="26"/><circle cx="642" cy="356" r="26"/><circle cx="704" cy="356" r="26"/>
+        </g>
+        <path d="M118 330h188M548 330h188" stroke="url(#eb)" stroke-width="3"/>
+
+        <g id="parts">
+          <!-- 1 coil array -->
+          <g class="part" data-p="0" tabindex="0" role="button" aria-label="Part 1, displacement coil array">
+            <path class="pfill" d="M112 300V196c0-16 12-28 30-30l160-10v144z" fill="rgba(95,227,214,.08)" stroke="rgba(95,227,214,.5)" stroke-width="1.2"/>
+            <g stroke="#5fe3d6" stroke-width="1.5" opacity=".8" fill="none">
+              <path d="M132 296V178M154 296V172M176 296V166M198 296V162M220 296V158M242 296V156M264 296V154M286 296V152"/>
+            </g>
+            <path class="lead" d="M200 152V96h-80" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="114" cy="96" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="114" y="100" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">1</text>
+          </g>
+          <!-- 2 field rectifier -->
+          <g class="part" data-p="1" tabindex="0" role="button" aria-label="Part 2, field rectifier">
+            <path class="pfill" d="M312 300V154h72v146z" fill="rgba(240,217,160,.06)" stroke="rgba(240,217,160,.5)" stroke-width="1.2"/>
+            <g stroke="rgba(240,217,160,.5)" stroke-width="1"><path d="M320 180h56M320 204h56M320 228h56M320 252h56"/></g>
+            <path class="lead" d="M348 154V70h-60" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="282" cy="70" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="282" y="74" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">2</text>
+          </g>
+          <!-- 3 condenser drum -->
+          <g class="part" data-p="2" tabindex="0" role="button" aria-label="Part 3, brass condenser drum">
+            <ellipse class="pfill" cx="440" cy="226" rx="44" ry="62" fill="rgba(240,217,160,.08)" stroke="url(#eb)" stroke-width="1.6"/>
+            <g fill="none" stroke="rgba(192,138,62,.6)" stroke-width="1"><ellipse cx="440" cy="226" rx="28" ry="44"/><ellipse cx="440" cy="226" rx="12" ry="24"/></g>
+            <path class="lead" d="M440 164V56h-40" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="394" cy="56" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="394" y="60" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">3</text>
+          </g>
+          <!-- 4 chronometric governor -->
+          <g class="part" data-p="3" tabindex="0" role="button" aria-label="Part 4, chronometric governor">
+            <circle class="pfill" cx="530" cy="200" r="36" fill="rgba(95,227,214,.08)" stroke="#5fe3d6" stroke-width="1.4"/>
+            <g class="gv">
+              <g stroke="#5fe3d6" stroke-width="1.2" fill="none"><path d="M530 164v72M494 200h72M505 175l50 50M555 175l-50 50"/></g>
+            </g>
+            <circle cx="530" cy="200" r="6" fill="#5fe3d6"/>
+            <path class="lead" d="M530 164V48h-40" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="484" cy="48" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="484" y="52" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">4</text>
+          </g>
+          <!-- 5 causality damper -->
+          <g class="part" data-p="4" tabindex="0" role="button" aria-label="Part 5, causality damper">
+            <path class="pfill" d="M586 300V186h74v114z" fill="rgba(92,32,39,.35)" stroke="#8e3540" stroke-width="1.4"/>
+            <g stroke="#c9707a" stroke-width="1.1" fill="none"><path d="M596 206h54M596 226h54M596 246h54M596 266h54"/></g>
+            <path class="lead" d="M622 186V64h44" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="680" cy="64" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="680" y="68" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">5</text>
+          </g>
+          <!-- 6 regulator gear train -->
+          <g class="part" data-p="5" tabindex="0" role="button" aria-label="Part 6, regulator gear train">
+            <rect class="pfill" x="676" y="212" width="96" height="88" rx="4" fill="rgba(240,217,160,.06)" stroke="url(#eb)" stroke-width="1.3"/>
+            <g transform="translate(706,254)"><g class="g1">
+              <circle r="22" fill="none" stroke="url(#eb)" stroke-width="1.4"/><circle r="6" fill="none" stroke="url(#eb)"/>
+              <g stroke="url(#eb)" stroke-width="2.4"><path d="M0 -22v-6"/><path d="M16 -16l4-4"/><path d="M22 0h6"/><path d="M16 16l4 4"/><path d="M0 22v6"/><path d="M-16 16l-4 4"/><path d="M-22 0h-6"/><path d="M-16 -16l-4-4"/></g>
+            </g></g>
+            <g transform="translate(748,268)"><g class="g2">
+              <circle r="15" fill="none" stroke="url(#eb)" stroke-width="1.2"/><circle r="4" fill="none" stroke="url(#eb)"/>
+              <g stroke="url(#eb)" stroke-width="2"><path d="M0 -15v-5"/><path d="M11 -11l3-3"/><path d="M15 0h5"/><path d="M11 11l3 3"/><path d="M0 15v5"/><path d="M-11 11l-3 3"/><path d="M-15 0h-5"/><path d="M-11 -11l-3-3"/></g>
+            </g></g>
+            <path class="lead" d="M724 212V88h72" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="810" cy="88" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="810" y="92" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">6</text>
+          </g>
+          <!-- 7 vernier throttle -->
+          <g class="part" data-p="6" tabindex="0" role="button" aria-label="Part 7, vernier throttle">
+            <path class="pfill" d="M790 300V232h84v68z" fill="rgba(95,227,214,.07)" stroke="#5fe3d6" stroke-width="1.2"/>
+            <g stroke="#5fe3d6" stroke-width=".9">
+              <path d="M796 262h72"/>
+              <path d="M800 254v16M810 256v12M820 254v16M830 256v12M840 254v16M850 256v12M860 254v16"/>
+            </g>
+            <path d="M826 246v32" stroke="#f0d9a0" stroke-width="2"/>
+            <path class="lead" d="M832 232V116h64" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="910" cy="116" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="910" y="120" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">7</text>
+          </g>
+          <!-- 8 driver's verandah -->
+          <g class="part" data-p="7" tabindex="0" role="button" aria-label="Part 8, driver's verandah">
+            <path class="pfill" d="M700 168V128h150l38 60v-20z" fill="rgba(240,217,160,.07)" stroke="url(#eb)" stroke-width="1.3"/>
+            <g fill="rgba(95,227,214,.14)" stroke="rgba(95,227,214,.55)" stroke-width="1"><rect x="712" y="134" width="52" height="28" rx="2"/><rect x="774" y="134" width="52" height="28" rx="2"/></g>
+            <path class="lead" d="M760 128V38h100" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="874" cy="38" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="874" y="42" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">8</text>
+          </g>
+          <!-- 9 traction bogie -->
+          <g class="part" data-p="8" tabindex="0" role="button" aria-label="Part 9, traction bogie">
+            <rect class="pfill" x="118" y="322" width="188" height="52" rx="6" fill="rgba(240,217,160,.05)" stroke="url(#eb)" stroke-width="1.2"/>
+            <path class="lead" d="M212 374v34h-90" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="106" cy="408" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="106" y="412" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">9</text>
+          </g>
+          <!-- 10 chronal skirt -->
+          <g class="part" data-p="9" tabindex="0" role="button" aria-label="Part 10, chronal shear skirt">
+            <path class="pfill" d="M70 306h730v14H70z" fill="rgba(95,227,214,.14)" stroke="#5fe3d6" stroke-width="1.2"/>
+            <path class="lead" d="M440 320v88h-40" stroke="rgba(192,138,62,.65)" stroke-width="1" fill="none"/>
+            <circle cx="386" cy="408" r="13" fill="#061418" stroke="url(#eb)" stroke-width="1.3"/>
+            <text class="tag" x="386" y="412" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#c08a3e">10</text>
+          </g>
+        </g>
+        <text x="500" y="424" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8.5" fill="#5f8188" letter-spacing="2.6">MERIDIAN CLASS No. 3 — SECTIONAL, DRAWN AT 2019 REBUILD</text>
+      </svg>
+    </div>
+    <div class="engpanel">
+      <div class="partread" id="partRead" aria-live="polite">
+        <p class="num">PART 01</p>
+        <h3>Displacement Coil Array</h3>
+        <p>Twelve rings of drawn brass wound on a laminated former, energised in sequence from the leading ring aft. The array does not move the train; it moves the interval the train occupies, which is a distinction the Board insists upon in all published material.</p>
+      </div>
+      <div class="gauges">
+        <div class="gauge"><em>Field peak</em><b id="gA">2.4</b><span>MΩ·s</span></div>
+        <div class="gauge"><em>Coil temp</em><b id="gB">318</b><span>Kelvin</span></div>
+        <div class="gauge"><em>Governor</em><b id="gC">0.998</b><span>ratio</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="footband" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <div class="diamondrule" aria-hidden="true">◆<i></i></div>
+        <p style="font-family:var(--deco);font-size:15px;letter-spacing:.1em;color:var(--brass-lt);margin-bottom:10px">MERIDIAN CHRONORAIL</p>
+        <p style="font-size:13.5px;color:var(--dim-2);max-width:26ch">Present Terminus, Platform Vault 9. Chartered under the Temporal Transit Act, Meridian Standard 1913.</p>
+      </div>
+      <div><h4>Travel</h4><ul>
+        <li><a href="./timetable.html">Departures &amp; reservations</a></li>
+        <li><a href="./routes.html">Network map</a></li>
+        <li><a href="./carriages.html">Rolling stock</a></li>
+        <li><a href="./regulations.html">Causality calculator</a></li>
+      </ul></div>
+      <div><h4>Compliance</h4><ul>
+        <li><a href="./regulations.html">Temporal Transit Act</a></li>
+        <li><a href="./regulations.html">Prohibited items</a></li>
+        <li><a href="./regulations.html">Passenger conduct code</a></li>
+        <li><a href="./regulations.html">Paradox insurance</a></li>
+      </ul></div>
+      <div><h4>Booking Office</h4><ul>
+        <li>Concourse North, Bay 4</li><li>Open 05:30 – 01:00 MST</li><li>Telegraphic: MERIDIAN·9</li><li>Chrono-line 4 (all eras)</li>
+      </ul></div>
+    </div>
+    <div class="fine">
+      <span>© Meridian Chronorail Company</span><span>Fares in Chronal Standard ⧗</span>
+      <span>Causal integrity audited quarterly</span><span>Do not step onto the timeline</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(function(el,i){el.style.transitionDelay=(i%2*90)+'ms';io.observe(el);});
+function two(n){return n<10?'0'+n:''+n;}
+var nc=document.getElementById('navClock');
+setInterval(function(){var d=new Date();nc.textContent=two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());},1000);
+
+/* gears + governor animation (guarded for reduced motion) */
+if(!RM){
+  var st=document.createElement('style');
+  st.textContent='.g1{animation:gear1 9s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
+                 '.g2{animation:gear2 6s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
+                 '.gv{animation:gear1 14s linear infinite;transform-box:fill-box;transform-origin:50% 50%}';
+  document.head.appendChild(st);
+}
+
+/* consist strip → active state */
+var cbtns=document.querySelectorAll('.cbtn');
+cbtns.forEach(function(b){
+  b.addEventListener('click',function(){ cbtns.forEach(function(o){o.classList.remove('on');}); b.classList.add('on'); });
+  b.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var t=document.getElementById(b.dataset.b); if(t) t.scrollIntoView({behavior:RM?'auto':'smooth'}); } });
+});
+/* highlight the consist vehicle matching the bay in view */
+var bayObs=new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if(e.isIntersecting){
+      cbtns.forEach(function(o){ o.classList.toggle('on', o.dataset.b===e.target.id); });
+    }
+  });
+},{threshold:.4});
+document.querySelectorAll('.bay').forEach(function(b){ bayObs.observe(b); });
+
+/* ══════════ CROSS-SECTION ZONES ══════════ */
+var ZONES=[
+ {n:'Roof Coil Conduit',d:'The return path for the displacement field, carried in a brass conduit the full length of the roof and bonded to every vehicle in the rake. It is the reason the roof is domed and the reason nobody is permitted on it.',
+  s:[['Bore','92 mm'],['Material','Drawn brass'],['Bonded','Every vehicle']]},
+ {n:'Clerestory Light',d:'A raised lantern of etched glass running the centre of the ceiling, throwing light down the aisle rather than across the seats. Etched with the fan motif used on every Meridian vehicle since 1928.',
+  s:[['Glazing','Etched, 8 mm'],['Motif','Meridian fan'],['Openable','No']]},
+ {n:'Luggage Rack',d:'Brass mesh on cast supports, rated to 40 kg per bay. Every item stowed here is weighed at the gate and matched against the manifest on return; a discrepancy of one kilogram opens a file.',
+  s:[['Rated load','40 kg / bay'],['Material','Brass mesh'],['Audited','At both gates']]},
+ {n:'Laminate Window',d:'Forty-eight millimetres of triple laminate with an interlayer that arrests chronal shear. It cannot be opened, cannot be broken from inside, and darkens automatically during the displacement itself.',
+  s:[['Thickness','48 mm'],['Interlayer','Shear-arresting'],['Opens','Never']]},
+ {n:'Seating Deck',d:'A floating deck on eight gimbals per bay, holding the seats level while the carriage body follows the field. Passengers report the sensation as "the room deciding to stay put".',
+  s:[['Gimbals','8 per bay'],['Travel','±4°'],['Damping','Oil, twin stage']]},
+ {n:'Central Aisle',d:'Nine hundred millimetres clear, carpeted in a stepped-chevron weave, and kept clear at all times. During displacement the aisle is the only part of the carriage that is not gimballed — it is the fixed reference against which everything else is allowed to move.',
+  s:[['Width','900 mm'],['Finish','Chevron weave, oxblood'],['Gimballed','No — fixed datum']]},
+ {n:'Underfloor Stabiliser',d:'Five transverse rams that hold the body square to the bogies through the field transition. When they work you notice nothing. When they do not, the Company issues a refund and a letter.',
+  s:[['Rams','5 transverse'],['Stroke','120 mm'],['Service life','12 years']]},
+ {n:'Chronal Skirt',d:'A continuous cyan-lit skirt at solebar level that closes the field envelope beneath the vehicle. Nothing may protrude below it. This includes feet, luggage straps and, on one memorable occasion in 1974, a cello.',
+  s:[['Height above rail','160 mm'],['Illumination','Field indicator'],['Clearance','Absolute']]}
+];
+var xread=document.getElementById('xread'), zoneEls=document.querySelectorAll('.zone');
+var zoneList=document.getElementById('zoneList');
+function showZone(i){
+  var z=ZONES[i];
+  xread.innerHTML='<p class="num">ZONE '+two(i+1)+'</p><h3>'+z.n+'</h3><p>'+z.d+'</p>'+
+    '<dl>'+z.s.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('')+'</dl>'+
+    '<div class="zonelist" id="zoneList"></div>';
+  buildZoneList(i);
+  zoneEls.forEach(function(g,j){ g.classList.toggle('on', j===i); });
+}
+function buildZoneList(active){
+  var host=document.getElementById('zoneList');
+  host.innerHTML='';
+  ZONES.forEach(function(z,i){
+    var b=document.createElement('button');
+    b.type='button'; b.textContent=two(i+1);
+    b.setAttribute('aria-label',z.n);
+    if(i===active) b.classList.add('on');
+    b.addEventListener('click',function(){ showZone(i); });
+    host.appendChild(b);
+  });
+}
+zoneEls.forEach(function(g,i){
+  g.addEventListener('mouseenter',function(){ showZone(i); });
+  g.addEventListener('focus',function(){ showZone(i); });
+  g.addEventListener('click',function(){ showZone(i); });
+  g.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); showZone(i); } });
+});
+buildZoneList(5);
+zoneEls[5].classList.add('on');
+
+/* ══════════ ENGINE PARTS ══════════ */
+var PARTS=[
+ {n:'Displacement Coil Array',d:'Twelve rings of drawn brass wound on a laminated former, energised in sequence from the leading ring aft. The array does not move the train; it moves the interval the train occupies, which is a distinction the Board insists upon in all published material.'},
+ {n:'Field Rectifier',d:'Four stacked plates that turn the coil’s alternating field into a single directional bias. Without it the locomotive would displace in both directions at once, an outcome tested precisely once, at Kirchendorf, in 1937.'},
+ {n:'Brass Condenser Drum',d:'A polished drum holding the reserve charge for the return displacement. It is checked by hand before every departure by a man named Ferrer who has done nothing else since 1998 and has never once been wrong.'},
+ {n:'Chronometric Governor',d:'A spinning eight-arm regulator referenced to the Meridian Master. It trims the field to hold the arrival within eleven seconds of the timetabled instant, and it is the only component on the locomotive permitted to overrule the driver.'},
+ {n:'Causality Damper',d:'Twin-stage oxblood-cased absorber that soaks up the reflected consequence of the displacement. Its filters are drawn at every rebuild and incinerated under supervision. Nobody is told what is on them.'},
+ {n:'Regulator Gear Train',d:'A 3:2 brass gear train connecting the vernier throttle to the coil sequencer. Every tooth is numbered; a chipped tooth grounds the locomotive until the whole train is replaced as a set.'},
+ {n:'Vernier Throttle',d:'Four hundred detents across the full displacement range, each detent worth roughly thirteen years. The driver reads the vernier against the main scale, and calls the setting aloud to the regulator before opening.'},
+ {n:'Driver’s Verandah',d:'Set behind the damper, at the rear of the machine, by resolution of the Board in 1934. The crew face aft through the displacement and see the century they are leaving, not the one they are entering.'},
+ {n:'Traction Bogie',d:'Three axles, individually sprung, carrying the machine physically along conventional rail between displacements. On the timeline itself they do nothing at all except spin, which they do enthusiastically.'},
+ {n:'Chronal Shear Skirt',d:'A continuous illuminated skirt closing the field envelope beneath the whole rake. Its cyan glow is how the platform staff know the field is live; when it goes out, the train is merely a train.'}
+];
+var partRead=document.getElementById('partRead'), partEls=document.querySelectorAll('.part');
+function showPart(i){
+  var p=PARTS[i];
+  partRead.innerHTML='<p class="num">PART '+two(i+1)+'</p><h3>'+p.n+'</h3><p>'+p.d+'</p>';
+  partEls.forEach(function(g,j){ g.classList.toggle('on', j===i); });
+}
+partEls.forEach(function(g,i){
+  g.addEventListener('mouseenter',function(){ showPart(i); });
+  g.addEventListener('focus',function(){ showPart(i); });
+  g.addEventListener('click',function(){ showPart(i); });
+  g.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); showPart(i); } });
+});
+partEls[0].classList.add('on');
+
+/* live instrument drift */
+var gA=document.getElementById('gA'),gB=document.getElementById('gB'),gC=document.getElementById('gC');
+setInterval(function(){
+  gA.textContent=(2.32+Math.random()*0.16).toFixed(2);
+  gB.textContent=Math.round(312+Math.random()*12);
+  gC.textContent=(0.9962+Math.random()*0.0034).toFixed(4);
+},2400);
+})();
+</script>
+</body>
+</html>

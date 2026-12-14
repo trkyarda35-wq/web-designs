@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Caïssa Club — Founded 1884</title>
+<meta name="description" content="The Caïssa Club, a chess club founded in 1884, meeting on the third floor above the tobacconist on Lantern Row.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#f1ede4;--paper:#f8f5ee;--ink:#1a1916;--ink2:#46423a;--ink3:#78715f;--rule:rgba(26,25,22,.2);--rule2:rgba(26,25,22,.5);
+--green:#1f3a2a;--green2:#2f5140;--baize:#2a4c37;--crimson:#9e1b2a;--sq-l:#ebe4d2;--sq-d:#4b6c55;
+--serif:'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+--mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;--gut:clamp(16px,4vw,48px)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 18px/1.55 var(--serif);font-feature-settings:"onum" 1,"liga" 1;overflow-x:hidden;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--crimson);outline-offset:2px}
+button{font:inherit;color:inherit}
+.sc{font-variant:small-caps;letter-spacing:.06em}
+.mono{font-family:var(--mono)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--ivory);padding:8px 14px;z-index:100}
+.skip:focus{left:8px}
+/* masthead */
+.mast{position:sticky;top:0;z-index:50;background:rgba(241,237,228,.94);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-bottom:1px solid var(--ink);box-shadow:0 3px 0 -2px var(--ivory),0 4px 0 -2px var(--ink)}
+.mast-in{max-width:1400px;margin:0 auto;padding:8px var(--gut);display:flex;align-items:center;justify-content:space-between;gap:6px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.brand svg{width:30px;height:30px;fill:var(--ink);stroke:var(--ink);--dt:var(--ivory);stroke-width:1.2;stroke-linejoin:round}
+.brand b{font-weight:500;font-size:20px;letter-spacing:.02em;font-variant:small-caps}
+.brand em{font-size:13px;color:var(--ink3);font-style:italic}
+.mast nav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 4px}
+.mast nav a{display:block;text-decoration:none;padding:6px 10px;font-size:16px;font-variant:small-caps;letter-spacing:.05em;border-bottom:2px solid transparent;transition:border-color .2s,color .2s}
+.mast nav a i{font-style:italic;color:var(--ink3);font-size:.85em;margin-right:3px;font-variant:normal}
+.mast nav a:hover{border-bottom-color:var(--rule2)}
+.mast nav a[aria-current=page]{color:var(--crimson);border-bottom-color:var(--crimson)}
+.mast nav a[aria-current=page] i{color:var(--crimson)}
+@media (max-width:560px){.mast-in{justify-content:center;padding:6px 10px}.brand b{font-size:18px}.mast nav a{padding:4px 6px;font-size:15px}.mast nav a i{display:none}}
+/* footer */
+.foot{border-top:1px solid var(--ink);margin-top:72px;padding:28px var(--gut) 40px;font-size:15px;color:var(--ink2)}
+.foot-in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+.foot p{margin:0}
+.foot .orn{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--ink3)}
+.rule-d{border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);height:4px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---- shared board ---- */
+.cb{position:relative;width:100%;aspect-ratio:1;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 0 0 1px var(--ink),0 0 0 5px var(--ivory),0 0 0 6px var(--ink)}
+.cb-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+.cb-sq{position:relative;border:0;padding:0;margin:0;background:var(--sq-l);cursor:default;display:block;min-width:0;min-height:0;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.cb-sq.dk{background:var(--sq-d)}
+.cb-sq:focus-visible{outline:3px solid var(--crimson);outline-offset:-3px;z-index:3}
+.cb-sq.mv{cursor:grab}
+.cb-sq.last::before{content:"";position:absolute;inset:0;background:rgba(201,164,72,.42)}
+.cb-sq.dk.last::before{background:rgba(214,178,80,.5)}
+.cb-sq.sel::before{content:"";position:absolute;inset:0;background:rgba(158,27,42,.28)}
+.cb-sq.mark::after{content:"";position:absolute;inset:6%;border:2px solid var(--crimson);border-radius:50%;opacity:.85}
+.cb-sq.chk{background-image:radial-gradient(circle,rgba(190,30,45,.85) 0,rgba(190,30,45,.45) 38%,transparent 70%)}
+.cb-sq.tgt::after{content:"";position:absolute;left:37%;top:37%;width:26%;height:26%;border-radius:50%;background:rgba(26,25,22,.32)}
+.cb-sq.tgt.cap::after{left:4%;top:4%;width:92%;height:92%;background:none;box-shadow:inset 0 0 0 4px rgba(26,25,22,.32)}
+.cb-sq.tgt{cursor:pointer}
+.pc{position:absolute;inset:3%;width:94%;height:94%;z-index:2;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none;overflow:visible}
+.pc.w{fill:#fbf8f0;stroke:#1a1916;--dt:#1a1916;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.pc.b{fill:#1c1b18;stroke:#0d0c0a;--dt:#e9e2cf;filter:drop-shadow(0 1px 0 rgba(255,255,255,.18))}
+.cb-sq.lift .pc{opacity:.22}
+.cb-ghost{position:fixed;z-index:1000;pointer-events:none;width:60px;height:60px;transform:translate(-50%,-50%) scale(1.12);stroke-width:1.5;stroke-linejoin:round}
+.cb-crd{position:absolute;font:600 9px/1 var(--mono);z-index:2;pointer-events:none;opacity:.8;letter-spacing:0}
+.cb-crd.f{right:3px;bottom:2px}.cb-crd.r{left:3px;top:3px}
+.cb-sq .cb-crd{color:var(--sq-d)}.cb-sq.dk .cb-crd{color:var(--sq-l)}
+.cb-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.cb-arrows line{stroke-linecap:round}
+@media (min-width:700px){.cb-crd{font-size:10px}}
+@media (prefers-reduced-motion:reduce){.cb *{transition:none!important;animation:none!important}}
+
+.wrap{max-width:1400px;margin:0 auto;padding:0 var(--gut)}
+.dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);padding:18px 0 8px;border-bottom:1px solid var(--ink)}
+.plate{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:24px;align-items:end;padding:26px 0 22px}
+.plate h1{margin:0;font-weight:500;font-size:clamp(46px,10.5vw,158px);line-height:.86;letter-spacing:-.015em}
+.plate h1 .sub{display:block;font-style:italic;font-weight:400;font-size:clamp(16px,2.1vw,30px);line-height:1.2;letter-spacing:0;color:var(--ink2);margin-bottom:.5em}
+.motto{border-left:1px solid var(--ink);padding:4px 0 4px 20px;font-size:17px;color:var(--ink2)}
+.motto q{display:block;font-style:italic;font-size:26px;line-height:1.15;color:var(--ink);quotes:none;margin-bottom:6px}
+.motto small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.grid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 40px;margin-top:34px}
+.hist{grid-column:1/9}
+.side{grid-column:9/13;border-left:1px solid var(--rule2);padding-left:32px}
+.kicker{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--crimson);margin:0 0 10px}
+h2{font-weight:500;font-size:clamp(30px,4vw,46px);line-height:1.02;margin:0 0 18px;letter-spacing:-.01em}
+h3{font-weight:600;font-size:15px;letter-spacing:.12em;text-transform:uppercase;margin:26px 0 6px;font-family:var(--serif)}
+h3 .mv{font-family:var(--mono);font-weight:500;color:var(--crimson);letter-spacing:0;text-transform:none;margin-right:8px}
+.lede{font-size:clamp(20px,2.2vw,25px);line-height:1.38;font-style:italic;margin:0 0 20px;color:var(--ink2)}
+.cols{column-gap:40px;column-rule:1px solid var(--rule)}
+.cols p{margin:0 0 12px;hyphens:auto;-webkit-hyphens:auto;text-align:justify}
+.cols h3:first-child{margin-top:0}
+.cols h3{break-after:avoid}
+.drop::first-letter{float:left;font-size:4.3em;line-height:.8;padding:.06em .08em 0 0;color:var(--crimson);font-weight:500}
+@media (min-width:760px){.cols{column-count:2}}
+.pow h2{font-size:30px}
+.pow .cb{max-width:420px;margin:14px auto 18px}
+.pow-cap{font-size:16px;color:var(--ink2);margin:0 0 12px}
+.pow-cap b{color:var(--ink);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:transparent;padding:8px 16px;cursor:pointer;font-size:16px;font-variant:small-caps;letter-spacing:.06em;transition:background .2s,color .2s}
+.btn:hover{background:var(--ink);color:var(--ivory)}
+.sol{overflow:hidden;max-height:0;transition:max-height .45s ease;font-size:16px}
+.sol.open{max-height:360px}
+.sol p{margin:12px 0 0}
+.sol .line{font-family:var(--mono);font-size:15px;color:var(--crimson)}
+.notices{margin-top:34px;border-top:1px solid var(--ink);padding-top:14px}
+.notices ul{list-style:none;margin:0;padding:0;font-size:16px}
+.notices li{padding:9px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:24px 1fr;gap:6px}
+.notices li::before{content:"";width:9px;height:9px;margin-top:8px;background:var(--crimson);transform:rotate(45deg)}
+section.band{margin-top:76px}
+.bandhead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;border-top:3px double var(--ink);padding-top:14px;margin-bottom:22px}
+.bandhead h2{margin:0}
+.bandhead p{margin:0;color:var(--ink2);font-style:italic;max-width:520px}
+/* room */
+.room{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}
+.plan{position:relative;background:var(--paper);border:1px solid var(--ink);padding:10px}
+.plan svg{display:block;width:100%;height:auto}
+.hs{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1px solid var(--ivory);background:var(--crimson);color:var(--ivory);font:600 13px/28px var(--mono);cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(158,27,42,.2);transition:transform .2s,box-shadow .2s}
+.hs:hover,.hs[aria-pressed=true]{transform:scale(1.18);box-shadow:0 0 0 7px rgba(158,27,42,.18)}
+.hs[aria-pressed=true]{background:var(--ink)}
+.roomtext{min-height:320px}
+.roomtext .num{font:500 64px/1 var(--serif);color:var(--crimson);font-style:italic}
+.roomtext h3{font-size:24px;letter-spacing:0;text-transform:none;font-weight:500;margin:4px 0 10px}
+.roomtext p{margin:0 0 12px}
+.roomtext .fact{font-family:var(--mono);font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule);padding-top:10px;letter-spacing:.02em}
+.roomlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.roomlist button{border:1px solid var(--rule2);background:none;padding:4px 10px;font-size:14px;cursor:pointer}
+.roomlist button[aria-pressed=true]{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+/* ladder */
+.two>div,.room>*{min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:start}
+.seg{display:inline-flex;border:1px solid var(--ink);margin-bottom:14px}
+.seg button{border:0;background:none;padding:6px 12px;font-size:15px;cursor:pointer;font-variant:small-caps;letter-spacing:.05em}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--ivory)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.ladder{width:100%;border-collapse:collapse;font-size:16px;min-width:480px}
+.ladder th{font:500 10.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-align:left;padding:8px 8px;border-bottom:1px solid var(--ink);color:var(--ink2)}
+.ladder td{padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.ladder td.n{font-family:var(--mono);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.ladder th.n{text-align:right}
+.ladder tr{transition:background .2s}
+.ladder tbody tr:hover{background:rgba(31,58,42,.07)}
+.ladder .rk{font:600 20px/1 var(--serif);width:44px}
+.ladder .mv{font-family:var(--mono);font-size:11px;margin-left:5px}
+.ladder .up{color:var(--green2)}.ladder .dn{color:var(--crimson)}
+.ladder .nm small{display:block;color:var(--ink3);font-size:13px;font-style:italic}
+.form{display:flex;gap:3px}
+.form i{width:12px;height:12px;border:1px solid var(--ink);display:block}
+.form i.W{background:var(--ink)}.form i.D{background:linear-gradient(135deg,var(--ink) 50%,transparent 50%)}
+.ladder tbody tr.top td{background:rgba(31,58,42,.05)}
+.ladder-note{font-size:14.5px;color:var(--ink2);font-style:italic;margin-top:10px}
+/* fixtures */
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--ink);scrollbar-width:thin}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:8px 12px 6px;cursor:pointer;text-align:center;border-bottom:3px solid transparent;margin-bottom:-1px;min-width:52px}
+.tabs button b{display:block;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.tabs button span{font-size:22px;font-weight:500}
+.tabs button[aria-selected=true]{border-bottom-color:var(--crimson)}
+.tabs button[aria-selected=true] b{color:var(--crimson)}
+.panel{padding-top:8px;min-height:250px}
+.panel h4{margin:12px 0 6px;font-size:14px;font-family:var(--mono);font-weight:500;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--rule);animation:fade .35s ease both}
+.ev time{font:500 15px/1.5 var(--mono)}
+.ev b{font-weight:600}
+.ev p{margin:2px 0 0;font-size:16px;color:var(--ink2)}
+.ev .pair{font-family:var(--mono);font-size:13px;color:var(--ink);margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px}
+.ev .pair span:nth-child(odd){color:var(--crimson)}
+.closed{padding:30px 0;text-align:center;font-style:italic;color:var(--ink2)}
+.closed svg{width:70px;height:70px;fill:none;stroke:var(--ink);stroke-width:1.2;display:block;margin:0 auto 10px}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:960px){.grid12{grid-template-columns:1fr}.hist,.side{grid-column:1/-1}.side{border-left:0;padding-left:0;border-top:1px solid var(--ink);margin-top:34px;padding-top:24px}
+ .room,.two{grid-template-columns:1fr}.plate{grid-template-columns:1fr}.roomtext{min-height:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="pc-p" viewBox="0 0 45 45"><circle cx="22.5" cy="12.2" r="4.3"/><path d="M17 18.3h11a1.2 1.2 0 0 1 0 2.4H17a1.2 1.2 0 0 1 0-2.4z"/><path d="M19.2 20.7c0 4.3-1.8 8.2-5.4 11.3h17.4c-3.6-3.1-5.4-7-5.4-11.3z"/><path d="M11.5 32h22a1.5 1.5 0 0 1 1.5 1.5V36H10v-2.5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M9 36h27v3H9z"/></symbol>
+<symbol id="pc-r" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M11 32.5h23V36H11z"/><path d="M14.2 32.5l1-14h14.6l1 14z"/><path d="M13 16h19v2.5H13z"/><path d="M12.5 9H17v3h3.5V9h4v3H28V9h4.5v7h-20z"/><path d="M16 23h13M15.6 28h13.8" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<symbol id="pc-n" viewBox="0 0 45 45"><path d="M11 36h24v3H11z"/><path d="M14 36h19c.5-9-.5-17-4-21.5-2-2.5-4-4-5.5-4.5L23 6.5l-2.5 3-2-2L18 11c-4 2-6.5 6-8.5 11-.5 1.5-.7 3 0 4.3.8 1.2 2.3 1.5 3.5.7 1.5-1 3-1.7 4.5-1.5 2 .2 3.5-1 4.5-2.5.3 4-3 6.5-5.5 9-1 1-2 2.5-2.5 4z"/><circle cx="17.3" cy="15.6" r="1.2" style="fill:var(--dt);stroke:none"/><path d="M26.8 13.8c3 3.4 4.6 9.2 4.4 20.2M11.8 23.6l1.4-.6" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<symbol id="pc-b" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M12 32.5h21V36H12z"/><path d="M16 32.5c2-3.5 3-6.5 3-10h7c0 3.5 1 6.5 3 10z"/><path d="M16.5 20h12a1.25 1.25 0 0 1 0 2.5h-12a1.25 1.25 0 0 1 0-2.5z"/><path d="M17.5 20c-2-3.5-.5-7.5 5-11 5.5 3.5 7 7.5 5 11z"/><circle cx="22.5" cy="7.2" r="2"/><path d="M24.9 12.2l-3.4 4.7" style="fill:none;stroke:var(--dt);stroke-width:1.6"/></symbol>
+<symbol id="pc-q" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M11.5 32.5h22V36h-22z"/><path d="M14 32.5l2.5-10.5h12L31 32.5z"/><path d="M15 20h15a1.25 1.25 0 0 1 0 2.5H15a1.25 1.25 0 0 1 0-2.5z"/><path d="M15 20l-4.5-9 6 5 .5-7.5 4 6.5 1.5-8 1.5 8 4-6.5.5 7.5 6-5-4.5 9z"/><circle cx="10.5" cy="10" r="1.8"/><circle cx="17" cy="7.6" r="1.8"/><circle cx="22.5" cy="6" r="1.8"/><circle cx="28" cy="7.6" r="1.8"/><circle cx="34.5" cy="10" r="1.8"/><path d="M17 27.5h11" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<symbol id="pc-k" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M11.5 32.5h22V36h-22z"/><path d="M14 32.5l2-8h13l2 8z"/><path d="M14.7 22.5h15.6a1.2 1.2 0 0 1 0 2.4H14.7a1.2 1.2 0 0 1 0-2.4z"/><path d="M15.5 22.5c-5-3.5-4.5-10 1-9.5 2.5.3 4.7 2.5 6 5 1.3-2.5 3.5-4.7 6-5 5.5-.5 6 6 1 9.5z"/><path d="M21.3 4.5h2.4v2.8h2.8v2.4h-2.8v4.1h-2.4V9.7h-2.8V7.3h2.8z"/><path d="M22.5 18.2v4.3M17 28.5h11" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<marker id="ah-c" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#9e1b2a"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#1a1916"/></marker>
+</defs></svg>
+
+<a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-in"><a class="brand" href="index.html" aria-label="The Caïssa Club, home"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-n"/></svg><span><b>The Caïssa Club</b> <em>est. 1884</em></span></a><nav aria-label="Club pages"><ol><li><a href="index.html" aria-current="page"><i>i.</i>The Room</a></li><li><a href="archive.html"><i>ii.</i>Bulletin</a></li><li><a href="board.html"><i>iii.</i>Replayer</a></li><li><a href="puzzles.html"><i>iv.</i>Problems</a></li></ol></nav></div></header>
+<main id="main" class="wrap">
+ <div class="dateline"><span>Vol. CXLII · No. 38</span><span>Monday, 21 September 2026</span><span>Members &amp; guests by introduction</span></div>
+ <div class="plate">
+  <h1><span class="sub">Founded 1884 · third floor, above the tobacconist</span>The Caïssa Club</h1>
+  <div class="motto"><q>Nec timide nec temere.</q>Neither timidly nor rashly — the motto carved over the Front Room door by the founders, who were, on the evidence of their games, frequently both.<br><small>Club nights Tue &amp; Thu · 7 p.m.</small></div>
+ </div>
+ <hr class="rule-d">
+
+ <div class="grid12">
+  <article class="hist" aria-labelledby="h-hist">
+   <p class="kicker">From the Bulletin</p>
+   <h2 id="h-hist">A history in four moves</h2>
+   <p class="lede">For a hundred and forty-two seasons the club has met in the same long room over Hobbes &amp; Daughter, where the smell of Latakia climbs the stairwell and the floorboards announce every latecomer.</p>
+   <div class="cols">
+    <h3><span class="mv">1.</span>1884 · The Opening</h3>
+    <p class="drop">Eleven players founded the club on a wet Tuesday in March 1884, in the back parlour of the Blue Lantern public house. They took the name of Caïssa, the dryad whom Sir William Jones invented in a poem of 1763 to be the muse of chess, because the landlord objected to anything with the word <i>club</i> in it. Within three years the Lantern had tired of them, and old Josiah Hobbes let the third floor above his shop for twelve shillings a quarter and, it is recorded, "one ounce of navy cut on the first of each month, to be collected by the Secretary in person."</p>
+    <h3><span class="mv">2.</span>1902 · The Greek Gift</h3>
+    <p>The club's most reprinted game was played in the Front Room on 14 March 1902, when the Reverend Ambrose Tull sacrificed a bishop on h7 against Cornelius Vane in the seventh round of the championship. W. H. Pardoe annotated it for Bulletin No. 212, and his marginal note — <i>"He had been warned about h7, and did not listen"</i> — has been quoted to every nervous member since. You can step through it, variations and all, on the <a href="board.html">Replayer</a>.</p>
+    <h3><span class="mv">3.</span>1941 · The Blackout Ladder</h3>
+    <p>When the windows were boarded in the autumn of 1940 the club did not close. Members played by candle and paraffin lamp; the long clock in the corner, which stopped one night at 11.47 and was never restarted, still shows the time. The ladder of that winter, kept in pencil by the steward Mrs. Aggie Colville, survives in the library and records four hundred and six games without a single dispute.</p>
+    <h3><span class="mv">4.</span>2026 · The Middlegame</h3>
+    <p>Today the membership stands at one hundred and eight, the youngest aged nine and the eldest, Mr. Silas Wrenfield, ninety-one. The championship is decided by a challenge ladder, the Thursday team plays in the first division of the County League, and every game played on Table One is still copied into the Bulletin in longhand before it is typed. The tobacconist remains downstairs. So does the rule against talking in the Front Room.</p>
+   </div>
+  </article>
+
+  <aside class="side pow" aria-labelledby="h-pow">
+   <p class="kicker">Position of the week</p>
+   <h2 id="h-pow">White to play and mate in two</h2>
+   <div id="powBoard"></div>
+   <p class="pow-cap"><b>Morrow – Pike</b>, Summer tournament, 21 July 1911. Black has just played 21…Nd5, covering c7 and e7 and threatening to consolidate. Edwin Morrow found the finish in under a minute.</p>
+   <button class="btn" id="powBtn" aria-expanded="false" aria-controls="powSol">Reveal the solution</button>
+   <div class="sol" id="powSol">
+    <p class="line">22.Qf7+ Kd8 23.Qd7#</p>
+    <p>The queen checks from f7, where the e6-pawn stands guard, and the only flight square is d8. From there the second step is quiet and final: the queen lands on d7, again protected by the pawn, and the king has nowhere to go. The whole game is in the <a href="archive.html">Bulletin</a> as entry B305.</p>
+   </div>
+   <div class="notices">
+    <p class="kicker">Notices</p>
+    <ul>
+     <li><span>Subscriptions for the 142nd season (£48, juniors £6) are due to the Treasurer by 1 October.</span></li>
+     <li><span>The Steinitz-pattern sets from Table Four are away for re-leading. Please do not use the spares from the cupboard for rated games.</span></li>
+     <li><span>Lost: one brass clock key, unusually long. Believed to belong to the long clock, which does not need it.</span></li>
+    </ul>
+   </div>
+  </aside>
+ </div>
+
+ <section class="band" aria-labelledby="h-room">
+  <div class="bandhead"><h2 id="h-room">The Room</h2><p>Nine metres by six, three sash windows over Lantern Row, one fireplace and six tables of green baize. Choose a numbered mark to read about it.</p></div>
+  <div class="room">
+   <div class="plan" id="plan">
+    <svg viewBox="0 0 600 400" role="img" aria-label="Floor plan of the club room: windows along the street wall, fireplace on the east wall, six tables, library shelves, long clock and staircase.">
+     <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1a1916" stroke-width="1" opacity=".35"/></pattern>
+      <pattern id="mini" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ebe4d2"/><rect width="4" height="4" fill="#4b6c55"/><rect x="4" y="4" width="4" height="4" fill="#4b6c55"/></pattern>
+     </defs>
+     <rect x="20" y="30" width="560" height="340" fill="none" stroke="#1a1916" stroke-width="6"/>
+     <g fill="#f8f5ee" stroke="#1a1916" stroke-width="1.5"><rect x="80" y="24" width="90" height="12"/><rect x="255" y="24" width="90" height="12"/><rect x="430" y="24" width="90" height="12"/></g>
+     <g stroke="#1a1916" stroke-width="1"><line x1="125" y1="24" x2="125" y2="36"/><line x1="300" y1="24" x2="300" y2="36"/><line x1="475" y1="24" x2="475" y2="36"/></g>
+     <text x="300" y="16" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="3" fill="#46423a">LANTERN ROW</text>
+     <rect x="568" y="150" width="16" height="100" fill="url(#hatch)" stroke="#1a1916" stroke-width="1.5"/>
+     <path d="M568 170 q-24 30 0 60" fill="none" stroke="#9e1b2a" stroke-width="1.2" stroke-dasharray="3 3"/>
+     <rect x="24" y="90" width="18" height="200" fill="url(#hatch)" stroke="#1a1916" stroke-width="1.5"/>
+     <g fill="none" stroke="#1a1916" stroke-width="1.2"><rect x="30" y="300" width="80" height="66"/><path d="M30 312h80M30 324h80M30 336h80M30 348h80M30 360h80"/></g>
+     <path d="M110 366 a40 40 0 0 1 40 -40" fill="none" stroke="#1a1916" stroke-width="1" stroke-dasharray="2 3"/>
+     <rect x="540" y="330" width="22" height="30" fill="#f8f5ee" stroke="#1a1916" stroke-width="1.5"/><circle cx="551" cy="340" r="6" fill="none" stroke="#1a1916"/>
+     <g stroke="#1a1916" stroke-width="1.5">
+      <rect x="100" y="90" width="80" height="54" fill="#2a4c37"/><rect x="230" y="90" width="80" height="54" fill="#2a4c37"/><rect x="360" y="90" width="80" height="54" fill="#2a4c37"/>
+      <rect x="100" y="210" width="80" height="54" fill="#2a4c37"/><rect x="230" y="210" width="80" height="54" fill="#2a4c37"/><rect x="380" y="190" width="120" height="84" fill="#1f3a2a"/>
+     </g>
+     <g><rect x="126" y="103" width="28" height="28" fill="url(#mini)"/><rect x="256" y="103" width="28" height="28" fill="url(#mini)"/><rect x="386" y="103" width="28" height="28" fill="url(#mini)"/><rect x="126" y="223" width="28" height="28" fill="url(#mini)"/><rect x="256" y="223" width="28" height="28" fill="url(#mini)"/><rect x="424" y="216" width="32" height="32" fill="url(#mini)"/></g>
+     <g fill="#f8f5ee" stroke="#1a1916" stroke-width="1.2"><circle cx="140" cy="80" r="7"/><circle cx="140" cy="154" r="7"/><circle cx="270" cy="80" r="7"/><circle cx="270" cy="154" r="7"/><circle cx="400" cy="80" r="7"/><circle cx="400" cy="154" r="7"/><circle cx="140" cy="200" r="7"/><circle cx="140" cy="274" r="7"/><circle cx="270" cy="200" r="7"/><circle cx="270" cy="274" r="7"/><circle cx="440" cy="180" r="8"/><circle cx="440" cy="284" r="8"/></g>
+     <g font-family="IBM Plex Mono,monospace" font-size="9" fill="#46423a" letter-spacing="1"><text x="140" y="172" text-anchor="middle">II</text><text x="270" y="172" text-anchor="middle">III</text><text x="400" y="172" text-anchor="middle">IV</text><text x="140" y="292" text-anchor="middle">V</text><text x="270" y="292" text-anchor="middle">VI</text><text x="440" y="302" text-anchor="middle">TABLE ONE</text>
+     <text x="52" y="84">LIBRARY</text><text x="36" y="296">STAIR</text><text x="512" y="322">CLOCK</text></g>
+     <text x="30" y="392" font-family="EB Garamond,Georgia,serif" font-style="italic" font-size="13" fill="#78715f">Third floor, 9 Lantern Row. Drawn by the Hon. Secretary, 1923; corrected 1987.</text>
+    </svg>
+   </div>
+   <div class="roomtext" aria-live="polite">
+    <div id="roomOut"></div>
+    <div class="roomlist" id="roomList" aria-label="Places in the room"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="band two" aria-label="Ladder and fixtures">
+  <div>
+   <div class="bandhead"><h2 id="h-lad">Championship ladder</h2><p>2026 season, after round 4.</p></div>
+   <div class="seg" role="group" aria-label="Order the ladder by">
+    <button type="button" data-sort="rank" aria-pressed="true">Ladder</button><button type="button" data-sort="grade" aria-pressed="false">Grade</button><button type="button" data-sort="form" aria-pressed="false">Form</button>
+   </div>
+   <div class="tbl-wrap"><table class="ladder" aria-labelledby="h-lad">
+    <thead><tr><th scope="col">Pos</th><th scope="col">Player</th><th scope="col" class="n">Grade</th><th scope="col" class="n">Pts</th><th scope="col">Last five</th></tr></thead>
+    <tbody id="ladBody"></tbody>
+   </table></div>
+   <p class="ladder-note">A member may challenge anyone up to three rungs above. Challenges are posted on the baize board by the door and must be played within fourteen days.</p>
+  </div>
+  <div>
+   <div class="bandhead"><h2 id="h-fix">This week</h2><p>21–27 September</p></div>
+   <div class="tabs" role="tablist" aria-labelledby="h-fix" id="tabs"></div>
+   <div class="panel" role="tabpanel" id="panel" tabindex="0"></div>
+  </div>
+ </section>
+</main>
+<footer class="foot"><div class="foot-in"><p><span class="sc">The Caïssa Club</span> · Third floor, 9 Lantern Row, above Hobbes &amp; Daughter, Tobacconists.<br>Club nights Tuesday &amp; Thursday from seven. Ring twice; the stairs are steep and the steward is deaf in one ear.</p><p class="orn">1884 — MMXXVI · 142nd SEASON</p></div></footer>
+<script>
+/* ==== CAISSA ENGINE v1 — move generation + SAN (shared by board.html & puzzles.html) ==== */
+var Chess=(function(){
+  var FILES='abcdefgh';
+  function sqName(s){return FILES[s&7]+((s>>3)+1);}
+  function sqIdx(n){return (n.charCodeAt(1)-49)*8+(n.charCodeAt(0)-97);}
+  function colorOf(p){return p?(p===p.toUpperCase()?'w':'b'):null;}
+  var START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  function fromFEN(fen){
+    var f=fen.trim().split(/\s+/),b=new Array(64).fill(null),rows=f[0].split('/');
+    for(var r=0;r<8;r++){var file=0,row=rows[r];for(var i=0;i<row.length;i++){var c=row[i];
+      if(/\d/.test(c))file+=+c;else{b[(7-r)*8+file]=c;file++;}}}
+    var cs=f[2]||'-';
+    return {b:b,turn:f[1]||'w',castle:{K:cs.indexOf('K')>=0,Q:cs.indexOf('Q')>=0,k:cs.indexOf('k')>=0,q:cs.indexOf('q')>=0},
+      ep:(f[3]&&f[3]!=='-')?sqIdx(f[3]):-1,half:+(f[4]||0),full:+(f[5]||1)};
+  }
+  function toFEN(s){
+    var out=[];for(var r=7;r>=0;r--){var row='',e=0;for(var f=0;f<8;f++){var p=s.b[r*8+f];
+      if(!p)e++;else{if(e){row+=e;e=0;}row+=p;}}if(e)row+=e;out.push(row);}
+    var c=(s.castle.K?'K':'')+(s.castle.Q?'Q':'')+(s.castle.k?'k':'')+(s.castle.q?'q':'');
+    return out.join('/')+' '+s.turn+' '+(c||'-')+' '+(s.ep>=0?sqName(s.ep):'-')+' '+s.half+' '+s.full;
+  }
+  function clone(s){return {b:s.b.slice(),turn:s.turn,castle:{K:s.castle.K,Q:s.castle.Q,k:s.castle.k,q:s.castle.q},ep:s.ep,half:s.half,full:s.full};}
+  var KN=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],
+      KG=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],
+      DI=[[1,1],[1,-1],[-1,1],[-1,-1]],OR=[[1,0],[-1,0],[0,1],[0,-1]];
+  function at(f,r){return (f<0||f>7||r<0||r>7)?-1:r*8+f;}
+  function attacked(b,sq,by){
+    var f=sq&7,r=sq>>3,i,t,p;
+    var pd=by==='w'?-1:1; // attacking pawn sits one rank "behind"
+    for(i=-1;i<=1;i+=2){t=at(f+i,r+pd);if(t>=0&&b[t]===(by==='w'?'P':'p'))return true;}
+    for(i=0;i<8;i++){t=at(f+KN[i][0],r+KN[i][1]);if(t>=0&&b[t]===(by==='w'?'N':'n'))return true;
+      t=at(f+KG[i][0],r+KG[i][1]);if(t>=0&&b[t]===(by==='w'?'K':'k'))return true;}
+    function ray(dirs,a,c){for(var d=0;d<4;d++){var ff=f,rr=r;for(;;){ff+=dirs[d][0];rr+=dirs[d][1];var q=at(ff,rr);if(q<0)break;
+      p=b[q];if(p){if(colorOf(p)===by){var u=p.toUpperCase();if(u===a||u===c)return true;}break;}}}return false;}
+    return ray(DI,'B','Q')||ray(OR,'R','Q');
+  }
+  function kingSq(b,c){var k=c==='w'?'K':'k';for(var i=0;i<64;i++)if(b[i]===k)return i;return -1;}
+  function inCheck(s,c){c=c||s.turn;var k=kingSq(s.b,c);return k>=0&&attacked(s.b,k,c==='w'?'b':'w');}
+  function pseudo(s){
+    var mv=[],b=s.b,me=s.turn,op=me==='w'?'b':'w';
+    function add(fr,to,fl,pr){mv.push({from:fr,to:to,piece:b[fr],captured:fl==='ep'?(me==='w'?'p':'P'):b[to],flag:fl||'',promo:pr||null});}
+    for(var sq=0;sq<64;sq++){var p=b[sq];if(!p||colorOf(p)!==me)continue;
+      var f=sq&7,r=sq>>3,u=p.toUpperCase(),i,t;
+      if(u==='P'){var dir=me==='w'?1:-1,last=me==='w'?7:0,home=me==='w'?1:6;
+        t=at(f,r+dir);
+        if(t>=0&&!b[t]){ if(r+dir===last){['Q','R','B','N'].forEach(function(x){add(sq,t,'',x);});} else add(sq,t);
+          var t2=at(f,r+2*dir);if(r===home&&!b[t2])add(sq,t2,'dbl');}
+        for(i=-1;i<=1;i+=2){t=at(f+i,r+dir);if(t<0)continue;
+          if(b[t]&&colorOf(b[t])===op){if(r+dir===last){['Q','R','B','N'].forEach(function(x){add(sq,t,'',x);});}else add(sq,t);}
+          else if(t===s.ep)add(sq,t,'ep');}
+      } else if(u==='N'||u==='K'){var set=u==='N'?KN:KG;
+        for(i=0;i<8;i++){t=at(f+set[i][0],r+set[i][1]);if(t>=0&&(!b[t]||colorOf(b[t])===op))add(sq,t);}
+        if(u==='K'){var R=me==='w'?0:56,ks=me==='w'?'K':'k',qs=me==='w'?'Q':'q',rk=me==='w'?'R':'r';
+          if(sq===R+4&&!attacked(b,sq,op)){
+            if(s.castle[ks]&&b[R+7]===rk&&!b[R+5]&&!b[R+6]&&!attacked(b,R+5,op)&&!attacked(b,R+6,op))add(sq,R+6,'k');
+            if(s.castle[qs]&&b[R]===rk&&!b[R+1]&&!b[R+2]&&!b[R+3]&&!attacked(b,R+3,op)&&!attacked(b,R+2,op))add(sq,R+2,'q');}}
+      } else {var dirs=u==='B'?DI:u==='R'?OR:DI.concat(OR);
+        for(i=0;i<dirs.length;i++){var ff=f,rr=r;for(;;){ff+=dirs[i][0];rr+=dirs[i][1];t=at(ff,rr);if(t<0)break;
+          if(!b[t])add(sq,t);else{if(colorOf(b[t])===op)add(sq,t);break;}}}}
+    }
+    return mv;
+  }
+  function make(s,m){
+    var n=clone(s),b=n.b,me=s.turn,p=b[m.from];
+    b[m.to]=m.promo?(me==='w'?m.promo:m.promo.toLowerCase()):p;b[m.from]=null;
+    if(m.flag==='ep')b[m.to+(me==='w'?-8:8)]=null;
+    if(m.flag==='k'){b[m.to-1]=b[m.to+1];b[m.to+1]=null;}
+    if(m.flag==='q'){b[m.to+1]=b[m.to-2];b[m.to-2]=null;}
+    if(p.toUpperCase()==='K'){if(me==='w'){n.castle.K=n.castle.Q=false;}else{n.castle.k=n.castle.q=false;}}
+    [[0,'Q'],[7,'K'],[56,'q'],[63,'k']].forEach(function(c){if(m.from===c[0]||m.to===c[0])n.castle[c[1]]=false;});
+    n.ep=m.flag==='dbl'?(m.from+m.to)/2:-1;
+    n.half=(p.toUpperCase()==='P'||m.captured)?0:s.half+1;
+    if(me==='b')n.full++;
+    n.turn=me==='w'?'b':'w';
+    return n;
+  }
+  function legal(s){return pseudo(s).filter(function(m){return !inCheck(make(s,m),s.turn);});}
+  function san(s,m,all){
+    all=all||legal(s);var u=m.piece.toUpperCase(),out;
+    if(m.flag==='k')out='O-O';else if(m.flag==='q')out='O-O-O';
+    else{out='';
+      if(u==='P'){if(m.captured)out=FILES[m.from&7]+'x';out+=sqName(m.to);if(m.promo)out+='='+m.promo;}
+      else{out=u;var amb=all.filter(function(o){return o.to===m.to&&o.from!==m.from&&o.piece===m.piece;});
+        if(amb.length){var sf=amb.some(function(o){return (o.from&7)===(m.from&7);}),sr=amb.some(function(o){return (o.from>>3)===(m.from>>3);});
+          if(!sf)out+=FILES[m.from&7];else if(!sr)out+=((m.from>>3)+1);else out+=sqName(m.from);}
+        if(m.captured)out+='x';out+=sqName(m.to);}}
+    var n=make(s,m);if(inCheck(n)){out+=legal(n).length?'+':'#';}
+    return out;
+  }
+  function clean(x){return x.replace(/[+#!?]/g,'').replace(/0/g,'O').replace(/=?([QRBN])$/,function(a,b){return /^[a-h]/.test(x)?'='+b:a;});}
+  function parse(s,str){
+    var all=legal(s),want=clean(str.trim());
+    for(var i=0;i<all.length;i++){if(clean(san(s,all[i],all))===want)return all[i];}
+    return null;
+  }
+  function status(s){var l=legal(s),c=inCheck(s);
+    return {moves:l,check:c,mate:c&&!l.length,stalemate:!c&&!l.length};}
+  function replay(fen,list){var s=fromFEN(fen||START),out=[s];
+    for(var i=0;i<list.length;i++){var m=parse(s,list[i]);if(!m)throw new Error('Illegal SAN "'+list[i]+'" at ply '+(i+1)+' ('+toFEN(s)+')');
+      s=make(s,m);s.last=m;out.push(s);}return out;}
+  return {START:START,fromFEN:fromFEN,toFEN:toFEN,legal:legal,make:make,san:san,parse:parse,inCheck:inCheck,
+    status:status,replay:replay,sqName:sqName,sqIdx:sqIdx,colorOf:colorOf};
+})();
+/* ==== /CAISSA ENGINE ==== */
+
+/* ==== BOARD UI (shared) ==== */
+var PNAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+var REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pieceSVG(p,cls){var c=p===p.toUpperCase()?'w':'b';
+  return '<svg class="pc '+c+(cls?' '+cls:'')+'" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-'+p.toLowerCase()+'"/></svg>';}
+function BoardUI(root,opt){
+  var self=this;opt=opt||{};this.opt=opt;this.root=root;this.flipped=!!opt.flipped;
+  this.pos=new Array(64).fill(null);this.sel=-1;this.targets=[];this.last=null;this.marks=[];this.arrows=[];this.check=-1;
+  root.classList.add('cb');root.innerHTML='';
+  var grid=document.createElement('div');grid.className='cb-grid';grid.setAttribute('role','group');
+  grid.setAttribute('aria-label',opt.label||'Chessboard');this.grid=grid;this.sq=[];
+  for(var i=0;i<64;i++){var b=document.createElement('button');b.type='button';b.className='cb-sq';b.dataset.sq=i;b.tabIndex=-1;grid.appendChild(b);this.sq.push(b);}
+  root.appendChild(grid);
+  var NS='http://www.w3.org/2000/svg';this.svg=document.createElementNS(NS,'svg');
+  this.svg.setAttribute('class','cb-arrows');this.svg.setAttribute('viewBox','0 0 8 8');this.svg.setAttribute('aria-hidden','true');root.appendChild(this.svg);
+  this.focusSq=opt.flipped?60:4;
+  this.layout();
+  if(opt.interactive){this.bind();}
+}
+BoardUI.prototype.disp=function(sq){var f=sq&7,r=sq>>3;return this.flipped?{c:7-f,r:r}:{c:f,r:7-r};};
+BoardUI.prototype.layout=function(){
+  for(var i=0;i<64;i++){var d=this.disp(i),b=this.sq[i];b.style.gridColumn=(d.c+1);b.style.gridRow=(d.r+1);
+    b.classList.toggle('dk',((i&7)+(i>>3))%2===0);}
+  this.render();
+};
+BoardUI.prototype.flip=function(v){this.flipped=(v===undefined)?!this.flipped:v;this.layout();this.drawArrows();};
+BoardUI.prototype.set=function(o){for(var k in o)this[k]=o[k];this.render();this.drawArrows();};
+BoardUI.prototype.render=function(anim){
+  var o=this.opt,self=this;
+  for(var i=0;i<64;i++){var b=this.sq[i],p=this.pos[i],d=this.disp(i),h='';
+    if(p)h+=pieceSVG(p);
+    if(d.r===7)h+='<span class="cb-crd f">'+'abcdefgh'[i&7]+'</span>';
+    if(d.c===0)h+='<span class="cb-crd r">'+((i>>3)+1)+'</span>';
+    b.innerHTML=h;
+    var name=Chess.sqName(i);
+    b.setAttribute('aria-label',name+(p?', '+(p===p.toUpperCase()?'white ':'black ')+PNAME[p.toLowerCase()]:', empty'));
+    b.classList.toggle('last',!!(this.last&&(this.last[0]===i||this.last[1]===i)));
+    b.classList.toggle('sel',this.sel===i);
+    var t=this.targets.indexOf(i)>=0;b.classList.toggle('tgt',t);b.classList.toggle('cap',t&&!!p);
+    b.classList.toggle('mark',this.marks.indexOf(i)>=0);
+    b.classList.toggle('chk',this.check===i);
+    b.classList.toggle('mv',!!(o.interactive&&p&&o.movable&&o.movable(i)));
+    b.tabIndex=(o.interactive&&i===this.focusSq)?0:-1;
+  }
+  if(anim&&!REDUCED){var el=this.sq[anim[1]].querySelector('.pc');
+    if(el&&el.animate){var a=this.disp(anim[0]),z=this.disp(anim[1]),w=this.sq[anim[1]].offsetWidth;
+      el.animate([{transform:'translate('+((a.c-z.c)*w)+'px,'+((a.r-z.r)*w)+'px)'},{transform:'none'}],{duration:anim[2]||200,easing:'cubic-bezier(.3,.7,.3,1)'});}}
+};
+BoardUI.prototype.drawArrows=function(){
+  var s='',self=this;
+  (this.arrows||[]).forEach(function(a){var f=Chess.sqIdx(a[0]),t=Chess.sqIdx(a[1]);if(f===t)return;
+    var A=self.disp(f),B=self.disp(t),x1=A.c+.5,y1=A.r+.5,x2=B.c+.5,y2=B.r+.5,dx=x2-x1,dy=y2-y1,L=Math.sqrt(dx*dx+dy*dy),k=(L-.32)/L;
+    var col=a[2]==='g'?'#1a1916':'#9e1b2a';
+    s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+(x1+dx*k)+'" y2="'+(y1+dy*k)+'" stroke="'+col+'" stroke-opacity="'+(a[2]==='g'?.55:.78)+'" stroke-width=".15" marker-end="url(#ah-'+(a[2]==='g'?'g':'c')+')"/>';});
+  this.svg.innerHTML=s;
+};
+BoardUI.prototype.select=function(sq){var o=this.opt;
+  if(sq>=0&&o.movable&&o.movable(sq)){this.sel=sq;this.targets=o.targets(sq);}else{this.sel=-1;this.targets=[];}
+  this.render();};
+BoardUI.prototype.tryMove=function(from,to){var ok=this.opt.onMove&&this.opt.onMove(from,to);this.sel=-1;this.targets=[];if(!ok)this.render();return ok;};
+BoardUI.prototype.bind=function(){
+  var self=this,g=this.grid,drag=null;
+  function sqFrom(el){var b=el&&el.closest&&el.closest('.cb-sq');return b&&self.root.contains(b)?+b.dataset.sq:-1;}
+  g.addEventListener('pointerdown',function(e){
+    if(e.button>0)return;var sq=sqFrom(e.target);if(sq<0)return;
+    self.focusSq=sq;
+    if(self.sel>=0&&self.targets.indexOf(sq)>=0){e.preventDefault();self.tryMove(self.sel,sq);return;}
+    if(self.opt.movable&&self.opt.movable(sq)){
+      e.preventDefault();var was=self.sel===sq;self.select(sq);
+      drag={sq:sq,x:e.clientX,y:e.clientY,moved:false,was:was,id:e.pointerId};
+      try{g.setPointerCapture(e.pointerId);}catch(_){}
+    } else {self.select(-1);}
+  });
+  g.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(!drag.moved&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<5)return;
+    if(!drag.moved){drag.moved=true;var w=self.sq[drag.sq].offsetWidth;
+      var gh=document.createElement('div');gh.innerHTML=pieceSVG(self.pos[drag.sq]);gh=gh.firstChild;gh.setAttribute('class',gh.getAttribute('class')+' cb-ghost');
+      gh.style.width=gh.style.height=(w*1.0)+'px';document.body.appendChild(gh);drag.gh=gh;self.sq[drag.sq].classList.add('lift');}
+    drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';
+  });
+  function end(e){if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;
+    if(d.gh){d.gh.remove();self.sq[d.sq].classList.remove('lift');
+      var t=sqFrom(document.elementFromPoint(e.clientX,e.clientY));
+      if(e.type==='pointerup'&&t>=0&&self.targets.indexOf(t)>=0){self.tryMove(d.sq,t);}else{self.select(-1);}}
+    else if(d.was){self.select(-1);}
+  }
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('click',function(e){ if(e.detail!==0)return; // keyboard activation only
+    var sq=sqFrom(e.target);if(sq<0)return;
+    if(self.sel>=0&&self.targets.indexOf(sq)>=0){self.tryMove(self.sel,sq);}else if(self.sel===sq){self.select(-1);}else{self.select(sq);}
+    self.sq[self.focusSq=sq].focus();});
+  g.addEventListener('keydown',function(e){var k=e.key,d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+    if(k==='Escape'&&self.sel>=0){self.select(-1);e.stopPropagation();return;}
+    if(!d)return;e.preventDefault();e.stopPropagation();
+    var cur=self.disp(self.focusSq),c=Math.min(7,Math.max(0,cur.c+d[0])),r=Math.min(7,Math.max(0,cur.r+d[1]));
+    for(var i=0;i<64;i++){var q=self.disp(i);if(q.c===c&&q.r===r){self.focusSq=i;break;}}
+    self.render();self.sq[self.focusSq].focus();});
+};
+/* ==== /BOARD UI ==== */
+
+(function(){
+ // Position of the week (Morrow–Pike 1911, after 21...Nd5)
+ var s=Chess.fromFEN('r3k3/pp6/1qppPQp1/3n2p1/2B5/7P/PP3P1P/4R1K1 w q - 1 22');
+ var bd=new BoardUI(document.getElementById('powBoard'),{label:'Position of the week: White to play and mate in two'});
+ bd.set({pos:s.b});
+ var btn=document.getElementById('powBtn'),sol=document.getElementById('powSol');
+ btn.addEventListener('click',function(){var o=!sol.classList.contains('open');sol.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);
+  btn.textContent=o?'Hide the solution':'Reveal the solution';
+  bd.set({arrows:o?[['f6','f7','c'],['f7','d7','c'],['e8','d8','g']]:[],marks:o?[Chess.sqIdx('d7')]:[]});});
+
+ // The Room
+ var R=[
+  {x:21,y:7,t:'The bay windows',d:'Three sash windows over Lantern Row. In summer they are propped open with copies of the 1956 Bulletin, which are the correct thickness, and the smoke from the shop below drifts in with the evening traffic.',f:'Glazed 1887 · re-corded 2014 · never cleaned on a club night'},
+  {x:96,y:50,t:'The fireplace',d:'Coal until 1962, gas until 2008, a single electric bar since. Above the mantel hangs the founding problem, Philidor’s smothered mate, pinned there by the first Secretary in 1884. It is Problem No. 7 on the Problems page, and new members are expected to solve it before they are given a key.',f:'Mantel: Portland stone · the pin is original'},
+  {x:73,y:58,t:'Table One',d:'The championship table, larger than the rest, with a board of holly and bog-oak inlaid in 1911 by a cabinet-maker member who lost the final that year and refused to speak of it. Every game played here is copied into the Bulletin in longhand.',f:'Squares: 57 mm · clocks: two, both wound on Tuesdays'},
+  {x:12,y:47,t:'The library',d:'Some fourteen hundred volumes, the bound Bulletins from 1889 and the pencilled blackout ladder of 1940–41. Books may be borrowed for a fortnight; the Staunton handbook of 1847 may not be borrowed at all.',f:'Catalogued by Mrs. N. Farouk, 2019 · 1,412 items'},
+  {x:22,y:84,t:'The stair',d:'Fifty-two steps from the street door, the last flight notoriously uneven. There is a brass bell at the top that visitors are asked to ring twice; the steward hears the second ring.',f:'Handrail replaced 1978 · bell cast 1890'},
+  {x:88,y:86,t:'The long clock',d:'A Hertfordshire long-case clock that stopped at 11.47 on a night in March 1941 and has never been restarted, by agreement of the committee. Members who lose on time are traditionally told to take it up with the clock.',f:'Case: oak · movement: silent since 1941'}
+ ];
+ var plan=document.getElementById('plan'),out=document.getElementById('roomOut'),list=document.getElementById('roomList'),hs=[],lb=[];
+ R.forEach(function(r,i){var b=document.createElement('button');b.type='button';b.className='hs';b.textContent=i+1;b.style.left=r.x+'%';b.style.top=r.y+'%';
+  b.setAttribute('aria-label',(i+1)+': '+r.t);b.addEventListener('click',function(){show(i);});b.addEventListener('mouseenter',function(){show(i);});plan.appendChild(b);hs.push(b);
+  var l=document.createElement('button');l.type='button';l.textContent=r.t;l.addEventListener('click',function(){show(i);});list.appendChild(l);lb.push(l);});
+ function show(i){var r=R[i];out.innerHTML='<div class="num">'+['i','ii','iii','iv','v','vi'][i]+'.</div><h3>'+r.t+'</h3><p>'+r.d+'</p><p class="fact">'+r.f+'</p>';
+  hs.forEach(function(b,j){b.setAttribute('aria-pressed',i===j);});lb.forEach(function(b,j){b.setAttribute('aria-pressed',i===j);});}
+ show(2);
+
+ // Ladder
+ var L=[['Adaeze Okafor','Champion 2019, 2023',2184,3.5,'WWDWW',0],['Priya Venkataraman','',2141,3,'WDWLW',1],['Tomasz Kerr','Captain, County team',2096,3,'DWWDL',-1],
+  ['Nadia Farouk','Librarian',2051,2.5,'LWDWD',2],['Juniper Ashdown','Junior, aged 13',1988,3,'WWWLW',3],['Silas Wrenfield','Member since 1954',1972,2,'DDLWD',-2],
+  ['Dr. Imogen Hale','',1940,2,'WLDLW',0],['Clement Arbuthnot','Treasurer',1911,1.5,'LDWDL',-1],['Rolf Easterby','',1860,2,'WLWLD',1],
+  ['Oyelaran Bassey','Joined 2025',1832,2.5,'DWWWL',4],['Hamish Tolland','',1807,1,'LLDWL',-3],['Wen-Li Castellane','',1779,1.5,'DLWLW',0]];
+ L.forEach(function(p,i){p.rank=i+1;p.fs=p[4].split('').reduce(function(a,c,j){return a+(c==='W'?1:c==='D'?.5:0)*(1+j*.1);},0);});
+ var tb=document.getElementById('ladBody');
+ function drawLad(key){var a=L.slice();
+  if(key==='grade')a.sort(function(x,y){return y[2]-x[2];});else if(key==='form')a.sort(function(x,y){return y.fs-x.fs||x.rank-y.rank;});
+  tb.innerHTML=a.map(function(p){var mv=p[5]>0?'<span class="mv up" title="up '+p[5]+'">▲'+p[5]+'</span>':p[5]<0?'<span class="mv dn" title="down '+(-p[5])+'">▼'+(-p[5])+'</span>':'';
+   return '<tr'+(p.rank===1?' class="top"':'')+'><td class="rk">'+p.rank+mv+'</td><td class="nm">'+p[0]+(p[1]?'<small>'+p[1]+'</small>':'')+'</td><td class="n">'+p[2]+'</td><td class="n">'+(p[3]%1?Math.floor(p[3])+'½':p[3])+'</td><td><span class="form" aria-label="Last five: '+p[4]+'">'+p[4].split('').map(function(c){return '<i class="'+c+'" title="'+({W:'Win',D:'Draw',L:'Loss'})[c]+'"></i>';}).join('')+'</span></td></tr>';}).join('');}
+ document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});drawLad(b.dataset.sort);});});
+ drawLad('rank');
+
+ // Fixtures
+ var F=[
+  ['Mon',21,[['19:00','Ladder challenges open','Challenges for round 5 may be posted on the baize board until Thursday at nine.'],['19:30','Beginners’ circle','Mr. Wrenfield on the opposition and the square of the pawn. Back Room; boards provided.']]],
+  ['Tue',22,[['19:00','Club Championship, round 5','Front Room, Table One and Tables II–IV. 90 minutes plus 30 seconds a move.',[['Okafor','Venkataraman'],['Kerr','Farouk'],['Ashdown','Wrenfield'],['Hale','Bassey']]]]],
+  ['Wed',23,[['18:30','Junior night','Coached by Juniper Ashdown and Rolf Easterby. Hot chocolate from the steward’s hatch, 40p.'],['20:00','Library evening','“The Steinitz French, 1902”: the Bulletin editor on Tull–Vane and the Greek Gift, with the original score sheets on display.']]],
+  ['Thu',24,[['18:15','County League, Division One','Away at Hollins Road. Team of six leaves from the shop door; Captain T. Kerr.',[['Bd 1','Okafor'],['Bd 2','Kerr'],['Bd 3','Farouk'],['Bd 4','Ashdown'],['Bd 5','Hale'],['Bd 6','Bassey']]],['19:30','Club night','Casual play and analysis in the Front Room for those staying home.']]],
+  ['Fri',25,[['20:00','Friday blitz','Three minutes plus two. Nine rounds, Swiss. Entry £2 to the tea fund; the winner chooses next month’s biscuit.']]],
+  ['Sat',26,[['14:00','Simultaneous display','Adaeze Okafor against twenty boards, all tables in use. Members first; guests by introduction.'],['18:00','Committee','Agenda: the clock key; the window cords; the subscription.']]],
+  ['Sun',27,null]
+ ];
+ var tabs=document.getElementById('tabs'),panel=document.getElementById('panel'),tbs=[];
+ F.forEach(function(d,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.id='tab'+i;b.setAttribute('aria-controls','panel');
+  b.innerHTML='<b>'+d[0]+'</b><span>'+d[1]+'</span>';b.addEventListener('click',function(){pick(i);});tabs.appendChild(b);tbs.push(b);});
+ tabs.addEventListener('keydown',function(e){var i=tbs.indexOf(document.activeElement);if(i<0)return;
+  if(e.key==='ArrowRight'){e.preventDefault();pick((i+1)%7,1);}else if(e.key==='ArrowLeft'){e.preventDefault();pick((i+6)%7,1);}});
+ function pick(i,f){tbs.forEach(function(b,j){b.setAttribute('aria-selected',i===j);b.tabIndex=i===j?0:-1;});if(f)tbs[i].focus();
+  panel.setAttribute('aria-labelledby','tab'+i);var d=F[i];
+  if(!d[2]){panel.innerHTML='<div class="closed"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg>The club is closed on Sundays.<br>The tobacconist is closed; so are we.</div>';return;}
+  panel.innerHTML=d[2].map(function(e,k){return '<div class="ev" style="animation-delay:'+(k*60)+'ms"><time>'+e[0]+'</time><div><b>'+e[1]+'</b><p>'+e[2]+'</p>'+
+   (e[3]?'<div class="pair">'+e[3].map(function(p){return '<span>'+p[0]+'</span><span>'+p[1]+'</span>';}).join('')+'</div>':'')+'</div></div>';}).join('');}
+ pick(0);
+})();
+</script>
+</body>
+</html>

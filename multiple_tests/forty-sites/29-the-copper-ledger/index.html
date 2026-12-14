@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE COPPER LEDGER — Evening Edition — Front Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe9dd;
+  --ink:#000;
+  --ink-soft:#1a1613;
+  --grey:#5d564c;
+  --red:#b21d13;
+  --rule:#0e0c0a;
+  --col-gap:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Spectral","Times New Roman",Times,serif;
+  font-size:15px;line-height:1.34;
+  text-rendering:optimizeLegibility;
+}
+/* ---- newsprint grain + ink bleed -------------------------------- */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;opacity:.30;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:61;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.30),transparent 55%),
+             radial-gradient(140% 120% at 50% 120%,rgba(92,74,48,.22),transparent 60%);
+  mix-blend-mode:multiply;
+}
+::selection{background:var(--red);color:var(--paper)}
+a{color:inherit}
+/* ---- shell ------------------------------------------------------ */
+.sheet{
+  max-width:1500px;margin:0 auto;padding:14px 16px 70px;position:relative;
+}
+/* ---- skip + nav ------------------------------------------------- */
+.skip{position:absolute;left:-9999px;top:0;background:#000;color:#efe9dd;padding:8px 12px;z-index:80}
+.skip:focus{left:8px;top:8px}
+nav.ledger-nav{
+  border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:10px 0 0;
+  font-family:"Archivo Narrow",Arial Narrow,Arial,sans-serif;
+}
+nav.ledger-nav a{
+  text-decoration:none;padding:5px 14px;font-size:12px;letter-spacing:.20em;
+  text-transform:uppercase;border-right:1px solid var(--rule);color:var(--ink);
+  display:flex;align-items:center;
+}
+nav.ledger-nav a:first-child{border-left:1px solid var(--rule)}
+nav.ledger-nav a:hover{background:var(--ink);color:var(--paper)}
+nav.ledger-nav a[aria-current="page"]{background:var(--red);color:var(--paper);font-weight:700}
+nav.ledger-nav .nav-tail{
+  margin-left:auto;padding:5px 10px;font-size:11px;letter-spacing:.12em;color:var(--grey);
+  display:flex;align-items:center;text-transform:uppercase;
+}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* ---- masthead --------------------------------------------------- */
+header.masthead{position:relative;padding-top:4px}
+.mast-top{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--rule);
+  padding-bottom:4px;
+}
+.mast-title{
+  font-family:"Playfair Display",Georgia,serif;font-weight:900;
+  font-size:clamp(26px,calc(9.2vw - 4px),128px);line-height:.86;letter-spacing:-.015em;
+  text-align:center;margin:8px 0 2px;text-transform:uppercase;
+  /* register drift */
+  text-shadow:0.7px 0 0 rgba(178,29,19,.34), -0.6px 0.4px 0 rgba(20,40,90,.18);
+}
+.mast-title span{display:inline-block}
+.mast-rule{height:0;border-top:5px solid var(--red);border-bottom:1px solid var(--rule);margin:2px 0 0}
+.mast-strap{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11.5px;
+  letter-spacing:.18em;text-transform:uppercase;padding:4px 2px;
+  border-bottom:1px solid var(--rule);
+}
+/* ears */
+.ears{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:6px}
+.ear{
+  border:1px solid var(--rule);padding:6px 8px;font-family:"Archivo Narrow",Arial Narrow,sans-serif;
+  font-size:11px;line-height:1.3;text-transform:uppercase;letter-spacing:.08em;max-width:240px;
+}
+.ear b{display:block;font-size:10px;letter-spacing:.2em;border-bottom:1px solid var(--rule);
+  padding-bottom:2px;margin-bottom:4px;font-weight:700}
+.ear.right{margin-left:auto;text-align:right}
+.wx-btn{
+  background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left;
+  text-transform:uppercase;letter-spacing:.08em;width:100%;
+}
+.wx-btn:hover .wx-city{color:var(--red)}
+.wx-city{font-weight:700}
+.wx-hint{display:block;font-size:9px;color:var(--grey);letter-spacing:.14em;margin-top:3px}
+/* ---- the grid --------------------------------------------------- */
+.frontpage{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:0 var(--col-gap);
+  margin-top:10px;position:relative;
+}
+.frontpage > *{border-right:1px solid rgba(0,0,0,.55);padding-right:var(--col-gap);}
+.frontpage > *.no-rule,.frontpage > *:last-child{border-right:0}
+.band{
+  grid-column:1/-1;border-right:0 !important;padding-right:0 !important;
+  border-top:1px solid var(--rule);border-bottom:3px solid var(--rule);
+  margin:10px 0;height:0;
+}
+article{padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid rgba(0,0,0,.5)}
+.kicker{
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-weight:700;
+  font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--red);
+  border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:6px;
+}
+.kicker.blk{color:var(--ink)}
+h1.head,h2.head,h3.head{
+  font-family:"Playfair Display",Georgia,serif;font-weight:900;line-height:.95;
+  margin:0 0 6px;letter-spacing:-.01em;text-transform:uppercase;
+}
+h1.head{font-size:clamp(30px,3.4vw,50px)}
+h2.head{font-size:clamp(23px,2.2vw,31px)}
+h3.head{font-size:clamp(19px,1.5vw,22px);font-weight:700}
+.subhead{
+  font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:400;
+  font-size:16px;line-height:1.2;margin:0 0 8px;color:var(--ink-soft);
+  border-top:1px solid rgba(0,0,0,.45);border-bottom:1px solid rgba(0,0,0,.45);
+  padding:5px 0;
+}
+.byline{
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:10.5px;
+  letter-spacing:.2em;text-transform:uppercase;margin:0 0 7px;
+}
+.byline em{font-style:normal;color:var(--grey)}
+.body{
+  text-align:justify;hyphens:auto;-webkit-hyphens:auto;font-size:13.4px;line-height:1.36;
+}
+.body p{margin:0 0 .52em;text-indent:1.1em}
+.body p:first-of-type{text-indent:0}
+.cols2{column-count:2;column-gap:var(--col-gap);column-rule:1px solid rgba(0,0,0,.45)}
+.cols3{column-count:3;column-gap:var(--col-gap);column-rule:1px solid rgba(0,0,0,.45)}
+.dropcap::first-letter{
+  float:left;font-family:"Playfair Display",Georgia,serif;font-weight:900;
+  font-size:3.42em;line-height:.76;padding:.06em .09em 0 0;margin-right:.02em;
+}
+.stars{color:var(--red);letter-spacing:.1em}
+/* jump */
+.jump{
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11px;
+  text-transform:uppercase;letter-spacing:.14em;background:none;border:0;border-top:1px solid var(--rule);
+  width:100%;text-align:left;padding:5px 0 0;cursor:pointer;color:var(--red);font-weight:700;
+}
+.jump:hover{color:var(--ink)}
+.jump-body{display:none;border-left:2px solid var(--red);padding-left:8px;margin-top:6px}
+.jump-body.open{display:block;animation:ink .28s ease-out}
+@keyframes ink{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* picture */
+figure{margin:0 0 8px}
+figure svg{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+figcaption{
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:10.5px;line-height:1.28;
+  padding-top:4px;border-top:1px solid rgba(0,0,0,.5);margin-top:4px;color:var(--ink-soft);
+}
+figcaption b{letter-spacing:.14em;text-transform:uppercase}
+/* right rail */
+.rail{font-size:12.4px}
+.rail h4{
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;margin:0 0 5px;border-top:3px solid var(--rule);
+  border-bottom:1px solid var(--rule);padding:4px 0;
+}
+.digest li{margin:0 0 7px;padding-left:0;list-style:none}
+.digest{margin:0 0 10px;padding:0}
+.digest b{font-family:"Playfair Display",Georgia,serif;font-weight:700;display:block;font-size:13.5px;line-height:1.08}
+.digest span{color:var(--grey);font-size:11.6px}
+/* ticker */
+.ticker-wrap{
+  border-top:3px solid var(--red);border-bottom:3px solid var(--red);
+  background:rgba(178,29,19,.05);overflow:hidden;position:relative;margin:0 0 12px;
+}
+.ticker-label{
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:10px;letter-spacing:.22em;
+  text-transform:uppercase;padding:3px 4px 2px;border-bottom:1px solid rgba(178,29,19,.5);
+  color:var(--red);font-weight:700;display:flex;justify-content:space-between;align-items:center;
+}
+.ticker-label button{
+  background:none;border:1px solid var(--red);color:var(--red);font:inherit;font-size:9px;
+  letter-spacing:.14em;cursor:pointer;padding:1px 5px;
+}
+.ticker-label button:hover{background:var(--red);color:var(--paper)}
+.ticker-view{overflow:hidden;height:86px;position:relative}
+.ticker-track{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.ticker-track p{
+  margin:0;padding:5px 4px;font-size:11.6px;line-height:1.26;border-bottom:1px dotted rgba(0,0,0,.45);
+}
+.ticker-track p b{color:var(--red);font-family:"Archivo Narrow",Arial Narrow,sans-serif;
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+/* fold */
+.fold{
+  position:absolute;left:0;right:0;height:46px;pointer-events:none;z-index:40;
+  background:linear-gradient(180deg,rgba(60,45,25,0) 0%,rgba(60,45,25,.20) 42%,rgba(30,22,12,.30) 50%,rgba(60,45,25,.16) 58%,rgba(60,45,25,0) 100%);
+  mix-blend-mode:multiply;
+}
+.fold::after{
+  content:"F O L D";position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:8px;letter-spacing:.5em;
+  color:rgba(0,0,0,.30);
+}
+/* classifieds */
+.classifieds{
+  grid-column:1/-1;border-right:0 !important;padding-right:0 !important;
+  border-top:3px solid var(--rule);padding-top:6px;margin-top:6px;
+}
+.class-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.class-head h4{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:20px;margin:0;letter-spacing:.02em}
+.class-filters{display:flex;flex-wrap:wrap;gap:4px}
+.class-filters button{
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;background:none;border:1px solid var(--rule);padding:2px 7px;cursor:pointer;
+}
+.class-filters button:hover{background:var(--ink);color:var(--paper)}
+.class-filters button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--paper)}
+.ads{column-count:6;column-gap:var(--col-gap);column-rule:1px solid rgba(0,0,0,.4);font-size:8.6px;line-height:1.28}
+.ads .ad{break-inside:avoid;margin:0 0 6px}
+.ads .ad b{font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:8.4px;letter-spacing:.1em;text-transform:uppercase;display:block}
+.ads .ad.hide{display:none}
+.ads .ad .px{color:var(--grey)}
+footer.colophon{
+  grid-column:1/-1;border-top:1px solid var(--rule);margin-top:14px;padding-top:8px;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--grey);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
+}
+/* responsive */
+@media (max-width:1080px){
+  .ads{column-count:3}
+  .cols3{column-count:2}
+}
+@media (max-width:760px){
+  .frontpage{grid-template-columns:1fr;gap:0}
+  .frontpage > *{border-right:0;padding-right:0}
+  .cols2,.cols3{column-count:1}
+  .ads{column-count:2}
+  .ears{grid-template-columns:1fr;}
+  .ear,.ear.right{max-width:none;text-align:left;margin-left:0}
+  .fold{display:none}
+  nav.ledger-nav a{flex:1 1 auto;justify-content:center;font-size:10.5px;padding:6px 8px}
+  nav.ledger-nav .nav-tail{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#lead">Skip to the lead story</a>
+<div class="sheet">
+
+<header class="masthead">
+  <div class="mast-top">
+    <span>No. 24,118 &nbsp;·&nbsp; Vol. LXXXVIII</span>
+    <span>Thursday, 11th September &nbsp;·&nbsp; Evening Edition</span>
+    <span>Price Fourpence</span>
+  </div>
+  <h1 class="mast-title"><span>The&nbsp;Copper&nbsp;Ledger</span></h1>
+  <div class="mast-rule"></div>
+  <div class="mast-strap">
+    <span>Printed at the Gallow Quay Works, Ashmere</span>
+    <span>Registered at the Post Office as a Newspaper</span>
+    <span>Three Editions Daily</span>
+  </div>
+  <div class="ears">
+    <div class="ear">
+      <b>Weather &amp; Tides</b>
+      <button class="wx-btn" id="wxBtn" aria-label="Show the next town's weather report">
+        <span class="wx-city" id="wxCity">Ashmere</span><br>
+        <span id="wxBody">Fog to the river, clearing by eight. 54°F. High water 6.42.</span>
+        <span class="wx-hint">Press for the next station &#8250;</span>
+      </button>
+    </div>
+    <div class="ear" style="text-align:center;max-width:none">
+      <b>Late Extra</b>
+      Ferry service suspended above Milburn Reach.<br>Tram halts at Copperfield until the wire is made good.
+    </div>
+    <div class="ear right">
+      <b>To-night</b>
+      Lamps lit 7.14 · Moon last quarter<br>
+      Council in session · Gallery open to ten
+    </div>
+  </div>
+</header>
+
+<nav class="ledger-nav" aria-label="Sections of the paper">
+  <a href="index.html" aria-current="page">Front Page</a>
+  <a href="sections.html">Inside Pages</a>
+  <a href="composing.html">Composing Room</a>
+  <a href="archive.html">The Morgue</a>
+  <span class="nav-tail">Twelve pages &nbsp;·&nbsp; Classified from page nine</span>
+</nav>
+
+<main class="frontpage" id="fp">
+
+  <!-- ============ LEAD ============ -->
+  <article id="lead" style="grid-column:span 3">
+    <p class="kicker">Gallow Quay &nbsp;/&nbsp; The Ferrymen's Dispute — Fourteenth Day</p>
+    <h1 class="head">Ferrymen Reject<br>Board's Last Offer;<br>River Stands Still</h1>
+    <p class="subhead">Eleven hundred men out at the copper wharves — Alderman Vasey warns the works cannot bank their furnaces past Saturday — a deputation goes to the Ministry at midnight</p>
+    <p class="byline">By <strong>H. M. Callander</strong>, Industrial Correspondent &nbsp;<em>· Gallow Quay, Thursday, 4.10 p.m.</em></p>
+    <div class="body cols2 dropcap">
+      <p>The ferrymen of the copper wharves voted this afternoon, by a show of hands in the rain outside the Weighbridge Office, to refuse the Harbour Board's revised terms, and the river above Milburn Reach is to-night as empty of traffic as it was on the morning of the flood.</p>
+      <p>The vote was not close. Mr. Enoch Pryde, who has led the men since the spring, put the question twice, and twice the hands went up in a thicket. A single voice called for the terms to be put in writing first; it was drowned.</p>
+      <p>The Board's offer, carried down from Bellwether Street by a clerk at half past one, proposed an advance of two shillings on the week and the abolition of the disputed &ldquo;short tide&rdquo; muster, but left the manning of the chain ferries untouched — and it is the manning, Mr. Pryde said afterwards, that the men have been standing out in the wet for.</p>
+      <p>&ldquo;They have offered us money we did not ask for,&rdquo; he said, &ldquo;and kept back the one thing we did. The Board knows the difference perfectly well. So do we.&rdquo;</p>
+      <p>Alderman Vasey, for the Harbour Board, received the news at the Guildhall shortly before three and declined at first to comment. Pressed, he said the Board had gone to the limit of what the copper trade would bear, and that the Ashmere Smelting Company could not bank its furnaces beyond Saturday without drawing them cold — a business of eleven days and some thousands of pounds.</p>
+      <p>The smelters themselves have taken no position. Their secretary, Mrs. Ida Keel, said only that her members would not cross a picket and would not be asked to.</p>
+      <p>A deputation of five is to travel up to the Ministry to-night on the 11.40, carrying with it the manning schedules for the four chain ferries and a petition got up in the Fenwick Road chapels bearing, its organisers claim, nine hundred and forty signatures.</p>
+      <p>Whether the Ministry will see them is another matter. Our correspondent in the capital understands that the Under-Secretary is not expected back from the northern circuit before Monday, and that no officer below him has authority to move in a matter touching the copper tariff.</p>
+    </div>
+    <button class="jump" aria-expanded="false" data-jump="lead-jump">Continued on page 4, column 1 &nbsp;&#9660;</button>
+    <div class="jump-body body" id="lead-jump">
+      <p><strong>FROM PAGE ONE.</strong> — Meanwhile the practical effects multiply. The Milburn ropeworks put forty hands on short time this morning. The Copperfield tram, which takes its current from the quay generating house, halted twice between noon and two.</p>
+      <p>At the Salt Gate market the price of river-carried coal stood at 31s. the ton, against 24s. a fortnight since, and the fish stalls had nothing from below the bridge at all.</p>
+      <p>Our own carts, we are obliged to record, came up the long way by Fenwick Road this afternoon, and this edition went to press eleven minutes late in consequence.</p>
+    </div>
+  </article>
+
+  <!-- ============ PICTURE + SECOND STORY ============ -->
+  <div style="grid-column:span 2">
+    <figure>
+      <svg viewBox="0 0 520 360" role="img" aria-label="Halftone picture: cranes and moored lighters at Gallow Quay under a low sky, with pickets at the weighbridge">
+        <defs>
+          <pattern id="h15" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.05" fill="#111"/></pattern>
+          <pattern id="h35" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.75" fill="#111"/></pattern>
+          <pattern id="h60" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.45" fill="#111"/></pattern>
+          <pattern id="h85" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="3.15" fill="#111"/></pattern>
+          <pattern id="hr" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.0" fill="#b21d13"/></pattern>
+        </defs>
+        <rect width="520" height="360" fill="#efe9dd"/>
+        <!-- sky -->
+        <rect width="520" height="150" fill="url(#h15)"/>
+        <rect y="96" width="520" height="54" fill="url(#h35)" opacity=".7"/>
+        <!-- far bank -->
+        <path d="M0 148 L64 132 L110 142 L150 126 L198 140 L240 122 L300 138 L352 128 L420 142 L470 130 L520 140 L520 160 L0 160 Z" fill="url(#h60)"/>
+        <!-- chimneys with red smoke smudge -->
+        <rect x="86" y="86" width="11" height="58" fill="#111"/>
+        <rect x="268" y="74" width="13" height="70" fill="#111"/>
+        <path d="M268 74 q-34 -22 -62 -10 q30 -26 68 -6 z" fill="url(#hr)" opacity=".85"/>
+        <!-- water -->
+        <rect y="160" width="520" height="200" fill="url(#h35)"/>
+        <g opacity=".8">
+          <rect y="196" width="520" height="5" fill="url(#h60)"/>
+          <rect y="228" width="520" height="7" fill="url(#h60)"/>
+          <rect y="266" width="520" height="6" fill="url(#h60)"/>
+          <rect y="308" width="520" height="9" fill="url(#h60)"/>
+        </g>
+        <!-- cranes -->
+        <g fill="#111">
+          <path d="M330 44 L338 44 L338 206 L330 206 Z"/>
+          <path d="M334 52 L470 92 L470 100 L334 62 Z"/>
+          <path d="M334 52 L250 78 L250 86 L334 62 Z"/>
+          <path d="M466 96 L466 140 L462 140 L462 96 Z"/>
+          <path d="M456 138 h18 v12 h-18 z"/>
+          <path d="M404 60 L412 60 L412 200 L404 200 Z"/>
+          <path d="M408 68 L500 96 L500 102 L408 76 Z"/>
+        </g>
+        <!-- lighters -->
+        <path d="M40 236 q60 -14 148 0 l-14 30 q-60 12 -120 0 z" fill="url(#h85)"/>
+        <rect x="96" y="200" width="6" height="38" fill="#111"/>
+        <path d="M210 288 q70 -16 170 0 l-16 34 q-70 14 -138 0 z" fill="url(#h85)"/>
+        <rect x="286" y="246" width="6" height="44" fill="#111"/>
+        <!-- quay + pickets -->
+        <rect y="330" width="520" height="30" fill="url(#h60)"/>
+        <g fill="#111">
+          <g><circle cx="60" cy="318" r="6"/><path d="M54 324 h12 l4 30 h-20 z"/></g>
+          <g><circle cx="84" cy="314" r="6"/><path d="M78 320 h12 l5 34 h-22 z"/></g>
+          <g><circle cx="106" cy="320" r="5.5"/><path d="M100 326 h12 l4 28 h-20 z"/></g>
+          <g><circle cx="136" cy="316" r="6"/><path d="M130 322 h12 l5 32 h-22 z"/></g>
+          <rect x="150" y="276" width="3" height="78"/>
+          <path d="M153 276 h66 v26 h-66 z" fill="url(#hr)"/>
+        </g>
+        <rect x="0" y="0" width="520" height="360" fill="none" stroke="#000" stroke-width="2"/>
+      </svg>
+      <figcaption><b>At the Weighbridge, noon.</b> — The chain ferries lie idle above Milburn Reach while the men take the vote in the rain. The banner is the Fenwick Road chapel's. <em>Picture by our own photographer, block cut in the Ledger's own foundry.</em></figcaption>
+    </figure>
+
+    <article>
+      <p class="kicker blk">Guildhall &nbsp;/&nbsp; The Copper Tariff</p>
+      <h2 class="head">Vasey Puts the Blame<br>Upon the Tariff Clerks</h2>
+      <p class="byline">By <strong>Winifred Ash</strong> &nbsp;<em>· Guildhall, 3.25 p.m.</em></p>
+      <div class="body cols2">
+        <p>Alderman Vasey told a thin Tuesday chamber this afternoon that the Board's hands were tied not by parsimony but by a schedule drawn up four hundred miles away by men who have never seen a chain ferry.</p>
+        <p>The copper duty, revised in March, allows the port a rebate of ninepence in the pound on refined bar but nothing whatever on matte, and it is matte — some eleven thousand tons of it a year — that crosses at Gallow Quay.</p>
+        <p>Councillor Ida Marchbank asked whether the Board had made representations. The Alderman said it had made four. Asked what answer it had, he said: &ldquo;An acknowledgement, in each case, by return of post.&rdquo;</p>
+        <p>The chamber took this quietly. It has heard it before. The motion to instruct the Town Clerk to draft a fifth was carried without division, nineteen to none, with the Alderman himself abstaining.</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ RIGHT RAIL ============ -->
+  <aside class="rail no-rule" style="grid-column:span 1" aria-label="Late corrections and the day's digest">
+    <div class="ticker-wrap">
+      <div class="ticker-label">
+        <span>Late Corrections</span>
+        <button id="tickBtn" aria-label="Pause the corrections ticker">Pause</button>
+      </div>
+      <div class="ticker-view" id="tickView">
+        <div class="ticker-track" id="tickTrack"></div>
+      </div>
+    </div>
+
+    <h4>The Day in Brief</h4>
+    <ul class="digest">
+      <li><b>Bellwether Street</b><span> — Copper bar closed at 68&frac12;, off a shilling. Turnover thin. Full table, page five.</span></li>
+      <li><b>Assizes</b><span> — The Crown closed its case in the Hollishaw matter at 2.40. Defence opens Friday.</span></li>
+      <li><b>Corporation</b><span> — Lighting committee approves nine new standards for the Salt Gate; cost £412.</span></li>
+      <li><b>Sport</b><span> — Ashmere Wanderers 2, Milburn Athletic 2, before eleven thousand in a downpour.</span></li>
+      <li><b>Arts</b><span> — The Pallister company's <em>Mariner's Widow</em> at the Empire. Three stars. Page seven.</span></li>
+      <li><b>Shipping</b><span> — <em>Kestrel of Ryehaven</em> overdue at the bar since Tuesday night. No anxiety felt.</span></li>
+    </ul>
+
+    <h4>To the Editor</h4>
+    <div class="body" style="font-size:11.8px">
+      <p><strong>SIR,</strong> — Your leader of Monday describes the ferry dispute as &ldquo;a quarrel about a muster roll.&rdquo; It is a quarrel about whether a man knows on Sunday night what he will earn by Saturday. — <em>E. Tredgold, Fenwick Road.</em></p>
+      <p><strong>SIR,</strong> — May I record that the pigeon reported lost in your columns on the 3rd inst. has returned, thinner, and with a ring not its own. — <em>Miss A. Quill, Copperfield.</em></p>
+    </div>
+    <h4>Index</h4>
+    <div class="body" style="font-size:11.4px;text-align:left">
+      <p style="text-indent:0">Leaders 6 · Letters 6 · Markets 5 · Shipping 5 · Sport 10–11 · Arts 7 · Obituary 8 · Classified 9 · Weather 12</p>
+    </div>
+  </aside>
+
+  <div class="band"></div>
+
+  <!-- ============ BELOW THE FOLD — three stories, different weights ============ -->
+  <article style="grid-column:span 2">
+    <p class="kicker blk">Copperfield &nbsp;/&nbsp; Municipal</p>
+    <h3 class="head">Tram Wire Comes Down<br>For The Third Time In A Month</h3>
+    <p class="byline">From <strong>Our Own Reporter</strong> &nbsp;<em>· Copperfield, 1.05 p.m.</em></p>
+    <div class="body">
+      <p>The overhead between Copperfield Green and the Salt Gate parted again shortly after noon to-day, bringing down some sixty feet of wire across the carriageway and stopping the service for an hour and forty minutes.</p>
+      <p>No one was hurt. A milk float belonging to Mr. J. Loveridge lost a wheel and, briefly, its horse, which was recovered at the corner of Pye Street in good spirits and better health than its owner.</p>
+      <p>The Corporation's engineer, Mr. Halloran, attributes the failures to the substitution of a lighter gauge of wire in 1931, a saving which he calculates has now cost the ratepayer four times what it saved. The lighting committee will consider his report on the 19th.</p>
+      <p>Passengers walked. The Green terminus reported that four of its conductors have given notice this month, a figure the depot describes as &ldquo;seasonal.&rdquo;</p>
+    </div>
+  </article>
+
+  <article style="grid-column:span 2">
+    <p class="kicker">Assizes &nbsp;/&nbsp; Day Six</p>
+    <h3 class="head">Ledger Book Produced<br>In The Hollishaw Case</h3>
+    <p class="byline">By <strong>D. R. Verity</strong> &nbsp;<em>· The Assize Court, 2.40 p.m.</em></p>
+    <div class="body">
+      <p>A brown quarto ledger, water-marked and missing eleven leaves, was put in as Exhibit 14 at the Assizes this afternoon and occupied the court for the better part of two hours.</p>
+      <p>The Crown says the missing leaves covered the months of March to July and would have shown, had they survived, that the Hollishaw Trust's copper stock was sold twice over. The defence says nothing of the kind and reserves its case.</p>
+      <p>Mr. Justice Arbery, examining the stitching through a glass, observed that the leaves had been cut rather than torn, and with something sharper than a paper-knife. He directed that the exhibit be kept in the court's own strong room overnight.</p>
+      <p>The Crown closed at twenty minutes to three. The defence opens on Friday morning and is expected to call seven witnesses, among them the Trust's former clerk, now of Ryehaven.</p>
+    </div>
+  </article>
+
+  <article class="no-rule" style="grid-column:span 2">
+    <p class="kicker blk">Country &nbsp;/&nbsp; Harvest</p>
+    <h3 class="head">Weld And Madder In:<br>A Dyers' Year, Just</h3>
+    <p class="byline">From <strong>Our Agricultural Correspondent</strong> &nbsp;<em>· Nethercombe, Wednesday</em></p>
+    <div class="body">
+      <p>The dye crops are in at Nethercombe and Little Fenn a fortnight ahead of last year, and the weld — always the nervous one — has come through the August wet better than anybody dared hope.</p>
+      <p>Madder is the disappointment. Mr. Sowerby of Grange Farm lifted eight acres on Monday and reports the root thin and pale where the ground lay wettest, though sound enough on the upper slopes.</p>
+      <p>Prices at the Nethercombe sale on Tuesday: weld 9s. 6d. the hundredweight, madder root 26s., woad 14s. 3d., all steady on the fortnight. The small dye-houses of the valley are said to have bought the whole weld crop between them before noon.</p>
+      <p>Rain is wanted now, and not much of it.</p>
+    </div>
+  </article>
+
+  <!-- ============ CLASSIFIEDS ============ -->
+  <section class="classifieds" aria-label="Classified advertisements">
+    <div class="class-head">
+      <h4>Classified Announcements &nbsp;—&nbsp; Sixpence the Line</h4>
+      <div class="class-filters" id="classFilters" role="group" aria-label="Filter classified advertisements by heading">
+        <button data-cat="all" aria-pressed="true">All</button>
+        <button data-cat="situations" aria-pressed="false">Situations</button>
+        <button data-cat="sale" aria-pressed="false">For Sale</button>
+        <button data-cat="lost" aria-pressed="false">Lost &amp; Found</button>
+        <button data-cat="personal" aria-pressed="false">Personal</button>
+        <button data-cat="notice" aria-pressed="false">Public Notices</button>
+      </div>
+    </div>
+    <div class="ads" id="adsBox">
+      <p class="ad" data-cat="situations"><b>Wanted, Compositor</b>Steady hand, own stick preferred. Night work. Apply Overseer, Ledger Works, Gallow Quay. <span class="px">£3 10s. wk.</span></p>
+      <p class="ad" data-cat="situations"><b>Ferry Hand</b>Experienced on chain gear. Not wanted while dispute stands. Register nevertheless, Harbour Office, Bellwether St.</p>
+      <p class="ad" data-cat="situations"><b>Dye-House Girl</b>Nethercombe. Indigo vat. Lodging found. Write Mrs. Sowerby, Grange Farm, Little Fenn.</p>
+      <p class="ad" data-cat="situations"><b>Clerk, Shipping</b>Neat figures essential. Six days. <span class="px">45s.</span> Box 219, this office.</p>
+      <p class="ad" data-cat="sale"><b>Upright Piano</b>Broadwaite &amp; Sons, walnut case, tuned June. Buyer to remove. <span class="px">£11.</span> 14 Pye Street.</p>
+      <p class="ad" data-cat="sale"><b>Copper Bath</b>Riveted, sound, one dent. Suit farmhouse or scene-painter. <span class="px">£2 15s.</span> Apply Ryehaven 118.</p>
+      <p class="ad" data-cat="sale"><b>Cart Horse</b>Grey gelding, 9 yrs, quiet in traffic, sound wind. <span class="px">22 gns.</span> Loveridge, Copperfield Green.</p>
+      <p class="ad" data-cat="sale"><b>Bound Ledgers</b>Vols. I–XL, 1898–1938, this newspaper. Foxed but complete. <span class="px">£6 the lot.</span> Box 7.</p>
+      <p class="ad" data-cat="sale"><b>Fishing Smack</b><em>Little Wren</em>, 26ft, new keelson 1936. Lying Ryehaven. Offers to Kittle &amp; Sons.</p>
+      <p class="ad" data-cat="lost"><b>Lost, Spectacles</b>Steel rims, one lens cracked, in a tin case. Tram or Salt Gate market. Reward 5s. Miss Quill, Copperfield.</p>
+      <p class="ad" data-cat="lost"><b>Found, Umbrella</b>Black, bone handle, initials E.P.T. Left in the Reading Room. Apply Librarian, Guildhall.</p>
+      <p class="ad" data-cat="lost"><b>Lost, Terrier</b>Wire-haired, answers to Sixpence, answers to little else. Fenwick Road area. <span class="px">10s.</span></p>
+      <p class="ad" data-cat="personal"><b>E. — </b>The 11.40 is taken. Try Monday. Bring the schedules. — <b>P.</b></p>
+      <p class="ad" data-cat="personal"><b>Margaret</b>Your mother is not angry and the room is kept. Write, even a line. — <b>W.H.</b></p>
+      <p class="ad" data-cat="personal"><b>To the gentleman</b>who carried my case up from the bridge on Tuesday in the rain and would not give his name: thank you. — <b>A.K.</b></p>
+      <p class="ad" data-cat="notice"><b>Corporation of Ashmere</b>Notice is given that the carriageway at Salt Gate will be closed to wheeled traffic from the 14th to the 21st inst. for the setting of nine lighting standards. By order, <em>T. Marchbank, Town Clerk.</em></p>
+      <p class="ad" data-cat="notice"><b>Harbour Board</b>The chain ferries at Milburn Reach are suspended until further notice. Foot passengers by the Fenwick Road bridge. No refunds on the quarterly ticket.</p>
+      <p class="ad" data-cat="notice"><b>In the Matter of the Hollishaw Trust</b>Creditors are required to send particulars of their claims to the undersigned before the 30th inst. <em>Verity, Pryde &amp; Co., Solicitors, 3 Bellwether Street.</em></p>
+      <p class="ad" data-cat="notice"><b>Ashmere Free Library</b>The Reading Room will close at six on Saturday for the annual dusting of the stack. Newspapers available at the counter.</p>
+      <p class="ad" data-cat="personal"><b>Pigeon Fanciers</b>Ashmere &amp; District Club meets Friday, 8 p.m., the Weighbridge Room. Mr. Halloran on the loft in winter.</p>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <span>The Copper Ledger · Gallow Quay Works, Ashmere · Founded 1851</span>
+    <span>Printed by hot metal, six columns to the page</span>
+    <span>Corrections to the Night Editor before 11 p.m.</span>
+  </footer>
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- weather ear ---------- */
+  var stations=[
+    {c:"Ashmere",t:"Fog to the river, clearing by eight. 54°F. High water 6.42."},
+    {c:"Gallow Quay",t:"Wind SW, fresh. Rain at intervals. 52°F. High water 6.51."},
+    {c:"Ryehaven Bar",t:"Moderate swell, visibility two miles. 55°F. Bar passable to 9 ft."},
+    {c:"Nethercombe",t:"Fair, cold at dawn. 49°F. Ground drying. No frost expected."},
+    {c:"Milburn Reach",t:"Still. Mist on the water all day. 53°F. Low water 12.18."},
+    {c:"Copperfield",t:"Bright between showers. 56°F. Smoke lying low over the Green."}
+  ];
+  var wi=0, wcity=document.getElementById("wxCity"), wbody=document.getElementById("wxBody");
+  document.getElementById("wxBtn").addEventListener("click",function(){
+    wi=(wi+1)%stations.length;
+    wcity.textContent=stations[wi].c; wbody.textContent=stations[wi].t;
+    wcity.animate?wcity.animate([{opacity:.2},{opacity:1}],{duration:220}):0;
+  });
+
+  /* ---------- jump ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".jump"),function(b){
+    b.addEventListener("click",function(){
+      var t=document.getElementById(b.getAttribute("data-jump"));
+      var open=t.classList.toggle("open");
+      b.setAttribute("aria-expanded",open?"true":"false");
+      b.innerHTML=open?"Close the continuation ▲":"Continued on page 4, column 1 &nbsp;▼";
+    });
+  });
+
+  /* ---------- corrections ticker ---------- */
+  var corrections=[
+    ["10.42 p.m.","In yesterday's account of the Corporation's lighting estimates the figure £412 was printed as £4,120. The smaller sum is correct and the committee's alarm was accordingly misreported."],
+    ["10.55 p.m.","Mr. Enoch Pryde is secretary of the Ferrymen's Society, not its president. The Society has no president and does not want one, he asks us to add."],
+    ["11.08 p.m.","The horse recovered at Pye Street this morning belongs to Mr. J. Loveridge of Copperfield Green and not, as we said, to the Corporation. The Corporation has never owned a horse of that description or that temperament."],
+    ["11.20 p.m.","The <em>Kestrel of Ryehaven</em> is overdue, not lost. Our shipping column of Tuesday is withdrawn and the Editor has written to her owners."],
+    ["11.31 p.m.","Miss A. Quill's pigeon returned on the 8th. Our paragraph of the 9th, which described it as “gone for good,” was written in haste by a man who should have telephoned."],
+    ["11.44 p.m.","Weld stood at 9s. 6d. the hundredweight at Nethercombe on Tuesday. The price of 19s. 6d. given in our early edition would have been a remarkable year for everybody concerned."],
+    ["11.52 p.m.","The Empire's <em>Mariner's Widow</em> runs to the 27th, not the 7th. Our critic regrets the error rather less than the box office does."]
+  ];
+  var track=document.getElementById("tickTrack");
+  function fill(){
+    var h="";
+    for(var pass=0;pass<2;pass++){
+      for(var i=0;i<corrections.length;i++){
+        h+="<p><b>"+corrections[i][0]+" — </b>"+corrections[i][1]+"</p>";
+      }
+    }
+    track.innerHTML=h;
+  }
+  fill();
+  var y=0, paused=false, half=0, raf=null, view=document.getElementById("tickView");
+  function measure(){ half=track.scrollHeight/2; }
+  measure();
+  window.addEventListener("resize",measure);
+  var visible=true;
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){ visible=es[0].isIntersecting; },{threshold:0}).observe(view);
+  }
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function step(){
+    raf=requestAnimationFrame(step);
+    if(paused||!visible||document.hidden||reduce) return;
+    y+=0.30;
+    if(half&&y>=half) y-=half;
+    track.style.transform="translateY("+(-y)+"px)";
+  }
+  raf=requestAnimationFrame(step);
+  var tb=document.getElementById("tickBtn");
+  function setPaused(p){
+    paused=p; tb.textContent=p?"Run":"Pause";
+    tb.setAttribute("aria-label",p?"Resume the corrections ticker":"Pause the corrections ticker");
+  }
+  tb.addEventListener("click",function(){ setPaused(!paused); });
+  view.addEventListener("mouseenter",function(){ paused=true; });
+  view.addEventListener("mouseleave",function(){ if(tb.textContent==="Pause") paused=false; });
+
+  /* ---------- classified filter ---------- */
+  var ads=Array.prototype.slice.call(document.querySelectorAll("#adsBox .ad"));
+  document.getElementById("classFilters").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true");
+    var cat=b.getAttribute("data-cat");
+    ads.forEach(function(a){
+      a.classList.toggle("hide", cat!=="all" && a.getAttribute("data-cat")!==cat);
+    });
+  });
+
+  /* ---------- fold shadow, placed across the middle of the sheet ---------- */
+  var fold=document.createElement("div");
+  fold.className="fold"; fold.setAttribute("aria-hidden","true");
+  document.querySelector(".sheet").appendChild(fold);
+  function placeFold(){
+    var band=document.querySelector(".band");
+    if(!band){ fold.style.display="none"; return; }
+    var sheet=document.querySelector(".sheet").getBoundingClientRect();
+    var b=band.getBoundingClientRect();
+    fold.style.top=(b.top-sheet.top-20)+"px";
+  }
+  placeFold();
+  window.addEventListener("resize",placeFold);
+  window.addEventListener("load",placeFold);
+})();
+</script>
+</body>
+</html>

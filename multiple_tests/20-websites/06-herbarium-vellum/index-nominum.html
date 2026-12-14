@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Nominum — The Vellum Herbarium</title>
+<meta name="description" content="The alphabetical index of Latin names in the Vellum Herbarium, with accession numbers, plate references, a glossary of botanical terms and a bibliography.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IM+Fell+English:ital@0;1&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe6d3; --paper-2:#e8ddc5; --paper-3:#ddd0b2; --paper-4:#d2c3a1;
+  --ink:#4a3826; --ink-2:#6b563f; --ink-3:#8d7a5e; --ink-4:#a8977c;
+  --oxblood:#7a2e22; --green:#4a5d3a; --gold:#a8823c; --rule:#c0ad88;
+  --serif:'EB Garamond',Garamond,'Palatino Linotype',Palatino,'Times New Roman',serif;
+  --display:'IM Fell English','EB Garamond',Garamond,'Times New Roman',serif;
+  --mono:'Courier Prime','Courier New',Courier,monospace;
+  --ease:cubic-bezier(.22,.86,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;color:var(--ink);background:var(--paper);
+  font-family:var(--serif);font-size:clamp(16px,.52vw + 14px,19px);line-height:1.62;
+  font-variant-numeric:oldstyle-nums proportional-nums;overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 7% 12%, rgba(140,96,44,.045) 0 7px, transparent 8px),
+    radial-gradient(circle at 92% 20%, rgba(140,96,44,.04) 0 5px, transparent 6px),
+    radial-gradient(circle at 24% 66%, rgba(140,96,44,.045) 0 9px, transparent 10px),
+    radial-gradient(circle at 88% 74%, rgba(122,80,40,.05) 0 4px, transparent 5px),
+    repeating-linear-gradient(92deg, rgba(120,96,62,.030) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(2deg, rgba(120,96,62,.022) 0 1px, transparent 1px 4px),
+    linear-gradient(168deg,#f2ead8 0%,#efe6d3 38%,#e9dfc9 72%,#e4d8bf 100%);
+  background-attachment:fixed;
+}
+.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120;opacity:.5;mix-blend-mode:multiply}
+::selection{background:rgba(168,130,60,.32);color:#33261a}
+::-webkit-scrollbar{width:13px;height:13px}
+::-webkit-scrollbar-track{background:var(--paper-3);border-left:1px solid var(--rule)}
+::-webkit-scrollbar-thumb{background:var(--ink-3);border:3px solid var(--paper-3)}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-2)}
+:focus-visible{outline:2px solid var(--oxblood);outline-offset:3px}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3,h4{font-weight:400;margin:0;font-family:var(--display)}
+p{margin:0 0 .85em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1260px,92vw);margin-inline:auto}
+/* running head */
+.runhead{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,#f1e9d8,#eadfc8);border-bottom:1px solid var(--rule);box-shadow:0 1px 0 var(--paper-4),0 2px 0 rgba(74,56,38,.06),0 10px 22px -18px rgba(74,56,38,.6)}
+.runhead__in{width:min(1260px,95vw);margin-inline:auto;display:flex;align-items:center;gap:1.2rem;min-height:58px;padding:.4rem 0}
+.mark{display:flex;align-items:center;gap:.55rem;text-decoration:none;flex:0 0 auto}
+.mark b{font-family:var(--display);font-size:.98rem;letter-spacing:.1em;text-transform:uppercase;font-weight:400;white-space:nowrap}
+.runhead nav{flex:1 1 auto;display:flex;gap:.15rem;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.runhead nav::-webkit-scrollbar{display:none}
+.runhead a.nl{text-decoration:none;font-variant:small-caps;letter-spacing:.13em;font-size:.92rem;color:var(--ink-2);padding:.34rem .72rem;white-space:nowrap;position:relative;transition:color .25s var(--ease)}
+.runhead a.nl::after{content:"";position:absolute;left:.72rem;right:.72rem;bottom:.18rem;height:1px;background:var(--oxblood);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.runhead a.nl:hover{color:var(--ink)}
+.runhead a.nl:hover::after,.runhead a.nl[aria-current="page"]::after{transform:scaleX(1)}
+.runhead a.nl[aria-current="page"]{color:var(--oxblood)}
+.folio{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;flex:0 0 auto}
+@media (max-width:760px){.folio{display:none}.runhead nav{justify-content:flex-start}}
+/* page turn */
+.turnwrap{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
+.turnsheet{position:absolute;inset:0;transform-origin:left center;transform:perspective(1800px) rotateY(-105deg);opacity:0;background:linear-gradient(100deg,#f3ecdb,#e6dbc2 55%,#d8c9a8);border-right:1px solid var(--ink-4);box-shadow:24px 0 60px -20px rgba(74,56,38,.55)}
+.turnsheet.on{animation:turn .62s var(--ease) forwards}
+@keyframes turn{0%{transform:perspective(1800px) rotateY(-105deg);opacity:0}12%{opacity:1}100%{transform:perspective(1800px) rotateY(0);opacity:1}}
+body.enter{animation:settleIn .7s var(--ease) both}
+@keyframes settleIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.turnsheet.on{animation:none;opacity:0}body.enter{animation:none}}
+/* footer */
+.colophon{border-top:1px solid var(--rule);margin-top:5rem;padding:3rem 0 2.4rem;background:linear-gradient(180deg,rgba(210,195,161,.22),rgba(210,195,161,0))}
+.colophon .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem 2.6rem;align-items:start}
+.colophon h4{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--oxblood);margin-bottom:.7rem;font-family:var(--serif)}
+.colophon p,.colophon li{font-size:.9rem;color:var(--ink-2);line-height:1.55}
+.colophon ul{list-style:none;margin:0;padding:0}
+.colophon li a{text-decoration:none;border-bottom:1px solid var(--paper-4);transition:border-color .25s}
+.colophon li a:hover{border-color:var(--oxblood);color:var(--oxblood)}
+.colophon .fine{margin-top:2.4rem;padding-top:1.1rem;border-top:1px solid var(--paper-4);display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+
+/* ═══════════ INDEX ═══════════ */
+.idx-head{display:grid;grid-template-columns:1fr auto;gap:1.6rem 3rem;align-items:end;padding:clamp(2.4rem,5vw,4.2rem) 0 1.2rem;border-bottom:3px double var(--ink-3)}
+@media (max-width:820px){.idx-head{grid-template-columns:1fr;align-items:start}}
+.idx-head .over{font-family:var(--mono);font-size:.62rem;letter-spacing:.42em;text-transform:uppercase;color:var(--oxblood);margin-bottom:.8rem}
+.idx-head h1{font-family:var(--display);font-size:clamp(2.4rem,7.4vw,5.6rem);line-height:.92;letter-spacing:-.005em}
+.idx-head h1 i{font-style:italic;color:var(--oxblood)}
+.idx-head .sub{font-style:italic;color:var(--ink-2);margin-top:.7rem;max-width:52ch;font-size:1rem}
+.idx-search{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--ink-3);padding-bottom:.25rem;min-width:min(300px,80vw)}
+.idx-search input{font-family:var(--mono);font-size:.82rem;color:var(--ink);background:transparent;border:0;outline:0;width:100%;padding:.3rem 0}
+.idx-search input::placeholder{color:var(--ink-4);letter-spacing:.1em;text-transform:uppercase;font-size:.7rem}
+.idx-search svg{flex:0 0 auto;color:var(--ink-3)}
+/* key */
+.key{display:flex;flex-wrap:wrap;gap:.4rem 2rem;padding:.9rem 0;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+.key b{color:var(--oxblood);font-weight:400}
+.count-line{font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);padding:.9rem 0 0}
+.count-line b{color:var(--oxblood);font-weight:400}
+/* letter rail */
+.rail{position:fixed;right:max(.5rem,calc((100vw - 1260px)/2 - 44px));top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:.02rem;padding:.5rem .3rem;background:rgba(239,230,211,.7);border:1px solid var(--paper-4);backdrop-filter:blur(2px)}
+@media (max-width:1120px){.rail{display:none}}
+.rail a{font-family:var(--display);font-size:.82rem;line-height:1.28;text-decoration:none;color:var(--ink-3);text-align:center;padding:.02rem .28rem;transition:color .2s var(--ease),background .2s var(--ease)}
+.rail a:hover{color:var(--paper);background:var(--ink-2)}
+.rail a.on{color:var(--paper);background:var(--oxblood)}
+.rail a.off{opacity:.25;pointer-events:none}
+.alpha-bar{position:sticky;top:58px;z-index:55;display:flex;gap:.1rem;overflow-x:auto;scrollbar-width:none;padding:.5rem 0;border-bottom:1px solid var(--ink-3);background:linear-gradient(180deg,rgba(239,230,211,.96),rgba(233,223,201,.93));backdrop-filter:blur(3px)}
+.alpha-bar::-webkit-scrollbar{display:none}
+@media (min-width:1121px){.alpha-bar{display:none}}
+.alpha-bar a{flex:0 0 auto;font-family:var(--display);font-size:.94rem;text-decoration:none;color:var(--ink-2);padding:.14rem .5rem}
+.alpha-bar a.off{opacity:.28}
+/* letter blocks */
+.letter{display:grid;grid-template-columns:clamp(58px,7vw,96px) 1fr;gap:0 clamp(.8rem,2vw,2rem);padding:1.6rem 0 .6rem;border-bottom:1px solid var(--paper-4)}
+@media (max-width:640px){.letter{grid-template-columns:1fr;gap:.4rem}}
+.letter.hidden{display:none}
+.letter h2{position:sticky;top:110px;align-self:start;font-family:var(--display);font-size:clamp(2.4rem,5vw,4rem);line-height:.9;color:var(--oxblood);padding-top:.1rem}
+@media (max-width:640px){.letter h2{position:static;font-size:2.2rem;border-bottom:1px solid var(--rule);width:100%}}
+.letter ul{list-style:none;margin:0;padding:0;columns:3;column-gap:clamp(1.2rem,2.6vw,2.6rem);column-rule:1px solid rgba(210,195,161,.6)}
+@media (max-width:1000px){.letter ul{columns:2}}
+@media (max-width:620px){.letter ul{columns:1}}
+.letter li{break-inside:avoid;display:flex;align-items:baseline;gap:.32rem;font-size:.82rem;line-height:1.5;padding:.1rem 0;color:var(--ink-2)}
+.letter li.hidden{display:none}
+.letter li .nm{font-style:italic;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.letter li .au{font-style:normal;color:var(--ink-3);font-size:.9em}
+.letter li .dots{flex:1 1 auto;border-bottom:1px dotted rgba(141,122,94,.65);transform:translateY(-.22em);min-width:1.2rem}
+.letter li .ac{font-family:var(--mono);font-size:.62rem;letter-spacing:.02em;color:var(--ink-2);white-space:nowrap}
+.letter li .pl{font-family:var(--display);font-size:.8rem;color:var(--oxblood);white-space:nowrap;min-width:2.4em;text-align:right}
+.letter li .dag{color:var(--oxblood);font-size:.8em;vertical-align:super}
+.letter li .xref{font-style:italic;color:var(--ink-3);font-size:.9em}
+.letter li:hover .nm{color:var(--oxblood)}
+.nores{padding:3rem 0;text-align:center;font-style:italic;color:var(--ink-3)}
+.nores b{display:block;font-family:var(--display);font-style:normal;font-size:1.5rem;color:var(--ink-2);margin-bottom:.3rem}
+/* ornament */
+.orn{display:block;width:100%;height:auto;color:var(--ink-3);margin:clamp(2.4rem,5vw,4rem) 0 clamp(1.6rem,3vw,2.6rem)}
+/* glossary */
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.2rem;margin-bottom:1.6rem}
+.sec-head h2{font-family:var(--serif);font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;color:var(--oxblood);white-space:nowrap;min-width:0}
+.sec-head .line{flex:1 1 2rem;min-width:2rem;height:1px;background:linear-gradient(90deg,var(--rule),rgba(192,173,136,.15))}
+.sec-head .n{font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;color:var(--ink-3);white-space:nowrap;min-width:0}
+@media (max-width:700px){
+  .sec-head h2,.sec-head .n{white-space:normal;overflow-wrap:anywhere}
+  .sec-head .line{flex-basis:100%;order:3}
+}
+.glossary{columns:2;column-gap:clamp(1.8rem,4vw,3.6rem);column-rule:1px solid var(--paper-4);margin:0}
+@media (max-width:760px){.glossary{columns:1}}
+.glossary div{break-inside:avoid;margin-bottom:.85rem}
+.glossary dt{font-family:var(--display);font-style:italic;font-size:1.02rem;color:var(--ink)}
+.glossary dt span{font-family:var(--mono);font-style:normal;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-4);margin-left:.5em}
+.glossary dd{margin:.05rem 0 0;font-size:.88rem;color:var(--ink-2);line-height:1.5;text-align:justify;hyphens:auto}
+/* bibliography */
+.biblio{margin:0;padding:0;list-style:none;counter-reset:b}
+.biblio li{counter-increment:b;position:relative;padding:.7rem 0 .7rem 3rem;border-bottom:1px dotted rgba(141,122,94,.45);font-size:.9rem;color:var(--ink-2);text-indent:-1.4rem;margin-left:1.4rem}
+.biblio li::before{content:counter(b,upper-roman) ".";position:absolute;left:0;top:.7rem;font-family:var(--display);font-size:.86rem;color:var(--oxblood);text-indent:0;width:2.4rem;text-align:right}
+.biblio li i{color:var(--ink)}
+.biblio li .anno{display:block;margin-top:.2rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;color:var(--ink-3);text-indent:0}
+.endnote{margin-top:2.6rem;padding:1.4rem;border:1px solid var(--rule);background:linear-gradient(150deg,rgba(255,252,244,.5),rgba(221,208,178,.26));font-size:.9rem;color:var(--ink-2);position:relative}
+.endnote::after{content:"";position:absolute;inset:5px;border:1px solid rgba(160,138,96,.34);pointer-events:none}
+.endnote b{font-family:var(--mono);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--oxblood);display:block;margin-bottom:.5rem;font-weight:400}
+.finis{text-align:center;font-family:var(--display);font-style:italic;font-size:1.4rem;color:var(--ink-3);margin:3rem 0 0}
+</style>
+</head>
+<body class="enter">
+
+<svg class="grain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="pg"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.34"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#pg)" opacity="0.5"/></svg>
+
+<header class="runhead">
+  <div class="runhead__in">
+    <a class="mark" href="./index.html" data-turn>
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#7a2e22" stroke-width="1"/><circle cx="13" cy="13" r="9.4" fill="none" stroke="#7a2e22" stroke-width=".5"/><path d="M13 19.4c0-3.6-1.9-6.4-4.6-7.6 2.9-.5 4.6 1.1 4.6 3.3 0-3.4 1.7-5.6 4.8-5.9-2.8 2-4.8 5.2-4.8 10.2z" fill="#4a5d3a"/><path d="M13 19.6V9.2" stroke="#4a5d3a" stroke-width=".8" stroke-linecap="round"/></svg>
+      <b>Vellum Herbarium</b>
+    </a>
+    <nav aria-label="Primary">
+      <a class="nl" href="./index.html" data-turn>Frontispiece</a>
+      <a class="nl" href="./specimens.html" data-turn>Catalogue</a>
+      <a class="nl" href="./collectors.html" data-turn>Collectors</a>
+      <a class="nl" href="./plates.html" data-turn>Plates</a>
+      <a class="nl" href="./index-nominum.html" aria-current="page" data-turn>Index Nominum</a>
+    </nav>
+    <span class="folio">Fol. v · Apparatus</span>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Jump to letter"></nav>
+
+<main>
+<div class="wrap">
+  <section class="idx-head">
+    <div>
+      <p class="over">Part the fifth · the apparatus</p>
+      <h1>Index <i>Nominum</i></h1>
+      <p class="sub">Every Latin name held in the working drawers, with its accession number and, where one was cut, its plate. Names carrying the obelus are those we have declined to accept from the original label.</p>
+    </div>
+    <label class="idx-search">
+      <span class="sr">Filter the index by name</span>
+      <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><circle cx="6.2" cy="6.2" r="4.6" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M9.7 9.7L14 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Filter by genus or species…" autocomplete="off" spellcheck="false">
+    </label>
+  </section>
+
+  <div class="key">
+    <span><b>†</b> determination not accepted</span>
+    <span><b>✻</b> type sheet</span>
+    <span><b>VH-</b> accession number</span>
+    <span><b>Roman</b> plate number</span>
+    <span><b>—</b> no plate cut</span>
+  </div>
+
+  <div class="alpha-bar" id="alphaBar" aria-label="Jump to letter"></div>
+
+  <p class="count-line"><b id="shown">0</b> names shown of <b id="total">0</b> · nineteen accession books · nomenclature after Ashgrove &amp; Pell, 3rd ed.</p>
+
+  <div id="index"></div>
+  <div class="nores" id="nores" hidden><b>No such name in the drawers.</b>The index holds only what was pressed. Try a genus, or part of one.</div>
+
+  <svg class="orn" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true">
+    <g stroke="currentColor" fill="none">
+      <path d="M0 15h410M590 15h410" stroke-width=".9"/>
+      <path d="M0 19h380M620 19h380" stroke-width=".35"/>
+      <path d="M436 15c12-8 22-8 28 0-6 8-16 8-28 0zM564 15c-12-8-22-8-28 0 6 8 16 8 28 0z" stroke-width=".8"/>
+      <path d="M500 5l10 10-10 10-10-10z" stroke-width=".9"/>
+      <circle cx="470" cy="15" r="2.2" fill="currentColor" stroke="none"/><circle cx="530" cy="15" r="2.2" fill="currentColor" stroke="none"/>
+    </g>
+  </svg>
+
+  <section aria-labelledby="gl">
+    <div class="sec-head"><h2 id="gl">Glossarium — a glossary of terms</h2><span class="line"></span><span class="n">24 entries</span></div>
+    <dl class="glossary">
+      <div><dt>Accession <span>n.</span></dt><dd>The permanent number given to a sheet on entering the collection, before mounting and before determination. Never reissued, never corrected — an accession number records an event, not an opinion.</dd></div>
+      <div><dt>Achene <span>n.</span></dt><dd>A dry one-seeded fruit that does not split open. The buttercups and the rose both bear them; in the rose they sit inside the fleshy hip.</dd></div>
+      <div><dt>Auriculate <span>adj.</span></dt><dd>Bearing a pair of small ear-like lobes at the base, as the leaf of the pedunculate oak does and that of the sessile oak does not.</dd></div>
+      <div><dt>Capitulum <span>n.</span></dt><dd>A dense head of stalkless flowers seated on a common receptacle, so arranged as to be mistaken for a single flower. The defining structure of the Asteraceae.</dd></div>
+      <div><dt>Caudicle <span>n.</span></dt><dd>The slender stalk by which a pollen mass is attached in the orchids, and along which it bends forward as it dries.</dd></div>
+      <div><dt>Connate <span>adj.</span></dt><dd>Fused together, of like parts. In the teasel the opposite stem leaves are connate about the stem and hold rainwater in the cup so formed.</dd></div>
+      <div><dt>Cyme <span>n.</span></dt><dd>An inflorescence in which the central flower opens first and growth continues from lateral buds beneath it. The opposite arrangement to a raceme.</dd></div>
+      <div><dt>Didynamous <span>adj.</span></dt><dd>Of four stamens, two long and two short. Characteristic of the foxglove and its relatives.</dd></div>
+      <div><dt>Foxing <span>n.</span></dt><dd>The rust-coloured spotting that appears on old paper, caused by iron impurities and damp acting together. Present on rather more of our sheets than the Keeper cares to state.</dd></div>
+      <div><dt>Glaucous <span>adj.</span></dt><dd>Covered with a fine bluish-grey bloom that rubs off at a touch — and does, invariably, in pressing, so that no herbarium sheet records it honestly.</dd></div>
+      <div><dt>Imbricate <span>adj.</span></dt><dd>Overlapping like roof tiles, as the scales of an acorn cup or the petals of a rose in bud.</dd></div>
+      <div><dt>Involucre <span>n.</span></dt><dd>A ring or whorl of bracts standing beneath a flower head. In the teasel it is long, curved and armed.</dd></div>
+      <div><dt>Labellum <span>n.</span></dt><dd>The modified third petal of an orchid flower, generally the largest and most elaborate, and the platform on which the pollinating insect lands.</dd></div>
+      <div><dt>Ligulate <span>adj.</span></dt><dd>Strap-shaped. Of the outer florets of a daisy head, which the unbotanical persist in calling petals.</dd></div>
+      <div><dt>Mount <span>v. &amp; n.</span></dt><dd>To fix a pressed plant to its sheet with paste and gummed strap; and the sheet so made. A specimen badly mounted is a specimen half lost.</dd></div>
+      <div><dt>Obelus <span>n.</span></dt><dd>The dagger (†) set against a name in this index, marking a determination inherited from the original label which the present Keeper does not accept.</dd></div>
+      <div><dt>Pedunculate <span>adj.</span></dt><dd>Borne on a stalk. Of the acorns of <i>Quercus robur</i>, which hang on peduncles two inches long or more.</dd></div>
+      <div><dt>Pollinium <span>n.</span></dt><dd>A coherent mass of pollen grains, removed entire by the pollinator. Plural <i>pollinia</i>; found in the orchids and the milkweeds.</dd></div>
+      <div><dt>Raceme <span>n.</span></dt><dd>An unbranched inflorescence of stalked flowers opening from the base upward. Called <i>secund</i> when all the flowers turn to one side, as in the foxglove.</dd></div>
+      <div><dt>Rostellum <span>n.</span></dt><dd>A beak-like outgrowth of the orchid column, separating anther from stigma and often supplying the viscid matter that glues the pollinia to a visiting insect.</dd></div>
+      <div><dt>Sheet <span>n.</span></dt><dd>The unit of the collection: one mount, one determination, one accession number, one locality. Two gatherings never share a sheet, whatever the temptation.</dd></div>
+      <div><dt>Stolon <span>n.</span></dt><dd>A creeping stem running along the surface of the ground and rooting at the nodes, as in the silverweed.</dd></div>
+      <div><dt>Tessellate <span>adj.</span></dt><dd>Chequered, as if paved in small squares. The fritillary is the only British plant to which the word is properly applied.</dd></div>
+      <div><dt>Type sheet <span>n.</span></dt><dd>The particular sheet on which the published description of a name was founded, and to which the name is permanently attached. Marked here with an asterisk.</dd></div>
+    </dl>
+  </section>
+
+  <svg class="orn" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true">
+    <g stroke="currentColor" fill="none">
+      <path d="M0 15h410M590 15h410" stroke-width=".9"/>
+      <path d="M0 19h380M620 19h380" stroke-width=".35"/>
+      <path d="M436 15c12-8 22-8 28 0-6 8-16 8-28 0zM564 15c-12-8-22-8-28 0 6 8 16 8 28 0z" stroke-width=".8"/>
+      <path d="M500 5l10 10-10 10-10-10z" stroke-width=".9"/>
+      <circle cx="470" cy="15" r="2.2" fill="currentColor" stroke="none"/><circle cx="530" cy="15" r="2.2" fill="currentColor" stroke="none"/>
+    </g>
+  </svg>
+
+  <section aria-labelledby="bb">
+    <div class="sec-head"><h2 id="bb">Bibliographia — works cited</h2><span class="line"></span><span class="n">8 titles</span></div>
+    <ol class="biblio">
+      <li>Ashgrove, C. &amp; Pell, R. M. <i>Conspectus Floræ Wrenthamensis</i>, 3rd edn. Wrentham: The Vellum Herbarium Press, 1998. lxii + 704 pp., 14 folding maps.<span class="anno">The standing authority for nomenclature throughout this edition.</span></li>
+      <li>Duncroft, S. <i>Notes upon the Grasses of the Arable Margin, gathered in thirteen seasons</i>. Privately printed, Ipswich, 1889. 116 pp.<span class="anno">Issued in an edition of sixty; nine copies traced. Cited from the Herbarium's own.</span></li>
+      <li>Hallows, E. <i>On the Engraving of Botanical Subjects, with remarks upon the reserved highlight</i>. London: Grantly &amp; Vine, 1893. 88 pp., 6 plates.<span class="anno">The only contemporary account of the Merriweather method.</span></li>
+      <li>Merriweather, J. <i>The Plate Book of the Vellum Herbarium, 1849–1877</i>. MS., 3 vols., muniment room, shelf B.iv.<span class="anno">Unpublished. Records the state, date and cost of every plate cut.</span></li>
+      <li>Pellworth, A. “Upon the Variation of the Labellum in <i>Ophrys apifera</i> Huds., observed in a single colony.” <i>Transactions of the East Anglian Field Club</i>, vol. XIV (1885), pp. 201–248.<span class="anno">The forty-one-sheet series. Vigorously answered in the following volume.</span></li>
+      <li>Rowe, M. <i>A Concordance of Disputed Determinations in the Vellum Collection</i>. Wrentham, 1899. 240 pp.<span class="anno">The source of the obelus. Eleven years' work; still corrected only in detail.</span></li>
+      <li>Thorne, E. <i>Field Diaries</i>, 1847–1869. MS., 7 vols., muniment room, shelf A.i–A.vii.<span class="anno">Complete. Vol. I contains the founding accession, VH-00001.</span></li>
+      <li>Vane-Ashgrove, H. <i>The Ling Carr Transect: eighteen years of a wet heath, with an account of its draining</i>. Wrentham: The Vellum Herbarium Press, 1921. 174 pp., 3 plates.<span class="anno">Written after the fact, from the annual sheets. The last book of the historic Herbarium.</span></li>
+    </ol>
+
+    <div class="endnote">
+      <b>Note on the apparatus</b>
+      <p>Accession numbers run from VH-00001 (Thorne, 14 March 1847) to VH-40083 (Vane-Ashgrove, 11 November 1911) and are not continuous: 217 numbers were struck out between 1863 and 1871, chiefly duplicates of the same gathering entered twice by different hands. Plate references are to the surviving copperplates, of which 390 of the original 412 remain; the 22 lost plates are noted in this index by their number in square brackets where the reference is known from Merriweather's plate book.</p>
+      <p style="margin-bottom:0">Where a name is followed by a cross-reference in italic, the original label bore a name no longer in use, and the entry directs the reader to the accepted one. Cross-references carry no accession number of their own.</p>
+    </div>
+    <p class="finis">— finis —</p>
+  </section>
+</div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>The Herbarium</h4><p>Wrentham Ley, Suffolk. Reading room open Tuesday to Friday, ten until four. Sheets produced on written application to the Keeper.</p></div>
+      <div><h4>Contents</h4><ul>
+        <li><a href="./index.html" data-turn>Frontispiece</a></li>
+        <li><a href="./specimens.html" data-turn>The Catalogue</a></li>
+        <li><a href="./collectors.html" data-turn>The Collectors</a></li>
+        <li><a href="./plates.html" data-turn>The Plate Library</a></li>
+        <li><a href="./index-nominum.html" data-turn>Index Nominum</a></li>
+      </ul></div>
+      <div><h4>Apparatus</h4><p>The index is compiled from the nineteen accession books and checked against the drawers. Corrections to the Keeper, in writing, with the sheet number.</p></div>
+      <div><h4>Colophon</h4><p>Set in EB Garamond and IM Fell English, with Courier Prime for label fields. Index set in three columns of eight-point with dot leaders.</p></div>
+    </div>
+    <div class="fine"><span>The Vellum Herbarium · MDCCCXLVII — MMXXVI</span><span>Keeper: Dr. C. Ashgrove</span><span>Fol. v · verso</span></div>
+  </div>
+</footer>
+
+<div class="turnwrap" aria-hidden="true"><div class="turnsheet"></div></div>
+
+<script>
+(function(){
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* name, authority, accession, plate, flag(t=type, d=dagger, x=cross-reference target) */
+var N = [
+["Achillea millefolium","L.","VH-33207","LI"],
+["Ajuga reptans","L.","VH-07714","—"],
+["Alliaria petiolata","(M.Bieb.) Cavara & Grande","VH-12080","—"],
+["Anemone nemorosa","L.","VH-00001","II","t"],
+["Anthoxanthum odoratum","L.","VH-08840","XV"],
+["Aquilegia vulgaris","L.","VH-10775","IV"],
+["Bellis perennis","L.","VH-02214","—"],
+["Blackstonia perfoliata","(L.) Huds.","VH-22901","XXX"],
+["Briza media","L.","VH-08301","XIII"],
+["Bromus hordeaceus","L.","VH-24409","XXXV"],
+["Calluna vulgaris","(L.) Hull","VH-16332","XXI"],
+["Campanula rotundifolia","L.","VH-05590","XI"],
+["Cardamine pratensis","L.","VH-00006","—"],
+["Carex flacca","Schreb.","VH-03118","—","d"],
+["Centaurea scabiosa","L.","VH-20554","XXVIII"],
+["Chrysosplenium oppositifolium","L.","VH-14260","—"],
+["Clematis vitalba","L.","VH-13560","XXIV"],
+["Dactylorhiza fuchsii","(Druce) Soó","VH-36114","LXIII"],
+["Daucus carota","L.","VH-18004","XXV"],
+["Digitalis purpurea","L.","VH-09240","III"],
+["Dipsacus fullonum","L.","VH-31640","VI"],
+["Drosera rotundifolia","L.","VH-27718","XXXIX"],
+["Epipactis helleborine","(L.) Crantz","VH-29005","XLIV"],
+["Erica tetralix","L.","VH-16901","XXII"],
+["Eupatorium cannabinum","L.","VH-25330","—"],
+["Euphrasia nemorosa","(Pers.) Wallr.","VH-30880","—","d"],
+["Festuca ovina","L.","VH-11009","XVI"],
+["Filipendula ulmaria","(L.) Maxim.","VH-28861","XLII"],
+["Fragaria vesca","L.","VH-04008","—"],
+["Fritillaria meleagris","L.","VH-04412","V","t"],
+["Galium verum","L.","VH-06180","XII"],
+["Gentianella amarella","(L.) Börner","VH-23117","XXXII"],
+["Geranium pratense","L.","VH-10230","XVIII"],
+["Glechoma hederacea","L.","VH-07001","—"],
+["Helianthemum nummularium","(L.) Mill.","VH-21770","XXIX"],
+["Hippocrepis comosa","L.","VH-22040","—"],
+["Hyacinthoides non-scripta","(L.) Chouard ex Rothm.","VH-02660","VIII"],
+["Hypericum perforatum","L.","VH-15544","XX"],
+["Inula conyzae","(Griess.) DC.","VH-26440","—","d"],
+["Iris pseudacorus","L.","VH-09912","XIV"],
+["Jasione montana","L.","VH-19880","XXVII"],
+["Juncus effusus","L.","VH-12440","—"],
+["Lathyrus pratensis","L.","VH-18902","XXII"],
+["Leucanthemum vulgare","Lam.","VH-01188","III","t"],
+["Linum catharticum","L.","VH-20110","—"],
+["Listera ovata","","","","x:Neottia ovata"],
+["Lotus corniculatus","L.","VH-30015","XXXVIII"],
+["Malva moschata","L.","VH-24880","XXXVI"],
+["Melampyrum pratense","L.","VH-17330","XXIII"],
+["Mentha aquatica","L.","VH-13990","—"],
+["Myosotis scorpioides","L.","VH-05002","X"],
+["Narcissus pseudonarcissus","L.","VH-03440","IX"],
+["Neottia ovata","(L.) Bluff & Fingerh.","VH-21430","XXXI"],
+["Nuphar lutea","(L.) Sm.","VH-28110","XLI"],
+["Oenanthe crocata","L.","VH-32115","XLVIII"],
+["Ophrys apifera","Huds.","VH-19207","VII","t"],
+["Orchis mascula","(L.) L.","VH-06720","VII"],
+["Origanum vulgare","L.","VH-23990","XXXIV"],
+["Papaver rhoeas","L.","VH-02907","II"],
+["Polygala vulgaris","L.","VH-22660","XXXIII"],
+["Potentilla anserina","L.","VH-15093","IX"],
+["Primula veris","L.","VH-01902","VI"],
+["Pulicaria dysenterica","(L.) Bernh.","VH-31002","XLVI"],
+["Quercus petraea","(Matt.) Liebl.","VH-26440","—","d"],
+["Quercus robur","L.","VH-26018","VIII"],
+["Ranunculus acris","L.","VH-11724","XIX"],
+["Reseda lutea","L.","VH-25004","XXXVII"],
+["Rhinanthus minor","L.","VH-18770","XXVI"],
+["Rosa canina","L.","VH-00412","XVII","t"],
+["Sanguisorba minor","Scop.","VH-21008","XXX"],
+["Scabiosa columbaria","L.","VH-29440","XLIII"],
+["Silene dioica","(L.) Clairv.","VH-08120","XIII"],
+["Stachys sylvatica","L.","VH-14880","—"],
+["Succisa pratensis","Moench","VH-27002","XL"],
+["Thymus polytrichus","A.Kern. ex Borbás","VH-23440","XXXIII"],
+["Tragopogon pratensis","L.","VH-30440","XLV"],
+["Trifolium pratense","L.","VH-12990","XVIII"],
+["Ulex europaeus","L.","VH-04990","—"],
+["Urtica dioica","L.","VH-00990","—"],
+["Verbascum thapsus","L.","VH-32880","XLIX"],
+["Veronica chamaedrys","L.","VH-09004","XIV"],
+["Vicia cracca","L.","VH-34778","XLV"],
+["Viola riviniana","Rchb.","VH-06004","XI"]
+];
+
+var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+var host = document.getElementById('index'),
+    rail = document.getElementById('rail'),
+    bar  = document.getElementById('alphaBar'),
+    nores= document.getElementById('nores');
+
+/* group */
+var groups = {};
+N.forEach(function(e){
+  var L = e[0].charAt(0).toUpperCase();
+  (groups[L] = groups[L] || []).push(e);
+});
+
+/* build */
+var html = '', railHtml = '', barHtml = '';
+LETTERS.forEach(function(L){
+  var g = groups[L];
+  if(!g){ railHtml += '<a class="off" aria-disabled="true" tabindex="-1">'+L+'</a>'; barHtml += '<a class="off" aria-disabled="true" tabindex="-1">'+L+'</a>'; return; }
+  railHtml += '<a href="#L'+L+'" data-l="'+L+'">'+L+'</a>';
+  barHtml  += '<a href="#L'+L+'" data-l="'+L+'">'+L+'</a>';
+  html += '<section class="letter" id="L'+L+'" data-letter="'+L+'"><h2>'+L+'</h2><ul>';
+  g.forEach(function(e){
+    var name = e[0], auth = e[1], acc = e[2], plate = e[3], flag = e[4] || '';
+    if(flag.indexOf('x:') === 0){
+      html += '<li data-s="'+name.toLowerCase()+'"><span class="nm">'+name+'</span> <span class="xref">see '+flag.slice(2)+'</span></li>';
+      return;
+    }
+    var marks = (flag === 't' ? '<span class="dag">✻</span>' : flag === 'd' ? '<span class="dag">†</span>' : '');
+    html += '<li data-s="'+(name+' '+auth+' '+acc).toLowerCase()+'">'+
+      '<span class="nm">'+name+marks+' <span class="au">'+auth+'</span></span>'+
+      '<span class="dots"></span>'+
+      '<span class="ac">'+acc+'</span>'+
+      '<span class="pl">'+plate+'</span></li>';
+  });
+  html += '</ul></section>';
+});
+host.innerHTML = html;
+rail.innerHTML = railHtml;
+bar.innerHTML = barHtml;
+
+var allLis = host.querySelectorAll('li');
+document.getElementById('total').textContent = allLis.length;
+document.getElementById('shown').textContent = allLis.length;
+
+/* live filter */
+var q = document.getElementById('q');
+q.addEventListener('input', function(){
+  var v = q.value.trim().toLowerCase(), shown = 0;
+  host.querySelectorAll('.letter').forEach(function(sec){
+    var vis = 0;
+    sec.querySelectorAll('li').forEach(function(li){
+      var ok = !v || li.dataset.s.indexOf(v) > -1;
+      li.classList.toggle('hidden', !ok);
+      if(ok){ vis++; shown++; }
+    });
+    sec.classList.toggle('hidden', vis === 0);
+    var L = sec.dataset.letter;
+    [rail, bar].forEach(function(r){
+      var a = r.querySelector('a[data-l="'+L+'"]');
+      if(a) a.classList.toggle('off', vis === 0);
+    });
+  });
+  document.getElementById('shown').textContent = shown;
+  nores.hidden = shown !== 0;
+});
+
+/* rail tracking */
+var links = {};
+[rail, bar].forEach(function(r){
+  r.querySelectorAll('a[data-l]').forEach(function(a){
+    (links[a.dataset.l] = links[a.dataset.l] || []).push(a);
+  });
+});
+var spy = new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if(!e.isIntersecting) return;
+    var L = e.target.dataset.letter;
+    Object.keys(links).forEach(function(k){ links[k].forEach(function(a){ a.classList.remove('on'); }); });
+    if(links[L]) links[L].forEach(function(a){ a.classList.add('on'); });
+  });
+},{rootMargin:'-18% 0px -74% 0px'});
+host.querySelectorAll('.letter').forEach(function(s){ spy.observe(s); });
+
+/* keyboard: press a letter to jump */
+document.addEventListener('keydown', function(e){
+  if(e.target === q || e.metaKey || e.ctrlKey || e.altKey) return;
+  var k = e.key.toUpperCase();
+  if(k.length === 1 && k >= 'A' && k <= 'Z'){
+    var sec = document.getElementById('L' + k);
+    if(sec && !sec.classList.contains('hidden')) sec.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+  }
+});
+
+/* nav page-turn */
+var sheetEl = document.querySelector('.turnsheet');
+document.querySelectorAll('a[data-turn]').forEach(function(a){
+  a.addEventListener('click', function(ev){
+    var href = a.getAttribute('href');
+    if(!href || href.charAt(0)==='#' || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.getAttribute('aria-current')==='page' || reduce) return;
+    ev.preventDefault(); sheetEl.classList.add('on');
+    setTimeout(function(){ window.location.href = href; }, 430);
+  });
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autumn Kaiseki — Tsukikage 月影</title>
+<meta name="description" content="Nine courses for early autumn, the vessels they arrive in, where each ingredient comes from, and the sake poured alongside.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#f7f4ee;--sumi:#1c1a17;
+  --ink-80:rgba(28,26,23,.80);--ink-62:rgba(28,26,23,.62);
+  --ink-42:rgba(28,26,23,.42);--ink-26:rgba(28,26,23,.26);
+  --rule:rgba(28,26,23,.15);--indigo:#2c3e57;--persimmon:#c1502e;
+  --serif:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',Georgia,'Times New Roman',serif;
+  --sans:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --e:cubic-bezier(.19,1,.22,1);--gut:clamp(20px,7vw,132px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--washi);color:var(--sumi);font-family:var(--serif);
+  font-size:15px;line-height:2.05;font-feature-settings:"palt" 1;letter-spacing:.01em;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.4;
+  background:repeating-linear-gradient(96deg,transparent 0 5px,rgba(28,26,23,.014) 5px 6px),
+             repeating-linear-gradient(3deg,transparent 0 11px,rgba(28,26,23,.010) 11px 12px)}
+::selection{background:rgba(193,80,46,.16)}
+:focus-visible{outline:1px solid var(--persimmon);outline-offset:5px}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,figure,ul,ol,dl,dd,table{margin:0}
+ul,ol{padding:0;list-style:none}
+svg{max-width:100%}
+::-webkit-scrollbar{width:9px;height:8px}::-webkit-scrollbar-track{background:var(--washi)}
+::-webkit-scrollbar-thumb{background:rgba(28,26,23,.16)}::-webkit-scrollbar-thumb:hover{background:rgba(28,26,23,.3)}
+.mono{font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;line-height:1.9}
+
+/* chrome */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  padding:22px var(--gut) 20px;background:linear-gradient(var(--washi) 58%,rgba(247,244,238,0))}
+.nav__mark{display:flex;align-items:baseline;gap:11px}
+.nav__mark b{font-weight:500;font-size:17px;letter-spacing:.34em}
+.nav__mark span{color:var(--ink-42)}
+.nav__links{display:flex;gap:clamp(14px,2.4vw,34px);align-items:center}
+.nav__links a{color:var(--ink-62);position:relative;padding-bottom:3px;transition:color 600ms var(--e)}
+.nav__links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sumi);
+  transform:scaleX(0);transform-origin:right;transition:transform 800ms var(--e)}
+.nav__links a:hover{color:var(--sumi)}.nav__links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav__links a[aria-current="page"]{color:var(--sumi)}
+.nav__links a[aria-current="page"]::after{transform:scaleX(1);background:var(--persimmon)}
+.foot{border-top:1px solid var(--rule);margin-top:clamp(90px,16vh,190px);padding:clamp(48px,8vh,96px) var(--gut) 54px}
+.foot__grid{display:grid;gap:clamp(30px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:start}
+.foot h4{font-family:var(--sans);font-weight:400;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-42);margin-bottom:16px}
+.foot li{font-size:14px;color:var(--ink-80)}
+.foot__mark{display:flex;gap:14px;align-items:flex-start}
+.foot__mark .k{font-size:26px;letter-spacing:.2em;writing-mode:vertical-rl;line-height:1}
+.foot__base{margin-top:clamp(44px,7vh,86px);padding-top:20px;border-top:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;color:var(--ink-42)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity 1400ms var(--e),transform 1400ms var(--e)}
+.rv.in{opacity:1;transform:none}
+.rvd1{transition-delay:180ms}.rvd2{transition-delay:360ms}.rvd3{transition-delay:540ms}
+
+/* ─── hero: centred, narrow, bamboo at the margins ─── */
+.hero{position:relative;padding:clamp(150px,24vh,240px) var(--gut) clamp(60px,10vh,120px);
+  text-align:center;overflow:hidden}
+.bamboo{position:absolute;top:0;bottom:0;width:clamp(70px,11vw,170px);opacity:.5;pointer-events:none}
+.bamboo--l{left:0}.bamboo--r{right:0;transform:scaleX(-1)}
+.bamboo svg{width:100%;height:100%;display:block}
+.hero__k{writing-mode:vertical-rl;margin:0 auto clamp(26px,5vh,52px);font-size:clamp(24px,3.4vw,38px);
+  letter-spacing:.42em;color:var(--ink-26);line-height:1}
+.hero h1{position:relative;font-weight:400;font-size:clamp(34px,7.2vw,92px);line-height:1.18;letter-spacing:-.008em;max-width:16ch;margin:0 auto}
+.hero h1 em{font-style:normal;color:var(--persimmon)}
+.hero__lede{margin:clamp(28px,5vh,52px) auto 0;max-width:56ch;color:var(--ink-62);font-size:15px;line-height:2.35;text-align:left}
+.hero__meta{margin:clamp(34px,6vh,62px) auto 0;display:flex;flex-wrap:wrap;justify-content:center;
+  gap:12px 34px;color:var(--ink-42)}
+.hero__meta span{display:inline-flex;gap:9px;align-items:baseline}
+.hero__meta b{font-weight:400;color:var(--sumi);font-variant-numeric:tabular-nums}
+
+/* ─── procession ─── */
+.proc{position:relative;padding:clamp(40px,8vh,90px) var(--gut) 0}
+.spine{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--rule);transform:translateX(-.5px)}
+.spine i{position:absolute;left:0;top:0;width:1px;background:var(--sumi);height:0;transition:height 200ms linear}
+.course{position:relative;display:grid;grid-template-columns:1fr 76px 1fr;
+  align-items:start;gap:0;padding:clamp(38px,7vh,86px) 0}
+.course__mark{grid-column:2;display:flex;justify-content:center;position:relative;padding-top:6px}
+.course__mark span{background:var(--washi);padding:8px 0;writing-mode:vertical-rl;
+  font-size:15px;letter-spacing:.16em;color:var(--ink-42);line-height:1;transition:color 900ms var(--e)}
+.course.in .course__mark span{color:var(--persimmon)}
+.course__body{max-width:40ch}
+.course:nth-child(odd) .course__body{grid-column:1;justify-self:end;text-align:right;padding-right:clamp(14px,3vw,44px)}
+.course:nth-child(even) .course__body{grid-column:3;justify-self:start;padding-left:clamp(14px,3vw,44px)}
+.course:nth-child(odd) .course__vessel{grid-column:3;padding-left:clamp(14px,3vw,44px)}
+.course:nth-child(even) .course__vessel{grid-column:1;justify-self:end;text-align:right;padding-right:clamp(14px,3vw,44px)}
+.course__jp{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.course:nth-child(odd) .course__jp{justify-content:flex-end}
+.course__jp b{writing-mode:vertical-rl;font-weight:500;font-size:clamp(22px,3vw,32px);letter-spacing:.14em;line-height:1.05}
+.course__jp em{font-style:normal;color:var(--ink-42);writing-mode:vertical-rl;font-size:11px;letter-spacing:.3em;line-height:1}
+.course h2{font-weight:400;font-size:clamp(19px,2.6vw,27px);line-height:1.5}
+.course__dish{margin-top:10px;color:var(--indigo);font-size:14.5px}
+.course__origin{margin-top:16px;color:var(--ink-62);font-size:14px;line-height:2.25}
+.course__vessel{max-width:30ch;padding-top:clamp(8px,2vw,22px)}
+.course__vessel h3{font-family:var(--sans);font-weight:300;font-size:9.5px;letter-spacing:.26em;
+  text-transform:uppercase;color:var(--ink-26);margin-bottom:9px}
+.course__vessel p{font-size:14px;color:var(--ink-80);line-height:2.1}
+.course__vessel small{display:block;margin-top:8px;color:var(--ink-42);font-size:12.5px;line-height:2}
+
+/* ─── sake ─── */
+.sake{padding:clamp(80px,14vh,160px) var(--gut) 0}
+.sake__head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:clamp(20px,4vw,54px);
+  align-items:end;border-bottom:1px solid var(--sumi);padding-bottom:22px}
+.sake h2{font-weight:400;font-size:clamp(24px,4vw,44px);line-height:1.3;max-width:16ch}
+.sake__head p{color:var(--ink-42);max-width:34ch;font-size:13.5px;line-height:2.1}
+.tablewrap{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:760px;font-size:14px}
+thead th{font-family:var(--sans);font-weight:300;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-42);text-align:left;padding:18px 18px 14px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+tbody td{padding:20px 18px 20px 0;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.85}
+tbody tr{transition:background 700ms var(--e)}
+tbody tr:hover{background:rgba(44,62,87,.035)}
+.sk-name{font-size:16px;white-space:nowrap}
+.sk-name b{display:block;font-weight:500;font-size:15px;letter-spacing:.1em;margin-bottom:3px}
+.sk-name span{color:var(--ink-42);font-size:12.5px;letter-spacing:.02em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.temp{white-space:nowrap;color:var(--indigo)}
+.temp em{font-style:normal;color:var(--ink-42);display:block;font-size:12px}
+.sake__note{margin-top:30px;color:var(--ink-62);font-size:13.5px;max-width:70ch;line-height:2.2}
+
+/* ─── kitchen ─── */
+.kitchen{margin-top:clamp(80px,14vh,170px);padding:clamp(56px,10vh,110px) var(--gut);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.kitchen__k{writing-mode:vertical-rl;font-size:clamp(22px,3.4vw,34px);letter-spacing:.34em;color:var(--indigo);line-height:1}
+.kitchen__body{max-width:62ch}
+.kitchen h2{font-weight:400;font-size:clamp(21px,3vw,30px);line-height:1.55;margin-bottom:26px}
+.kitchen p{color:var(--ink-62);font-size:14.5px;line-height:2.35;margin-bottom:22px}
+.kitchen__sign{margin-top:34px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;color:var(--ink-42)}
+.kitchen__sign b{font-weight:400;color:var(--sumi);font-size:16px;letter-spacing:.06em}
+
+.diet{padding:clamp(60px,10vh,120px) var(--gut) 0;display:grid;gap:clamp(24px,4vw,60px);
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));max-width:1320px}
+.diet h3{font-weight:400;font-size:19px;margin-bottom:12px}
+.diet p{color:var(--ink-62);font-size:14px;line-height:2.25}
+.diet .hi{color:var(--persimmon)}
+
+@media (max-width:900px){
+  .spine{left:22px}
+  .course{grid-template-columns:44px minmax(0,1fr);gap:14px;padding:clamp(30px,5vh,60px) 0}
+  .course__mark{grid-column:1;justify-content:flex-start}
+  .course:nth-child(odd) .course__body,.course:nth-child(even) .course__body,
+  .course:nth-child(odd) .course__vessel,.course:nth-child(even) .course__vessel{
+    grid-column:2;justify-self:start;text-align:left;padding:0}
+  .course:nth-child(odd) .course__jp{justify-content:flex-start}
+  .course__vessel{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px!important;max-width:40ch}
+  .kitchen{grid-template-columns:1fr}
+  .kitchen__k{writing-mode:horizontal-tb;letter-spacing:.18em}
+  .bamboo{display:none}
+  .sake__head{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary">
+  <a class="nav__mark" href="./index.html"><b>月影</b><span class="mono">Tsukikage</span></a>
+  <div class="nav__links mono">
+    <a href="./index.html">Ryokan</a>
+    <a href="./rooms.html">Rooms</a>
+    <a href="./onsen.html">Onsen</a>
+    <a href="./kaiseki.html" aria-current="page">Kaiseki</a>
+    <a href="./access.html">Access</a>
+  </div>
+</nav>
+
+<main id="main">
+
+  <header class="hero">
+    <div class="bamboo bamboo--l" aria-hidden="true">
+      <svg viewBox="0 0 120 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bamboo culms and leaves drawn in ink">
+        <g fill="none" stroke="#2c3e57" stroke-opacity=".45" stroke-width="1.2">
+          <path d="M34 -10 L34 720"/><path d="M62 -10 L62 720"/><path d="M92 -10 L92 720"/>
+          <path d="M26 60 L42 60 M26 190 L42 190 M26 330 L42 330 M26 470 L42 470 M26 610 L42 610"/>
+          <path d="M54 20 L70 20 M54 150 L70 150 M54 300 L70 300 M54 440 L70 440 M54 590 L70 590"/>
+          <path d="M84 100 L100 100 M84 250 L100 250 M84 390 L100 390 M84 540 L100 540"/>
+        </g>
+        <g fill="none" stroke="#1c1a17" stroke-opacity=".35" stroke-width="1">
+          <path d="M34 190 Q10 168 4 132 M34 190 Q14 200 2 226"/>
+          <path d="M62 300 Q86 278 96 244 M62 300 Q40 312 26 340"/>
+          <path d="M92 390 Q112 366 116 336 M92 390 Q70 402 58 430"/>
+          <path d="M34 470 Q12 452 6 420"/>
+          <path d="M62 590 Q84 572 92 544"/>
+        </g>
+      </svg>
+    </div>
+    <div class="bamboo bamboo--r" aria-hidden="true">
+      <svg viewBox="0 0 120 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#2c3e57" stroke-opacity=".32" stroke-width="1.1">
+          <path d="M28 -10 L28 720"/><path d="M70 -10 L70 720"/>
+          <path d="M20 90 L36 90 M20 240 L36 240 M20 400 L36 400 M20 560 L36 560"/>
+          <path d="M62 40 L78 40 M62 200 L78 200 M62 350 L78 350 M62 510 L78 510"/>
+        </g>
+        <g fill="none" stroke="#1c1a17" stroke-opacity=".26" stroke-width="1">
+          <path d="M28 240 Q6 220 2 188" /><path d="M70 350 Q94 330 102 300"/>
+          <path d="M28 560 Q8 540 4 512"/>
+        </g>
+      </svg>
+    </div>
+
+    <p class="hero__k" aria-hidden="true">秋の懐石</p>
+    <h1>Nine courses,<br>written on the<br><em>morning</em> they are served.</h1>
+    <p class="hero__lede">What follows is the menu for the first week of September 2026 — Hakuro, white dew. It will not be the menu next week. Matsutake came up early on the north slope, the figs are two days from finishing, and the chestnuts have only just become worth the four days of work they take. Dinner runs about two hours. Nobody will hurry you and nobody will leave you waiting.</p>
+    <p class="hero__meta mono">
+      <span>Seatings <b>18:00</b> / <b>19:30</b></span>
+      <span>Courses <b>9</b></span>
+      <span>Covers per night <b>18</b></span>
+      <span>Kitchen <b>4 people</b></span>
+    </p>
+  </header>
+
+  <!-- ═════ the procession ═════ -->
+  <section class="proc" aria-labelledby="menu-h">
+    <h2 id="menu-h" class="mono rv" style="text-align:center;color:var(--ink-42);margin-bottom:clamp(20px,4vh,48px)">
+      献立　—　The order of the meal
+    </h2>
+    <div class="spine" aria-hidden="true"><i id="spineFill"></i></div>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">一</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>先付</b><em>Sakizuke</em></p>
+        <h2>To begin</h2>
+        <p class="course__dish">Fig poached in white miso, sesame tofu, a thread of yuzu peel</p>
+        <p class="course__origin">The figs come from eleven trees behind the Nakagawa house, six hundred metres down the road. They are picked in the dark so they arrive cold.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Oribe square dish, green glaze</p>
+        <small>Mino, c. 1970. Bought as a set of twenty; fourteen survive.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">二</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>八寸</b><em>Hassun</em></p>
+        <h2>The moon-viewing plate</h2>
+        <p class="course__dish">Eight small things: ginkgo skewer, salted ayu roe, chrysanthemum leaf, walnut tofu, persimmon with white dressing, smoked duck, pickled myōga, one round rice cake</p>
+        <p class="course__origin">Arranged to be read from the moon side inward. The ginkgo nuts are gathered by Ogawa's mother, who is eighty-four and does not accept help.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Cedar tray, unlacquered, cut to 24 sun</p>
+        <small>Made each spring from a single Hida cedar board and used until autumn.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">三</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>向付</b><em>Mukōzuke</em></p>
+        <h2>Raw, from the river</h2>
+        <p class="course__dish">Iwana char, skin seared with a hot skewer, with grated wasabi and a little salt</p>
+        <p class="course__origin">Caught in the Takahara river four kilometres upstream by one licensed fisherman, Sakai, who brings six or seven fish at four in the afternoon and never more.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Shino ware bowl, crackle glaze</p>
+        <small>By Ono Takeshi, Toki. Commissioned in 2014, nine pieces.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">四</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>椀物</b><em>Wanmono</em></p>
+        <h2>The clear soup</h2>
+        <p class="course__dish">Matsutake and hamo dumpling in a dashi of one-year kombu and two-day katsuobushi</p>
+        <p class="course__origin">The centre of the meal and the thing the kitchen is judged on. Matsutake from the north slope above the shrine, picked the same morning, never washed — only wiped.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Black lacquer wan with a gold ear of rice inside the lid</p>
+        <small>Hida shunkei, restored twice. The lid is opened at the table so the steam is the first course of the fourth course.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">五</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>焼物</b><em>Yakimono</em></p>
+        <h2>Over charcoal</h2>
+        <p class="course__dish">Ayu grilled whole on salt, bitter guts left in, with tade vinegar</p>
+        <p class="course__origin">Grilled over binchōtan for nineteen minutes, mostly at a distance. Eaten from the head down; the bones are meant to be eaten too, and usually are.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Unglazed Iga plate with a pine needle laid across</p>
+        <small>Rough-fired, deliberately unmatched. No two of the nine are the same shape.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">六</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>炊合せ</b><em>Takiawase</em></p>
+        <h2>Simmered separately, served together</h2>
+        <p class="course__dish">Chestnut, taro, kabocha, and a single fried tofu pouch, each cooked in its own broth</p>
+        <p class="course__origin">Four days of chestnut work stands behind this bowl: peeled, soaked in ash water, peeled again, simmered three times in progressively sweeter syrup.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Celadon bowl, pale blue-green</p>
+        <small>Seto, 1930s. Chosen because the chestnut reads gold against it.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">七</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>揚物</b><em>Agemono</em></p>
+        <h2>Fried, briefly</h2>
+        <p class="course__dish">Maitake, shiso, and mountain butterbur in a thin batter, with mountain-pepper salt</p>
+        <p class="course__origin">The maitake is cultivated on oak logs by a grower in Hida who supplies four restaurants and no supermarkets. Everything else is foraged within two kilometres.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Woven bamboo basket, washi paper liner</p>
+        <small>The paper is changed for each guest and folded on the diagonal, which is the correct way and the reason it looks slightly wrong.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">八</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>御飯</b><em>Gohan</em></p>
+        <h2>Rice, soup, pickles</h2>
+        <p class="course__dish">Chestnut rice cooked in a clay pot, red miso soup, three pickles from the cellar crock</p>
+        <p class="course__origin">Koshihikari grown in the terraces at Nyūkawa, milled the day before. The pot is brought to the room and opened in front of you; second helpings are expected, not offered.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Donabe clay pot; Wajima lacquer soup bowl</p>
+        <small>The donabe is nineteen years old and has been reglazed once. It is never washed with soap.</small>
+      </div>
+    </article>
+
+    <article class="course rv">
+      <div class="course__mark"><span aria-hidden="true">九</span></div>
+      <div class="course__body">
+        <p class="course__jp"><b>水菓子</b><em>Mizugashi</em></p>
+        <h2>To finish</h2>
+        <p class="course__dish">Persimmon in kudzu jelly, roasted barley tea, one piece of dark chestnut confection</p>
+        <p class="course__origin">The persimmons are astringent until they are not; they hang on the tree beside the bathhouse until the second week of the month and then all become edible within about three days.</p>
+      </div>
+      <div class="course__vessel">
+        <h3>Vessel</h3>
+        <p>Clear glass dish on a slate coaster</p>
+        <small>The one modern object in the meal. It is there so the jelly can be seen through.</small>
+      </div>
+    </article>
+  </section>
+
+  <!-- ═════ sake ═════ -->
+  <section class="sake" aria-labelledby="sake-h">
+    <div class="sake__head">
+      <h2 id="sake-h" class="rv">Five bottles, poured in a fixed order.</h2>
+      <p class="rv rvd1">A pairing flight is ¥6,800 per person, roughly 90 ml of each. Bottles are also sold whole and, if you do not finish one, kept under your room number until you next come.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <caption class="mono" style="text-align:left;padding:18px 0;color:var(--ink-26)">Autumn flight — served in the order below</caption>
+        <thead>
+          <tr>
+            <th scope="col">Sake</th><th scope="col">Brewery</th><th scope="col">Rice / polish</th>
+            <th scope="col">Serve</th><th scope="col">With courses</th><th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="sk-name"><b>白露 Hakuro</b><span>Junmai Ginjō</span></td>
+            <td>Kanbayashi Shuzō<br><span class="mono" style="color:var(--ink-42)">Hida, Gifu</span></td>
+            <td class="num">Hidahomare<br>55%</td>
+            <td class="temp">10°C<em>chilled</em></td>
+            <td class="num">One — Two</td>
+            <td>Pear and wet stone. Deliberately quiet, so the fig is not shouted over.</td>
+          </tr>
+          <tr>
+            <td class="sk-name"><b>岩魚 Iwana</b><span>Junmai, unpasteurised</span></td>
+            <td>Ōta Honten<br><span class="mono" style="color:var(--ink-42)">Furukawa, Gifu</span></td>
+            <td class="num">Gohyakumangoku<br>60%</td>
+            <td class="temp">13°C<em>cool</em></td>
+            <td class="num">Three</td>
+            <td>Sharp, faintly gassy. Cuts the fat under the char skin and then gets out of the way.</td>
+          </tr>
+          <tr>
+            <td class="sk-name"><b>杉戸 Sugito</b><span>Tokubetsu Junmai</span></td>
+            <td>Watanabe Shuzōten<br><span class="mono" style="color:var(--ink-42)">Takayama, Gifu</span></td>
+            <td class="num">Hidahomare<br>58%</td>
+            <td class="temp">40°C<em>warmed</em></td>
+            <td class="num">Four — Five</td>
+            <td>Warmed in a tin flask in the bath water, which takes eleven minutes and is worth it. Cedar, rice cracker.</td>
+          </tr>
+          <tr>
+            <td class="sk-name"><b>雪待 Yukimachi</b><span>Kimoto Junmai</span></td>
+            <td>Hida Takumi Shuzō<br><span class="mono" style="color:var(--ink-42)">Kamitakara, Gifu</span></td>
+            <td class="num">Hidahomare<br>65%</td>
+            <td class="temp">45°C<em>hot</em></td>
+            <td class="num">Six — Seven</td>
+            <td>Made two valleys away with our own spring water. Lactic, wide, slightly wild. The house pour.</td>
+          </tr>
+          <tr>
+            <td class="sk-name"><b>月影 Tsukikage</b><span>Junmai Daiginjō, aged 3 yr</span></td>
+            <td>Kanbayashi Shuzō<br><span class="mono" style="color:var(--ink-42)">Hida, Gifu</span></td>
+            <td class="num">Yamada Nishiki<br>40%</td>
+            <td class="temp">14°C<em>cellar</em></td>
+            <td class="num">Eight — Nine</td>
+            <td>Bottled for the house, 300 bottles a year, labelled by hand. Almond, dried persimmon, a long dry finish.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sake__note">If you do not drink, the same five moments are marked with something else: cold hōjicha brewed thin, a barley infusion, our own plum cordial cut with spring water, and finally the roasted rice tea that ends every meal here. There is no charge for it and nobody will ask you why.</p>
+  </section>
+
+  <!-- ═════ kitchen ═════ -->
+  <section class="kitchen" aria-labelledby="kitchen-h">
+    <p class="kitchen__k rv" aria-hidden="true">厨房</p>
+    <div class="kitchen__body">
+      <h2 id="kitchen-h" class="rv">A note on the kitchen, from the person who runs it.</h2>
+      <p class="rv rvd1">We are four: myself, my second Yamashita, one apprentice who has been with us fourteen months, and my mother, who does the pickles and the ginkgo and does not consider herself staff. Eighteen covers is the number four people can cook for without any of it becoming assembly. It is why there are nine rooms and not fourteen.</p>
+      <p class="rv rvd1">I write the menu at about half past six in the morning, after the fish arrives and before the mushrooms are cleaned. This means we cannot send it to you in advance, and I am sorry for that, but a menu written in June for September is a menu about June.</p>
+      <p class="rv rvd2">Almost nothing here travels far. The river is four kilometres up the valley; the rice is over one pass; the sake is over another. What we buy from outside Gifu is kombu from Rausu, katsuobushi from Makurazaki, and salt from Noto — three things, and we have used the same three suppliers since 2009.</p>
+      <p class="rv rvd2">Breakfast is smaller and better than most people expect: grilled fish, hōba miso on a magnolia leaf over a little charcoal burner, raw egg if you want it, and rice from the same pot as the night before, which is the correct way round.</p>
+      <p class="kitchen__sign mono rv rvd3">
+        <b>小川 凛　Ogawa Rin</b><span>Head of kitchen since 2011</span><span>Fourth generation</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="diet">
+    <div class="rv"><h3>Allergies and what you cannot eat</h3><p>Tell us when you book, in as much detail as you like, and we will build the meal around it without mentioning it at the table. Shellfish, dairy, gluten, alcohol in cooking, pork, beef — all straightforward with notice. Fish stock is in almost everything, so a full vegetarian or vegan meal needs seven days' notice and becomes a genuinely different nine courses, built on kombu and shiitake.</p></div>
+    <div class="rv rvd1"><h3>Children</h3><p>Welcome, and fed properly — a smaller version of the same meal for older children, and something plainer with rice and grilled fish for the young. We do not charge for children under six who share a futon, and we ask that they are not left alone in the corridors after the quiet hour.</p></div>
+    <div class="rv rvd2"><h3>Where you eat</h3><p class="hi">In your room, at your own low table, unless you ask otherwise. Two staff serve all nine rooms across two seatings, which is the reason for the fixed times. Breakfast is at eight or half past.</p></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__grid">
+    <div class="foot__mark">
+      <p class="k">月影</p>
+      <div><p class="mono" style="color:var(--ink-42)">Tsukikage Ryokan</p>
+      <p style="font-size:14px;margin-top:10px;color:var(--ink-80);max-width:24ch">Kamitakara, Takayama-shi, Gifu 506-1421</p></div>
+    </div>
+    <div><h4>Pages</h4><ul>
+      <li><a href="./index.html">The ryokan</a></li><li><a href="./rooms.html">Nine rooms</a></li>
+      <li><a href="./onsen.html">The springs</a></li><li><a href="./kaiseki.html">Autumn kaiseki</a></li>
+      <li><a href="./access.html">Access &amp; enquiry</a></li></ul></div>
+    <div><h4>House</h4><ul><li>Check-in 15:00 — 17:30</li><li>Dinner 18:00 or 19:30</li>
+      <li>Quiet hours from 22:00</li><li>Check-out 10:30</li></ul></div>
+    <div><h4>Enquiries</h4><ul><li>+81 578 89 0119</li><li>tomari@tsukikage.example</li>
+      <li style="color:var(--ink-42);margin-top:10px">Answered 09:00–17:00 JST</li></ul></div>
+  </div>
+  <div class="foot__base mono">
+    <span>© 2026 Tsukikage — 月影旅館</span>
+    <span>Registered lodging 岐阜 第 41-08 号</span>
+    <span>Paper, ink, water, silence</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var items = document.querySelectorAll('.rv');
+  if(reduce || !('IntersectionObserver' in window)){
+    Array.prototype.forEach.call(items, function(n){ n.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    },{rootMargin:'0px 0px -12% 0px',threshold:.12});
+    Array.prototype.forEach.call(items, function(n){ io.observe(n); });
+  }
+
+  /* the spine fills as the procession is read */
+  var proc = document.querySelector('.proc');
+  var fill = document.getElementById('spineFill');
+  var ticking = false;
+  function frame(){
+    ticking = false;
+    if(!proc || !fill){ return; }
+    var r = proc.getBoundingClientRect();
+    var mid = window.innerHeight * 0.56;
+    var p = (mid - r.top) / r.height;
+    p = Math.max(0, Math.min(1, p));
+    fill.style.height = (p * 100).toFixed(2) + '%';
+  }
+  if(!reduce){
+    window.addEventListener('scroll', function(){
+      if(!ticking){ ticking = true; requestAnimationFrame(frame); }
+    }, {passive:true});
+    window.addEventListener('resize', frame);
+    frame();
+  } else if(fill){
+    fill.style.height = '100%';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roast Lab — Meridian Roast Works</title>
+<meta name="description" content="Drag six control points, break the curve, and watch the predicted cup profile disagree with you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,900&family=Spectral:ital,wght@0,300;0,400;0,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#faf7f1;--paper:#f2ebdf;--espresso:#241a14;--orange:#c2542a;--moss:#5b7a5e;
+  --rule:rgba(36,26,20,.22);--rule-strong:rgba(36,26,20,.55);--mute:rgba(36,26,20,.62);
+  --serif:"Fraunces","Playfair Display",Georgia,serif;
+  --body:"Spectral",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --gut:clamp(16px,3.4vw,52px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--espresso);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.26'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.wrap{max-width:1460px;margin:0 auto;padding:0 var(--gut)}
+
+.topbar{position:sticky;top:0;z-index:800;background:rgba(250,247,241,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule-strong)}
+.topbar .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:20px;min-height:54px;padding-top:12px;padding-bottom:12px}
+.brandmark{font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.brandmark b{font-weight:500}.brandmark span{color:var(--orange)}
+nav.main ul{list-style:none;display:flex;gap:clamp(12px,2.4vw,34px);margin:0;padding:0}
+nav.main a{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1px solid transparent}
+nav.main a:hover,nav.main a[aria-current="page"]{color:var(--espresso);border-bottom-color:var(--orange)}
+.navtoggle{display:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;background:none;border:1px solid var(--rule-strong);padding:7px 12px;cursor:pointer;color:var(--espresso)}
+@media (max-width:760px){
+  .navtoggle{display:block}
+  .brandmark{white-space:normal;line-height:1.5}
+  nav.main{position:absolute;left:0;right:0;top:100%;background:var(--ivory);border-bottom:1px solid var(--rule-strong);display:none}
+  nav.main.open{display:block}
+  nav.main ul{flex-direction:column;gap:0;padding:6px var(--gut) 18px}
+  nav.main a{display:block;padding:12px 0;border-bottom:1px solid var(--rule);font-size:12px}
+}
+
+/* ---- worksheet header band ---- */
+.band{background:var(--espresso);color:var(--ivory);padding:clamp(24px,3.4vw,44px) 0}
+.band .wrap{display:grid;gap:18px clamp(20px,3vw,48px);grid-template-columns:1fr}
+@media(min-width:900px){.band .wrap{grid-template-columns:1.4fr 1fr;align-items:end}}
+.band .lbl{color:rgba(250,247,241,.55)}
+.band h1{font-family:var(--serif);font-weight:900;font-size:clamp(36px,7vw,90px);line-height:.86;letter-spacing:-.03em;margin:12px 0 0;text-transform:uppercase}
+.band h1 em{font-style:italic;font-weight:300;color:#e79a71}
+.band p{margin:0;font-size:15.5px;color:rgba(250,247,241,.8);max-width:52ch}
+.band .meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:16px;border-top:1px solid rgba(250,247,241,.24);padding-top:14px}
+
+/* ---- lab grid ---- */
+.lab{padding:clamp(24px,3.5vw,48px) 0 0}
+.labgrid{display:grid;gap:clamp(18px,2.4vw,32px);grid-template-columns:1fr}
+@media(min-width:1080px){.labgrid{grid-template-columns:minmax(0,1fr) 320px}}
+.panel{border:1px solid var(--rule-strong);background:var(--paper)}
+.panel > header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--rule-strong);background:var(--ivory)}
+.panel .body{padding:clamp(10px,1.6vw,18px)}
+#chart{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none}
+#chart .cp{cursor:grab}
+#chart .cp.dragging{cursor:grabbing}
+#chart .cp:focus-visible{outline:none}
+#chart .cp:focus-visible .hit{stroke:#241a14;stroke-width:2;stroke-dasharray:3 3}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;border-top:1px solid var(--rule)}
+.btn{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;background:none;border:1px solid var(--rule-strong);padding:10px 14px;cursor:pointer;color:var(--espresso);transition:background .18s,color .18s,border-color .18s}
+.btn:hover{background:var(--espresso);color:var(--ivory);border-color:var(--espresso)}
+.btn.on{background:var(--orange);border-color:var(--orange);color:var(--ivory)}
+.btn.ghost{border-style:dashed}
+.chk{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.chk input{accent-color:var(--orange);width:15px;height:15px}
+
+/* readouts */
+.readout{border-top:2px solid var(--espresso)}
+.readout dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:0}
+.readout dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:9px 0;border-bottom:1px dotted var(--rule)}
+.readout dd{margin:0;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;text-align:right;padding:9px 0;border-bottom:1px dotted var(--rule)}
+.readout dd b{font-weight:500;color:var(--orange)}
+.readout dd.warn{color:#a33d1c}
+.big-n{font-family:var(--serif);font-weight:900;font-size:clamp(40px,5.6vw,64px);line-height:.9;letter-spacing:-.03em}
+.big-n small{font-family:var(--mono);font-size:11px;letter-spacing:.2em;display:block;color:var(--mute);margin-top:8px;font-weight:400}
+
+/* cup profile */
+.cupgrid{display:grid;gap:clamp(18px,2.6vw,36px);grid-template-columns:1fr;padding:clamp(28px,4vw,56px) 0}
+@media(min-width:900px){.cupgrid{grid-template-columns:1.05fr .95fr}}
+.bars{margin-top:6px}
+.bar{margin-bottom:16px}
+.bar .top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+.bar .top b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--espresso)}
+.bar .track{height:12px;background:rgba(36,26,20,.09);margin-top:7px;position:relative;overflow:hidden}
+.bar .fill{position:absolute;inset:0 auto 0 0;width:0;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.bar .track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(36,26,20,.22)}
+.notes{border:1px solid var(--rule-strong);padding:clamp(16px,2.4vw,26px);background:var(--paper)}
+.notes h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.2vw,36px);line-height:1.02;letter-spacing:-.02em;margin:8px 0 4px}
+.notes .tn{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(19px,2.3vw,26px);line-height:1.25;margin:14px 0 18px;color:var(--espresso)}
+.faults{list-style:none;margin:16px 0 0;padding:0}
+.faults li{display:flex;gap:12px;padding:10px 0;border-top:1px dotted var(--rule);font-size:14.5px;line-height:1.45}
+.faults li .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;height:fit-content;white-space:nowrap;border:1px solid currentColor}
+.faults li.bad{color:#a33d1c}
+.faults li.ok{color:#4a6b4d}
+.beanrow{display:flex;align-items:center;gap:16px;margin-top:6px}
+.beanrow svg{flex:0 0 auto}
+
+.explain{border-top:1px solid var(--rule-strong);padding:clamp(28px,4vw,60px) 0 clamp(36px,5vw,72px)}
+.explain .cols{display:grid;gap:24px clamp(24px,4vw,54px);grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.explain h3{font-family:var(--serif);font-weight:600;font-size:21px;margin:10px 0 8px}
+.explain p{margin:0 0 .8em;font-size:15.5px;color:rgba(36,26,20,.78);max-width:44ch}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--rule-strong);padding:2px 6px;background:var(--ivory)}
+
+footer.pagefoot{padding:30px 0 44px;border-top:1px solid var(--rule-strong)}
+footer.pagefoot .row{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between}
+footer.pagefoot a{text-decoration:none;color:var(--mute)}
+footer.pagefoot a:hover{color:var(--orange)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brandmark" href="index.html"><b>Meridian</b> Roast Works <span>&#9679;</span> Est. 2011</a>
+    <button class="navtoggle" aria-expanded="false" aria-controls="mainnav">Index</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Cover</a></li>
+        <li><a href="origins.html">Origins</a></li>
+        <li><a href="roast-lab.html" aria-current="page">Roast Lab</a></li>
+        <li><a href="subscribe.html">Subscribe</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <div>
+      <span class="lbl">Instrument 03 &nbsp;/&nbsp; Lot Hall 4, bench 2</span>
+      <h1>Roast <em>profile</em> editor</h1>
+    </div>
+    <div>
+      <p>Six control points. Drag them, or focus one and use the arrow keys. Everything below &mdash; turning point, first crack, development ratio, rate of rise and the predicted cup &mdash; is recomputed from the curve you leave behind.</p>
+      <div class="meta">
+        <span class="lbl">Probat UG&#8209;15</span><span class="lbl">Charge 9.60 kg</span><span class="lbl">Probe 1.5 mm</span><span class="lbl">First crack threshold 196 &#176;C</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lab wrap">
+  <div class="labgrid">
+
+    <div class="panel">
+      <header>
+        <span class="lbl">Fig. 12 &nbsp;/&nbsp; Bean temperature &amp; rate of rise</span>
+        <span class="lbl" id="profName">Profile &#8212; Konga filter</span>
+      </header>
+      <div class="body">
+        <svg id="chart" viewBox="0 0 900 520" role="application"
+             aria-label="Roast curve editor. Six draggable control points define bean temperature over time. Tab to a point and use arrow keys to adjust.">
+        </svg>
+      </div>
+      <div class="controls">
+        <button class="btn" data-preset="0">Preset &#183; Konga filter</button>
+        <button class="btn" data-preset="1">Preset &#183; El Zarzal espresso</button>
+        <button class="btn" data-preset="2">Preset &#183; Iberico dark</button>
+        <button class="btn ghost" id="btnFlat">Break it &#183; flat middle</button>
+        <label class="chk"><input type="checkbox" id="cbRor" checked> Rate&#8209;of&#8209;rise line</label>
+        <label class="chk"><input type="checkbox" id="cbGhost" checked> House reference ghost</label>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Live readouts">
+      <header><span class="lbl">Readout &nbsp;/&nbsp; live</span><span class="lbl" id="tick">&#9679;</span></header>
+      <div class="body">
+        <div style="text-align:right;margin-bottom:14px">
+          <div class="big-n" id="dtrBig">22.7<span style="font-size:.42em">%</span></div>
+          <small class="lbl" style="display:block;margin-top:6px">Development time ratio</small>
+        </div>
+        <div class="readout">
+          <dl>
+            <dt>Turning point</dt><dd id="rTP">—</dd>
+            <dt>Turning temp</dt><dd id="rTPt">—</dd>
+            <dt>First crack</dt><dd id="rFC">—</dd>
+            <dt>Development time</dt><dd id="rDev">—</dd>
+            <dt>Total roast time</dt><dd id="rTot">—</dd>
+            <dt>Drop temperature</dt><dd id="rDrop">—</dd>
+            <dt>RoR at first crack</dt><dd id="rRorFC">—</dd>
+            <dt>RoR at drop</dt><dd id="rRorDrop">—</dd>
+            <dt>Peak RoR</dt><dd id="rRorMax">—</dd>
+            <dt>Agtron, est.</dt><dd id="rAgt">—</dd>
+            <dt>Roast level</dt><dd id="rLvl">—</dd>
+          </dl>
+        </div>
+        <div style="margin-top:16px">
+          <span class="lbl">Selected point</span>
+          <p style="font-family:var(--mono);font-size:12.5px;margin:8px 0 0;line-height:1.55" id="selInfo">None &#8212; click or tab to a control point. Arrows move it; hold <kbd>Shift</kbd> for coarse steps.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap cupgrid" aria-labelledby="cup-h">
+  <div>
+    <span class="lbl">Fig. 13 &nbsp;/&nbsp; Predicted cup profile</span>
+    <h2 id="cup-h" style="font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,48px);line-height:1;letter-spacing:-.025em;margin:10px 0 6px">What this curve will taste like</h2>
+    <p style="max-width:52ch;margin:0 0 22px">Derived from development ratio, drop temperature, the shape of the rate&#8209;of&#8209;rise decline and the length of the drying phase. Regression fitted on 412 logged batches at Lot Hall 4 &mdash; which is to say, it is opinionated.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="notes">
+    <span class="lbl">Panel prediction</span>
+    <h3 id="cupTitle">Bright washed filter</h3>
+    <div class="beanrow">
+      <svg width="86" height="58" viewBox="0 0 86 58" aria-hidden="true">
+        <ellipse id="bean1" cx="26" cy="30" rx="21" ry="15" transform="rotate(-16 26 30)" fill="#8a5a33"/>
+        <path id="crease1" d="M12 34 C 20 24, 34 22, 42 26" fill="none" stroke="rgba(250,247,241,.6)" stroke-width="2.4" stroke-linecap="round" transform="rotate(-16 26 30)"/>
+        <ellipse id="bean2" cx="60" cy="30" rx="19" ry="13.5" transform="rotate(11 60 30)" fill="#8a5a33"/>
+        <path id="crease2" d="M48 33 C 55 25, 68 24, 74 28" fill="none" stroke="rgba(250,247,241,.6)" stroke-width="2.2" stroke-linecap="round" transform="rotate(11 60 30)"/>
+      </svg>
+      <div><span class="lbl" id="beanLbl">Agtron 70 &#183; light&#8209;medium</span></div>
+    </div>
+    <p class="tn" id="tastingNotes">&mdash;</p>
+    <span class="lbl">Fault log</span>
+    <ul class="faults" id="faults"></ul>
+  </div>
+</section>
+
+<section class="explain wrap">
+  <span class="lbl">How to read the instrument</span>
+  <div class="cols" style="margin-top:20px">
+    <div>
+      <h3>The curve is the transcript</h3>
+      <p>The solid espresso line is bean temperature. The dotted orange line is rate of rise &mdash; degrees gained per minute, on the right&#8209;hand axis. In a healthy roast the orange line starts high after the turning point and declines smoothly to somewhere between 4 and 8 &#176;C/min at the drop.</p>
+      <p>If it flattens to nothing in the middle, you have baked the batch. If it turns back upwards after first crack, you have crashed and flicked, and the panel will find it.</p>
+    </div>
+    <div>
+      <h3>What the keyboard does</h3>
+      <p><kbd>Tab</kbd> to a control point, then <kbd>&#8592;</kbd> <kbd>&#8594;</kbd> to move it 5 seconds in time and <kbd>&#8593;</kbd> <kbd>&#8595;</kbd> to move it 1 &#176;C. Hold <kbd>Shift</kbd> for 20&#8209;second and 5&#8209;degree steps. Points cannot pass each other; the drum will not let you go back in time either.</p>
+      <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> load the three presets and animate the curve into place.</p>
+    </div>
+    <div>
+      <h3>The house band</h3>
+      <p>Meridian holds every filter profile to a development ratio of 19&ndash;24% with a drop between 203 and 212 &#176;C. The shaded band on the chart is that window. Espresso runs hotter and shorter; the Iberico reference deliberately leaves the band, which is why it is a reference and not a coffee we are proud of.</p>
+      <p>Ghost line is batch <a href="origins.html" style="color:var(--orange)">YRG&#8209;26&#8209;107</a>, roasted 02 September, drop 209.4 &#176;C.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="pagefoot wrap">
+  <div class="row">
+    <span class="lbl">Meridian Roast Works &#183; Lot Hall 4, bench 2 &#183; logger v3.1</span>
+    <span class="lbl"><a href="index.html">Cover</a> &nbsp;&#183;&nbsp; <a href="origins.html">Origins</a> &nbsp;&#183;&nbsp; <a href="subscribe.html">Subscribe</a></span>
+    <span class="lbl">Model fitted on 412 batches</span>
+  </div>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var tog=document.querySelector('.navtoggle'), nav=document.getElementById('mainnav');
+tog.addEventListener('click',function(){var o=nav.classList.toggle('open');tog.setAttribute('aria-expanded',o?'true':'false');tog.textContent=o?'Close':'Index';});
+
+/* ================= geometry ================= */
+var svg=document.getElementById('chart');
+var L=66, R=848, TOP=26, BOT=424;
+var TMIN=60, TMAX=238, TIMEMAX=14.5, RORMAX=32;
+var FC_T=196;
+
+function x(t){ return L + (t/TIMEMAX)*(R-L); }
+function y(T){ return BOT - ((T-TMIN)/(TMAX-TMIN))*(BOT-TOP); }
+function yR(r){ return BOT - (r/RORMAX)*(BOT-TOP); }
+function tOf(px){ return (px-L)/(R-L)*TIMEMAX; }
+function Tof(py){ return TMIN + (BOT-py)/(BOT-TOP)*(TMAX-TMIN); }
+
+var CHARGE={t:0, T:198};
+var PRESETS=[
+  {name:'Konga filter — YRG-26-107', pts:[{t:1.35,T:88},{t:3.40,T:145},{t:5.60,T:172},{t:7.30,T:188},{t:8.00,T:196},{t:10.35,T:209}]},
+  {name:'El Zarzal espresso — ANT-26-012', pts:[{t:1.55,T:95},{t:3.80,T:150},{t:6.20,T:175},{t:8.20,T:190},{t:9.05,T:196},{t:11.20,T:214}]},
+  {name:'Iberico dark reference — IBR-26-002', pts:[{t:1.20,T:84},{t:3.10,T:140},{t:5.40,T:168},{t:7.80,T:186},{t:9.45,T:196},{t:13.00,T:224}]}
+];
+var GHOST=PRESETS[0].pts.map(function(p){return {t:p.t,T:p.T};});
+
+var pts = PRESETS[0].pts.map(function(p){return {t:p.t,T:p.T};});
+var selected=-1, tween=null;
+
+/* ---------- catmull-rom → path ---------- */
+function allPts(){ return [CHARGE].concat(pts); }
+function curvePath(P){
+  var d='M'+x(P[0].t).toFixed(1)+' '+y(P[0].T).toFixed(1);
+  for(var i=0;i<P.length-1;i++){
+    var p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
+    var c1t=p1.t+(p2.t-p0.t)/6, c1T=p1.T+(p2.T-p0.T)/6;
+    var c2t=p2.t-(p3.t-p1.t)/6, c2T=p2.T-(p3.T-p1.T)/6;
+    d+=' C'+x(c1t).toFixed(1)+' '+y(c1T).toFixed(1)+', '+x(c2t).toFixed(1)+' '+y(c2T).toFixed(1)+', '+x(p2.t).toFixed(1)+' '+y(p2.T).toFixed(1);
+  }
+  return d;
+}
+/* sample the same catmull-rom in data space */
+function sample(P,per){
+  per=per||36; var out=[];
+  for(var i=0;i<P.length-1;i++){
+    var p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
+    var c1t=p1.t+(p2.t-p0.t)/6, c1T=p1.T+(p2.T-p0.T)/6;
+    var c2t=p2.t-(p3.t-p1.t)/6, c2T=p2.T-(p3.T-p1.T)/6;
+    for(var s=0;s<per;s++){
+      var u=s/per, m=1-u;
+      var bt=m*m*m*p1.t+3*m*m*u*c1t+3*m*u*u*c2t+u*u*u*p2.t;
+      var bT=m*m*m*p1.T+3*m*m*u*c1T+3*m*u*u*c2T+u*u*u*p2.T;
+      out.push({t:bt,T:bT});
+    }
+  }
+  out.push({t:P[P.length-1].t,T:P[P.length-1].T});
+  for(var k=1;k<out.length;k++){ if(out[k].t<=out[k-1].t) out[k].t=out[k-1].t+1e-4; }
+  return out;
+}
+function resample(sm,total,dt){
+  var grid=[], j=0;
+  for(var t=0;t<=total+1e-9;t+=dt){
+    while(j<sm.length-2 && sm[j+1].t<t) j++;
+    var a=sm[j], b=sm[Math.min(sm.length-1,j+1)];
+    var f = b.t===a.t?0:(t-a.t)/(b.t-a.t);
+    grid.push({t:t, T:a.T+(b.T-a.T)*Math.max(0,Math.min(1,f))});
+  }
+  return grid;
+}
+
+/* ================= metrics ================= */
+function analyse(){
+  var P=allPts(), total=P[P.length-1].t;
+  var sm=sample(P), dt=0.02, grid=resample(sm,total,dt);
+  // turning point
+  var tpi=0; for(var i=1;i<grid.length;i++){ if(grid[i].T<grid[tpi].T) tpi=i; }
+  var tp=grid[tpi];
+  // first crack
+  var fc=null;
+  for(var i2=tpi;i2<grid.length;i2++){ if(grid[i2].T>=FC_T){ fc=grid[i2]; break; } }
+  // rate of rise
+  var k=Math.max(2,Math.round(0.30/dt));
+  var ror=grid.map(function(g,i){
+    var a=grid[Math.max(0,i-k)], b=grid[Math.min(grid.length-1,i+k)];
+    return {t:g.t, r:(b.T-a.T)/Math.max(1e-6,(b.t-a.t))};
+  });
+  function rorAt(t){
+    var idx=Math.round(t/dt); idx=Math.max(0,Math.min(ror.length-1,idx)); return ror[idx].r;
+  }
+  var drop=grid[grid.length-1].T;
+  var dev = fc ? total-fc.t : 0;
+  var dtr = fc ? dev/total : 0;
+  // ror shape after tp
+  var afterTp=ror.filter(function(o){ return o.t>tp.t+0.3 && o.t<total-0.05; });
+  var rorMax=0, rorMin=99;
+  afterTp.forEach(function(o){ if(o.r>rorMax) rorMax=o.r; if(o.r<rorMin) rorMin=o.r; });
+  // crash & flick: minimum after FC then rise
+  var flick=0;
+  if(fc){
+    var seg=ror.filter(function(o){ return o.t>=fc.t-0.5 && o.t<=total; });
+    var mn=99; seg.forEach(function(o){ if(o.r<mn) mn=o.r; });
+    var after=false, rise=0;
+    for(var q=0;q<seg.length;q++){ if(seg[q].r<=mn+0.05) after=true; else if(after) rise=Math.max(rise,seg[q].r-mn); }
+    flick=rise;
+  }
+  // baked: lowest ror between turning and FC
+  var midMin=99;
+  ror.forEach(function(o){ if(fc && o.t>tp.t+0.6 && o.t<fc.t-0.3) midMin=Math.min(midMin,o.r); });
+  if(midMin===99) midMin=8;
+  return {
+    total:total, grid:grid, ror:ror, tp:tp, fc:fc, drop:drop, dev:dev, dtr:dtr,
+    rorFC: fc?rorAt(fc.t):0, rorDrop:rorAt(total-0.12), rorMax:rorMax, rorMin:rorMin,
+    flick:flick, midMin:midMin, rorAt:rorAt, dt:dt
+  };
+}
+
+/* ================= cup model ================= */
+function clamp01(v){ return Math.max(0,Math.min(1,v)); }
+function cup(m){
+  var dtr=m.dtr, drop=m.drop, total=m.total;
+  var flickPen = clamp01((m.flick-1.0)/3)*1;
+  var bakedPen = clamp01((4.2-m.midMin)/4.2);
+  var roast = clamp01((drop-198)/30*0.75 + (dtr-0.15)/0.15*0.35);
+  var acid  = clamp01(0.95 - (dtr-0.14)/0.16*0.45 - (drop-198)/30*0.95 + (m.rorFC-8)/14*0.12 - bakedPen*0.25);
+  var body  = clamp01(0.18 + (dtr-0.14)/0.16*0.50 + (total-8)/6*0.30 + (drop-198)/30*0.35 - flickPen*0.12);
+  var sweet = clamp01(0.95 - Math.abs(dtr-0.21)/0.11*0.50 - flickPen*0.30 - bakedPen*0.42
+                      - Math.max(0,(drop-212))/18*0.55 - Math.max(0,(0.17-dtr))/0.05*0.30);
+  if(!m.fc){ acid=clamp01(acid*0.55+0.28); sweet=clamp01(sweet*0.3); roast=clamp01(roast*0.35); body=clamp01(body*0.5); }
+  return {acid:acid, body:body, sweet:sweet, roast:roast, flickPen:flickPen, bakedPen:bakedPen};
+}
+function levelOf(agt){
+  if(agt>=78) return 'Very light / under';
+  if(agt>=68) return 'Light — filter';
+  if(agt>=60) return 'Light-medium';
+  if(agt>=52) return 'Medium';
+  if(agt>=44) return 'Medium-dark';
+  if(agt>=36) return 'Dark';
+  return 'Very dark / second crack';
+}
+function notesFor(c,m){
+  var top, mid, fin, list=[];
+  if(!m.fc){ return 'Grassy, raw peanut, wet cardboard — this batch never reached first crack.'; }
+  if(c.acid>0.62) list.push('lemon zest','bergamot','white peach');
+  else if(c.acid>0.44) list.push('red apple','apricot','blackcurrant');
+  else if(c.acid>0.26) list.push('orange peel','plum');
+  else list.push('soft, low-acid');
+  if(c.sweet>0.72) list.push('panela','honey');
+  else if(c.sweet>0.5) list.push('cane sugar','caramel');
+  else if(c.sweet>0.3) list.push('malt');
+  else list.push('thin sweetness');
+  if(c.roast>0.8) list.push('cedar smoke','tobacco leaf');
+  else if(c.roast>0.58) list.push('dark chocolate','molasses');
+  else if(c.roast>0.36) list.push('cocoa nib','toasted almond');
+  else list.push('jasmine');
+  if(c.body>0.72) list.push('syrupy body');
+  else if(c.body<0.34) list.push('tea-like body');
+  if(c.bakedPen>0.45) list.push('flat, papery finish');
+  if(c.flickPen>0.4) list.push('hollow mid-palate');
+  var s=list.slice(0,6).join(', ');
+  return s.charAt(0).toUpperCase()+s.slice(1)+'.';
+}
+function titleFor(c,m){
+  if(!m.fc) return 'Not a coffee yet';
+  if(c.roast>0.82) return 'Dark drum reference';
+  if(c.bakedPen>0.5) return 'Baked and flattened';
+  if(m.dtr<0.16) return 'Underdeveloped and sharp';
+  if(c.roast>0.6) return 'Espresso weight';
+  if(c.acid>0.55 && c.sweet>0.6) return 'Bright washed filter';
+  if(c.body>0.66) return 'Rounded omni-roast';
+  return 'Balanced filter';
+}
+
+/* ================= draw ================= */
+function fmt(t){
+  if(!isFinite(t)) return '—';
+  var mm=Math.floor(t), ss=Math.round((t-mm)*60);
+  if(ss===60){mm++;ss=0;}
+  return mm+':'+(ss<10?'0':'')+ss;
+}
+var showRor=true, showGhost=true;
+
+function render(){
+  var m=analyse(), c=cup(m);
+  var g='';
+
+  /* grid + axes */
+  g+='<rect x="'+L+'" y="'+TOP+'" width="'+(R-L)+'" height="'+(BOT-TOP)+'" fill="#faf7f1" stroke="rgba(36,26,20,.45)"/>';
+  for(var T=80;T<=230;T+=20){
+    g+='<line x1="'+L+'" y1="'+y(T).toFixed(1)+'" x2="'+R+'" y2="'+y(T).toFixed(1)+'" stroke="rgba(36,26,20,'+(T===200?'.25':'.11')+')"/>';
+    g+='<text x="'+(L-10)+'" y="'+(y(T)+3.5).toFixed(1)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="rgba(36,26,20,.55)">'+T+'</text>';
+  }
+  for(var t=0;t<=14;t+=1){
+    g+='<line x1="'+x(t).toFixed(1)+'" y1="'+TOP+'" x2="'+x(t).toFixed(1)+'" y2="'+BOT+'" stroke="rgba(36,26,20,.09)"/>';
+    g+='<text x="'+x(t).toFixed(1)+'" y="'+(BOT+20)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="rgba(36,26,20,.55)">'+t+'</text>';
+  }
+  for(var r=8;r<=32;r+=8){
+    g+='<text x="'+(R+10)+'" y="'+(yR(r)+3.5).toFixed(1)+'" font-family="IBM Plex Mono, monospace" font-size="10" fill="rgba(194,84,42,.75)">'+r+'</text>';
+  }
+  g+='<text x="'+(L-10)+'" y="'+(TOP-9)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="1.4" fill="rgba(36,26,20,.6)">°C BEAN</text>';
+  g+='<text x="'+(R+10)+'" y="'+(TOP-9)+'" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="1.4" fill="rgba(194,84,42,.8)">°C/MIN</text>';
+  g+='<text x="'+((L+R)/2)+'" y="'+(BOT+42)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="2" fill="rgba(36,26,20,.55)">TIME — MINUTES FROM CHARGE</text>';
+
+  /* house band: drop 203–212 */
+  g+='<rect x="'+L+'" y="'+y(212).toFixed(1)+'" width="'+(R-L)+'" height="'+(y(203)-y(212)).toFixed(1)+'" fill="rgba(91,122,94,.16)"/>';
+  g+='<text x="'+(L+8)+'" y="'+(y(212)-5).toFixed(1)+'" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.4" fill="rgba(74,107,77,.95)">HOUSE DROP BAND 203–212 °C</text>';
+
+  /* first crack line */
+  g+='<line x1="'+L+'" y1="'+y(FC_T).toFixed(1)+'" x2="'+R+'" y2="'+y(FC_T).toFixed(1)+'" stroke="#c2542a" stroke-width="1" stroke-dasharray="6 5" opacity=".65"/>';
+  g+='<text x="'+(R-6)+'" y="'+(y(FC_T)-6).toFixed(1)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.4" fill="#c2542a">FIRST CRACK 196 °C</text>';
+
+  /* ghost */
+  if(showGhost){
+    g+='<path d="'+curvePath([CHARGE].concat(GHOST))+'" fill="none" stroke="rgba(36,26,20,.28)" stroke-width="1.6" stroke-dasharray="2 5"/>';
+  }
+
+  /* ror line */
+  if(showRor){
+    var d2='', started=false;
+    m.ror.forEach(function(o,i){
+      if(o.t < m.tp.t+0.25 || o.t > m.total-0.02) return;
+      if(i%3) return;
+      var px=x(o.t), py=yR(Math.max(0,Math.min(RORMAX,o.r)));
+      d2 += (started?' L':'M')+px.toFixed(1)+' '+py.toFixed(1); started=true;
+    });
+    if(started) g+='<path d="'+d2+'" fill="none" stroke="#c2542a" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>';
+  }
+
+  /* main curve */
+  var P=allPts();
+  g+='<path d="'+curvePath(P)+'" fill="none" stroke="#241a14" stroke-width="3" stroke-linecap="round"/>';
+
+  /* markers */
+  g+='<circle cx="'+x(m.tp.t).toFixed(1)+'" cy="'+y(m.tp.T).toFixed(1)+'" r="5" fill="none" stroke="#5b7a5e" stroke-width="2"/>';
+  g+='<text x="'+(x(m.tp.t)+9).toFixed(1)+'" y="'+(y(m.tp.T)+16).toFixed(1)+'" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="1.2" fill="#4a6b4d">TP '+fmt(m.tp.t)+' · '+m.tp.T.toFixed(0)+'°</text>';
+  if(m.fc){
+    g+='<line x1="'+x(m.fc.t).toFixed(1)+'" y1="'+TOP+'" x2="'+x(m.fc.t).toFixed(1)+'" y2="'+BOT+'" stroke="#c2542a" stroke-width="1.4"/>';
+    g+='<rect x="'+(x(m.fc.t)+4).toFixed(1)+'" y="'+(TOP+6)+'" width="94" height="17" fill="#c2542a"/>';
+    g+='<text x="'+(x(m.fc.t)+9).toFixed(1)+'" y="'+(TOP+18)+'" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="1.2" fill="#faf7f1">FC '+fmt(m.fc.t)+'</text>';
+    g+='<rect x="'+x(m.fc.t).toFixed(1)+'" y="'+TOP+'" width="'+(x(m.total)-x(m.fc.t)).toFixed(1)+'" height="'+(BOT-TOP)+'" fill="rgba(194,84,42,.07)"/>';
+  }
+
+  /* control points */
+  P.forEach(function(p,i){
+    if(i===0){
+      g+='<g><rect x="'+(x(p.t)-4).toFixed(1)+'" y="'+(y(p.T)-4).toFixed(1)+'" width="8" height="8" fill="#241a14"/>'+
+         '<text x="'+(x(p.t)+8).toFixed(1)+'" y="'+(y(p.T)-8).toFixed(1)+'" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.2" fill="rgba(36,26,20,.6)">CHARGE 198°</text></g>';
+      return;
+    }
+    var idx=i-1;
+    g+='<g class="cp'+(selected===idx?' dragging':'')+'" data-i="'+idx+'" tabindex="0" role="slider" '+
+       'aria-label="Control point '+(idx+1)+'" aria-valuetext="'+fmt(p.t)+' at '+p.T.toFixed(0)+' degrees">'+
+       '<circle class="hit" cx="'+x(p.t).toFixed(1)+'" cy="'+y(p.T).toFixed(1)+'" r="15" fill="rgba(194,84,42,.001)" stroke="none"/>'+
+       '<circle cx="'+x(p.t).toFixed(1)+'" cy="'+y(p.T).toFixed(1)+'" r="'+(selected===idx?8:6.5)+'" fill="'+(selected===idx?'#c2542a':'#faf7f1')+'" stroke="#241a14" stroke-width="2.2"/>'+
+       '<text x="'+x(p.t).toFixed(1)+'" y="'+(y(p.T)-14).toFixed(1)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1" fill="rgba(36,26,20,.7)">'+(idx+1)+'</text>'+
+       '</g>';
+  });
+
+  svg.innerHTML=g;
+  wire();
+  readouts(m,c);
+}
+
+function readouts(m,c){
+  function set(id,v,warn){ var el=document.getElementById(id); el.textContent=v; el.className = warn?'warn':''; }
+  set('rTP', fmt(m.tp.t));
+  set('rTPt', m.tp.T.toFixed(1)+' °C');
+  set('rFC', m.fc?fmt(m.fc.t):'not reached', !m.fc);
+  set('rDev', m.fc?fmt(m.dev):'—');
+  set('rTot', fmt(m.total));
+  set('rDrop', m.drop.toFixed(1)+' °C', m.drop>218||m.drop<200);
+  set('rRorFC', m.fc?m.rorFC.toFixed(1)+' °C/min':'—');
+  set('rRorDrop', m.rorDrop.toFixed(1)+' °C/min', m.rorDrop<1.5);
+  set('rRorMax', m.rorMax.toFixed(1)+' °C/min');
+  var agt=Math.round(95-c.roast*56);
+  set('rAgt', String(agt));
+  set('rLvl', levelOf(agt));
+  var dtrPct=(m.dtr*100);
+  var big=document.getElementById('dtrBig');
+  big.innerHTML=(m.fc?dtrPct.toFixed(1):'—')+'<span style="font-size:.42em">%</span>';
+  big.style.color = (m.fc && dtrPct>=19 && dtrPct<=24) ? 'var(--espresso)' : '#a33d1c';
+
+  /* bars */
+  var defs=[['Acidity',c.acid,'#c2542a'],['Body',c.body,'#6f5a3d'],['Sweetness',c.sweet,'#5b7a5e'],['Roastiness',c.roast,'#241a14']];
+  var bars=document.getElementById('bars');
+  if(!bars.dataset.built){
+    bars.innerHTML=defs.map(function(d,i){
+      return '<div class="bar"><div class="top"><span>'+d[0]+'</span><b id="bv'+i+'">0.0</b></div>'+
+             '<div class="track"><span class="fill" id="bf'+i+'" style="background:'+d[2]+'"></span></div></div>';
+    }).join('');
+    bars.dataset.built='1';
+  }
+  defs.forEach(function(d,i){
+    document.getElementById('bf'+i).style.width=(d[1]*100).toFixed(1)+'%';
+    document.getElementById('bv'+i).textContent=(d[1]*10).toFixed(1)+' / 10';
+  });
+
+  document.getElementById('cupTitle').textContent=titleFor(c,m);
+  document.getElementById('tastingNotes').textContent=notesFor(c,m);
+  document.getElementById('beanLbl').textContent='Agtron '+agt+' · '+levelOf(agt).toLowerCase();
+
+  /* bean colour */
+  var col=mix([200,160,104],[36,22,14], Math.pow(c.roast,0.85));
+  document.getElementById('bean1').setAttribute('fill',col);
+  document.getElementById('bean2').setAttribute('fill',col);
+
+  /* faults */
+  var f=[];
+  if(!m.fc) f.push(['bad','No first crack','The curve never reaches 196 °C. Nothing in this batch is coffee yet — raise the last two points.']);
+  if(m.fc && m.dtr<0.16) f.push(['bad','Underdeveloped','Development ratio '+(m.dtr*100).toFixed(1)+'%. Acids will not have broken down; expect sour and grassy. Push the drop later or first crack earlier.']);
+  if(m.fc && m.dtr>0.26) f.push(['bad','Over-developed','Development ratio '+(m.dtr*100).toFixed(1)+'%. Sweetness is being cooked into bitterness; you are roasting the drum, not the coffee.']);
+  if(m.midMin<4.2) f.push(['bad','Baked','Rate of rise falls to '+m.midMin.toFixed(1)+' °C/min in the drying phase. The sugars flatten and the finish goes papery.']);
+  if(m.flick>1.0) f.push(['bad','Crash and flick','Rate of rise rebounds '+m.flick.toFixed(1)+' °C/min after first crack. Hollow mid-palate; the panel finds this every time.']);
+  if(m.drop>218) f.push(['bad','Drop too hot','At '+m.drop.toFixed(1)+' °C you are past the house band and into cedar smoke.']);
+  if(m.tp.t>2.2) f.push(['bad','Slow turn','Turning point at '+fmt(m.tp.t)+'. Charge temperature is too low for this mass — expect a long, flat drying phase.']);
+  if(m.total>13.2) f.push(['bad','Long roast','Total time '+fmt(m.total)+'. Above thirteen minutes the aromatics simply leave.']);
+  if(!f.length) f.push(['ok','Clean','No faults detected. Declining rate of rise, development ratio in band, drop inside the house window. Log it and roast it again.']);
+  if(m.fc && m.dtr>=0.19 && m.dtr<=0.24 && m.drop>=203 && m.drop<=212 && f.length && f[0][0]==='bad'){
+    f.push(['ok','In band','Despite the above, development ratio and drop temperature are both inside the Meridian window.']);
+  }
+  document.getElementById('faults').innerHTML=f.map(function(o){
+    return '<li class="'+o[0]+'"><span class="tag">'+o[1]+'</span><span>'+o[2]+'</span></li>';
+  }).join('');
+
+  document.getElementById('selInfo').textContent = selected<0
+    ? 'None — click or tab to a control point. Arrows move it; hold Shift for coarse steps.'
+    : 'Point '+(selected+1)+' · '+fmt(pts[selected].t)+' · '+pts[selected].T.toFixed(1)+' °C · RoR here '+m.rorAt(pts[selected].t).toFixed(1)+' °C/min';
+}
+function mix(a,b,k){
+  return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*k);}).join(',')+')';
+}
+
+/* ================= interaction ================= */
+var rafPending=null;
+function scheduleRender(){
+  if(rafPending) return;
+  rafPending=requestAnimationFrame(function(){ rafPending=null; render(); });
+}
+function constrain(i){
+  var minT = i===0 ? 0.35 : pts[i-1].t+0.30;
+  var maxT = i===pts.length-1 ? 14.2 : pts[i+1].t-0.30;
+  pts[i].t = Math.max(minT, Math.min(maxT, pts[i].t));
+  pts[i].T = Math.max(62, Math.min(236, pts[i].T));
+}
+function wire(){
+  svg.querySelectorAll('.cp').forEach(function(g){
+    var i=+g.dataset.i;
+    g.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      selected=i;
+      var move=function(ev){
+        var m=svg.getScreenCTM(); if(!m) return;
+        var p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY;
+        var q=p.matrixTransform(m.inverse());
+        pts[i].t=tOf(q.x); pts[i].T=Tof(q.y); constrain(i); scheduleRender();
+      };
+      var up=function(){
+        window.removeEventListener('pointermove',move);
+        window.removeEventListener('pointerup',up);
+        window.removeEventListener('pointercancel',up);
+        render();
+        var again=svg.querySelector('.cp[data-i="'+i+'"]'); if(again) again.focus();
+      };
+      window.addEventListener('pointermove',move);
+      window.addEventListener('pointerup',up);
+      window.addEventListener('pointercancel',up);
+      move(e);
+    });
+    g.addEventListener('focus', function(){
+      if(selected===i) return;
+      selected=i; render();
+      var el=svg.querySelector('.cp[data-i="'+i+'"]'); if(el) el.focus();
+    });
+    g.addEventListener('keydown', function(e){
+      var big=e.shiftKey, dT=big?5:1, dt=big?(20/60):(5/60), used=true;
+      if(e.key==='ArrowUp') pts[i].T+=dT;
+      else if(e.key==='ArrowDown') pts[i].T-=dT;
+      else if(e.key==='ArrowRight') pts[i].t+=dt;
+      else if(e.key==='ArrowLeft') pts[i].t-=dt;
+      else if(e.key==='Home'){ pts[i].T=PRESETS[0].pts[i].T; pts[i].t=PRESETS[0].pts[i].t; }
+      else used=false;
+      if(used){ e.preventDefault(); constrain(i); render();
+        var el=svg.querySelector('.cp[data-i="'+i+'"]'); if(el) el.focus(); }
+    });
+  });
+}
+
+/* presets with animation */
+function animateTo(target,name){
+  if(tween) cancelAnimationFrame(tween);
+  document.getElementById('profName').textContent='Profile — '+name;
+  if(reduce){ pts=target.map(function(p){return {t:p.t,T:p.T};}); render(); return; }
+  var start=pts.map(function(p){return {t:p.t,T:p.T};}), t0=performance.now(), dur=760;
+  (function step(now){
+    var k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3);
+    for(var i=0;i<pts.length;i++){
+      pts[i].t=start[i].t+(target[i].t-start[i].t)*e;
+      pts[i].T=start[i].T+(target[i].T-start[i].T)*e;
+    }
+    render();
+    if(k<1) tween=requestAnimationFrame(step);
+  })(performance.now());
+}
+document.querySelectorAll('[data-preset]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var p=PRESETS[+b.dataset.preset];
+    document.querySelectorAll('[data-preset]').forEach(function(o){o.classList.remove('on');});
+    b.classList.add('on');
+    animateTo(p.pts,p.name);
+  });
+});
+document.getElementById('btnFlat').addEventListener('click',function(){
+  document.querySelectorAll('[data-preset]').forEach(function(o){o.classList.remove('on');});
+  animateTo([{t:1.30,T:90},{t:3.60,T:150},{t:6.40,T:163},{t:8.60,T:170},{t:10.20,T:196},{t:11.60,T:206}],'baked demonstration');
+});
+document.getElementById('cbRor').addEventListener('change',function(){ showRor=this.checked; render(); });
+document.getElementById('cbGhost').addEventListener('change',function(){ showGhost=this.checked; render(); });
+document.addEventListener('keydown',function(e){
+  if(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key==='1'||e.key==='2'||e.key==='3'){
+    var b=document.querySelector('[data-preset="'+(+e.key-1)+'"]'); if(b) b.click();
+  }
+});
+document.querySelector('[data-preset="0"]').classList.add('on');
+render();
+
+/* tiny live tick in the readout header */
+var tickEl=document.getElementById('tick'), on=true, tid=null;
+function startTick(){ if(tid) return; tid=setInterval(function(){ on=!on; tickEl.style.opacity=on?1:.2; },900); }
+function stopTick(){ if(tid){ clearInterval(tid); tid=null; } }
+document.addEventListener('visibilitychange',function(){ document.hidden?stopTick():startTick(); });
+if(!reduce) startTick();
+})();
+</script>
+</body>
+</html>

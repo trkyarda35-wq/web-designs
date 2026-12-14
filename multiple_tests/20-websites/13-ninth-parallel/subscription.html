@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription — Bags through the letterbox · Ninth Parallel Coffee</title>
+<meta name="description" content="Build a coffee subscription: bag size, grind, frequency and number of bags, with live pricing, per-cup cost, gifting, and the ledger of what we paid producers against the C-market.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --kraft:#e5d9c6; --oat:#f6f0e4; --esp:#2e1f16; --roast:#c0552b; --clay:#6b7f5e;
+  --ink:#4a3527; --faint:#705a47; --rule:#c9b89c; --paper:#fbf7ef; --deep:#211610;
+  --disp:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --pad:clamp(16px,4.6vw,74px);
+  --ease:cubic-bezier(.19,.86,.28,1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--oat);color:var(--esp);font-family:var(--sans);font-size:16px;
+  line-height:1.66;font-weight:380;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:oldstyle-nums proportional-nums;hanging-punctuation:first last}
+body::before{content:'';position:fixed;inset:0;background-image:var(--grain);opacity:.5;
+  pointer-events:none;z-index:900;mix-blend-mode:multiply}
+svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:500;margin:0;line-height:1.02;
+  font-variation-settings:'opsz' 96,'SOFT' 30,'WONK' 1}
+p{margin:0 0 1.05em}
+::selection{background:var(--roast);color:var(--oat)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--kraft)}
+::-webkit-scrollbar-thumb{background:var(--esp);border:3px solid var(--kraft);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:var(--roast)}
+:focus-visible{outline:2px solid var(--roast);outline-offset:3px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.nav{position:sticky;top:0;z-index:400;display:flex;align-items:center;gap:clamp(8px,2vw,30px);
+  padding:0 var(--pad);height:60px;background:var(--kraft);border-bottom:3px double var(--esp);
+  background-image:var(--grain);background-blend-mode:multiply}
+.brand{display:flex;align-items:baseline;gap:9px;flex:0 0 auto}
+.brand svg{width:19px;height:19px;align-self:center;color:var(--esp)}
+.bname{font-family:var(--disp);font-size:19px;font-weight:600;font-variation-settings:'opsz' 20,'SOFT' 20,'WONK' 0}
+.btag{font-size:9.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--faint);
+  border-left:1px solid var(--rule);padding-left:9px}
+@media(max-width:900px){.btag{display:none}}
+.nl{display:flex;gap:clamp(11px,2.1vw,30px);margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+.nl::-webkit-scrollbar{display:none}
+.nl a{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);white-space:nowrap;
+  position:relative;padding:4px 0;transition:color .3s}
+.nl a::after{content:'';position:absolute;left:0;right:100%;bottom:-1px;height:1.5px;background:var(--roast);transition:right .4s var(--ease)}
+.nl a:hover{color:var(--roast)}.nl a:hover::after{right:0}
+.nl a[aria-current]{color:var(--esp);font-weight:700}
+.nl a[aria-current]::after{right:0;background:var(--esp)}
+.navstamp{margin-left:clamp(10px,2vw,26px);padding-left:clamp(10px,2vw,26px);border-left:1px solid var(--rule);
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.navstamp b{color:var(--roast);font-weight:600}
+@media(max-width:1100px){.navstamp{display:none}}
+.foot{background:var(--deep);color:var(--kraft);padding:clamp(40px,7vw,84px) var(--pad) 30px;
+  background-image:var(--grain);background-blend-mode:overlay;position:relative}
+.foot a{color:var(--kraft)}
+.twine{position:absolute;top:0;left:0;right:0;height:16px;color:var(--roast)}
+.fgrid{display:grid;gap:clamp(24px,4vw,52px);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));max-width:1500px;margin:0 auto}
+.fh{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#a08a72;margin:0 0 14px;font-weight:600}
+.fl{list-style:none;margin:0;padding:0;font-size:14px;line-height:2}
+.fl a{opacity:.82;transition:opacity .25s,color .25s}.fl a:hover{opacity:1;color:var(--roast)}
+.fmark{display:flex;align-items:center;justify-content:center}
+.fmark svg{width:126px;height:126px;color:var(--roast);opacity:.9}
+.fbot{max-width:1500px;margin:clamp(30px,5vw,58px) auto 0;padding-top:18px;border-top:1px solid rgba(229,217,198,.2);
+  display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:#9d8770}
+.folio{font-family:var(--disp);font-style:italic;font-size:13px;text-transform:none;color:#b9a184}
+.eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--roast);font-weight:600;
+  margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:'';flex:1;height:1px;background:var(--rule)}
+.cap{font-family:var(--disp);font-style:italic;font-size:12.5px;line-height:1.5;color:var(--faint);
+  font-variation-settings:'opsz' 14,'SOFT' 60,'WONK' 1}
+.torn{line-height:0;position:relative;z-index:2}.torn svg{width:100%;height:34px}
+.stamp{display:inline-block;border:2px solid var(--roast);color:var(--roast);font-size:9.5px;letter-spacing:.2em;
+  text-transform:uppercase;font-weight:700;padding:6px 11px;transform:rotate(-4deg);border-radius:3px;opacity:.85}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+
+/* ---------- docket hero ---------- */
+.docket{background:var(--kraft);background-image:var(--grain);background-blend-mode:multiply;
+  padding:clamp(30px,5vw,72px) var(--pad) clamp(34px,5vw,64px);border-bottom:1px solid var(--esp)}
+.dkwrap{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:clamp(24px,4vw,64px);align-items:center}
+@media(max-width:900px){.dkwrap{grid-template-columns:1fr}}
+.docket h1{font-size:clamp(2.6rem,8.6vw,7rem);line-height:.85;letter-spacing:-.032em;
+  font-variation-settings:'opsz' 144,'SOFT' 16,'WONK' 1}
+.docket h1 em{font-style:italic;color:var(--roast)}
+.dklead{max-width:46ch;font-size:clamp(15px,1.7vw,18px);color:var(--ink);margin-top:20px}
+.slip{background:var(--paper);border:1px solid var(--esp);padding:22px 24px;position:relative;
+  box-shadow:8px 8px 0 rgba(46,31,22,.13);transform:rotate(-1.2deg)}
+.slip::before,.slip::after{content:'';position:absolute;left:0;right:0;height:8px;
+  background:repeating-linear-gradient(90deg,var(--paper) 0 8px,transparent 8px 10px)}
+.slip::before{top:-8px}.slip::after{bottom:-8px}
+.slip h2{font-size:19px;margin-bottom:12px;font-variation-settings:'opsz' 24,'SOFT' 40,'WONK' 0}
+.sliprow{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;
+  border-bottom:1px dashed var(--rule)}
+.sliprow b{font-variant-numeric:lining-nums}
+.slipnote{font-family:var(--disp);font-style:italic;font-size:12.5px;color:var(--faint);margin:12px 0 0}
+
+/* ---------- builder ---------- */
+.build{padding:clamp(34px,5vw,76px) var(--pad) clamp(40px,6vw,86px);max-width:1500px;margin:0 auto;
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,400px);gap:clamp(26px,4vw,64px);align-items:start}
+@media(max-width:980px){.build{grid-template-columns:1fr}}
+fieldset{border:0;padding:0;margin:0 0 clamp(24px,3.4vw,38px)}
+legend{padding:0;margin-bottom:12px;display:flex;align-items:baseline;gap:12px;width:100%}
+.lgn{font-family:var(--disp);font-size:clamp(1.15rem,2.2vw,1.6rem);font-weight:500;
+  font-variation-settings:'opsz' 30,'SOFT' 40,'WONK' 1}
+.lgs{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:block;border:1px solid var(--rule);background:var(--paper);padding:13px 14px;cursor:pointer;
+  transition:transform .4s var(--ease),border-color .3s,background .3s,box-shadow .4s var(--ease);height:100%}
+.opt b{display:block;font-family:var(--disp);font-size:17px;font-weight:500;
+  font-variation-settings:'opsz' 24,'SOFT' 30,'WONK' 0;margin-bottom:3px}
+.opt i{display:block;font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.opt span:hover{border-color:var(--esp)}
+.opt input:checked+span{border-color:var(--esp);background:var(--esp);color:var(--kraft);
+  transform:translateY(-3px) rotate(-.6deg);box-shadow:5px 6px 0 rgba(46,31,22,.16)}
+.opt input:checked+span i{color:#b09a80}
+.opt input:focus-visible+span{outline:2px solid var(--roast);outline-offset:3px}
+.stepper{display:flex;align-items:center;gap:16px;border:1px solid var(--rule);background:var(--paper);
+  padding:12px 16px;width:max-content}
+.stepper button{font-family:var(--disp);font-size:24px;line-height:1;width:38px;height:38px;border:1px solid var(--esp);
+  background:transparent;cursor:pointer;color:var(--esp);transition:background .3s,color .3s}
+.stepper button:hover:not(:disabled){background:var(--esp);color:var(--kraft)}
+.stepper button:disabled{opacity:.3;cursor:not-allowed}
+.stepper output{font-family:var(--disp);font-size:34px;font-variant-numeric:lining-nums;min-width:52px;
+  text-align:center;font-variation-settings:'opsz' 48,'SOFT' 20,'WONK' 1}
+.stepnote{font-size:12.5px;color:var(--faint);margin-top:10px}
+
+/* receipt panel */
+.receipt{position:sticky;top:84px;background:var(--paper);border:1px solid var(--esp);
+  box-shadow:8px 8px 0 rgba(46,31,22,.14);padding:0 0 4px}
+@media(max-width:980px){.receipt{position:static}}
+.rtear{width:100%;height:12px}
+.rin{padding:clamp(16px,2.2vw,24px)}
+.rin h2{font-size:clamp(1.2rem,2.2vw,1.6rem);margin-bottom:2px}
+.big{font-family:var(--disp);font-size:clamp(3rem,7vw,4.6rem);line-height:.92;margin:14px 0 2px;
+  font-variant-numeric:lining-nums;font-variation-settings:'opsz' 120,'SOFT' 18,'WONK' 1;
+  transition:color .3s}
+.big.flash{color:var(--roast)}
+.bigsub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.lines{margin:20px 0 0;font-size:13.5px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--rule)}
+.line span:last-child{font-variant-numeric:lining-nums;white-space:nowrap}
+.line.tot{border-bottom:0;border-top:2px solid var(--esp);margin-top:6px;padding-top:11px;
+  font-family:var(--disp);font-size:17px}
+.line.save{color:var(--clay);font-weight:600}
+.percup{display:flex;align-items:baseline;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
+.percup b{font-family:var(--disp);font-size:clamp(1.6rem,3.4vw,2.3rem);color:var(--roast);
+  font-variant-numeric:lining-nums;font-variation-settings:'opsz' 40,'SOFT' 20,'WONK' 1}
+.percup span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.dates{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);font-size:13px}
+.dates b{display:block;font-family:var(--disp);font-size:16px;color:var(--esp);margin-bottom:6px}
+.dates ul{list-style:none;margin:0;padding:0;color:var(--faint);font-size:12.5px;line-height:1.9;
+  font-variant-numeric:lining-nums}
+.cta{display:block;width:100%;text-align:center;background:var(--roast);color:var(--oat);border:0;
+  font-family:inherit;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;
+  padding:16px;margin-top:20px;cursor:pointer;transition:background .3s,transform .35s var(--ease)}
+.cta:hover{background:#a8481f;transform:translateY(-2px)}
+.rfine{font-family:var(--disp);font-style:italic;font-size:11.5px;color:var(--faint);margin:12px 0 0;text-align:center}
+
+/* ---------- tiers ---------- */
+.tiers{background:var(--paper);padding:clamp(40px,6vw,88px) var(--pad);border-top:2px solid var(--esp)}
+.tiwrap{max-width:1400px;margin:0 auto}
+.tigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(16px,2.4vw,30px);margin-top:30px}
+.tier{border:1px solid var(--esp);padding:clamp(18px,2.4vw,28px);background:var(--oat);display:flex;
+  flex-direction:column;gap:12px;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.tier:hover{transform:translateY(-6px);box-shadow:8px 10px 0 rgba(46,31,22,.13)}
+.tier.hero{background:var(--esp);color:var(--kraft);border-color:var(--esp)}
+.tier.hero h3,.tier.hero .tprice{color:var(--kraft)}
+.tier.hero li{color:#c3ae94}
+.tier.hero .tsub{color:#b09a80}
+.tname{font-size:clamp(1.4rem,2.6vw,1.9rem);font-variation-settings:'opsz' 40,'SOFT' 40,'WONK' 1}
+.tsub{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.tprice{font-family:var(--disp);font-size:clamp(2rem,4vw,2.8rem);line-height:1;font-variant-numeric:lining-nums;
+  font-variation-settings:'opsz' 60,'SOFT' 20,'WONK' 1}
+.tprice small{font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);display:block;margin-top:6px;font-variant-numeric:normal}
+.tier ul{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px;line-height:1.8;color:var(--ink)}
+.tier li{display:flex;gap:9px}
+.tier li::before{content:'—';color:var(--roast);flex:0 0 auto}
+
+/* ---------- what arrives ---------- */
+.arrives{background:var(--kraft);background-image:var(--grain);background-blend-mode:multiply;
+  padding:clamp(40px,6vw,88px) var(--pad)}
+.arwrap{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  gap:clamp(24px,4vw,60px);align-items:center}
+@media(max-width:900px){.arwrap{grid-template-columns:1fr}}
+.boxsvg{width:100%;height:auto;color:var(--esp)}
+.arlist{list-style:none;margin:22px 0 0;padding:0;counter-reset:a}
+.arlist li{counter-increment:a;display:grid;grid-template-columns:34px 1fr;gap:14px;padding:12px 0;
+  border-top:1px solid var(--rule);align-items:start}
+.arlist li::before{content:counter(a,decimal-leading-zero);font-family:var(--disp);font-size:13px;
+  color:var(--roast);font-variant-numeric:lining-nums;font-weight:600}
+.arlist b{display:block;font-family:var(--disp);font-size:17px;font-weight:500;margin-bottom:2px}
+.arlist span{font-size:13.5px;color:var(--ink)}
+
+/* ---------- gifting ---------- */
+.gift{padding:clamp(40px,6vw,88px) var(--pad);background:var(--oat)}
+.gwrap{max-width:1400px;margin:0 auto}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(16px,2.4vw,28px);margin-top:28px}
+.gcard{border:1px dashed var(--esp);padding:clamp(18px,2.2vw,26px);background:var(--paper);position:relative}
+.gcard .gs{position:absolute;top:-12px;right:14px}
+.gcard h3{font-size:clamp(1.25rem,2.2vw,1.65rem);margin-bottom:6px}
+.gcard .gp{font-family:var(--disp);font-size:clamp(1.6rem,3vw,2.1rem);font-variant-numeric:lining-nums;margin:10px 0 4px}
+.gcard p{font-size:13.5px;color:var(--ink);margin:0}
+.gcard .gsave{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);font-weight:700;margin-top:10px;display:block}
+
+/* ---------- terms ---------- */
+.terms{background:var(--deep);color:var(--kraft);padding:clamp(44px,6vw,96px) var(--pad);
+  background-image:var(--grain);background-blend-mode:overlay}
+.tewrap{max-width:1400px;margin:0 auto}
+.terms h2{color:var(--kraft);font-size:clamp(1.9rem,5vw,3.6rem);max-width:20ch;margin-bottom:14px}
+.terms h2 em{font-style:italic;color:var(--roast)}
+.telead{color:#c3ae94;max-width:62ch;font-size:clamp(15px,1.7vw,17px)}
+.ledwrap{overflow-x:auto;margin-top:32px;border:1px solid rgba(229,217,198,.28)}
+table{border-collapse:collapse;width:100%;min-width:780px}
+.terms th,.terms td{text-align:left;padding:13px 16px;border-bottom:1px solid rgba(229,217,198,.16);
+  font-size:14px;vertical-align:middle;color:var(--kraft)}
+.terms th{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#b09a80;font-weight:600;
+  background:rgba(229,217,198,.06)}
+.terms td.num{font-variant-numeric:lining-nums;white-space:nowrap}
+.terms td.org{font-family:var(--disp);font-size:16px;white-space:nowrap}
+.terms tbody tr:hover{background:rgba(229,217,198,.05)}
+.bar2{display:flex;align-items:center;gap:8px;min-width:180px}
+.bar2 .tr{flex:1;height:18px;position:relative}
+.bar2 .c{position:absolute;left:0;top:1px;height:6px;background:#8d7a64;z-index:2}
+.bar2 .p{position:absolute;left:0;bottom:1px;height:6px;background:var(--roast);z-index:2}
+.bar2 .tr::before,.bar2 .tr::after{content:'';position:absolute;left:0;right:0;height:6px;
+  background:rgba(229,217,198,.1);z-index:1}
+.bar2 .tr::before{top:1px}.bar2 .tr::after{bottom:1px}
+.prem{color:#8fae7c;font-weight:700;font-variant-numeric:lining-nums}
+.notes2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(20px,3vw,44px);margin-top:34px}
+.notes2 h3{font-family:var(--disp);color:var(--kraft);font-size:17px;margin-bottom:8px}
+.notes2 p{color:#b09a80;font-size:13.5px;line-height:1.7;margin:0}
+
+/* ---------- faq ---------- */
+.faq{padding:clamp(40px,6vw,90px) var(--pad);background:var(--paper)}
+.fqwrap{max-width:900px;margin:0 auto}
+details{border-top:1px solid var(--rule)}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;position:relative;
+  font-family:var(--disp);font-size:clamp(16px,2.1vw,21px);font-weight:500;
+  font-variation-settings:'opsz' 30,'SOFT' 40,'WONK' 1;transition:color .3s}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  color:var(--roast);font-size:24px;transition:transform .4s var(--ease)}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+summary:hover{color:var(--roast)}
+details p{font-size:14.5px;color:var(--ink);max-width:66ch;margin:0 0 18px}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="./index.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+      <ellipse cx="12" cy="12" rx="6.4" ry="9.2" transform="rotate(28 12 12)"/>
+      <path d="M8.6 5.4c2.4 3.4 2.4 9.8 0 13.2" stroke-linecap="round"/></svg>
+    <span class="bname">Ninth Parallel</span>
+    <span class="btag">Coffee Roasters · Bristol · Est. 2016</span>
+  </a>
+  <nav class="nl" aria-label="Primary">
+    <a href="./index.html">Issue</a>
+    <a href="./origins.html">Origins</a>
+    <a href="./roasts.html">Roasts</a>
+    <a href="./brewing.html">Brewing</a>
+    <a href="./subscription.html" aria-current="page">Subscription</a>
+  </nav>
+  <span class="navstamp">Dispatch <b>Thursdays</b></span>
+</header>
+
+<main>
+<section class="docket">
+  <div class="dkwrap">
+    <div>
+      <p class="eyebrow">Subscription · Posted every Thursday</p>
+      <h1>A bag, or <em>four</em>,<br>through the door</h1>
+      <p class="dklead">Choose the size, the grind and how often. We roast on the Tuesday, stamp
+        the date, and it goes in the post Thursday morning. Pause it, skip it or stop it from
+        the link in every dispatch email. No contract, no notice period, no nonsense.</p>
+    </div>
+    <div class="slip" role="note" aria-label="Example delivery slip">
+      <h2>Dispatch slip · No. 4118</h2>
+      <div class="sliprow"><span>Coffee</span><b>Konga Natural</b></div>
+      <div class="sliprow"><span>Roasted</span><b>Tue 01 Sep 2026</b></div>
+      <div class="sliprow"><span>Grind</span><b>Whole bean</b></div>
+      <div class="sliprow"><span>Weight</span><b>500 g</b></div>
+      <div class="sliprow"><span>Posted</span><b>Thu 03 Sep, 09:40</b></div>
+      <div class="sliprow" style="border:0"><span>Packed by</span><b>M. F.</b></div>
+      <p class="slipnote">Every bag leaves with one of these in it, initialled by whoever
+        weighed it. If something is wrong, that initial tells us who to ask.</p>
+    </div>
+  </div>
+</section>
+
+<section class="build" aria-labelledby="bh">
+  <form id="builder" novalidate>
+    <p class="eyebrow" id="bh">Build it</p>
+    <h2 style="font-size:clamp(1.9rem,4.4vw,3rem);margin-bottom:26px">Four choices, one price</h2>
+
+    <fieldset>
+      <legend><span class="lgn">Bag size</span><span class="lgs">Per bag, per delivery</span></legend>
+      <div class="opts" id="sizeOpts"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="lgn">Grind</span><span class="lgs">Ground to order, no charge</span></legend>
+      <div class="opts" id="grindOpts"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="lgn">How often</span><span class="lgs">Change or skip any time</span></legend>
+      <div class="opts" id="freqOpts"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="lgn">How many bags</span><span class="lgs">Each delivery</span></legend>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="One fewer bag">−</button>
+        <output id="bagsOut" for="minus plus" aria-live="polite">2</output>
+        <button type="button" id="plus" aria-label="One more bag">+</button>
+      </div>
+      <p class="stepnote" id="bagNote">Two bags: we send two different coffees unless you tell us otherwise.</p>
+    </fieldset>
+  </form>
+
+  <aside class="receipt" aria-label="Live price">
+    <svg class="rtear" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 12V6l10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4V12Z" fill="#2e1f16"/>
+    </svg>
+    <div class="rin">
+      <p class="eyebrow" style="margin-bottom:8px">Your subscription</p>
+      <h2 id="planName">The Household</h2>
+      <p class="cap" id="planLine" style="margin:4px 0 0">2 × 500 g, whole bean, every fortnight</p>
+
+      <p class="big" id="bigPrice">£37.05</p>
+      <p class="bigsub" id="bigSub">Per delivery, post included</p>
+
+      <div class="lines">
+        <div class="line"><span id="lnBags">2 × 500 g at £19.50</span><span id="lnBase">£39.00</span></div>
+        <div class="line"><span id="lnQty">Two-bag discount</span><span id="lnQtyV">− £1.56</span></div>
+        <div class="line"><span id="lnFreq">Fortnightly discount</span><span id="lnFreqV">− £1.95</span></div>
+        <div class="line"><span id="lnShip">Post &amp; packing</span><span id="lnShipV">Free</span></div>
+        <div class="line tot"><span>Per delivery</span><span id="lnTot">£37.05</span></div>
+        <div class="line save"><span>You save against the shelf price</span><span id="lnSave">£9.95</span></div>
+      </div>
+
+      <div class="percup"><b id="perCup">33p</b><span>per cup<br>at 18 g a cup</span></div>
+
+      <div class="dates">
+        <b id="firstDate">First delivery: Friday 11 September</b>
+        <ul id="nextDates"></ul>
+      </div>
+
+      <button class="cta" type="button" id="ctaBtn">Start this subscription</button>
+      <p class="rfine" id="fine">£29.64 a month · cancel whenever you like</p>
+    </div>
+    <svg class="rtear" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true" style="transform:rotate(180deg)">
+      <path d="M0 12V6l10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4 10 4 10-4V12Z" fill="#2e1f16"/>
+    </svg>
+  </aside>
+</section>
+
+<section class="tiers">
+  <div class="tiwrap">
+    <p class="eyebrow">Or take one of ours</p>
+    <h2 style="font-size:clamp(1.9rem,4.4vw,3rem);max-width:20ch">Three standing orders, chosen by us</h2>
+    <p class="cap" style="max-width:56ch">If choosing is the hard part, these are the three
+      shapes almost everybody lands on anyway.</p>
+    <div class="tigrid">
+      <article class="tier reveal">
+        <h3 class="tname">The Weekday</h3><span class="tsub">One person · filter</span>
+        <p class="tprice">£19.95<small>every four weeks</small></p>
+        <ul>
+          <li>1 × 250 g, fortnightly</li><li>Rotating single origin</li>
+          <li>Light to medium roasts only</li><li>Brew card in every bag</li>
+          <li>Free UK post</li>
+        </ul>
+      </article>
+      <article class="tier hero reveal">
+        <h3 class="tname">The Household</h3><span class="tsub">Two or three drinkers · most popular</span>
+        <p class="tprice">£37.05<small>every fortnight</small></p>
+        <ul>
+          <li>2 × 500 g, fortnightly</li><li>One filter, one espresso</li>
+          <li>Grind set per bag</li><li>First refusal on micro-lots</li>
+          <li>Free UK post · skip any week</li>
+        </ul>
+      </article>
+      <article class="tier reveal">
+        <h3 class="tname">The Roastery Table</h3><span class="tsub">Serious about it · or an office</span>
+        <p class="tprice">£61.20<small>every week</small></p>
+        <ul>
+          <li>3 × 500 g, weekly</li><li>Includes rare and experimental lots</li>
+          <li>Cupping notes and roast curve for each</li>
+          <li>Two seats at the Wednesday cupping</li>
+          <li>Free UK post · priority dispatch</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="torn" aria-hidden="true"><svg viewBox="0 0 1200 34" preserveAspectRatio="none"><path fill="#e5d9c6" d="M0 34V12l1200-8v30Z"/></svg></div>
+
+<section class="arrives">
+  <div class="arwrap">
+    <div class="reveal">
+      <svg class="boxsvg" viewBox="0 0 520 380" role="img"
+        aria-label="Illustration of an opened subscription box containing two coffee bags, a card and a brew guide">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M70 160h380v190a10 10 0 0 1-10 10H80a10 10 0 0 1-10-10Z"/>
+          <path d="M70 160L30 96h180l30 64M450 160l40-64H310l-30 64"/>
+          <path d="M70 160h380" stroke-dasharray="5 5" opacity=".55"/>
+          <path d="M150 200h84v130h-84Z"/><path d="M150 200l10-14h64l10 14"/>
+          <path d="M156 186l8-10h56l8 10"/>
+          <path d="M286 210h80v120h-80Z"/><path d="M286 210l9-13h62l9 13"/>
+          <path d="M292 197l7-9h54l7 9"/>
+          <path d="M96 250h40v96H96Z" transform="rotate(-6 116 298)"/>
+          <path d="M380 250h58v70h-58Z" transform="rotate(5 409 285)"/>
+          <circle cx="409" cy="284" r="16"/><path d="M401 284h16M409 276v16"/>
+          <path d="M240 78c0-16 14-26 30-26s28 10 28 24" stroke="#6b7f5e"/>
+          <path d="M240 78l-8-8M240 78l10-6" stroke="#6b7f5e"/>
+        </g>
+        <rect x="162" y="240" width="60" height="34" fill="#c0552b" opacity=".8"/>
+        <rect x="296" y="248" width="60" height="30" fill="#6f4c33" opacity=".75"/>
+        <g font-family="Public Sans,sans-serif" font-size="9" letter-spacing="1.8" fill="#2e1f16">
+          <text x="168" y="262">KONGA</text><text x="302" y="268">FOUNDRY</text>
+          <text x="100" y="368">BREW CARD</text><text x="378" y="344">ROAST STAMP</text>
+          <text x="196" y="130">TWINE, NOT TAPE</text>
+        </g>
+        <g font-family="Fraunces,Georgia,serif" font-style="italic" font-size="13" fill="#705a47">
+          <text x="30" y="374">Two bags, one card, one guide.</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <p class="eyebrow">What arrives</p>
+      <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);max-width:16ch">Kraft box, twine, and nothing you have to throw away</h2>
+      <ol class="arlist">
+        <li><b>The bags</b><span>250 g, 500 g or 1 kg, valved, unbleached kraft, home compostable.
+          Roast date stamped by hand on the Tuesday.</span></li>
+        <li><b>The card</b><span>Origin, producer, altitude, process, and the price we paid per pound.
+          Printed letterpress on the back of a green sheet.</span></li>
+        <li><b>The brew guide</b><span>A recipe for the coffee in front of you, for whichever brewer
+          you told us you own. Dose, water, grind, time.</span></li>
+        <li><b>The twine</b><span>Jute, not tape. The box is unwaxed board and goes straight in
+          the recycling, or in the compost if you are that way inclined.</span></li>
+      </ol>
+      <span class="stamp" style="margin-top:18px">Fits a standard letterbox at 250 g</span>
+    </div>
+  </div>
+</section>
+
+<section class="gift">
+  <div class="gwrap">
+    <p class="eyebrow">Gifting</p>
+    <h2 style="font-size:clamp(1.9rem,4.4vw,3rem);max-width:22ch">A fixed run, paid up front, no card details left behind</h2>
+    <p class="cap" style="max-width:58ch">Gift subscriptions end when they end. Nobody gets
+      quietly charged in February because they forgot to cancel.</p>
+    <div class="ggrid">
+      <article class="gcard reveal"><span class="stamp gs">Popular</span>
+        <h3>Three months</h3><p class="gp">£58.00</p>
+        <p>Six deliveries of 250 g, fortnightly. Starts on a date you pick, with a hand-written note.</p>
+        <span class="gsave">Saves £12.50 against buying the bags</span></article>
+      <article class="gcard reveal">
+        <h3>Six months</h3><p class="gp">£112.00</p>
+        <p>Twelve deliveries of 250 g. Includes one micro-lot bag they could not otherwise buy.</p>
+        <span class="gsave">Saves £29.00</span></article>
+      <article class="gcard reveal">
+        <h3>A whole year</h3><p class="gp">£214.00</p>
+        <p>Twenty-six deliveries, a ceramic V60, papers, and two seats at a Wednesday cupping.</p>
+        <span class="gsave">Saves £71.50 and a dripper</span></article>
+      <article class="gcard reveal">
+        <h3>Add a note</h3><p class="gp">Free</p>
+        <p>Up to forty words, written out by hand on a green sheet card and tucked under the twine.</p>
+        <span class="gsave">Written the morning it ships</span></article>
+    </div>
+  </div>
+</section>
+
+<section class="terms" id="terms">
+  <div class="tewrap">
+    <p class="eyebrow" style="color:#c0552b">The ledger · Trade terms</p>
+    <h2>What we paid, and what the <em>market</em> said we could have paid</h2>
+    <p class="telead">The C-market is the New York futures price for commodity arabica. It is the
+      number most coffee in the world is priced against, and it has nothing to do with quality,
+      cost of production, or whether a family can send a child to school. Here is what we paid
+      instead, per pound, FOB, for the 2025/26 crop — set against the C-market average for the
+      week each contract was signed.</p>
+
+    <div class="ledwrap">
+      <table>
+        <caption class="sr">Prices paid to producers compared with the New York C-market</caption>
+        <thead><tr>
+          <th scope="col">Origin</th><th scope="col">Contract signed</th>
+          <th scope="col">We paid</th><th scope="col">C-market</th>
+          <th scope="col">Comparison</th><th scope="col">Premium</th>
+        </tr></thead>
+        <tbody id="ledger"></tbody>
+      </table>
+    </div>
+
+    <div class="notes2">
+      <div><h3>FOB is not farmgate</h3><p>The figures above are Free On Board — the price at the
+        port of export. Milling, export licences and freight to the ship come out of it before the
+        producer sees anything. Where we know the farmgate figure we print it on the bag card.</p></div>
+      <div><h3>Why we publish it</h3><p>Because "direct trade" means nothing as a phrase and quite a
+        lot as a number. If a roaster will not tell you what they paid, there is usually a reason.
+        Ours is not always the highest price in the room, and we would rather show you that.</p></div>
+      <div><h3>The floor</h3><p>We will not sign below $2.80 per pound regardless of where the
+        C-market sits, and we pre-finance forty per cent at contract so nobody is borrowing at
+        village rates to get through the harvest.</p></div>
+      <div><h3>Second payments</h3><p>Where a lot cups above 87 we pay a quality bonus in March,
+        after the season closes. In 2026 that came to $14,800 across the six origins, paid to the
+        stations and associations to distribute.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="fqwrap">
+    <p class="eyebrow">Questions</p>
+    <h2 style="font-size:clamp(1.9rem,4.4vw,3rem);margin-bottom:24px">Before you sign up</h2>
+    <details open><summary>Can I choose which coffee I get?</summary>
+      <p>Yes. You can lock a single coffee, pick two or three to rotate, or leave it to us — most
+      people leave it to us and then email once to say "less of the dark one, please". Every
+      dispatch email tells you what is coming before it goes, and you have until Wednesday
+      lunchtime to swap it.</p></details>
+    <details><summary>What if I am away?</summary>
+      <p>Skip from the link in the dispatch email, or reply to it. Skipping is not a cancellation
+      and does not reset anything — your discount stays where it is. You can skip as many
+      deliveries in a row as you like, indefinitely.</p></details>
+    <details><summary>How fresh is it, really?</summary>
+      <p>Roasted Tuesday, packed Wednesday, posted Thursday, with you Friday or Saturday. That is
+      two to four days off the drum, which is about as good as it gets by post. Filter coffee is
+      best from day four to about week five, so it lands right at the start of that window.</p></details>
+    <details><summary>Do you grind it?</summary>
+      <p>Yes, free, to whatever you tell us: cafetière, filter, AeroPress, moka or espresso. We
+      would rather you ground it at home — a £40 hand grinder makes more difference than a £400
+      espresso machine — but ground coffee properly stored is a great deal better than no coffee.</p></details>
+    <details><summary>What does it cost to stop?</summary>
+      <p>Nothing. There is no minimum, no notice period and no cancellation fee. Cancel from the
+      email link and the next charge simply does not happen. We do not make you telephone anybody.</p></details>
+    <details><summary>Do you ship outside the UK?</summary>
+      <p>To the Republic of Ireland and to most of the EU, at £8.50 per delivery, typically four to
+      six working days. We do not ship further than that yet — the freshness argument stops making
+      sense somewhere over the Atlantic, and we would rather point you at a good local roaster.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <svg class="twine" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 8q30-7 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0"
+      fill="none" stroke="currentColor" stroke-width="2.2" opacity=".65"/></svg>
+  <div class="fgrid">
+    <div><p class="fh">The roastery</p><ul class="fl">
+      <li>14 Foundry Lane</li><li>Bristol BS1 6QW</li><li>Bar open Tue–Sat, 08:00</li>
+      <li><a href="mailto:table@ninthparallel.coffee">table@ninthparallel.coffee</a></li></ul></div>
+    <div><p class="fh">Read on</p><ul class="fl">
+      <li><a href="./index.html">This issue</a></li><li><a href="./origins.html">Origins</a></li>
+      <li><a href="./roasts.html">Roasts</a></li><li><a href="./brewing.html">Brewing</a></li>
+      <li><a href="./subscription.html">Subscription</a></li></ul></div>
+    <div><p class="fh">Subscriptions</p><ul class="fl">
+      <li>Skip, pause or stop any time</li><li>Dispatch Thursday before noon</li>
+      <li>Free UK post over £28</li><li>Ireland &amp; EU £8.50</li></ul></div>
+    <div class="fmark" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width=".8"/>
+        <path id="arcp5" d="M60 18a42 42 0 1 1-.1 0" fill="none"/>
+        <text font-family="Public Sans,sans-serif" font-size="9.4" letter-spacing="3.4" fill="currentColor">
+          <textPath href="#arcp5" startOffset="2%">DIRECT TRADE · SMALL BATCH · SINCE 2016 · </textPath></text>
+        <ellipse cx="60" cy="60" rx="15" ry="22" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M52 42c5 8 5 28 0 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg></div>
+  </div>
+  <div class="fbot">
+    <span>© 2026 Ninth Parallel Coffee Ltd · Company 09884120</span>
+    <span class="folio">Issue No. 41 — pages twenty-one to twenty-eight</span>
+    <span>Roasted, packed and posted in Bristol</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(id){return document.getElementById(id);}
+function money(n){return '£'+n.toFixed(2);}
+
+/* ---------------- options ---------------- */
+var SIZES=[
+ {id:'250',g:250,price:10.50,label:'250 g',note:'One to two weeks'},
+ {id:'500',g:500,price:19.50,label:'500 g',note:'Best value per cup'},
+ {id:'1000',g:1000,price:36.00,label:'1 kg',note:'For a busy kitchen'}];
+var GRINDS=[
+ {id:'whole',label:'Whole bean',note:'Grind it yourself'},
+ {id:'filter',label:'Filter',note:'V60, Chemex, batch'},
+ {id:'press',label:'Cafetière',note:'Coarse'},
+ {id:'aero',label:'AeroPress',note:'Medium-fine'},
+ {id:'moka',label:'Moka / espresso',note:'Fine'}];
+var FREQS=[
+ {id:'w',label:'Weekly',note:'8% off',days:7,disc:0.08,per:52},
+ {id:'f',label:'Fortnightly',note:'5% off',days:14,disc:0.05,per:26},
+ {id:'t',label:'Every 3 weeks',note:'3% off',days:21,disc:0.03,per:17.33},
+ {id:'m',label:'Monthly',note:'Standard',days:28,disc:0,per:13}];
+var QTY=[0,0,0.04,0.07,0.10];
+var RETAIL_PER_250=11.75, SHIP=3.20, FREE_OVER=28, CUP_G=18;
+
+var state={size:'500',grind:'whole',freq:'f',bags:2};
+
+function radios(host,arr,name,sel){
+  host.innerHTML='';
+  arr.forEach(function(o){
+    var lab=document.createElement('label'); lab.className='opt';
+    var extra=o.price?(' · '+money(o.price)):'';
+    lab.innerHTML='<input type="radio" name="'+name+'" value="'+o.id+'"'+(o.id===sel?' checked':'')+'>'+
+      '<span><b>'+o.label+'</b><i>'+o.note+extra+'</i></span>';
+    lab.querySelector('input').addEventListener('change',function(){
+      state[name]=o.id; compute(true);
+    });
+    host.appendChild(lab);
+  });
+}
+radios($('sizeOpts'),SIZES,'size',state.size);
+radios($('grindOpts'),GRINDS,'grind',state.grind);
+radios($('freqOpts'),FREQS,'freq',state.freq);
+
+$('minus').addEventListener('click',function(){ if(state.bags>1){state.bags--;compute(true);} });
+$('plus').addEventListener('click',function(){ if(state.bags<4){state.bags++;compute(true);} });
+
+/* ---------------- dates ---------------- */
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function fmt(d){return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()];}
+function firstDelivery(){
+  /* dispatch Thursday, arrives Friday; needs at least two clear days */
+  var d=new Date(); d.setHours(0,0,0,0);
+  d.setDate(d.getDate()+2);
+  while(d.getDay()!==5){ d.setDate(d.getDate()+1); }   /* 5 = Friday */
+  return d;
+}
+
+/* ---------------- compute ---------------- */
+function find(arr,id){ for(var i=0;i<arr.length;i++) if(arr[i].id===id) return arr[i]; return arr[0]; }
+var lastPrice=null;
+function compute(flash){
+  var S=find(SIZES,state.size), F=find(FREQS,state.freq), G=find(GRINDS,state.grind);
+  var n=state.bags;
+  var base=S.price*n;
+  var qd=base*QTY[n];
+  var fd=base*F.disc;
+  var sub=base-qd-fd;
+  var ship=sub>=FREE_OVER?0:SHIP;
+  var total=sub+ship;
+  var grams=S.g*n;
+  var retail=(grams/250)*RETAIL_PER_250;
+  var save=retail-sub;
+  var cups=grams/CUP_G;
+  var perCup=total/cups;
+  var monthly=total*F.per/12;
+
+  $('planLine').textContent=n+' × '+S.label+', '+G.label.toLowerCase()+', '+
+    (F.id==='w'?'every week':F.id==='f'?'every fortnight':F.id==='t'?'every three weeks':'every month');
+  $('planName').textContent = (n===1&&S.id==='250')?'The Weekday'
+    : (n>=3||S.id==='1000')?'The Roastery Table'
+    : 'The Household';
+
+  $('bigPrice').textContent=money(total);
+  $('bigSub').textContent='Per delivery'+(ship?' · plus post':', post included');
+
+  $('lnBags').textContent=n+' × '+S.label+' at '+money(S.price);
+  $('lnBase').textContent=money(base);
+  $('lnQty').textContent=n===1?'Single-bag order':(n===2?'Two-bag discount':n===3?'Three-bag discount':'Four-bag discount');
+  $('lnQtyV').textContent=qd?('− '+money(qd)):'—';
+  $('lnFreq').textContent=F.label+' discount';
+  $('lnFreqV').textContent=fd?('− '+money(fd)):'—';
+  $('lnShip').innerHTML='Post &amp; packing';
+  $('lnShipV').textContent=ship?money(ship):'Free';
+  $('lnTot').textContent=money(total);
+  $('lnSave').textContent=save>0?money(save):'—';
+
+  $('perCup').textContent = perCup<1 ? (Math.round(perCup*100)+'p') : money(perCup);
+  $('fine').textContent=money(monthly)+' a month on average · cancel whenever you like';
+
+  var d0=firstDelivery();
+  $('firstDate').textContent='First delivery: '+fmt(d0);
+  var ul=$('nextDates'); ul.innerHTML='';
+  for(var i=1;i<=3;i++){
+    var d=new Date(d0.getTime()); d.setDate(d.getDate()+F.days*i);
+    var li=document.createElement('li'); li.textContent='then '+fmt(d); ul.appendChild(li);
+  }
+
+  $('bagNote').textContent = n===1
+    ? 'One bag: tell us a coffee to lock, or let us rotate the rack.'
+    : n===2 ? 'Two bags: we send two different coffees unless you tell us otherwise.'
+    : n===3 ? 'Three bags: usually two filter and one espresso. You can set this per bag.'
+    : 'Four bags: the most a single letterbox delivery will take at 250 g.';
+  $('bagsOut').textContent=n;
+  $('minus').disabled=(n<=1); $('plus').disabled=(n>=4);
+
+  if(flash&&!reduce&&lastPrice!==null&&lastPrice!==total){
+    var b=$('bigPrice'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+    setTimeout(function(){b.classList.remove('flash');},520);
+  }
+  lastPrice=total;
+}
+compute(false);
+
+$('ctaBtn').addEventListener('click',function(){
+  var b=$('ctaBtn');
+  b.textContent='Held for you — the bar will confirm by email';
+  b.disabled=true; b.style.background='#6b7f5e';
+});
+
+/* ---------------- ledger ---------------- */
+var LEDGER=[
+ {o:'Huila, Colombia',d:'14 Feb 2026',paid:3.85,c:1.94},
+ {o:'Yirgacheffe, Ethiopia',d:'02 Dec 2025',paid:4.60,c:2.11},
+ {o:'Antigua, Guatemala',d:'21 Jan 2026',paid:3.20,c:1.88},
+ {o:'Kayanza, Burundi',d:'08 May 2026',paid:3.10,c:2.02},
+ {o:'Huehuetenango, Guatemala',d:'27 Feb 2026',paid:3.35,c:1.90},
+ {o:'Nariño, Colombia',d:'19 Jun 2026',paid:3.55,c:2.24}
+];
+var maxPaid=Math.max.apply(null,LEDGER.map(function(r){return r.paid;}));
+var tb=$('ledger');
+LEDGER.forEach(function(r){
+  var prem=((r.paid-r.c)/r.c*100).toFixed(0);
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td class="org">'+r.o+'</td><td class="num">'+r.d+'</td>'+
+    '<td class="num">$'+r.paid.toFixed(2)+'</td><td class="num">$'+r.c.toFixed(2)+'</td>'+
+    '<td><span class="bar2"><span class="tr"><span class="c" style="width:'+(r.c/maxPaid*100).toFixed(1)+'%"></span>'+
+    '<span class="p" style="width:0%"></span></span></span></td>'+
+    '<td class="prem">+'+prem+'%</td>';
+  tb.appendChild(tr);
+});
+var avgPaid=LEDGER.reduce(function(a,r){return a+r.paid;},0)/LEDGER.length;
+var avgC=LEDGER.reduce(function(a,r){return a+r.c;},0)/LEDGER.length;
+var trf=document.createElement('tr');
+trf.innerHTML='<td class="org" style="color:#c0552b">Average</td><td class="num">2025/26 crop</td>'+
+  '<td class="num" style="color:#c0552b">$'+avgPaid.toFixed(2)+'</td><td class="num">$'+avgC.toFixed(2)+'</td>'+
+  '<td class="cap" style="color:#a89073">Orange is us, grey is the market</td>'+
+  '<td class="prem">+'+((avgPaid-avgC)/avgC*100).toFixed(0)+'%</td>';
+tb.appendChild(trf);
+
+/* animate the paid bars when the ledger scrolls in */
+function fillBars(){
+  var rows=tb.querySelectorAll('.p');
+  LEDGER.forEach(function(r,i){ if(rows[i]) rows[i].style.width=(r.paid/maxPaid*100).toFixed(1)+'%'; });
+}
+if('IntersectionObserver' in window && !reduce){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('in');
+      if(e.target.id==='terms'){ setTimeout(fillBars,240); }
+      io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(n){io.observe(n);});
+  io.observe($('terms'));
+  document.querySelectorAll('.bar2 .p').forEach(function(p){p.style.transition='width 1.1s cubic-bezier(.19,.86,.28,1)';});
+}else{
+  document.querySelectorAll('.reveal').forEach(function(n){n.classList.add('in');});
+  fillBars();
+}
+
+/* torn edge */
+function seeded(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
+document.querySelectorAll('.torn').forEach(function(elm,i){
+  var path=elm.querySelector('path'),rnd=seeded(211+i*137),w=1200,h=34,steps=46,d='M0 '+h+'V'+(h*0.62);
+  for(var s2=1;s2<=steps;s2++){
+    var x=(w/steps)*s2,y=h*0.30+rnd()*h*0.42-(s2%3===0?h*0.12:0);
+    d+='Q'+(x-(w/steps)*0.5).toFixed(1)+' '+(h*0.28+rnd()*h*0.44).toFixed(1)+' '+x.toFixed(1)+' '+y.toFixed(1);
+  }
+  path.setAttribute('d',d+'V'+h+'Z');
+});
+})();
+</script>
+</body>
+</html>

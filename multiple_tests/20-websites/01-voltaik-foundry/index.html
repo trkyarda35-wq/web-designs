@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltaik Type Foundry — Independent Typefaces, Berlin &amp; Lisbon</title>
+<meta name="description" content="Voltaik is an independent digital type foundry. Grotesks, serifs, monos and variable families drawn for screen and print. Licensed from €280 per weight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   VOLTAIK TYPE FOUNDRY — SHARED SYSTEM v3.2
+   ink #0a0a0a / paper #f2f0eb / signal #ff2d00
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --ink:#0a0a0a;
+  --paper:#f2f0eb;
+  --red:#ff2d00;
+  --line:rgba(10,10,10,.14);
+  --line-2:rgba(10,10,10,.30);
+  --ink-60:rgba(10,10,10,.60);
+  --ink-40:rgba(10,10,10,.40);
+  --pad:clamp(14px,2.6vw,40px);
+  --rail:clamp(28px,3.4vw,46px);
+  --gut:clamp(10px,1.4vw,24px);
+  --nav:52px;
+  --sans:'Archivo','Helvetica Neue',Helvetica,Arial,'Liberation Sans',sans-serif;
+  --mono:'Space Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;border-radius:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.36;
+  font-synthesis:none;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit;background:none;border:0}
+::selection{background:var(--red);color:var(--paper)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--paper);border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:var(--ink)}
+::-webkit-scrollbar-thumb:hover{background:var(--red)}
+::-webkit-scrollbar-corner{background:var(--paper)}
+
+/* ── type primitives ─────────────────────────────────────────── */
+.mono{font-family:var(--mono);font-size:10px;line-height:1.3;letter-spacing:.14em;text-transform:uppercase}
+.mono-sm{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;line-height:1.3}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.disp{font-weight:800;letter-spacing:-.045em;line-height:.84;font-stretch:112%}
+
+/* ── grid overlay (12 col hairlines, whole page) ─────────────── */
+.gridlines{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  padding-left:calc(var(--rail) + var(--pad));padding-right:var(--pad);
+  display:grid;grid-template-columns:repeat(12,1fr);
+}
+.gridlines i{border-left:1px solid var(--line)}
+.gridlines i:last-child{border-right:1px solid var(--line)}
+body.baseline .gridlines::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 24px);
+}
+body.nogrid .gridlines{opacity:0}
+.gridlines{transition:opacity .35s}
+
+/* ── left rail ───────────────────────────────────────────────── */
+.rail{
+  position:fixed;top:0;left:0;bottom:0;width:var(--rail);z-index:6;
+  border-right:1px solid var(--line-2);background:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+}
+.rail span{
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:var(--mono);font-size:9px;letter-spacing:.42em;text-transform:uppercase;
+  color:var(--ink-60);white-space:nowrap;
+}
+.rail span b{color:var(--red);font-weight:400}
+.rail::before,.rail::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  width:7px;height:7px;background:var(--ink);
+}
+.rail::before{top:calc(var(--nav) + 14px)}
+.rail::after{bottom:14px;background:var(--red)}
+
+/* ── nav ─────────────────────────────────────────────────────── */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:8;
+  background:var(--paper);border-bottom:1px solid var(--ink);
+  display:flex;align-items:stretch;
+  padding-left:var(--rail);
+}
+.brand{
+  display:flex;align-items:center;gap:9px;padding:0 clamp(10px,1.6vw,20px);
+  border-right:1px solid var(--line-2);flex:0 0 auto;
+}
+.brand .bmark{width:15px;height:15px;flex:0 0 auto}
+.brand b{font-weight:800;font-size:15px;letter-spacing:-.03em;font-stretch:118%;text-transform:uppercase}
+.brand i{font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--ink-40);text-transform:uppercase}
+.navlinks{display:flex;align-items:stretch;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{
+  display:flex;align-items:center;gap:6px;padding:0 clamp(9px,1.3vw,18px);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  border-right:1px solid var(--line);white-space:nowrap;position:relative;transition:background .16s,color .16s;
+}
+.navlinks a em{font-style:normal;color:var(--ink-40);font-size:8px}
+.navlinks a:hover{background:var(--ink);color:var(--paper)}
+.navlinks a:hover em{color:var(--red)}
+.navlinks a[aria-current="page"]{background:var(--red);color:var(--paper)}
+.navlinks a[aria-current="page"] em{color:rgba(242,240,235,.65)}
+.navtools{display:flex;align-items:stretch;border-left:1px solid var(--line-2);flex:0 0 auto}
+.navtools button{
+  padding:0 clamp(8px,1.2vw,14px);font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;cursor:pointer;border-left:1px solid var(--line);transition:background .16s,color .16s;
+}
+.navtools button:first-child{border-left:0}
+.navtools button:hover{background:var(--ink);color:var(--paper)}
+.navtools button[aria-pressed="true"]{background:var(--red);color:var(--paper)}
+@media(max-width:760px){.navtools button.opt{display:none}}
+
+/* ── page frame ──────────────────────────────────────────────── */
+main{padding-left:calc(var(--rail) + var(--pad));padding-right:var(--pad);position:relative;z-index:3;padding-top:var(--nav)}
+.g12{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut)}
+.rule{border-top:1px solid var(--ink)}
+.rule-h{border-top:1px solid var(--line-2)}
+
+/* section header: mono slug row */
+.slug{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.slug .sq{width:8px;height:8px;background:var(--red);flex:0 0 auto;align-self:center}
+.slug h2{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.slug p{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40);margin-left:auto}
+
+/* registration mark */
+.reg{width:20px;height:20px;flex:0 0 auto}
+.reg circle,.reg line{stroke:var(--ink);stroke-width:1;fill:none}
+
+/* ── reveal ──────────────────────────────────────────────────── */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.16,.8,.3,1),transform .7s cubic-bezier(.16,.8,.3,1)}
+.rv.in{opacity:1;transform:none}
+.wipe{clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+.wipe.in{clip-path:inset(0 0 0 0)}
+
+/* ══════════ INDEX-SPECIFIC ══════════════════════════════════ */
+/* hero */
+.hero{position:relative;padding:0 0 0}
+.herometa{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);border-bottom:1px solid var(--line);padding:12px 0 11px}
+.herometa div{grid-column:span 3;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-60)}
+.herometa div b{display:block;color:var(--ink);font-weight:700;margin-top:3px;font-size:10px}
+@media(max-width:760px){.herometa div{grid-column:span 6;margin-bottom:8px}}
+
+.wordbox{position:relative;padding:clamp(14px,2vw,26px) 0 0;overflow:hidden;
+  margin-right:calc(-1 * var(--pad))}
+#word{
+  display:block;font-size:20vw;line-height:.78;font-weight:900;
+  letter-spacing:-.055em;font-stretch:125%;text-transform:uppercase;
+  white-space:nowrap;will-change:font-variation-settings,letter-spacing;
+  margin-left:-.035em;
+}
+#word .ch{display:inline-block;transition:color .2s}
+#word .ch.hot{color:var(--red)}
+.wordbox .ghost{
+  position:absolute;left:0;right:0;top:clamp(14px,2vw,26px);
+  font-size:20vw;line-height:.78;font-weight:100;letter-spacing:-.055em;font-stretch:62%;
+  text-transform:uppercase;white-space:nowrap;color:transparent;
+  -webkit-text-stroke:1px var(--line-2);pointer-events:none;margin-left:-.035em;
+}
+.axes{display:flex;gap:0;flex-wrap:wrap;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:6px}
+.axes div{
+  flex:1 1 120px;padding:8px 12px 9px;border-right:1px solid var(--line);
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-40);
+}
+.axes div:last-child{border-right:0}
+.axes div b{display:block;font-size:15px;letter-spacing:.04em;color:var(--ink);margin-top:4px;font-weight:700}
+.axes div .bar{height:3px;background:var(--line);margin-top:7px;position:relative}
+.axes div .bar span{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:50%}
+
+.herolede{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding:22px 0 30px}
+.herolede .big{grid-column:1/8;font-size:clamp(19px,2.5vw,34px);line-height:1.14;letter-spacing:-.028em;font-weight:500;font-stretch:105%}
+.herolede .big em{font-style:italic;color:var(--red)}
+.herolede .side{grid-column:9/13;border-left:1px solid var(--ink);padding-left:12px}
+.herolede .side p{font-size:12.5px;line-height:1.5;color:var(--ink-60);margin-bottom:10px}
+.herolede .side a.cta{
+  display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);
+  padding:8px 12px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  transition:background .16s,transform .16s;
+}
+.herolede .side a.cta:hover{background:var(--red);transform:translate(2px,-2px)}
+@media(max-width:860px){.herolede .big{grid-column:1/13;margin-bottom:18px}.herolede .side{grid-column:1/13;border-left:0;border-top:1px solid var(--ink);padding-left:0;padding-top:12px}}
+
+/* ticker */
+.ticker{background:var(--ink);color:var(--paper);overflow:hidden;position:relative;
+  margin-left:calc(-1 * (var(--rail) + var(--pad)));margin-right:calc(-1 * var(--pad));border-top:1px solid var(--ink)}
+.ticker .track{display:flex;gap:0;width:max-content;animation:slide 46s linear infinite}
+.ticker span{padding:9px 26px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;border-right:1px solid rgba(242,240,235,.22)}
+.ticker span b{color:var(--red);font-weight:400}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* releases */
+.rel{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);border-bottom:1px solid var(--ink)}
+.card{
+  grid-column:span 4;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:0;position:relative;display:flex;flex-direction:column;min-height:300px;
+  transition:background .25s;
+}
+.card:nth-child(3n){border-right:0}
+.card:hover{background:var(--ink);color:var(--paper)}
+.card:hover .pair{color:var(--paper)}
+.card:hover .pair .b{color:var(--red)}
+.card:hover .cmeta{border-color:rgba(242,240,235,.25);color:rgba(242,240,235,.6)}
+.card:hover .price{background:var(--red);color:var(--paper)}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--line)}
+.card:hover .chead{border-color:rgba(242,240,235,.25)}
+.chead .n{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+.chead .tag{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;border:1px solid currentColor;padding:2px 5px}
+.pair{
+  flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(76px,11vw,150px);line-height:.8;letter-spacing:-.05em;
+  padding:16px 8px;transition:font-variation-settings .5s cubic-bezier(.2,.7,.2,1),letter-spacing .5s;
+}
+.pair .a{font-weight:800;font-stretch:120%}
+.pair .b{font-weight:200;font-stretch:75%;color:var(--red)}
+.card:hover .pair{letter-spacing:.02em}
+.cfoot{padding:10px 12px}
+.cfoot h3{font-size:19px;font-weight:800;letter-spacing:-.03em;font-stretch:112%;text-transform:uppercase}
+.cmeta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-40)}
+.price{display:inline-block;margin-top:9px;background:var(--ink);color:var(--paper);padding:4px 8px;font-family:var(--mono);font-size:9px;letter-spacing:.14em}
+@media(max-width:960px){.card{grid-column:span 6}.card:nth-child(3n){border-right:1px solid var(--line)}.card:nth-child(2n){border-right:0}}
+@media(max-width:620px){.card{grid-column:span 12;border-right:0!important}}
+
+/* GRID BREAK 01 — the rotated release stamp */
+.breaker{
+  position:absolute;right:calc(var(--pad) * -1 + 4px);top:-38px;z-index:5;
+  transform:rotate(-9deg);background:var(--red);color:var(--paper);
+  padding:9px 14px;border:1px solid var(--ink);
+  font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  box-shadow:5px 5px 0 var(--ink);
+}
+@media(max-width:620px){.breaker{right:0;top:-30px}}
+
+/* manifesto */
+.manifesto{padding:0 0 0;border-bottom:1px solid var(--ink)}
+.mtop{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding:26px 0 18px}
+.mtop h3{grid-column:1/9;font-size:clamp(30px,5.6vw,76px);line-height:.9;font-weight:800;letter-spacing:-.045em;font-stretch:118%;text-transform:uppercase}
+.mtop h3 s{text-decoration:none;color:transparent;-webkit-text-stroke:1.2px var(--ink)}
+.mtop .yr{grid-column:11/13;text-align:right;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink-40);text-transform:uppercase}
+@media(max-width:760px){.mtop h3{grid-column:1/13}.mtop .yr{display:none}}
+.cols{columns:3;column-gap:var(--gut);column-rule:1px solid var(--line);padding:0 0 26px}
+.cols p{font-size:12.5px;line-height:1.62;margin-bottom:11px;break-inside:avoid;color:rgba(10,10,10,.82);hyphens:auto}
+.cols p:first-child::first-letter{
+  float:left;font-size:44px;line-height:.78;font-weight:800;margin:2px 6px 0 0;color:var(--red);font-stretch:120%;
+}
+.cols p b{font-weight:700;color:var(--ink)}
+.cols p .sc{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:960px){.cols{columns:2}}
+@media(max-width:620px){.cols{columns:1}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(12,1fr);column-gap:0;border-bottom:1px solid var(--ink)}
+.stats div{grid-column:span 3;padding:20px 12px 22px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:clamp(38px,5.4vw,66px);line-height:.86;font-weight:800;letter-spacing:-.05em;font-stretch:118%}
+.stats b sup{font-size:.32em;vertical-align:super;color:var(--red);letter-spacing:0}
+.stats span{display:block;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-40)}
+@media(max-width:760px){.stats div{grid-column:span 6}.stats div:nth-child(2n){border-right:0}}
+
+/* specimen strip */
+.strip{border-bottom:1px solid var(--ink);overflow:hidden}
+.strip a{display:block;padding:12px 0;border-bottom:1px solid var(--line);position:relative;transition:padding-left .3s,background .2s}
+.strip a:last-child{border-bottom:0}
+.strip a:hover{padding-left:18px;background:rgba(255,45,0,.05)}
+.strip a .line{display:block;font-size:clamp(24px,4.4vw,58px);line-height:1;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-variation-settings .45s}
+.strip a .lm{display:flex;gap:12px;margin-top:5px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-40)}
+.strip a:hover .lm{color:var(--red)}
+
+/* ── footer (shared) ─────────────────────────────────────────── */
+footer{
+  background:var(--ink);color:var(--paper);
+  padding:clamp(26px,4vw,54px) var(--pad) 0 calc(var(--rail) + var(--pad));position:relative;z-index:3;
+}
+.fgrid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding-bottom:26px}
+.fgrid .fbig{grid-column:1/7}
+.fgrid .fbig h4{font-size:clamp(38px,7.6vw,104px);line-height:.82;font-weight:900;letter-spacing:-.055em;font-stretch:125%;text-transform:uppercase}
+.fgrid .fbig p{margin-top:14px;font-size:12.5px;line-height:1.55;color:rgba(242,240,235,.62);max-width:34ch}
+.fcol{grid-column:span 2}
+.fcol h5{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.fcol a,.fcol p{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(242,240,235,.72);padding:3px 0;transition:color .15s,padding-left .15s}
+.fcol a:hover{color:var(--paper);padding-left:5px}
+@media(max-width:860px){.fgrid .fbig{grid-column:1/13;margin-bottom:22px}.fcol{grid-column:span 6}}
+.fbar{
+  border-top:1px solid rgba(242,240,235,.24);display:flex;flex-wrap:wrap;gap:10px 22px;
+  align-items:center;padding:11px 0;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(242,240,235,.5);
+}
+.fbar .reg circle,.fbar .reg line{stroke:rgba(242,240,235,.5)}
+.fbar b{color:var(--paper);font-weight:400}
+.crops{position:absolute;inset:8px;pointer-events:none}
+.crops i{position:absolute;width:13px;height:13px;border:1px solid rgba(242,240,235,.4)}
+.crops i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+.crops i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.crops i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+.crops i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+
+@media(max-width:760px){
+  #word,.wordbox .ghost{font-size:18vw}
+  .gridlines{grid-template-columns:repeat(6,1fr)}
+  .gridlines i:nth-child(n+7){display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+  .ticker .track{animation:none}
+  .rv{opacity:1;transform:none}
+  .wipe{clip-path:none}
+}
+</style>
+</head>
+<body>
+
+<div class="gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<div class="rail" aria-hidden="true"><span>Voltaik Type Foundry <b>◆</b> Berlin / Lisbon <b>◆</b> Est. 2014 <b>◆</b> Catalogue No. 11</span></div>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Voltaik Type Foundry, home">
+    <svg class="bmark" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h20v20H0z" fill="#0a0a0a"/><path d="M4 4h5l1.6 7.4L12 4h4l-3.4 12H7.4z" fill="#f2f0eb"/><path d="M0 17h20v3H0z" fill="#ff2d00"/></svg>
+    <b>Voltaik</b><i>TF</i>
+  </a>
+  <nav class="navlinks" aria-label="Primary">
+    <a href="./index.html" aria-current="page"><em>01</em> Foundry</a>
+    <a href="./typefaces.html"><em>02</em> Typefaces</a>
+    <a href="./specimen.html"><em>03</em> Specimen</a>
+    <a href="./foundry.html"><em>04</em> Studio</a>
+    <a href="./licensing.html"><em>05</em> Licensing</a>
+  </nav>
+  <div class="navtools">
+    <button id="tGrid" class="opt" aria-pressed="false" title="Toggle the 12-column hairline grid">Grid</button>
+    <button id="tBase" class="opt" aria-pressed="false" title="Toggle the 24px baseline grid">Baseline</button>
+    <button id="tCart">Cart <span class="num" id="cartN">0</span></button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══ HERO ══════════════════════════════════════════════ -->
+  <section class="hero" aria-labelledby="word">
+    <div class="herometa">
+      <div>Foundry <b>Voltaik / Independent</b></div>
+      <div>Catalogue <b>28 families · 214 styles</b></div>
+      <div>Licence from <b>€280 per weight</b></div>
+      <div>Release <b>Voltaik Grotesk 2.0 — 04.09.26</b></div>
+    </div>
+
+    <div class="wordbox">
+      <div class="ghost" aria-hidden="true">Voltaik</div>
+      <h1 id="word" class="disp" title="Move your pointer across the word to drive the weight and width axes">Voltaik</h1>
+    </div>
+
+    <div class="axes" aria-hidden="true">
+      <div>Axis wght<b id="axW">400</b><div class="bar"><span id="barW"></span></div></div>
+      <div>Axis wdth<b id="axS">100</b><div class="bar"><span id="barS"></span></div></div>
+      <div>Tracking<b id="axT">−0.050 em</b><div class="bar"><span id="barT"></span></div></div>
+      <div>Optical<b id="axO">Display 96 pt</b><div class="bar"><span id="barO"></span></div></div>
+    </div>
+
+    <div class="herolede">
+      <p class="big">We draw type for people who set it at 8&nbsp;pt and at 800&nbsp;pt on the same page. Eleven years of grotesks, four of them <em>unreasonably wide</em>, and a mono that finally stopped apologising for its ampersand.</p>
+      <div class="side">
+        <p>Voltaik is a two-person foundry working between Berlin and Lisbon. Every family is drawn, spaced and kerned in-house — no whitelabels, no auto-interpolation shipped without a manual pass on every master.</p>
+        <p>Trials are free for a fortnight. Licences start at €280 per weight, per platform, permanent.</p>
+        <a class="cta" href="./typefaces.html">Enter the catalogue <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="track" id="track"></div>
+  </div>
+
+  <!-- ══ NEW RELEASES ══════════════════════════════════════ -->
+  <section aria-labelledby="rel-h" style="position:relative">
+    <div class="slug">
+      <span class="sq"></span>
+      <h2 id="rel-h">Section 02 — New &amp; Recently Revised</h2>
+      <p>Six of twenty-eight</p>
+    </div>
+    <div class="breaker" aria-hidden="true">Off-grid ✕ Release 09.26</div>
+
+    <div class="rel">
+      <article class="card rv">
+        <div class="chead"><span class="n">TF-011</span><span class="tag">Variable</span></div>
+        <div class="pair" data-w="200" data-s="70"><span class="a">R</span><span class="b">a</span></div>
+        <div class="cfoot">
+          <h3>Voltaik Grotesk</h3>
+          <div class="cmeta"><span>Grotesk</span><span>18 styles</span><span>2 axes</span><span>2026</span></div>
+          <span class="price">From €280</span>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="chead"><span class="n">TF-010</span><span class="tag">Serif</span></div>
+        <div class="pair" data-w="800" data-s="120"><span class="a">Q</span><span class="b">g</span></div>
+        <div class="cfoot">
+          <h3>Ferrite Text</h3>
+          <div class="cmeta"><span>Serif</span><span>12 styles</span><span>Optical</span><span>2025</span></div>
+          <span class="price">From €280</span>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="chead"><span class="n">TF-009</span><span class="tag">Mono</span></div>
+        <div class="pair" data-w="500" data-s="100"><span class="a">M</span><span class="b">6</span></div>
+        <div class="cfoot">
+          <h3>Kessler Mono</h3>
+          <div class="cmeta"><span>Mono</span><span>8 styles</span><span>Code</span><span>2025</span></div>
+          <span class="price">From €240</span>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="chead"><span class="n">TF-008</span><span class="tag">Display</span></div>
+        <div class="pair" data-w="900" data-s="125"><span class="a">W</span><span class="b">k</span></div>
+        <div class="cfoot">
+          <h3>Halbton Display</h3>
+          <div class="cmeta"><span>Display</span><span>6 styles</span><span>Poster</span><span>2024</span></div>
+          <span class="price">From €320</span>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="chead"><span class="n">TF-007</span><span class="tag">Grotesk</span></div>
+        <div class="pair" data-w="300" data-s="88"><span class="a">G</span><span class="b">y</span></div>
+        <div class="cfoot">
+          <h3>Neue Ostend</h3>
+          <div class="cmeta"><span>Grotesk</span><span>14 styles</span><span>Italics</span><span>2024</span></div>
+          <span class="price">From €280</span>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="chead"><span class="n">TF-006</span><span class="tag">Variable</span></div>
+        <div class="pair" data-w="650" data-s="62"><span class="a">S</span><span class="b">z</span></div>
+        <div class="cfoot">
+          <h3>Tramline Sans</h3>
+          <div class="cmeta"><span>Grotesk</span><span>20 styles</span><span>3 axes</span><span>2023</span></div>
+          <span class="price">From €300</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══ SPECIMEN LINES ════════════════════════════════════ -->
+  <section aria-labelledby="sl-h">
+    <div class="slug">
+      <span class="sq"></span>
+      <h2 id="sl-h">Section 03 — Specimen Lines</h2>
+      <p>Hover to shift the weight axis</p>
+    </div>
+    <div class="strip">
+      <a href="./specimen.html" data-w="180"><span class="line" style="font-weight:200;font-stretch:118%">Handgloves at eight in the morning</span><span class="lm"><span>Voltaik Grotesk Thin</span><span>Wght 200</span><span>Wdth 118</span></span></a>
+      <a href="./typefaces.html" data-w="500"><span class="line" style="font-weight:500;font-stretch:96%">Cadmium, phosphor, tungsten &amp; zinc</span><span class="lm"><span>Ferrite Text Medium</span><span>Wght 500</span><span>Opsz 14</span></span></a>
+      <a href="./typefaces.html" data-w="900"><span class="line" style="font-weight:900;font-stretch:124%">SHIPPING FORECAST — DOGGER, FISHER</span><span class="lm"><span>Halbton Display Black</span><span>Wght 900</span><span>Wdth 124</span></span></a>
+      <a href="./specimen.html" data-w="400"><span class="line" style="font-weight:400;font-stretch:70%">Narrow measures for narrow columns</span><span class="lm"><span>Tramline Sans Condensed</span><span>Wght 400</span><span>Wdth 70</span></span></a>
+    </div>
+  </section>
+
+  <!-- ══ MANIFESTO ═════════════════════════════════════════ -->
+  <section class="manifesto" aria-labelledby="man-h">
+    <div class="slug">
+      <span class="sq"></span>
+      <h2 id="man-h">Section 04 — Manifesto, Third Revision</h2>
+      <p>Set in Voltaik Grotesk 12.5 / 20</p>
+    </div>
+    <div class="mtop">
+      <h3 id="man-h2">Type is <s>decoration</s> infrastructure.</h3>
+      <div class="yr">Rev. 03<br>June 2025</div>
+    </div>
+    <div class="cols">
+      <p>Every typeface we release has to survive a bad printer, a cheap phone and an art director in a hurry. That is the whole test. If a letterform only works at 400&nbsp;pt on a black background in a portfolio shot, it is a poster, not a typeface, and we are not in the poster business.</p>
+      <p>We draw in <b>units of 1000</b> and we space by eye. Auto-spacing gets us to eighty per cent in an afternoon; the last twenty per cent takes six weeks and is the only part anyone actually notices. A kerning table that has never been read aloud in a real sentence is a table of guesses.</p>
+      <p><span class="sc">On variability.</span> A variable font is a promise that every instance between the masters is usable. Most are not. We ship intermediate masters at wght 400 and wght 700 even when the interpolation looks clean, because clean at 200&nbsp;pt is not clean at 11&nbsp;pt with hinting off.</p>
+      <p>Our families carry <b>Latin Extended, Greek and Cyrillic</b> as standard, drawn by native readers, reviewed by two of them. We would rather delay a release by a season than ship a Cyrillic <i>к</i> that a Bulgarian designer has to apologise for.</p>
+      <p><span class="sc">On pricing.</span> €280 per weight, per platform, permanent. No subscription, no page-view metering, no clause that lets us re-price your back catalogue in three years. If your company grows past 250 people you buy an upgrade, once, and we send you the new masters.</p>
+      <p>Trials are the complete font, not a crippled subset. You get all glyphs, all features, all axes, for fourteen days. We think a foundry that hides its <i>ß</i> behind a paywall does not believe in its own <i>ß</i>.</p>
+      <p><span class="sc">On revisions.</span> Buy a family once and every revision of it is yours. Voltaik Grotesk has shipped four times since 2019; owners of version 1.0 have version 2.0 in their account this morning, with a diff sheet showing all 41 redrawn glyphs.</p>
+      <p>We do not do brand exclusivity deals that pull a public family off sale. If it shipped, it stays available. Twelve foundries did that in the last decade and every one of them left a designer holding a licence for a font that no longer exists.</p>
+      <p><b>Two people, one drawing table each.</b> That is the whole company. It means we are slow, and it means the person who answers your licensing email is the person who drew the <i>g</i> you are asking about.</p>
+    </div>
+  </section>
+
+  <!-- ══ STATS ═════════════════════════════════════════════ -->
+  <section class="stats" aria-label="Foundry in numbers">
+    <div class="rv"><b class="num">28<sup>◆</sup></b><span>Families in catalogue</span></div>
+    <div class="rv"><b class="num">214</b><span>Individual styles drawn</span></div>
+    <div class="rv"><b class="num">1 <span style="font-size:.4em">/</span> 41</b><span>Charset · glyphs per style 1,041</span></div>
+    <div class="rv"><b class="num">€280</b><span>Base licence, per weight</span></div>
+  </section>
+
+  <section style="padding:34px 0 44px" class="g12">
+    <div style="grid-column:1/5">
+      <svg class="reg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="10" y1="0" x2="10" y2="20"/><line x1="0" y1="10" x2="20" y2="10"/></svg>
+      <p class="mono" style="margin-top:10px;color:var(--ink-40)">Colophon</p>
+      <p style="margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--ink-60)">This site is set entirely in Voltaik Grotesk and Kessler Mono. Rules are hairlines at 1&nbsp;px, the column grid is twelve wide with a 24&nbsp;px baseline, and nothing here is an image.</p>
+    </div>
+    <div style="grid-column:6/13">
+      <p class="mono" style="color:var(--ink-40)">Next</p>
+      <a href="./typefaces.html" style="display:block;margin-top:8px;font-size:clamp(28px,5.6vw,74px);line-height:.9;font-weight:800;letter-spacing:-.05em;font-stretch:120%;text-transform:uppercase" onmouseover="this.style.color='#ff2d00'" onmouseout="this.style.color=''">The Catalogue →</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="crops" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="fgrid">
+    <div class="fbig">
+      <h4>Set it<br>properly.</h4>
+      <p>Voltaik Type Foundry · Prenzlauer Allee 44, 10405 Berlin · Rua da Boavista 112, 1200-069 Lisbon. Trials, licences and custom commissions answered within two working days by an actual human.</p>
+    </div>
+    <div class="fcol">
+      <h5>Catalogue</h5>
+      <a href="./typefaces.html">All typefaces</a>
+      <a href="./specimen.html">Voltaik Grotesk</a>
+      <a href="./typefaces.html">Variable families</a>
+      <a href="./typefaces.html">Trials</a>
+    </div>
+    <div class="fcol">
+      <h5>Foundry</h5>
+      <a href="./foundry.html">About &amp; timeline</a>
+      <a href="./foundry.html">How we draw</a>
+      <a href="./foundry.html">Custom work</a>
+      <a href="./licensing.html">Licensing</a>
+    </div>
+    <div class="fcol">
+      <h5>Contact</h5>
+      <p>studio@voltaik.type</p>
+      <p>+49 30 5544 8120</p>
+      <p>Mon–Thu 10–18 CET</p>
+    </div>
+  </div>
+  <div class="fbar">
+    <svg class="reg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="10" y1="0" x2="10" y2="20"/><line x1="0" y1="10" x2="20" y2="10"/></svg>
+    <span>© 2014–2026 Voltaik Type Foundry GmbH</span>
+    <span>VAT DE <b class="num">311 902 447</b></span>
+    <span>Set in Voltaik Grotesk &amp; Kessler Mono</span>
+    <span style="margin-left:auto">Page <b>01 / 05</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── nav tools: grid + baseline toggles (in-memory only) ── */
+  var tG=document.getElementById('tGrid'), tB=document.getElementById('tBase');
+  if(tG) tG.addEventListener('click',function(){
+    var on=document.body.classList.toggle('nogrid');
+    tG.setAttribute('aria-pressed', on?'false':'true');
+    tG.textContent = on?'Grid off':'Grid';
+  });
+  if(tB) tB.addEventListener('click',function(){
+    var on=document.body.classList.toggle('baseline');
+    tB.setAttribute('aria-pressed', String(on));
+  });
+  var cart=document.getElementById('tCart');
+  if(cart) cart.addEventListener('click',function(){ window.location.href='./licensing.html'; });
+
+  /* ── ticker ── */
+  var items=['Voltaik Grotesk 2.0 — out now','◆','41 glyphs redrawn','◆','Free 14-day trials','◆','Kessler Mono 1.3 ships with 6 code ligature sets','◆','€280 per weight','◆','New: Cyrillic for Ferrite Text','◆','Studio open for custom commissions Q1 2027','◆'];
+  var track=document.getElementById('track');
+  if(track){
+    var html='';
+    for(var r=0;r<2;r++){ for(var i=0;i<items.length;i++){ html+='<span>'+(items[i]==='◆'?'<b>◆</b>':items[i])+'</span>'; } }
+    track.innerHTML=html;
+  }
+
+  /* ── SIGNATURE: the mutating hero word ────────────────────
+     wght / wdth / tracking are driven by pointer x-y over the
+     word, and by scroll depth when the pointer is idle.      */
+  var word=document.getElementById('word'), box=document.querySelector('.wordbox');
+  var axW=document.getElementById('axW'), axS=document.getElementById('axS'),
+      axT=document.getElementById('axT'), axO=document.getElementById('axO'),
+      barW=document.getElementById('barW'), barS=document.getElementById('barS'),
+      barT=document.getElementById('barT'), barO=document.getElementById('barO');
+
+  if(word){
+    /* split into spans so hovered letters can go red */
+    var txt=word.textContent.trim(); word.textContent='';
+    for(var c=0;c<txt.length;c++){
+      var s=document.createElement('span'); s.className='ch'; s.textContent=txt[c]; word.appendChild(s);
+    }
+    var chars=word.querySelectorAll('.ch');
+
+    var cur={w:900,s:125,t:-0.055}, tgt={w:900,s:125,t:-0.055}, raf=null;
+
+    function paint(){
+      word.style.fontVariationSettings = '"wght" '+cur.w.toFixed(0)+', "wdth" '+cur.s.toFixed(0);
+      word.style.letterSpacing = cur.t.toFixed(4)+'em';
+      if(axW){ axW.textContent=cur.w.toFixed(0); barW.style.width=((cur.w-100)/800*100)+'%'; }
+      if(axS){ axS.textContent=cur.s.toFixed(0); barS.style.width=((cur.s-62)/63*100)+'%'; }
+      if(axT){ axT.textContent=(cur.t<0?'−':'+')+Math.abs(cur.t).toFixed(3)+' em'; barT.style.width=((cur.t+0.09)/0.13*100)+'%'; }
+      if(axO){
+        var op = cur.w>700?'Display 96 pt':(cur.w>420?'Text 24 pt':'Caption 11 pt');
+        axO.textContent=op; barO.style.width=((cur.w-100)/800*100)+'%';
+      }
+    }
+    function loop(){
+      cur.w += (tgt.w-cur.w)*0.12;
+      cur.s += (tgt.s-cur.s)*0.12;
+      cur.t += (tgt.t-cur.t)*0.12;
+      paint();
+      if(Math.abs(tgt.w-cur.w)>0.4||Math.abs(tgt.s-cur.s)>0.2||Math.abs(tgt.t-cur.t)>0.0004){ raf=requestAnimationFrame(loop); }
+      else { raf=null; cur.w=tgt.w; cur.s=tgt.s; cur.t=tgt.t; paint(); }
+    }
+    function go(){ if(RM){ cur.w=tgt.w;cur.s=tgt.s;cur.t=tgt.t;paint(); return;} if(!raf) raf=requestAnimationFrame(loop); }
+
+    var pointerActive=false, idleT=null;
+    function onMove(e){
+      var r=box.getBoundingClientRect();
+      var x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+      var y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+      tgt.w = 100 + x*800;
+      tgt.s = 125 - y*63;
+      tgt.t = -0.075 + x*0.10;
+      pointerActive=true;
+      clearTimeout(idleT); idleT=setTimeout(function(){pointerActive=false;},1400);
+      /* nearest letter goes red */
+      var best=null,bd=1e9;
+      for(var i=0;i<chars.length;i++){
+        var cr=chars[i].getBoundingClientRect(), d=Math.abs((cr.left+cr.width/2)-e.clientX);
+        chars[i].classList.remove('hot');
+        if(d<bd){bd=d;best=chars[i];}
+      }
+      if(best) best.classList.add('hot');
+      go();
+    }
+    box.addEventListener('pointermove',onMove);
+    box.addEventListener('pointerleave',function(){
+      for(var i=0;i<chars.length;i++) chars[i].classList.remove('hot');
+      pointerActive=false; onScroll();
+    });
+
+    function onScroll(){
+      if(pointerActive) return;
+      var y=window.scrollY||0, h=window.innerHeight||800;
+      var p=Math.min(1,y/(h*0.9));
+      tgt.w = 900 - p*720;
+      tgt.s = 125 - p*58;
+      tgt.t = -0.055 + p*0.075;
+      go();
+    }
+    window.addEventListener('scroll',onScroll,{passive:true});
+    paint();
+  }
+
+  /* ── release cards: letterform pair morphs on hover ── */
+  document.querySelectorAll('.card').forEach(function(card){
+    var pair=card.querySelector('.pair'); if(!pair) return;
+    var w=pair.getAttribute('data-w')||'400', s=pair.getAttribute('data-s')||'100';
+    var a=pair.querySelector('.a'), b=pair.querySelector('.b');
+    card.addEventListener('pointerenter',function(){
+      a.style.fontVariationSettings='"wght" '+w+', "wdth" '+s;
+      b.style.fontVariationSettings='"wght" '+(1000-parseInt(w,10))+', "wdth" '+(187-parseInt(s,10));
+    });
+    card.addEventListener('pointerleave',function(){
+      a.style.fontVariationSettings=''; b.style.fontVariationSettings='';
+    });
+  });
+
+  /* ── specimen strip: weight swap on hover ── */
+  document.querySelectorAll('.strip a').forEach(function(a){
+    var line=a.querySelector('.line'), w=a.getAttribute('data-w');
+    a.addEventListener('pointerenter',function(){ line.style.fontVariationSettings='"wght" '+w+', "wdth" 125'; });
+    a.addEventListener('pointerleave',function(){ line.style.fontVariationSettings=''; });
+  });
+
+  /* ── reveals ── */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+    },{rootMargin:'0px 0px -8% 0px',threshold:0.06});
+    document.querySelectorAll('.rv,.wipe').forEach(function(el,i){
+      el.style.transitionDelay=(i%4)*70+'ms'; io.observe(el);
+    });
+  } else {
+    document.querySelectorAll('.rv,.wipe').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>

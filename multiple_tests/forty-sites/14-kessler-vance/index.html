@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KESSLER &amp; VANCE — Discreet Inquiries</title>
+<meta name="description" content="Kessler &amp; Vance, private inquiries. Fourth floor, Ardmore Building. Est. 1946.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0c0b0a;
+  --coal:#141210;
+  --slab:#1b1815;
+  --bone:#e6e1d4;
+  --blood:#a51c11;
+  --dust:rgba(230,225,212,.52);
+  --hair:rgba(230,225,212,.18);
+  --lamp:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{
+  background:var(--night);color:var(--bone);
+  font-family:"Courier Prime","Courier New",ui-monospace,monospace;
+  font-size:15px;line-height:1.72;overflow-x:hidden;position:relative;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background-image:radial-gradient(circle at 1px 1px, rgba(0,0,0,.62) 1px, transparent 1.5px);
+  background-size:4px 4px;mix-blend-mode:multiply;opacity:.85;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:9997;pointer-events:none;
+  background:radial-gradient(ellipse 120% 90% at 50% 42%, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 72%, rgba(0,0,0,.92) 100%);
+  transition:opacity .6s;
+}
+body.lit::after{opacity:.55}
+::selection{background:var(--blood);color:var(--bone)}
+h1,h2,h3,h4,.cond{font-family:"Oswald","Haettenschweiler","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;line-height:.94;letter-spacing:.01em}
+a{color:inherit}
+svg,canvas{display:block}
+.wrap{max-width:1420px;margin:0 auto;padding:0 clamp(16px,3.2vw,40px)}
+:focus-visible{outline:2px solid var(--blood);outline-offset:3px}
+
+/* ---------- blinds ---------- */
+.blinds{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.blinds i{
+  position:absolute;inset:-30% -20%;
+  background:repeating-linear-gradient(9deg,
+    rgba(230,225,212,.085) 0px, rgba(230,225,212,.085) 12px,
+    rgba(0,0,0,0) 12px, rgba(0,0,0,0) 52px);
+  transform:skewY(-6deg);
+  opacity:calc(.55 + var(--lamp)*.6);
+  transition:opacity .6s;
+}
+body.lit{--lamp:1}
+
+/* ---------- masthead ---------- */
+.mast{position:sticky;top:0;z-index:600;background:rgba(8,7,6,.94);border-bottom:1px solid var(--hair);backdrop-filter:blur(3px)}
+.mast-in{display:flex;align-items:center;gap:18px;max-width:1420px;margin:0 auto;padding:9px clamp(16px,3.2vw,40px)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;flex:0 0 auto}
+.logo .kv{width:38px;height:38px;background:var(--blood);display:grid;place-items:center;font-family:"Oswald",sans-serif;font-weight:700;font-size:15px;letter-spacing:-.02em;color:var(--bone);flex:0 0 auto}
+.logo .nm{font-family:"Oswald",sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(14px,1.6vw,19px);letter-spacing:.09em;line-height:1}
+.logo .sub{font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--dust);margin-top:4px;font-family:"Courier Prime",monospace}
+nav.main{margin-left:auto;display:flex;gap:2px}
+nav.main a{
+  text-decoration:none;font-family:"Oswald",sans-serif;font-weight:500;text-transform:uppercase;
+  font-size:12px;letter-spacing:.2em;padding:12px 16px;color:var(--dust);position:relative;
+}
+nav.main a:hover{color:var(--bone)}
+nav.main a::after{content:"";position:absolute;left:16px;right:16px;bottom:6px;height:2px;background:var(--blood);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+nav.main a:hover::after{transform:scaleX(1)}
+nav.main a[aria-current="page"]{color:var(--bone)}
+nav.main a[aria-current="page"]::after{transform:scaleX(1)}
+.navtoggle{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;border-bottom:1px solid var(--hair);background:linear-gradient(180deg,#0a0908,#16130f 60%,#0d0b0a)}
+.hero .wrap{position:relative;z-index:3;display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:clamp(24px,4vw,64px);padding-top:clamp(28px,5vw,70px);padding-bottom:clamp(28px,5vw,70px);align-items:center}
+.door{position:relative;aspect-ratio:5/8;max-width:440px;width:100%;justify-self:center}
+.door svg{width:100%;height:100%}
+.glass{
+  position:absolute;left:11%;top:9.5%;width:78%;height:47%;
+  background:linear-gradient(160deg, rgba(224,214,186,.14), rgba(190,180,150,.07));
+  overflow:hidden;
+}
+.glass .fig{position:absolute;left:50%;bottom:-6%;width:52%;transform:translateX(-50%);filter:blur(7px);opacity:.5;animation:pace 17s ease-in-out infinite}
+@keyframes pace{0%,100%{transform:translateX(-160%) scale(.9)}42%{transform:translateX(-42%) scale(1.02)}56%{transform:translateX(-38%) scale(1.02)}}
+.glass .frost{position:absolute;inset:0;backdrop-filter:blur(6px);background:
+  repeating-linear-gradient(112deg, rgba(255,255,255,.05) 0 2px, rgba(255,255,255,0) 2px 7px),
+  radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.10), transparent 60%)}
+.doortext{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:4;padding:8px}
+.doortext .l1{font-family:"Oswald",sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(15px,2.6vw,28px);letter-spacing:.06em;color:#0f0d0b;text-shadow:0 1px 0 rgba(255,255,255,.18)}
+.doortext .l2{font-size:clamp(8px,1.1vw,11px);letter-spacing:.34em;text-transform:uppercase;color:#151210;margin-top:8px}
+.doortext .rule{height:2px;background:#141110;margin:9px auto;width:70%}
+.doortext .l3{font-size:clamp(8px,1vw,10px);letter-spacing:.3em;text-transform:uppercase;color:#1b1714}
+.cord{position:absolute;right:6%;top:0;width:2px;height:26%;background:linear-gradient(180deg,var(--dust),rgba(230,225,212,.35));z-index:6;border:0;padding:0;cursor:pointer;transition:height .18s}
+.cord::after{content:"";position:absolute;left:-5px;bottom:-12px;width:12px;height:16px;background:var(--bone);opacity:.75}
+.cord:hover{height:29%}
+.cordlabel{position:absolute;right:calc(6% + 18px);top:14%;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--dust);z-index:6;writing-mode:vertical-rl}
+
+.pitch h1{font-size:clamp(34px,6.4vw,88px);line-height:.86;letter-spacing:-.005em}
+.pitch h1 em{font-style:normal;color:var(--blood)}
+.kicker{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:var(--dust);margin-bottom:18px;display:flex;gap:16px;flex-wrap:wrap}
+.kicker span:last-child{margin-left:auto}
+.pitch p{max-width:62ch;margin-top:22px;font-size:15px}
+.pitch p + p{margin-top:14px}
+.pitch .sign{margin-top:26px;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.pitch .sign svg{width:190px;height:56px}
+.pitch .sign .who{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dust);line-height:1.9}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+  font-family:"Oswald",sans-serif;font-weight:500;text-transform:uppercase;font-size:12px;letter-spacing:.22em;
+  padding:13px 20px;border:1px solid var(--bone);color:var(--bone);background:transparent;cursor:pointer;
+}
+.btn:hover{background:var(--bone);color:var(--night)}
+.btn.red{background:var(--blood);border-color:var(--blood)}
+.btn.red:hover{background:var(--bone);border-color:var(--bone);color:var(--night)}
+
+/* ---------- smoke ---------- */
+.smoke{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;mix-blend-mode:screen;opacity:.5}
+.smoke b{position:absolute;display:block;width:46vmax;height:46vmax;border-radius:50%;filter:blur(58px);
+  background:radial-gradient(circle, rgba(230,225,212,.14), rgba(230,225,212,0) 65%);animation:drift 34s linear infinite}
+.smoke b:nth-child(2){animation-duration:47s;animation-delay:-12s;opacity:.7}
+.smoke b:nth-child(3){animation-duration:61s;animation-delay:-30s;opacity:.5}
+@keyframes drift{
+  0%{transform:translate(-30%,110%) scale(.7)}
+  100%{transform:translate(70%,-60%) scale(1.5)}
+}
+
+/* ---------- section furniture ---------- */
+.sec{position:relative;border-bottom:1px solid var(--hair);padding:clamp(38px,6vw,88px) 0}
+.sec.dark{background:#0a0908}
+.sechead{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,40px);position:relative;z-index:3}
+.sechead h2{font-size:clamp(24px,4vw,52px)}
+.sechead .no{font-family:"Oswald",sans-serif;font-weight:300;font-size:clamp(30px,5vw,64px);color:var(--blood);line-height:.8}
+.sechead .note{margin-left:auto;max-width:38ch;font-size:12.5px;color:var(--dust);border-left:2px solid var(--blood);padding-left:14px;line-height:1.65}
+
+/* window + rain */
+.winrow{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(20px,3vw,48px);align-items:stretch;position:relative;z-index:3}
+.window{position:relative;border:14px solid #17140f;background:#05060a;box-shadow:inset 0 0 60px rgba(0,0,0,.9);min-height:340px;overflow:hidden}
+.window canvas{position:absolute;inset:0;width:100%;height:100%}
+.window .mull{position:absolute;inset:0;pointer-events:none}
+.window .mull::before,.window .mull::after{content:"";position:absolute;background:#17140f}
+.window .mull::before{left:50%;top:0;bottom:0;width:12px;transform:translateX(-50%)}
+.window .mull::after{top:44%;left:0;right:0;height:12px}
+.window .neon{position:absolute;left:8%;top:12%;font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(16px,2.4vw,30px);letter-spacing:.16em;color:#c8342a;text-shadow:0 0 18px rgba(200,52,42,.85);opacity:.85;animation:buzz 6s steps(1) infinite}
+@keyframes buzz{0%,86%,100%{opacity:.85}88%{opacity:.2}90%{opacity:.8}92%{opacity:.25}}
+.window .sill{position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(180deg,#221d17,#0d0b09)}
+.wintext h3{font-size:clamp(20px,2.6vw,34px);margin-bottom:14px}
+.wintext p{color:var(--dust);max-width:56ch}
+.wintext p+p{margin-top:12px}
+.wincontrols{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.wincontrols button{font-family:"Oswald",sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:10px 14px;background:transparent;border:1px solid var(--hair);color:var(--dust);cursor:pointer}
+.wincontrols button:hover,.wincontrols button[aria-pressed="true"]{border-color:var(--bone);color:var(--bone)}
+
+/* rates */
+.rates{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(20px,3vw,44px);position:relative;z-index:3}
+.card{background:var(--slab);border:1px solid var(--hair);padding:clamp(18px,2.4vw,30px);position:relative}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px)}
+.card h3{font-size:clamp(16px,1.9vw,24px);margin-bottom:6px}
+.card .stamp{position:absolute;right:18px;top:14px;border:2px solid var(--blood);color:var(--blood);font-family:"Oswald",sans-serif;font-size:10px;letter-spacing:.2em;padding:5px 9px;transform:rotate(-9deg);text-transform:uppercase;opacity:.85}
+.ratelist{list-style:none;margin-top:16px}
+.ratelist li{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px dashed var(--hair);font-size:14px}
+.ratelist li b{font-weight:400;flex:0 0 auto}
+.ratelist li .dots{flex:1 1 auto;border-bottom:1px dotted rgba(230,225,212,.35);transform:translateY(-4px)}
+.ratelist li em{font-style:normal;font-family:"Oswald",sans-serif;font-weight:500;letter-spacing:.06em;font-size:16px;flex:0 0 auto}
+.ratelist li small{display:block;color:var(--dust);font-size:11.5px;letter-spacing:.04em;margin-top:3px}
+.fine{margin-top:18px;font-size:11.5px;color:var(--dust);line-height:1.7}
+.wontdo{list-style:none;font-size:13.5px}
+.wontdo li{padding:10px 0 10px 26px;border-bottom:1px solid var(--hair);position:relative}
+.wontdo li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:2px;background:var(--blood)}
+.wontdo li:last-child{border-bottom:0}
+
+/* hours strip */
+.hours{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--hair);position:relative;z-index:3}
+.hours div{padding:clamp(16px,2.2vw,28px) 18px;border-right:1px solid var(--hair)}
+.hours div:last-child{border-right:0}
+.hours .k{font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--dust)}
+.hours .v{font-family:"Oswald",sans-serif;font-weight:500;font-size:clamp(16px,2vw,24px);text-transform:uppercase;margin-top:8px;letter-spacing:.04em}
+.hours .v b{color:var(--blood);font-weight:700}
+
+footer{padding:clamp(26px,4vw,52px) 0;position:relative;z-index:3}
+.foot{display:flex;flex-wrap:wrap;gap:14px 30px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust)}
+.foot span:last-child{margin-left:auto}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--bone)}
+
+@media (max-width:1000px){
+  .hero .wrap{grid-template-columns:1fr}
+  .door{max-width:340px}
+  .winrow,.rates{grid-template-columns:1fr}
+  .hours{grid-template-columns:repeat(2,1fr)}
+  .hours div:nth-child(2){border-right:0}
+  .hours div:nth-child(1),.hours div:nth-child(2){border-bottom:1px solid var(--hair)}
+}
+@media (max-width:820px){
+  nav.main{position:fixed;inset:57px 0 auto 0;background:#0a0908;flex-direction:column;display:none;border-bottom:1px solid var(--hair)}
+  nav.main.open{display:flex}
+  nav.main a{padding:15px clamp(16px,3.2vw,40px);border-top:1px solid var(--hair)}
+  .navtoggle{display:flex;flex-direction:column;gap:4px;margin-left:auto;background:none;border:1px solid var(--hair);padding:9px 11px;cursor:pointer}
+  .navtoggle i{display:block;width:20px;height:2px;background:var(--bone)}
+  .navtoggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:560px){ .hours{grid-template-columns:1fr}.hours div{border-right:0;border-bottom:1px solid var(--hair)} }
+@media (max-width:460px){
+  .mast-in{gap:10px}
+  .logo{gap:8px}
+  .logo .nm{letter-spacing:.02em}
+  .logo .sub{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <a class="logo" href="index.html" aria-label="Kessler and Vance, home">
+      <span class="kv" aria-hidden="true">K&amp;V</span>
+      <span><span class="nm">Kessler &amp; Vance</span><span class="sub">Discreet Inquiries · Est. 1946</span></span>
+    </a>
+    <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="mainnav"><span>Menu</span><i></i><i></i><i></i></button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <a href="index.html" aria-current="page">The Office</a>
+      <a href="cases.html">Case Files</a>
+      <a href="evidence.html">Evidence</a>
+      <a href="dossier.html">Dossier</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="blinds" aria-hidden="true"><i></i></div>
+  <div class="smoke" aria-hidden="true"><b style="left:-10%"></b><b style="left:30%"></b><b style="left:62%"></b></div>
+  <div class="wrap">
+    <div class="door">
+      <svg viewBox="0 0 250 400" role="img" aria-label="Office door with frosted glass panel reading Kessler and Vance, Discreet Inquiries, Room 412">
+        <rect width="250" height="400" fill="#1b1611"/>
+        <rect x="6" y="6" width="238" height="388" fill="none" stroke="#2b241c" stroke-width="3"/>
+        <rect x="22" y="30" width="206" height="196" fill="#0e0c0a"/>
+        <rect x="22" y="252" width="206" height="120" fill="#171310" stroke="#251f18" stroke-width="3"/>
+        <rect x="34" y="264" width="182" height="96" fill="none" stroke="#241d17" stroke-width="2"/>
+        <circle cx="214" cy="240" r="7" fill="#7d6a44"/>
+        <rect x="205" y="232" width="18" height="16" fill="#5f5136" opacity=".7"/>
+        <rect x="0" y="386" width="250" height="14" fill="#080706"/>
+        <rect x="0" y="380" width="250" height="8" fill="#b9ad86" opacity=".22"/>
+      </svg>
+      <div class="glass">
+        <svg class="fig" viewBox="0 0 100 160" aria-hidden="true">
+          <ellipse cx="50" cy="30" rx="19" ry="22" fill="#0a0908"/>
+          <path d="M18 160 C18 96 30 62 50 62 C70 62 82 96 82 160 Z" fill="#0a0908"/>
+          <rect x="26" y="6" width="48" height="12" rx="2" fill="#0a0908"/>
+          <rect x="14" y="16" width="72" height="6" rx="3" fill="#0a0908"/>
+        </svg>
+        <div class="frost"></div>
+        <div class="doortext">
+          <div class="l1">Kessler &amp; Vance</div>
+          <div class="l2">Discreet Inquiries</div>
+          <div class="rule"></div>
+          <div class="l3">Room 412 · Knock Once</div>
+        </div>
+      </div>
+      <button class="cord" id="cord" aria-pressed="false" aria-label="Pull the lamp cord to turn on the office light"></button>
+      <span class="cordlabel" aria-hidden="true">Pull</span>
+    </div>
+
+    <div class="pitch">
+      <p class="kicker"><span>Ardmore Building, 4th Floor</span><span>Lic. 4471-C</span><span id="clock">—</span></p>
+      <h1>We find what people<br>misplace. <em>Usually it's<br>the truth.</em></h1>
+      <p>Eleven years I carried a badge and a notebook, and the notebook was the honest one. Now the notebook is the whole business. Two desks, one telephone, a filing cabinet with a lock that actually works, and a window that looks out on the Ardmore's fire escape and about nine hundred people who all think nobody's watching.</p>
+      <p>Vance handles the paper — trusts, deeds, the four-hour marriages that turn up in probate. I handle the stairwells. Between us we've closed a hundred and thirty-eight files since the spring of '46, and we've never once told a client something we couldn't put in writing.</p>
+      <p>Bring your problem up four flights. If the light's on behind the glass, we're in.</p>
+      <div class="cta">
+        <a class="btn red" href="cases.html">Read the case files</a>
+        <a class="btn" href="dossier.html">Open a dossier</a>
+      </div>
+      <div class="sign">
+        <svg viewBox="0 0 220 60" aria-label="Signature of M. Kessler" role="img">
+          <path d="M8 46 C24 6 30 50 44 20 C52 4 54 48 66 30 C76 16 84 44 96 34 C104 27 100 16 110 18 C122 20 116 44 132 40 C150 36 148 14 164 20 C176 24 172 42 186 38 C196 35 200 24 212 26"
+                fill="none" stroke="#e6e1d4" stroke-width="2.4" stroke-linecap="round" opacity=".92"/>
+          <path d="M30 52 L200 50" fill="none" stroke="#a51c11" stroke-width="1.6" opacity=".7"/>
+        </svg>
+        <span class="who">M. Kessler, partner<br>Formerly, 9th Precinct</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" aria-labelledby="win-h">
+  <div class="blinds" aria-hidden="true"><i></i></div>
+  <div class="wrap">
+    <div class="sechead">
+      <span class="no">01</span>
+      <h2 id="win-h">The window, most nights</h2>
+      <p class="note">Fourth floor, north face. The Ardmore's neon sits one storey down and two windows over, and it has been failing on the letter R since August.</p>
+    </div>
+    <div class="winrow">
+      <div class="window" id="window">
+        <canvas id="rain" aria-hidden="true"></canvas>
+        <div class="neon" aria-hidden="true">ARDMO<span style="opacity:.35">R</span>E</div>
+        <div class="mull" aria-hidden="true"></div>
+        <div class="sill" aria-hidden="true"></div>
+      </div>
+      <div class="wintext">
+        <h3>Three in the morning is a witness</h3>
+        <p>Rain does half our work. People who won't talk in daylight talk in a doorway at three, when the water's coming off the awning in a sheet and the only cab on Delmore has its light off. Half the statements in our files were taken standing up, in weather, on the back of a laundry ticket.</p>
+        <p>The other half were taken here, in the client chair, which Vance bought at an estate sale and which squeaks in a way that tells you exactly when somebody has decided to lie.</p>
+        <div class="wincontrols" role="group" aria-label="Weather controls">
+          <button id="w-drizzle" aria-pressed="false">Drizzle</button>
+          <button id="w-steady" aria-pressed="true">Steady rain</button>
+          <button id="w-downpour" aria-pressed="false">Downpour</button>
+          <button id="w-lightning" aria-pressed="true">Lightning on</button>
+        </div>
+        <p style="margin-top:16px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dust)" id="raininfo">Steady rain · 180 drops · glass cold</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="rate-h">
+  <div class="wrap">
+    <div class="sechead">
+      <span class="no">02</span>
+      <h2 id="rate-h">What it costs</h2>
+      <p class="note">Rates as posted 1 January 1948. Retainer against the first week; the rest billed on the fifteenth and the last, itemised down to the streetcar fare.</p>
+    </div>
+    <div class="rates">
+      <div class="card">
+        <span class="stamp">Posted</span>
+        <h3>Schedule of fees</h3>
+        <ul class="ratelist">
+          <li><b>Day rate, one operative</b><span class="dots"></span><em>$25.00</em></li>
+          <li><b>Night rate, 8 p.m. to 6 a.m.</b><span class="dots"></span><em>$34.00</em></li>
+          <li><b>Two operatives, moving surveillance</b><span class="dots"></span><em>$58.00</em></li>
+          <li><b>Records search, county</b><span class="dots"></span><em>$12.00</em></li>
+          <li><b>Records search, three counties</b><span class="dots"></span><em>$30.00</em></li>
+          <li><b>Written report, notarised</b><span class="dots"></span><em>$8.50</em></li>
+          <li><b>Testimony, per court day</b><span class="dots"></span><em>$40.00</em></li>
+          <li><b>Mileage, per mile over ten</b><span class="dots"></span><em>$0.09</em></li>
+        </ul>
+        <p class="fine">Expenses at cost: film and developing, long distance, streetcar and cab, and the occasional drink bought for a doorman, which is entered in the ledger as <em>Information — beverage</em> and has never once been questioned by an auditor.</p>
+      </div>
+      <div class="card">
+        <h3>What we won't take</h3>
+        <ul class="wontdo">
+          <li>Divorce work where the object is a photograph rather than a fact.</li>
+          <li>Collections. There are men for that and we are not them.</li>
+          <li>Anything that ends with a person being frightened into signing.</li>
+          <li>Work against a client we've already carried. Loyalty runs one direction and it runs backward.</li>
+          <li>Cases where the client will not tell us the part they're ashamed of. That part is always the case.</li>
+        </ul>
+        <p class="fine">We take a retainer of one hundred dollars and we return what we don't burn through. Twice we've returned all of it and told the client to go home.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" aria-label="Office hours and contact">
+  <div class="wrap">
+    <div class="hours">
+      <div><p class="k">Office</p><p class="v">Ardmore Bldg.<br>Rm <b>412</b></p></div>
+      <div><p class="k">Hours</p><p class="v">Mon–Sat<br><b>9–6</b>, later by note</p></div>
+      <div><p class="k">Telephone</p><p class="v">GRaystone<br><b>7-2214</b></p></div>
+      <div><p class="k">After hours</p><p class="v">Slide it<br><b>under</b> the door</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="foot">
+      <span><a href="cases.html">Case files</a></span>
+      <span><a href="evidence.html">Evidence board</a></span>
+      <span><a href="dossier.html">Dossier 41-K</a></span>
+      <span>A fictional agency · no real persons or records</span>
+    </p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var nt=document.getElementById("navtoggle"),nv=document.getElementById("mainnav");
+  nt.addEventListener("click",function(){var o=nv.classList.toggle("open");nt.setAttribute("aria-expanded",o?"true":"false");});
+
+  /* lamp cord */
+  var cord=document.getElementById("cord");
+  cord.addEventListener("click",function(){
+    var lit=document.body.classList.toggle("lit");
+    cord.setAttribute("aria-pressed",lit?"true":"false");
+    cord.setAttribute("aria-label",lit?"Pull the lamp cord to turn off the office light":"Pull the lamp cord to turn on the office light");
+  });
+
+  /* office clock, 1948 hours */
+  var clock=document.getElementById("clock");
+  function tick(){
+    var d=new Date();
+    var h=d.getHours(),m=d.getMinutes();
+    var ap=h<12?"a.m.":"p.m.";
+    var hh=h%12; if(hh===0)hh=12;
+    clock.textContent=hh+":"+(m<10?"0":"")+m+" "+ap+" — office "+((h>=9&&h<18)?"open":"dark");
+  }
+  tick(); setInterval(tick,20000);
+
+  /* ---------- rain canvas ---------- */
+  var cv=document.getElementById("rain"),ctx=cv.getContext("2d"),win=document.getElementById("window");
+  var drops=[],splashes=[],W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1);
+  var mode={n:180,speed:1,len:16,name:"Steady rain"},lightning=true,flash=0,raf=null,visible=false;
+
+  function resize(){
+    var r=win.getBoundingClientRect();
+    W=Math.max(120,r.width); H=Math.max(120,r.height);
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    seed();
+  }
+  function seed(){
+    drops.length=0;
+    for(var i=0;i<mode.n;i++) drops.push(mk());
+    document.getElementById("raininfo").textContent=mode.name+" · "+mode.n+" drops · glass cold";
+  }
+  function mk(){
+    return {x:Math.random()*W,y:Math.random()*H,l:mode.len*(0.5+Math.random()),v:(2.6+Math.random()*3.4)*mode.speed,o:0.16+Math.random()*0.5};
+  }
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    /* wet glass wash */
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"rgba(24,30,40,.85)"); g.addColorStop(1,"rgba(8,10,14,.95)");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    /* street glow below */
+    var gg=ctx.createRadialGradient(W*0.22,H*1.02,10,W*0.22,H*1.02,H*0.9);
+    gg.addColorStop(0,"rgba(165,28,17,.30)"); gg.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=gg; ctx.fillRect(0,0,W,H);
+    var gb=ctx.createRadialGradient(W*0.82,H*0.86,6,W*0.82,H*0.86,H*0.7);
+    gb.addColorStop(0,"rgba(210,200,170,.18)"); gb.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=gb; ctx.fillRect(0,0,W,H);
+
+    if(flash>0){
+      ctx.fillStyle="rgba(220,225,235,"+(flash*0.5)+")";
+      ctx.fillRect(0,0,W,H);
+      flash-=0.06;
+    } else if(lightning && !reduce && Math.random()<0.0022){ flash=1; }
+
+    ctx.lineCap="round";
+    for(var i=0;i<drops.length;i++){
+      var d=drops[i];
+      ctx.strokeStyle="rgba(226,232,240,"+d.o+")";
+      ctx.lineWidth=d.v>4.6?1.5:1;
+      ctx.beginPath();
+      ctx.moveTo(d.x,d.y);
+      ctx.lineTo(d.x-d.v*0.5,d.y+d.l);
+      ctx.stroke();
+      d.y+=d.v*2.2; d.x-=d.v*0.55;
+      if(d.y>H){
+        splashes.push({x:d.x,y:H-2,r:1,a:.5});
+        d.x=Math.random()*(W*1.3); d.y=-20; d.v=(2.6+Math.random()*3.4)*mode.speed; d.l=mode.len*(0.5+Math.random());
+      }
+      if(d.x<-30){ d.x=W+Math.random()*40; d.y=Math.random()*H; }
+    }
+    for(var s=splashes.length-1;s>=0;s--){
+      var sp=splashes[s];
+      ctx.strokeStyle="rgba(226,232,240,"+sp.a+")";
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(sp.x,sp.y,sp.r,Math.PI,0); ctx.stroke();
+      sp.r+=0.9; sp.a-=0.06;
+      if(sp.a<=0) splashes.splice(s,1);
+    }
+    /* condensation streaks */
+    ctx.fillStyle="rgba(226,232,240,.05)";
+    for(var k=0;k<4;k++) ctx.fillRect((k*W/4)+((k%2)?18:44),0,2,H);
+
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){ if(!raf && visible && !document.hidden) raf=requestAnimationFrame(frame); }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=null; } }
+
+  var io=new IntersectionObserver(function(e){ visible=e[0].isIntersecting; visible?start():stop(); },{threshold:0.05});
+  io.observe(win);
+  document.addEventListener("visibilitychange",function(){ document.hidden?stop():start(); });
+  window.addEventListener("resize",function(){ resize(); });
+  resize();
+  if(reduce){ /* draw one static frame */ visible=true; frame(); stop(); }
+
+  var modes={
+    "w-drizzle":{n:90,speed:.65,len:11,name:"Drizzle"},
+    "w-steady":{n:180,speed:1,len:16,name:"Steady rain"},
+    "w-downpour":{n:340,speed:1.5,len:24,name:"Downpour"}
+  };
+  ["w-drizzle","w-steady","w-downpour"].forEach(function(id){
+    document.getElementById(id).addEventListener("click",function(){
+      ["w-drizzle","w-steady","w-downpour"].forEach(function(o){
+        document.getElementById(o).setAttribute("aria-pressed",o===id?"true":"false");
+      });
+      mode=modes[id]; seed();
+    });
+  });
+  var lb=document.getElementById("w-lightning");
+  lb.addEventListener("click",function(){
+    lightning=!lightning;
+    lb.setAttribute("aria-pressed",lightning?"true":"false");
+    lb.textContent=lightning?"Lightning on":"Lightning off";
+  });
+})();
+</script>
+</body>
+</html>

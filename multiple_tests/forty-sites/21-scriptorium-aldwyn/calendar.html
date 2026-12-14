@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Kalendar Wheel &mdash; Scriptorium of Aldwyn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vellum:#e8dcc0;--ink:#3a2a18;--ink-soft:#6b573c;--rubric:#b2310f;--vermilion:#c8401a;
+  --lapis:#1f3f8f;--lapis-deep:#142a63;--rule:#b9a887;--gold:#c9a13a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);font-family:"EB Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  font-size:18.5px;line-height:28px;overflow-x:hidden;
+  background:
+    radial-gradient(90% 60% at 50% -10%,rgba(255,251,235,.9),rgba(255,251,235,0) 60%),
+    radial-gradient(60% 60% at 10% 80%,rgba(150,120,70,.25),rgba(150,120,70,0) 60%),
+    linear-gradient(190deg,#e5d8b8,#e8dcc0 40%,#dac9a5);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:70;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='210' height='210'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='4'/><feColorMatrix type='saturate' values='0'/></filter><rect width='210' height='210' filter='url(%23g)' opacity='.5'/></svg>");
+  mix-blend-mode:multiply;opacity:.16;
+}
+:focus-visible{outline:2.5px solid var(--rubric);outline-offset:3px}
+a{color:var(--lapis)}
+
+.band{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(232,220,192,.97),rgba(228,214,182,.94));border-bottom:1.5px solid var(--ink)}
+.band-in{max-width:1480px;margin:0 auto;padding:8px 20px;display:flex;gap:18px;align-items:center}
+.sigil{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.sigil b{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:27px;line-height:1}
+.sigil small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);font-family:"Cormorant SC",Georgia,serif}
+nav.quire{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav.quire a{font-family:"Cormorant SC",Georgia,serif;font-size:15px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:7px 14px;border:1px solid transparent;position:relative}
+nav.quire a::before{content:"";position:absolute;left:6px;right:6px;bottom:4px;height:1px;background:rgba(58,42,24,.22)}
+nav.quire a:hover{color:var(--rubric);border-color:rgba(178,49,15,.45)}
+nav.quire a[aria-current="page"]{color:var(--rubric);border-color:var(--rubric);background:rgba(200,64,26,.08)}
+nav.quire a[aria-current="page"]::after{content:"";position:absolute;left:-1px;top:-1px;width:6px;height:6px;background:var(--rubric)}
+
+.intro{max-width:1480px;margin:0 auto;padding:22px 20px 4px;text-align:center}
+.intro .tag{font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--rubric);margin:0}
+h1{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:clamp(34px,5.4vw,62px);margin:4px 0 6px;line-height:1.03}
+.intro p.lede{margin:0 auto;max-width:62ch;font-style:italic;color:#4a3722}
+
+.rota{max-width:1480px;margin:10px auto 0;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:30px;align-items:start}
+
+.dialbox{position:relative;border:1.5px solid var(--ink);background:radial-gradient(60% 60% at 50% 42%,rgba(255,252,240,.9),rgba(214,198,162,.55));padding:8px;box-shadow:inset 0 0 40px rgba(120,95,50,.22),7px 8px 0 -3px rgba(58,42,24,.16)}
+.dialbox svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.dialbox svg.drag{cursor:grabbing}
+#wheelG{transition:transform .55s cubic-bezier(.22,.9,.26,1)}
+#wheelG.nosnap{transition:none}
+.dialhint{
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;padding:8px 4px 2px;
+  font-family:"Cormorant SC",Georgia,serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);
+}
+.dialhint kbd{font-family:"Cormorant SC",Georgia,serif;border:1px solid var(--ink);padding:1px 6px;background:rgba(255,252,240,.7)}
+.turnbtns{display:flex;gap:6px}
+.turnbtns button{
+  font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  background:rgba(255,252,240,.7);border:1px solid rgba(58,42,24,.45);color:var(--ink);padding:5px 12px;cursor:pointer;
+}
+.turnbtns button:hover{border-color:var(--rubric);color:var(--rubric)}
+
+/* month leaf */
+.leaf{border:1.5px solid var(--ink);background:linear-gradient(172deg,rgba(255,252,240,.85),rgba(214,198,162,.45));padding:20px 22px 24px;position:relative}
+.leaf::before{content:"";position:absolute;top:14px;bottom:14px;left:8px;border-left:1px solid rgba(178,49,15,.35)}
+.klrow{display:flex;gap:16px;align-items:flex-start}
+.klrow .kl{flex:0 0 auto}
+.klrow h2{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:clamp(30px,4vw,46px);margin:0;line-height:1}
+.klrow .lat{font-style:italic;color:var(--ink-soft);margin:2px 0 0;font-size:17px}
+.mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:16px 0 4px}
+.stat{border:1px solid rgba(58,42,24,.35);background:rgba(255,253,244,.55);padding:7px 10px}
+.stat b{display:block;font-family:"Cormorant SC",Georgia,serif;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+.stat span{font-size:19px;color:var(--lapis)}
+.daybar{height:9px;border:1px solid rgba(58,42,24,.4);margin-top:6px;background:repeating-linear-gradient(90deg,rgba(58,42,24,.12) 0 1px,transparent 1px 12px)}
+.daybar i{display:block;height:100%;background:linear-gradient(90deg,#e0a516,#c8401a);transition:width .5s ease}
+.labourtxt{margin:14px 0 0;font-size:18px}
+.feasts{margin:16px 0 0;border-top:2px solid var(--ink);padding-top:10px}
+.feasts h3{font-family:"Cormorant SC",Georgia,serif;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--rubric);margin:0 0 6px}
+.feasts ul{list-style:none;margin:0;padding:0}
+.feasts li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:6px 0;border-bottom:1px dotted rgba(58,42,24,.35);font-size:17px;line-height:25px}
+.feasts li:last-child{border-bottom:none}
+.feasts .dt{font-family:"Cormorant SC",Georgia,serif;font-size:12.5px;letter-spacing:.08em;color:var(--ink-soft);padding-top:4px;white-space:nowrap}
+.feasts li.major .nm{color:var(--rubric);font-variant:small-caps;letter-spacing:.03em;font-size:19px}
+.feasts li.major .dt{color:var(--rubric)}
+.feasts .gl{display:block;font-size:15px;font-style:italic;color:var(--ink-soft);line-height:22px}
+
+/* strip of all twelve */
+.strip-wrap{max-width:1480px;margin:30px auto 0;padding:0 20px}
+.strip-wrap h2.big{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:clamp(24px,3vw,36px);margin:0 0 8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 16px;scroll-snap-type:x proximity}
+.strip button{
+  scroll-snap-align:start;flex:0 0 148px;border:1px solid rgba(58,42,24,.45);background:rgba(255,252,240,.6);
+  padding:8px 8px 10px;cursor:pointer;color:var(--ink);text-align:left;transition:transform .18s,border-color .2s,background .2s;
+}
+.strip button:hover{transform:translateY(-4px);border-color:var(--rubric)}
+.strip button[aria-pressed="true"]{background:var(--ink);color:#f3e8cc;border-color:var(--ink)}
+.strip button[aria-pressed="true"] .sm{color:#d9c48c}
+.strip .nm2{display:block;font-family:"Cormorant SC",Georgia,serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.strip .sm{display:block;font-size:13.5px;font-style:italic;color:var(--ink-soft);line-height:19px;margin-top:2px}
+.strip svg{display:block;margin:4px 0}
+
+footer{border-top:1.5px solid var(--ink);margin-top:26px;background:linear-gradient(180deg,rgba(214,198,162,.35),rgba(190,170,128,.5))}
+.foot-in{max-width:1480px;margin:0 auto;padding:20px 20px 40px;font-size:15.5px;color:#4a3722;display:flex;gap:28px;flex-wrap:wrap}
+.foot-in b{font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--rubric);display:block}
+
+@media (max-width:1000px){.rota{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .band-in{padding:8px 12px}nav.quire{width:100%;margin-left:0}nav.quire a{padding:6px 9px;font-size:13px}
+  .intro,.rota,.strip-wrap{padding-left:12px;padding-right:12px}
+  .leaf{padding:16px 14px 18px}
+  .feasts li{grid-template-columns:64px minmax(0,1fr);gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  #wheelG{transition:none}
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-in">
+    <a class="sigil" href="index.html" aria-label="Scriptorium of Aldwyn, home">
+      <svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4f14"/><stop offset=".45" stop-color="#f6e3a4"/><stop offset=".7" stop-color="#c9a13a"/><stop offset="1" stop-color="#6d4f14"/></linearGradient></defs>
+        <path d="M2 3h30v36l-15-7-15 7z" fill="url(#sg)" stroke="#3a2a18" stroke-width="1.4"/>
+        <path d="M17 9v18M9 14l8 5 8-5" fill="none" stroke="#3a2a18" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="17" cy="30" r="2" fill="#b2310f"/>
+      </svg>
+      <span><b>Aldwyn</b><small>Scriptorium &middot; fd. 1103</small></span>
+    </a>
+    <nav class="quire" aria-label="Main">
+      <a href="index.html">The House</a>
+      <a href="pigments.html">Pigment Cupboard</a>
+      <a href="illuminate.html">The Illuminator</a>
+      <a href="calendar.html" aria-current="page">Kalendar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="intro">
+  <p class="tag">Folio 1r &middot; Kalendarium anni</p>
+  <h1>The Kalendar Wheel</h1>
+  <p class="lede">Twelve months turning on one pin: the labour proper to each, the sign the sun stands in, the length of the day at this latitude, and the feasts the house keeps. Turn the wheel by hand, or strike a month and it will come up to the pointer.</p>
+</div>
+
+<div class="rota">
+  <section class="dialbox" aria-label="The calendar wheel">
+    <svg id="dial" viewBox="0 0 720 720" role="application" aria-label="Rotating calendar dial. Use left and right arrow keys to turn it, Enter to open the month at the pointer." tabindex="0">
+      <defs>
+        <linearGradient id="goldR" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#6d4f14"/><stop offset=".35" stop-color="#f6e3a4"/><stop offset=".6" stop-color="#c9a13a"/><stop offset="1" stop-color="#7a5a18"/>
+        </linearGradient>
+        <radialGradient id="hub" cx=".38" cy=".32" r=".8">
+          <stop offset="0" stop-color="#fdf6e0"/><stop offset="1" stop-color="#ddcba3"/>
+        </radialGradient>
+      </defs>
+      <circle cx="360" cy="360" r="352" fill="none" stroke="#3a2a18" stroke-width="2"/>
+      <g id="wheelG"></g>
+      <!-- fixed pointer -->
+      <g id="pointer">
+        <path d="M360 6 L344 44 L376 44 Z" fill="#c8401a" stroke="#3a2a18" stroke-width="2"/>
+        <circle cx="360" cy="52" r="5" fill="url(#goldR)" stroke="#3a2a18" stroke-width="1.6"/>
+      </g>
+      <circle cx="360" cy="360" r="96" fill="url(#hub)" stroke="#3a2a18" stroke-width="2.5"/>
+      <g id="hubText"></g>
+    </svg>
+    <div class="dialhint">
+      <span>Drag to turn</span>
+      <span class="turnbtns">
+        <button type="button" id="prevM" aria-label="Previous month">&#8592; Back</button>
+        <button type="button" id="nextM" aria-label="Next month">Forward &#8594;</button>
+      </span>
+      <span><kbd>&#8592;</kbd> <kbd>&#8594;</kbd> when the wheel has focus</span>
+    </div>
+  </section>
+
+  <section class="leaf" aria-live="polite" aria-label="The month at the pointer">
+    <div class="klrow">
+      <span class="kl" id="klMark"></span>
+      <div>
+        <h2 id="mName">Ianuarius</h2>
+        <p class="lat" id="mLat">the month of the gate; the year turns its face both ways</p>
+      </div>
+    </div>
+    <div class="mstats">
+      <div class="stat"><b>Days</b><span id="mDays">31</span></div>
+      <div class="stat"><b>Sign</b><span id="mSign">Aquarius</span></div>
+      <div class="stat"><b>Golden number</b><span id="mGold">xiv</span></div>
+      <div class="stat" style="grid-column:span 2">
+        <b>Length of day at midmonth</b><span id="mLen">8 h 06 m</span>
+        <span class="daybar"><i id="mBar" style="width:30%"></i></span>
+      </div>
+    </div>
+    <p class="labourtxt" id="mLabour">&mdash;</p>
+    <div class="feasts">
+      <h3>Feasts kept in this house</h3>
+      <ul id="mFeasts"></ul>
+    </div>
+  </section>
+</div>
+
+<section class="strip-wrap" aria-labelledby="allm">
+  <h2 class="big" id="allm">The Twelve Labours, in order</h2>
+  <div class="strip" id="strip" role="group" aria-label="Choose a month"></div>
+</section>
+</main>
+
+<footer><div class="foot-in">
+  <div><b>Of the reckoning</b>Day-lengths measured by the prior&rsquo;s own scaphe on the south wall, and corrected twice since 1128. The house reckons the day from sunrise, not from midnight, whatever the bishop&rsquo;s clerks may prefer.</div>
+  <div><b>Of the red letters</b>A feast written in vermilion is kept with the full office and no work at the desks. A feast in brown is kept, but the quires still turn.</div>
+  <div><b>Of the wheel itself</b>Drawn on a single skin, 26 inches across, with the labours after the old Winchcombe pattern and the signs after nobody&rsquo;s pattern but Wilmot&rsquo;s.</div>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+
+var M=[
+{n:'Ianuarius',e:'January',d:31,sign:'Aquarius',gold:'xiv',len:8.1,
+ lat:'the month of the gate; the year turns its face both ways',
+ labour:'Feasting. The house eats the last of the salt beef and the prior reads the year&rsquo;s accounts aloud, which takes longer than the meal. No gold is laid: the air is too wet and the gesso will not take a face.',
+ short:'Feasting at table',
+ feasts:[['i Kal.','The Circuit of the Year',1,'The whole house processes the cloister with lights before Prime.'],
+         ['vi Id.','St Aldwyn, abbot &amp; founder',1,'Our own. Vermilion capitals throughout the office; the founder&rsquo;s psalter is brought out and turned three leaves.'],
+         ['xiv Kal. Feb.','Bregwine of the Ford',0,'A local hermit. Kept with one collect and no procession.']]},
+{n:'Februarius',e:'February',d:28,sign:'Pisces',gold:'iii',len:9.6,
+ lat:'the month of purging; the cold that cracks the ink-horn',
+ labour:'Warming. Two braziers are permitted in the scriptorium, no nearer than six feet to any desk, and the fire-watch is kept by the youngest. Ink is thinned with a little warm wine to keep it flowing.',
+ short:'Warming by the fire',
+ feasts:[['iv Non.','Candlemas &mdash; the Blessing of Lights',1,'Every candle used at the desks for the year is blessed at once. The rubricator keeps the shortest for fine work.'],
+         ['xvi Kal. Mar.','St Ruthild of the Marsh',1,'Patroness of the dye-pit. The woad vat is started on her eve and stinks until Lady Day.'],
+         ['vii Kal. Mar.','The Ember Fast',0,'Three days of thin soup and unusually careful lettering.']]},
+{n:'Martius',e:'March',d:31,sign:'Aries',gold:'xi',len:11.7,
+ lat:'the month of the ram; the ground lets go of the frost',
+ labour:'Pruning. The vine along the south wall is cut back to two eyes, and the prunings are burnt for the ash that goes into the lye for madder. Nothing in this house is thrown away twice.',
+ short:'Pruning the vine',
+ feasts:[['Kal.','The Opening of the Quires',0,'The winter&rsquo;s work is gathered, counted and shown to the precentor. Errors are noted in the margin and nowhere else.'],
+         ['xii Kal. Apr.','St Wilgith the Binder',1,'Patroness of sewn books. Thurstan takes the day and no one argues.'],
+         ['viii Kal. Apr.','Lady Day &mdash; the year&rsquo;s hinge',1,'The year is reckoned from this day. The rent-roll is read; the first gold of the season may be laid.']]},
+{n:'Aprilis',e:'April',d:30,sign:'Taurus',gold:'xix',len:13.8,
+ lat:'the month of opening; the skin dries well and the size runs sweet',
+ labour:'Gathering flowers. Ediva is sent for turnsole and cornflower for the pale washes, and comes back with far more than was asked, and is not scolded.',
+ short:'Gathering flowers',
+ feasts:[['iii Non.','St Cuthwin, maker of ink',1,'Our second founder in all but name. His receipt is read aloud from the stock book; every scribe boils a small pot.'],
+         ['xiv Kal. Mai.','The Blessing of the Calf-herd',0,'At Tarn Edge, in the rain, with the whole herd unimpressed.'],
+         ['iv Kal. Mai.','St Edgiva of the Clean Hands',0,'Invoked against lead-gripes. The white-slab is scoured on her day.']]},
+{n:'Maius',e:'May',d:31,sign:'Gemini',gold:'viii',len:15.6,
+ lat:'the month of the greater light; the best month for the laying of gold',
+ labour:'Hawking. The lord of the Ford rides out and the house is expected to admire him from the gate. The illuminators use the long light and lay gold from Prime to None without stopping.',
+ short:'Riding out with the hawk',
+ feasts:[['Non.','The Feast of the Burnished Leaf',1,'Invented here, kept nowhere else. The year&rsquo;s finest initial is set on the lectern and argued over for an hour.'],
+         ['xvii Kal. Iun.','St Osric of the Straight Line',0,'Patron of ruling. Brother Osric pretends not to notice.'],
+         ['x Kal. Iun.','Rogation &mdash; the beating of the bounds',0,'Forty acres walked, three boys thrown in the leat to remember the boundary by.']]},
+{n:'Iunius',e:'June',d:30,sign:'Cancer',gold:'xvi',len:16.6,
+ lat:'the month of the crab; the sun stands still and the ink dries too fast',
+ labour:'Mowing. The meadow that was the founding gift is cut, and every hand that can hold a scythe holds one, the scriptorium standing empty for four days &mdash; which is written into the rule and resented every year.',
+ short:'Mowing the meadow',
+ feasts:[['viii Id.','St Hild of Aldwyn, foundress',1,'The great feast of the house. Forty acres of hay, one psalter a year, and her name in gold on the first leaf of every book we make.'],
+         ['xiii Kal. Iul.','The Midsummer Watch',0,'Lamps in the cloister all night; the youngest keeps the ink from skinning over.'],
+         ['iii Kal. Iul.','St Gerent of the Reeds',0,'Patron of quills. The year&rsquo;s pinions are cut, hardened in hot sand, and counted.']]},
+{n:'Iulius',e:'July',d:31,sign:'Leo',gold:'v',len:16.1,
+ lat:'the month of the lion; the month in which nothing may be left wet',
+ labour:'Reaping. The corn is taken in. The scriptorium keeps half its hands, and those that stay work the early hours, the afternoon light through the north window being too flat and too hot for colour.',
+ short:'Reaping the corn',
+ feasts:[['vi Non.','The Translation of St Aldwyn',1,'His bones moved to the new chapel in 1131, in the presence of two bishops and one extremely bored mason.'],
+         ['xv Kal. Aug.','St Ingaret the Red',1,'Patroness of rubricators &mdash; and, since 1139, the name Sister Ingaret answers to whether or not it is hers.'],
+         ['v Kal. Aug.','The Dog Days begin',0,'No glair is made: it turns within a day. Gum only until Michaelmas.']]},
+{n:'Augustus',e:'August',d:31,sign:'Virgo',gold:'xiii',len:14.4,
+ lat:'the month of the threshing floor; dust everywhere, and dust is the enemy of size',
+ labour:'Threshing. The barn doors are shut against the scriptorium side for the whole month, and even so the gold picks up grit and has to be burnished twice.',
+ short:'Threshing the grain',
+ feasts:[['Kal.','Lammas &mdash; the first loaf',1,'A loaf of the new corn on the altar, and a smaller one, traditionally burnt, from the novices&rsquo; own baking.'],
+         ['xix Kal. Sep.','St Wilmot of the Steady Hand',0,'Not canonised anywhere but on this wheel, which Wilmot the Younger drew himself, and no one has painted out.'],
+         ['x Kal. Sep.','The Vellum Reckoning',0,'The year&rsquo;s skins are counted, graded and priced: flesh side, hair side, and the ones only fit for drafts.']]},
+{n:'September',e:'September',d:30,sign:'Libra',gold:'ii',len:12.3,
+ lat:'the month of the balance; day and night weighed against each other',
+ labour:'Treading the grapes. Thin wine, mostly for the ink and the infirmary. What reaches the table is described in the accounts as &lsquo;sufficient&rsquo;, which is the kindest word the cellarer has.',
+ short:'Treading the grapes',
+ feasts:[['iv Id.','The Flood Remembered',1,'For the night in 1119 when the water took thirty books. Kept with a reading of their titles, which takes some while.'],
+         ['xviii Kal. Oct.','Holy Cross &mdash; the Ember Fast',0,'Fast, and no colour laid but black and red.'],
+         ['iii Kal. Oct.','Michaelmas Eve',0,'Accounts closed, pigments bought at the fair, and the cupboard re-keyed.']]},
+{n:'October',e:'October',d:31,sign:'Scorpio',gold:'x',len:10.2,
+ lat:'the month of sowing; the galls are ripe on the hangers',
+ labour:'Sowing, and gathering galls. Every novice goes to the Bregwine oaks with a sack. A good year gives twelve pounds; 1143 gave four, and the ink of that year is pale and everybody says so.',
+ short:'Sowing the winter corn',
+ feasts:[['Kal.','St Remig of the Sack',0,'Blesses the gall harvest. The sacks are laid on the chapel step and no one is quite sure this is permitted.'],
+         ['vi Id.','The Ink-Boiling',1,'Nine days&rsquo; steeping begins. The whole house smells of iron and rain until the Kalends of November.'],
+         ['iv Kal. Nov.','Ss Simon &amp; Jude &mdash; the storm feast',0,'The roof is checked. It has needed checking since 1136.']]},
+{n:'November',e:'November',d:30,sign:'Sagittarius',gold:'xviii',len:8.5,
+ lat:'the month of the archer; the light fails at the ninth hour',
+ labour:'Knocking acorns for the swine. The herd is driven into the wood and fattened, and the house counts which beasts will not see Advent. The scriptorium works two leaves a day and not four.',
+ short:'Acorns for the swine',
+ feasts:[['Kal.','All Saints &mdash; the great red',1,'Every capital in the office is vermilion. It costs the house eleven pence and is worth it.'],
+         ['iv Non.','All Souls &mdash; the Names',1,'The obit roll read straight through: every benefactor since 1103, 412 names, and not one skipped.'],
+         ['xv Kal. Dec.','St Martin &mdash; the salting',0,'Beef salted, lamps refilled, and the first candles issued to the desks.']]},
+{n:'December',e:'December',d:31,sign:'Capricorn',gold:'vii',len:7.6,
+ lat:'the month of the goat; the shortest light and the longest office',
+ labour:'The killing of the pig, and the baking. Little copying is done after the eighth hour; instead the house mends bindings, pares quills for the spring, and listens to whoever can read aloud without stumbling.',
+ short:'Killing the pig',
+ feasts:[['iv Non.','The Advent Silence begins',0,'No speech at the desks at all. The work is said to improve; the temper does not.'],
+         ['ix Kal. Ian.','The O Antiphons',1,'Seven great capitals, one a night, each begun with an O and each a competition nobody admits to entering.'],
+         ['viii Kal. Ian.','The Nativity &mdash; gold on every leaf',1,'The one night the house burns wax and not tallow, and the one office where even the binder sings.']]}
+];
+
+/* zodiac glyphs in a 30x30 box */
+var ZOD={
+Aquarius:'M3,11 q4,-5 7,0 t7,0 t7,0 M3,19 q4,-5 7,0 t7,0 t7,0',
+Pisces:'M8,4 q-7,11 0,22 M20,4 q7,11 0,22 M3,15 h22',
+Aries:'M14,26 V10 q0,-7 -6,-7 q-5,0 -5,5 q0,4 3,5 M14,10 q0,-7 6,-7 q5,0 5,5 q0,4 -3,5',
+Taurus:'M14,26 a6,6 0 1,1 0.1,0 M5,4 q4,7 9,7 q5,0 9,-7',
+Gemini:'M6,4 v22 M20,4 v22 M3,6 h20 M3,24 h20',
+Cancer:'M4,11 q8,-7 17,-2 M7,9 a3.5,3.5 0 1,0 0.1,0 M24,19 q-8,7 -17,2 M21,21 a3.5,3.5 0 1,1 -0.1,0',
+Leo:'M9,24 a6,6 0 1,1 6,-6 v-6 a5,5 0 1,0 -8,-4 q-3,4 0,8 M15,18 q3,6 9,4',
+Virgo:'M4,6 v14 M4,8 q3,-4 5,0 v12 M9,8 q3,-4 5,0 v12 M14,10 q4,-2 6,3 q2,7 -4,9 q5,2 6,5',
+Libra:'M3,22 h22 M5,16 h7 q-3,-8 3,-8 q6,0 3,8 h7',
+Scorpio:'M3,6 v13 M3,8 q3,-4 5,0 v11 M8,8 q3,-4 5,0 v11 M13,10 q4,-3 6,2 v8 l5,-4 M24,16 l1,6 l-6,-1',
+Sagittarius:'M5,25 L23,7 M14,6 h10 v10 M11,15 l7,7',
+Capricorn:'M3,7 q4,-3 6,2 v11 M9,9 q4,-4 6,2 v6 q4,-6 8,-1 q3,5 -2,8 q-4,2 -6,-2'
+};
+/* labours: small line drawings, 60x60 */
+function labourIcon(i,col){
+  var c=col||'#3a2a18';
+  var base='<g fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var P=[
+  /* 0 feasting */ '<path d="M8 40h44M12 40v8h36v-8"/><circle cx="22" cy="16" r="6"/><path d="M16 40v-12q0-6 6-6t6 6v12"/><path d="M38 22v14M42 16v6q0 4-4 4M34 16v6"/>',
+  /* 1 fire */ '<circle cx="20" cy="16" r="6"/><path d="M14 44V30q0-6 6-6t6 6v14"/><path d="M40 46q-8-4-6-12 2 3 4 2-2-6 4-10 0 5 4 7 4 4 2 9-1 3-8 4z"/><path d="M32 48h20"/>',
+  /* 2 pruning */ '<circle cx="18" cy="14" r="6"/><path d="M12 44V26q0-6 6-6t6 6v18"/><path d="M24 26l10-6M34 20l6-4M34 20l4 6"/><path d="M46 46q-6-10 0-22M46 30q6 2 8-4M46 38q-6 0-8-6"/>',
+  /* 3 flowers */ '<circle cx="20" cy="14" r="6"/><path d="M14 44V26q0-6 6-6t6 6v18"/><path d="M26 30q8-4 14-12"/><circle cx="42" cy="16" r="4"/><path d="M42 20v12"/><circle cx="50" cy="26" r="3"/><path d="M50 29v9"/><path d="M34 46h22"/>',
+  /* 4 hawking */ '<path d="M10 44q6-14 20-14h14q6 0 8 6"/><path d="M18 44v6M40 44v6M24 30l4-10"/><circle cx="28" cy="14" r="5"/><path d="M32 16l10-4"/><path d="M42 12q4-4 8 0-4 2-4 6-4-2-4-6z"/>',
+  /* 5 mowing */ '<circle cx="18" cy="12" r="6"/><path d="M12 42V24q0-6 6-6t6 6v16"/><path d="M22 30l16 4"/><path d="M38 34q10 0 14-10"/><path d="M8 46h44M12 46l2-6M20 46l2-6M30 46l2-6"/>',
+  /* 6 reaping */ '<circle cx="16" cy="12" r="6"/><path d="M10 44V24q0-6 6-6t6 6v18"/><path d="M22 28l10 2q6 1 6-6"/><path d="M40 46V20M46 46V22M52 46V24M36 46h20"/>',
+  /* 7 threshing */ '<circle cx="18" cy="14" r="6"/><path d="M12 46V26q0-6 6-6t6 6v18"/><path d="M24 26l8-12M32 14l10 8M32 14l8-6"/><path d="M8 48h44"/><path d="M36 44q6-6 12-2"/>',
+  /* 8 grapes */ '<path d="M14 20h32l-4 20q-1 6-12 6t-12-6z"/><circle cx="24" cy="12" r="5"/><path d="M24 17v3"/><circle cx="38" cy="10" r="4"/><circle cx="44" cy="16" r="4"/><circle cx="34" cy="16" r="4"/><path d="M10 48h44"/>',
+  /* 9 sowing */ '<circle cx="20" cy="12" r="6"/><path d="M14 44V24q0-6 6-6t6 6v18"/><path d="M26 26q8 2 10 8"/><path d="M36 34q4 6 12 4"/><circle cx="44" cy="44" r="1.6"/><circle cx="50" cy="38" r="1.6"/><circle cx="38" cy="42" r="1.6"/><path d="M8 48h46"/>',
+  /* 10 acorns */ '<circle cx="16" cy="14" r="6"/><path d="M10 44V26q0-6 6-6t6 6v16"/><path d="M22 26l12-8M34 18v-8"/><path d="M40 46q-6-2-6-8t8-6q6 0 6 6t-8 8z"/><path d="M34 40h16"/><path d="M8 48h48"/>',
+  /* 11 pig */ '<circle cx="18" cy="14" r="6"/><path d="M12 42V24q0-6 6-6t6 6v14"/><path d="M24 26l10-4"/><path d="M34 38q0-10 10-10t12 8q1 8-8 10h-8q-6-2-6-8z"/><ellipse cx="56" cy="34" rx="3" ry="4"/><path d="M38 46v4M50 46v4"/>'
+  ];
+  return base+P[i]+'</g>';
+}
+
+var sel=0, rot=0, dragging=false, startAng=0, startRot=0, moved=false;
+var wheel=document.getElementById('wheelG'), dial=document.getElementById('dial');
+
+/* ---- build the wheel ---- */
+(function build(){
+  var s='',i,R=352;
+  /* rings */
+  s+='<circle cx="360" cy="360" r="348" fill="#efe5cb" stroke="#3a2a18" stroke-width="1.5"/>';
+  s+='<circle cx="360" cy="360" r="300" fill="#e5d7b4" stroke="#3a2a18" stroke-width="1.5"/>';
+  s+='<circle cx="360" cy="360" r="240" fill="#efe5cb" stroke="#3a2a18" stroke-width="1.5"/>';
+  s+='<circle cx="360" cy="360" r="176" fill="#e2d2ae" stroke="#3a2a18" stroke-width="1.5"/>';
+
+  /* day-length polar plot inside the innermost ring */
+  var pts=[];
+  for(i=0;i<12;i++){
+    var a=(i*30-90)*Math.PI/180, rr=100+((M[i].len-7)/10)*70;
+    pts.push([360+Math.cos(a)*rr,360+Math.sin(a)*rr]);
+  }
+  s+='<path d="M'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' L')+' Z" fill="rgba(224,165,22,.28)" stroke="#c8401a" stroke-width="2"/>';
+  for(i=0;i<12;i++)s+='<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="3.4" fill="#c8401a"/>';
+
+  for(i=0;i<12;i++){
+    var mid=i*30, a0=(mid-15-90)*Math.PI/180, a1=(mid+15-90)*Math.PI/180;
+    /* spokes */
+    s+='<line x1="'+(360+Math.cos(a0)*96).toFixed(1)+'" y1="'+(360+Math.sin(a0)*96).toFixed(1)+'" x2="'+
+       (360+Math.cos(a0)*348).toFixed(1)+'" y2="'+(360+Math.sin(a0)*348).toFixed(1)+'" stroke="#3a2a18" stroke-width="1.2" opacity=".6"/>';
+    /* hit sector */
+    var xa=360+Math.cos(a0)*348, ya=360+Math.sin(a0)*348, xb=360+Math.cos(a1)*348, yb=360+Math.sin(a1)*348;
+    var xc=360+Math.cos(a1)*96, yc=360+Math.sin(a1)*96, xd=360+Math.cos(a0)*96, yd=360+Math.sin(a0)*96;
+    s+='<g class="sect" data-i="'+i+'" tabindex="0" role="button" aria-label="'+M[i].e+', '+M[i].short+'">'+
+       '<path class="hot" d="M'+xd.toFixed(1)+','+yd.toFixed(1)+' L'+xa.toFixed(1)+','+ya.toFixed(1)+
+       ' A348,348 0 0,1 '+xb.toFixed(1)+','+yb.toFixed(1)+' L'+xc.toFixed(1)+','+yc.toFixed(1)+
+       ' A96,96 0 0,0 '+xd.toFixed(1)+','+yd.toFixed(1)+' Z" fill="transparent"/>';
+    /* month name on the outer ring */
+    var rotDeg=mid;
+    s+='<g transform="rotate('+rotDeg+' 360 360)">'+
+       '<text x="360" y="'+(360-320)+'" text-anchor="middle" font-family="Cormorant SC, Georgia, serif" font-size="25" letter-spacing="3" fill="#3a2a18">'+M[i].n.toUpperCase()+'</text>'+
+       '<text x="360" y="'+(360-296)+'" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-style="italic" font-size="16" fill="#6b573c">'+M[i].short+'</text>'+
+       /* labour icon */
+       '<g transform="translate(330,'+(360-272)+') scale(1)">'+labourIcon(i,'#3a2a18')+'</g>'+
+       /* zodiac */
+       '<g transform="translate(345,'+(360-222)+')">'+
+         '<circle cx="15" cy="15" r="21" fill="#1f3f8f" opacity=".12"/>'+
+         '<g fill="none" stroke="#1f3f8f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="'+ZOD[M[i].sign]+'"/></g>'+
+       '</g>'+
+       '<text x="360" y="'+(360-186)+'" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="15" fill="#b2310f">'+M[i].len.toFixed(1)+' hours light</text>'+
+       '</g>';
+    s+='</g>';
+  }
+  wheel.innerHTML=s;
+  wheel.querySelectorAll('.sect').forEach(function(el){
+    el.addEventListener('click',function(){if(!moved)select(+el.dataset.i);});
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();select(+el.dataset.i);}});
+    el.addEventListener('mouseenter',function(){el.querySelector('.hot').setAttribute('fill','rgba(200,64,26,.10)');});
+    el.addEventListener('mouseleave',function(){el.querySelector('.hot').setAttribute('fill',+el.dataset.i===sel?'rgba(31,63,143,.10)':'transparent');});
+  });
+})();
+
+/* ---- KL monogram ---- */
+function klMonogram(m){
+  return '<svg width="96" height="104" viewBox="0 0 96 104" role="img" aria-label="KL monogram for the kalends of '+m.e+'">'+
+  '<defs><linearGradient id="klg" x1="0" y1="0" x2="1" y2="1">'+
+  '<stop offset="0" stop-color="#6d4f14"/><stop offset=".4" stop-color="#f6e3a4"/><stop offset=".68" stop-color="#c9a13a"/><stop offset="1" stop-color="#7a5a18"/></linearGradient></defs>'+
+  '<rect x="2" y="2" width="92" height="100" fill="#1f3f8f" stroke="#3a2a18" stroke-width="2"/>'+
+  '<rect x="9" y="9" width="78" height="86" fill="none" stroke="#c8401a" stroke-width="2"/>'+
+  '<path d="M24 20 v64 M24 52 L52 20 M24 52 L54 84" fill="none" stroke="url(#klg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<path d="M62 20 v64 h20" fill="none" stroke="url(#klg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<circle cx="72" cy="30" r="4" fill="#c8401a" stroke="#3a2a18" stroke-width="1.4"/>'+
+  '<path d="M14 92 q10-6 18 0" fill="none" stroke="#e9e3cf" stroke-width="1.6"/>'+
+  '</svg>';
+}
+
+/* ---- strip ---- */
+var strip=document.getElementById('strip');
+M.forEach(function(m,i){
+  var b=document.createElement('button');
+  b.type='button';b.dataset.i=i;b.setAttribute('aria-pressed',i===0?'true':'false');
+  b.innerHTML='<span class="nm2">'+m.e+'</span><svg width="60" height="52" viewBox="0 0 60 52" aria-hidden="true">'+labourIcon(i,'#6b573c')+'</svg><span class="sm">'+m.short+'</span>';
+  b.addEventListener('click',function(){select(i);});
+  strip.appendChild(b);
+});
+
+/* ---- selection ---- */
+function select(i,noTurn){
+  sel=((i%12)+12)%12;
+  var m=M[sel];
+  if(!noTurn){
+    /* shortest way round to bring month sel under the pointer */
+    var target=-sel*30;
+    var cur=rot%360; if(cur>180)cur-=360; if(cur<-180)cur+=360;
+    var delta=target-cur; while(delta>180)delta-=360; while(delta<-180)delta+=360;
+    rot=cur+delta;
+    wheel.classList.remove('nosnap');
+    wheel.setAttribute('transform','rotate('+rot.toFixed(2)+' 360 360)');
+  }
+  document.getElementById('klMark').innerHTML=klMonogram(m);
+  document.getElementById('mName').innerHTML=m.n+' <span style="font-size:.6em;color:var(--ink-soft)">&middot; '+m.e+'</span>';
+  document.getElementById('mLat').textContent=m.lat;
+  document.getElementById('mDays').textContent=m.d;
+  document.getElementById('mSign').textContent=m.sign;
+  document.getElementById('mGold').textContent=m.gold;
+  var h=Math.floor(m.len),mn=Math.round((m.len-h)*60);
+  document.getElementById('mLen').textContent=h+' h '+(mn<10?'0':'')+mn+' m';
+  document.getElementById('mBar').style.width=Math.round((m.len/17)*100)+'%';
+  document.getElementById('mLabour').innerHTML=m.labour;
+  var ul=document.getElementById('mFeasts');ul.innerHTML='';
+  m.feasts.forEach(function(f){
+    var li=document.createElement('li');
+    if(f[2])li.className='major';
+    li.innerHTML='<span class="dt">'+f[0]+'</span><span><span class="nm">'+f[1]+'</span><span class="gl">'+f[3]+'</span></span>';
+    ul.appendChild(li);
+  });
+  strip.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.i===sel?'true':'false');});
+  wheel.querySelectorAll('.sect').forEach(function(el){
+    el.querySelector('.hot').setAttribute('fill',+el.dataset.i===sel?'rgba(31,63,143,.10)':'transparent');
+  });
+  document.getElementById('hubText').innerHTML=
+    '<text x="360" y="342" text-anchor="middle" font-family="Cormorant SC, Georgia, serif" font-size="15" letter-spacing="3" fill="#b2310f">KALENDS OF</text>'+
+    '<text x="360" y="376" text-anchor="middle" font-family="UnifrakturMaguntia, serif" font-size="30" fill="#3a2a18">'+m.e+'</text>'+
+    '<text x="360" y="400" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-style="italic" font-size="15" fill="#6b573c">'+m.d+' days &middot; '+m.sign+'</text>';
+}
+
+/* ---- drag to turn ---- */
+function angleOf(ev){
+  var r=dial.getBoundingClientRect();
+  var cx=r.left+r.width/2, cy=r.top+r.height/2;
+  return Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI;
+}
+dial.addEventListener('pointerdown',function(e){
+  dragging=true;moved=false;startAng=angleOf(e);startRot=rot;
+  dial.classList.add('drag');wheel.classList.add('nosnap');
+  dial.setPointerCapture&&dial.setPointerCapture(e.pointerId);
+});
+dial.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  var d=angleOf(e)-startAng;
+  if(Math.abs(d)>2)moved=true;
+  rot=startRot+d;
+  wheel.setAttribute('transform','rotate('+rot.toFixed(2)+' 360 360)');
+});
+function endDrag(){
+  if(!dragging)return;
+  dragging=false;dial.classList.remove('drag');
+  var idx=Math.round(-rot/30);
+  select(idx);
+  setTimeout(function(){moved=false;},60);
+}
+dial.addEventListener('pointerup',endDrag);
+dial.addEventListener('pointercancel',endDrag);
+dial.addEventListener('pointerleave',function(){if(dragging)endDrag();});
+
+dial.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'){e.preventDefault();select(sel+1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();select(sel-1);}
+});
+document.getElementById('nextM').addEventListener('click',function(){select(sel+1);});
+document.getElementById('prevM').addEventListener('click',function(){select(sel-1);});
+
+select(0,true);
+wheel.setAttribute('transform','rotate(0 360 360)');
+})();
+</script>
+</body>
+</html>

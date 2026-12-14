@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE COPPER LEDGER — The Composing Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe9dd;--ink:#000;--grey:#5d564c;--red:#b21d13;--rule:#0e0c0a;--stone:#ddd6c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Spectral","Times New Roman",serif;font-size:15px;line-height:1.34;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;opacity:.22}
+::selection{background:var(--red);color:var(--paper)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{position:absolute;left:8px;top:8px;background:#000;color:#efe9dd;padding:8px;z-index:120}
+.sheet{max-width:1700px;margin:0 auto;padding:12px 16px 50px}
+.runhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:3px solid var(--rule);padding-bottom:4px;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.runhead strong{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(20px,2.4vw,32px);
+  text-transform:uppercase;letter-spacing:-.01em;text-shadow:.6px 0 0 rgba(178,29,19,.3)}
+nav.ledger-nav{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;margin-bottom:10px}
+nav.ledger-nav a{text-decoration:none;padding:5px 14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  border-right:1px solid var(--rule);color:var(--ink)}
+nav.ledger-nav a:first-child{border-left:1px solid var(--rule)}
+nav.ledger-nav a:hover{background:var(--ink);color:var(--paper)}
+nav.ledger-nav a[aria-current="page"]{background:var(--red);color:var(--paper);font-weight:700}
+h1.pagetitle{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(26px,4vw,48px);margin:0 0 2px;line-height:.98;letter-spacing:-.015em}
+.intro{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:14px}
+.intro p{margin:0 0 .5em;font-size:13.4px;text-align:justify;hyphens:auto}
+.intro .rules{border:1px solid var(--rule);padding:8px 10px;font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11px;line-height:1.4}
+.intro .rules b{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:5px}
+.intro .rules li{margin-bottom:3px}
+.intro .rules ol{margin:0;padding-left:16px}
+
+/* ---------- workbench ---------- */
+.bench{display:grid;grid-template-columns:250px minmax(0,1fr) 268px;gap:14px;align-items:start}
+.bench>*{min-width:0}
+.panel{border:1px solid var(--rule);background:rgba(255,255,255,.13)}
+.panel > h2{font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:10.5px;letter-spacing:.22em;
+  text-transform:uppercase;margin:0;padding:5px 8px;border-bottom:1px solid var(--rule);background:var(--ink);color:var(--paper)}
+.panel .pad{padding:8px}
+/* rack */
+.rack{max-height:660px;overflow-y:auto}
+.rk{border:1px solid rgba(0,0,0,.6);background:var(--paper);padding:6px 7px;margin-bottom:7px;cursor:grab;
+  touch-action:none;position:relative}
+.rk:active{cursor:grabbing}
+.rk:hover{background:#f7f3ea;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.rk .rk-k{font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:8.6px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--red)}
+.rk .rk-h{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:14px;line-height:1.02;margin:2px 0 4px;text-transform:uppercase}
+.rk .rk-m{font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:9.5px;letter-spacing:.06em;
+  display:flex;justify-content:space-between;gap:6px;color:var(--grey);border-top:1px dotted rgba(0,0,0,.5);padding-top:3px}
+.imp{color:var(--red);letter-spacing:.06em}
+.rk .pic-tag{position:absolute;top:5px;right:5px;font-family:"Archivo Narrow",sans-serif;font-size:8px;
+  letter-spacing:.14em;border:1px solid var(--red);color:var(--red);padding:0 3px}
+.rk-empty{font-family:"Archivo Narrow",sans-serif;font-size:11px;text-align:center;color:var(--grey);padding:20px 6px;line-height:1.5}
+.rk-empty svg{width:52px;height:52px;display:block;margin:0 auto 6px;opacity:.5}
+.place-btn{display:none}
+/* stone */
+.stone-wrap{position:relative}
+.toolbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif}
+.toolbar button{font-size:10px;letter-spacing:.16em;text-transform:uppercase;background:none;border:1px solid var(--rule);
+  padding:4px 10px;cursor:pointer;font-family:inherit}
+.toolbar button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.toolbar button:disabled{opacity:.35;cursor:default}
+.toolbar button.prime{background:var(--red);border-color:var(--red);color:var(--paper);font-weight:700}
+.toolbar button.prime:hover{background:var(--ink);border-color:var(--ink)}
+/* gauge */
+.gauge{border:1px solid var(--rule);padding:6px 8px;margin-bottom:8px;font-family:"Archivo Narrow",Arial Narrow,sans-serif}
+.gauge .row{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.gbar{height:14px;border:1px solid var(--rule);position:relative;background:repeating-linear-gradient(90deg,transparent 0 15px,rgba(0,0,0,.18) 15px 16px)}
+.gfill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:width .28s ease}
+.gfill.over{background:var(--red)}
+.gmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+.gnum{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:15px}
+/* the stone itself */
+.stone-scroll{overflow-x:auto;border:1px solid var(--rule);background:var(--stone);padding:10px}
+.stone{position:relative;min-width:620px;background:var(--paper);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 3px 3px 0 rgba(0,0,0,.30);touch-action:none}
+.stone .colguide{position:absolute;top:0;bottom:0;width:1px;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 5px,transparent 5px 10px)}
+.stone .foldline{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--red);z-index:5;pointer-events:none}
+.stone .foldline span{position:absolute;right:2px;top:2px;font-family:"Archivo Narrow",sans-serif;font-size:8.5px;
+  letter-spacing:.28em;text-transform:uppercase;color:var(--red);background:var(--paper);padding:0 3px}
+.stone .mastzone{position:absolute;left:0;right:0;top:0;border-bottom:3px solid var(--rule);
+  display:flex;align-items:center;justify-content:center;pointer-events:none}
+.stone .mastzone b{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(13px,2.5vw,26px);letter-spacing:-.01em;opacity:.9}
+.blk{position:absolute;background:var(--paper);border:1px solid rgba(0,0,0,.75);overflow:hidden;
+  padding:3px 4px 2px;cursor:grab;touch-action:none;z-index:6}
+.blk:hover{box-shadow:0 0 0 1px var(--red) inset}
+.blk.dragging{opacity:.62;box-shadow:4px 4px 0 rgba(0,0,0,.35);z-index:30;cursor:grabbing}
+.blk.overset{border-color:var(--red);border-style:dashed;background:rgba(178,29,19,.08)}
+.blk.belowfold{box-shadow:inset 0 0 0 2px rgba(178,29,19,.45)}
+.blk .b-k{font-family:"Archivo Narrow",sans-serif;font-size:7px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--red);border-bottom:.5px solid rgba(0,0,0,.5);padding-bottom:1px;margin-bottom:2px}
+.blk .b-h{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;line-height:.94;margin:0 0 2px}
+.blk .b-sub{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:8px;line-height:1.1;
+  border-top:.5px solid rgba(0,0,0,.4);border-bottom:.5px solid rgba(0,0,0,.4);padding:1px 0;margin-bottom:2px}
+.blk .b-by{font-family:"Archivo Narrow",sans-serif;font-size:6.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:2px}
+.blk .b-body{font-size:6.2px;line-height:1.22;text-align:justify;hyphens:auto}
+.blk .b-body p{margin:0 0 2px;text-indent:.8em}
+.blk .b-body p:first-child{text-indent:0}
+.blk .b-jump{font-family:"Archivo Narrow",sans-serif;font-size:6.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--red);border-top:.5px solid var(--red);margin-top:2px;padding-top:1px}
+.blk figure{margin:0 0 2px}
+.blk figure svg{display:block;width:100%;height:auto;border:.5px solid #000}
+.blk .ctl{position:absolute;right:2px;top:2px;display:none;gap:1px;z-index:12}
+.blk:hover .ctl,.blk:focus-within .ctl{display:flex}
+.blk .ctl button{width:15px;height:15px;line-height:1;font-size:9px;border:1px solid var(--rule);
+  background:var(--paper);cursor:pointer;padding:0;font-family:"Archivo Narrow",sans-serif;display:flex;align-items:center;justify-content:center}
+.blk .ctl button:hover{background:var(--red);color:var(--paper);border-color:var(--red)}
+.blk .flag{position:absolute;left:2px;bottom:2px;font-family:"Archivo Narrow",sans-serif;font-size:6.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--red);background:rgba(239,233,221,.9);padding:0 2px}
+.stone-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  text-align:center;font-family:"Archivo Narrow",sans-serif;font-size:12px;color:var(--grey);letter-spacing:.14em;
+  text-transform:uppercase;pointer-events:none;gap:8px;padding:20px}
+.stone-empty svg{width:86px;height:86px;opacity:.4}
+/* verdict */
+.verdict .pad{font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11.4px;line-height:1.34}
+.grade{display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--rule);padding-bottom:5px;margin-bottom:7px}
+.grade .g{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:46px;line-height:.85}
+.grade .gt{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey)}
+.vline{display:flex;gap:6px;margin-bottom:6px;border-bottom:1px dotted rgba(0,0,0,.4);padding-bottom:5px}
+.vline .mk{flex:0 0 14px;font-weight:700;text-align:center;line-height:1.1}
+.vline.ok .mk{color:#14532d}.vline.bad .mk{color:var(--red)}
+.vline .tx b{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
+.vquote{font-family:"Spectral",serif;font-style:italic;font-size:12.5px;border-left:2px solid var(--red);
+  padding-left:8px;margin-top:8px;line-height:1.34}
+.keyhint{font-family:"Archivo Narrow",sans-serif;font-size:9.5px;color:var(--grey);letter-spacing:.08em;margin-top:8px;line-height:1.5}
+kbd{border:1px solid var(--rule);padding:0 3px;font-family:"Archivo Narrow",sans-serif;font-size:9px;background:var(--paper)}
+/* printed overlay */
+.press{position:fixed;inset:0;z-index:100;background:rgba(20,16,10,.82);display:none;overflow:auto;padding:18px}
+.press.on{display:block}
+.press-inner{max-width:1160px;margin:0 auto;background:var(--paper);padding:18px 20px 40px;position:relative;
+  box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.press-close{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--paper);padding:4px 0 8px;border-bottom:1px solid var(--rule);z-index:4;flex-wrap:wrap}
+.press-close button{font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid var(--rule);background:none;padding:4px 12px;cursor:pointer}
+.press-close button:hover{background:var(--red);color:var(--paper);border-color:var(--red)}
+.pmast{text-align:center;border-bottom:1px solid var(--rule);padding-bottom:4px;margin-bottom:2px}
+.pmast .t{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(30px,6.4vw,86px);line-height:.88;letter-spacing:-.015em;text-shadow:.7px 0 0 rgba(178,29,19,.32)}
+.pmast .s{font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  display:flex;justify-content:space-between;border-top:4px solid var(--red);margin-top:4px;padding-top:3px;flex-wrap:wrap;gap:6px}
+.pstone{position:relative;margin-top:10px}
+.pblk{position:absolute;overflow:hidden;padding-right:8px;border-right:1px solid rgba(0,0,0,.5)}
+.pblk.lastcol{border-right:0;padding-right:0}
+.pblk .p-k{font-family:"Archivo Narrow",sans-serif;font-size:9px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--red);border-bottom:1px solid var(--rule);padding-bottom:2px;margin-bottom:4px}
+.pblk .p-h{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;line-height:.95;margin:0 0 4px}
+.pblk .p-sub{font-family:"Playfair Display",Georgia,serif;font-style:italic;line-height:1.16;
+  border-top:1px solid rgba(0,0,0,.45);border-bottom:1px solid rgba(0,0,0,.45);padding:3px 0;margin-bottom:5px}
+.pblk .p-by{font-family:"Archivo Narrow",sans-serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+.pblk .p-body{text-align:justify;hyphens:auto;font-size:11.4px;line-height:1.3}
+.pblk .p-body p{margin:0 0 .45em;text-indent:1em}
+.pblk .p-body p:first-child{text-indent:0}
+.pblk.lead .p-body p:first-child::first-letter{float:left;font-family:"Playfair Display",Georgia,serif;
+  font-weight:900;font-size:3.3em;line-height:.78;padding:.05em .08em 0 0}
+.pblk .p-jump{font-family:"Archivo Narrow",sans-serif;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--red);border-top:1px solid var(--red);margin-top:4px;padding-top:2px}
+.pfold{position:absolute;left:-20px;right:-20px;height:44px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(60,45,25,0),rgba(40,30,16,.26) 50%,rgba(60,45,25,0));mix-blend-mode:multiply}
+.press .note{font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--grey);border-top:1px solid var(--rule);margin-top:16px;padding-top:6px}
+@media (max-width:1250px){
+  .bench{grid-template-columns:220px minmax(0,1fr);}
+  .verdict{grid-column:1/-1}
+}
+@media (max-width:860px){
+  .bench{grid-template-columns:1fr}
+  .intro{grid-template-columns:1fr}
+  .rack{max-height:none}
+  .place-btn{display:block;width:100%;margin-top:5px;font-family:"Archivo Narrow",sans-serif;font-size:9px;
+    letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--red);color:var(--red);background:none;padding:3px;cursor:pointer}
+  .place-btn:hover{background:var(--red);color:var(--paper)}
+  nav.ledger-nav a{flex:1 1 auto;text-align:center;font-size:10.5px;padding:6px 6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#stone">Skip to the stone</a>
+<div class="sheet">
+<div class="runhead">
+  <strong>The Copper Ledger</strong>
+  <span>Third Floor · Gallow Quay Works</span>
+  <span>Formes close 5.40 p.m. · Press runs 6.05</span>
+  <span>Overseer: A. R. Fen (1874–1939)</span>
+</div>
+<nav class="ledger-nav" aria-label="Sections of the paper">
+  <a href="index.html">Front Page</a>
+  <a href="sections.html">Inside Pages</a>
+  <a href="composing.html" aria-current="page">Composing Room</a>
+  <a href="archive.html">The Morgue</a>
+</nav>
+
+<h1 class="pagetitle">The Composing Room</h1>
+<div class="intro">
+  <div>
+    <p>Ten stories came up from the sub-editors' table this afternoon and there is room on the front page for perhaps seven of them. That is the whole of the job. Drag a story from the rack on to the stone; it will snap to the column rules. Widen it, narrow it, cut a paragraph off its foot, or run it inside with a jump line — the page reflows under your hands each time, exactly as the metal does.</p>
+    <p>The gauge above the stone counts column inches used against the hundred and twenty-six you have. The dashed red line is the fold: what sits below it is not seen by a man buying his paper at the tram stop. And in the panel at the right, the overseer reads your page and says what he thinks of it, which he has done every evening since 1909.</p>
+  </div>
+  <div class="rules">
+    <b>House rules, pinned above the stone</b>
+    <ol>
+      <li>The lead goes top-left and above the fold, two columns at least.</li>
+      <li>Never two pictures touching. The eye needs somewhere to rest.</li>
+      <li>One story at least must jump inside, or page four is a graveyard.</li>
+      <li>A page filled to ninety per cent is a page; eighty is an apology.</li>
+      <li>No column left with white at its foot.</li>
+      <li>Two big heads side by side fight, and both lose.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="bench">
+  <!-- ============ RACK ============ -->
+  <section class="panel" aria-labelledby="rack-h">
+    <h2 id="rack-h">The Rack — <span id="rackCount">10</span> stories in hand</h2>
+    <div class="pad rack" id="rack"></div>
+  </section>
+
+  <!-- ============ STONE ============ -->
+  <section class="stone-wrap" aria-labelledby="stone-h">
+    <h2 id="stone-h" style="position:absolute;left:-9999px">The stone</h2>
+    <div class="toolbar" role="group" aria-label="Composing room tools">
+      <button type="button" id="btnUndo" disabled>Undo</button>
+      <button type="button" id="btnClear">Lift the page</button>
+      <button type="button" id="btnRandom">Randomise</button>
+      <button type="button" id="btnType" class="prime">Set in type</button>
+      <span id="stoneMsg" style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-left:auto"></span>
+    </div>
+
+    <div class="gauge">
+      <div class="row"><span>Column inches set</span><span><span class="gnum" id="gUsed">0</span> of 126</span></div>
+      <div class="gbar" id="gbar"><div class="gfill" id="gfill" style="width:0"></div><div class="gmark" id="gmark" style="left:90%" title="Ninety per cent"></div></div>
+      <div class="row" style="margin:4px 0 0;color:var(--grey)"><span id="gStories">No stories on the stone</span><span id="gOver"></span></div>
+    </div>
+
+    <div class="stone-scroll">
+      <div class="stone" id="stone">
+        <div class="stone-empty" id="stoneEmpty">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="2">
+            <rect x="8" y="8" width="84" height="84"/><path d="M22 8v84M36 8v84M50 8v84M64 8v84M78 8v84"/>
+            <path d="M8 30h84" stroke-width="3"/></g>
+            <path d="M14 14h72v12H14z" fill="#000"/></svg>
+          An empty forme. Drag a story on to it.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VERDICT ============ -->
+  <section class="panel verdict" aria-labelledby="verd-h">
+    <h2 id="verd-h">The Overseer's Verdict</h2>
+    <div class="pad">
+      <div class="grade"><span class="g" id="vGrade">—</span><span class="gt" id="vGradeT">nothing set yet</span></div>
+      <div id="vList" aria-live="polite"></div>
+      <div class="vquote" id="vQuote">&ldquo;Put something on the stone and I shall tell you what is wrong with it.&rdquo;</div>
+      <div class="keyhint">
+        <b style="letter-spacing:.2em;text-transform:uppercase;font-size:9px">Keyboard</b><br>
+        Focus a block, then <kbd>←</kbd><kbd>→</kbd> move column · <kbd>+</kbd><kbd>−</kbd> widen or narrow ·
+        <kbd>C</kbd> cut a paragraph · <kbd>R</kbd> restore · <kbd>J</kbd> jump inside · <kbd>Del</kbd> back to the rack.
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- ============ PRINTED PAGE OVERLAY ============ -->
+<div class="press" id="press" role="dialog" aria-modal="true" aria-label="The page as it would print">
+  <div class="press-inner">
+    <div class="press-close">
+      <span style="font-family:'Archivo Narrow',sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase">Proof pulled at <span id="proofTime">6.05 p.m.</span> — first edition</span>
+      <button type="button" id="btnBackToStone">Back to the stone</button>
+    </div>
+    <div class="pmast">
+      <div class="t">The Copper Ledger</div>
+      <div class="s"><span>No. 24,119 · Vol. LXXXVIII</span><span>Friday, 12th September · First Edition</span><span>Price Fourpence</span></div>
+    </div>
+    <div class="pstone" id="pstone"></div>
+    <div class="note" id="pressNote"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ================= COPY ================= */
+var STORIES=[
+ {id:0,imp:5,pic:true,picType:"quay",
+  kicker:"Gallow Quay / The Ferrymen's Dispute — Fourteenth Day",
+  head:"Ferrymen Reject Board's Last Offer",
+  sub:"Eleven hundred men out at the copper wharves — the works cannot bank their furnaces past Saturday — a deputation goes up to the Ministry at midnight",
+  by:"By H. M. Callander, Industrial Correspondent",
+  paras:[
+   "The ferrymen of the copper wharves voted this afternoon, by a show of hands in the rain outside the Weighbridge Office, to refuse the Harbour Board's revised terms, and the river above Milburn Reach is to-night as empty of traffic as it was on the morning of the flood.",
+   "The vote was not close. Mr. Enoch Pryde, who has led the men since the spring, put the question twice, and twice the hands went up in a thicket. A single voice called for the terms to be put in writing first; it was drowned.",
+   "The Board's offer proposed an advance of two shillings on the week and the abolition of the disputed short tide muster, but left the manning of the chain ferries untouched — and it is the manning that the men have been standing out in the wet for.",
+   "Alderman Vasey said the Board had gone to the limit of what the copper trade would bear, and that the Smelting Company could not bank its furnaces beyond Saturday without drawing them cold, a business of eleven days and some thousands of pounds.",
+   "A deputation of five travels up to the Ministry to-night on the 11.40, carrying the manning schedules for the four chain ferries and a petition got up in the Fenwick Road chapels bearing, its organisers claim, nine hundred and forty signatures.",
+   "Whether the Ministry will see them is another matter. The Under-Secretary is not expected back from the northern circuit before Monday, and no officer below him has authority to move in a matter touching the copper tariff."
+  ]},
+ {id:1,imp:4,pic:false,
+  kicker:"Guildhall / The Copper Tariff",
+  head:"Vasey Puts The Blame Upon The Tariff Clerks",
+  sub:"A fifth letter to the Ministry is ordered, nineteen to none, with the Alderman himself abstaining",
+  by:"By Winifred Ash, Municipal Correspondent",
+  paras:[
+   "Alderman Vasey told a thin Tuesday chamber this afternoon that the Board's hands were tied not by parsimony but by a schedule drawn up four hundred miles away by men who have never seen a chain ferry.",
+   "The copper duty, revised in March, allows the port a rebate of ninepence in the pound on refined bar but nothing whatever on matte, and it is matte — some eleven thousand tons of it a year — that crosses at Gallow Quay.",
+   "Councillor Ida Marchbank asked whether the Board had made representations. The Alderman said it had made four. Asked what answer it had, he said: an acknowledgement, in each case, by return of post.",
+   "The chamber took this quietly. It has heard it before. The motion to instruct the Town Clerk to draft a fifth was carried without division."
+  ]},
+ {id:2,imp:4,pic:true,picType:"court",
+  kicker:"Assizes / Day Six",
+  head:"Cut Leaves In The Hollishaw Ledger",
+  sub:"Exhibit 14 occupies the court two hours — the judge observes the leaves were cut, not torn",
+  by:"By D. R. Verity, at the Assize Court",
+  paras:[
+   "A brown quarto ledger, water-marked and missing eleven leaves, was put in as Exhibit 14 at the Assizes this afternoon and occupied the court for the better part of two hours.",
+   "The Crown says the missing leaves covered the months of March to July and would have shown, had they survived, that the Hollishaw Trust's copper stock was sold twice over.",
+   "Mr. Justice Arbery, examining the stitching through a glass, observed that the leaves had been cut rather than torn, and with something sharper than a paper-knife. He directed that the exhibit be kept in the court's strong room overnight.",
+   "The Crown closed at twenty minutes to three. The defence opens on Friday and is expected to call seven witnesses, among them the Trust's former clerk, now of Ryehaven."
+  ]},
+ {id:3,imp:3,pic:false,
+  kicker:"Copperfield / Municipal",
+  head:"Tram Wire Down A Third Time",
+  sub:"The engineer's report goes to the lighting committee on the 19th",
+  by:"From Our Own Reporter",
+  paras:[
+   "The overhead between Copperfield Green and the Salt Gate parted again shortly after noon to-day, bringing down some sixty feet of wire across the carriageway and stopping the service for an hour and forty minutes.",
+   "No one was hurt. A milk float belonging to Mr. J. Loveridge lost a wheel and, briefly, its horse, which was recovered at the corner of Pye Street in good spirits and better health than its owner.",
+   "Mr. Halloran attributes the failures to the substitution of a lighter gauge of wire in 1931, a saving which he calculates has now cost the ratepayer four times what it saved.",
+   "Passengers walked. The Green terminus reports that four of its conductors have given notice this month, a figure the depot describes as seasonal."
+  ]},
+ {id:4,imp:3,pic:false,
+  kicker:"Country / Harvest",
+  head:"Weld And Madder In: A Dyers' Year, Just",
+  sub:"Rain is wanted now, and not much of it",
+  by:"From Our Agricultural Correspondent",
+  paras:[
+   "The dye crops are in at Nethercombe and Little Fenn a fortnight ahead of last year, and the weld — always the nervous one — has come through the August wet better than anybody dared hope.",
+   "Madder is the disappointment. Mr. Sowerby of Grange Farm lifted eight acres on Monday and reports the root thin and pale where the ground lay wettest, though sound enough on the upper slopes.",
+   "Prices at Tuesday's sale: weld 9s. 6d. the hundredweight, madder root 26s., woad 14s. 3d., all steady on the fortnight.",
+   "The small dye-houses of the valley bought the whole weld crop between them before noon. Nothing was offered after."
+  ]},
+ {id:5,imp:2,pic:false,
+  kicker:"Shipping / The Bar",
+  head:"Kestrel Reported Off The Bar, All Well",
+  sub:"Overdue since Tuesday night; her owners telephoned at 5.55",
+  by:"By Our Shipping Correspondent",
+  paras:[
+   "The Kestrel of Ryehaven, overdue at the bar since Tuesday evening and the subject of some anxiety at Pilot Row, was reported inside the light at 5.55 this evening with all hands and a broken pump.",
+   "She had lain three days under the lee of the Hollows with her engine cold, unable to signal. Her master, Mr. A. Ogunwale, says the weather was not the trouble and the pump was.",
+   "The phrase overdue, no anxiety felt is withdrawn from these columns at the request of a correspondent whose letter appears on page six."
+  ]},
+ {id:6,imp:3,pic:true,picType:"crowd",
+  kicker:"Sport / Fenwick Road",
+  head:"Wanderers Pegged Back Twice In The Rain",
+  sub:"Eleven thousand see a two-goal lead thrown away in nineteen minutes",
+  by:"By Our Football Correspondent",
+  paras:[
+   "Eleven thousand and some hundreds stood in a downpour to watch Ashmere Wanderers throw away a two-goal lead in nineteen minutes, and went home arguing about the second penalty, which was not one.",
+   "Tullick scored both for the home side before the interval, the first a header of some violence, the second a scuffed thing that went in off the post and the goalkeeper's knee in that order.",
+   "Milburn's reply came from Oduya, twice, and the second was the goal of the afternoon: a shot taken first time from the edge, in mud, with the ball moving away from him.",
+   "The Wanderers have drawn five of eight. Their manager declined to discuss the penalty and discussed it for four minutes."
+  ]},
+ {id:7,imp:2,pic:false,
+  kicker:"Arts / The Empire",
+  head:"A Fine Second Act, Marooned",
+  sub:"Miss Kestrel-Adeyemi is worth the ticket on her own; the play she is in rather less so",
+  by:"By Margery Nowell-Vane, Dramatic Critic",
+  paras:[
+   "There is a moment near the end of the second act of Cordelia Frayne's new play when the widow, alone, folds her husband's oilskin and cannot make it lie flat, and eight hundred of us went completely silent.",
+   "Everything around that moment is a good deal less certain. The first act is a long piece of scene-setting; the third abandons the widow altogether for a courtroom that belongs in another play.",
+   "Miss Adaeze Kestrel-Adeyemi plays the widow as a woman doing arithmetic — rent, coal, the boy's boots — while everyone on stage insists on discussing grief. It is the only thing in the evening that entirely works.",
+   "Cut the third act to twenty minutes and this is a four-star evening. As it stands it is three, and the third is hers."
+  ]},
+ {id:8,imp:2,pic:false,
+  kicker:"Corporation / Lighting",
+  head:"Nine New Standards For The Salt Gate",
+  sub:"Carriageway closed to wheeled traffic, the 14th to the 21st",
+  by:"From Our Own Reporter",
+  paras:[
+   "The lighting committee approved nine new standards for the Salt Gate this morning at an estimated cost of £412, a figure this newspaper printed yesterday as £4,120 and regrets.",
+   "The carriageway will be closed to wheeled traffic from the 14th to the 21st. Market carts are to use Pye Street, which is not wide enough, as the Town Clerk acknowledged without being asked.",
+   "Councillor Marchbank moved that the same committee be required to report on the river wall before the estimates are taken. Carried, eleven to seven."
+  ]},
+ {id:9,imp:1,pic:false,
+  kicker:"Ashmere / Notes Of The Day",
+  head:"The Pigeon, And Mr. Halloran's Ring",
+  sub:"A fourth paragraph, and we trust the last",
+  by:"By The Way",
+  paras:[
+   "Miss A. Quill's pigeon, lost on the 3rd and mourned in these columns on the 9th, returned on the 8th, thinner, and wearing a ring that is not its own.",
+   "The ring, we are now told, is a Nethercombe ring registered to Mr. Halloran of the Corporation, who denies all knowledge of the bird and has gone rather red about it.",
+   "The Ashmere and District Club meets on Friday in the Weighbridge Room. Miss Quill will be there. So, we are given to understand, will Mr. Halloran."
+  ]}
+];
+STORIES.forEach(function(s){
+  s.words=s.paras.reduce(function(a,p){return a+p.split(/\s+/).length;},0);
+});
+
+/* ================= GEOMETRY ================= */
+var COLS=6, PAGE_IN=21, FOLD_IN=10.4, WPI=16, MAST_IN=1.5;
+var AVAIL=COLS*(PAGE_IN-MAST_IN);
+var stone=document.getElementById("stone");
+var PPI=26, gut=8, cw=0;
+
+function measure(){
+  var w=stone.parentNode.clientWidth-22;
+  if(w<620) w=620;
+  stone.style.width=w+"px";
+  cw=(w-gut*(COLS-1))/COLS;
+  PPI=Math.max(20,Math.min(30,w/COLS/1.85*0.95));
+  stone.style.height=(PAGE_IN*PPI)+"px";
+}
+function colX(c){ return c*(cw+gut); }
+function spanW(s){ return s*cw+(s-1)*gut; }
+
+/* ================= STATE ================= */
+var placed=[];           /* {id,col,span,cut,jump,pic} */
+var undoStack=[];
+function snapshot(){
+  undoStack.push(JSON.stringify(placed));
+  if(undoStack.length>40) undoStack.shift();
+  document.getElementById("btnUndo").disabled=false;
+}
+function restore(){
+  if(!undoStack.length) return;
+  placed=JSON.parse(undoStack.pop());
+  if(!undoStack.length) document.getElementById("btnUndo").disabled=true;
+  render();
+}
+
+function paraCount(p){
+  var s=STORIES[p.id];
+  var n=s.paras.length-p.cut;
+  if(p.jump) n=Math.min(n,Math.max(2,Math.ceil(s.paras.length*0.45)));
+  return Math.max(1,n);
+}
+function wordsKept(p){
+  var s=STORIES[p.id],n=paraCount(p),w=0;
+  for(var i=0;i<n;i++) w+=s.paras[i].split(/\s+/).length;
+  return w;
+}
+function headInches(p){
+  var s=STORIES[p.id];
+  var lines=Math.max(1,Math.ceil(s.head.length/(p.span*9.4)));
+  return lines*(0.34+s.imp*0.055);
+}
+function depth(p){
+  var s=STORIES[p.id];
+  var d=0.26;                       /* kicker */
+  d+=headInches(p);
+  if(p.span>=2 && s.sub) d+=0.30+s.sub.length/(p.span*150);
+  d+=0.26;                          /* byline */
+  if(p.pic) d+=p.span*0.98+0.40;    /* picture + caption */
+  d+=wordsKept(p)/(WPI*p.span);
+  if(p.jump) d+=0.30;
+  return d+0.30;                    /* rule + air beneath */
+}
+function layout(list){
+  var h=[0,0,0,0,0,0],i,j;
+  for(i=0;i<COLS;i++) h[i]=MAST_IN;
+  for(i=0;i<list.length;i++){
+    var p=list[i], y=0;
+    for(j=p.col;j<p.col+p.span;j++) y=Math.max(y,h[j]);
+    p._y=y; p._h=depth(p);
+    for(j=p.col;j<p.col+p.span;j++) h[j]=y+p._h;
+  }
+  return h;
+}
+
+/* ================= PICTURES ================= */
+function halftone(type,uid){
+  var d='<defs><pattern id="hp'+uid+'" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#111"/></pattern>'+
+        '<pattern id="hd'+uid+'" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.6" fill="#111"/></pattern></defs>';
+  var bg='<rect width="200" height="120" fill="#efe9dd"/>';
+  if(type==="quay"){
+    return '<svg viewBox="0 0 200 120" preserveAspectRatio="none" role="img" aria-label="Halftone: cranes over idle lighters">'+d+bg+
+    '<rect width="200" height="56" fill="url(#hp'+uid+')" opacity=".55"/>'+
+    '<rect y="56" width="200" height="64" fill="url(#hp'+uid+')"/>'+
+    '<g fill="#111"><rect x="118" y="10" width="4" height="70"/><path d="M120 14 L180 30 L180 34 L120 20 Z"/><path d="M120 14 L78 26 L78 30 L120 20 Z"/>'+
+    '<rect x="60" y="22" width="4" height="58"/><path d="M62 26 L18 38 L18 42 L62 32 Z"/></g>'+
+    '<path d="M10 82 q34 -8 82 0 l-8 16 q-34 6 -66 0 z" fill="url(#hd'+uid+')"/>'+
+    '<path d="M108 94 q36 -8 84 0 l-8 18 q-38 6 -70 0 z" fill="url(#hd'+uid+')"/>'+
+    '<rect y="108" width="200" height="12" fill="#111" opacity=".8"/></svg>';
+  }
+  if(type==="court"){
+    return '<svg viewBox="0 0 200 120" preserveAspectRatio="none" role="img" aria-label="Halftone: a ledger open on a bench">'+d+bg+
+    '<rect width="200" height="120" fill="url(#hp'+uid+')" opacity=".4"/>'+
+    '<path d="M20 86 L100 62 L180 86 L100 104 Z" fill="url(#hd'+uid+')"/>'+
+    '<path d="M40 62 L100 44 L100 64 L40 80 Z" fill="#efe9dd" stroke="#111" stroke-width="1.4"/>'+
+    '<path d="M160 62 L100 44 L100 64 L160 80 Z" fill="#efe9dd" stroke="#111" stroke-width="1.4"/>'+
+    '<g stroke="#111" stroke-width="1"><path d="M52 62h34M52 66h34M52 70h28M114 62h34M114 66h30"/></g>'+
+    '<path d="M108 50 l22 -8 l0 18 l-22 8 z" fill="#b21d13" opacity=".8"/>'+
+    '<rect x="0" y="104" width="200" height="16" fill="#111" opacity=".75"/></svg>';
+  }
+  return '<svg viewBox="0 0 200 120" preserveAspectRatio="none" role="img" aria-label="Halftone: a crowd on a terrace in the rain">'+d+bg+
+   '<rect width="200" height="120" fill="url(#hp'+uid+')" opacity=".45"/>'+
+   '<g fill="#111">'+
+   [8,26,44,62,80,98,116,134,152,170,188].map(function(x,i){
+     var yy=52+((i%3)*6);
+     return '<circle cx="'+x+'" cy="'+yy+'" r="7"/><path d="M'+(x-8)+' '+(yy+8)+' h16 l5 40 h-26 z"/>';
+   }).join("")+
+   [0,18,36,54,72,90,108,126,144,162,180,196].map(function(x,i){
+     var yy=74+((i%2)*4);
+     return '<circle cx="'+x+'" cy="'+yy+'" r="8"/><path d="M'+(x-9)+' '+(yy+9)+' h18 l6 40 h-30 z"/>';
+   }).join("")+
+   '</g><rect y="0" width="200" height="34" fill="url(#hd'+uid+')" opacity=".5"/></svg>';
+}
+
+/* ================= RACK ================= */
+var rackEl=document.getElementById("rack");
+function impStars(n){ return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n); }
+function renderRack(){
+  var used={}; placed.forEach(function(p){used[p.id]=1;});
+  var free=STORIES.filter(function(s){return !used[s.id];});
+  document.getElementById("rackCount").textContent=free.length;
+  if(!free.length){
+    rackEl.innerHTML='<div class="rk-empty"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="2">'+
+      '<path d="M10 48h40M14 48V20h32v28"/><path d="M20 28h20M20 34h20M20 40h12"/></g></svg>'+
+      'The rack is empty.<br>Every story is on the stone.<br>Lift one off if you want it back.</div>';
+    return;
+  }
+  rackEl.innerHTML=free.map(function(s){
+    return '<article class="rk" tabindex="0" role="button" data-id="'+s.id+'" aria-label="Place the story: '+s.head+'">'+
+      (s.pic?'<span class="pic-tag">Block</span>':'')+
+      '<div class="rk-k">'+s.kicker+'</div>'+
+      '<h3 class="rk-h">'+s.head+'</h3>'+
+      '<div class="rk-m"><span>'+s.words+' words · '+s.paras.length+' pars</span><span class="imp">'+impStars(s.imp)+'</span></div>'+
+      '<button class="place-btn" type="button" data-place="'+s.id+'">Set on the stone</button>'+
+    '</article>';
+  }).join("");
+}
+
+/* ================= BLOCK RENDER ================= */
+function blockHTML(p,i){
+  var s=STORIES[p.id];
+  var hs=Math.max(7,Math.min(19,(p.span*cw)/(s.head.length/Math.max(1,Math.ceil(s.head.length/(p.span*9.4))))*1.55));
+  var n=paraCount(p);
+  var body="";
+  for(var k=0;k<n;k++) body+="<p>"+s.paras[k]+"</p>";
+  return '<div class="b-k">'+s.kicker+'</div>'+
+   '<h3 class="b-h" style="font-size:'+hs.toFixed(1)+'px">'+s.head+'</h3>'+
+   ((p.span>=2&&s.sub)?'<div class="b-sub">'+s.sub+'</div>':'')+
+   '<div class="b-by">'+s.by+'</div>'+
+   (p.pic?'<figure>'+halftone(s.picType,"b"+i)+'</figure>':'')+
+   '<div class="b-body" style="column-count:'+p.span+';column-gap:6px;column-rule:.5px solid rgba(0,0,0,.4)">'+body+'</div>'+
+   (p.jump?'<div class="b-jump">Continued on page 4</div>':'')+
+   '<div class="ctl">'+
+     '<button type="button" data-a="narrow" data-i="'+i+'" aria-label="Narrow this story by one column" title="Narrow">&#9666;</button>'+
+     '<button type="button" data-a="widen" data-i="'+i+'" aria-label="Widen this story by one column" title="Widen">&#9656;</button>'+
+     '<button type="button" data-a="cut" data-i="'+i+'" aria-label="Cut a paragraph from the foot" title="Cut a paragraph">&minus;</button>'+
+     '<button type="button" data-a="restore" data-i="'+i+'" aria-label="Restore a cut paragraph" title="Restore">+</button>'+
+     '<button type="button" data-a="jump" data-i="'+i+'" aria-label="Run the rest of this story inside with a jump line" title="Jump inside">J</button>'+
+     '<button type="button" data-a="remove" data-i="'+i+'" aria-label="Lift this story back to the rack" title="Back to the rack">&times;</button>'+
+   '</div>';
+}
+
+/* ================= RENDER ================= */
+var dragItem=null;
+function render(){
+  measure();
+  var heights=layout(placed);
+  /* guides */
+  var html="";
+  for(var c=1;c<COLS;c++) html+='<div class="colguide" style="left:'+(colX(c)-gut/2)+'px"></div>';
+  html+='<div class="mastzone" style="height:'+(MAST_IN*PPI)+'px"><b>The Copper Ledger</b></div>';
+  html+='<div class="foldline" style="top:'+(FOLD_IN*PPI)+'px"><span>Fold</span></div>';
+  placed.forEach(function(p,i){
+    var over=(p._y+p._h)>PAGE_IN;
+    var below=p._y>=FOLD_IN && STORIES[p.id].imp>=4;
+    html+='<div class="blk'+(over?' overset':'')+(below?' belowfold':'')+(dragItem===p?' dragging':'')+
+      '" tabindex="0" role="group" aria-label="'+STORIES[p.id].head+', column '+(p.col+1)+', '+p.span+' columns wide" data-i="'+i+'" style="left:'+
+      colX(p.col)+'px;top:'+(p._y*PPI)+'px;width:'+spanW(p.span)+'px;height:'+(p._h*PPI-4)+'px">'+
+      blockHTML(p,i)+
+      (over?'<span class="flag">Overset — runs off the page</span>':(below?'<span class="flag">Below the fold</span>':''))+
+      '</div>';
+  });
+  stone.innerHTML=html;
+  if(!placed.length){
+    stone.insertAdjacentHTML("beforeend",
+      '<div class="stone-empty"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="2">'+
+      '<rect x="8" y="8" width="84" height="84"/><path d="M22 8v84M36 8v84M50 8v84M64 8v84M78 8v84"/><path d="M8 30h84" stroke-width="3"/></g>'+
+      '<path d="M14 14h72v12H14z" fill="#000"/></svg>An empty forme. Drag a story on to it.</div>');
+  }
+  renderRack();
+  updateGauge(heights);
+  updateVerdict(heights);
+}
+
+/* ================= GAUGE ================= */
+function usedInches(){
+  var t=0;
+  placed.forEach(function(p){ t+=Math.min(p._h,PAGE_IN-p._y)*p.span; });
+  return t;
+}
+function updateGauge(){
+  var used=usedInches(), pct=used/AVAIL*100;
+  document.getElementById("gUsed").textContent=used.toFixed(1);
+  var f=document.getElementById("gfill");
+  f.style.width=Math.min(100,pct)+"%";
+  f.classList.toggle("over",pct>100);
+  document.getElementById("gStories").textContent=
+    placed.length?(placed.length+" stor"+(placed.length===1?"y":"ies")+" on the stone"):"No stories on the stone";
+  var overs=placed.filter(function(p){return (p._y+p._h)>PAGE_IN;}).length;
+  document.getElementById("gOver").textContent=overs?(overs+" overset"):(pct>=90?"Page full":Math.round(100-pct)+"% white");
+}
+
+/* ================= VERDICT ================= */
+var QUOTES_GOOD=[
+ "“That will do. Lock it up and go home.”",
+ "“I have seen worse pages win prizes. Send it down.”",
+ "“A proper page. Mr. Fen would have grunted, which was his highest praise.”"
+];
+var QUOTES_BAD=[
+ "“The man at the tram stop buys the top half. You have given him the bottom.”",
+ "“Pull it apart and start again. You have until twenty to six.”",
+ "“This is a page of a newspaper in the way a heap of bricks is a house.”"
+];
+function updateVerdict(heights){
+  var lines=[], score=0, max=0;
+  function add(ok,t,d){ lines.push({ok:ok,t:t,d:d}); max++; if(ok) score++; }
+  if(!placed.length){
+    document.getElementById("vGrade").textContent="—";
+    document.getElementById("vGradeT").textContent="nothing set yet";
+    document.getElementById("vList").innerHTML="";
+    document.getElementById("vQuote").innerHTML="&ldquo;Put something on the stone and I shall tell you what is wrong with it.&rdquo;";
+    return;
+  }
+  /* 1. lead */
+  var lead=placed.filter(function(p){return STORIES[p.id].imp===5;})[0];
+  if(!lead) add(false,"The lead","Nothing on this page is the lead. A front page without one is a notice-board.");
+  else if(lead._y>MAST_IN+0.9) add(false,"The lead","The Gallow Quay story is buried. It goes directly under the masthead or not at all.");
+  else if(lead.col>2) add(false,"The lead","The lead has wandered to the right of the page. Top-left, always.");
+  else if(lead.span<2) add(false,"The lead","The lead is set one column wide. It needs two at the very least; three is better.");
+  else add(true,"The lead","Top-left, "+lead.span+" columns, above the fold. Correct.");
+  /* 2. fold */
+  var buried=placed.filter(function(p){return STORIES[p.id].imp>=4 && p._y>=FOLD_IN;});
+  if(buried.length) add(false,"Below the fold",buried.length+" important stor"+(buried.length===1?"y sits":"ies sit")+" under the fold, where nobody at a tram stop will ever see "+(buried.length===1?"it":"them")+".");
+  else add(true,"Below the fold","Nothing of weight has fallen under the fold.");
+  /* 3. pictures */
+  var pics=placed.filter(function(p){return p.pic;});
+  var clash=false;
+  for(var a=0;a<pics.length;a++) for(var b=a+1;b<pics.length;b++){
+    var A=pics[a],B=pics[b];
+    var hOverlap=!(A.col+A.span<B.col || B.col+B.span<A.col);   /* touching or overlapping */
+    var vOverlap=!(A._y+A._h<=B._y+0.4 || B._y+B._h<=A._y+0.4);
+    if(hOverlap&&vOverlap) clash=true;
+  }
+  if(pics.length===0) add(false,"Pictures","Not one block on the page. A grey page sells nothing.");
+  else if(clash) add(false,"Pictures","Two blocks are touching. Separate them — the eye needs somewhere to rest between them.");
+  else add(true,"Pictures",pics.length+" block"+(pics.length===1?"":"s")+" on the page, none adjacent. Good.");
+  /* 4. jump */
+  var jumps=placed.filter(function(p){return p.jump;}).length;
+  if(jumps) add(true,"The jump",jumps+" story jump"+(jumps===1?"s":"")+" inside. Page four has something to carry.");
+  else add(false,"The jump","Nothing jumps inside. Page four is a graveyard and the reader never turns it.");
+  /* 5. fill */
+  var used=usedInches(), pct=used/AVAIL*100;
+  var overs=placed.filter(function(p){return (p._y+p._h)>PAGE_IN;}).length;
+  if(overs) add(false,"The measure",overs+" stor"+(overs===1?"y runs":"ies run")+" off the foot of the page. Cut "+(overs===1?"it":"them")+" or lift "+(overs===1?"it":"them")+" off.");
+  else if(pct<80) add(false,"The measure","Only "+Math.round(pct)+" per cent set. There are "+Math.round(AVAIL-used)+" column inches of white on this page.");
+  else if(pct>104) add(false,"The measure","Over-set by "+Math.round(pct-100)+" per cent. Something must come out.");
+  else add(true,"The measure",Math.round(pct)+" per cent set. A proper full page.");
+  /* 6. white at the foot */
+  var worst=0,worstCol=0;
+  for(var c=0;c<COLS;c++){ var gapv=PAGE_IN-heights[c]; if(gapv>worst){worst=gapv;worstCol=c;} }
+  if(worst>4.5) add(false,"Column "+(worstCol+1),worst.toFixed(1)+" inches of white at the foot of column "+(worstCol+1)+". Fill it or narrow something into it.");
+  else add(true,"The columns","All six columns run to the foot. Nothing gapes.");
+  /* 7. heads fighting */
+  var fight=false;
+  var tops=placed.filter(function(p){return p._y<MAST_IN+1.2 && STORIES[p.id].imp>=4;});
+  for(var i2=0;i2<tops.length;i2++) for(var j2=i2+1;j2<tops.length;j2++){
+    if(Math.abs(tops[i2].col+ (tops[i2].col<tops[j2].col?tops[i2].span:0) - tops[j2].col)<=1) fight=true;
+  }
+  if(fight) add(false,"Two big heads","Two heavy heads are shouting at each other across the top of the page. Demote one.");
+  else add(true,"Type weight","The heads are graded. The reader knows what matters.");
+
+  var pctScore=score/max;
+  var grade = pctScore>=0.98?"A":pctScore>=0.84?"B":pctScore>=0.66?"C":pctScore>=0.45?"D":"E";
+  var gt = grade==="A"?"locked up, and rightly":grade==="B"?"a good page, with a fault":
+           grade==="C"?"passable; he is not pleased":grade==="D"?"pull it and try again":"not a front page";
+  document.getElementById("vGrade").textContent=grade;
+  document.getElementById("vGradeT").textContent=gt;
+  document.getElementById("vList").innerHTML=lines.map(function(l){
+    return '<div class="vline '+(l.ok?"ok":"bad")+'"><span class="mk" aria-hidden="true">'+(l.ok?"✓":"✗")+'</span>'+
+      '<span class="tx"><b>'+l.t+'</b>'+l.d+'</span></div>';
+  }).join("");
+  var pool = pctScore>=0.84?QUOTES_GOOD:QUOTES_BAD;
+  document.getElementById("vQuote").textContent=pool[(score+placed.length)%pool.length];
+}
+
+/* ================= PLACEMENT ================= */
+function defaultSpan(s){ return s.imp>=5?3:s.imp>=3?2:1; }
+function placeStory(id,col,yIn){
+  var s=STORIES[id];
+  var span=Math.min(defaultSpan(s),COLS-col);
+  var p={id:id,col:col,span:span,cut:0,jump:false,pic:!!s.pic};
+  var idx=insertIndex(placed,yIn);
+  snapshot();
+  placed.splice(idx,0,p);
+  render();
+  msg("“"+s.head+"” set in column "+(col+1)+".");
+}
+function insertIndex(list,yIn){
+  layout(list);
+  var n=0;
+  for(var i=0;i<list.length;i++){ if(list[i]._y+list[i]._h*0.5 < yIn) n++; }
+  return n;
+}
+function msg(t){
+  var m=document.getElementById("stoneMsg");
+  m.textContent=t;
+  clearTimeout(m._t); m._t=setTimeout(function(){m.textContent="";},2600);
+}
+
+/* ================= POINTER DRAG ================= */
+var ghost=null,mode=null,startId=null,downPt=null;
+function pointFromEvent(e){
+  var r=stone.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top,inside:(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom+40)};
+}
+function colFromX(x,span){
+  var c=Math.round(x/(cw+gut));
+  c=Math.max(0,Math.min(COLS-span,c));
+  return c;
+}
+function makeGhost(txt){
+  ghost=document.createElement("div");
+  ghost.style.cssText="position:fixed;z-index:110;pointer-events:none;background:#efe9dd;border:1px solid #000;"+
+    "box-shadow:3px 3px 0 rgba(0,0,0,.4);padding:4px 7px;font-family:'Playfair Display',Georgia,serif;font-weight:700;"+
+    "text-transform:uppercase;font-size:12px;max-width:220px;line-height:1.05";
+  ghost.textContent=txt;
+  document.body.appendChild(ghost);
+}
+function killGhost(){ if(ghost){ghost.remove();ghost=null;} }
+
+rackEl.addEventListener("pointerdown",function(e){
+  var pb=e.target.closest(".place-btn"); if(pb) return;
+  var card=e.target.closest(".rk"); if(!card) return;
+  startId=+card.getAttribute("data-id");
+  mode="new";
+  downPt={x:e.clientX,y:e.clientY};
+  makeGhost(STORIES[startId].head);
+  ghost.style.left=(e.clientX+10)+"px"; ghost.style.top=(e.clientY+10)+"px";
+  e.preventDefault();
+});
+rackEl.addEventListener("click",function(e){
+  var pb=e.target.closest(".place-btn");
+  if(pb){ autoPlace(+pb.getAttribute("data-place")); return; }
+});
+rackEl.addEventListener("keydown",function(e){
+  var card=e.target.closest(".rk"); if(!card) return;
+  if(e.key==="Enter"||e.key===" "){ e.preventDefault(); autoPlace(+card.getAttribute("data-id")); }
+});
+function autoPlace(id){
+  var h=layout(placed),best=0;
+  for(var c=1;c<COLS;c++) if(h[c]<h[best]) best=c;
+  var span=Math.min(defaultSpan(STORIES[id]),COLS-best);
+  placeStory(id,Math.min(best,COLS-span),h[best]);
+}
+
+stone.addEventListener("pointerdown",function(e){
+  if(e.target.closest(".ctl")) return;
+  var blk=e.target.closest(".blk"); if(!blk) return;
+  var i=+blk.getAttribute("data-i");
+  snapshot();
+  dragItem=placed[i];
+  mode="move";
+  blk.classList.add("dragging");
+  stone.setPointerCapture&&stone.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+
+var pendingMove=null,moveRaf=null;
+window.addEventListener("pointermove",function(e){
+  if(!mode) return;
+  if(ghost){ ghost.style.left=(e.clientX+10)+"px"; ghost.style.top=(e.clientY+10)+"px"; }
+  if(mode==="move"&&dragItem){
+    pendingMove=e;
+    if(!moveRaf) moveRaf=requestAnimationFrame(doMove);
+  }
+});
+function doMove(){
+  moveRaf=null;
+  var e=pendingMove; if(!e||!dragItem) return;
+  var pt=pointFromEvent(e);
+  if(!pt.inside) return;
+  var rest=placed.filter(function(x){return x!==dragItem;});
+  var col=colFromX(pt.x-spanW(dragItem.span)/2+cw/2,dragItem.span);
+  dragItem.col=col;
+  var idx=insertIndex(rest,pt.y/PPI);
+  rest.splice(idx,0,dragItem);
+  placed=rest;
+  render();
+}
+window.addEventListener("pointerup",function(e){
+  if(!mode) return;
+  var pt=pointFromEvent(e);
+  if(mode==="new"){
+    killGhost();
+    var moved=downPt?Math.abs(e.clientX-downPt.x)+Math.abs(e.clientY-downPt.y):99;
+    if(pt.inside && pt.x>=0 && pt.x<=stone.clientWidth){
+      var span=Math.min(defaultSpan(STORIES[startId]),COLS);
+      placeStory(startId,colFromX(pt.x-spanW(span)/2+cw/2,span),Math.max(MAST_IN,pt.y/PPI));
+    } else if(moved<7){
+      autoPlace(startId);   /* a plain click drops it into the shallowest column */
+    }
+  } else if(mode==="move"&&dragItem){
+    if(!pt.inside){
+      placed=placed.filter(function(x){return x!==dragItem;});
+      msg("Lifted back to the rack.");
+    }
+    dragItem=null;
+    render();
+  }
+  mode=null; startId=null;
+});
+window.addEventListener("pointercancel",function(){ killGhost(); dragItem=null; mode=null; render(); });
+
+/* ================= BLOCK CONTROLS ================= */
+stone.addEventListener("click",function(e){
+  var b=e.target.closest(".ctl button"); if(!b) return;
+  act(+b.getAttribute("data-i"),b.getAttribute("data-a"));
+});
+function act(i,a){
+  var p=placed[i]; if(!p) return;
+  var s=STORIES[p.id];
+  snapshot();
+  if(a==="widen"){ if(p.col+p.span<COLS) p.span++; else if(p.col>0){p.col--;p.span++;} else msg("It is already the full measure."); }
+  else if(a==="narrow"){ if(p.span>1) p.span--; else msg("One column is the narrowest measure we set."); }
+  else if(a==="cut"){ if(p.cut<s.paras.length-1) p.cut++; else msg("You cannot cut a story to nothing."); }
+  else if(a==="restore"){ if(p.cut>0) p.cut--; }
+  else if(a==="jump"){ p.jump=!p.jump; msg(p.jump?"“"+s.head+"” now jumps to page four.":"Jump removed; the story runs whole."); }
+  else if(a==="remove"){ placed.splice(i,1); msg("Back on the rack."); }
+  render();
+}
+stone.addEventListener("keydown",function(e){
+  var blk=e.target.closest(".blk"); if(!blk) return;
+  var i=+blk.getAttribute("data-i"),p=placed[i]; if(!p) return;
+  var k=e.key,handled=true;
+  if(k==="ArrowLeft"){ snapshot(); p.col=Math.max(0,p.col-1); render(); }
+  else if(k==="ArrowRight"){ snapshot(); p.col=Math.min(COLS-p.span,p.col+1); render(); }
+  else if(k==="+"||k==="="){ act(i,"widen"); }
+  else if(k==="-"||k==="_"){ act(i,"narrow"); }
+  else if(k==="c"||k==="C"){ act(i,"cut"); }
+  else if(k==="r"||k==="R"){ act(i,"restore"); }
+  else if(k==="j"||k==="J"){ act(i,"jump"); }
+  else if(k==="Delete"||k==="Backspace"){ act(i,"remove"); }
+  else handled=false;
+  if(handled){
+    e.preventDefault();
+    var again=stone.querySelector('.blk[data-i="'+Math.min(i,placed.length-1)+'"]');
+    if(again) again.focus();
+  }
+});
+
+/* ================= TOOLBAR ================= */
+document.getElementById("btnUndo").addEventListener("click",restore);
+document.getElementById("btnClear").addEventListener("click",function(){
+  if(!placed.length){ msg("The forme is already empty."); return; }
+  snapshot(); placed=[]; render(); msg("Page lifted. Start again.");
+});
+document.getElementById("btnRandom").addEventListener("click",function(){
+  snapshot();
+  placed=[];
+  var order=STORIES.slice().sort(function(a,b){return b.imp-a.imp||(a.id-b.id);});
+  /* lead, top left, three columns */
+  placed.push({id:order[0].id,col:0,span:3,cut:0,jump:true,pic:!!order[0].pic});
+  /* second story, right shoulder */
+  placed.push({id:order[1].id,col:3,span:3,cut:0,jump:false,pic:!!order[1].pic});
+  var pool=order.slice(2);
+  for(var n=0;n<pool.length;n++){
+    var s=pool[n];
+    var h=layout(placed),best=0,i;
+    for(i=1;i<COLS;i++) if(h[i]<h[best]-0.05) best=i;
+    if(h[best]>PAGE_IN-2.4) break;
+    var span=Math.min(s.imp>=3?2:(Math.random()<0.45?2:1),COLS-best);
+    var p={id:s.id,col:best,span:span,cut:0,jump:false,pic:!!s.pic};
+    /* avoid a picture landing beside another picture */
+    if(p.pic){
+      var bad=placed.some(function(q){
+        return q.pic && !(q.col+q.span<p.col || p.col+p.span<q.col) && Math.abs(q._y-h[best])<3.5;
+      });
+      if(bad) p.pic=false;
+    }
+    placed.push(p);
+    var hh=layout(placed);
+    if(p._y+p._h>PAGE_IN){
+      /* trim to fit rather than run off the foot */
+      while(p._y+p._h>PAGE_IN && p.cut<STORIES[p.id].paras.length-1){ p.cut++; layout(placed); }
+      if(p._y+p._h>PAGE_IN){ placed.pop(); }
+    }
+  }
+  render();
+  msg("A plausible page, thrown together in nine seconds.");
+});
+
+/* ================= SET IN TYPE ================= */
+var press=document.getElementById("press");
+document.getElementById("btnType").addEventListener("click",function(){
+  if(!placed.length){ msg("There is nothing to print."); return; }
+  press.classList.add("on"); buildPress();
+  document.getElementById("btnBackToStone").focus();
+  document.body.style.overflow="hidden";
+});
+function closePress(){ press.classList.remove("on"); document.body.style.overflow=""; document.getElementById("btnType").focus(); }
+document.getElementById("btnBackToStone").addEventListener("click",closePress);
+press.addEventListener("click",function(e){ if(e.target===press) closePress(); });
+window.addEventListener("keydown",function(e){ if(e.key==="Escape"&&press.classList.contains("on")) closePress(); });
+
+function buildPress(){
+  var host=document.getElementById("pstone");
+  var W=Math.min(1120,host.clientWidth||1120);
+  var g=14, pcw=(W-g*(COLS-1))/COLS, pppi=W/COLS/1.85;
+  layout(placed);
+  var h="";
+  placed.forEach(function(p,i){
+    var s=STORIES[p.id];
+    var lead=s.imp===5;
+    var n=paraCount(p),body="";
+    for(var k=0;k<n;k++) body+="<p>"+s.paras[k]+"</p>";
+    var hsz=Math.max(15,Math.min(52,(p.span*pcw)/Math.max(4,s.head.length/Math.max(1,Math.ceil(s.head.length/(p.span*9.4))))*1.75));
+    h+='<div class="pblk'+(lead?" lead":"")+((p.col+p.span>=COLS)?" lastcol":"")+'" style="left:'+
+      (p.col*(pcw+g))+'px;top:'+((p._y-MAST_IN)*pppi)+'px;width:'+(p.span*pcw+(p.span-1)*g)+'px">'+
+      '<div class="p-k">'+s.kicker+'</div>'+
+      '<h2 class="p-h" style="font-size:'+hsz.toFixed(1)+'px">'+s.head+'</h2>'+
+      ((p.span>=2&&s.sub)?'<div class="p-sub" style="font-size:'+(hsz*0.34+6).toFixed(1)+'px">'+s.sub+'</div>':'')+
+      '<div class="p-by">'+s.by+'</div>'+
+      (p.pic?'<figure style="margin:0 0 6px"><div style="border:1px solid #000">'+halftone(s.picType,"p"+i)+
+        '</div><figcaption style="font-family:\'Archivo Narrow\',sans-serif;font-size:9.5px;border-top:1px solid rgba(0,0,0,.5);padding-top:3px;margin-top:3px">'+
+        s.kicker+' — picture by our own photographer.</figcaption></figure>':'')+
+      '<div class="p-body" style="column-count:'+p.span+';column-gap:'+g+'px;column-rule:1px solid rgba(0,0,0,.4)">'+body+'</div>'+
+      (p.jump?'<div class="p-jump">Continued on page 4, column 1</div>':'')+
+      '</div>';
+  });
+  var maxBottom=0;
+  placed.forEach(function(p){ maxBottom=Math.max(maxBottom,(p._y-MAST_IN+p._h)*pppi); });
+  host.style.height=(maxBottom+10)+"px";
+  host.innerHTML=h+'<div class="pfold" style="top:'+((FOLD_IN-MAST_IN)*pppi-22)+'px"></div>';
+  var used=usedInches();
+  document.getElementById("pressNote").textContent=
+    placed.length+" stories · "+used.toFixed(1)+" column inches of "+AVAIL+" · "+
+    placed.filter(function(p){return p.jump;}).length+" jumping inside · "+
+    placed.filter(function(p){return p.pic;}).length+" blocks · set by hand in the composing room, Gallow Quay Works.";
+  var t=new Date();
+  document.getElementById("proofTime").textContent=
+    ((t.getHours()%12)||12)+"."+String(t.getMinutes()).padStart(2,"0")+" "+(t.getHours()<12?"a.m.":"p.m.");
+}
+
+/* ================= BOOT ================= */
+var rTO=null;
+window.addEventListener("resize",function(){ clearTimeout(rTO); rTO=setTimeout(function(){ render(); if(press.classList.contains("on")) buildPress(); },140); });
+render();
+/* open with a small suggestion already on the stone */
+placed=[{id:0,col:0,span:3,cut:0,jump:true,pic:true},{id:2,col:3,span:3,cut:1,jump:false,pic:true}];
+render();
+undoStack=[]; document.getElementById("btnUndo").disabled=true;
+msg("Two stories are on the stone to begin with. Eight more in the rack.");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Plate Library — The Vellum Herbarium</title>
+<meta name="description" content="Eight engraved botanical plates from the Vellum Herbarium, with cross-hatched line-work, Latin captions and lettered callouts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IM+Fell+English:ital@0;1&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe6d3; --paper-2:#e8ddc5; --paper-3:#ddd0b2; --paper-4:#d2c3a1;
+  --ink:#4a3826; --ink-2:#6b563f; --ink-3:#8d7a5e; --ink-4:#a8977c;
+  --oxblood:#7a2e22; --green:#4a5d3a; --gold:#a8823c; --rule:#c0ad88;
+  --serif:'EB Garamond',Garamond,'Palatino Linotype',Palatino,'Times New Roman',serif;
+  --display:'IM Fell English','EB Garamond',Garamond,'Times New Roman',serif;
+  --mono:'Courier Prime','Courier New',Courier,monospace;
+  --ease:cubic-bezier(.22,.86,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;color:var(--ink);background:var(--paper);
+  font-family:var(--serif);font-size:clamp(16px,.52vw + 14px,19px);line-height:1.62;
+  font-variant-numeric:oldstyle-nums proportional-nums;overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 10% 16%, rgba(140,96,44,.05) 0 9px, transparent 10px),
+    radial-gradient(circle at 90% 28%, rgba(140,96,44,.04) 0 5px, transparent 6px),
+    radial-gradient(circle at 30% 70%, rgba(140,96,44,.05) 0 11px, transparent 12px),
+    radial-gradient(circle at 95% 62%, rgba(122,80,40,.05) 0 4px, transparent 5px),
+    repeating-linear-gradient(92deg, rgba(120,96,62,.030) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(2deg, rgba(120,96,62,.022) 0 1px, transparent 1px 4px),
+    linear-gradient(168deg,#f2ead8 0%,#efe6d3 38%,#e9dfc9 72%,#e4d8bf 100%);
+  background-attachment:fixed;
+}
+.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120;opacity:.5;mix-blend-mode:multiply}
+::selection{background:rgba(168,130,60,.32);color:#33261a}
+::-webkit-scrollbar{width:13px;height:13px}
+::-webkit-scrollbar-track{background:var(--paper-3);border-left:1px solid var(--rule)}
+::-webkit-scrollbar-thumb{background:var(--ink-3);border:3px solid var(--paper-3)}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-2)}
+:focus-visible{outline:2px solid var(--oxblood);outline-offset:3px}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3,h4{font-weight:400;margin:0;font-family:var(--display)}
+p{margin:0 0 .85em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1320px,92vw);margin-inline:auto}
+/* running head */
+.runhead{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,#f1e9d8,#eadfc8);border-bottom:1px solid var(--rule);box-shadow:0 1px 0 var(--paper-4),0 2px 0 rgba(74,56,38,.06),0 10px 22px -18px rgba(74,56,38,.6)}
+.runhead__in{width:min(1320px,95vw);margin-inline:auto;display:flex;align-items:center;gap:1.2rem;min-height:58px;padding:.4rem 0}
+.mark{display:flex;align-items:center;gap:.55rem;text-decoration:none;flex:0 0 auto}
+.mark b{font-family:var(--display);font-size:.98rem;letter-spacing:.1em;text-transform:uppercase;font-weight:400;white-space:nowrap}
+.runhead nav{flex:1 1 auto;display:flex;gap:.15rem;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.runhead nav::-webkit-scrollbar{display:none}
+.runhead a.nl{text-decoration:none;font-variant:small-caps;letter-spacing:.13em;font-size:.92rem;color:var(--ink-2);padding:.34rem .72rem;white-space:nowrap;position:relative;transition:color .25s var(--ease)}
+.runhead a.nl::after{content:"";position:absolute;left:.72rem;right:.72rem;bottom:.18rem;height:1px;background:var(--oxblood);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.runhead a.nl:hover{color:var(--ink)}
+.runhead a.nl:hover::after,.runhead a.nl[aria-current="page"]::after{transform:scaleX(1)}
+.runhead a.nl[aria-current="page"]{color:var(--oxblood)}
+.folio{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;flex:0 0 auto}
+@media (max-width:760px){.folio{display:none}.runhead nav{justify-content:flex-start}}
+/* page turn */
+.turnwrap{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
+.turnsheet{position:absolute;inset:0;transform-origin:left center;transform:perspective(1800px) rotateY(-105deg);opacity:0;background:linear-gradient(100deg,#f3ecdb,#e6dbc2 55%,#d8c9a8);border-right:1px solid var(--ink-4);box-shadow:24px 0 60px -20px rgba(74,56,38,.55)}
+.turnsheet.on{animation:turn .62s var(--ease) forwards}
+@keyframes turn{0%{transform:perspective(1800px) rotateY(-105deg);opacity:0}12%{opacity:1}100%{transform:perspective(1800px) rotateY(0);opacity:1}}
+body.enter{animation:settleIn .7s var(--ease) both}
+@keyframes settleIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.turnsheet.on{animation:none;opacity:0}body.enter{animation:none}}
+[data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+[data-reveal].seen{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}}
+/* footer */
+.colophon{border-top:1px solid var(--rule);margin-top:5rem;padding:3rem 0 2.4rem;background:linear-gradient(180deg,rgba(210,195,161,.22),rgba(210,195,161,0))}
+.colophon .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem 2.6rem;align-items:start}
+.colophon h4{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--oxblood);margin-bottom:.7rem;font-family:var(--serif)}
+.colophon p,.colophon li{font-size:.9rem;color:var(--ink-2);line-height:1.55}
+.colophon ul{list-style:none;margin:0;padding:0}
+.colophon li a{text-decoration:none;border-bottom:1px solid var(--paper-4);transition:border-color .25s}
+.colophon li a:hover{border-color:var(--oxblood);color:var(--oxblood)}
+.colophon .fine{margin-top:2.4rem;padding-top:1.1rem;border-top:1px solid var(--paper-4);display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+
+/* ═══════════ PLATE LIBRARY ═══════════ */
+.masthead{padding:clamp(2.6rem,6vw,5rem) 0 1.6rem;text-align:center;position:relative}
+.masthead .over{font-family:var(--mono);font-size:.62rem;letter-spacing:.44em;text-transform:uppercase;color:var(--oxblood)}
+.masthead h1{font-family:var(--display);font-size:clamp(2.6rem,9vw,7rem);line-height:.92;text-transform:uppercase;letter-spacing:.01em;margin:.5rem 0 .3rem}
+.masthead .sub{font-style:italic;color:var(--ink-2);max-width:56ch;margin:.6rem auto 0}
+.masthead .lat{font-family:var(--display);font-style:italic;color:var(--ink-3);font-size:1.05rem;margin-top:.4rem}
+/* index strip */
+.plate-index{position:sticky;top:58px;z-index:60;border-top:1px solid var(--ink-3);border-bottom:1px solid var(--ink-3);
+  background:linear-gradient(180deg,rgba(239,230,211,.96),rgba(233,223,201,.93));backdrop-filter:blur(3px);margin-top:2.4rem}
+.pi-in{width:min(1320px,92vw);margin-inline:auto;display:flex;align-items:center;gap:.2rem;overflow-x:auto;scrollbar-width:none;padding:.5rem 0}
+.pi-in::-webkit-scrollbar{display:none}
+.pi-in .lbl{font-family:var(--mono);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);margin-right:.8rem;white-space:nowrap}
+.pi-in a{flex:0 0 auto;text-decoration:none;font-family:var(--display);font-size:.94rem;letter-spacing:.14em;color:var(--ink-2);padding:.2rem .62rem;border:1px solid transparent;transition:all .25s var(--ease)}
+.pi-in a:hover{border-color:var(--rule);color:var(--ink)}
+.pi-in a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* plate rows */
+.plate{position:relative;padding:clamp(3rem,7vw,6rem) 0;border-bottom:1px solid var(--paper-4)}
+.plate:last-of-type{border-bottom:0}
+.plate-in{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(1.6rem,4vw,4.4rem);align-items:center}
+.plate.rev .figure{order:2}
+@media (max-width:900px){.plate-in{grid-template-columns:1fr;gap:2rem}.plate.rev .figure{order:0}}
+.ghost{position:absolute;top:clamp(1rem,4vw,3rem);right:0;font-family:var(--display);font-size:clamp(6rem,20vw,17rem);line-height:.72;color:rgba(74,56,38,.055);pointer-events:none;user-select:none;letter-spacing:-.02em}
+.plate.rev .ghost{right:auto;left:0}
+.figure{position:relative;background:linear-gradient(155deg,rgba(255,252,244,.55),rgba(221,208,178,.3));border:1px solid var(--ink-4);padding:clamp(.9rem,2.4vw,2rem);
+  box-shadow:0 2px 3px rgba(74,56,38,.08),0 22px 44px -30px rgba(74,56,38,.7)}
+.figure::before{content:"";position:absolute;inset:7px;border:1px solid rgba(160,138,96,.4);pointer-events:none}
+.figure svg.pl{display:block;width:100%;height:auto;max-height:min(72vh,640px);margin-inline:auto}
+.figure .tag{position:absolute;top:12px;left:16px;font-family:var(--mono);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3)}
+.figure .tag.r{left:auto;right:16px}
+/* callout mechanics */
+.ring{fill:none;stroke:#7a2e22;stroke-width:1.7;stroke-dasharray:5 4;opacity:0;transition:opacity .32s var(--ease),transform .42s var(--ease);transform-box:fill-box;transform-origin:center;transform:scale(.82)}
+.ft.hl .ring{opacity:1;transform:scale(1)}
+.plate.active .ft:not(.hl){opacity:.42}
+.ft{transition:opacity .35s var(--ease)}
+.mk{cursor:pointer}
+.mk circle{fill:rgba(239,230,211,.9);stroke:#4a3826;stroke-width:1;transition:fill .28s var(--ease),stroke .28s}
+.mk text{fill:#4a3826;font-family:'IM Fell English',serif;font-style:italic;font-size:14px;transition:fill .28s}
+.mk line{stroke:#4a3826;stroke-width:.6;stroke-dasharray:3 3;transition:stroke .28s}
+.mk.hl circle{fill:#7a2e22;stroke:#7a2e22}
+.mk.hl text{fill:#efe6d3}
+.mk.hl line{stroke:#7a2e22;stroke-dasharray:none}
+@media (prefers-reduced-motion:reduce){.ring,.ft,.mk circle,.mk text{transition:none}}
+/* apparatus column */
+.appar .num{font-family:var(--mono);font-size:.64rem;letter-spacing:.32em;text-transform:uppercase;color:var(--oxblood);margin-bottom:.9rem}
+.appar h2{font-family:var(--display);font-style:italic;font-size:clamp(1.8rem,4vw,3rem);line-height:1.04}
+.appar .auth{font-family:var(--serif);font-variant:small-caps;letter-spacing:.11em;color:var(--ink-3);font-size:.98rem;margin:.3rem 0 .1rem}
+.appar .gloss{font-family:var(--serif);color:var(--ink-2);font-size:1.02rem;border-left:2px solid var(--oxblood);padding-left:.9rem;margin:1rem 0 1.1rem}
+.appar .body{font-size:.96rem;color:var(--ink-2);text-align:justify;hyphens:auto}
+.legend{margin:1.4rem 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.legend li{display:flex;gap:.7rem;align-items:baseline;border-bottom:1px dotted rgba(141,122,94,.45);padding:.4rem .3rem;cursor:pointer;transition:background .25s var(--ease),padding-left .25s var(--ease)}
+.legend li:hover,.legend li.hl{background:rgba(122,46,34,.08);padding-left:.7rem}
+.legend .k{font-family:var(--display);font-style:italic;font-size:1.05rem;color:var(--oxblood);flex:0 0 1.1em}
+.legend .t{font-size:.9rem;color:var(--ink-2)}
+.legend .t b{font-weight:400;font-style:italic;color:var(--ink)}
+.plate-foot{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;justify-content:space-between;margin-top:1.2rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.hintbar{text-align:center;font-family:var(--mono);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);padding:1.4rem 0 0}
+</style>
+</head>
+<body class="enter">
+
+<svg class="grain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="pg"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.34"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#pg)" opacity="0.5"/></svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#4a3826" stroke-width=".7" opacity=".5"/></pattern>
+  <pattern id="hatchFine" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#4a3826" stroke-width=".45" opacity=".4"/></pattern>
+  <pattern id="hatchWide" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#4a3826" stroke-width=".7" opacity=".34"/></pattern>
+  <pattern id="hatchGreen" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="4.5" stroke="#4a5d3a" stroke-width=".62" opacity=".5"/></pattern>
+  <pattern id="cross" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><line x1="0" y1="0" x2="0" y2="5" stroke="#4a3826" stroke-width=".5" opacity=".42"/><line x1="0" y1="0" x2="5" y2="0" stroke="#4a3826" stroke-width=".5" opacity=".42"/></pattern>
+  <pattern id="crossOx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7a2e22" stroke-width=".5" opacity=".4"/><line x1="0" y1="0" x2="5" y2="0" stroke="#7a2e22" stroke-width=".45" opacity=".32"/></pattern>
+  <pattern id="stipple" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.4" cy="1.4" r=".5" fill="#4a3826" opacity=".4"/><circle cx="4.3" cy="3.8" r=".42" fill="#4a3826" opacity=".32"/></pattern>
+</defs></svg>
+
+<header class="runhead">
+  <div class="runhead__in">
+    <a class="mark" href="./index.html" data-turn>
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#7a2e22" stroke-width="1"/><circle cx="13" cy="13" r="9.4" fill="none" stroke="#7a2e22" stroke-width=".5"/><path d="M13 19.4c0-3.6-1.9-6.4-4.6-7.6 2.9-.5 4.6 1.1 4.6 3.3 0-3.4 1.7-5.6 4.8-5.9-2.8 2-4.8 5.2-4.8 10.2z" fill="#4a5d3a"/><path d="M13 19.6V9.2" stroke="#4a5d3a" stroke-width=".8" stroke-linecap="round"/></svg>
+      <b>Vellum Herbarium</b>
+    </a>
+    <nav aria-label="Primary">
+      <a class="nl" href="./index.html" data-turn>Frontispiece</a>
+      <a class="nl" href="./specimens.html" data-turn>Catalogue</a>
+      <a class="nl" href="./collectors.html" data-turn>Collectors</a>
+      <a class="nl" href="./plates.html" aria-current="page" data-turn>Plates</a>
+      <a class="nl" href="./index-nominum.html" data-turn>Index Nominum</a>
+    </nav>
+    <span class="folio">Fol. iv · Plate room</span>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <section class="masthead">
+    <p class="over">Part the fourth · the copperplates</p>
+    <h1>Plate Library</h1>
+    <p class="lat">Tabulæ Æneæ Herbarii Vellumiani</p>
+    <p class="sub">Eight of the three hundred and ninety surviving plates, redrawn in vector line from proofs pulled in 1912. Hover any lettered callout — in the legend or on the plate itself — to isolate the part it names.</p>
+  </section>
+</div>
+
+<div class="plate-index">
+  <div class="pi-in">
+    <span class="lbl">Plates</span>
+    <a href="#p1" data-pi="p1">I</a><a href="#p2" data-pi="p2">II</a><a href="#p3" data-pi="p3">III</a><a href="#p4" data-pi="p4">IV</a>
+    <a href="#p5" data-pi="p5">V</a><a href="#p6" data-pi="p6">VI</a><a href="#p7" data-pi="p7">VII</a><a href="#p8" data-pi="p8">VIII</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ PLATE I · Rosa canina ══ -->
+<section class="plate" id="p1" data-plate>
+  <span class="ghost" aria-hidden="true">I</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. I</span><span class="tag r">Sc. J. Merriweather 1854</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Rosa canina showing flower, hip in section, stamens, leaf and prickle">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M198 500c-8-70 6-140 2-210 -3-52 6-90 10-130" stroke-width="2.6"/>
+          <path d="M204 480c-6-64 4-128 0-190" stroke-width=".5" opacity=".5"/>
+          <g class="ft" data-k="e"><circle class="ring" cx="176" cy="404" r="40"/>
+            <path d="M198 420c-8-2-16-10-20-20 10 2 18 10 20 20zM196 386c-8-2-16-10-20-20 10 2 18 10 20 20zM200 452c-8-2-16-10-20-20 10 2 18 10 20 20z" fill="url(#hatch)" stroke-width="1.4"/>
+            <path d="M204 402c8-2 16-10 20-20-10 2-18 10-20 20zM206 436c8-2 16-10 20-20-10 2-18 10-20 20z" fill="url(#hatch)" stroke-width="1.4"/>
+          </g>
+          <g class="ft" data-k="d"><circle class="ring" cx="118" cy="330" r="70"/>
+            <path d="M196 340c-22-4-46 0-66 12" stroke-width="1.6" stroke="#4a5d3a"/>
+            <g fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.5">
+              <ellipse cx="152" cy="330" rx="20" ry="12" transform="rotate(-18 152 330)"/>
+              <ellipse cx="110" cy="342" rx="22" ry="13" transform="rotate(-14 110 342)"/>
+              <ellipse cx="70" cy="358" rx="20" ry="12" transform="rotate(-12 70 358)"/>
+              <ellipse cx="132" cy="298" rx="18" ry="11" transform="rotate(-34 132 298)"/>
+              <ellipse cx="92" cy="308" rx="19" ry="11" transform="rotate(-24 92 308)"/>
+            </g>
+            <g stroke="#4a5d3a" stroke-width=".55" opacity=".85">
+              <path d="M138 334l-6 8M148 328l-5 9M158 324l-4 9M96 346l-6 9M106 342l-5 9M116 338l-4 9M58 362l-5 8M70 356l-4 9M80 352l-4 8"/>
+            </g>
+            <path d="M132 336c14-2 28-6 40-12M92 348c14-4 26-8 36-14M52 364c14-4 26-8 36-14" stroke="#4a5d3a" stroke-width=".75"/>
+          </g>
+          <g class="ft" data-k="a"><circle class="ring" cx="256" cy="140" r="86"/>
+            <g transform="translate(256 140)">
+              <g fill="url(#crossOx)" stroke="#7a2e22" stroke-width="2">
+                <path d="M0 8C-10-24 6-58 40-64c26-4 42 12 36 34-6 26-40 46-76 38z"/>
+                <path d="M0 8C-10-24 6-58 40-64c26-4 42 12 36 34-6 26-40 46-76 38z" transform="rotate(72)"/>
+                <path d="M0 8C-10-24 6-58 40-64c26-4 42 12 36 34-6 26-40 46-76 38z" transform="rotate(144)"/>
+                <path d="M0 8C-10-24 6-58 40-64c26-4 42 12 36 34-6 26-40 46-76 38z" transform="rotate(216)"/>
+                <path d="M0 8C-10-24 6-58 40-64c26-4 42 12 36 34-6 26-40 46-76 38z" transform="rotate(288)"/>
+              </g>
+              <g stroke="#7a2e22" stroke-width=".55" opacity=".7">
+                <path d="M0 0l38-42M0 0l-38-42M0 0l54 8M0 0l-54 8M0 0l0-56M0 0l24-50M0 0l-24-50M0 0l46-26M0 0l-46-26"/>
+              </g>
+            </g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="256" cy="140" r="34"/>
+            <g transform="translate(256 140)" stroke="#4a3826">
+              <g stroke-width="1.05">
+                <path d="M0 0l-22-16M0 0l-12-24M0 0l0-27M0 0l12-24M0 0l22-16M0 0l-26-2M0 0l26-2M0 0l-18 18M0 0l18 18M0 0l-6 25M0 0l6 25"/>
+              </g>
+              <g fill="#a8823c" stroke="#4a3826" stroke-width=".5">
+                <ellipse cx="-22" cy="-16" rx="3.4" ry="2.4" transform="rotate(36 -22 -16)"/><ellipse cx="-12" cy="-24" rx="3.4" ry="2.4" transform="rotate(64 -12 -24)"/>
+                <ellipse cx="0" cy="-27" rx="3.4" ry="2.4" transform="rotate(90 0 -27)"/><ellipse cx="12" cy="-24" rx="3.4" ry="2.4" transform="rotate(116 12 -24)"/>
+                <ellipse cx="22" cy="-16" rx="3.4" ry="2.4" transform="rotate(144 22 -16)"/><ellipse cx="-26" cy="-2" rx="3.4" ry="2.4"/><ellipse cx="26" cy="-2" rx="3.4" ry="2.4"/>
+                <ellipse cx="-18" cy="18" rx="3.4" ry="2.4" transform="rotate(-45 -18 18)"/><ellipse cx="18" cy="18" rx="3.4" ry="2.4" transform="rotate(45 18 18)"/>
+                <ellipse cx="-6" cy="25" rx="3.4" ry="2.4" transform="rotate(-75 -6 25)"/><ellipse cx="6" cy="25" rx="3.4" ry="2.4" transform="rotate(75 6 25)"/>
+              </g>
+              <circle r="9" fill="#4a5d3a" stroke="#4a3826" stroke-width="1"/>
+              <circle r="9" fill="url(#stipple)"/>
+            </g>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="316" cy="386" r="62"/>
+            <g transform="translate(316 386)">
+              <circle r="54" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="49" stroke-width=".4"/>
+              <path d="M0-34c18 0 30 14 30 34S18 34 0 34-30 20-30 0-18-34 0-34z" fill="url(#crossOx)" stroke="#7a2e22" stroke-width="1.8"/>
+              <path d="M-2-28c-12 4-20 14-20 28s8 24 20 28" stroke="#7a2e22" stroke-width=".7"/>
+              <g fill="rgba(255,252,244,.9)" stroke="#4a3826" stroke-width=".9">
+                <ellipse cx="-8" cy="-6" rx="6" ry="8" transform="rotate(-20 -8 -6)"/><ellipse cx="8" cy="-4" rx="6" ry="8" transform="rotate(18 8 -4)"/>
+                <ellipse cx="-4" cy="12" rx="6" ry="8" transform="rotate(-8 -4 12)"/><ellipse cx="10" cy="14" rx="5.4" ry="7" transform="rotate(24 10 14)"/>
+              </g>
+              <path d="M0-34c-4-8-4-14-2-20M0-34c4-8 4-14 2-20" stroke="#4a5d3a" stroke-width="1.2"/>
+              <text x="0" y="72" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="16" fill="#4a3826" stroke="none">fructus, sect. ×3</text>
+            </g>
+          </g>
+          <g stroke-width="1.4"><path d="M196 260l-9-9M204 300l9-9M198 356l-9-9M204 220l9-9"/></g>
+          <g class="mk" data-k="a"><line x1="322" y1="76" x2="286" y2="98"/><circle cx="330" cy="70" r="12"/><text x="330" y="75" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="200" y1="118" x2="234" y2="134"/><circle cx="190" cy="114" r="12"/><text x="190" y="119" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="368" y1="330" x2="344" y2="352"/><circle cx="376" cy="322" r="12"/><text x="376" y="327" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="42" y1="300" x2="76" y2="316"/><circle cx="32" cy="294" r="12"/><text x="32" y="299" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="150" y1="452" x2="182" y2="438"/><circle cx="140" cy="456" r="12"/><text x="140" y="461" text-anchor="middle">e</text></g>
+          <g transform="translate(40 494)"><path d="M0 0h96" stroke-width="1"/><path d="M0-5v10M32-3v6M64-3v6M96-5v10" stroke-width="1"/><text x="48" y="20" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">5 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate I · Acc. VH-00412 · cut MDCCCLIV</p>
+      <h2>Rosa canina</h2>
+      <p class="auth">L. — Rosaceae</p>
+      <p class="gloss"><em>Rosa canina, flos apertus cum fructu in sectione.</em><br>The dog rose: open flower, with the hip shown in section.</p>
+      <p class="body">Merriweather's earliest surviving plate, and the one on which he settled the house convention: the corolla worked in a single crossed hatch laid at twenty-five degrees, the highlight left entirely bare. The hip, cut open at three diameters, was drawn from a specimen gathered five months after the flower and mounted on the same sheet — a practice Thorne disliked and permitted anyway.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Corolla</b> — five emarginate petals, imbricate in bud</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Androecium</b> — numerous stamens on a fleshy disc</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Fructus</b> — the hip in section, achenes within</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Folium</b> — imparipinnate, five to seven leaflets</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Aculei</b> — prickles, hooked and flattened at the base</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 8 × 11 in.</span><span>Proof pulled 1912</span><span>Plate no. 41 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATE II · Papaver rhoeas ══ -->
+<section class="plate rev" id="p2" data-plate>
+  <span class="ghost" aria-hidden="true">II</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. II</span><span class="tag r">Sc. J. Merriweather 1857</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Papaver rhoeas showing the flower, capsule, nodding bud and dissected leaf">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M186 502c4-72 0-144 6-214 4-46 12-78 18-108" stroke-width="2.4"/>
+          <g stroke-width=".85" opacity=".8"><path d="M180 470l-8-6M192 430l8-6M182 390l-8-6M194 350l8-6M184 310l-8-6M196 270l8-6"/></g>
+          <g class="ft" data-k="d"><circle class="ring" cx="106" cy="356" r="66"/>
+            <path d="M188 340c-24 4-46 10-64 22" stroke="#4a5d3a" stroke-width="1.7"/>
+            <g fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.4">
+              <path d="M124 362c-10-10-24-14-38-10 6 12 20 18 34 14zM124 362c-6-14-18-22-32-20 2 14 14 24 30 22zM124 362c-14 4-24 14-24 26 14-2 24-12 26-24zM152 348c-8-10-20-14-32-12 4 12 18 18 30 14zM152 348c-4-14-14-22-26-22 0 14 12 24 24 24z"/>
+              <path d="M92 372c-12-4-24 0-30 10 12 4 24 0 30-10zM82 396c-10 2-18 12-18 24 12-2 20-12 20-24z"/>
+            </g>
+            <g stroke="#4a5d3a" stroke-width=".5" opacity=".8"><path d="M124 362l-30-8M124 362l-24-16M124 362l-14 22M152 348l-24-6M152 348l-18-14"/></g>
+          </g>
+          <g class="ft" data-k="e"><circle class="ring" cx="292" cy="272" r="44"/>
+            <path d="M212 250c22-4 44 2 62 16" stroke-width="1.7"/>
+            <g transform="translate(292 278) rotate(24)">
+              <path d="M0 22c-14-2-24-14-24-30S-14 -30 0-32c14 2 24 16 24 32S14 20 0 22z" fill="url(#hatchWide)" stroke-width="1.8"/>
+              <path d="M0-32v54M-12-26c-4 16-4 32 0 44M12-26c4 16 4 32 0 44" stroke-width=".6" opacity=".7"/>
+              <g stroke-width="1.2"><path d="M-14 18c-6 6-10 12-12 20M14 18c6 6 10 12 12 20M-6 22c-2 8-2 14 0 22M6 22c2 8 2 14 0 22"/></g>
+            </g>
+          </g>
+          <g class="ft" data-k="a"><circle class="ring" cx="230" cy="128" r="94"/>
+            <g transform="translate(230 128)">
+              <g fill="url(#crossOx)" stroke="#7a2e22" stroke-width="2.2">
+                <path d="M-6 10c-26-6-46-30-42-58 3-20 24-32 46-26 24 6 38 32 32 56-4 18-20 30-36 28z"/>
+                <path d="M6 10c26-6 46-30 42-58-3-20-24-32-46-26-24 6-38 32-32 56 4 18 20 30 36 28z"/>
+                <path d="M-4 6c-22 8-36 30-30 52 4 16 24 22 42 14 20-8 30-30 24-48-4-14-20-22-36-18z"/>
+                <path d="M4 6c22 8 36 30 30 52-4 16-24 22-42 14-20-8-30-30-24-48 4-14 20-22 36-18z"/>
+              </g>
+              <g stroke="#7a2e22" stroke-width=".5" opacity=".65">
+                <path d="M0 0l-30-40M0 0l30-40M0 0l-38-20M0 0l38-20M0 0l-26 46M0 0l26 46M0 0l-38 26M0 0l38 26"/>
+              </g>
+              <path d="M-16-2a16 16 0 0132 0" stroke="#5b1f17" stroke-width="2.4" fill="none"/>
+            </g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="230" cy="128" r="36"/>
+            <g transform="translate(230 128)">
+              <g stroke="#4a3826" stroke-width=".9">
+                <path d="M0 0l-24-8M0 0l-20-18M0 0l-10-24M0 0l4-26M0 0l18-20M0 0l24-8M0 0l22 12M0 0l10 24M0 0l-8 25M0 0l-22 14"/>
+              </g>
+              <g fill="#3a2c1c"><circle cx="-24" cy="-8" r="2.4"/><circle cx="-20" cy="-18" r="2.4"/><circle cx="-10" cy="-24" r="2.4"/><circle cx="4" cy="-26" r="2.4"/><circle cx="18" cy="-20" r="2.4"/><circle cx="24" cy="-8" r="2.4"/><circle cx="22" cy="12" r="2.4"/><circle cx="10" cy="24" r="2.4"/><circle cx="-8" cy="25" r="2.4"/><circle cx="-22" cy="14" r="2.4"/></g>
+            </g>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="230" cy="128" r="17"/>
+            <g transform="translate(230 128)">
+              <path d="M0-15c9 0 15 7 15 15S9 15 0 15s-15-7-15-15S-9-15 0-15z" fill="url(#hatch)" stroke-width="1.5"/>
+              <path d="M-13-6h26M-15 0h30M-13 6h26" stroke-width=".5"/>
+              <path d="M0-16c-6-2-10-4-12-8M0-16c6-2 10-4 12-8M0-16v-9" stroke-width="1.1"/>
+              <circle r="4" fill="#4a3826"/>
+            </g>
+          </g>
+          <g transform="translate(310 424)">
+            <circle r="52" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="47" stroke-width=".4"/>
+            <path d="M0-28c14 0 24 10 24 24S14 26 0 30-24 20-24 4-14-28 0-28z" fill="url(#cross)" stroke-width="1.6"/>
+            <path d="M0-28c-6-4-8-8-8-12M0-28c6-4 8-8 8-12" stroke-width="1.1"/>
+            <g fill="#4a3826" opacity=".7"><circle cx="-8" cy="4" r="1.6"/><circle cx="0" cy="10" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="-4" cy="16" r="1.6"/><circle cx="6" cy="14" r="1.6"/><circle cx="-12" cy="12" r="1.6"/><circle cx="12" cy="10" r="1.6"/></g>
+            <path d="M-20-8c14-4 26-4 40 0" stroke-width=".7"/>
+            <text x="0" y="70" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="15" fill="#4a3826" stroke="none">capsula ×4</text>
+          </g>
+          <g class="mk" data-k="a"><line x1="120" y1="66" x2="164" y2="94"/><circle cx="110" cy="60" r="12"/><text x="110" y="65" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="336" y1="88" x2="256" y2="116"/><circle cx="346" cy="82" r="12"/><text x="346" y="87" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="152" y1="180" x2="216" y2="142"/><circle cx="142" cy="186" r="12"/><text x="142" y="191" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="36" y1="416" x2="76" y2="392"/><circle cx="26" cy="422" r="12"/><text x="26" y="427" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="360" y1="230" x2="318" y2="256"/><circle cx="370" cy="224" r="12"/><text x="370" y="229" text-anchor="middle">e</text></g>
+          <g transform="translate(40 496)"><path d="M0 0h96" stroke-width="1"/><path d="M0-5v10M32-3v6M64-3v6M96-5v10" stroke-width="1"/><text x="48" y="20" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">5 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate II · Acc. VH-02907 · cut MDCCCLVII</p>
+      <h2>Papaver rhoeas</h2>
+      <p class="auth">L. — Papaveraceae</p>
+      <p class="gloss"><em>Papaver rhoeas, flos, alabastrum nutans et capsula.</em><br>The corn poppy: flower, nodding bud, and capsule.</p>
+      <p class="body">The plate that nearly defeated the house. Merriweather recorded three failed attempts to render the crumpled petal, whose surface is neither flat nor evenly curved; the solution was to abandon contour hatching altogether and lay the crossed lines in the plane of the paper, letting the outline alone carry the crush. The capsule at four diameters shows the ring of pores beneath the disc through which the seed is scattered.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Petala</b> — four, crumpled in bud, basal blotch black</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Stamina</b> — many, filaments dark, anthers bluish</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Ovarium</b> — with sessile radiate stigmatic disc</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Folium</b> — pinnatifid, segments narrow and bristled</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Alabastrum</b> — the bud, nodding until the hour of opening</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 8 × 11 in.</span><span>Three states known</span><span>Plate no. 88 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATE III · Digitalis purpurea ══ -->
+<section class="plate" id="p3" data-plate>
+  <span class="ghost" aria-hidden="true">III</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. III</span><span class="tag r">Sc. J. Merriweather 1861</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Digitalis purpurea showing the one-sided raceme, a corolla opened to show the stamens, and the basal leaf">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M170 506c2-90 4-180 8-260 3-56 8-98 12-134" stroke-width="2.8"/>
+          <path d="M176 490c2-86 4-172 8-250" stroke-width=".5" opacity=".5"/>
+          <g class="ft" data-k="d"><circle class="ring" cx="94" cy="420" r="70"/>
+            <path d="M170 424c-24-4-48 0-68 12" stroke="#4a5d3a" stroke-width="1.8"/>
+            <path d="M104 434c-30-4-52 4-62 22 22 12 52 6 66-8 4-4 2-10-4-14z" fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.8"/>
+            <path d="M118 400c-28-6-50 0-60 16 20 14 50 10 64-2 4-4 2-10-4-14z" fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.6"/>
+            <g stroke="#4a5d3a" stroke-width=".6" opacity=".85">
+              <path d="M104 436l-52 14M96 440l-40 16M88 444l-30 14M118 402l-50 12M110 406l-38 14"/>
+              <path d="M60 442c-4 6-6 10-6 16M76 438c-3 6-5 10-5 15M44 448c-3 5-5 9-5 14"/>
+            </g>
+          </g>
+          <g class="ft" data-k="e"><circle class="ring" cx="188" cy="72" r="36"/>
+            <g fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.3">
+              <path d="M190 96c-8-4-12-14-10-24 8 4 12 14 10 24zM192 74c-8-4-12-14-10-24 8 4 12 14 10 24zM194 56c-6-4-10-12-8-20 6 4 10 12 8 20z"/>
+              <path d="M196 86c8-4 12-14 10-24-8 4-12 14-10 24zM198 64c6-4 10-12 8-20-6 4-10 12-8 20z"/>
+            </g>
+            <path d="M190 48c-2-10 0-18 4-24" stroke="#4a5d3a" stroke-width="1.2"/>
+          </g>
+          <g class="ft" data-k="a"><circle class="ring" cx="222" cy="250" r="112"/>
+            <g stroke="#7a2e22" stroke-width="1.8" fill="url(#crossOx)">
+              <g transform="translate(226 152) rotate(28)"><path d="M0 0c-10 0-18 8-18 18 0 14 10 26 24 26 12 0 20-10 20-22 0-12-10-22-26-22z"/><path d="M6 44c6 2 12 0 16-4M-14 10c-4 6-4 12 0 18" stroke-width=".8" fill="none"/></g>
+              <g transform="translate(214 196) rotate(26)"><path d="M0 0c-11 0-20 9-20 20 0 15 11 28 26 28 13 0 22-11 22-24 0-13-11-24-28-24z"/><path d="M6 48c7 2 13 0 18-5M-16 11c-4 7-4 14 0 20" stroke-width=".8" fill="none"/></g>
+              <g transform="translate(232 246) rotate(24)"><path d="M0 0c-12 0-22 10-22 22 0 16 12 30 28 30 14 0 24-12 24-26 0-14-12-26-30-26z"/><path d="M6 52c8 2 14 0 19-5M-17 12c-5 8-5 15 0 22" stroke-width=".8" fill="none"/></g>
+              <g transform="translate(212 302) rotate(22)"><path d="M0 0c-12 0-22 10-22 22 0 16 12 30 28 30 14 0 24-12 24-26 0-14-12-26-30-26z"/><path d="M6 52c8 2 14 0 19-5M-17 12c-5 8-5 15 0 22" stroke-width=".8" fill="none"/></g>
+              <g transform="translate(230 358) rotate(20)"><path d="M0 0c-13 0-23 11-23 24 0 17 13 32 30 32 15 0 25-13 25-28 0-15-13-28-32-28z"/><path d="M7 56c8 2 15 0 20-5M-18 13c-5 8-5 16 0 23" stroke-width=".8" fill="none"/></g>
+            </g>
+            <g fill="#5b1f17" opacity=".85">
+              <circle cx="222" cy="182" r="2.6"/><circle cx="234" cy="188" r="2.2"/><circle cx="212" cy="230" r="2.8"/><circle cx="226" cy="236" r="2.4"/>
+              <circle cx="230" cy="284" r="2.8"/><circle cx="244" cy="290" r="2.4"/><circle cx="210" cy="340" r="2.8"/><circle cx="224" cy="346" r="2.4"/>
+              <circle cx="230" cy="398" r="2.8"/><circle cx="244" cy="404" r="2.4"/>
+            </g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="316" cy="160" r="62"/>
+            <g transform="translate(316 160)">
+              <circle r="54" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="49" stroke-width=".4"/>
+              <path d="M-30 24c-6-18-2-40 12-50 12-8 26-4 32 8 6 14 2 34-10 44-10 8-28 8-34-2z" fill="url(#crossOx)" stroke="#7a2e22" stroke-width="1.6"/>
+              <g stroke="#4a3826" stroke-width="1.1">
+                <path d="M-16 20l-4-30M-6 22l0-32M6 20l4-30M16 16l8-26"/>
+              </g>
+              <g fill="#4a3826"><ellipse cx="-20" cy="-12" rx="4" ry="2.6" transform="rotate(-70 -20 -12)"/><ellipse cx="-6" cy="-12" rx="4" ry="2.6" transform="rotate(-88 -6 -12)"/><ellipse cx="10" cy="-12" rx="4" ry="2.6" transform="rotate(72 10 -12)"/><ellipse cx="24" cy="-12" rx="4" ry="2.6" transform="rotate(56 24 -12)"/></g>
+              <text x="0" y="70" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="15" fill="#4a3826" stroke="none">corolla aperta ×2</text>
+            </g>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="316" cy="372" r="52"/>
+            <g transform="translate(316 372)">
+              <circle r="44" fill="rgba(255,252,244,.5)" stroke-width="1.1"/><circle r="39" stroke-width=".4"/>
+              <path d="M0-24c11 0 19 9 19 22S11 24 0 24-19 11-19-2-11-24 0-24z" fill="url(#hatch)" stroke-width="1.5"/>
+              <path d="M0-24v48" stroke-width=".8"/>
+              <path d="M0-24c-4-6-4-10-2-14M0-24c4-6 4-10 2-14" stroke-width="1"/>
+              <g fill="#4a3826" opacity=".6"><circle cx="-8" cy="2" r="1.4"/><circle cx="8" cy="4" r="1.4"/><circle cx="-6" cy="14" r="1.4"/><circle cx="7" cy="16" r="1.4"/><circle cx="-10" cy="-8" r="1.4"/><circle cx="9" cy="-8" r="1.4"/></g>
+              <text x="0" y="60" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="14" fill="#4a3826" stroke="none">capsula ×3</text>
+            </g>
+          </g>
+          <g class="mk" data-k="a"><line x1="122" y1="266" x2="182" y2="272"/><circle cx="112" cy="264" r="12"/><text x="112" y="269" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="374" y1="106" x2="342" y2="126"/><circle cx="382" cy="98" r="12"/><text x="382" y="103" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="374" y1="426" x2="344" y2="404"/><circle cx="382" cy="434" r="12"/><text x="382" y="439" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="30" y1="470" x2="66" y2="452"/><circle cx="22" cy="476" r="12"/><text x="22" y="481" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="132" y1="52" x2="168" y2="66"/><circle cx="122" cy="46" r="12"/><text x="122" y="51" text-anchor="middle">e</text></g>
+          <g transform="translate(40 496)"><path d="M0 0h96" stroke-width="1"/><path d="M0-5v10M32-3v6M64-3v6M96-5v10" stroke-width="1"/><text x="48" y="20" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">10 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate III · Acc. VH-09240 · cut MDCCCLXI</p>
+      <h2>Digitalis purpurea</h2>
+      <p class="auth">L. — Plantaginaceae</p>
+      <p class="gloss"><em>Digitalis purpurea, racemus secundus, corolla aperta.</em><br>The foxglove: one-sided raceme, with a corolla laid open.</p>
+      <p class="body">The raceme is always secund — turned to one side — and the plate records this faithfully, though four contemporary engravings of the same species do not. The opened corolla at two diameters shows the four didynamous stamens lying against the upper wall of the tube, and the ring of dark spots, each ringed with white, that guides the bee to the nectary.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Racemus secundus</b> — the one-sided spike of tubular flowers</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Corolla aperta</b> — laid open, showing four didynamous stamens</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Capsula</b> — ovoid, splitting by two valves</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Folium basale</b> — rugose, softly hairy, long-petioled</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Bracteæ</b> — diminishing upward to the apex</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 9 × 13 in.</span><span>Reworked 1873</span><span>Plate no. 154 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATE IV · Aquilegia vulgaris ══ -->
+<section class="plate rev" id="p4" data-plate>
+  <span class="ghost" aria-hidden="true">IV</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. IV</span><span class="tag r">Sc. J. Merriweather 1864</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Aquilegia vulgaris showing the nodding spurred flower, a spur in section, and the ternate leaf">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M196 506c-4-80 4-160 0-232 -2-42 4-70 8-94" stroke-width="2.5"/>
+          <g class="ft" data-k="d"><circle class="ring" cx="112" cy="386" r="72"/>
+            <path d="M194 372c-24 0-48 6-66 18" stroke="#4a5d3a" stroke-width="1.7"/>
+            <g fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.5">
+              <path d="M128 390c-10-10-24-12-36-6 6 12 22 16 36 6zM128 390c-4-14-16-22-30-20 2 14 14 24 30 20zM128 390c-14 2-24 12-26 26 14 0 24-10 26-26z"/>
+              <path d="M92 404c-10-8-22-10-32-4 6 10 20 14 32 4zM92 404c-4-12-14-18-26-16 2 12 12 20 26 16zM92 404c-12 2-20 10-22 22 12 0 20-8 22-22z"/>
+              <path d="M148 358c-8-8-20-10-30-4 6 10 18 14 30 4zM148 358c-4-12-12-18-24-16 2 12 10 20 24 16z"/>
+            </g>
+            <g stroke="#4a5d3a" stroke-width=".5" opacity=".8"><path d="M128 390l-24-8M128 390l-18-14M128 390l-10 18M92 404l-22-6M92 404l-16-12"/></g>
+          </g>
+          <g class="ft" data-k="a"><circle class="ring" cx="232" cy="152" r="76"/>
+            <g transform="translate(232 152)">
+              <g fill="url(#crossOx)" stroke="#7a2e22" stroke-width="1.9">
+                <path d="M0 34c-12-4-20-16-20-30 0-8 4-14 10-16 8-2 16 4 18 14 2 12-2 26-8 32z"/>
+                <path d="M0 34c12-4 20-16 20-30 0-8-4-14-10-16-8-2-16 4-18 14-2 12 2 26 8 32z"/>
+                <path d="M-14 20c-14-2-26-12-30-26-2-8 2-14 8-14 10 0 20 10 24 22 2 8 0 16-2 18z"/>
+                <path d="M14 20c14-2 26-12 30-26 2-8-2-14-8-14-10 0-20 10-24 22-2 8 0 16 2 18z"/>
+                <path d="M-24-4c-12-8-18-22-16-36 2-8 8-10 14-6 8 6 12 20 8 32-2 6-4 10-6 10z"/>
+              </g>
+              <g stroke="#7a2e22" stroke-width=".5" opacity=".65"><path d="M0 34l-6-32M0 34l6-32M-14 20l-24-22M14 20l24-22M-24-4l-6-32"/></g>
+            </g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="232" cy="106" r="58"/>
+            <g transform="translate(232 152)" stroke="#7a2e22" stroke-width="1.7" fill="url(#crossOx)">
+              <path d="M-8-18c-6-16-4-34 4-48 6 12 8 30 4 46 6-2 10-8 12-16 4 14 0 26-8 32-6 4-10 0-12-14z"/>
+              <path d="M-30-14c-14-10-24-28-24-46 12 8 22 24 26 40 4-4 6-10 4-18 10 10 12 22 6 30-4 6-8 4-12-6z"/>
+              <path d="M22-16c14-10 26-26 28-44-12 6-24 22-30 38-2-4-4-10-2-18-8 12-10 24-2 30 4 4 6 2 6-6z"/>
+            </g>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="230" cy="192" r="30"/>
+            <g transform="translate(232 152)">
+              <g stroke="#4a3826" stroke-width=".95"><path d="M-4 30l-8 26M0 30l-4 30M4 30l0 30M8 30l4 28M-8 30l-12 24M12 28l10 26M-12 28l-16 22"/></g>
+              <g fill="#a8823c"><circle cx="-12" cy="56" r="2"/><circle cx="-4" cy="60" r="2"/><circle cx="4" cy="60" r="2"/><circle cx="12" cy="58" r="2"/><circle cx="-20" cy="54" r="2"/><circle cx="22" cy="54" r="2"/><circle cx="-28" cy="50" r="2"/></g>
+              <g stroke="#4a5d3a" stroke-width="1.1"><path d="M-2 30l-2 34M2 30l2 34M0 30v36"/></g>
+            </g>
+          </g>
+          <g class="ft" data-k="e"><circle class="ring" cx="316" cy="378" r="58"/>
+            <g transform="translate(316 378)">
+              <circle r="50" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="45" stroke-width=".4"/>
+              <path d="M-24 26c-4-20 2-42 14-52 8-6 16-2 18 8 4 18-4 40-16 48-6 4-14 2-16-4z" fill="url(#crossOx)" stroke="#7a2e22" stroke-width="1.6"/>
+              <path d="M-18 22c-2-16 2-32 10-40" stroke="#7a2e22" stroke-width=".6"/>
+              <path d="M2-24c4-6 8-8 12-6 4 4 2 12-4 16" fill="url(#hatch)" stroke-width="1.2"/>
+              <g fill="#a8823c" opacity=".8"><circle cx="4" cy="-16" r="2.4"/><circle cx="8" cy="-10" r="2"/></g>
+              <text x="0" y="66" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="15" fill="#4a3826" stroke="none">calcar, sect. ×4</text>
+            </g>
+          </g>
+          <g class="mk" data-k="a"><line x1="118" y1="122" x2="176" y2="142"/><circle cx="108" cy="118" r="12"/><text x="108" y="123" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="322" y1="70" x2="270" y2="104"/><circle cx="332" cy="64" r="12"/><text x="332" y="69" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="330" y1="216" x2="262" y2="200"/><circle cx="340" cy="220" r="12"/><text x="340" y="225" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="32" y1="440" x2="70" y2="418"/><circle cx="24" cy="446" r="12"/><text x="24" y="451" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="378" y1="440" x2="348" y2="418"/><circle cx="386" cy="448" r="11"/><text x="386" y="453" text-anchor="middle">e</text></g>
+          <g transform="translate(40 496)"><path d="M0 0h96" stroke-width="1"/><path d="M0-5v10M32-3v6M64-3v6M96-5v10" stroke-width="1"/><text x="48" y="20" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">5 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate IV · Acc. VH-10775 · cut MDCCCLXIV</p>
+      <h2>Aquilegia vulgaris</h2>
+      <p class="auth">L. — Ranunculaceae</p>
+      <p class="gloss"><em>Aquilegia vulgaris, flos nutans cum calcaribus.</em><br>Columbine: the nodding flower, with its spurs.</p>
+      <p class="body">Five spurred sepaloid petals, hooked at the tip, from which the plant takes both its English name and — by way of the eagle's claw — its Latin one. The spur in section at four diameters shows the swollen nectary at its extremity; Merriweather noted on the proof that the flower cannot be pollinated by any insect in the county with a tongue shorter than fifteen millimetres, which is most of them.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Sepala petaloidea</b> — five, spreading, violet</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Calcaria</b> — the hooked spurs, one to each petal</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Stamina et styli</b> — protruding in a dense column</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Folium biternatum</b> — twice divided in threes, glaucous</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Calcar in sectione</b> — spur cut open, nectary at tip</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 8 × 11 in.</span><span>Proof pulled 1912</span><span>Plate no. 201 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATE V · Fritillaria meleagris ══ -->
+<section class="plate" id="p5" data-plate>
+  <span class="ghost" aria-hidden="true">V</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. V</span><span class="tag r">Sc. A. Vell 1871</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Fritillaria meleagris showing the nodding chequered bell, tepal detail, bulb and capsule">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M196 452c-2-64 4-128 2-186 -1-34 4-58 8-76" stroke-width="2.4"/>
+          <g class="ft" data-k="e"><circle class="ring" cx="196" cy="470" r="48"/>
+            <path d="M196 452c-16 2-28 10-30 22-2 12 10 22 30 22s32-10 30-22c-2-12-14-20-30-22z" fill="url(#hatch)" stroke-width="1.8"/>
+            <path d="M182 456c-4 12-4 26 2 38M210 456c4 12 4 26-2 38M196 452v44" stroke-width=".6"/>
+            <g stroke-width="1.1"><path d="M172 490c-8 6-14 14-16 24M220 490c8 6 14 14 16 24M190 496c-4 8-6 16-6 24M204 496c4 8 6 16 6 24M196 496v26"/></g>
+          </g>
+          <g class="ft" data-k="d"><circle class="ring" cx="152" cy="330" r="60"/>
+            <g stroke="#4a5d3a" stroke-width="1.8">
+              <path d="M194 300c-18-6-36-2-50 10M196 340c-16-6-32-4-46 6M198 262c-14-6-28-4-40 4"/>
+            </g>
+            <g stroke="#4a5d3a" stroke-width=".55" opacity=".8">
+              <path d="M144 310c-14 2-26 6-36 12M150 346c-12 2-22 6-32 12M158 266c-10 2-20 6-28 10"/>
+            </g>
+          </g>
+          <g class="ft" data-k="a"><circle class="ring" cx="222" cy="128" r="72"/>
+            <path d="M206 76c22-6 44 4 52 24" stroke-width="2"/>
+            <g transform="translate(228 132) rotate(6)">
+              <path d="M0 54c-26 0-44-20-44-46 0-24 18-42 44-42s44 18 44 42c0 26-18 46-44 46z" fill="url(#cross)" stroke="#7a2e22" stroke-width="2.2"/>
+              <path d="M0-34v88M-26-28c-8 26-8 52 4 76M26-28c8 26 8 52-4 76M-40-4h80M-42-16h84M-38 10h76M-32 26h64M-24 40h48" stroke="#7a2e22" stroke-width=".7" opacity=".85"/>
+              <path d="M-14-32c-4 28-4 56 2 84M14-32c4 28 4 56-2 84" stroke="#7a2e22" stroke-width=".55" opacity=".7"/>
+            </g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="322" cy="176" r="56"/>
+            <g transform="translate(322 176)">
+              <circle r="48" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="43" stroke-width=".4"/>
+              <path d="M0-32c10 0 16 10 16 26S10 32 0 32-16 10-16-6 -10-32 0-32z" fill="url(#cross)" stroke="#7a2e22" stroke-width="1.7"/>
+              <g stroke="#7a2e22" stroke-width=".6"><path d="M-14-14h28M-16-2h32M-15 10h30M-12 22h24M0-32v64"/></g>
+              <g fill="#5b1f17" opacity=".45"><rect x="-12" y="-16" width="10" height="10"/><rect x="2" y="-16" width="10" height="10"/><rect x="-12" y="4" width="10" height="10"/><rect x="2" y="4" width="10" height="10"/></g>
+              <text x="0" y="64" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="14" fill="#4a3826" stroke="none">tepalum ×3</text>
+            </g>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="92" cy="180" r="52"/>
+            <g transform="translate(92 180)">
+              <circle r="44" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="39" stroke-width=".4"/>
+              <g stroke="#4a3826" stroke-width="1.1">
+                <path d="M-4 24l-14-40M2 24l-6-44M8 22l6-42M14 20l16-38M-12 22l-24-34"/>
+              </g>
+              <g fill="#a8823c" stroke="#4a3826" stroke-width=".5">
+                <ellipse cx="-18" cy="-16" rx="6" ry="3" transform="rotate(70 -18 -16)"/><ellipse cx="-4" cy="-20" rx="6" ry="3" transform="rotate(82 -4 -20)"/>
+                <ellipse cx="14" cy="-20" rx="6" ry="3" transform="rotate(-80 14 -20)"/><ellipse cx="30" cy="-18" rx="6" ry="3" transform="rotate(-64 30 -18)"/><ellipse cx="-36" cy="-12" rx="6" ry="3" transform="rotate(56 -36 -12)"/>
+              </g>
+              <path d="M0 24c0-12 0-22 2-30" stroke="#4a5d3a" stroke-width="1.4"/>
+              <text x="0" y="60" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="14" fill="#4a3826" stroke="none">stamina ×3</text>
+            </g>
+          </g>
+          <g class="mk" data-k="a"><line x1="308" y1="76" x2="264" y2="100"/><circle cx="318" cy="70" r="12"/><text x="318" y="75" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="378" y1="236" x2="352" y2="212"/><circle cx="386" cy="244" r="11"/><text x="386" y="249" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="34" y1="238" x2="62" y2="214"/><circle cx="26" cy="246" r="11"/><text x="26" y="251" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="102" y1="330" x2="140" y2="326"/><circle cx="92" cy="332" r="12"/><text x="92" y="337" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="290" y1="482" x2="240" y2="474"/><circle cx="300" cy="484" r="12"/><text x="300" y="489" text-anchor="middle">e</text></g>
+          <g transform="translate(40 502)"><path d="M0 0h96" stroke-width="1"/><path d="M0-5v10M32-3v6M64-3v6M96-5v10" stroke-width="1"/><text x="48" y="18" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">5 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate V · Acc. VH-04412 · cut MDCCCLXXI</p>
+      <h2>Fritillaria meleagris</h2>
+      <p class="auth">L. — Liliaceae</p>
+      <p class="gloss"><em>Fritillaria meleagris, flos nutans tessellatus, bulbus.</em><br>Snake's-head fritillary: the nodding chequered bell, and the bulb.</p>
+      <p class="body">The tessellation — the chequer of dark and pale that gives the flower its name — is the whole problem of the plate. It is a pattern on a doubly curved surface, and the engraver must let the squares deform as the bell turns away, which the tepal detail at three diameters makes plain. This is the only plate in the series not cut by Merriweather, who was in the Valais.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Perianthium</b> — six tepals in a nodding bell, tessellate</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Tepalum</b> — one segment flattened, chequer at three diameters</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Stamina</b> — six, the anthers versatile</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Folia linearia</b> — grass-like, alternate, glaucous</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Bulbus</b> — of two fleshy scales, with contractile roots</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 8 × 11 in.</span><span>Cut by A. Vell</span><span>Plate no. 246 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATE VI · Dipsacus fullonum ══ -->
+<section class="plate rev" id="p6" data-plate>
+  <span class="ghost" aria-hidden="true">VI</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. VI</span><span class="tag r">Sc. J. Merriweather 1874</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Dipsacus fullonum showing the spiny flowering head, involucral bracts, a single floret and the fused stem leaves">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M196 508c0-90 0-180 2-262" stroke-width="3.2"/>
+          <path d="M204 500c0-88 0-176 2-254" stroke-width=".6" opacity=".5"/>
+          <g stroke-width="1.2"><path d="M192 470l-8-8M204 430l8-8M192 390l-8-8M204 350l8-8M192 310l-8-8"/></g>
+          <g class="ft" data-k="d"><circle class="ring" cx="196" cy="352" r="86"/>
+            <path d="M194 356c-30-6-58 0-80 16 24 12 58 10 78-4 4-4 6-8 2-12z" fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.7"/>
+            <path d="M202 350c30-6 58 0 80 16-24 12-58 10-78-4-4-4-6-8-2-12z" fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.7"/>
+            <g stroke="#4a5d3a" stroke-width=".6" opacity=".85">
+              <path d="M180 358l-52 12M170 362l-42 12M160 366l-32 10M216 352l52 12M226 356l42 12M236 360l32 10"/>
+              <path d="M186 356c-2 6-2 12 0 18M226 352c2 6 2 12 0 18"/>
+            </g>
+            <path d="M186 348c-8-6-14-10-22-12M212 344c8-6 14-10 22-12" stroke="#4a5d3a" stroke-width="1"/>
+          </g>
+          <g class="ft" data-k="a"><circle class="ring" cx="200" cy="146" r="76"/>
+            <ellipse cx="200" cy="146" rx="44" ry="66" fill="url(#cross)" stroke-width="2.2"/>
+            <g stroke-width=".6" opacity=".85">
+              <path d="M158 122h84M156 138h88M158 154h84M162 170h76M168 186h64M162 106h76M172 92h56M176 200h48"/>
+              <path d="M172 84v124M186 80v132M200 78v136M214 80v132M228 84v124"/>
+            </g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="200" cy="146" r="94"/>
+            <g stroke="#4a5d3a" stroke-width="1.5">
+              <path d="M158 168c-18 10-30 26-34 46M242 168c18 10 30 26 34 46M156 140c-20-4-36-14-46-30M244 140c20-4 36-14 46-30M164 190c-12 12-20 26-24 42M236 190c12 12 20 26 24 42M160 112c-16-10-26-24-30-40M240 112c16-10 26-24 30-40"/>
+            </g>
+            <g stroke="#4a5d3a" stroke-width=".5" opacity=".7">
+              <path d="M140 180c-10 8-16 20-20 32M260 180c10 8 16 20 20 32M136 128c-14-4-24-12-32-24M264 128c14-4 24-12 32-24"/>
+            </g>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="316" cy="342" r="54"/>
+            <g transform="translate(316 342)">
+              <circle r="46" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="41" stroke-width=".4"/>
+              <path d="M-8 26c-6-14-6-32 2-44 6-8 14-8 18 0 6 12 6 32-2 44-4 6-14 6-18 0z" fill="url(#crossOx)" stroke="#7a2e22" stroke-width="1.5"/>
+              <path d="M-6-18c-4-6-4-12 0-16M6-18c4-6 4-12 0-16M0-20v-18" stroke="#7a2e22" stroke-width="1"/>
+              <g stroke="#4a3826" stroke-width=".9"><path d="M-4-14l-8-16M0-16l-2-20M4-14l6-16M8-10l12-14"/></g>
+              <g fill="#a8823c"><circle cx="-12" cy="-30" r="2"/><circle cx="-2" cy="-36" r="2"/><circle cx="10" cy="-30" r="2"/><circle cx="20" cy="-24" r="2"/></g>
+              <path d="M0 26c0 8 0 12 2 16" stroke-width="1"/>
+              <text x="0" y="62" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="14" fill="#4a3826" stroke="none">flosculus ×6</text>
+            </g>
+          </g>
+          <g class="ft" data-k="e"><circle class="ring" cx="88" cy="368" r="46"/>
+            <g transform="translate(88 368)">
+              <circle r="38" fill="rgba(255,252,244,.5)" stroke-width="1.1"/><circle r="33" stroke-width=".4"/>
+              <path d="M-16 16c0-14 6-26 16-32 10 6 16 18 16 32-10 6-22 6-32 0z" fill="url(#hatch)" stroke-width="1.4"/>
+              <path d="M0-16v32M-10 4h20M-14 12h28" stroke-width=".55"/>
+              <path d="M-16 16c-6 4-10 8-12 14M16 16c6 4 10 8 12 14" stroke-width="1"/>
+              <text x="0" y="54" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="13" fill="#4a3826" stroke="none">connatio ×2</text>
+            </g>
+          </g>
+          <g class="mk" data-k="a"><line x1="106" y1="112" x2="156" y2="132"/><circle cx="96" cy="108" r="12"/><text x="96" y="113" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="316" y1="80" x2="272" y2="102"/><circle cx="326" cy="74" r="12"/><text x="326" y="79" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="378" y1="288" x2="348" y2="308"/><circle cx="386" cy="282" r="11"/><text x="386" y="287" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="284" y1="404" x2="248" y2="378"/><circle cx="294" cy="410" r="12"/><text x="294" y="415" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="30" y1="318" x2="60" y2="340"/><circle cx="22" cy="312" r="11"/><text x="22" y="317" text-anchor="middle">e</text></g>
+          <g transform="translate(300 496)"><path d="M0 0h80" stroke-width="1"/><path d="M0-5v10M40-3v6M80-5v10" stroke-width="1"/><text x="40" y="18" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">10 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate VI · Acc. VH-31640 · cut MDCCCLXXIV</p>
+      <h2>Dipsacus fullonum</h2>
+      <p class="auth">L. — Caprifoliaceae</p>
+      <p class="gloss"><em>Dipsacus fullonum, capitulum spinosum cum involucro.</em><br>Wild teasel: the spiny head, with its involucre.</p>
+      <p class="body">A plate cut almost entirely in crossed line, the head being nothing but an ordered field of spines. Merriweather laid the primary hatch along the vertical ranks of florets and the secondary across them, so that the pattern of the head is produced by the hatching itself rather than drawn on top of it — the most economical piece of engraving in the collection. The fused stem leaves hold rainwater, from which the genus takes its name.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Capitulum</b> — ovoid head of many bracteate florets</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Involucrum</b> — long curving spiny bracts at the base</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Flosculus</b> — a single floret, four-lobed, at six diameters</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Folia connata</b> — opposite leaves fused round the stem</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Cupula</b> — the water-holding cup at the node</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 9 × 13 in.</span><span>Single state</span><span>Plate no. 289 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATE VII · Ophrys apifera ══ -->
+<section class="plate" id="p7" data-plate>
+  <span class="ghost" aria-hidden="true">VII</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. VII</span><span class="tag r">Sc. E. Hallows 1884</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Ophrys apifera showing the spike, a single flower enlarged with labellum, column and pollinia, and the tubers">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M170 456c2-70 2-140 4-206 1-40 4-66 8-88" stroke-width="2.6"/>
+          <g class="ft" data-k="e"><circle class="ring" cx="170" cy="482" r="44"/>
+            <ellipse cx="154" cy="480" rx="16" ry="22" fill="url(#hatch)" stroke-width="1.6"/>
+            <ellipse cx="188" cy="486" rx="14" ry="19" fill="url(#hatch)" stroke-width="1.6"/>
+            <path d="M154 458c-2-8 4-14 12-14M188 468c4-8 0-16-8-18" stroke-width="1"/>
+            <g stroke-width="1"><path d="M144 500c-6 6-10 12-12 20M164 502c-2 8-4 14-4 20M180 504c0 8 2 14 4 20M198 500c6 6 10 12 12 18"/></g>
+          </g>
+          <g class="ft" data-k="d"><circle class="ring" cx="126" cy="376" r="62"/>
+            <path d="M172 356c-22 0-42 10-56 26" stroke="#4a5d3a" stroke-width="1.8"/>
+            <path d="M116 382c-26 4-44 16-52 34 22 8 48 0 58-14 4-6 2-14-6-20z" fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.7"/>
+            <path d="M136 344c-24 2-40 12-48 28 20 8 44 2 52-10 4-6 2-14-4-18z" fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.6"/>
+            <g stroke="#4a5d3a" stroke-width=".55" opacity=".85"><path d="M116 384l-46 26M110 392l-34 22M136 346l-42 22M130 354l-32 20"/></g>
+          </g>
+          <g class="ft" data-k="a"><circle class="ring" cx="180" cy="200" r="94"/>
+            <g stroke="#4a5d3a" stroke-width="1.6" fill="url(#hatchGreen)">
+              <g transform="translate(176 140)"><path d="M0 0c-14-2-24-10-28-22 14 0 24 8 28 22zM0 0c14-2 24-10 28-22-14 0-24 8-28 22zM0-2c-4-12-2-24 4-32 6 10 6 22-4 32z"/></g>
+              <g transform="translate(172 200)"><path d="M0 0c-15-2-26-11-30-24 15 0 26 9 30 24zM0 0c15-2 26-11 30-24-15 0-26 9-30 24zM0-2c-4-13-2-26 4-34 7 11 7 24-4 34z"/></g>
+              <g transform="translate(178 264)"><path d="M0 0c-15-2-26-11-30-24 15 0 26 9 30 24zM0 0c15-2 26-11 30-24-15 0-26 9-30 24zM0-2c-4-13-2-26 4-34 7 11 7 24-4 34z"/></g>
+            </g>
+            <g stroke="#7a2e22" stroke-width="1.6" fill="url(#crossOx)">
+              <path d="M176 142c-10 2-16 12-14 24 2 14 10 22 18 22s14-8 16-20c2-14-8-28-20-26z"/>
+              <path d="M172 202c-11 2-17 13-15 26 2 15 11 24 19 24s15-9 17-22c2-15-8-30-21-28z"/>
+              <path d="M178 266c-11 2-17 13-15 26 2 15 11 24 19 24s15-9 17-22c2-15-8-30-21-28z"/>
+            </g>
+            <g stroke="#efe6d3" stroke-width=".8" opacity=".65">
+              <path d="M170 158c6 4 12 4 18 0M166 218c6 4 13 4 19 0M172 282c6 4 13 4 19 0"/>
+            </g>
+            <g stroke="#4a5d3a" stroke-width="1.2"><path d="M176 118l-8-14M172 178l-10-14M178 242l-10-14"/></g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="308" cy="170" r="72"/>
+            <g transform="translate(308 170)">
+              <circle r="64" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="59" stroke-width=".4"/>
+              <g stroke="#4a5d3a" stroke-width="1.5" fill="url(#hatchGreen)">
+                <path d="M0-16c-18-2-32-14-36-30 18 0 32 12 36 30zM0-16c18-2 32-14 36-30-18 0-32 12-36 30zM0-18c-6-16-4-32 4-42 10 14 10 30-4 42z"/>
+              </g>
+              <path d="M0-14c-14 2-22 16-18 32 4 18 14 28 24 28s18-10 20-26c2-18-10-36-26-34z" fill="url(#crossOx)" stroke="#7a2e22" stroke-width="1.8"/>
+              <g stroke="#efe6d3" stroke-width="1.2" opacity=".8" fill="none"><path d="M-10 6c8 6 18 6 26 0M-14 18c10 8 22 8 32 0"/></g>
+              <path d="M-6-18c-4-6-4-12 0-16 6-2 10 2 10 8" fill="url(#hatch)" stroke-width="1.3"/>
+              <g fill="#a8823c" stroke="#4a3826" stroke-width=".6"><ellipse cx="-4" cy="-30" rx="4" ry="6"/><ellipse cx="6" cy="-30" rx="4" ry="6"/></g>
+              <text x="0" y="80" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="15" fill="#4a3826" stroke="none">flos ×3</text>
+            </g>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="308" cy="140" r="26"/>
+            <g transform="translate(308 170)">
+              <path d="M-6-18c-4-6-4-12 0-16 6-2 10 2 10 8" fill="none" stroke="#7a2e22" stroke-width="1.5"/>
+              <g fill="#7a2e22" opacity=".85"><ellipse cx="-4" cy="-30" rx="3" ry="5"/><ellipse cx="6" cy="-30" rx="3" ry="5"/></g>
+              <path d="M-4-35c0-6 2-10 6-12M6-35c0-6 2-10 6-12" stroke="#7a2e22" stroke-width="1"/>
+            </g>
+          </g>
+          <g class="mk" data-k="a"><line x1="90" y1="212" x2="140" y2="206"/><circle cx="80" cy="214" r="12"/><text x="80" y="219" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="374" y1="248" x2="346" y2="222"/><circle cx="382" cy="256" r="11"/><text x="382" y="261" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="356" y1="82" x2="318" y2="120"/><circle cx="364" cy="74" r="12"/><text x="364" y="79" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="32" y1="412" x2="70" y2="400"/><circle cx="24" cy="416" r="12"/><text x="24" y="421" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="258" y1="488" x2="212" y2="486"/><circle cx="268" cy="490" r="12"/><text x="268" y="495" text-anchor="middle">e</text></g>
+          <g transform="translate(40 502)"><path d="M0 0h96" stroke-width="1"/><path d="M0-5v10M32-3v6M64-3v6M96-5v10" stroke-width="1"/><text x="48" y="18" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">5 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate VII · Acc. VH-19207 · cut MDCCCLXXXIV</p>
+      <h2>Ophrys apifera</h2>
+      <p class="auth">Huds. — Orchidaceae</p>
+      <p class="gloss"><em>Ophrys apifera, spica cum flore aucto et pollinariis.</em><br>The bee orchid: spike, with a flower enlarged and the pollinia.</p>
+      <p class="body">Pellworth's variation series lies behind this plate: forty-one sheets from a single population at Sallow Down, of which no two labella agreed. The engraver was instructed to draw the modal form and to note the range in the caption, which he did, adding the observation that in England the flower is almost always self-pollinated, the pollinia swinging forward on their caudicles until they meet the stigma of their own flower.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Spica</b> — a lax spike of three to seven flowers</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Labellum</b> — velvety, convex, marked as an insect</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Pollinaria</b> — two, on caudicles, swinging forward</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Folia basalia</b> — a rosette formed in the autumn before</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Tubera</b> — two, one spent and one forming</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 8 × 11 in.</span><span>After 41 sheets</span><span>Plate no. 331 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATE VIII · Quercus robur ══ -->
+<section class="plate rev" id="p8" data-plate>
+  <span class="ghost" aria-hidden="true">VIII</span>
+  <div class="plate-in">
+    <div class="figure" data-reveal>
+      <span class="tag">Tab. VIII</span><span class="tag r">Sc. E. Hallows 1889</span>
+      <svg class="pl" viewBox="0 0 400 520" role="img" aria-label="Engraved plate of Quercus robur showing a leafy twig, the long-stalked acorns in their cups, a male catkin and a section of bark">
+        <g fill="none" stroke="#4a3826" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M84 496c26-38 52-78 74-122 18-36 30-70 38-104" stroke-width="3"/>
+          <path d="M92 490c24-36 48-74 70-116" stroke-width=".6" opacity=".5"/>
+          <g class="ft" data-k="a"><circle class="ring" cx="150" cy="304" r="96"/>
+            <g fill="url(#hatchGreen)" stroke="#4a5d3a" stroke-width="1.6">
+              <path d="M148 334c-16-10-28-8-34 2-8-2-16 2-18 12-10 0-16 8-14 18 10 6 22 4 28-4 8 4 18 0 22-8 10 2 18-4 20-14 4-2 0-6-4-6z"/>
+              <path d="M170 292c16-10 28-8 34 2 8-2 16 2 18 12 10 0 16 8 14 18-10 6-22 4-28-4-8 4-18 0-22-8-10 2-18-4-20-14-4-2 0-6 4-6z"/>
+              <path d="M124 378c-14-8-24-6-30 4-8-2-14 2-16 10-8 0-14 8-12 16 8 6 20 4 26-2 6 4 16 0 20-8 8 2 16-4 16-12 2-4-2-8-4-8z"/>
+              <path d="M194 246c14-8 24-6 30 4 8-2 14 2 16 10 8 0 14 8 12 16-8 6-20 4-26-2-6 4-16 0-20-8-8 2-16-4-16-12-2-4 2-8 4-8z"/>
+            </g>
+            <g stroke="#4a5d3a" stroke-width=".6" opacity=".85">
+              <path d="M148 336l-34 12M150 344l-28 16M152 352l-20 14M168 294l34-12M166 286l28-16M164 278l20-14M124 380l-28 12M126 388l-22 14M194 248l28-12M192 240l22-14"/>
+            </g>
+          </g>
+          <g class="ft" data-k="b"><circle class="ring" cx="278" cy="356" r="76"/>
+            <path d="M204 300c22 8 44 22 60 40" stroke-width="2"/>
+            <g transform="translate(268 356)">
+              <path d="M-18 6c0-12 8-20 18-20s18 8 18 20-8 34-18 34-18-22-18-34z" fill="url(#hatchWide)" stroke-width="1.9"/>
+              <path d="M-18 4c-2-10 6-18 18-18s20 8 18 18c-2 8-16 12-18 12s-16-4-18-12z" fill="url(#cross)" stroke-width="1.7"/>
+              <g stroke-width=".55"><path d="M-16-2h36M-14-8h32M-10-12h24"/><path d="M-12 4c4 12 6 24 6 34M0 6v34M12 4c-4 12-6 24-6 34"/></g>
+              <path d="M0-14v-12" stroke-width="1.6"/>
+            </g>
+            <g transform="translate(316 372) scale(.82)">
+              <path d="M-18 6c0-12 8-20 18-20s18 8 18 20-8 34-18 34-18-22-18-34z" fill="url(#hatchWide)" stroke-width="2.2"/>
+              <path d="M-18 4c-2-10 6-18 18-18s20 8 18 18c-2 8-16 12-18 12s-16-4-18-12z" fill="url(#cross)" stroke-width="2"/>
+              <g stroke-width=".7"><path d="M-16-2h36M-14-8h32"/><path d="M-12 4c4 12 6 24 6 34M0 6v34M12 4c-4 12-6 24-6 34"/></g>
+              <path d="M0-14v-14" stroke-width="1.9"/>
+            </g>
+            <path d="M264 342c-14-8-26-18-34-30M312 356c-12-10-22-22-28-34" stroke-width="1.4"/>
+          </g>
+          <g class="ft" data-k="c"><circle class="ring" cx="256" cy="150" r="66"/>
+            <path d="M212 108c14-2 28 4 38 16" stroke-width="1.5"/>
+            <g transform="translate(258 154) rotate(12)">
+              <path d="M0-50c4 0 6 4 6 10v82c0 6-2 10-6 10s-6-4-6-10v-82c0-6 2-10 6-10z" fill="none" stroke-width="1.2"/>
+              <g fill="url(#hatch)" stroke="#4a3826" stroke-width="1">
+                <circle cx="-9" cy="-40" r="5"/><circle cx="9" cy="-34" r="5"/><circle cx="-9" cy="-26" r="5"/><circle cx="9" cy="-18" r="5"/>
+                <circle cx="-9" cy="-10" r="5"/><circle cx="9" cy="-2" r="5"/><circle cx="-9" cy="6" r="5"/><circle cx="9" cy="14" r="5"/>
+                <circle cx="-9" cy="22" r="5"/><circle cx="9" cy="30" r="5"/><circle cx="-8" cy="38" r="4.4"/><circle cx="8" cy="44" r="4.4"/>
+              </g>
+              <g stroke="#4a3826" stroke-width=".5" opacity=".8"><path d="M-9-40h-8M9-34h8M-9-26h-8M9-18h8M-9-10h-8M9-2h8M-9 6h-8M9 14h8M-9 22h-8M9 30h8"/></g>
+            </g>
+          </g>
+          <g class="ft" data-k="d"><circle class="ring" cx="90" cy="180" r="60"/>
+            <g transform="translate(90 180)">
+              <circle r="52" fill="rgba(255,252,244,.5)" stroke-width="1.2"/><circle r="47" stroke-width=".4"/>
+              <g stroke-width="1.4">
+                <path d="M-34-30c8 10 6 24-2 34 8 12 6 26-4 32M-14-34c10 12 8 26 0 36 10 12 8 26-2 32M8-34c8 12 6 26-2 36 8 12 6 26-4 32M28-30c8 10 6 24-2 34 8 12 6 26-4 30"/>
+              </g>
+              <g stroke-width=".5" opacity=".75">
+                <path d="M-24-28c6 10 4 22-2 30M-4-30c8 10 6 22-2 30M18-30c6 10 4 22-2 30M-30 12c6 8 4 18-2 24M-10 14c8 8 6 18-2 24M12 14c6 8 4 18-2 24"/>
+              </g>
+              <text x="0" y="68" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="14" fill="#4a3826" stroke="none">cortex ×1</text>
+            </g>
+          </g>
+          <g class="ft" data-k="e"><circle class="ring" cx="330" cy="180" r="52"/>
+            <g transform="translate(330 180)">
+              <circle r="44" fill="rgba(255,252,244,.5)" stroke-width="1.1"/><circle r="39" stroke-width=".4"/>
+              <path d="M-14 14c-4-14 0-28 8-34l6 2c8 8 10 22 6 34-6 4-14 4-20-2z" fill="url(#cross)" stroke-width="1.5"/>
+              <path d="M0-20v36M-10-4h20M-12 6h24" stroke-width=".5"/>
+              <path d="M-14 14c-6 4-8 8-8 14M14 12c6 4 8 8 8 14" stroke-width="1.1"/>
+              <path d="M0-20c-4-6-4-10-2-14M0-20c4-6 4-10 2-14" stroke-width="1"/>
+              <text x="0" y="60" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="14" fill="#4a3826" stroke="none">cupula ×2</text>
+            </g>
+          </g>
+          <g class="mk" data-k="a"><line x1="60" y1="322" x2="112" y2="330"/><circle cx="50" cy="320" r="12"/><text x="50" y="325" text-anchor="middle">a</text></g>
+          <g class="mk" data-k="b"><line x1="360" y1="440" x2="316" y2="410"/><circle cx="368" cy="448" r="11"/><text x="368" y="453" text-anchor="middle">b</text></g>
+          <g class="mk" data-k="c"><line x1="332" y1="98" x2="288" y2="122"/><circle cx="342" cy="92" r="12"/><text x="342" y="97" text-anchor="middle">c</text></g>
+          <g class="mk" data-k="d"><line x1="30" y1="120" x2="58" y2="146"/><circle cx="22" cy="114" r="11"/><text x="22" y="119" text-anchor="middle">d</text></g>
+          <g class="mk" data-k="e"><line x1="384" y1="238" x2="358" y2="214"/><circle cx="390" cy="246" r="10"/><text x="390" y="251" text-anchor="middle">e</text></g>
+          <g transform="translate(40 502)"><path d="M0 0h96" stroke-width="1"/><path d="M0-5v10M32-3v6M64-3v6M96-5v10" stroke-width="1"/><text x="48" y="18" text-anchor="middle" font-family="'Courier Prime',monospace" font-size="10" fill="#8d7a5e" stroke="none" letter-spacing="1.4">10 CM</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="appar" data-reveal>
+      <p class="num">Plate VIII · Acc. VH-26018 · cut MDCCCLXXXIX</p>
+      <h2>Quercus robur</h2>
+      <p class="auth">L. — Fagaceae</p>
+      <p class="gloss"><em>Quercus robur, ramulus foliatus, glandes pedunculatæ.</em><br>Pedunculate oak: a leafy twig, with the long-stalked acorns.</p>
+      <p class="body">The last of the great plates, and the only one in the series to figure a tree. Everything that separates <em>robur</em> from <em>petraea</em> is here: the leaf almost without a stalk and with auricles at its base, the acorns carried on a long peduncle. Hallows cut the bark study from a rubbing taken on the Wrentham boundary oak, then already reckoned at four hundred years, and standing yet.</p>
+      <ul class="legend">
+        <li data-k="a"><span class="k">a.</span><span class="t"><b>Folium</b> — sub-sessile, lobed, auriculate at the base</span></li>
+        <li data-k="b"><span class="k">b.</span><span class="t"><b>Glandes</b> — acorns, on a peduncle of two inches or more</span></li>
+        <li data-k="c"><span class="k">c.</span><span class="t"><b>Amentum</b> — the pendulous male catkin, April</span></li>
+        <li data-k="d"><span class="k">d.</span><span class="t"><b>Cortex</b> — bark, deeply and vertically fissured</span></li>
+        <li data-k="e"><span class="k">e.</span><span class="t"><b>Cupula</b> — the acorn cup, of imbricate scales</span></li>
+      </ul>
+      <div class="plate-foot"><span>Copper, 11 × 15 in.</span><span>Largest plate held</span><span>Plate no. 402 of 412</span></div>
+    </div>
+  </div>
+</section>
+
+<p class="hintbar">End of the selection · three hundred and eighty-two further plates remain uncatalogued</p>
+</div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>The Plate Room</h4><p>The copperplates are held flat in oak racks in the lower plate room, interleaved with acid-free tissue and examined every third year.</p></div>
+      <div><h4>Contents</h4><ul>
+        <li><a href="./index.html" data-turn>Frontispiece</a></li>
+        <li><a href="./specimens.html" data-turn>The Catalogue</a></li>
+        <li><a href="./collectors.html" data-turn>The Collectors</a></li>
+        <li><a href="./plates.html" data-turn>The Plate Library</a></li>
+        <li><a href="./index-nominum.html" data-turn>Index Nominum</a></li>
+      </ul></div>
+      <div><h4>Apparatus</h4><p>Magnifications are those given on the original plates. Where a plate and its sheet disagree, the field measurement is preferred.</p></div>
+      <div><h4>Colophon</h4><p>Set in EB Garamond and IM Fell English, with Courier Prime for label fields. Plates redrawn as vector line-work from proofs pulled in 1912.</p></div>
+    </div>
+    <div class="fine"><span>The Vellum Herbarium · MDCCCXLVII — MMXXVI</span><span>Keeper: Dr. C. Ashgrove</span><span>Fol. iv · verso</span></div>
+  </div>
+</footer>
+
+<div class="turnwrap" aria-hidden="true"><div class="turnsheet"></div></div>
+
+<script>
+(function(){
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveal */
+var io = new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('seen'); io.unobserve(e.target); } });
+},{threshold:.08, rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('[data-reveal]').forEach(function(el,i){ el.style.transitionDelay = (i%2)*120 + 'ms'; io.observe(el); });
+
+/* callout choreography — legend ⇄ plate */
+document.querySelectorAll('[data-plate]').forEach(function(plate){
+  var legend = plate.querySelectorAll('.legend li');
+  var fts = plate.querySelectorAll('.ft');
+  var mks = plate.querySelectorAll('.mk');
+
+  function set(key){
+    plate.classList.toggle('active', !!key);
+    fts.forEach(function(f){ f.classList.toggle('hl', !!key && f.dataset.k === key); });
+    mks.forEach(function(m){ m.classList.toggle('hl', !!key && m.dataset.k === key); });
+    legend.forEach(function(l){ l.classList.toggle('hl', !!key && l.dataset.k === key); });
+  }
+
+  legend.forEach(function(li){
+    li.setAttribute('tabindex','0');
+    li.addEventListener('mouseenter', function(){ set(li.dataset.k); });
+    li.addEventListener('mouseleave', function(){ set(null); });
+    li.addEventListener('focus', function(){ set(li.dataset.k); });
+    li.addEventListener('blur', function(){ set(null); });
+  });
+  mks.forEach(function(m){
+    m.addEventListener('mouseenter', function(){ set(m.dataset.k); });
+    m.addEventListener('mouseleave', function(){ set(null); });
+  });
+});
+
+/* plate index tracking */
+var pi = {};
+document.querySelectorAll('.pi-in a').forEach(function(a){ pi[a.dataset.pi] = a; });
+var spy = new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    var a = pi[e.target.id];
+    if(a && e.isIntersecting){
+      Object.keys(pi).forEach(function(k){ pi[k].classList.remove('on'); });
+      a.classList.add('on');
+    }
+  });
+},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('[data-plate]').forEach(function(p){ spy.observe(p); });
+
+/* nav page-turn */
+var sheetEl = document.querySelector('.turnsheet');
+document.querySelectorAll('a[data-turn]').forEach(function(a){
+  a.addEventListener('click', function(ev){
+    var href = a.getAttribute('href');
+    if(!href || href.charAt(0)==='#' || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.getAttribute('aria-current')==='page' || reduce) return;
+    ev.preventDefault(); sheetEl.classList.add('on');
+    setTimeout(function(){ window.location.href = href; }, 430);
+  });
+});
+})();
+</script>
+</body>
+</html>

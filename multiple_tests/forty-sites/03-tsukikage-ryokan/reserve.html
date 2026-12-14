@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserve — 月影旅館</title>
+<meta name="description" content="Availability by the night for the nine rooms of Tsukikage Ryokan, with a live stay summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#f7f3ea;--washi-2:#f2ece0;--sheet:#fbf8f1;
+  --sumi:#1c1a17;--sumi-60:rgba(28,26,23,.62);--sumi-38:rgba(28,26,23,.40);--sumi-16:rgba(28,26,23,.16);--sumi-08:rgba(28,26,23,.08);
+  --shu:#b8402f;
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --rail:84px;--ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--washi);color:var(--sumi);font-family:var(--serif);font-size:17px;line-height:1.7;padding-right:var(--rail);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.45;
+  background-image:radial-gradient(circle at 17% 42%,rgba(28,26,23,.045) 0 1px,transparent 1.4px),radial-gradient(circle at 63% 8%,rgba(28,26,23,.035) 0 1px,transparent 1.4px),radial-gradient(circle at 88% 71%,rgba(28,26,23,.04) 0 1px,transparent 1.4px);
+  background-size:37px 41px,53px 47px,61px 59px;mix-blend-mode:multiply}
+a{color:inherit}::selection{background:rgba(184,64,47,.18)}
+:focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+
+.rail{position:fixed;top:0;right:0;bottom:0;width:var(--rail);z-index:50;border-left:1px solid var(--sumi-16);
+  background:linear-gradient(180deg,var(--washi) 0%,var(--washi-2) 100%);display:flex;flex-direction:column;align-items:center;padding:26px 0 30px}
+.rail__seal{writing-mode:vertical-rl;font-family:var(--mincho);font-size:15px;letter-spacing:.34em;text-decoration:none;color:var(--shu);border:1px solid var(--shu);padding:11px 6px;border-radius:2px;line-height:1}
+.rail__seal:hover{background:var(--shu);color:var(--washi)}
+.rail nav{margin:auto 0}
+.rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:34px;align-items:center}
+.rail a.lk{writing-mode:vertical-rl;text-decoration:none;display:flex;align-items:center;gap:12px;padding:6px 4px;color:var(--sumi-60);transition:color .5s var(--ease);position:relative}
+.rail a.lk .jp{font-family:var(--mincho);font-size:19px;letter-spacing:.3em}
+.rail a.lk .en{font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;font-variant:small-caps}
+.rail a.lk:hover{color:var(--sumi)}
+.rail a.lk[aria-current="page"]{color:var(--shu)}
+.rail a.lk[aria-current="page"]::after{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:1px;height:26px;background:var(--shu)}
+.rail__year{writing-mode:vertical-rl;font-size:10.5px;letter-spacing:.3em;color:var(--sumi-38)}
+
+/* --- the guest-book sheet --- */
+.wrap{max-width:1360px;margin:0 auto;padding:clamp(64px,10vh,120px) clamp(20px,5vw,60px) 100px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 44px;margin-bottom:30px}
+.head h1{font-family:var(--mincho);font-weight:600;font-size:clamp(30px,4.4vw,48px);letter-spacing:.16em;margin:0}
+.head .eyebrow{font-size:11px;letter-spacing:.36em;text-transform:uppercase;color:var(--shu);margin:0 0 10px}
+.head p{margin:0;color:var(--sumi-60);max-width:56ch;font-size:15.5px}
+
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,392px);gap:0;
+  border:1px solid var(--sumi);background:var(--sheet);box-shadow:0 1px 0 var(--sumi-08),14px 14px 0 -6px rgba(28,26,23,.05)}
+.left{padding:clamp(18px,2.6vw,34px);border-right:1px solid var(--sumi-16);min-width:0}
+.right{padding:clamp(18px,2.6vw,30px);background:var(--washi-2)}
+
+.block{margin-bottom:34px}
+.block:last-child{margin-bottom:0}
+.blockhead{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;border-bottom:1px solid var(--sumi-16);padding-bottom:8px}
+.blockhead .jp{font-family:var(--mincho);font-size:17px;letter-spacing:.2em}
+.blockhead .en{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--sumi-38)}
+.blockhead .aux{margin-left:auto;font-size:12.5px;color:var(--sumi-38);letter-spacing:.1em}
+
+/* month bar */
+.monthbar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.monthbar h2{font-family:var(--mincho);font-weight:400;font-size:23px;letter-spacing:.1em;margin:0;min-width:11ch}
+.monthbar .yr{font-size:12px;letter-spacing:.24em;color:var(--sumi-38)}
+.iconbtn{width:34px;height:34px;border:1px solid var(--sumi-16);background:none;cursor:pointer;color:var(--sumi-60);
+  display:grid;place-items:center;transition:all .35s var(--ease);border-radius:1px}
+.iconbtn:hover:not(:disabled){border-color:var(--shu);color:var(--shu)}
+.iconbtn:disabled{opacity:.28;cursor:not-allowed}
+.iconbtn svg{width:11px;height:11px}
+
+/* calendar */
+.cal{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--sumi-38);font-weight:400;padding:0 0 8px;text-align:center}
+.cal th.sun{color:var(--shu)}
+.cal td{padding:2px;vertical-align:top}
+.day{width:100%;aspect-ratio:1/.92;border:1px solid var(--sumi-16);background:var(--sheet);cursor:pointer;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--serif);
+  color:var(--sumi);transition:background-color .28s var(--ease),border-color .28s var(--ease),color .28s var(--ease);padding:2px}
+.day .n{font-size:14px;font-variant-numeric:oldstyle-nums;line-height:1}
+.day .mk{font-family:var(--mincho);font-size:14px;line-height:1;color:var(--shu)}
+.day .pr{font-size:9px;letter-spacing:.04em;color:var(--sumi-38);font-variant-numeric:tabular-nums}
+.day:hover:not(:disabled){background:#fff;border-color:var(--sumi-38)}
+.day.full .mk,.day.closed .mk{color:var(--sumi-38)}
+.day:disabled{cursor:not-allowed;opacity:.34;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(28,26,23,.05) 5px 6px)}
+.day.inrange{background:rgba(184,64,47,.07)}
+.day.edge{background:var(--sumi);border-color:var(--sumi);color:var(--washi)}
+.day.edge .mk,.day.edge .pr{color:rgba(247,243,234,.72)}
+.day.edge::after{content:attr(data-edge);position:absolute;top:2px;right:3px;font-size:8px;letter-spacing:.1em;color:var(--washi);opacity:.8}
+.day.today{box-shadow:inset 0 0 0 1px var(--shu)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:12.5px;color:var(--sumi-60)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend b{font-family:var(--mincho);color:var(--shu);font-weight:400;font-size:14px}
+.legend b.grey{color:var(--sumi-38)}
+
+/* rooms picker */
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.roombtn{text-align:left;border:1px solid var(--sumi-16);background:var(--sheet);padding:10px 12px;cursor:pointer;
+  font-family:var(--serif);color:var(--sumi);transition:all .35s var(--ease);border-radius:1px;min-width:0}
+.roombtn:hover{border-color:var(--sumi-38)}
+.roombtn[aria-pressed="true"]{background:var(--sumi);color:var(--washi);border-color:var(--sumi)}
+.roombtn[aria-pressed="true"] .rb-sub,.roombtn[aria-pressed="true"] .rb-rate{color:rgba(247,243,234,.7)}
+.roombtn .rb-jp{font-family:var(--mincho);font-size:16px;letter-spacing:.12em;display:block}
+.roombtn .rb-sub{font-size:11px;letter-spacing:.14em;color:var(--sumi-38);display:block;margin-top:1px}
+.roombtn .rb-rate{font-size:12px;color:var(--sumi-60);display:block;margin-top:6px;font-variant-numeric:oldstyle-nums}
+.roombtn.gone{opacity:.4}
+
+/* steppers + radios */
+.fieldrow{display:flex;flex-wrap:wrap;gap:26px 44px}
+.field{min-width:180px}
+.field > label{display:block;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--sumi-38);margin-bottom:8px}
+.stepper{display:flex;align-items:center;gap:0;border:1px solid var(--sumi-16);width:max-content;background:var(--sheet)}
+.stepper button{width:36px;height:36px;border:0;background:none;cursor:pointer;color:var(--sumi-60);font-size:17px;font-family:var(--serif);transition:color .3s}
+.stepper button:hover:not(:disabled){color:var(--shu)}
+.stepper button:disabled{opacity:.3;cursor:not-allowed}
+.stepper output{min-width:52px;text-align:center;font-family:var(--mincho);font-size:19px;border-left:1px solid var(--sumi-16);border-right:1px solid var(--sumi-16);line-height:36px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14.5px;color:var(--sumi-60);padding:3px 0}
+.opt input{accent-color:var(--shu);margin-top:5px;flex:0 0 auto}
+.opt span b{display:block;color:var(--sumi);font-weight:500;font-size:15px}
+.opt span i{font-style:normal;color:var(--sumi-38);font-size:12.5px;letter-spacing:.08em}
+
+/* summary */
+.right h3{font-family:var(--mincho);font-weight:400;font-size:19px;letter-spacing:.2em;margin:0 0 4px}
+.right .sub{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--sumi-38);margin:0 0 22px}
+.stayhead{border:1px solid var(--sumi-16);padding:14px 16px;background:var(--sheet);margin-bottom:20px}
+.stayhead .dates{font-family:var(--mincho);font-size:16px;letter-spacing:.06em;margin:0 0 4px}
+.stayhead .nights{font-size:13px;color:var(--sumi-60);margin:0}
+.stayhead.warn{border-color:var(--shu);background:rgba(184,64,47,.06)}
+.lines{margin:0 0 6px}
+.line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dotted var(--sumi-16);font-size:14.5px}
+.line dt{margin:0;color:var(--sumi-60)}
+.line dt small{display:block;font-size:11.5px;color:var(--sumi-38);letter-spacing:.06em}
+.line dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.line.minus dd{color:var(--shu)}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:16px 0 6px;border-top:1px solid var(--sumi);margin-top:8px}
+.total span{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--sumi-38)}
+.total b{font-family:var(--mincho);font-size:clamp(26px,3.4vw,34px);font-weight:400;font-variant-numeric:tabular-nums}
+.perhead{font-size:12.5px;color:var(--sumi-38);text-align:right;margin:0 0 22px;font-variant-numeric:tabular-nums}
+.hold{width:100%;padding:14px;background:var(--shu);color:var(--washi);border:0;font-family:var(--mincho);font-size:15px;
+  letter-spacing:.24em;cursor:pointer;transition:opacity .3s,transform .3s}
+.hold:hover:not(:disabled){opacity:.9}
+.hold:disabled{background:var(--sumi-16);color:var(--sumi-38);cursor:not-allowed}
+.holdnote{font-size:12px;color:var(--sumi-38);margin:10px 0 0;line-height:1.75}
+.receipt{margin-top:18px;border:1px solid var(--shu);padding:16px;background:rgba(184,64,47,.05);display:none}
+.receipt.show{display:block;animation:rise .6s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.receipt h4{font-family:var(--mincho);font-weight:400;margin:0 0 8px;font-size:15px;letter-spacing:.14em;color:var(--shu)}
+.receipt p{margin:0 0 6px;font-size:13.5px;color:var(--sumi-60)}
+.receipt code{font-family:var(--serif);letter-spacing:.16em;color:var(--sumi)}
+
+/* footnotes */
+.notes{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:34px}
+.notes h4{font-family:var(--mincho);font-weight:400;font-size:13px;letter-spacing:.26em;margin:0 0 10px;color:var(--sumi-38)}
+.notes p{font-size:14px;color:var(--sumi-60);margin:0 0 8px;line-height:1.9}
+.notes a{color:var(--shu);text-decoration:none;border-bottom:1px solid var(--sumi-16)}
+
+@media (max-width:1000px){
+  .sheet{grid-template-columns:1fr}
+  .left{border-right:0;border-bottom:1px solid var(--sumi-16)}
+}
+@media (max-width:880px){
+  :root{--rail:0px}
+  body{padding-right:0;padding-top:52px}
+  .rail{inset:0 0 auto 0;width:auto;height:52px;flex-direction:row;justify-content:space-between;padding:0 16px;border-left:0;border-bottom:1px solid var(--sumi-16);background:rgba(247,243,234,.95);backdrop-filter:blur(6px)}
+  .rail__seal{writing-mode:horizontal-tb;padding:5px 9px;font-size:13px;letter-spacing:.2em;align-self:center}
+  .rail nav{margin:0;align-self:center}
+  .rail ul{flex-direction:row;gap:18px}
+  .rail a.lk{writing-mode:horizontal-tb;gap:7px}
+  .rail a.lk .jp{font-size:15px;letter-spacing:.12em}
+  .rail a.lk .en{display:none}
+  .rail a.lk[aria-current="page"]::after{display:none}
+  .rail__year{display:none}
+}
+@media (max-width:520px){
+  .day .pr{display:none}
+  .day{aspect-ratio:1/1.04}
+  .rooms{grid-template-columns:repeat(auto-fill,minmax(126px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <a class="rail__seal" href="index.html" aria-label="Tsukikage Ryokan, home">月影</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a class="lk" href="index.html"><span class="jp">庵</span><span class="en">Arrival</span></a></li>
+      <li><a class="lk" href="rooms.html"><span class="jp">室</span><span class="en">Nine Rooms</span></a></li>
+      <li><a class="lk" href="seasons.html"><span class="jp">節</span><span class="en">Sekki</span></a></li>
+      <li><a class="lk" href="reserve.html" aria-current="page"><span class="jp">宿</span><span class="en">Reserve</span></a></li>
+    </ul>
+  </nav>
+  <span class="rail__year">宿帳</span>
+</div>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <p class="eyebrow">宿帳 · The guest book</p>
+      <h1>お部屋の空き</h1>
+    </div>
+    <p>Availability is shown a month at a time, room by room. Pick a room first — the marks change, because the nine rooms do not fill at the same speed. Choose an arrival, then a departure. Everything to the right recalculates as you go.</p>
+  </div>
+
+  <div class="sheet">
+    <div class="left">
+
+      <section class="block">
+        <p class="blockhead"><span class="jp">客室</span><span class="en">Choose a room</span><span class="aux" id="roomAux">nine rooms · tap to change</span></p>
+        <div class="rooms" id="rooms" role="group" aria-label="Choose a room"></div>
+      </section>
+
+      <section class="block">
+        <p class="blockhead"><span class="jp">暦</span><span class="en">Availability</span><span class="aux" id="calAux"></span></p>
+        <div class="monthbar">
+          <button class="iconbtn" id="prev" aria-label="Previous month">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 L3 6 L8 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <button class="iconbtn" id="next" aria-label="Next month">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1 L9 6 L4 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <h2 id="monthName">—</h2>
+          <span class="yr" id="sekkiName">—</span>
+        </div>
+        <table class="cal" id="cal">
+          <caption class="visually-hidden" style="position:absolute;left:-9999px">Availability calendar. Use arrow keys to move between days, Enter to select.</caption>
+          <thead><tr>
+            <th class="sun" abbr="Sunday">日</th><th abbr="Monday">月</th><th abbr="Tuesday">火</th><th abbr="Wednesday">水</th>
+            <th abbr="Thursday">木</th><th abbr="Friday">金</th><th abbr="Saturday">土</th>
+          </tr></thead>
+          <tbody id="calBody"></tbody>
+        </table>
+        <div class="legend">
+          <span><b>○</b> free</span>
+          <span><b>△</b> one left, elsewhere in the house</span>
+          <span><b class="grey">×</b> taken</span>
+          <span><b class="grey">休</b> inn closed</span>
+          <span style="color:var(--sumi-38)">Prices shown are per person, per night, before tax.</span>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="blockhead"><span class="jp">人数と食事</span><span class="en">Guests &amp; meals</span></p>
+        <div class="fieldrow">
+          <div class="field">
+            <label id="lblAd">Adults</label>
+            <div class="stepper">
+              <button type="button" id="adMinus" aria-label="One fewer adult">−</button>
+              <output id="adOut" aria-live="polite">2</output>
+              <button type="button" id="adPlus" aria-label="One more adult">＋</button>
+            </div>
+            <p style="font-size:12px;color:var(--sumi-38);margin:8px 0 0">Full rate each. Room capacity is checked.</p>
+          </div>
+          <div class="field">
+            <label id="lblCh">Children 12–15</label>
+            <div class="stepper">
+              <button type="button" id="chMinus" aria-label="One fewer child">−</button>
+              <output id="chOut" aria-live="polite">0</output>
+              <button type="button" id="chPlus" aria-label="One more child">＋</button>
+            </div>
+            <p style="font-size:12px;color:var(--sumi-38);margin:8px 0 0">65% of the adult rate. Under 12 we cannot take.</p>
+          </div>
+          <div class="field" style="flex:1 1 260px">
+            <label>Meal plan</label>
+            <div class="opts" role="radiogroup" aria-label="Meal plan">
+              <label class="opt"><input type="radio" name="meal" value="full" checked>
+                <span><b>一泊二食 · Kaiseki and breakfast</b><i>included in the rate · nine courses at 18:30</i></span></label>
+              <label class="opt"><input type="radio" name="meal" value="light">
+                <span><b>軽めの夕餉 · Light supper</b><i>−¥4,200 per person · five courses, served 19:00</i></span></label>
+              <label class="opt"><input type="radio" name="meal" value="bfast">
+                <span><b>一泊朝食 · Breakfast only</b><i>−¥9,600 per person · kitchen closes at 17:00</i></span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="right" aria-label="Stay summary">
+      <h3>お会計</h3>
+      <p class="sub">Stay summary · live</p>
+
+      <div class="stayhead" id="stayhead">
+        <p class="dates" id="stayDates">Choose an arrival date</p>
+        <p class="nights" id="stayNights">Two nights minimum in peak season.</p>
+      </div>
+
+      <dl class="lines" id="lines"></dl>
+
+      <div class="total">
+        <span>Total</span>
+        <b id="total">¥0</b>
+      </div>
+      <p class="perhead" id="perhead">—</p>
+
+      <button class="hold" id="holdBtn" disabled>この日で仮予約</button>
+      <p class="holdnote">A hold is kept for 48 hours. We telephone to confirm, because Nakai-san does not trust the internet and has been proved right twice.</p>
+
+      <div class="receipt" id="receipt" role="status" aria-live="polite">
+        <h4>仮予約 · Held</h4>
+        <p id="rcpLine">—</p>
+        <p>Reference <code id="rcpRef">—</code>. We will telephone between 10:00 and 12:00 tomorrow.</p>
+        <p style="color:var(--sumi-38);font-size:12px">This is a fictional inn; nothing has actually been reserved.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="notes">
+    <div>
+      <h4>税 · Tax and charges</h4>
+      <p>Consumption tax of 10% is added to the room and meal total. Kyoto bathing tax is ¥150 per person per night. There is no service charge and tipping is politely refused.</p>
+    </div>
+    <div>
+      <h4>取消 · Cancellation</h4>
+      <p>Free until 14 days before arrival; 30% to 7 days; 50% to 2 days; 100% on the day. If the upper road is closed by snow we cancel for you and charge nothing.</p>
+    </div>
+    <div>
+      <h4>到着 · Arrival</h4>
+      <p>Check-in 15:00–18:00, because dinner is at 18:30 and cannot wait. Departure by 10:30. The 62 bus from Arashiyama arrives at 14:52, which is the correct bus.</p>
+    </div>
+    <div>
+      <h4>他 · Elsewhere</h4>
+      <p><a href="rooms.html">Compare the nine rooms</a><br><a href="seasons.html">See how the rate moves with the sekki</a></p>
+      <p style="color:var(--sumi-38);font-size:12px;margin-top:10px">A fictional inn, invented whole.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- rooms ---------------- */
+var ROOMS = [
+  {id:"seoto",   jp:"瀬音",  rom:"Seoto",     mats:"10",   cap:3, rate:[38000,44000,54000], aspect:"river"},
+  {id:"kawagiri",jp:"川霧",  rom:"Kawagiri",  mats:"8",    cap:2, rate:[38000,42000,50000], aspect:"river"},
+  {id:"ishigoke",jp:"石苔",  rom:"Ishigoke",  mats:"12½",  cap:4, rate:[44000,52000,64000], aspect:"river"},
+  {id:"hotarubi",jp:"蛍火",  rom:"Hotarubi",  mats:"8",    cap:2, rate:[38000,46000,50000], aspect:"river"},
+  {id:"kaede",   jp:"楓影",  rom:"Kaedekage", mats:"10",   cap:3, rate:[40000,48000,72000], aspect:"river"},
+  {id:"seki",    jp:"堰",    rom:"Seki",      mats:"15",   cap:4, rate:[62000,74000,96000], aspect:"suite"},
+  {id:"koketei", jp:"苔庭",  rom:"Koketei",   mats:"8",    cap:2, rate:[36000,40000,48000], aspect:"garden"},
+  {id:"chikufu", jp:"竹風",  rom:"Chikufū",   mats:"10",   cap:2, rate:[36000,42000,50000], aspect:"garden"},
+  {id:"marumado",jp:"円窓",  rom:"Marumado",  mats:"6",    cap:2, rate:[42000,50000,68000], aspect:"upper"}
+];
+var MEALS = {full:{label:"Kaiseki and breakfast", adj:0}, light:{label:"Light supper", adj:-4200}, bfast:{label:"Breakfast only", adj:-9600}};
+var BAND_NAME = ["Quiet season","Standard season","Peak season"];
+var SEKKI_OF = [
+  [2,4,"立春 Risshun"],[2,19,"雨水 Usui"],[3,5,"啓蟄 Keichitsu"],[3,20,"春分 Shunbun"],[4,4,"清明 Seimei"],[4,20,"穀雨 Kokuu"],
+  [5,5,"立夏 Rikka"],[5,21,"小満 Shōman"],[6,6,"芒種 Bōshu"],[6,21,"夏至 Geshi"],[7,7,"小暑 Shōsho"],[7,23,"大暑 Taisho"],
+  [8,8,"立秋 Risshū"],[8,23,"処暑 Shosho"],[9,8,"白露 Hakuro"],[9,23,"秋分 Shūbun"],[10,8,"寒露 Kanro"],[10,23,"霜降 Sōkō"],
+  [11,7,"立冬 Rittō"],[11,22,"小雪 Shōsetsu"],[12,7,"大雪 Taisetsu"],[12,22,"冬至 Tōji"],[1,5,"小寒 Shōkan"],[1,20,"大寒 Daikan"]
+];
+
+/* ---------------- date helpers ---------------- */
+function ymd(d){ return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function mkDate(y,m,d){ return new Date(y, m, d, 12, 0, 0, 0); }
+function addDays(d,n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n, 12,0,0,0); }
+function daysBetween(a,b){ return Math.round((b - a) / 86400000); }
+var TODAY = (function(){ var n = new Date(); return mkDate(n.getFullYear(), n.getMonth(), n.getDate()); })();
+var LAST  = addDays(TODAY, 400);
+
+function band(d){
+  var md = (d.getMonth()+1)*100 + d.getDate();
+  if (md >= 923 && md <= 1221) return 2;                       // Shūbun → Taisetsu
+  if (md >= 1222 || md <= 119) return 1;                        // Tōji → Shōkan
+  if (md >= 120 && md <= 504) return 0;                         // Daikan → Kokuu
+  return 1;                                                     // Rikka → Hakuro
+}
+function sekkiFor(d){
+  var m = d.getMonth()+1, day = d.getDate(), best = SEKKI_OF[23][2];
+  for (var i=0;i<SEKKI_OF.length;i++){
+    var s = SEKKI_OF[i];
+    if (m > s[0] || (m === s[0] && day >= s[1])) best = s[2];
+  }
+  // January before the 5th belongs to the previous December term
+  if (m === 1 && day < 5) best = "冬至 Tōji";
+  return best;
+}
+/* closed: the second Tuesday of each month, plus 15–18 January */
+function isClosed(d){
+  var m = d.getMonth()+1, day = d.getDate();
+  if (m === 1 && day >= 15 && day <= 18) return true;
+  if (d.getDay() === 2 && day >= 8 && day <= 14) return true;
+  return false;
+}
+/* deterministic pseudo-availability, stable across renders */
+function hash(a,b){
+  var h = 2166136261 ^ a;
+  h = Math.imul(h ^ (b & 255), 16777619);
+  h = Math.imul(h ^ ((b >> 8) & 255), 16777619);
+  h = Math.imul(h ^ ((b >> 16) & 255), 16777619);
+  h ^= h >>> 13; h = Math.imul(h, 16777619); h ^= h >>> 15;
+  return (h >>> 0) / 4294967295;
+}
+function roomTaken(roomIdx, d){
+  if (isClosed(d)) return true;
+  var s = ymd(d);
+  var pressure = [0.22, 0.34, 0.66][band(d)];
+  var dow = d.getDay();
+  if (dow === 5 || dow === 6) pressure += 0.24;                 // Friday & Saturday
+  if (roomIdx === 5) pressure -= 0.10;                          // the suite goes slower
+  if (roomIdx === 4 && band(d) === 2) pressure += 0.16;         // Kaedekage in autumn
+  if (roomIdx === 8) pressure += 0.05;
+  return hash(roomIdx * 7919 + 13, s) < pressure;
+}
+function freeCount(d){
+  var n = 0;
+  for (var i=0;i<9;i++) if (!roomTaken(i,d)) n++;
+  return n;
+}
+
+/* ---------------- state ---------------- */
+var state = {
+  room: 0,
+  view: mkDate(TODAY.getFullYear(), TODAY.getMonth(), 1),
+  inD: null, outD: null, hoverD: null,
+  adults: 2, children: 0, meal: "full",
+  focusDay: null
+};
+
+/* ---------------- room buttons ---------------- */
+var roomsBox = document.getElementById("rooms");
+ROOMS.forEach(function(r,i){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "roombtn"; b.setAttribute("aria-pressed", i===0 ? "true":"false");
+  b.innerHTML = '<span class="rb-jp">' + r.jp + '</span><span class="rb-sub">' + r.rom + ' · ' + r.mats + ' mats</span>' +
+                '<span class="rb-rate">from ¥' + r.rate[0].toLocaleString("en-US") + ' · sleeps ' + r.cap + '</span>';
+  b.addEventListener("click", function(){
+    state.room = i;
+    Array.prototype.forEach.call(roomsBox.children, function(c,j){ c.setAttribute("aria-pressed", j===i ? "true":"false"); });
+    // an existing range may no longer be possible in this room
+    if (state.inD && state.outD && !rangeOK(state.inD, state.outD)) { state.inD = null; state.outD = null; }
+    clampGuests();
+    draw();
+  });
+  roomsBox.appendChild(b);
+});
+function clampGuests(){
+  var cap = ROOMS[state.room].cap;
+  while (state.adults + state.children > cap){
+    if (state.children > 0) state.children--; else state.adults--;
+  }
+  if (state.adults < 1) state.adults = 1;
+}
+function rangeOK(a,b){
+  for (var d = new Date(a); d < b; d = addDays(d,1)){
+    if (roomTaken(state.room, d)) return false;
+  }
+  return true;
+}
+
+/* ---------------- calendar ---------------- */
+var calBody = document.getElementById("calBody");
+var monthName = document.getElementById("monthName"), sekkiName = document.getElementById("sekkiName");
+var prevBtn = document.getElementById("prev"), nextBtn = document.getElementById("next");
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var JPMON = ["睦月","如月","弥生","卯月","皐月","水無月","文月","葉月","長月","神無月","霜月","師走"];
+
+prevBtn.addEventListener("click", function(){ shiftMonth(-1); });
+nextBtn.addEventListener("click", function(){ shiftMonth(1); });
+function shiftMonth(n){
+  var v = new Date(state.view.getFullYear(), state.view.getMonth()+n, 1, 12,0,0,0);
+  var floor = mkDate(TODAY.getFullYear(), TODAY.getMonth(), 1);
+  var ceil  = mkDate(LAST.getFullYear(), LAST.getMonth(), 1);
+  if (v < floor || v > ceil) return;
+  state.view = v; state.focusDay = null; draw();
+}
+
+function drawCalendar(){
+  var y = state.view.getFullYear(), m = state.view.getMonth();
+  monthName.textContent = MONTHS[m] + " " + y;
+  sekkiName.textContent = JPMON[m] + " · " + sekkiFor(mkDate(y,m,15));
+  prevBtn.disabled = (y === TODAY.getFullYear() && m === TODAY.getMonth());
+  nextBtn.disabled = (y === LAST.getFullYear() && m === LAST.getMonth());
+
+  var first = mkDate(y,m,1), lead = first.getDay();
+  var dim = new Date(y, m+1, 0).getDate();
+  var cells = [], i;
+  for (i=0;i<lead;i++) cells.push(null);
+  for (i=1;i<=dim;i++) cells.push(mkDate(y,m,i));
+  while (cells.length % 7) cells.push(null);
+
+  calBody.textContent = "";
+  var room = ROOMS[state.room];
+  var focusSet = false;
+  for (var r=0;r<cells.length/7;r++){
+    var tr = document.createElement("tr");
+    for (var c=0;c<7;c++){
+      var td = document.createElement("td");
+      var d = cells[r*7+c];
+      if (d){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "day";
+        var past = d < TODAY;
+        var closed = isClosed(d);
+        var taken = !closed && roomTaken(state.room, d);
+        var few = !closed && !taken && freeCount(d) <= 2;
+        var rate = room.rate[band(d)];
+        var mark = closed ? "休" : (taken ? "×" : (few ? "△" : "○"));
+        b.innerHTML = '<span class="n">' + d.getDate() + '</span><span class="mk">' + mark + '</span>' +
+                      '<span class="pr">' + (closed || taken ? "—" : "¥" + Math.round(rate/1000) + "k") + '</span>';
+        b.dataset.ts = d.getTime();
+        if (closed) b.classList.add("closed");
+        if (taken) b.classList.add("full");
+        b.disabled = past || closed || taken;
+        if (ymd(d) === ymd(TODAY)) b.classList.add("today");
+
+        // range painting
+        var isIn = state.inD && ymd(d) === ymd(state.inD);
+        var isOut = state.outD && ymd(d) === ymd(state.outD);
+        var end = state.outD || (state.inD && state.hoverD && state.hoverD > state.inD ? state.hoverD : null);
+        if (state.inD && end && d > state.inD && d < end) b.classList.add("inrange");
+        if (isIn){ b.classList.add("edge"); b.dataset.edge = "in"; }
+        if (isOut){ b.classList.add("edge"); b.dataset.edge = "out"; }
+
+        var lbl = d.getDate() + " " + MONTHS[m] + " " + y + ", " +
+          (closed ? "inn closed" : taken ? room.rom + " taken" : room.rom + " available at ¥" + rate.toLocaleString("en-US"));
+        b.setAttribute("aria-label", lbl);
+        b.tabIndex = -1;
+        if (!focusSet && !b.disabled){ b.tabIndex = 0; focusSet = true; }
+        if (state.focusDay && ymd(d) === state.focusDay){ b.tabIndex = 0; }
+
+        b.addEventListener("click", onPick);
+        b.addEventListener("mouseenter", function(ev){
+          state.hoverD = new Date(parseInt(ev.currentTarget.dataset.ts,10));
+          if (state.inD && !state.outD) drawCalendar();
+        });
+        b.addEventListener("keydown", onKey);
+        td.appendChild(b);
+      }
+      tr.appendChild(td);
+    }
+    calBody.appendChild(tr);
+  }
+  if (state.focusDay && state.wantFocus){
+    state.wantFocus = false;
+    var all = calBody.querySelectorAll(".day");
+    for (var k=0;k<all.length;k++){
+      var dd = new Date(parseInt(all[k].dataset.ts,10));
+      if (ymd(dd) === state.focusDay){ all[k].focus(); break; }
+    }
+  }
+  document.getElementById("calAux").textContent = room.jp + " " + room.rom + " · " + BAND_NAME[band(mkDate(y,m,15))];
+}
+
+function onPick(ev){
+  var d = new Date(parseInt(ev.currentTarget.dataset.ts,10));
+  if (!state.inD || state.outD){ state.inD = d; state.outD = null; }
+  else if (d <= state.inD){ state.inD = d; state.outD = null; }
+  else {
+    if (!rangeOK(state.inD, d)){ state.inD = d; state.outD = null; }
+    else state.outD = d;
+  }
+  state.focusDay = ymd(d); state.wantFocus = true;
+  document.getElementById("receipt").classList.remove("show");
+  draw();
+}
+function onKey(ev){
+  var map = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7, PageUp:-28, PageDown:28};
+  if (!(ev.key in map)) return;
+  ev.preventDefault();
+  var d = addDays(new Date(parseInt(ev.currentTarget.dataset.ts,10)), map[ev.key]);
+  if (d < TODAY) d = TODAY;
+  if (d > LAST) d = LAST;
+  if (d.getMonth() !== state.view.getMonth() || d.getFullYear() !== state.view.getFullYear()){
+    state.view = mkDate(d.getFullYear(), d.getMonth(), 1);
+  }
+  state.focusDay = ymd(d); state.wantFocus = true;
+  draw();
+}
+
+/* ---------------- steppers ---------------- */
+function bindStep(minusId, plusId, key){
+  document.getElementById(minusId).addEventListener("click", function(){
+    var min = key === "adults" ? 1 : 0;
+    if (state[key] > min){ state[key]--; draw(); }
+  });
+  document.getElementById(plusId).addEventListener("click", function(){
+    if (state.adults + state.children < ROOMS[state.room].cap){ state[key]++; draw(); }
+  });
+}
+bindStep("adMinus","adPlus","adults");
+bindStep("chMinus","chPlus","children");
+Array.prototype.forEach.call(document.querySelectorAll('input[name="meal"]'), function(r){
+  r.addEventListener("change", function(){ state.meal = r.value; draw(); });
+});
+
+/* ---------------- money ---------------- */
+function yen(v){ return "¥" + Math.round(v).toLocaleString("en-US"); }
+function compute(){
+  var out = {nights:0, roomTotal:0, bandCounts:[0,0,0], perNight:[], adults:state.adults, children:state.children};
+  if (!state.inD || !state.outD) return out;
+  var room = ROOMS[state.room];
+  out.nights = daysBetween(state.inD, state.outD);
+  for (var d = new Date(state.inD); d < state.outD; d = addDays(d,1)){
+    var bnd = band(d);
+    out.bandCounts[bnd]++;
+    var r = room.rate[bnd];
+    out.perNight.push({d:new Date(d), band:bnd, rate:r});
+    out.roomTotal += r * (state.adults + state.children * 0.65);
+  }
+  var mealAdj = MEALS[state.meal].adj * (state.adults + state.children) * out.nights;
+  var sub = out.roomTotal + mealAdj;
+  var tax = sub * 0.10;
+  var bath = 150 * (state.adults + state.children) * out.nights;
+  out.mealAdj = mealAdj; out.sub = sub; out.tax = tax; out.bath = bath;
+  out.total = sub + tax + bath;
+  out.heads = state.adults + state.children;
+  return out;
+}
+
+/* ---------------- summary ---------------- */
+var linesEl = document.getElementById("lines"), totalEl = document.getElementById("total");
+var stayDates = document.getElementById("stayDates"), stayNights = document.getElementById("stayNights");
+var stayhead = document.getElementById("stayhead"), perhead = document.getElementById("perhead");
+var holdBtn = document.getElementById("holdBtn");
+
+function fmt(d){ return d.getDate() + " " + MONTHS[d.getMonth()].slice(0,3) + " " + d.getFullYear(); }
+function line(dt, sub, dd, cls){
+  return '<div class="line' + (cls ? " "+cls : "") + '"><dt>' + dt + (sub ? '<small>' + sub + '</small>' : '') + '</dt><dd>' + dd + '</dd></div>';
+}
+function drawSummary(){
+  var room = ROOMS[state.room];
+  document.getElementById("adOut").textContent = state.adults;
+  document.getElementById("chOut").textContent = state.children;
+  document.getElementById("adPlus").disabled = state.adults + state.children >= room.cap;
+  document.getElementById("chPlus").disabled = state.adults + state.children >= room.cap;
+  document.getElementById("adMinus").disabled = state.adults <= 1;
+  document.getElementById("chMinus").disabled = state.children <= 0;
+  document.getElementById("roomAux").textContent = room.rom + " sleeps " + room.cap + " · " + (state.adults + state.children) + " selected";
+
+  var c = compute();
+  var minNights = (state.inD && band(state.inD) === 2) ? 2 : 1;
+  var short = c.nights > 0 && c.nights < minNights;
+
+  if (!state.inD){
+    stayDates.textContent = "Choose an arrival date";
+    stayNights.textContent = "Click a ○ in the calendar. Then click your departure.";
+    stayhead.classList.remove("warn");
+  } else if (!state.outD){
+    stayDates.textContent = fmt(state.inD) + " → …";
+    stayNights.textContent = "Now choose a departure date. " + (band(state.inD) === 2 ? "Two nights minimum in peak season." : "One night is fine at this time of year.");
+    stayhead.classList.remove("warn");
+  } else {
+    stayDates.textContent = fmt(state.inD) + " → " + fmt(state.outD);
+    stayNights.textContent = c.nights + (c.nights === 1 ? " night" : " nights") + " in " + room.jp + " " + room.rom +
+      (short ? " — peak season asks for two." : "");
+    stayhead.classList.toggle("warn", short);
+  }
+
+  var html = "";
+  if (c.nights > 0){
+    var bandsUsed = [];
+    for (var b=0;b<3;b++) if (c.bandCounts[b]) bandsUsed.push(c.bandCounts[b] + "× " + BAND_NAME[b].toLowerCase() + " at " + yen(room.rate[b]));
+    html += line("Room " + room.jp + " " + room.rom, bandsUsed.join(" · "), yen(c.roomTotal));
+    html += line(state.adults + (state.adults === 1 ? " adult" : " adults") + (state.children ? " + " + state.children + " child at 65%" : ""),
+                 "over " + c.nights + (c.nights === 1 ? " night" : " nights"), "included above");
+    if (c.mealAdj !== 0)
+      html += line(MEALS[state.meal].label, yen(MEALS[state.meal].adj) + " × " + c.heads + " × " + c.nights, yen(c.mealAdj), "minus");
+    else
+      html += line("Kaiseki and breakfast", "nine courses at 18:30 · rice gruel at 07:30", "included");
+    html += line("Subtotal", "", yen(c.sub));
+    html += line("Consumption tax", "10%", yen(c.tax));
+    html += line("Bathing tax", "¥150 × " + c.heads + " × " + c.nights, yen(c.bath));
+  } else {
+    html += line("Room", "nothing chosen yet", "—");
+    html += line("Meals", MEALS[state.meal].label, "—");
+    html += line("Tax", "10% + ¥150 per person per night", "—");
+  }
+  linesEl.innerHTML = html;
+  totalEl.textContent = c.nights > 0 ? yen(c.total) : "¥0";
+  perhead.textContent = c.nights > 0
+    ? yen(c.total / c.heads / c.nights) + " per person, per night, all in"
+    : "—";
+  holdBtn.disabled = !(c.nights > 0 && !short);
+}
+
+holdBtn.addEventListener("click", function(){
+  var c = compute(), room = ROOMS[state.room];
+  var ref = "TK-" + (state.inD.getFullYear() % 100) +
+            ("0" + (state.inD.getMonth()+1)).slice(-2) + ("0" + state.inD.getDate()).slice(-2) +
+            "-" + room.id.slice(0,3).toUpperCase();
+  document.getElementById("rcpLine").textContent =
+    room.jp + " " + room.rom + " · " + fmt(state.inD) + " to " + fmt(state.outD) + " · " +
+    c.nights + (c.nights === 1 ? " night" : " nights") + " · " + c.heads + (c.heads === 1 ? " guest" : " guests") +
+    " · " + yen(c.total) + " total.";
+  document.getElementById("rcpRef").textContent = ref;
+  document.getElementById("receipt").classList.add("show");
+});
+
+/* ---------------- draw ---------------- */
+function draw(){ clampGuests(); drawCalendar(); drawSummary(); }
+document.getElementById("cal").addEventListener("mouseleave", function(){
+  if (state.inD && !state.outD){ state.hoverD = null; drawCalendar(); }
+});
+draw();
+})();
+</script>
+</body>
+</html>

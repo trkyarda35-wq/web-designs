@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settlement Map — Arcadia Holdings</title>
+<meta name="description" content="Top-down survey of the six Arcadia districts, the landing pad, power farm, greenhouse ring and ice mine, with a rover route and travel-time calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rust:#b4553a; --dust:#e0c3a8; --oxide:#5c2a1c; --char:#161311;
+  --cyan:#5fd6d0; --amber:#e8a33d;
+  --char-2:#1d1917; --char-3:#262120; --char-4:#332b27;
+  --ink:#f4e7da; --ink-dim:#b8a394; --ink-faint:#8a7869;
+  --line:rgba(224,195,168,.13); --line-2:rgba(224,195,168,.26); --line-3:rgba(224,195,168,.42);
+  --mono:'Roboto Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.16,.84,.28,1);
+  --nav-h:58px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--char);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  overflow-x:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:var(--cyan);color:var(--char)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--char-2)}
+::-webkit-scrollbar-thumb{background:var(--oxide);border:2px solid var(--char-2)}
+::-webkit-scrollbar-thumb:hover{background:var(--rust)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.02em}
+p{margin:0}
+.mono{font-family:var(--mono)}
+
+.grid-overlay{position:fixed;inset:0;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(to right,rgba(224,195,168,.05) 0 1px,transparent 1px 64px),
+             repeating-linear-gradient(to bottom,rgba(224,195,168,.05) 0 1px,transparent 1px 64px);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),rgba(0,0,0,.2));
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),rgba(0,0,0,.2))}
+.haze{position:fixed;left:0;right:0;bottom:0;height:26vh;pointer-events:none;z-index:4;
+  background:linear-gradient(to top,rgba(180,85,58,.26) 0%,rgba(148,74,52,.09) 40%,transparent 100%)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.28;mix-blend-mode:overlay}
+.grain svg{width:100%;height:100%;display:block}
+
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:60;display:flex;align-items:center;gap:22px;
+  padding:0 clamp(14px,3vw,32px);background:rgba(22,19,17,.9);backdrop-filter:blur(14px) saturate(1.2);
+  border-bottom:1px solid var(--line-2)}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand svg{display:block;flex:none}
+.brand b{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;display:block}
+.brand i{font-family:var(--mono);font-size:9px;color:var(--ink-faint);letter-spacing:.16em;display:block;font-style:normal;margin-top:1px}
+@media(max-width:620px){.brand .txt{display:none}}
+.nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);
+  padding:7px 11px;position:relative;white-space:nowrap;transition:color .3s var(--ease)}
+.nav-links a i{font-style:normal;color:var(--ink-faint);margin-right:6px;font-size:9px}
+.nav-links a::after{content:"";position:absolute;left:11px;right:11px;bottom:2px;height:1px;background:var(--cyan);
+  transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-links a.active{color:var(--cyan)}
+.nav-links a.active::after{transform:scaleX(1)}
+.nav-stat{display:none;font-family:var(--mono);font-size:10px;color:var(--ink-faint);letter-spacing:.1em;
+  padding-left:20px;border-left:1px solid var(--line-2);flex:none}
+.nav-stat b{color:var(--cyan);font-weight:400}
+@media(min-width:1180px){.nav-stat{display:block}}
+
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--rust);
+  display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--rust);flex:none}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:12px 20px;
+  border:1px solid var(--line-3);color:var(--ink);position:relative;overflow:hidden;background:transparent;cursor:pointer;
+  transition:color .35s var(--ease),border-color .35s var(--ease);display:inline-flex;align-items:center;gap:10px;font-weight:500}
+.btn::before{content:"";position:absolute;inset:0;background:var(--rust);transform:translateY(101%);transition:transform .45s var(--ease)}
+.btn span{position:relative;z-index:1}
+.btn:hover{border-color:var(--rust)}
+.btn:hover::before{transform:none}
+.btn.primary{background:var(--rust);border-color:var(--rust);color:#fff}
+.btn.primary::before{background:var(--dust)}
+.btn.primary:hover{color:var(--oxide)}
+
+.title-block{border-top:1px solid var(--line-2);background:var(--char-2);position:relative;z-index:6}
+.tb-grid{display:grid;grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.tb-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.tb-grid{grid-template-columns:2fr repeat(5,1fr)}}
+.tb-cell{padding:16px 18px;border-right:1px solid var(--line);border-top:1px solid var(--line);margin:0}
+.tb-cell dt{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px}
+.tb-cell dd{margin:0;font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.tb-cell.wide dd{font-family:var(--sans);font-size:13px;color:var(--ink-dim);line-height:1.5}
+.tb-foot{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px clamp(14px,3vw,32px) 40px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase}
+.tb-foot a:hover{color:var(--cyan)}
+
+/* ============ PAGE: DISTRICTS ============ */
+main{position:relative;z-index:6;padding-top:var(--nav-h)}
+.sheet-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 26px;padding:14px clamp(14px,3vw,32px);
+  border-bottom:1px solid var(--line-2);background:var(--char-2)}
+.sheet-bar h1{font-size:clamp(19px,2.4vw,27px);letter-spacing:-.03em;text-transform:uppercase}
+.sheet-bar .m{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+.sheet-bar .m b{color:var(--ink);font-weight:400}
+.sheet-bar .m.right{margin-left:auto}
+
+.console{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--line-2)}
+@media(min-width:1080px){.console{grid-template-columns:minmax(0,1fr) 424px}}
+
+/* --- map --- */
+.mapwrap{position:relative;background:
+  radial-gradient(80% 70% at 30% 20%,rgba(92,42,28,.42),transparent 60%),
+  radial-gradient(70% 80% at 82% 78%,rgba(180,85,58,.20),transparent 60%),#120f0e;
+  border-right:1px solid var(--line);overflow:hidden}
+@media(min-width:1080px){.mapwrap{position:sticky;top:var(--nav-h);height:calc(100svh - var(--nav-h) - 52px)}}
+.mapwrap svg{display:block;width:100%;height:100%}
+@media(max-width:1079px){.mapwrap svg{height:auto}}
+.map-legend{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;
+  background:rgba(18,15,14,.82);backdrop-filter:blur(6px);border:1px solid var(--line-2);padding:11px 13px;pointer-events:none}
+.map-legend span{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);
+  display:flex;align-items:center;gap:8px}
+.map-legend i{width:12px;height:2px;display:inline-block;flex:none}
+.map-scale{position:absolute;right:14px;bottom:14px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  color:var(--ink-faint);text-transform:uppercase;text-align:right;pointer-events:none}
+.map-scale .bar{width:120px;height:5px;border:1px solid var(--line-3);border-top:0;margin-top:4px;
+  background:repeating-linear-gradient(to right,var(--line-3) 0 30px,transparent 30px 60px)}
+
+/* districts */
+.district{cursor:pointer}
+.district .fillp{fill:rgba(224,195,168,.05);stroke:#e0c3a8;stroke-width:1.2;transition:fill .35s var(--ease),stroke .35s var(--ease)}
+.district:hover .fillp,.district.active .fillp{fill:rgba(95,214,208,.14);stroke:#5fd6d0;stroke-width:1.8}
+.district .dot{fill:#b4553a;transition:fill .3s var(--ease)}
+.district:hover .dot,.district.active .dot{fill:#5fd6d0}
+.district .nm{font-family:'Roboto Mono',monospace;font-size:12px;letter-spacing:2px;fill:#f4e7da;pointer-events:none}
+.district .sub{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:1.4px;fill:#8a7869;pointer-events:none}
+.district .ret{opacity:0;transition:opacity .3s var(--ease)}
+.district:hover .ret,.district.active .ret{opacity:1}
+.district:focus-visible .fillp{stroke:#5fd6d0;stroke-width:2.2}
+
+/* tooltip */
+.tip{position:absolute;pointer-events:none;z-index:20;background:rgba(18,15,14,.95);border:1px solid var(--cyan);
+  padding:10px 12px;min-width:184px;opacity:0;transform:translate(-50%,-118%) scale(.97);
+  transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.tip.on{opacity:1;transform:translate(-50%,-118%) scale(1)}
+.tip h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.tip dl{margin:8px 0 0;display:grid;grid-template-columns:1fr auto;gap:3px 12px}
+.tip dt{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.tip dd{margin:0;font-family:var(--mono);font-size:11px;color:var(--ink);text-align:right}
+
+/* --- panel --- */
+.panel{background:var(--char-2);display:flex;flex-direction:column}
+.panel-sec{border-bottom:1px solid var(--line);padding:20px clamp(16px,2.4vw,26px)}
+.panel-sec h2{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:400;margin-bottom:14px;display:flex;justify-content:space-between;gap:10px}
+.brief-empty{color:var(--ink-faint);font-size:13.5px;line-height:1.6}
+.brief h3{font-size:clamp(26px,3vw,36px);letter-spacing:-.035em;text-transform:uppercase;line-height:.98}
+.brief .code{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase;margin-top:8px}
+.brief p{color:var(--ink-dim);font-size:13.5px;line-height:1.68;margin-top:14px}
+.brief-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+.bs{background:var(--char-2);padding:11px 12px}
+.bs span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+.bs b{display:block;font-family:var(--mono);font-size:16px;font-weight:500;color:var(--ink);margin-top:4px}
+.bs.c b{color:var(--cyan)}
+.bs.a b{color:var(--amber)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tags span{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);
+  border:1px solid var(--line-2);padding:5px 9px}
+.bar-row{margin-top:16px}
+.bar-row .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-faint);margin-bottom:5px}
+.bar-row .track{height:5px;background:rgba(224,195,168,.1);position:relative;overflow:hidden}
+.bar-row .track i{position:absolute;left:0;top:0;bottom:0;background:var(--rust);transform-origin:left;
+  transition:width .7s var(--ease)}
+.bar-row.cy .track i{background:var(--cyan)}
+
+/* calculator */
+.calc-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:420px){.calc-grid{grid-template-columns:1fr 1fr}}
+.field label{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:6px}
+.field select{width:100%;background:var(--char);color:var(--ink);border:1px solid var(--line-2);padding:10px 11px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.06em;appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink-faint) 50%),linear-gradient(135deg,var(--ink-faint) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.field select:hover{border-color:var(--line-3)}
+.result{margin-top:18px;border:1px solid var(--cyan);background:rgba(95,214,208,.05);padding:14px}
+.result .big{font-family:var(--mono);font-size:clamp(30px,4vw,42px);color:var(--cyan);font-weight:500;letter-spacing:-.02em;line-height:1}
+.result .big small{font-size:14px;color:var(--ink-dim);margin-left:6px}
+.result .sub{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase;margin-top:6px}
+.route-legs{margin-top:12px;border-top:1px solid rgba(95,214,208,.3);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.leg{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10.5px;color:var(--ink-dim)}
+.leg b{color:var(--ink);font-weight:400}
+.warnline{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--amber);margin-top:12px;text-transform:uppercase}
+
+/* index table */
+.index-sec{padding:clamp(38px,5vw,68px) clamp(14px,3vw,32px) clamp(30px,4vw,54px)}
+.index-sec h2{font-size:clamp(26px,3.4vw,42px);letter-spacing:-.035em;text-transform:uppercase;margin-top:12px}
+.index-wrap{overflow-x:auto;margin-top:28px}
+table.idx{border-collapse:collapse;width:100%;min-width:720px}
+table.idx th,table.idx td{border-bottom:1px solid var(--line);padding:13px 14px;text-align:left}
+table.idx thead th{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;
+  border-bottom:1px solid var(--line-2)}
+table.idx td{font-family:var(--mono);font-size:13px;color:var(--ink-dim)}
+table.idx td.nm{color:var(--ink);font-size:14px;letter-spacing:.02em}
+table.idx tbody tr{cursor:pointer;transition:background .3s var(--ease)}
+table.idx tbody tr:hover{background:var(--char-2)}
+table.idx tbody tr:hover td.nm{color:var(--cyan)}
+table.idx td.num{text-align:right}
+
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="grid-overlay" aria-hidden="true"></div>
+<div class="haze" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grainf)" opacity="0.5"/></svg>
+</div>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Arcadia Holdings — home">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <circle cx="13" cy="13" r="10.5" fill="none" stroke="#b4553a" stroke-width="1.2"/>
+      <circle cx="13" cy="13" r="4" fill="none" stroke="#5fd6d0" stroke-width="1"/>
+      <path d="M13 0v6M13 20v6M0 13h6M20 13h6" stroke="#e0c3a8" stroke-width="1" opacity=".7"/>
+      <circle cx="13" cy="13" r="1.4" fill="#5fd6d0"/>
+    </svg>
+    <span class="txt"><b>Arcadia Holdings</b><i>Est. 2074 · Reg. AH-0192</i></span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="./index.html"><i>01</i>Overview</a>
+    <a href="./habitats.html"><i>02</i>Habitats</a>
+    <a href="./districts.html" class="active" aria-current="page"><i>03</i>Districts</a>
+    <a href="./terraform.html"><i>04</i>Terraform</a>
+    <a href="./apply.html"><i>05</i>Apply</a>
+  </nav>
+  <div class="nav-stat mono">SURVEY <b>AP-09</b> · 46.7&deg;N 194.3&deg;E</div>
+</header>
+
+<main>
+  <div class="sheet-bar">
+    <h1>Settlement plan &mdash; Arcadia</h1>
+    <span class="m">Sheet <b>AH-BR-09/03</b></span>
+    <span class="m">Datum <b>MOLA -3,940 m</b></span>
+    <span class="m">Grid <b>50 m</b></span>
+    <span class="m right">Population <b>1,846</b> · Rev <b>E</b></span>
+  </div>
+
+  <div class="console">
+    <!-- ===================== MAP ===================== -->
+    <div class="mapwrap" id="mapwrap">
+      <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Top-down survey map of the Arcadia settlement: six districts connected by graded roads, with the landing pad to the south-east, the power farm to the south-west, the greenhouse ring at Verdance and the ice mine to the south">
+        <defs>
+          <pattern id="pad" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#e8a33d" stroke-width="1" opacity=".4"/></pattern>
+          <radialGradient id="crater" cx=".4" cy=".35" r=".7">
+            <stop offset="0" stop-color="#3a2018"/><stop offset="1" stop-color="#241612"/></radialGradient>
+        </defs>
+
+        <!-- terrain: contours + craters -->
+        <g stroke="#b4553a" stroke-width=".9" fill="none" opacity=".26">
+          <path d="M-20 120 q 200 -60 420 -10 t 420 -24 t 200 8"/>
+          <path d="M-20 210 q 220 -50 440 4 t 400 -22 t 200 12"/>
+          <path d="M-20 320 q 240 -40 460 20 t 380 -18 t 200 16"/>
+          <path d="M-20 430 q 220 -30 450 24 t 390 -10 t 200 18"/>
+          <path d="M-20 540 q 240 -20 460 26 t 380 -6 t 200 20"/>
+          <path d="M-20 650 q 250 -14 470 24 t 370 -2 t 200 18"/>
+        </g>
+        <g fill="url(#crater)" stroke="#5c2a1c" stroke-width="1" opacity=".85">
+          <circle cx="140" cy="120" r="42"/><circle cx="900" cy="330" r="30"/><circle cx="420" cy="620" r="26"/>
+        </g>
+        <g fill="none" stroke="#e0c3a8" stroke-width=".7" opacity=".2">
+          <circle cx="140" cy="120" r="54"/><circle cx="900" cy="330" r="40"/><circle cx="420" cy="620" r="36"/>
+        </g>
+
+        <!-- roads (drawn under everything) -->
+        <g id="roads" stroke="#e0c3a8" stroke-width="3.4" fill="none" opacity=".34" stroke-linecap="round"></g>
+        <g id="roadsDash" stroke="#161311" stroke-width="1" fill="none" opacity=".5" stroke-dasharray="6 9"></g>
+        <!-- computed route highlight -->
+        <path id="routePath" fill="none" stroke="#5fd6d0" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"
+              opacity="0" style="filter:drop-shadow(0 0 6px rgba(95,214,208,.5))"></path>
+
+        <!-- ============ FACILITIES ============ -->
+        <!-- landing pad -->
+        <g transform="translate(880,600)" aria-label="Landing pad">
+          <circle r="52" fill="url(#pad)" stroke="#e8a33d" stroke-width="1.4"/>
+          <circle r="34" fill="none" stroke="#e8a33d" stroke-width="1"/>
+          <path d="M-52 0 h104 M0 -52 v104" stroke="#e8a33d" stroke-width="1" opacity=".7"/>
+          <circle r="7" fill="#e8a33d" opacity=".9"/>
+          <g stroke="#e8a33d" stroke-width="1.2" fill="none">
+            <path d="M-64 -64 h16 v-16"/><path d="M64 -64 h-16 v-16"/><path d="M-64 64 h16 v16"/><path d="M64 64 h-16 v16"/>
+          </g>
+          <text x="0" y="-78" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="11" fill="#e8a33d" letter-spacing="2">LANDING PAD 01</text>
+          <text x="0" y="90" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="9" fill="#8a7869" letter-spacing="1.4">CARGO + CREW · 4 SLOTS</text>
+        </g>
+        <!-- power farm -->
+        <g transform="translate(150,600)" aria-label="Power farm">
+          <g stroke="#5fd6d0" stroke-width="1.1" fill="rgba(95,214,208,.09)">
+            <rect x="-70" y="-34" width="30" height="16"/><rect x="-32" y="-34" width="30" height="16"/><rect x="6" y="-34" width="30" height="16"/><rect x="44" y="-34" width="30" height="16"/>
+            <rect x="-70" y="-10" width="30" height="16"/><rect x="-32" y="-10" width="30" height="16"/><rect x="6" y="-10" width="30" height="16"/><rect x="44" y="-10" width="30" height="16"/>
+            <rect x="-70" y="14" width="30" height="16"/><rect x="-32" y="14" width="30" height="16"/><rect x="6" y="14" width="30" height="16"/><rect x="44" y="14" width="30" height="16"/>
+          </g>
+          <g stroke="#e8a33d" stroke-width="1.4" fill="none">
+            <path d="M-16 40 h32 v16 h-32 z"/><path d="M0 56 v14"/>
+          </g>
+          <text x="0" y="-46" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="11" fill="#5fd6d0" letter-spacing="2">POWER FARM</text>
+          <text x="0" y="88" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="9" fill="#8a7869" letter-spacing="1.4">PV 4.2 MW · KILOPOWER 2 × 1 MW</text>
+        </g>
+        <!-- ice mine -->
+        <g transform="translate(620,640)" aria-label="Ice mine">
+          <path d="M0 -34 L30 -17 L30 17 L0 34 L-30 17 L-30 -17 Z" fill="rgba(95,214,208,.14)" stroke="#5fd6d0" stroke-width="1.4"/>
+          <path d="M0 -20 v40 M-17 -10 L17 10 M17 -10 L-17 10" stroke="#5fd6d0" stroke-width=".9" opacity=".7"/>
+          <circle r="5" fill="#5fd6d0"/>
+          <text x="0" y="-46" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="11" fill="#5fd6d0" letter-spacing="2">ICE MINE W-12</text>
+          <text x="0" y="56" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="9" fill="#8a7869" letter-spacing="1.4">18.4 t/SOL</text>
+        </g>
+        <!-- greenhouse ring -->
+        <g transform="translate(300,240)" aria-label="Greenhouse ring" opacity=".95">
+          <circle r="96" fill="none" stroke="#5fd6d0" stroke-width="1.2" stroke-dasharray="3 5" opacity=".7"/>
+          <g fill="rgba(95,214,208,.1)" stroke="#5fd6d0" stroke-width="1">
+            <path d="M-96 0 a96 96 0 0 1 28 -68 l14 14 a76 76 0 0 0 -22 54 z"/>
+            <path d="M-54 -79 a96 96 0 0 1 54 -17 l0 20 a76 76 0 0 0 -43 13 z"/>
+            <path d="M12 -95 a96 96 0 0 1 62 33 l-15 13 a76 76 0 0 0 -48 -26 z"/>
+            <path d="M84 -50 a96 96 0 0 1 11 46 l-20 0 a76 76 0 0 0 -9 -36 z"/>
+          </g>
+          <text x="0" y="-108" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="10" fill="#5fd6d0" letter-spacing="1.8">GREENHOUSE RING · 8 BAYS</text>
+        </g>
+
+        <!-- ============ DISTRICTS ============ -->
+        <g id="districts">
+          <g class="district" data-id="meridian" tabindex="0" role="button" aria-label="Meridian district">
+            <path class="fillp" d="M418 296 L560 282 L604 336 L586 424 L470 440 L410 386 Z"/>
+            <circle class="dot" cx="500" cy="360" r="5"/>
+            <g class="ret" stroke="#5fd6d0" stroke-width=".9" fill="none">
+              <circle cx="500" cy="360" r="18"/><path d="M500 330v10M500 380v10M470 360h10M520 360h10"/>
+            </g>
+            <text class="nm" x="418" y="278">MERIDIAN</text>
+            <text class="sub" x="418" y="464">DISTRICT 01 · CIVIC HUB</text>
+          </g>
+          <g class="district" data-id="verdance" tabindex="0" role="button" aria-label="Verdance district">
+            <path class="fillp" d="M232 196 L340 178 L376 226 L352 296 L258 306 L214 254 Z"/>
+            <circle class="dot" cx="300" cy="240" r="5"/>
+            <g class="ret" stroke="#5fd6d0" stroke-width=".9" fill="none">
+              <circle cx="300" cy="240" r="18"/><path d="M300 210v10M300 260v10M270 240h10M320 240h10"/>
+            </g>
+            <text class="nm" x="222" y="170">VERDANCE</text>
+            <text class="sub" x="222" y="328">DISTRICT 02 · AGRICULTURAL</text>
+          </g>
+          <g class="district" data-id="northgate" tabindex="0" role="button" aria-label="Northgate district">
+            <path class="fillp" d="M452 92 L564 82 L602 128 L586 186 L488 198 L444 148 Z"/>
+            <circle class="dot" cx="520" cy="140" r="5"/>
+            <g class="ret" stroke="#5fd6d0" stroke-width=".9" fill="none">
+              <circle cx="520" cy="140" r="18"/><path d="M520 110v10M520 160v10M490 140h10M540 140h10"/>
+            </g>
+            <text class="nm" x="446" y="72">NORTHGATE</text>
+            <text class="sub" x="446" y="220">DISTRICT 03 · TRANSIT</text>
+          </g>
+          <g class="district" data-id="cinder" tabindex="0" role="button" aria-label="Cinder Rise district">
+            <path class="fillp" d="M700 158 L806 146 L840 196 L818 260 L724 268 L688 212 Z"/>
+            <circle class="dot" cx="760" cy="210" r="5"/>
+            <g class="ret" stroke="#5fd6d0" stroke-width=".9" fill="none">
+              <circle cx="760" cy="210" r="18"/><path d="M760 180v10M760 230v10M730 210h10M780 210h10"/>
+            </g>
+            <text class="nm" x="692" y="136">CINDER RISE</text>
+            <text class="sub" x="692" y="290">DISTRICT 04 · RIDGE TERRACE</text>
+          </g>
+          <g class="district" data-id="kiln" tabindex="0" role="button" aria-label="Kiln Row district">
+            <path class="fillp" d="M182 424 L302 410 L336 462 L312 522 L214 534 L172 478 Z"/>
+            <circle class="dot" cx="250" cy="470" r="5"/>
+            <g class="ret" stroke="#5fd6d0" stroke-width=".9" fill="none">
+              <circle cx="250" cy="470" r="18"/><path d="M250 440v10M250 490v10M220 470h10M270 470h10"/>
+            </g>
+            <text class="nm" x="176" y="402">KILN ROW</text>
+            <text class="sub" x="176" y="556">DISTRICT 05 · FABRICATION</text>
+          </g>
+          <g class="district" data-id="erebus" tabindex="0" role="button" aria-label="Erebus Flank district">
+            <path class="fillp" d="M700 420 L818 404 L856 458 L834 520 L734 534 L692 476 Z"/>
+            <circle class="dot" cx="770" cy="470" r="5"/>
+            <g class="ret" stroke="#5fd6d0" stroke-width=".9" fill="none">
+              <circle cx="770" cy="470" r="18"/><path d="M770 440v10M770 490v10M740 470h10M790 470h10"/>
+            </g>
+            <text class="nm" x="694" y="398">EREBUS FLANK</text>
+            <text class="sub" x="694" y="558">DISTRICT 06 · SUBSURFACE</text>
+          </g>
+        </g>
+
+        <!-- route endpoint markers -->
+        <g id="routeMarks" opacity="0">
+          <circle id="mkA" r="12" fill="none" stroke="#5fd6d0" stroke-width="2"/>
+          <circle id="mkB" r="12" fill="none" stroke="#e8a33d" stroke-width="2"/>
+        </g>
+
+        <!-- north arrow + grid ticks -->
+        <g transform="translate(946,64)">
+          <circle r="24" fill="none" stroke="#e0c3a8" stroke-width="1" opacity=".55"/>
+          <path d="M0 -18 L7 9 L0 3 L-7 9 Z" fill="#b4553a"/>
+          <text x="0" y="-30" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="10" fill="#b8a394" letter-spacing="1.4">N</text>
+        </g>
+        <g stroke="#e0c3a8" stroke-width="1" opacity=".3">
+          <path d="M20 20 h30 M20 20 v30 M980 680 h-30 M980 680 v-30"/>
+        </g>
+      </svg>
+
+      <div class="tip" id="tip" role="status" aria-live="polite">
+        <h4 id="tipName">Meridian</h4>
+        <dl>
+          <dt>Population</dt><dd id="tipPop">—</dd>
+          <dt>Commute to hub</dt><dd id="tipCom">—</dd>
+          <dt>Sunlight</dt><dd id="tipSun">—</dd>
+          <dt>Dust exposure</dt><dd id="tipDust">—</dd>
+        </dl>
+      </div>
+
+      <div class="map-legend" aria-hidden="true">
+        <span><i style="background:#e0c3a8"></i>Graded road</span>
+        <span><i style="background:#5fd6d0"></i>Computed route</span>
+        <span><i style="background:#e8a33d"></i>Facility</span>
+      </div>
+      <div class="map-scale" aria-hidden="true">0 &mdash; 2 &mdash; 4 km<div class="bar"></div></div>
+    </div>
+
+    <!-- ===================== PANEL ===================== -->
+    <aside class="panel" aria-label="District detail and route calculator">
+      <div class="panel-sec">
+        <h2><span>District brief</span><span id="briefIdx">&mdash;</span></h2>
+        <div id="brief">
+          <p class="brief-empty">Hover a district on the plan for headline figures. Select one &mdash; by click, tap, or keyboard &mdash; to open its full brief here, including plot availability and the premium applied to the base lease price.</p>
+        </div>
+      </div>
+
+      <div class="panel-sec">
+        <h2><span>Rover distance calculator</span><span class="mono" style="color:var(--cyan)">DIJKSTRA</span></h2>
+        <div class="calc-grid">
+          <div class="field">
+            <label for="fromSel">Origin</label>
+            <select id="fromSel"></select>
+          </div>
+          <div class="field">
+            <label for="toSel">Destination</label>
+            <select id="toSel"></select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="roverSel">Vehicle class</label>
+          <select id="roverSel">
+            <option value="28|4">Pressurised Rover Mk4 — 28 km/h</option>
+            <option value="14|6">Utility Crawler C2 — 14 km/h</option>
+            <option value="36|3">Transit Coach TR-9 — 36 km/h</option>
+            <option value="9|2">Suited on foot — 9 km/h</option>
+          </select>
+        </div>
+        <div class="result" aria-live="polite">
+          <div class="big" id="resTime">—<small>min</small></div>
+          <div class="sub" id="resDist">Select an origin and destination</div>
+          <div class="route-legs" id="resLegs"></div>
+          <div class="warnline" id="resWarn" hidden>Route exceeds single-charge range — one recharge stop assumed at the hub.</div>
+        </div>
+      </div>
+
+      <div class="panel-sec" style="border-bottom:0">
+        <h2><span>Network notes</span></h2>
+        <p style="color:var(--ink-dim);font-size:13px;line-height:1.65">All roads are graded and bermed to 6 metres, swept twice per sol. Junction transit adds a fixed airlock and inspection allowance per vehicle class. Travel times assume clear conditions; add 40% above dust opacity &tau; 0.6.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================== INDEX TABLE ===================== -->
+  <section class="index-sec reveal" aria-labelledby="idxTitle">
+    <p class="eyebrow">Schedule of districts</p>
+    <h2 id="idxTitle">The whole concession,<br>in one table</h2>
+    <div class="index-wrap">
+      <table class="idx">
+        <caption class="mono" style="caption-side:bottom;text-align:left;padding-top:14px;font-size:9.5px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase">Select a row to open its brief in the panel above</caption>
+        <thead>
+          <tr>
+            <th scope="col">District</th><th scope="col">Established</th><th scope="col">Character</th>
+            <th scope="col" style="text-align:right">Population</th><th scope="col" style="text-align:right">Plots free</th>
+            <th scope="col" style="text-align:right">Commute</th><th scope="col" style="text-align:right">Premium</th>
+          </tr>
+        </thead>
+        <tbody id="idxBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="title-block">
+  <dl class="tb-grid">
+    <div class="tb-cell wide"><dt>Survey note</dt><dd>Plan derived from orbital photogrammetry flown Sol 3,902 and ground-truthed at 214 control points. Road centrelines accurate to ±0.8 m. Not for navigation.</dd></div>
+    <div class="tb-cell"><dt>Drawing no.</dt><dd>AH-BR-09/03</dd></div>
+    <div class="tb-cell"><dt>Sheet</dt><dd>03 of 05</dd></div>
+    <div class="tb-cell"><dt>Scale</dt><dd>1:24,000</dd></div>
+    <div class="tb-cell"><dt>Revision</dt><dd>E</dd></div>
+    <div class="tb-cell"><dt>Issued</dt><dd>Sol 4117</dd></div>
+  </dl>
+  <div class="tb-foot">
+    <span>&copy; 2091 Arcadia Holdings</span>
+    <a href="./index.html">Overview</a>
+    <a href="./habitats.html">Catalogue</a>
+    <a href="./terraform.html">Terraform roadmap</a>
+    <a href="./apply.html">Lease application</a>
+    <span>Datum MOLA &minus;3,940 m</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- network model ----------
+     Coordinates are in map units; the survey scale is 0.0155 km per unit. */
+  var SCALE = 0.0155;
+  var NODES = {
+    meridian:{x:500,y:360,label:'Meridian',district:true},
+    verdance:{x:300,y:240,label:'Verdance',district:true},
+    northgate:{x:520,y:140,label:'Northgate',district:true},
+    cinder:{x:760,y:210,label:'Cinder Rise',district:true},
+    kiln:{x:250,y:470,label:'Kiln Row',district:true},
+    erebus:{x:770,y:470,label:'Erebus Flank',district:true},
+    pad:{x:880,y:600,label:'Landing Pad 01'},
+    power:{x:150,y:600,label:'Power Farm'},
+    mine:{x:620,y:640,label:'Ice Mine W-12'}
+  };
+  var EDGES = [
+    ['meridian','verdance'],['meridian','northgate'],['meridian','erebus'],['meridian','kiln'],
+    ['meridian','mine'],['meridian','pad'],
+    ['verdance','northgate'],['verdance','kiln'],
+    ['northgate','cinder'],['cinder','erebus'],
+    ['erebus','pad'],['erebus','mine'],
+    ['kiln','power'],['power','mine'],['mine','pad']
+  ];
+
+  var DISTRICTS = {
+    meridian:{n:'Meridian', idx:'District 01', code:'AP-D01', est:'Sol 2,914', kind:'Civic hub',
+      pop:642, plots:9, commute:0, sun:6.4, dust:0.31, premium:'+14%', elev:'-3,940 m',
+      body:'The first ground we sealed, and still the only place on the concession with a public square. Meridian holds the clinic, the school, the exchange and the water plant, which is why almost everyone ends up here at least once a sol. Plot availability is effectively zero and turnover happens by inheritance.',
+      tags:['Clinic','School','Exchange','Water plant','Transit interchange']},
+    verdance:{n:'Verdance', idx:'District 02', code:'AP-D02', est:'Sol 3,180', kind:'Agricultural',
+      pop:388, plots:22, commute:14, sun:6.9, dust:0.24, premium:'+9%',elev:'-3,928 m',
+      body:'Eight greenhouse bays arranged in a ring around a residential core, producing 61% of the settlement’s fresh calories. The air here carries measurably more humidity than anywhere else in Arcadia and residents will tell you about it within four minutes of meeting you.',
+      tags:['Greenhouse ring','Seed bank','Verdance Dome plots','Low dust']},
+    northgate:{n:'Northgate', idx:'District 03', code:'AP-D03', est:'Sol 3,402', kind:'Transit',
+      pop:274, plots:31, commute:11, sun:6.2, dust:0.44, premium:'+4%', elev:'-3,951 m',
+      body:'Where the north road meets the pad approach. Loud by Arcadia standards — crawlers move through at all hours — but it has the shortest run to the surface fleet and the cheapest bermed plots within a quarter-hour of the hub.',
+      tags:['Fleet depot','Suit servicing','Freight yard','24-sol logistics']},
+    cinder:{n:'Cinder Rise', idx:'District 04', code:'AP-D04', est:'Sol 3,688', kind:'Ridge terrace',
+      pop:196, plots:18, commute:22, sun:7.4, dust:0.52, premium:'+21%', elev:'-3,862 m',
+      body:'Terraced into the north-east ridge, eighty metres above the plain. The longest sunlight hours in the concession and the only district with a genuine horizon view, paid for in dust exposure and a twenty-two minute commute. Every Lantern Duplex we have built sits here.',
+      tags:['Ridge views','Longest daylight','Lantern plots','Observation deck']},
+    kiln:{n:'Kiln Row', idx:'District 05', code:'AP-D05', est:'Sol 3,540', kind:'Fabrication',
+      pop:214, plots:27, commute:16, sun:6.1, dust:0.61, premium:'-6%', elev:'-3,958 m',
+      body:'The brick works, the sinter kilns and the print yard, plus the people who run them. Dust exposure is the highest we record anywhere and the district discount reflects it honestly. In exchange you live nine minutes from the fabrication floor and your habitat was probably built out of the ground under it.',
+      tags:['Sinter kilns','Print yard','Trade housing','Price discount']},
+    erebus:{n:'Erebus Flank', idx:'District 06', code:'AP-D06', est:'Sol 3,844', kind:'Subsurface',
+      pop:132, plots:11, commute:19, sun:5.8, dust:0.18, premium:'+26%', elev:'-3,902 m',
+      body:'A lava tube system on the flank of the Erebus dome, surveyed for 2.4 kilometres and sealed for 900 metres of it. The lowest radiation dose and the lowest dust exposure on the concession, reached by a single graded road. Cavern Loft leases only, and there is a waiting list.',
+      tags:['Lava tube','Lowest dose','Cavern Loft only','Waiting list']}
+  };
+
+  /* ---------- build road geometry ---------- */
+  function dist(a,b){ var dx=NODES[a].x-NODES[b].x, dy=NODES[a].y-NODES[b].y; return Math.sqrt(dx*dx+dy*dy); }
+  var roads = document.getElementById('roads');
+  var roadsDash = document.getElementById('roadsDash');
+  var NS = 'http://www.w3.org/2000/svg';
+  EDGES.forEach(function(e){
+    ['a','b'].forEach(function(which){
+      var p = document.createElementNS(NS,'path');
+      p.setAttribute('d','M'+NODES[e[0]].x+' '+NODES[e[0]].y+' L '+NODES[e[1]].x+' '+NODES[e[1]].y);
+      (which==='a'?roads:roadsDash).appendChild(p);
+    });
+  });
+
+  /* ---------- Dijkstra ---------- */
+  var ADJ = {};
+  Object.keys(NODES).forEach(function(k){ ADJ[k] = []; });
+  EDGES.forEach(function(e){
+    var d = dist(e[0],e[1]) * SCALE;
+    ADJ[e[0]].push({to:e[1], km:d});
+    ADJ[e[1]].push({to:e[0], km:d});
+  });
+  function route(from,to){
+    var D = {}, P = {}, Q = Object.keys(NODES);
+    Q.forEach(function(k){ D[k] = Infinity; });
+    D[from] = 0;
+    while(Q.length){
+      Q.sort(function(a,b){ return D[a]-D[b]; });
+      var u = Q.shift();
+      if(u === to || D[u] === Infinity) break;
+      ADJ[u].forEach(function(edge){
+        var alt = D[u] + edge.km;
+        if(alt < D[edge.to]){ D[edge.to] = alt; P[edge.to] = u; }
+      });
+    }
+    var path = [to], cur = to;
+    while(P[cur]){ cur = P[cur]; path.unshift(cur); }
+    if(path[0] !== from) return null;
+    return {path:path, km:D[to]};
+  }
+
+  /* ---------- selects ---------- */
+  var fromSel = document.getElementById('fromSel'), toSel = document.getElementById('toSel');
+  Object.keys(NODES).forEach(function(k){
+    [fromSel,toSel].forEach(function(sel){
+      var o = document.createElement('option');
+      o.value = k; o.textContent = NODES[k].label + (NODES[k].district ? '' : ' (facility)');
+      sel.appendChild(o);
+    });
+  });
+  fromSel.value = 'meridian'; toSel.value = 'erebus';
+
+  var routePath = document.getElementById('routePath');
+  var routeMarks = document.getElementById('routeMarks');
+  var mkA = document.getElementById('mkA'), mkB = document.getElementById('mkB');
+
+  function calc(){
+    var a = fromSel.value, b = toSel.value;
+    var resTime = document.getElementById('resTime');
+    var resDist = document.getElementById('resDist');
+    var resLegs = document.getElementById('resLegs');
+    var resWarn = document.getElementById('resWarn');
+    resLegs.innerHTML = '';
+    if(a === b){
+      routePath.setAttribute('opacity','0'); routeMarks.setAttribute('opacity','0');
+      resTime.innerHTML = '0<small>min</small>';
+      resDist.textContent = 'Origin and destination are the same';
+      resWarn.hidden = true;
+      return;
+    }
+    var r = route(a,b);
+    if(!r){ resDist.textContent = 'No graded route'; return; }
+    var rv = document.getElementById('roverSel').value.split('|');
+    var speed = parseFloat(rv[0]), junction = parseFloat(rv[1]);
+    var hops = r.path.length - 1;
+    var drive = (r.km / speed) * 60;
+    var stops = Math.max(0, hops - 1) * junction;
+    var total = drive + stops;
+
+    resTime.innerHTML = Math.round(total) + '<small>min</small>';
+    resDist.textContent = r.km.toFixed(2) + ' km · ' + hops + ' leg' + (hops>1?'s':'') + ' · ' + speed + ' km/h';
+    for(var i=0;i<hops;i++){
+      var la = r.path[i], lb = r.path[i+1];
+      var km = dist(la,lb) * SCALE;
+      var row = document.createElement('div');
+      row.className = 'leg';
+      row.innerHTML = '<span>' + NODES[la].label + ' → ' + NODES[lb].label + '</span><b>' +
+                      km.toFixed(2) + ' km · ' + Math.round(km/speed*60) + ' min</b>';
+      resLegs.appendChild(row);
+    }
+    if(stops > 0){
+      var s = document.createElement('div');
+      s.className = 'leg';
+      s.innerHTML = '<span>Junction allowance</span><b>' + stops + ' min</b>';
+      resLegs.appendChild(s);
+    }
+    resWarn.hidden = r.km < 22;
+
+    var d = r.path.map(function(k,i){ return (i?'L ':'M') + NODES[k].x + ' ' + NODES[k].y; }).join(' ');
+    routePath.setAttribute('d', d);
+    routePath.setAttribute('opacity','1');
+    var len = routePath.getTotalLength ? routePath.getTotalLength() : 0;
+    if(len && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      routePath.style.transition = 'none';
+      routePath.style.strokeDasharray = len + ' ' + len;
+      routePath.style.strokeDashoffset = len;
+      void routePath.getBoundingClientRect();
+      routePath.style.transition = 'stroke-dashoffset .9s cubic-bezier(.16,.84,.28,1)';
+      routePath.style.strokeDashoffset = '0';
+    }
+    mkA.setAttribute('cx', NODES[a].x); mkA.setAttribute('cy', NODES[a].y);
+    mkB.setAttribute('cx', NODES[b].x); mkB.setAttribute('cy', NODES[b].y);
+    routeMarks.setAttribute('opacity','1');
+  }
+  [fromSel,toSel,document.getElementById('roverSel')].forEach(function(s){ s.addEventListener('change', calc); });
+
+  /* ---------- district interaction ---------- */
+  var tip = document.getElementById('tip');
+  var wrap = document.getElementById('mapwrap');
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.district'));
+
+  function showTip(id, evt){
+    var d = DISTRICTS[id];
+    document.getElementById('tipName').textContent = d.n;
+    document.getElementById('tipPop').textContent = d.pop.toLocaleString('en-US');
+    document.getElementById('tipCom').textContent = d.commute === 0 ? 'on site' : d.commute + ' min';
+    document.getElementById('tipSun').textContent = d.sun.toFixed(1) + ' h';
+    document.getElementById('tipDust').textContent = d.dust.toFixed(2) + ' τ';
+    var rect = wrap.getBoundingClientRect();
+    tip.style.left = (evt.clientX - rect.left) + 'px';
+    tip.style.top  = (evt.clientY - rect.top) + 'px';
+    tip.classList.add('on');
+  }
+  function hideTip(){ tip.classList.remove('on'); }
+
+  function openBrief(id){
+    var d = DISTRICTS[id];
+    groups.forEach(function(g){ g.classList.toggle('active', g.getAttribute('data-id') === id); });
+    document.getElementById('briefIdx').textContent = d.code;
+    document.getElementById('brief').innerHTML =
+      '<div class="brief">' +
+        '<h3>' + d.n + '</h3>' +
+        '<div class="code">' + d.idx + ' · ' + d.kind + ' · est. ' + d.est + '</div>' +
+        '<p>' + d.body + '</p>' +
+        '<div class="brief-stats">' +
+          '<div class="bs"><span>Population</span><b>' + d.pop.toLocaleString('en-US') + '</b></div>' +
+          '<div class="bs c"><span>Plots available</span><b>' + d.plots + '</b></div>' +
+          '<div class="bs"><span>Commute to hub</span><b>' + (d.commute === 0 ? '—' : d.commute + ' min') + '</b></div>' +
+          '<div class="bs"><span>Elevation</span><b>' + d.elev + '</b></div>' +
+          '<div class="bs c"><span>Sunlight, sol mean</span><b>' + d.sun.toFixed(1) + ' h</b></div>' +
+          '<div class="bs a"><span>Lease premium</span><b>' + d.premium + '</b></div>' +
+        '</div>' +
+        '<div class="bar-row cy"><div class="lab"><span>Sunlight index</span><span>' + d.sun.toFixed(1) + ' h / 7.4 h</span></div>' +
+          '<div class="track"><i style="width:' + (d.sun/7.4*100).toFixed(1) + '%"></i></div></div>' +
+        '<div class="bar-row"><div class="lab"><span>Dust exposure</span><span>τ ' + d.dust.toFixed(2) + '</span></div>' +
+          '<div class="track"><i style="width:' + (d.dust/0.7*100).toFixed(1) + '%"></i></div></div>' +
+        '<div class="tags">' + d.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
+      '</div>';
+    if(NODES[id]){
+      if(id === 'meridian'){ fromSel.value = 'northgate'; toSel.value = 'meridian'; }
+      else { fromSel.value = 'meridian'; toSel.value = id; }
+      calc();
+    }
+  }
+
+  groups.forEach(function(g){
+    var id = g.getAttribute('data-id');
+    g.addEventListener('mousemove', function(e){ showTip(id, e); });
+    g.addEventListener('mouseleave', hideTip);
+    g.addEventListener('click', function(){ hideTip(); openBrief(id); });
+    g.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openBrief(id); }
+    });
+    g.addEventListener('focus', function(){
+      var r = g.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      showTip(id, {clientX:r.left + r.width/2, clientY:r.top + r.height/2});
+    });
+    g.addEventListener('blur', hideTip);
+  });
+
+  /* ---------- index table ---------- */
+  var body = document.getElementById('idxBody');
+  Object.keys(DISTRICTS).forEach(function(id){
+    var d = DISTRICTS[id];
+    var tr = document.createElement('tr');
+    tr.tabIndex = 0;
+    tr.innerHTML =
+      '<td class="nm">' + d.n + '</td>' +
+      '<td>' + d.est + '</td>' +
+      '<td>' + d.kind + '</td>' +
+      '<td class="num">' + d.pop.toLocaleString('en-US') + '</td>' +
+      '<td class="num">' + d.plots + '</td>' +
+      '<td class="num">' + (d.commute === 0 ? '—' : d.commute + ' min') + '</td>' +
+      '<td class="num">' + d.premium + '</td>';
+    function go(){ openBrief(id); document.querySelector('.console').scrollIntoView({behavior:'smooth',block:'start'}); }
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', function(e){ if(e.key==='Enter'){ go(); } });
+    body.appendChild(tr);
+  });
+
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  openBrief('meridian');
+  calc();
+})();
+</script>
+</body>
+</html>

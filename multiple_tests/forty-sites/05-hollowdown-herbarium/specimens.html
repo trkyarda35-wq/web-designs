@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specimen Sheets — The Hollowdown Herbarium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4ecdc; --board:#dccdb0; --board-2:#d2c19f; --ink:#3b2f22; --ink-soft:#6b5b45;
+  --rule:#8a7654; --stamp:#8c3b2e; --tape:rgba(226,206,160,.72);
+  --mono:"Courier New",Courier,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--board); color:var(--ink);
+  font-family:"EB Garamond",Garamond,"Times New Roman",serif; font-size:18px; line-height:1.6;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(120,88,44,.16), transparent 24%),
+    radial-gradient(circle at 90% 30%, rgba(120,88,44,.13), transparent 20%),
+    radial-gradient(circle at 40% 88%, rgba(110,80,40,.14), transparent 26%),
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.05));
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.55; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.25'/%3E%3C/svg%3E");
+}
+header,main,footer{position:relative; z-index:2}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--stamp); outline-offset:3px}
+
+.mast{max-width:1400px; margin:0 auto; padding:14px 24px 0}
+.mast-top{display:flex; flex-wrap:wrap; gap:10px 24px; align-items:baseline; justify-content:space-between;
+  border-bottom:1px solid var(--rule); padding-bottom:7px}
+.sigil{display:flex; align-items:center; gap:10px; font-variant:small-caps; letter-spacing:.14em; font-size:.82rem}
+nav ul{list-style:none; display:flex; flex-wrap:wrap; gap:2px; margin:0; padding:0}
+nav a{display:block; padding:5px 13px; text-decoration:none; font-variant:small-caps; letter-spacing:.16em;
+  font-size:.82rem; color:var(--ink-soft); border:1px solid transparent}
+nav a:hover{color:var(--stamp)}
+nav a[aria-current="page"]{color:var(--ink); border-color:var(--rule); background:rgba(244,236,220,.55)}
+.mast-rule{height:3px; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); margin-top:3px}
+
+.head{max-width:1400px; margin:0 auto; padding:26px 24px 0;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,320px); gap:18px 40px; align-items:end}
+.head h1{font-family:"Playfair Display",Georgia,serif; font-weight:900; font-size:clamp(2rem,5.2vw,3.5rem);
+  margin:0; line-height:.95; letter-spacing:-.01em}
+.head h1 small{display:block; font-family:"EB Garamond",serif; font-weight:400; font-size:.26em;
+  letter-spacing:.32em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:10px}
+.head p{margin:0; font-size:.95rem; color:var(--ink-soft); max-width:46ch}
+
+/* filter bar */
+.filters{max-width:1400px; margin:22px auto 0; padding:0 24px}
+.fbar{border-top:2px solid var(--rule); border-bottom:1px solid var(--rule); padding:12px 0 14px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px 40px}
+.fgroup h2{margin:0 0 8px; font-variant:small-caps; letter-spacing:.24em; font-size:.7rem; color:var(--ink-soft); font-weight:400}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{
+  background:rgba(244,236,220,.55); border:1px solid rgba(107,91,69,.5); color:var(--ink-soft);
+  padding:3px 11px; cursor:pointer; font-size:.82rem; letter-spacing:.05em; line-height:1.5;
+  transition:background .16s, color .16s, border-color .16s;
+}
+.chip:hover{background:var(--paper); color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.chip em{font-style:normal; opacity:.6; margin-left:6px; font-size:.9em}
+.fmeta{display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; justify-content:space-between;
+  padding:9px 0 0; font-variant:small-caps; letter-spacing:.16em; font-size:.76rem; color:var(--ink-soft)}
+.fmeta b{color:var(--stamp); font-family:"Playfair Display",serif; font-size:1.15rem; letter-spacing:.02em}
+.reset{background:none; border:0; border-bottom:1px solid var(--rule); cursor:pointer; color:var(--ink-soft);
+  font-variant:small-caps; letter-spacing:.16em; font-size:.76rem; padding:0 0 1px}
+.reset:hover{color:var(--stamp)}
+
+/* sheet grid */
+.grid{max-width:1400px; margin:0 auto; padding:40px 24px 20px;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(268px,1fr)); gap:44px 34px}
+.slot{perspective:1400px}
+.sheet{
+  position:relative; width:100%; aspect-ratio:3/4.05; cursor:pointer; background:none; border:0; padding:0;
+  transform-style:preserve-3d; transition:transform .55s cubic-bezier(.3,.7,.3,1);
+  transform:rotate(var(--rot)) translateZ(0);
+}
+.sheet:hover{transform:rotate(0deg) translateY(-6px) scale(1.015)}
+.slot.flipped .sheet{transform:rotate(0deg) rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; background:var(--paper);
+  border:1px solid rgba(107,91,69,.35);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 6px 8px 14px rgba(52,38,20,.22);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.face.back{transform:rotateY(180deg); padding:16px 15px; text-align:left}
+.tape{position:absolute; width:56px; height:20px; background:var(--tape); z-index:3;
+  box-shadow:0 1px 2px rgba(52,38,20,.16); border-left:1px solid rgba(255,255,255,.35); border-right:1px solid rgba(160,140,96,.35)}
+.tape.tl{top:-8px; left:-14px; transform:rotate(-45deg)}
+.tape.tr{top:-8px; right:-14px; transform:rotate(45deg)}
+.tape.bl{bottom:-8px; left:-14px; transform:rotate(45deg)}
+.tape.br{bottom:-8px; right:-14px; transform:rotate(-45deg)}
+.plantbox{flex:1; display:flex; align-items:center; justify-content:center; padding:16px 12px 4px; min-height:0}
+.plantbox svg{width:100%; height:100%; max-height:100%; display:block}
+.acno{position:absolute; top:9px; left:10px; font-family:var(--mono); font-size:.62rem; letter-spacing:.05em;
+  color:var(--stamp); border:1px solid rgba(140,59,46,.45); padding:1px 4px; transform:rotate(-1deg)}
+.label{
+  margin:0 12px 12px; border:1px solid rgba(107,91,69,.42); background:rgba(255,252,244,.6);
+  padding:8px 9px 9px; font-family:var(--mono); font-size:.615rem; line-height:1.55; text-align:left;
+  color:#4a3b2a; letter-spacing:.01em;
+}
+.label .lh{display:block; text-align:center; letter-spacing:.16em; font-size:.58rem; color:#6b5b45;
+  border-bottom:1px solid rgba(107,91,69,.3); padding-bottom:3px; margin-bottom:5px}
+.label .tax{font-weight:700; font-size:.72rem; letter-spacing:0}
+.label .row{display:flex; gap:6px}
+.label .row span:first-child{color:#7d6a4e; min-width:52px; display:inline-block}
+.face.back .bh{display:block; font-family:"Playfair Display",serif; font-size:.95rem; margin:0 0 2px}
+.face.back .bsub{display:block; font-family:var(--mono); font-size:.6rem; letter-spacing:.06em; color:var(--stamp); margin:0 0 10px}
+.det{display:block; border-top:1px solid rgba(107,91,69,.3); padding-top:7px; margin-top:7px; font-size:.76rem; color:var(--ink-soft)}
+.det b{display:block; font-family:var(--mono); font-size:.58rem; letter-spacing:.06em; color:#7d6a4e}
+.back-note{display:block; font-size:.78rem; color:var(--ink-soft); margin:10px 0 0}
+.flipcue{position:absolute; bottom:8px; right:11px; font-variant:small-caps; letter-spacing:.14em;
+  font-size:.6rem; color:rgba(107,91,69,.75)}
+
+/* empty state */
+.empty{grid-column:1/-1; text-align:center; padding:60px 20px 70px; color:var(--ink-soft)}
+.empty svg{width:150px; height:auto; margin:0 auto 8px; display:block; opacity:.75}
+.empty h3{font-family:"Playfair Display",serif; font-size:1.5rem; margin:0 0 6px; color:var(--ink)}
+.empty p{margin:0 auto; max-width:44ch; font-size:.95rem}
+
+footer{border-top:3px double var(--rule); margin-top:30px}
+.foot{max-width:1400px; margin:0 auto; padding:18px 24px 44px; display:flex; flex-wrap:wrap;
+  gap:8px 30px; justify-content:space-between; font-variant:small-caps; letter-spacing:.14em; font-size:.72rem; color:var(--ink-soft)}
+
+@media (max-width:760px){
+  .head{grid-template-columns:minmax(0,1fr)}
+  .grid{gap:34px 20px; grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .sheet{transition:none}
+  .sheet:hover{transform:rotate(0deg)}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-top">
+    <div class="sigil">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8c3b2e" stroke-width="1.1">
+        <circle cx="12" cy="12" r="10.2"/><path d="M12 2.6c-3 4-3 6.4 0 9.4 3-3 3-5.4 0-9.4Z"/>
+        <path d="M12 12v9.2M12 15.4c-2.4-1.2-4.2-1-5.6.6M12 18c2.3-1.2 4-1 5.4.5"/>
+      </svg>
+      <span>Hollowdown &middot; Est. 1846</span>
+    </div>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="index.html">The Archive</a></li>
+        <li><a href="specimens.html" aria-current="page">Specimen Sheets</a></li>
+        <li><a href="plate.html">Plate I</a></li>
+        <li><a href="keys.html">Identification Key</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="mast-rule"></div>
+</header>
+
+<main>
+  <div class="head">
+    <h1><small>Cabinet F &middot; north attic</small>The Mounted Sheets</h1>
+    <p>Ten sheets are out of the cabinet this week and laid on the sorting board. Turn any sheet over &mdash; select it &mdash; to read the determination history written on the reverse.</p>
+  </div>
+
+  <section class="filters" aria-label="Filter the sheets">
+    <div class="fbar">
+      <div class="fgroup">
+        <h2>By family</h2>
+        <div class="chips" id="famChips" role="group" aria-label="Filter by family"></div>
+      </div>
+      <div class="fgroup">
+        <h2>By collector</h2>
+        <div class="chips" id="colChips" role="group" aria-label="Filter by collector"></div>
+      </div>
+    </div>
+    <p class="fmeta">
+      <span><b id="count">10</b> sheets on the board <span id="filterEcho"></span></span>
+      <button class="reset" type="button" id="reset">Return all sheets to the board</button>
+    </p>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite" aria-label="Herbarium sheets"></section>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>Sheets must be carried flat, two hands, board beneath</span>
+    <span>Cabinet F &middot; 1,873 sheets held</span>
+    <span><a href="keys.html" style="color:var(--stamp)">Run the identification key &rarr;</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var S = '" fill="none" stroke="#3b2f22" stroke-linecap="round" stroke-linejoin="round';
+  var PLANTS = {
+    silene:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M100 292c-2-40 0-92 2-134" stroke-width="1.5"/>'+
+      '<path d="M102 158c-1-22 4-40 12-56M102 158c0-20-7-36-18-50"/>'+
+      '<path d="M104 236c-30-6-46-24-50-52 26 2 44 20 50 52ZM102 206c30-9 45-28 47-56-26 5-42 24-47 56ZM103 176c-24-6-37-21-40-42 21 3 34 18 40 42Z"/>'+
+      '<g stroke-width=".95"><path d="M114 102c-14-8-20-19-16-30 4-12 15-18 18-28 4 10 15 15 19 27 4 12-3 23-17 31Z"/>'+
+      '<path d="M99 78c1 10 3 18 7 24M111 74c0 11 1 19 3 26M123 76c-1 10-3 18-6 25"/>'+
+      '<path d="M114 102c-8 5-12 12-11 20M114 102c9 4 14 11 14 19"/>'+
+      '<path d="M103 122c-6 3-9 8-9 14M128 121c6 3 9 9 8 15"/>'+
+      '<path d="M84 108c-12-7-17-17-13-27 3-10 13-15 15-24 4 9 13 13 16 23 4 11-3 21-18 28Z"/>'+
+      '<path d="M84 108c-7 4-10 10-9 17M84 108c8 4 12 10 12 16"/>'+
+      '<path d="M132 130c-11-6-15-15-12-24 3-9 11-13 13-21 4 8 12 12 15 21 3 9-3 18-16 24Z"/></g>'+
+      '<g stroke-width=".45" opacity=".8"><path d="M92 92c2 8 6 14 12 18M104 88c1 8 4 14 8 18M120 90c-1 8-3 13-6 17"/>'+
+      '<path d="M64 200c10 6 18 16 24 28M148 176c-10 6-18 16-24 28M70 168c8 5 15 13 20 22"/></g>'+
+      '<path d="M102 292c-8 4-12 10-13 18M102 292c8 4 13 10 14 18M96 300c-8-2-14 0-19 5M110 300c8-2 14 0 18 6" stroke-width=".8"/></svg>',
+    pimpinella:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M98 296V96" stroke-width="1.5"/><path d="M98 168c-1-18 3-32 10-44"/>'+
+      '<g stroke-width=".8"><path d="M98 96 66 58M98 96 80 52M98 96l4-46M98 96l24-42M98 96l34-32M98 96 74 64M98 96l14-44M98 96l30-36"/>'+
+      '<g stroke-width=".65"><path d="M66 58l-10-8M66 58l-2-12M66 58l8-9M80 52l-8-11M80 52l3-12M80 52l10-8M102 50l-8-10M102 50V38M102 50l9-9M122 54l-6-12M122 54l4-11M122 54l11-6M132 64l-3-12M132 64l7-10M132 64l12-4M74 64l-11-6M74 64l-4-11M112 52l-6-11M112 52l6-11M128 60l-5-11M128 60l8-9"/></g>'+
+      '<g fill="#3b2f22" stroke="none" opacity=".85"><circle cx="56" cy="50" r="1.6"/><circle cx="64" cy="46" r="1.6"/><circle cx="74" cy="49" r="1.6"/><circle cx="72" cy="41" r="1.6"/><circle cx="83" cy="40" r="1.6"/><circle cx="90" cy="44" r="1.6"/><circle cx="94" cy="40" r="1.6"/><circle cx="102" cy="38" r="1.6"/><circle cx="111" cy="41" r="1.6"/><circle cx="116" cy="42" r="1.6"/><circle cx="126" cy="43" r="1.6"/><circle cx="133" cy="48" r="1.6"/><circle cx="129" cy="52" r="1.6"/><circle cx="139" cy="54" r="1.6"/><circle cx="144" cy="60" r="1.6"/><circle cx="63" cy="58" r="1.6"/><circle cx="70" cy="53" r="1.6"/><circle cx="106" cy="41" r="1.6"/><circle cx="118" cy="41" r="1.6"/><circle cx="123" cy="49" r="1.6"/><circle cx="136" cy="51" r="1.6"/></g></g>'+
+      '<g stroke-width=".9"><path d="M98 190 62 176M62 176l-14-14M62 176l-10 14M62 176 74 160M98 214l38-12M136 202l14-14M136 202l10 15M136 202l-13-16"/>'+
+      '<g stroke-width=".7"><path d="M48 162c-6-5-6-12-2-17 5 4 6 11 2 17ZM52 190c-7 2-13 0-15-6 7-2 13 0 15 6ZM74 160c-2-8 1-14 7-16 1 7-2 13-7 16ZM150 188c6-5 6-12 2-17-5 4-6 11-2 17ZM146 217c7 2 13 0 15-6-7-2-13 0-15 6ZM123 186c2-8-1-14-7-16-1 7 2 13 7 16Z"/></g></g>'+
+      '<path d="M98 258c-14 4-22 12-24 24M98 262c14 5 21 13 23 25" stroke-width=".8"/>'+
+      '<path d="M92 296c-10-2-17 1-22 7M104 296c10-2 17 1 22 7" stroke-width=".7"/></svg>',
+    carduus:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M100 296V118" stroke-width="1.7"/>'+
+      '<g stroke-width="1"><path d="M100 118c-16-2-26-10-30-24 8-6 6-14-2-18 10-4 14-12 10-20 12 2 20 10 22 22 2 12 2 26 0 40Z"/>'+
+      '<path d="M100 118c16-2 26-10 30-24-8-6-6-14 2-18-10-4-14-12-10-20-12 2-20 10-22 22-2 12-2 26 0 40Z"/>'+
+      '<g stroke-width=".5" opacity=".75"><path d="M84 108 74 98M88 96 78 86M92 84 84 74M116 108l10-10M112 96l10-10M108 84l8-10M100 112V78"/></g></g>'+
+      '<g stroke-width=".95"><path d="M100 78c-8-6-12-14-10-22 4 4 8 4 10 0 2 4 6 4 10 0 2 8-2 16-10 22Z"/>'+
+      '<path d="M92 58c-4-10-2-18 4-24M100 56V32M108 58c4-10 2-18-4-24M86 62c-6-8-8-16-4-22M114 62c6-8 8-16 4-22M96 46c-2-8 0-14 4-18M104 46c2-8 0-14-4-18"/></g>'+
+      '<g stroke-width=".9"><path d="M100 176c-34 6-52-4-58-30 4 12 0 18-8 20 12 2 16 8 12 18 12-4 22 0 30 8 8-6 16-10 24-16Z"/>'+
+      '<path d="M100 214c34 6 52-4 58-30-4 12 0 18 8 20-12 2-16 8-12 18-12-4-22 0-30 8-8-6-16-10-24-16Z"/>'+
+      '<g stroke-width=".45" opacity=".7"><path d="M78 152c6 8 12 14 20 20M62 158c8 8 16 14 26 20M56 176c10 6 20 12 32 16M122 190c-6 8-12 14-20 20M138 196c-8 8-16 14-26 20M144 214c-10 6-20 12-32 16"/></g></g>'+
+      '<path d="M100 296c-10-4-16-12-16-22M100 296c10-4 16-12 16-22" stroke-width=".8"/></svg>',
+    festuca:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1">'+
+      '<path d="M100 296V72" stroke-width="1.4"/>'+
+      '<circle cx="100" cy="196" r="4" stroke-width=".9"/><circle cx="100" cy="140" r="3.4" stroke-width=".9"/>'+
+      '<g stroke-width=".9"><path d="M100 72c-14-4-24-12-28-24M100 72c14-6 24-14 28-26M100 92c-16-2-28-10-34-22M100 92c16-4 28-12 33-24M100 112c-14-4-24-12-27-22M100 112c14-6 23-14 26-24M100 60c-10-6-16-14-16-24M100 60c10-6 16-14 16-24"/>'+
+      '<g stroke-width=".7"><path d="M72 48c-5-4-6-10-3-14 4 3 6 9 3 14ZM128 46c5-4 6-10 3-14-4 3-6 9-3 14ZM66 70c-6-3-8-9-6-14 5 3 8 8 6 14ZM133 68c6-3 8-9 6-14-5 3-8 8-6 14ZM73 90c-6-3-8-9-6-14 5 3 8 8 6 14ZM126 88c6-3 8-9 6-14-5 3-8 8-6 14ZM84 36c-4-4-5-10-2-13 3 3 5 8 2 13ZM116 36c4-4 5-10 2-13-3 3-5 8-2 13Z"/></g></g>'+
+      '<g stroke-width=".85"><path d="M100 196c-30 12-48 42-52 84M100 196c26 16 40 46 42 88M100 140c-22 18-34 46-36 82M100 140c20 20 30 48 32 82M100 230c-14 16-22 40-24 66M100 230c12 18 18 42 20 66"/></g>'+
+      '<g stroke-width=".4" opacity=".6"><path d="M96 268c-12 10-18 22-20 30M104 264c10 12 14 22 16 32"/></g></svg>',
+    ophrys:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M100 292V70" stroke-width="1.5"/>'+
+      '<g stroke-width=".95">'+
+      '<g transform="translate(0,0)"><path d="M100 96c-12-2-20 4-22 14-2 12 6 22 18 24 12-2 20-12 18-24-2-10-8-16-14-14Z"/>'+
+      '<path d="M82 108c-10-8-14-18-10-28 8 4 12 14 10 28ZM118 108c10-8 14-18 10-28-8 4-12 14-10 28ZM100 96c-2-10 0-18 6-24"/>'+
+      '<path d="M90 116c4 6 12 8 18 4M88 126c6 6 16 6 22-2" stroke-width=".55" opacity=".8"/></g>'+
+      '<g transform="translate(0,52)"><path d="M100 96c-12-2-20 4-22 14-2 12 6 22 18 24 12-2 20-12 18-24-2-10-8-16-14-14Z"/>'+
+      '<path d="M82 108c-10-8-14-18-10-28 8 4 12 14 10 28ZM118 108c10-8 14-18 10-28-8 4-12 14-10 28ZM100 96c-2-10 0-18 6-24"/>'+
+      '<path d="M90 116c4 6 12 8 18 4M88 126c6 6 16 6 22-2" stroke-width=".55" opacity=".8"/></g>'+
+      '<g transform="translate(0,104) scale(1,.94)"><path d="M100 96c-12-2-20 4-22 14-2 12 6 22 18 24 12-2 20-12 18-24-2-10-8-16-14-14Z"/>'+
+      '<path d="M82 108c-10-8-14-18-10-28 8 4 12 14 10 28ZM118 108c10-8 14-18 10-28-8 4-12 14-10 28ZM100 96c-2-10 0-18 6-24"/></g></g>'+
+      '<path d="M100 70c-4-8-4-16 0-22 4 6 4 14 0 22Z" stroke-width=".9"/>'+
+      '<path d="M100 252c-30 6-46 18-50 40M100 262c30 6 45 18 48 34M100 274c-22 6-34 12-38 22" stroke-width=".95"/>'+
+      '<g stroke-width=".4" opacity=".6"><path d="M60 282c10 4 20 6 30 6M136 288c-10 2-20 4-30 4"/></g></svg>',
+    campanula:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M100 294c2-60 2-120-2-176" stroke-width="1.5"/>'+
+      '<g stroke-width=".95"><path d="M98 118c-14-6-24-4-30 4-6 10-2 26 8 36 8 8 20 10 28 4 6-8 8-22 2-32-2-6-6-10-8-12Z"/>'+
+      '<path d="M76 130c-8 2-14 0-18-6M104 162c-4 6-4 12 0 16M92 164c-2 6-4 10-8 12M114 154c2 6 4 10 8 12"/>'+
+      '<path d="M98 118c-6-8-14-10-22-8" /></g>'+
+      '<g stroke-width=".95" transform="translate(46,50) rotate(18 100 118)">'+
+      '<path d="M98 118c-14-6-24-4-30 4-6 10-2 26 8 36 8 8 20 10 28 4 6-8 8-22 2-32-2-6-6-10-8-12Z"/>'+
+      '<path d="M104 162c-4 6-4 12 0 16M92 164c-2 6-4 10-8 12M114 154c2 6 4 10 8 12M98 118c-6-8-14-10-22-8"/></g>'+
+      '<path d="M100 132l40 24" stroke-width=".9"/>'+
+      '<g stroke-width=".95" transform="translate(-30,86) rotate(-14 100 118) scale(.82)">'+
+      '<path d="M98 118c-14-6-24-4-30 4-6 10-2 26 8 36 8 8 20 10 28 4 6-8 8-22 2-32-2-6-6-10-8-12Z"/>'+
+      '<path d="M104 162c-4 6-4 12 0 16M92 164c-2 6-4 10-8 12M114 154c2 6 4 10 8 12"/></g>'+
+      '<path d="M98 186 58 214" stroke-width=".9"/>'+
+      '<path d="M98 200c-26-4-40-16-44-36 20 2 34 14 44 36ZM98 236c26-6 39-20 40-42-20 4-33 18-40 42ZM98 262c-20-4-31-14-34-30 16 2 28 12 34 30Z" stroke-width="1"/>'+
+      '<g stroke-width=".4" opacity=".65"><path d="M70 178c10 6 18 12 24 20M132 208c-10 6-18 12-24 20"/></g>'+
+      '<path d="M96 294c-8 2-14 6-16 12M104 294c8 2 14 6 16 12" stroke-width=".7"/></svg>',
+    polypodium:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M100 296c0-40 0-120 2-268" stroke-width="1.5"/>'+
+      '<g stroke-width=".9">'+
+      '<path d="M101 250c-32 0-50-10-56-30 30-4 50 6 56 30ZM101 226c32-2 50-12 55-32-30-3-49 8-55 32ZM101 202c-29-1-45-11-50-28 27-3 45 6 50 28ZM101 178c29-2 45-12 49-29-27-2-44 7-49 29ZM101 154c-26-1-40-10-44-25 24-2 40 5 44 25ZM101 132c26-2 40-11 43-26-24-2-39 6-43 26ZM101 110c-22-1-34-9-37-22 20-2 34 5 37 22ZM101 90c22-2 33-10 35-22-20-1-32 5-35 22ZM101 70c-17-1-26-7-28-17 15-1 26 4 28 17ZM101 52c17-1 25-8 26-17-15-1-24 4-26 17ZM101 36c-11-1-17-5-18-12 10-1 17 3 18 12ZM101 22c10-1 15-6 15-12-9 0-14 4-15 12Z"/></g>'+
+      '<g fill="#3b2f22" stroke="none" opacity=".8">'+
+      '<circle cx="72" cy="238" r="1.9"/><circle cx="84" cy="242" r="1.9"/><circle cx="60" cy="234" r="1.9"/><circle cx="120" cy="214" r="1.9"/><circle cx="132" cy="210" r="1.9"/><circle cx="144" cy="206" r="1.9"/><circle cx="74" cy="190" r="1.7"/><circle cx="86" cy="194" r="1.7"/><circle cx="118" cy="166" r="1.7"/><circle cx="130" cy="162" r="1.7"/><circle cx="76" cy="144" r="1.5"/><circle cx="88" cy="147" r="1.5"/><circle cx="116" cy="122" r="1.5"/><circle cx="128" cy="119" r="1.5"/><circle cx="82" cy="102" r="1.3"/><circle cx="120" cy="82" r="1.3"/></g>'+
+      '<path d="M102 296c-10-2-16 0-20 6M104 292c8 0 14 4 16 10M100 288c-14 2-24 8-30 16" stroke-width=".7"/></svg>',
+    carex:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M100 294V56" stroke-width="1.6"/><path d="M104 294V60" stroke-width=".45" opacity=".7"/>'+
+      '<g stroke-width=".95"><path d="M100 56c-7 0-11 5-11 12v22c0 8 4 13 11 13s11-5 11-13V68c0-7-4-12-11-12Z"/>'+
+      '<path d="M89 66c7 4 15 4 22 0M89 76c7 4 15 4 22 0M89 86c7 4 15 4 22 0M100 56c0-8 2-14 6-18"/>'+
+      '<g transform="translate(-26,54)"><path d="M100 56c-8 0-13 6-13 14v26c0 9 5 15 13 15s13-6 13-15V70c0-8-5-14-13-14Z"/>'+
+      '<path d="M87 68c8 4 18 4 26 0M87 80c8 4 18 4 26 0M87 92c8 4 18 4 26 0M87 102c8 4 18 4 26 0"/></g>'+
+      '<path d="M100 110 78 122" stroke-width=".8"/>'+
+      '<g transform="translate(24,96)"><path d="M100 56c-8 0-13 6-13 14v26c0 9 5 15 13 15s13-6 13-15V70c0-8-5-14-13-14Z"/>'+
+      '<path d="M87 68c8 4 18 4 26 0M87 80c8 4 18 4 26 0M87 92c8 4 18 4 26 0M87 102c8 4 18 4 26 0"/></g>'+
+      '<path d="M102 158l22 8" stroke-width=".8"/></g>'+
+      '<path d="M100 200c-34 8-54 34-58 84M102 214c32 12 48 38 50 76M100 176c-24 10-38 30-42 58" stroke-width=".95"/>'+
+      '<g stroke-width=".4" opacity=".55"><path d="M62 262c12 6 22 14 30 24M140 274c-10 6-18 12-24 20"/></g></svg>',
+    digitalis:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.1">'+
+      '<path d="M98 296V26" stroke-width="1.6"/>'+
+      '<g stroke-width=".95">'+
+      '<path d="M98 74c14-6 27-2 32 8 4 10-2 20-14 22-11 2-18-5-18-14Z"/><path d="M116 104c-2 6-6 9-11 9M124 100c0 6-2 10-6 13M130 92c2 6 1 11-2 15"/>'+
+      '<path d="M98 112c15-6 29-2 34 9 4 11-2 21-15 23-12 2-19-5-19-15Z"/><path d="M117 144c-2 6-6 9-11 9M126 140c0 6-2 10-6 13M132 132c2 6 1 11-2 15"/>'+
+      '<path d="M98 152c16-6 31-2 36 10 4 11-3 22-16 24-13 2-20-6-20-16Z"/><path d="M118 186c-2 6-6 9-12 9M128 182c0 6-2 10-6 13M135 174c2 6 1 11-2 15"/>'+
+      '<path d="M98 194c17-6 33-1 38 11 5 12-3 23-17 25-13 2-21-6-21-17Z"/><path d="M119 230c-2 6-7 9-13 9M130 226c0 6-2 10-7 13M137 218c2 6 1 11-2 15"/></g>'+
+      '<g stroke-width=".4" opacity=".85" fill="#3b2f22" stroke="none">'+
+      '<circle cx="112" cy="88" r="1.5"/><circle cx="120" cy="92" r="1.5"/><circle cx="114" cy="98" r="1.5"/>'+
+      '<circle cx="113" cy="126" r="1.5"/><circle cx="122" cy="130" r="1.5"/><circle cx="115" cy="137" r="1.5"/>'+
+      '<circle cx="114" cy="167" r="1.5"/><circle cx="124" cy="171" r="1.5"/><circle cx="116" cy="178" r="1.5"/>'+
+      '<circle cx="115" cy="210" r="1.5"/><circle cx="126" cy="214" r="1.5"/><circle cx="117" cy="221" r="1.5"/></g>'+
+      '<g stroke-width=".9"><path d="M98 60c10-4 18-2 22 4M98 44c8-3 14-1 17 4M98 32c6-2 10-1 12 3"/>'+
+      '<path d="M98 250c-28 4-44 14-48 32M98 268c-24 6-38 14-42 28M98 240c26 4 40 14 44 30" /></g>'+
+      '<g stroke-width=".4" opacity=".6"><path d="M60 278c12 4 22 8 30 14M136 268c-10 4-20 10-26 16"/></g></svg>',
+    rosa:'<svg viewBox="0 0 200 300" aria-hidden="true'+S+'" stroke-width="1.2">'+
+      '<path d="M92 296c6-52-4-100 8-156 6-28 4-52-2-72" stroke-width="1.6"/>'+
+      '<g stroke-width=".7"><path d="M96 268l-8-6M97 240l9-5M92 212l-9-5M95 184l9-6M100 156l-9-5M103 128l9-6M100 100l-9-6"/></g>'+
+      '<g stroke-width=".95"><path d="M98 216 66 200M66 200c-8-4-12-12-10-20 8 2 12 10 10 20ZM66 200c-9 2-17-2-20-9 8-3 16 0 20 9ZM78 206c-4-8-3-16 3-20 4 7 3 15-3 20ZM78 206c-9 0-15-6-15-14 8 0 14 5 15 14Z"/>'+
+      '<path d="M101 172l32-14M133 158c8-4 12-12 10-20-8 2-12 10-10 20ZM133 158c9 2 17-2 20-9-8-3-16 0-20 9ZM121 164c4-8 3-16-3-20-4 7-3 15 3 20ZM121 164c9 0 15-6 15-14-8 0-14 5-15 14Z"/></g>'+
+      '<g stroke-width="1"><circle cx="106" cy="52" r="4.5"/>'+
+      '<path d="M106 24c-8 6-13 14-13 24 0 8 6 14 13 14s13-6 13-14c0-10-5-18-13-24Z"/>'+
+      '<path d="M106 24c8 6 13 14 13 24M78 52c8-8 18-12 28-12M134 52c-8-8-18-12-28-12M84 74c4-10 12-18 22-22M128 74c-4-10-12-18-22-22"/>'+
+      '<path d="M79 51c-6-3-9-9-8-15 6 3 9 9 8 15ZM133 51c6-3 9-9 8-15-6 3-9 9-8 15Z"/></g>'+
+      '<g stroke-width=".95"><path d="M62 122c-6-8-6-18 0-26 8 2 14 10 14 18 0 10-6 16-14 8Z"/>'+
+      '<path d="M76 114 96 128M62 96c2-6 6-9 12-9" /></g>'+
+      '<g stroke-width=".4" opacity=".55"><path d="M92 66c4 6 8 10 14 12M120 66c-4 6-8 10-14 12M68 196c6 2 10 6 12 10M130 154c-6 2-10 6-12 10"/></g></svg>'
+  };
+
+  var SHEETS = [
+    {no:'HH.0001', tax:'Silene hollowdownensis', auth:'Hollowdown ex Marchmont', fam:'Caryophyllaceae', col:'A. V. Hollowdown',
+     loc:'Cold Ash Bank, on the sheep track', date:'14 June 1846', alt:'112 m', plant:'silene', rot:'-1.4deg',
+     hist:[['1846','Pressed and labelled by the collector as <em>Silene sp., the pink</em>.'],
+           ['1903','Fairweather-Coombes queries the calyx; note in pencil on the reverse.'],
+           ['1974','Described as new; this sheet designated the type. Sealed under glass.']],
+     back:'Not to be removed from Cabinet F under any circumstance. Photograph on request; the plate on the wall is drawn from this sheet.'},
+    {no:'HH.0212', tax:'Pimpinella umbratica', auth:'Marchmont', fam:'Apiaceae', col:'S. Marchmont',
+     loc:'Marl Ditch, north bank, in shade', date:'3 August 1874', alt:'86 m', plant:'pimpinella', rot:'1.9deg',
+     hist:[['1874','Collected in flower and fruit on the same stem.'],
+           ['1890','Tide-marked in the flood; dried a second time, badly.'],
+           ['2016','Re-mounted; three fruits retained in the capsule packet.']],
+     back:'Bears the brown line at two-thirds height that the parish calls the ditch stain. Kept as a record of the flood as much as of the plant.'},
+    {no:'HH.0388', tax:'Carduus vesperis', auth:'Marchmont', fam:'Asteraceae', col:'S. Marchmont',
+     loc:'Gallows Furlong, headland of the wheat', date:'22 July 1881', alt:'104 m', plant:'carduus', rot:'-2.2deg',
+     hist:[['1881','Determined by the collector; label abbreviations expanded 1998.'],
+           ['1949','Renn records the spine count as 11&ndash;13 per involucral bract.'],
+           ['2009','Insect damage to the lower leaf; treated and stabilised.']],
+     back:'The furlong was ploughed out in 1956 and the thistle has not been refound. Six sheets held, all Marchmont, all from the same fortnight.'},
+    {no:'HH.0641', tax:'Festuca cineraria', auth:'Fairweather-Coombes', fam:'Poaceae', col:'E. Fairweather-Coombes',
+     loc:'The Warping Field, on the ash tip', date:'9 May 1903', alt:'78 m', plant:'festuca', rot:'1.1deg',
+     hist:[['1903','Gathered as a tuft with the root system entire.'],
+           ['1938','Renn separates a second tuft to a new sheet, HH.0641b.'],
+           ['1991','Ligule measured at 0.4&ndash;0.6 mm; determination upheld.']],
+     back:'The ash tip is now a car park. The grass persists on its western verge in a strip four paces wide, counted annually each May.'},
+    {no:'HH.0902', tax:'Ophrys candela', auth:'Fairweather-Coombes', fam:'Orchidaceae', col:'E. Fairweather-Coombes',
+     loc:'Chalk scarp above Byle, south face', date:'2 June 1917', alt:'168 m', plant:'ophrys', rot:'-1.7deg',
+     hist:[['1917','Two spikes of eleven cut; the collector notes her regret.'],
+           ['1961','Last field record for the scarp population.'],
+           ['2020','Lip colour reconstructed from the collector&rsquo;s watercolour note.']],
+     back:'The label carries a small pencil sketch of the pollinator, a solitary bee the collector calls only <em>the grey one</em>. No specimen of it survives.'},
+    {no:'HH.1140', tax:'Campanula tenebrosa', auth:'Renn', fam:'Campanulaceae', col:'T. Renn',
+     loc:'Hollowdown church wall, north face', date:'28 June 1938', alt:'96 m', plant:'campanula', rot:'2.4deg',
+     hist:[['1938','Taken with a knife at six feet; basal rosette intact.'],
+           ['1972','Corolla lobes measured as fused for four-fifths of their length.'],
+           ['2014','Wall repointed; population reduced to nine rosettes.']],
+     back:'The only sheet of the three that retains the rosette. The others were gathered from the ground after a gale and are noted as such.'},
+    {no:'HH.1377', tax:'Polypodium fumarium', auth:'Renn', fam:'Polypodiaceae', col:'T. Renn',
+     loc:'Smoke Alley culvert, brick soffit', date:'11 October 1951', alt:'71 m', plant:'polypodium', rot:'-1.1deg',
+     hist:[['1951','Pressed dorsal side up, against standing practice.'],
+           ['1952','The Keeper is reprimanded in the minute book. He repeats it.'],
+           ['1987','Spore print taken; annulus cell count recorded on the reverse.']],
+     back:'Sori split under the press and are therefore visible in section, which is the whole of Renn&rsquo;s argument and, in the end, the reason the practice was adopted.'},
+    {no:'HH.1602', tax:'Carex lanternata', auth:'Lask', fam:'Cyperaceae', col:'M. Lask',
+     loc:'Ninefoot Fen, in five inches of water', date:'17 August 1973', alt:'62 m', plant:'carex', rot:'1.6deg',
+     hist:[['1973','Collected in fruit; utricle colour noted as amber.'],
+           ['1974','Colour lost within a week; the label is now the only record.'],
+           ['2021','Re-mounted onto buffered board; original mount retained.']],
+     back:'The fen has not been worked since. Flowering material is wanted, with a note of the water level taken at the same hour of the day.'},
+    {no:'HH.1855', tax:'Digitalis vesperalis', auth:'Lask', fam:'Plantaginaceae', col:'M. Lask',
+     loc:'Coppice Lane, spoil of the lime pit', date:'5 July 1988', alt:'118 m', plant:'digitalis', rot:'-2.6deg',
+     hist:[['1988','Cut at four in the afternoon; pressed within the hour.'],
+           ['1994','Corolla spotting still legible; photographed in raking light.'],
+           ['2018','Second sheet added from the same colony, HH.1855b.']],
+     back:'Opens its lowest corollas after four and is over by ten the next morning. Collectors are advised to walk the lane in the evening or not at all.'},
+    {no:'HH.1961', tax:'Rosa spinifex', auth:'ined.', fam:'Rosaceae', col:'I. Wren-Ashby',
+     loc:'Old Nursery wall, east end', date:'30 June 2004', alt:'99 m', plant:'rosa', rot:'1.3deg',
+     hist:[['2004','Gathered in flower; hips taken from the same briar in October.'],
+           ['2011','Compared against HH.1140-era material; prickles differ.'],
+           ['2025','Held as provisional. Not yet admitted to the key.']],
+     back:'Straight, flattened prickles and a near-glabrous receptacle. A second gathering in fruit is wanted before a couplet is cut for it.'}
+  ];
+
+  var grid = document.getElementById('grid');
+  var famChips = document.getElementById('famChips');
+  var colChips = document.getElementById('colChips');
+  var countEl = document.getElementById('count');
+  var echo = document.getElementById('filterEcho');
+  var state = {fam:'*', col:'*'};
+
+  function uniq(key){
+    var seen = [];
+    SHEETS.forEach(function(s){ if(seen.indexOf(s[key])<0) seen.push(s[key]); });
+    return seen.sort();
+  }
+  function tally(key, val){
+    return SHEETS.filter(function(s){ return s[key]===val; }).length;
+  }
+  function buildChips(host, key, allLabel){
+    var vals = ['*'].concat(uniq(key));
+    vals.forEach(function(v){
+      var b = document.createElement('button');
+      b.type='button'; b.className='chip'; b.dataset.val=v;
+      b.setAttribute('aria-pressed', v==='*' ? 'true':'false');
+      b.innerHTML = (v==='*' ? allLabel : v) + '<em>' + (v==='*' ? SHEETS.length : tally(key,v)) + '</em>';
+      b.addEventListener('click', function(){
+        state[key] = v;
+        Array.prototype.forEach.call(host.children, function(c){
+          c.setAttribute('aria-pressed', c.dataset.val===v ? 'true':'false');
+        });
+        render();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function sheetNode(s, i){
+    var slot = document.createElement('div');
+    slot.className = 'slot';
+    var btn = document.createElement('button');
+    btn.type='button'; btn.className='sheet'; btn.style.setProperty('--rot', s.rot);
+    btn.setAttribute('aria-label','Sheet '+s.no+', '+s.tax+'. Select to turn the sheet over and read its determination history.');
+    var histHTML = s.hist.map(function(h){
+      return '<span class="det"><b>'+h[0]+'</b>'+h[1]+'</span>';
+    }).join('');
+    btn.innerHTML =
+      '<span class="face front">'+
+        '<span class="tape tl"></span><span class="tape tr"></span><span class="tape bl"></span><span class="tape br"></span>'+
+        '<span class="acno">'+s.no+'</span>'+
+        '<span class="plantbox">'+PLANTS[s.plant]+'</span>'+
+        '<span class="label">'+
+          '<span class="lh">THE HOLLOWDOWN HERBARIUM</span>'+
+          '<span class="tax">'+s.tax.toUpperCase()+'</span><br>'+
+          s.auth+' &mdash; '+s.fam+'<br>'+
+          '<span class="row"><span>Loc.</span><span>'+s.loc+'</span></span>'+
+          '<span class="row"><span>Coll.</span><span>'+s.col+'</span></span>'+
+          '<span class="row"><span>Date</span><span>'+s.date+'</span></span>'+
+          '<span class="row"><span>Alt.</span><span>'+s.alt+' &middot; acc. '+s.no+'</span></span>'+
+        '</span>'+
+        '<span class="flipcue">turn over</span>'+
+      '</span>'+
+      '<span class="face back">'+
+        '<span class="tape tl"></span><span class="tape br"></span>'+
+        '<span class="bh">'+s.tax+'</span>'+
+        '<span class="bsub">REVERSE OF SHEET '+s.no+' &middot; DETERMINATION HISTORY</span>'+
+        histHTML+
+        '<span class="back-note">'+s.back+'</span>'+
+        '<span class="flipcue">turn back</span>'+
+      '</span>';
+    btn.addEventListener('click', function(){ slot.classList.toggle('flipped'); });
+    slot.appendChild(btn);
+    return slot;
+  }
+
+  function render(){
+    var shown = SHEETS.filter(function(s){
+      return (state.fam==='*' || s.fam===state.fam) && (state.col==='*' || s.col===state.col);
+    });
+    grid.innerHTML = '';
+    countEl.textContent = shown.length;
+    var bits = [];
+    if(state.fam!=='*') bits.push(state.fam);
+    if(state.col!=='*') bits.push('coll. '+state.col);
+    echo.textContent = bits.length ? '— ' + bits.join(', ') : '— the whole board';
+    if(!shown.length){
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.innerHTML =
+        '<svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke="#6b5b45" stroke-width="1">'+
+        '<rect x="30" y="14" width="140" height="94" stroke-dasharray="5 6"/>'+
+        '<path d="M64 62h72M100 26v72" stroke-dasharray="3 7" opacity=".6"/>'+
+        '<path d="M78 82c14-10 30-14 44-12" stroke-width=".8"/>'+
+        '<path d="M100 62c-8-4-12-10-11-17 7 2 11 8 11 17Z"/></svg>'+
+        '<h3>The board is empty</h3>'+
+        '<p>No sheet in Cabinet F answers to that description. Miss Hollowdown collected no orchids; the Reverend collected nothing after 1897. Widen the search, or return all sheets to the board.</p>';
+      grid.appendChild(e);
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    shown.forEach(function(s,i){ frag.appendChild(sheetNode(s,i)); });
+    grid.appendChild(frag);
+  }
+
+  buildChips(famChips,'fam','All families');
+  buildChips(colChips,'col','All collectors');
+  document.getElementById('reset').addEventListener('click', function(){
+    state.fam='*'; state.col='*';
+    [famChips,colChips].forEach(function(h){
+      Array.prototype.forEach.call(h.children, function(c){
+        c.setAttribute('aria-pressed', c.dataset.val==='*' ? 'true':'false');
+      });
+    });
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

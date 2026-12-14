@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOODLE//PROTOCOL — Sector 9 Autonomous Ramen Network</title>
+<meta name="description" content="24-hour autonomous ramen delivery across Sector 9. 412 courier units, 9 districts, zero human hands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@300;400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ NOODLE//PROTOCOL — CORE SYSTEM ══════════════════════════ */
+:root{
+  --ink:#08070c; --ink2:#0d0c15; --panel:#111019; --panel2:#16151f;
+  --line:#241f36; --line2:#332a4a;
+  --mag:#ff2e88; --cyan:#00e5ff; --acid:#d4ff3f;
+  --bone:#eae7f2; --smoke:#8d89a6; --dim:#5b5773;
+  --snap:cubic-bezier(.7,0,.2,1); --ease:cubic-bezier(.16,1,.3,1);
+  --t:120ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink); color:var(--bone);
+  font-family:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  font-size:14px; line-height:1.6; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--mag);color:#08070c}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0b0a11}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--mag),var(--cyan));border:2px solid #0b0a11}
+::-webkit-scrollbar-thumb:hover{background:var(--acid)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+h1,h2,h3,.disp{font-family:'Chakra Petch','Chakra Petch',Impact,sans-serif;font-weight:700;letter-spacing:.02em;line-height:.95}
+.jp{font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif}
+.wrap{width:min(1320px,92vw);margin-inline:auto}
+
+/* ─ overlays ─ */
+.scan,.noise{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.30) 0 1px,rgba(0,0,0,0) 1px 3px);mix-blend-mode:multiply;opacity:.9}
+.noise{z-index:9997;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+  animation:grain 700ms steps(3) infinite}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-4%,3%)}66%{transform:translate(3%,-2%)}100%{transform:translate(0,0)}}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:9996;
+  background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.75) 100%)}
+
+/* ─ nav ─ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:9990;background:rgba(8,7,12,.82);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:22px;height:56px;width:min(1320px,94vw);margin-inline:auto}
+.brand{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:15px;letter-spacing:.14em;
+  white-space:nowrap;color:var(--bone);text-shadow:-1px 0 var(--mag),1px 0 var(--cyan)}
+.brand b{color:var(--acid);font-weight:700}
+.nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:11px;letter-spacing:.16em;padding:7px 11px;color:var(--smoke);
+  border:1px solid transparent;transition:all var(--t) var(--snap);white-space:nowrap;text-transform:uppercase}
+.nav-links a:hover{color:var(--bone);border-color:var(--line2);background:var(--panel)}
+.nav-links a[aria-current]{color:var(--acid);border-color:var(--acid);
+  box-shadow:0 0 14px rgba(212,255,63,.25) inset}
+.nav-stat{display:none;font-size:10px;color:var(--dim);letter-spacing:.1em;gap:16px}
+@media(min-width:1080px){.nav-stat{display:flex}}
+.nav-stat b{color:var(--cyan);font-weight:400}
+@media(max-width:640px){.nav-in{height:auto;padding:8px 0;flex-wrap:wrap;gap:8px}.nav-links{margin-left:0;width:100%}}
+
+/* ─ shared atoms ─ */
+.lbl{font-size:10px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.lbl::before{content:"[ ";color:var(--mag)}
+.lbl::after{content:" ]";color:var(--mag)}
+.prompt::before{content:">> ";color:var(--acid)}
+.rule{height:1px;background:linear-gradient(90deg,var(--mag),var(--cyan) 40%,transparent);opacity:.5}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;border:1px solid var(--line2);color:var(--bone);background:var(--panel);
+  cursor:pointer;transition:all var(--t) var(--snap);
+  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.btn:hover{background:var(--mag);color:#08070c;border-color:var(--mag);transform:translate(-2px,-2px);
+  box-shadow:4px 4px 0 rgba(0,229,255,.85)}
+.btn.acid:hover{background:var(--acid);box-shadow:4px 4px 0 rgba(255,46,136,.85)}
+.barcode{height:34px;display:flex;gap:2px;align-items:stretch;overflow:hidden}
+.barcode i{background:var(--bone);opacity:.75;display:block}
+
+/* ─ rain ─ */
+#rain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+
+/* ─ neon flicker ─ */
+@media(prefers-reduced-motion:no-preference){
+  .w1{animation:flick1 6s infinite steps(1,end)}
+  .w2{animation:flick2 9s infinite steps(1,end)}
+  .steam{animation:steam 3.2s ease-in-out infinite}
+  .steam.s2{animation-duration:2.6s;animation-delay:-.7s}
+  .steam.s3{animation-duration:3.8s;animation-delay:-1.4s}
+  .sign:hover .w1{animation:rgbsplit .3s steps(2,end) infinite}
+  .sign:hover .w2{animation:rgbsplit2 .3s steps(2,end) infinite}
+}
+@keyframes flick1{0%,86%,100%{opacity:1}87%{opacity:.28}88%{opacity:1}92%{opacity:.4}93%{opacity:1}}
+@keyframes flick2{0%,42%,100%{opacity:1}43%{opacity:.2}44.5%{opacity:1}45.4%{opacity:.55}46%{opacity:1}}
+@keyframes steam{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:.95;transform:translateY(-6px)}}
+@keyframes rgbsplit{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,1px)}}
+@keyframes rgbsplit2{0%{transform:translate(0,0)}50%{transform:translate(-3px,2px)}100%{transform:translate(2px,-1px)}}
+.sign{cursor:crosshair}
+
+/* ─ hero ─ */
+.hero{position:relative;z-index:2;padding:120px 0 60px;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.hero-grid{position:absolute;inset:0;z-index:-1;
+  background-image:linear-gradient(rgba(255,46,136,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,229,255,.055) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 72%)}
+.sign{width:100%;height:auto;display:block;max-height:46vh}
+.hero-sub{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:baseline;margin-top:26px}
+.hero-sub p{max-width:52ch;color:var(--smoke);font-size:13.5px}
+.hero-sub p b{color:var(--bone);font-weight:400}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+/* ─ live counter ─ */
+.live{margin-top:46px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  border:1px solid var(--line);background:rgba(17,16,25,.72);backdrop-filter:blur(6px)}
+.live > div{padding:18px 20px;border-right:1px solid var(--line);position:relative}
+.live > div:last-child{border-right:none}
+.live .num{font-family:'Chakra Petch',sans-serif;font-size:clamp(28px,4.2vw,44px);line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.live .num.c{color:var(--cyan);text-shadow:0 0 22px rgba(0,229,255,.45)}
+.live .num.m{color:var(--mag);text-shadow:0 0 22px rgba(255,46,136,.45)}
+.live .num.a{color:var(--acid);text-shadow:0 0 22px rgba(212,255,63,.4)}
+.live .cap{font-size:10px;letter-spacing:.2em;color:var(--dim);margin-top:8px;text-transform:uppercase}
+.pulse{position:absolute;top:14px;right:16px;width:7px;height:7px;background:var(--acid);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pulse 1.4s infinite}}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(212,255,63,.6)}50%{opacity:.35;box-shadow:0 0 0 8px rgba(212,255,63,0)}}
+
+/* ─ ticker ─ */
+.ticker{position:relative;z-index:2;border-block:1px solid var(--line);background:#0a0910;overflow:hidden;
+  padding:11px 0;margin-top:70px}
+.ticker-track{display:flex;gap:0;width:max-content}
+@media(prefers-reduced-motion:no-preference){.ticker-track{animation:slide 38s linear infinite}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker span{padding:0 26px;font-size:13px;letter-spacing:.08em;color:var(--smoke);white-space:nowrap}
+.ticker span em{color:var(--mag);font-style:normal}
+.ticker span i{color:var(--cyan);font-style:normal}
+
+/* ─ sections ─ */
+section{position:relative;z-index:2}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  padding-block:80px 32px}
+.sec-head h2{font-size:clamp(30px,5.2vw,62px);text-transform:uppercase}
+.sec-head h2 span{color:var(--mag)}
+.sec-head .jp{font-size:12px;color:var(--dim);letter-spacing:.4em}
+
+/* ─ tiers ─ */
+.tiers{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));padding-bottom:20px}
+.tier{position:relative;background:linear-gradient(160deg,var(--panel),#0b0a12);border:1px solid var(--line);
+  padding:28px 24px 24px;transition:transform var(--t) var(--snap),border-color var(--t) linear;
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px))}
+.tier::after{content:"";position:absolute;top:0;right:0;width:26px;height:26px;
+  background:linear-gradient(225deg,var(--cyan) 50%,transparent 50%);opacity:.7}
+.tier:hover{transform:translateY(-6px);border-color:var(--line2)}
+.tier:hover .tier-n{color:var(--acid);text-shadow:-2px 0 var(--mag),2px 0 var(--cyan)}
+.tier-n{font-family:'Chakra Petch',sans-serif;font-size:60px;line-height:.8;color:var(--line2);
+  transition:all var(--t) var(--snap)}
+.tier h3{font-size:23px;margin:16px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.tier .jp{font-size:11px;color:var(--dim);letter-spacing:.3em;margin-bottom:16px}
+.tier p{color:var(--smoke);font-size:12.5px;min-height:66px}
+.tier ul{list-style:none;margin:18px 0 20px;border-top:1px solid var(--line);padding-top:14px}
+.tier li{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:5px 0;color:var(--smoke)}
+.tier li b{color:var(--bone);font-weight:400;font-variant-numeric:tabular-nums}
+.tier .price{font-family:'Chakra Petch',sans-serif;font-size:34px;color:var(--cyan)}
+.tier .price small{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace}
+.tier[data-hot] .tier-n{color:var(--mag)}
+.tier[data-hot]{border-color:rgba(255,46,136,.4)}
+
+/* ─ matrix display ─ */
+.matrix-wrap{border:1px solid var(--line);background:#0a0910;padding:22px;overflow-x:auto}
+.matrix-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.matrix-head h3{font-size:15px;letter-spacing:.18em;text-transform:uppercase}
+.legend{display:flex;gap:16px;font-size:10px;color:var(--dim);letter-spacing:.14em;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:middle}
+#matrix{min-width:640px;width:100%;height:auto}
+
+/* ─ protocol steps ─ */
+.steps{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  border:1px solid var(--line);border-bottom:none}
+.step{padding:26px 22px 30px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);position:relative;
+  transition:background var(--t) linear}
+.step:hover{background:var(--panel)}
+.step:hover .step-i{border-color:var(--acid);color:var(--acid)}
+.step-i{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line2);
+  font-family:'Chakra Petch',sans-serif;font-size:16px;color:var(--cyan);margin-bottom:18px;
+  transition:all var(--t) var(--snap)}
+.step h4{font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;font-family:'Chakra Petch',sans-serif}
+.step p{font-size:12px;color:var(--smoke)}
+.step .t{position:absolute;top:24px;right:20px;font-size:10px;color:var(--dim);letter-spacing:.1em}
+
+/* ─ manifesto ─ */
+.manifest{position:relative;padding:110px 0 120px;overflow:hidden}
+.manifest .bigjp{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(120px,26vw,340px);
+  color:transparent;-webkit-text-stroke:1px rgba(255,46,136,.16);pointer-events:none;user-select:none;
+  font-family:'Noto Sans JP',sans-serif;line-height:1;white-space:nowrap}
+.manifest blockquote{position:relative;font-family:'Chakra Petch',sans-serif;font-size:clamp(22px,3.6vw,44px);
+  line-height:1.22;max-width:20ch;text-transform:uppercase}
+.manifest blockquote span{color:var(--acid)}
+.manifest cite{display:block;margin-top:26px;font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+
+/* ─ footer ─ */
+footer{position:relative;z-index:2;border-top:1px solid var(--line);background:#0a0910;margin-top:40px;padding:44px 0 30px}
+.foot-grid{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:34px}
+.foot-grid h5{font-size:10px;letter-spacing:.24em;color:var(--dim);margin-bottom:14px;text-transform:uppercase}
+.foot-grid a,.foot-grid p{display:block;font-size:12px;color:var(--smoke);padding:3px 0;transition:color var(--t) linear}
+.foot-grid a:hover{color:var(--acid)}
+.foot-bottom{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center;
+  border-top:1px solid var(--line);padding-top:20px;font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+
+/* ─ reveal ─ */
+.rv{opacity:0;transform:translateY(26px)}
+.rv.in{opacity:1;transform:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none}
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important}
+}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand">NOODLE<b>//</b>PROTOCOL</div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./index.html" aria-current="page">[01] Network</a>
+      <a href="./menu.html">[02] Configurator</a>
+      <a href="./couriers.html">[03] Fleet</a>
+      <a href="./zones.html">[04] Coverage</a>
+      <a href="./terminal.html">[05] Terminal</a>
+    </nav>
+    <div class="nav-stat">
+      <span>UPTIME <b id="up">00:00:00</b></span>
+      <span>PKT-LOSS <b id="pl">0.02%</b></span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="lbl" style="margin-bottom:18px">Sector 9 · Kowloon Shelf · 2087</p>
+
+    <svg class="sign" viewBox="0 0 1000 300" role="img" aria-label="Neon sign reading Noodle Protocol, twenty-four hour autonomous ramen network">
+      <defs>
+        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="7" result="b1"/>
+          <feGaussianBlur stdDeviation="18" result="b2"/>
+          <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4"/>
+        </filter>
+        <linearGradient id="wire" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff2e88"/><stop offset=".55" stop-color="#00e5ff"/><stop offset="1" stop-color="#d4ff3f"/>
+        </linearGradient>
+      </defs>
+      <!-- mounting rail -->
+      <rect x="40" y="26" width="920" height="2" fill="#241f36"/>
+      <g stroke="#241f36" stroke-width="2">
+        <line x1="180" y1="28" x2="180" y2="62"/><line x1="500" y1="28" x2="500" y2="52"/><line x1="820" y1="28" x2="820" y2="62"/>
+      </g>
+      <!-- bowl glyph -->
+      <g filter="url(#glow)" fill="none" stroke-linecap="round" stroke-width="5">
+        <path d="M812 168 q52 0 52 -30 h-104 q0 30 52 30z" stroke="#ff2e88"/>
+        <path d="M770 178 h84" stroke="#ff2e88"/>
+        <path class="steam" d="M780 118 q10 -14 0 -26 q-10 -12 0 -24" stroke="#00e5ff" stroke-width="3.5"/>
+        <path class="steam s2" d="M812 112 q10 -16 0 -30 q-10 -14 0 -28" stroke="#00e5ff" stroke-width="3.5"/>
+        <path class="steam s3" d="M844 118 q10 -14 0 -26 q-10 -12 0 -24" stroke="#00e5ff" stroke-width="3.5"/>
+        <line x1="742" y1="112" x2="774" y2="140" stroke="#d4ff3f" stroke-width="4"/>
+        <line x1="736" y1="124" x2="768" y2="148" stroke="#d4ff3f" stroke-width="4"/>
+      </g>
+      <!-- wordmark -->
+      <g filter="url(#glow)">
+        <text class="w1" x="44" y="150" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="118"
+              letter-spacing="-2" fill="none" stroke="#ff2e88" stroke-width="2.5">NOODLE</text>
+        <text class="w1" x="44" y="150" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="118"
+              letter-spacing="-2" fill="#fff0f8" opacity=".92">NOODLE</text>
+        <text class="w2" x="44" y="252" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="118"
+              letter-spacing="-2" fill="none" stroke="#00e5ff" stroke-width="2.5">//PROTOCOL</text>
+        <text class="w2" x="44" y="252" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="118"
+              letter-spacing="-2" fill="#eaffff" opacity=".9">//PROTOCOL</text>
+      </g>
+      <g filter="url(#softglow)">
+        <text x="640" y="252" font-family="Noto Sans JP, sans-serif" font-size="30" fill="#d4ff3f" opacity=".85" letter-spacing="6">ラーメン網</text>
+      </g>
+      <rect x="44" y="272" width="330" height="1.5" fill="url(#wire)"/>
+    </svg>
+
+    <div class="hero-sub">
+      <p><b>Four hundred and twelve autonomous units</b> run hot broth through nine flooded districts, every hour of every day. No drivers. No dead zones. No apologies for the rain — we built the fleet for it.</p>
+      <p class="prompt" style="color:var(--acid);font-size:12px">STATUS: ALL NODES NOMINAL · 1 UNIT FLAGGED</p>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn acid" href="./menu.html">Build a bowl <span aria-hidden="true">→</span></a>
+      <a class="btn" href="./terminal.html">Open operator console</a>
+    </div>
+
+    <div class="live">
+      <div><span class="pulse" aria-hidden="true"></span><div class="num c" id="orders">1,284</div><div class="cap">Orders in flight</div></div>
+      <div><div class="num m" id="eta">07:24</div><div class="cap">Mean ETA · sector-wide</div></div>
+      <div><div class="num a" id="units">398</div><div class="cap">Couriers airborne</div></div>
+      <div><div class="num" id="bowls">2,904,117</div><div class="cap">Bowls delivered / lifetime</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tick"></div>
+</div>
+
+<section class="wrap">
+  <div class="sec-head rv">
+    <h2>Service <span>Tiers</span></h2>
+    <div>
+      <div class="jp">サービス階層</div>
+      <p style="color:var(--smoke);max-width:38ch;font-size:12.5px;margin-top:10px">Three throughput classes. Same broth, different physics.</p>
+    </div>
+  </div>
+  <div class="tiers">
+    <article class="tier rv">
+      <div class="tier-n">01</div>
+      <h3>Drip Line</h3>
+      <div class="jp">ドリップ</div>
+      <p>Ground-level tracked mules working the arcade levels. Slowest tier, cheapest broth tax, and the only class that will climb a stairwell for you.</p>
+      <ul>
+        <li>Median ETA <b>18 min</b></li>
+        <li>Range cap <b>4.2 km</b></li>
+        <li>Thermal hold <b>±2.0 °C</b></li>
+        <li>Night surge <b>None</b></li>
+      </ul>
+      <div class="price">¤ 9<small> / bowl</small></div>
+    </article>
+    <article class="tier rv" data-hot>
+      <div class="tier-n">02</div>
+      <h3>Hot Wire</h3>
+      <div class="jp">ホットワイヤー</div>
+      <p>Our workhorse. Hover-bike chassis threading the canal lanes at rooftop altitude. Broth arrives with the film of oil still unbroken on the surface.</p>
+      <ul>
+        <li>Median ETA <b>7 min</b></li>
+        <li>Range cap <b>11.0 km</b></li>
+        <li>Thermal hold <b>±0.4 °C</b></li>
+        <li>Night surge <b>1.2×</b></li>
+      </ul>
+      <div class="price">¤ 16<small> / bowl</small></div>
+    </article>
+    <article class="tier rv">
+      <div class="tier-n">03</div>
+      <h3>Black Column</h3>
+      <div class="jp">ブラックコラム</div>
+      <p>Priority corridor. A dedicated quadrotor lifts your bowl above the weather deck and drops it on your ledge in a sealed vacuum sleeve. Ridiculous. Worth it.</p>
+      <ul>
+        <li>Median ETA <b>3 min</b></li>
+        <li>Range cap <b>26.0 km</b></li>
+        <li>Thermal hold <b>±0.1 °C</b></li>
+        <li>Night surge <b>2.4×</b></li>
+      </ul>
+      <div class="price">¤ 41<small> / bowl</small></div>
+    </article>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-head rv">
+    <h2>Load <span>Matrix</span></h2>
+    <div>
+      <div class="jp">負荷マトリクス</div>
+      <p style="color:var(--smoke);max-width:38ch;font-size:12.5px;margin-top:10px">Dot-matrix readout, 24-hour rolling window. Refreshes every four seconds.</p>
+    </div>
+  </div>
+  <div class="matrix-wrap rv">
+    <div class="matrix-head">
+      <h3>Orders / hour · Sector 9 aggregate</h3>
+      <div class="legend">
+        <span><i style="background:#241f36"></i>IDLE</span>
+        <span><i style="background:#00e5ff"></i>NOMINAL</span>
+        <span><i style="background:#d4ff3f"></i>HEAVY</span>
+        <span><i style="background:#ff2e88"></i>SURGE</span>
+      </div>
+    </div>
+    <svg id="matrix" viewBox="0 0 720 220" role="img" aria-label="Dot matrix chart of hourly order volume across a 24 hour window"></svg>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-head rv">
+    <h2>The <span>Protocol</span></h2>
+    <div class="jp">配送手順・四段階</div>
+  </div>
+  <div class="steps rv">
+    <div class="step"><span class="t">T+0s</span><div class="step-i">01</div><h4>Handshake</h4>
+      <p>Your console posts a bowl spec. The broker signs it, hashes the topping stack, and reserves thermal capacity in the nearest kitchen node.</p></div>
+    <div class="step"><span class="t">T+40s</span><div class="step-i">02</div><h4>Assembly</h4>
+      <p>Kitchen node 9-C pulls noodles at the requested gauge, tempers the broth to 94 °C, and lays toppings in reverse-collapse order.</p></div>
+    <div class="step"><span class="t">T+95s</span><div class="step-i">03</div><h4>Dispatch</h4>
+      <p>An idle unit claims the packet at auction. Route solver weights rain density, drone traffic, and the district surge multiplier.</p></div>
+    <div class="step"><span class="t">T+7m</span><div class="step-i">04</div><h4>Drop</h4>
+      <p>Sleeve unlocks against your building key. Bowl temperature is logged, the courier climbs out, and the ledger closes.</p></div>
+  </div>
+</section>
+
+<section class="manifest">
+  <div class="bigjp jp" aria-hidden="true">深夜営業</div>
+  <div class="wrap">
+    <blockquote class="rv">Nobody should have to be <span>awake and hungry</span> at the same time.</blockquote>
+    <cite class="rv">— Operating charter, clause 1 · ratified 14.03.2081 · Sector 9 Cooperative</cite>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="barcode" id="bar" aria-hidden="true"></div>
+    <div class="foot-grid" style="margin-top:34px">
+      <div>
+        <h5>Network</h5>
+        <a href="./index.html">Landing</a><a href="./zones.html">Coverage map</a><a href="./couriers.html">Fleet roster</a>
+      </div>
+      <div>
+        <h5>Order</h5>
+        <a href="./menu.html">Bowl configurator</a><a href="./terminal.html">Operator terminal</a><a href="./menu.html">Broth index</a>
+      </div>
+      <div>
+        <h5>Node</h5>
+        <p>Kitchen 9-C · Sublevel 4</p><p>Canal Row, Sector 9</p><p>Open 24h · always has been</p>
+      </div>
+      <div>
+        <h5>Signal</h5>
+        <p>ops@noodle.protocol.s9</p><p>Mesh ID 9C-4417-KX</p><p class="jp" style="letter-spacing:.2em">二十四時間営業</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>NOODLE//PROTOCOL · A SECTOR 9 COOPERATIVE · EST. 2081</span>
+      <span>BUILD 4.19.2087-RC · <span id="up2">00:00:00</span> UPTIME</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ══ shared chrome ═══════════════════════════════════════════ */
+(function(){
+  var t0 = Date.now() - 41*3600e3 - 12*60e3;
+  var up = document.getElementById('up'), up2 = document.getElementById('up2'), pl = document.getElementById('pl');
+  function pad(n){return String(n).padStart(2,'0');}
+  function tickUp(){
+    var s = Math.floor((Date.now()-t0)/1000);
+    var str = pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+    if(up) up.textContent = str; if(up2) up2.textContent = str;
+  }
+  tickUp(); setInterval(tickUp,1000);
+  setInterval(function(){ if(pl) pl.textContent = (Math.random()*0.09+0.005).toFixed(3)+'%'; },2600);
+
+  // barcode
+  var bar = document.getElementById('bar');
+  if(bar){ var s=''; for(var i=0;i<130;i++){ s += '<i style="width:'+(1+Math.floor(Math.random()*4))+'px;opacity:'+(0.15+Math.random()*0.7).toFixed(2)+'"></i>'; } bar.innerHTML = s; }
+
+  // reveal
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e,i){ if(e.isIntersecting){ setTimeout(function(){ e.target.classList.add('in'); }, i*70); io.unobserve(e.target); } });
+  },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+})();
+
+/* ══ rain canvas ═════════════════════════════════════════════ */
+(function(){
+  var c = document.getElementById('rain'); if(!c) return;
+  var ctx = c.getContext('2d'), W, H, drops = [], splashes = [], dpr = Math.min(devicePixelRatio||1,2);
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){
+    W = c.width = innerWidth*dpr; H = c.height = innerHeight*dpr;
+    c.style.width = innerWidth+'px'; c.style.height = innerHeight+'px';
+    var n = Math.round(innerWidth/5);
+    drops = [];
+    for(var i=0;i<n;i++) drops.push(mk(true));
+  }
+  function mk(any){
+    return { x: Math.random()*W, y: any? Math.random()*H : -40*dpr,
+      len:(8+Math.random()*26)*dpr, sp:(7+Math.random()*11)*dpr, w:(Math.random()<.12?1.6:0.8)*dpr,
+      hue: Math.random()<.5 ? '0,229,255' : (Math.random()<.6?'255,46,136':'212,255,63'),
+      a: .12+Math.random()*.42, drift:(Math.random()*1.2-0.2)*dpr };
+  }
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<drops.length;i++){
+      var d = drops[i];
+      ctx.strokeStyle = 'rgba('+d.hue+','+d.a+')'; ctx.lineWidth = d.w;
+      ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x - d.drift*2, d.y + d.len); ctx.stroke();
+      d.y += d.sp; d.x += d.drift;
+      if(d.y > H){ if(Math.random()<.10) splashes.push({x:d.x,y:H-2*dpr,r:1,a:.4,hue:d.hue}); drops[i] = mk(false); }
+    }
+    for(var j=splashes.length-1;j>=0;j--){
+      var s = splashes[j];
+      ctx.strokeStyle='rgba('+s.hue+','+s.a.toFixed(3)+')'; ctx.lineWidth=dpr;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r*dpr,Math.PI,0); ctx.stroke();
+      s.r += 0.9; s.a -= .035; if(s.a<=0) splashes.splice(j,1);
+    }
+    requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize',size);
+  if(reduce){ ctx.globalAlpha=.5; for(var k=0;k<drops.length;k++){var d=drops[k];ctx.strokeStyle='rgba('+d.hue+',0.25)';ctx.lineWidth=d.w;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x,d.y+d.len);ctx.stroke();} }
+  else frame();
+})();
+
+/* ══ live counters ═══════════════════════════════════════════ */
+(function(){
+  var o=document.getElementById('orders'), e=document.getElementById('eta'),
+      u=document.getElementById('units'), b=document.getElementById('bowls');
+  var orders=1284, units=398, bowls=2904117, eta=444;
+  function fmt(n){return n.toLocaleString('en-US');}
+  function paint(){
+    o.textContent = fmt(orders); u.textContent = units; b.textContent = fmt(bowls);
+    e.textContent = String(Math.floor(eta/60)).padStart(2,'0')+':'+String(eta%60).padStart(2,'0');
+  }
+  paint();
+  setInterval(function(){
+    orders += Math.round((Math.random()-.42)*14);
+    orders = Math.max(940, Math.min(1810, orders));
+    units += Math.round((Math.random()-.5)*4); units = Math.max(340,Math.min(412,units));
+    bowls += Math.floor(Math.random()*7)+1;
+    eta += Math.round((Math.random()-.5)*22); eta = Math.max(168,Math.min(760,eta));
+    paint();
+  },1500);
+})();
+
+/* ══ katakana ticker ═════════════════════════════════════════ */
+(function(){
+  var items = [
+    ['ラーメン','TONKOTSU BLACK','broth reactor 9-C at 94.2 °C'],
+    ['配達中','1,284 PACKETS','in flight across nine districts'],
+    ['豚骨','SHOYU NEON','tare batch #4417 cleared for service'],
+    ['注意','UNIT KX-09 ROGUE','autonomy flagged · manual recall pending'],
+    ['味噌','MISO REACTOR','fermentation vat 3 at day 214'],
+    ['雨','RAIN DENSITY 0.71','canal lanes rerouted to upper deck'],
+    ['深夜','NIGHT SURGE 1.8×','Ash Terrace and Wire Market'],
+    ['野菜','VEGAN CIRCUIT','kombu-shiitake dashi, zero animal input']
+  ];
+  var html = items.map(function(i){
+    return '<span><em class="jp">'+i[0]+'</em> &nbsp; <i>'+i[1]+'</i> &nbsp; '+i[2]+' &nbsp;·';
+  }).join('');
+  var t = document.getElementById('tick');
+  t.innerHTML = html + html;
+})();
+
+/* ══ dot-matrix load display ═════════════════════════════════ */
+(function(){
+  var svg = document.getElementById('matrix'); if(!svg) return;
+  var COLS = 24, ROWS = 11, gx = 29, gy = 18, ox = 26, oy = 10;
+  var base = [3,2,2,1,1,2,3,5,6,6,5,6,7,6,5,5,6,8,10,11,10,8,6,4];
+  function colour(v,row){
+    if(row >= v) return '#241f36';
+    var f = row / 11;
+    if(f > .82) return '#ff2e88';
+    if(f > .55) return '#d4ff3f';
+    return '#00e5ff';
+  }
+  function draw(){
+    var out = '';
+    var vals = base.map(function(v){ return Math.max(1, Math.min(11, v + Math.round((Math.random()-.5)*2.6))); });
+    for(var c=0;c<COLS;c++){
+      for(var r=0;r<ROWS;r++){
+        var y = oy + (ROWS-1-r)*gy, x = ox + c*gx, col = colour(vals[c], r);
+        var lit = r < vals[c];
+        out += '<circle cx="'+x+'" cy="'+y+'" r="'+(lit?4.2:2.4)+'" fill="'+col+'" opacity="'+(lit?0.95:0.5)+'"'+(lit&&col!=='#241f36'?' filter="url(#mglow)"':'')+'/>';
+      }
+      if(c%3===0) out += '<text x="'+(ox+c*gx)+'" y="212" fill="#5b5773" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="middle">'+String(c).padStart(2,'0')+'</text>';
+    }
+    svg.innerHTML = '<defs><filter id="mglow" x="-90%" y="-90%" width="280%" height="280%"><feGaussianBlur stdDeviation="2.4"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+out;
+  }
+  draw();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(draw, 4000);
+})();
+</script>
+</body>
+</html>

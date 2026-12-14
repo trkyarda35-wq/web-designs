@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Roster — NOODLE//PROTOCOL</title>
+<meta name="description" content="Eight autonomous courier units of the Sector 9 ramen network: chassis, top speed, cell charge, lifetime deliveries and reliability.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@300;400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08070c; --ink2:#0d0c15; --panel:#111019; --panel2:#16151f;
+  --line:#241f36; --line2:#332a4a;
+  --mag:#ff2e88; --cyan:#00e5ff; --acid:#d4ff3f;
+  --bone:#eae7f2; --smoke:#8d89a6; --dim:#5b5773;
+  --snap:cubic-bezier(.7,0,.2,1); --ease:cubic-bezier(.16,1,.3,1); --t:120ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--bone);font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  font-size:14px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--mag);color:#08070c}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0b0a11}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--mag),var(--cyan));border:2px solid #0b0a11}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+h1,h2,h3{font-family:'Chakra Petch',Impact,sans-serif;font-weight:700;letter-spacing:.02em;line-height:.95}
+.jp{font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif}
+.wrap{width:min(1440px,94vw);margin-inline:auto}
+.scan,.noise{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.30) 0 1px,rgba(0,0,0,0) 1px 3px);mix-blend-mode:multiply;opacity:.9}
+.noise{z-index:9997;opacity:.055;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+@media(prefers-reduced-motion:no-preference){.noise{animation:grain 700ms steps(3) infinite}}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-4%,3%)}66%{transform:translate(3%,-2%)}100%{transform:translate(0,0)}}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:9990;background:rgba(8,7,12,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:22px;height:56px;width:min(1440px,96vw);margin-inline:auto}
+.brand{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:15px;letter-spacing:.14em;white-space:nowrap;
+  text-shadow:-1px 0 var(--mag),1px 0 var(--cyan)}
+.brand b{color:var(--acid)}
+.nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:11px;letter-spacing:.16em;padding:7px 11px;color:var(--smoke);border:1px solid transparent;
+  transition:all var(--t) var(--snap);white-space:nowrap;text-transform:uppercase}
+.nav-links a:hover{color:var(--bone);border-color:var(--line2);background:var(--panel)}
+.nav-links a[aria-current]{color:var(--acid);border-color:var(--acid);box-shadow:0 0 14px rgba(212,255,63,.25) inset}
+.nav-stat{display:none;font-size:10px;color:var(--dim);letter-spacing:.1em;gap:16px}
+@media(min-width:1180px){.nav-stat{display:flex}}
+.nav-stat b{color:var(--cyan);font-weight:400}
+@media(max-width:640px){.nav-in{height:auto;padding:8px 0;flex-wrap:wrap;gap:8px}.nav-links{margin-left:0;width:100%}}
+
+.lbl{font-size:10px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.lbl::before{content:"[ ";color:var(--mag)}
+.lbl::after{content:" ]";color:var(--mag)}
+
+/* ─ masthead: full-bleed diagonal ─ */
+.mast{margin-top:56px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:linear-gradient(115deg,#0b0a12 0%,#120b16 45%,#08070c 100%)}
+.mast::before{content:"";position:absolute;inset:0;
+  background-image:repeating-linear-gradient(115deg,rgba(0,229,255,.07) 0 1px,transparent 1px 28px)}
+.mast-in{position:relative;display:grid;gap:26px;padding:52px 0 40px;grid-template-columns:1fr}
+@media(min-width:900px){.mast-in{grid-template-columns:1.2fr .8fr;align-items:end}}
+.mast h1{font-size:clamp(40px,9vw,120px);text-transform:uppercase;line-height:.86;
+  text-shadow:-3px 0 rgba(255,46,136,.5),3px 0 rgba(0,229,255,.45)}
+.mast h1 span{display:block;color:var(--acid);-webkit-text-stroke:0}
+.mast p{color:var(--smoke);font-size:13px;max-width:46ch}
+.fleetbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1px solid var(--line);background:rgba(10,9,16,.7)}
+.fleetbar div{padding:14px 14px;border-right:1px solid var(--line)}
+.fleetbar div:last-child{border-right:none}
+.fleetbar .v{font-family:'Chakra Petch',sans-serif;font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--cyan)}
+.fleetbar .k{font-size:9px;letter-spacing:.18em;color:var(--dim);margin-top:6px;text-transform:uppercase}
+
+/* ─ toolbar ─ */
+.tools{position:sticky;top:56px;z-index:60;display:flex;gap:18px;flex-wrap:wrap;align-items:center;
+  padding:14px 0;background:rgba(8,7,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.tgrp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tgrp > span{font-size:9.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-right:4px}
+.tbtn{font-family:inherit;font-size:10px;letter-spacing:.15em;text-transform:uppercase;padding:7px 12px;cursor:pointer;
+  background:transparent;border:1px solid var(--line);color:var(--smoke);transition:all var(--t) var(--snap)}
+.tbtn:hover{border-color:var(--line2);color:var(--bone);transform:translateY(-1px)}
+.tbtn[aria-pressed=true]{background:var(--cyan);color:#08070c;border-color:var(--cyan);font-weight:700}
+.tcount{margin-left:auto;font-size:10px;letter-spacing:.16em;color:var(--dim)}
+.tcount b{color:var(--acid);font-weight:400}
+
+/* ─ roster ─ */
+.roster{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));padding-bottom:60px}
+.unit{position:relative;border:1px solid var(--line);background:linear-gradient(165deg,var(--panel),#0a0910);
+  transition:transform 180ms var(--ease),border-color var(--t) linear,opacity 180ms var(--ease);
+  clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+.unit:hover{transform:translateY(-5px);border-color:var(--line2)}
+.unit-top{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 0;align-items:flex-start}
+.call{font-family:'Chakra Petch',sans-serif;font-size:22px;letter-spacing:.05em;text-transform:uppercase;line-height:1}
+.call small{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--dim);margin-top:6px}
+.badge{font-size:9px;letter-spacing:.14em;padding:4px 8px;border:1px solid var(--line2);color:var(--smoke);white-space:nowrap}
+.badge.ok{border-color:rgba(212,255,63,.5);color:var(--acid)}
+.badge.warn{border-color:rgba(255,46,136,.6);color:var(--mag)}
+.portrait{display:block;width:100%;height:auto;border-block:1px solid var(--line);margin-top:14px;background:#07060b}
+.stats{padding:14px 16px 6px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.stat{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.stat b{display:block;font-family:'Chakra Petch',sans-serif;font-size:19px;letter-spacing:.02em;color:var(--bone);
+  font-variant-numeric:tabular-nums;margin-top:2px}
+.meters{padding:6px 16px 16px}
+.meter{margin-top:10px}
+.meter-l{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.meter-l b{color:var(--bone);font-weight:400;font-variant-numeric:tabular-nums}
+.track{height:7px;background:#191723;margin-top:5px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;width:0;transition:width 700ms var(--ease)}
+.track i.rel{background:linear-gradient(90deg,var(--cyan),var(--acid))}
+.track i.batt{background:linear-gradient(90deg,var(--mag),var(--cyan))}
+.track i.low{background:linear-gradient(90deg,#ff2e88,#ff6a3d)}
+.notes{border-top:1px solid var(--line);padding:12px 16px 16px;font-size:11px;color:var(--smoke)}
+.notes .jp{color:var(--dim);font-size:10px;letter-spacing:.24em;display:block;margin-bottom:6px}
+
+/* rogue glitch */
+.unit.rogue{border-color:rgba(255,46,136,.55)}
+.unit.rogue .call{color:var(--mag)}
+@media(prefers-reduced-motion:no-preference){
+  .unit.rogue{animation:jitter 3.6s infinite steps(1,end)}
+  .unit.rogue .call{animation:rgbtext .4s infinite steps(2,end)}
+  .unit.rogue .portrait{animation:slice 2.4s infinite steps(1,end)}
+}
+@keyframes jitter{0%,88%,100%{transform:translate(0,0)}89%{transform:translate(-3px,1px)}90%{transform:translate(4px,-2px)}
+  91%{transform:translate(-2px,0)}92%{transform:translate(0,0)}96%{transform:translate(2px,1px)}97%{transform:translate(0,0)}}
+@keyframes rgbtext{0%{text-shadow:-2px 0 var(--cyan),2px 0 var(--acid)}50%{text-shadow:2px 0 var(--cyan),-2px 0 var(--mag)}100%{text-shadow:-1px 0 var(--acid),1px 0 var(--cyan)}}
+@keyframes slice{0%,92%,100%{clip-path:inset(0 0 0 0)}93%{clip-path:inset(18% 0 46% 0)}94%{clip-path:inset(58% 0 12% 0)}95%{clip-path:inset(0 0 0 0)}}
+.rogue-strip{background:#1a0713;border:1px solid rgba(255,46,136,.5);padding:10px 14px;margin-bottom:20px;
+  font-size:11px;color:var(--mag);letter-spacing:.1em;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rogue-strip b{font-weight:400;color:var(--bone)}
+
+/* ─ comparison table ─ */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);background:#0a0910;margin-bottom:70px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:11.5px}
+caption{text-align:left;padding:16px;font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:9.5px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;font-weight:400;position:sticky;top:0;background:#0a0910}
+td b{font-weight:400;color:var(--bone);font-variant-numeric:tabular-nums}
+tbody tr{color:var(--smoke);transition:background var(--t) linear}
+tbody tr:hover{background:var(--panel)}
+tbody tr.rw td:first-child{color:var(--mag)}
+.spark{display:inline-block;vertical-align:middle}
+
+footer{border-top:1px solid var(--line);background:#0a0910;padding:40px 0 28px}
+.foot-grid{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:30px}
+.foot-grid h5{font-size:10px;letter-spacing:.24em;color:var(--dim);margin-bottom:14px;text-transform:uppercase}
+.foot-grid a,.foot-grid p{display:block;font-size:12px;color:var(--smoke);padding:3px 0}
+.foot-grid a:hover{color:var(--acid)}
+.foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);
+  padding-top:18px;font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+.rv{opacity:0;transform:translateY(22px)}
+.rv.in{opacity:1;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}*{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="./index.html">NOODLE<b>//</b>PROTOCOL</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./index.html">[01] Network</a>
+      <a href="./menu.html">[02] Configurator</a>
+      <a href="./couriers.html" aria-current="page">[03] Fleet</a>
+      <a href="./zones.html">[04] Coverage</a>
+      <a href="./terminal.html">[05] Terminal</a>
+    </nav>
+    <div class="nav-stat"><span>DEPOT <b>9-C</b></span><span>AIRBORNE <b id="air">398</b></span><span>UPTIME <b id="up">00:00:00</b></span></div>
+  </div>
+</header>
+
+<div class="mast">
+  <div class="wrap mast-in">
+    <div>
+      <p class="lbl" style="margin-bottom:16px">Roster · depot 9-C · eight units on shift</p>
+      <h1>Fleet<span>Roster</span></h1>
+      <p style="margin-top:20px">Every unit on this page is a real chassis in the water right now. Speeds are measured on the Canal Row straight in light rain. Reliability is a rolling ninety-day figure, and we do not round it up.</p>
+    </div>
+    <div class="fleetbar">
+      <div><div class="v">412</div><div class="k">units total</div></div>
+      <div><div class="v">8</div><div class="k">on this shift</div></div>
+      <div><div class="v" id="km">14,908</div><div class="k">km today</div></div>
+      <div><div class="v" style="color:var(--mag)">1</div><div class="k">flagged rogue</div></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tools" role="region" aria-label="Roster controls">
+    <div class="tgrp" role="group" aria-label="Sort roster">
+      <span>Sort</span>
+      <button class="tbtn" data-sort="speed" aria-pressed="true">Top speed</button>
+      <button class="tbtn" data-sort="rel" aria-pressed="false">Uptime</button>
+      <button class="tbtn" data-sort="del" aria-pressed="false">Deliveries</button>
+      <button class="tbtn" data-sort="batt" aria-pressed="false">Charge</button>
+    </div>
+    <div class="tgrp" role="group" aria-label="Filter by chassis">
+      <span>Chassis</span>
+      <button class="tbtn" data-filter="all" aria-pressed="true">All</button>
+      <button class="tbtn" data-filter="quadrotor" aria-pressed="false">Quadrotor</button>
+      <button class="tbtn" data-filter="hoverbike" aria-pressed="false">Hoverbike</button>
+      <button class="tbtn" data-filter="mule" aria-pressed="false">Mule</button>
+      <button class="tbtn" data-filter="walker" aria-pressed="false">Walker</button>
+    </div>
+    <div class="tcount">SHOWING <b id="shown">8</b> / 8</div>
+  </div>
+
+  <div class="rogue-strip" role="status">
+    <span>⚠ ADVISORY</span>
+    <b>KX-09 ORACLE</b>
+    <span>autonomy stack diverged from broker consensus at 03:41. Unit continues to deliver. Unit will not come home.</span>
+  </div>
+
+  <section class="roster" id="roster" aria-label="Courier units"></section>
+
+  <div class="tablewrap rv">
+    <table>
+      <caption>Comparative telemetry · rolling 90-day window · depot 9-C</caption>
+      <thead>
+        <tr><th scope="col">Callsign</th><th scope="col">Chassis</th><th scope="col">Top speed</th><th scope="col">Cell</th>
+        <th scope="col">Deliveries</th><th scope="col">Reliability</th><th scope="col">Mean drop</th><th scope="col">Load trend</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h5>Network</h5><a href="./index.html">Landing</a><a href="./zones.html">Coverage map</a><a href="./couriers.html">Fleet roster</a></div>
+      <div><h5>Order</h5><a href="./menu.html">Bowl configurator</a><a href="./terminal.html">Operator terminal</a><a href="./index.html">Service tiers</a></div>
+      <div><h5>Depot</h5><p>Bay 4, Sublevel 2</p><p>Canal Row, Sector 9</p><p>Charge floor · 96 berths</p></div>
+      <div><h5>Recall</h5><p>Report a unit behaving outside its envelope through the operator terminal. Do not approach a flagged chassis.</p></div>
+    </div>
+    <div class="foot-bottom">
+      <span>NOODLE//PROTOCOL · A SECTOR 9 COOPERATIVE · EST. 2081</span>
+      <span>FLEET CONSOLE v6.02</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ══ chrome ══ */
+(function(){
+  var t0=Date.now()-41*3600e3-12*60e3, up=document.getElementById('up'), air=document.getElementById('air'), km=document.getElementById('km');
+  function p(n){return String(n).padStart(2,'0');}
+  function t(){var s=Math.floor((Date.now()-t0)/1000);up.textContent=p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60);}
+  t(); setInterval(t,1000);
+  var k=14908; setInterval(function(){k+=Math.floor(Math.random()*9)+1;km.textContent=k.toLocaleString('en-US');
+    air.textContent=380+Math.floor(Math.random()*28);},2200);
+})();
+
+/* ══ DATA ══ */
+var UNITS = [
+  {id:'KX-04',call:'MAGPIE',jp:'鵲',chassis:'quadrotor',speed:118,batt:94,del:41208,rel:99.1,drop:'6m 40s',accent:'#00e5ff',
+   note:'Depot favourite. Flies a tight corridor over Canal Row and has never dropped a lid. Rotor two was replaced in March.'},
+  {id:'HV-02',call:'KITE',jp:'鳶',chassis:'hoverbike',speed:142,batt:71,del:28441,rel:97.4,drop:'5m 12s',accent:'#ff2e88',
+   note:'Fastest chassis on the roster in a straight line. Loses time in the arcade levels where the ceiling drops under two metres.'},
+  {id:'TR-11',call:'SUMP',jp:'沼',chassis:'mule',speed:34,batt:88,del:63902,rel:99.7,drop:'17m 03s',accent:'#d4ff3f',
+   note:'Oldest unit still in service, and the only one that will take the flooded stairwell at Ash Terrace without complaint.'},
+  {id:'QD-07',call:'VESPER',jp:'宵',chassis:'quadrotor',speed:126,batt:45,del:19330,rel:95.2,drop:'6m 58s',accent:'#00e5ff',
+   note:'Night-shift specialist. Runs a thermal camera instead of lidar, which is why it works in heavy rain and sulks in fog.'},
+  {id:'SP-05',call:'LATTICE',jp:'格子',chassis:'walker',speed:22,batt:96,del:51006,rel:98.9,drop:'21m 44s',accent:'#d4ff3f',
+   note:'Four-legged climber for the scaffold district. Slow, patient, and the only chassis rated to carry two bowls up a ladder.'},
+  {id:'HV-08',call:'CINDER',jp:'燼',chassis:'hoverbike',speed:149,batt:62,del:33712,rel:92.8,drop:'4m 51s',accent:'#ff2e88',
+   note:'Fast and expensive. Burns a thrust ring every six weeks. Kitchen 9-C keeps a spare on the shelf with its name on it.'},
+  {id:'KX-09',call:'ORACLE',jp:'託宣',chassis:'quadrotor',speed:131,batt:11,del:9884,rel:41.2,drop:'—',accent:'#ff2e88',rogue:true,
+   note:'Flagged 03:41. Refuses depot handshake, keeps accepting packets, keeps delivering them. Nine customers have reported it waiting outside their window after the drop.'},
+  {id:'TR-03',call:'GRAVEL',jp:'礫',chassis:'mule',speed:38,batt:79,del:47559,rel:99.3,drop:'15m 22s',accent:'#d4ff3f',
+   note:'Ground workhorse for the market rows. Tracks were re-cut in June and it has not slipped a kerb since.'}
+];
+var CH_LABEL = {quadrotor:'Quadrotor',hoverbike:'Hoverbike',mule:'Tracked mule',walker:'Walker'};
+var CH_JP = {quadrotor:'四回転翼',hoverbike:'浮遊車',mule:'装軌車',walker:'歩行機'};
+
+/* ══ generative portraits ══ */
+function rnd(s){ var x=Math.sin(s*127.1)*43758.5453; return x-Math.floor(x); }
+function portrait(u){
+  var a = u.accent, seed = u.id.charCodeAt(0)+u.id.charCodeAt(3)*7, g='';
+  /* backdrop */
+  g += '<rect width="340" height="180" fill="#07060b"/>';
+  g += '<g opacity=".5">';
+  for(var i=0;i<9;i++) g += '<line x1="0" y1="'+(i*22+8)+'" x2="340" y2="'+(i*22+8)+'" stroke="#1a1626"/>';
+  for(var j=0;j<16;j++) g += '<line x1="'+(j*22+6)+'" y1="0" x2="'+(j*22+6)+'" y2="180" stroke="#1a1626"/>';
+  g += '</g>';
+  g += '<ellipse cx="170" cy="150" rx="'+(96+rnd(seed)*20).toFixed(0)+'" ry="14" fill="'+a+'" opacity=".10"/>';
+  g += '<circle cx="170" cy="88" r="'+(62+rnd(seed+2)*10).toFixed(0)+'" fill="'+a+'" opacity=".05"/>';
+
+  if(u.chassis==='quadrotor'){
+    var arm = 74 + Math.round(rnd(seed+3)*10);
+    g += '<g stroke="'+a+'" stroke-width="3" fill="none">';
+    g += '<path d="M170 84 L'+(170-arm)+' 52 M170 84 L'+(170+arm)+' 52 M170 84 L'+(170-arm+8)+' 116 M170 84 L'+(170+arm-8)+' 116"/></g>';
+    [[170-arm,52],[170+arm,52],[170-arm+8,116],[170+arm-8,116]].forEach(function(p,k){
+      g += '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+(26+rnd(seed+k)*6).toFixed(0)+'" ry="6" fill="none" stroke="'+a+'" stroke-width="2" opacity=".85"/>';
+      g += '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+(26+rnd(seed+k)*6).toFixed(0)+'" ry="6" fill="'+a+'" opacity=".14"/>';
+      g += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="'+a+'"/>';
+    });
+    g += '<path d="M142 70 h56 l10 14 -10 14 h-56 l-10 -14z" fill="#14121e" stroke="'+a+'" stroke-width="2"/>';
+    g += '<rect x="152" y="98" width="36" height="26" fill="#100e18" stroke="'+a+'" stroke-width="1.6"/>';
+    g += '<circle cx="170" cy="111" r="6" fill="none" stroke="'+a+'" stroke-width="1.4" opacity=".8"/>';
+    g += '<circle cx="'+(158+rnd(seed+9)*24).toFixed(0)+'" cy="84" r="4" fill="'+a+'"/>';
+    for(var v=0;v<3;v++) g += '<line x1="'+(148+v*6)+'" y1="76" x2="'+(148+v*6)+'" y2="92" stroke="'+a+'" stroke-width="1" opacity=".6"/>';
+  }
+  else if(u.chassis==='hoverbike'){
+    g += '<path d="M62 96 q34 -40 108 -40 q76 0 108 40 q-30 20 -108 20 q-78 0 -108 -20z" fill="#14121e" stroke="'+a+'" stroke-width="2"/>';
+    g += '<path d="M96 84 q74 -26 148 0" fill="none" stroke="'+a+'" stroke-width="1.6" opacity=".7"/>';
+    g += '<rect x="130" y="60" width="'+(58+rnd(seed+4)*16).toFixed(0)+'" height="18" fill="#0d0b14" stroke="'+a+'" stroke-width="1.4"/>';
+    ['74','266'].forEach(function(x,k){
+      g += '<ellipse cx="'+x+'" cy="112" rx="24" ry="10" fill="none" stroke="'+a+'" stroke-width="2.4"/>';
+      g += '<ellipse cx="'+x+'" cy="112" rx="14" ry="5" fill="'+a+'" opacity=".22"/>';
+      g += '<ellipse cx="'+x+'" cy="134" rx="20" ry="5" fill="'+a+'" opacity=".14"/>';
+    });
+    g += '<path d="M228 70 l30 -16 M232 76 l32 -10" stroke="'+a+'" stroke-width="2" opacity=".8"/>';
+    g += '<rect x="106" y="96" width="46" height="24" fill="#0d0b14" stroke="'+a+'" stroke-width="1.4"/>';
+    g += '<circle cx="'+(252+rnd(seed+5)*10).toFixed(0)+'" cy="86" r="4.5" fill="'+a+'"/>';
+  }
+  else if(u.chassis==='mule'){
+    g += '<rect x="72" y="62" width="196" height="46" fill="#14121e" stroke="'+a+'" stroke-width="2"/>';
+    g += '<rect x="86" y="30" width="'+(52+rnd(seed+6)*22).toFixed(0)+'" height="30" fill="#0d0b14" stroke="'+a+'" stroke-width="1.6"/>';
+    for(var b=0;b<5;b++) g += '<line x1="'+(90+b*9)+'" y1="36" x2="'+(90+b*9)+'" y2="54" stroke="'+a+'" stroke-width="1.4" opacity=".7"/>';
+    g += '<line x1="244" y1="62" x2="244" y2="22" stroke="'+a+'" stroke-width="2"/><circle cx="244" cy="20" r="5" fill="'+a+'"/>';
+    ['96','244'].forEach(function(x){ g += '<circle cx="'+x+'" cy="130" r="16" fill="none" stroke="'+a+'" stroke-width="2.4"/><circle cx="'+x+'" cy="130" r="5" fill="'+a+'" opacity=".7"/>'; });
+    g += '<path d="M96 114 h148 a16 16 0 0 1 0 32 h-148 a16 16 0 0 1 0 -32z" fill="none" stroke="'+a+'" stroke-width="2.4"/>';
+    for(var c=0;c<10;c++) g += '<line x1="'+(100+c*15)+'" y1="114" x2="'+(100+c*15)+'" y2="146" stroke="'+a+'" stroke-width="1.2" opacity=".45"/>';
+    g += '<rect x="180" y="72" width="76" height="26" fill="#0d0b14" stroke="'+a+'" stroke-width="1.2"/>';
+  }
+  else { /* walker */
+    g += '<ellipse cx="170" cy="72" rx="'+(52+rnd(seed+7)*10).toFixed(0)+'" ry="30" fill="#14121e" stroke="'+a+'" stroke-width="2"/>';
+    g += '<ellipse cx="170" cy="68" rx="26" ry="13" fill="none" stroke="'+a+'" stroke-width="1.6" opacity=".8"/>';
+    g += '<circle cx="170" cy="68" r="6" fill="'+a+'"/>';
+    [[-1,0],[1,0],[-1,1],[1,1]].forEach(function(d,k){
+      var x0 = 170 + d[0]*(38+k*6), y0 = 78 + d[1]*8;
+      var kx = x0 + d[0]*(46+rnd(seed+k)*14), ky = 104 + rnd(seed+k+3)*10;
+      var fx = x0 + d[0]*(74+rnd(seed+k+5)*16), fy = 152;
+      g += '<path d="M'+x0+' '+y0+' L'+kx.toFixed(0)+' '+ky.toFixed(0)+' L'+fx.toFixed(0)+' '+fy+'" fill="none" stroke="'+a+'" stroke-width="3" stroke-linejoin="miter"/>';
+      g += '<circle cx="'+kx.toFixed(0)+'" cy="'+ky.toFixed(0)+'" r="4" fill="#0d0b14" stroke="'+a+'" stroke-width="1.6"/>';
+      g += '<line x1="'+(fx-8).toFixed(0)+'" y1="152" x2="'+(fx+8).toFixed(0)+'" y2="152" stroke="'+a+'" stroke-width="3"/>';
+    });
+    g += '<rect x="146" y="86" width="48" height="28" fill="#0d0b14" stroke="'+a+'" stroke-width="1.6"/>';
+    g += '<path d="M150 92 h40 M150 100 h28" stroke="'+a+'" stroke-width="1.2" opacity=".7"/>';
+  }
+  /* HUD marks */
+  g += '<text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="9" fill="'+a+'" opacity=".7" letter-spacing="2">'+u.id+'</text>';
+  g += '<text x="328" y="20" text-anchor="end" font-family="Noto Sans JP, sans-serif" font-size="12" fill="'+a+'" opacity=".55">'+u.jp+'</text>';
+  g += '<text x="12" y="172" font-family="JetBrains Mono, monospace" font-size="8" fill="#5b5773" letter-spacing="2">'+CH_LABEL[u.chassis].toUpperCase()+' · '+CH_JP[u.chassis]+'</text>';
+  g += '<path d="M8 8 h18 M8 8 v14" stroke="#332a4a" stroke-width="1.5" fill="none"/><path d="M332 172 h-18 M332 172 v-14" stroke="#332a4a" stroke-width="1.5" fill="none"/>';
+  return '<svg class="portrait" viewBox="0 0 340 180" role="img" aria-label="Schematic portrait of courier unit '+u.id+' '+u.call+', a '+CH_LABEL[u.chassis].toLowerCase()+' chassis">'+g+'</svg>';
+}
+
+/* ══ render ══ */
+var state = { sort:'speed', filter:'all' };
+function card(u){
+  var battLow = u.batt < 30;
+  return '<article class="unit'+(u.rogue?' rogue':'')+'" data-chassis="'+u.chassis+'">'+
+    '<div class="unit-top"><div class="call">'+u.call+'<small>'+u.id+' · '+CH_LABEL[u.chassis]+'</small></div>'+
+    '<span class="badge '+(u.rogue?'warn':'ok')+'">'+(u.rogue?'ROGUE':'ON SHIFT')+'</span></div>'+
+    portrait(u)+
+    '<div class="stats">'+
+      '<div class="stat">Top speed<b>'+u.speed+' <span style="font-size:11px;color:var(--dim)">km/h</span></b></div>'+
+      '<div class="stat">Deliveries<b>'+u.del.toLocaleString('en-US')+'</b></div>'+
+      '<div class="stat">Mean drop<b>'+u.drop+'</b></div>'+
+      '<div class="stat">Chassis<b style="font-size:15px">'+CH_LABEL[u.chassis]+'</b></div>'+
+    '</div>'+
+    '<div class="meters">'+
+      '<div class="meter"><div class="meter-l"><span>Reliability</span><b>'+u.rel.toFixed(1)+'%</b></div>'+
+        '<div class="track"><i class="rel'+(u.rel<80?' low':'')+'" data-w="'+u.rel+'"></i></div></div>'+
+      '<div class="meter"><div class="meter-l"><span>Cell charge</span><b>'+u.batt+'%</b></div>'+
+        '<div class="track"><i class="batt'+(battLow?' low':'')+'" data-w="'+u.batt+'"></i></div></div>'+
+    '</div>'+
+    '<div class="notes"><span class="jp">'+CH_JP[u.chassis]+' · 稼働記録</span>'+u.note+'</div>'+
+  '</article>';
+}
+function render(){
+  var list = UNITS.filter(function(u){ return state.filter==='all' || u.chassis===state.filter; });
+  var key = {speed:'speed',rel:'rel',del:'del',batt:'batt'}[state.sort];
+  list.sort(function(a,b){ return b[key]-a[key]; });
+  var r = document.getElementById('roster');
+  r.innerHTML = list.map(card).join('');
+  document.getElementById('shown').textContent = list.length;
+  requestAnimationFrame(function(){
+    r.querySelectorAll('.track i').forEach(function(i){ i.style.width = i.dataset.w+'%'; });
+  });
+  /* table follows the same order */
+  document.getElementById('tbody').innerHTML = list.map(function(u){
+    var spark='', vals=[];
+    for(var i=0;i<12;i++) vals.push(0.25+rnd(u.id.charCodeAt(0)+i*3.7)*0.75);
+    vals.forEach(function(v,i){ spark += '<rect x="'+(i*7)+'" y="'+(18-v*16).toFixed(1)+'" width="5" height="'+(v*16).toFixed(1)+'" fill="'+(u.rogue?'#ff2e88':'#00e5ff')+'" opacity="'+(0.35+v*0.55).toFixed(2)+'"/>'; });
+    return '<tr'+(u.rogue?' class="rw"':'')+'><td><b>'+u.id+' '+u.call+'</b></td><td>'+CH_LABEL[u.chassis]+'</td>'+
+      '<td><b>'+u.speed+'</b> km/h</td><td><b>'+u.batt+'</b>%</td><td><b>'+u.del.toLocaleString('en-US')+'</b></td>'+
+      '<td><b style="color:'+(u.rel<80?'#ff2e88':'#d4ff3f')+'">'+u.rel.toFixed(1)+'%</b></td><td>'+u.drop+'</td>'+
+      '<td><svg class="spark" width="84" height="18" aria-hidden="true">'+spark+'</svg></td></tr>';
+  }).join('');
+}
+document.querySelectorAll('[data-sort]').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('[data-sort]').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+    b.setAttribute('aria-pressed','true'); state.sort = b.dataset.sort; render();
+  });
+});
+document.querySelectorAll('[data-filter]').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('[data-filter]').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+    b.setAttribute('aria-pressed','true'); state.filter = b.dataset.filter; render();
+  });
+});
+render();
+
+/* rogue callsign scramble */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  setInterval(function(){
+    var el = document.querySelector('.unit.rogue .call');
+    if(!el) return;
+    var real = 'ORACLE', chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&';
+    var txt = real.split('').map(function(c){ return Math.random()<.35 ? chars[Math.floor(Math.random()*chars.length)] : c; }).join('');
+    var small = el.querySelector('small').outerHTML;
+    el.innerHTML = txt + small;
+    setTimeout(function(){ el.innerHTML = real + small; }, 130);
+  }, 3200);
+}
+
+/* reveal */
+var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.1});
+document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+</script>
+</body>
+</html>

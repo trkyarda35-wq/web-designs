@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bake Schedule Calculator · Crumb &amp; Ember</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --flour:#faf6ee; --flour-2:#f3ead9; --cream:#efe0c7;
+  --crust:#b5702f; --crust-d:#8d5320;
+  --rye:#5c4630; --rye-d:#41301f;
+  --ember:#e8702a; --ember-l:#f6a24a;
+  --char:#2b2016; --chalk:#f7f1e4; --ink:#3a2c1e;
+  --night:#3d3350;
+  --d:"Fraunces",Georgia,"Times New Roman",serif;
+  --s:"Nunito","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--flour);color:var(--ink);font-family:var(--s);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.4;
+  background-image:radial-gradient(circle at 18% 28%, rgba(255,255,255,.9) 0 1.1px, transparent 1.6px),
+                   radial-gradient(circle at 66% 72%, rgba(255,255,255,.8) 0 1px, transparent 1.5px);
+  background-size:175px 175px,205px 205px}
+a{color:var(--crust-d)}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--d);font-weight:800;line-height:1.05;letter-spacing:-.015em;margin:0}
+p{margin:0 0 1rem}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(250,246,238,.95);border-bottom:2px solid rgba(92,70,48,.14)}
+.topbar .inner{max-width:1320px;margin:0 auto;padding:.7rem clamp(.9rem,3vw,2rem);display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--rye)}
+.brand svg{width:40px;height:40px;flex:0 0 40px}
+.brand b{font-family:var(--d);font-size:1.26rem;font-weight:800;letter-spacing:-.02em;display:block;line-height:1}
+.brand i{font-style:normal;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--crust);display:block;margin-top:.16rem}
+.nav{display:flex;flex-wrap:wrap;gap:.3rem}
+.nav a{font-weight:700;font-size:.94rem;text-decoration:none;color:var(--rye);padding:.45rem .85rem;border-radius:999px;position:relative;transition:.2s}
+.nav a:hover{background:var(--cream)}
+.nav a[aria-current="page"]{background:var(--rye);color:var(--flour)}
+.nav a[aria-current="page"]::after{content:"";position:absolute;left:12%;right:12%;bottom:-7px;height:6px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6'><path d='M1 4 q8-4 15 0 t15 0 t15 0 t13 0' fill='none' stroke='%23e8702a' stroke-width='2.4' stroke-linecap='round'/></svg>") no-repeat center/100% 100%}
+
+.head{max-width:1320px;margin:0 auto;padding:clamp(1.2rem,3.4vw,2.2rem) clamp(.9rem,3vw,2rem) 0}
+.head h1{font-size:clamp(2.1rem,6vw,3.7rem)}
+.head h1 em{font-style:italic;font-weight:600;color:var(--ember)}
+.head p{max-width:70ch;color:var(--rye);margin-top:.6rem}
+
+.presets{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.pre{
+  font-family:var(--s);font-weight:700;font-size:.9rem;background:var(--flour-2);color:var(--rye);
+  border:2.5px solid rgba(92,70,48,.2);border-radius:999px;padding:.42rem 1rem;cursor:pointer;transition:.18s;
+}
+.pre:hover{border-color:var(--ember);color:var(--crust-d)}
+.pre[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#fff}
+
+.desk{max-width:1320px;margin:1.4rem auto 0;padding:0 clamp(.9rem,3vw,2rem);display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(1rem,2.4vw,1.8rem);align-items:start}
+@media(max-width:960px){.desk{grid-template-columns:minmax(0,1fr)}}
+
+.panel{background:var(--flour-2);border-radius:28px;padding:1.1rem 1.2rem 1.3rem;box-shadow:inset 0 0 0 2.5px rgba(92,70,48,.15)}
+.panel h2{font-family:var(--s);font-size:.74rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--crust);margin:0 0 .8rem}
+.field{margin:0 0 1rem}
+.field label{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rye);margin-bottom:.25rem}
+.field output{font-family:var(--d);font-size:1.18rem;font-weight:800;color:var(--ember);letter-spacing:-.02em;text-transform:none}
+select,input[type=time]{
+  width:100%;font-family:var(--s);font-size:1rem;font-weight:600;color:var(--rye);
+  background:var(--flour);border:2.5px solid rgba(92,70,48,.2);border-radius:16px;padding:.55rem .7rem;
+}
+select:hover,input[type=time]:hover{border-color:var(--crust)}
+input[type=range]{width:100%;accent-color:#e8702a;margin:.1rem 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.hintline{font-size:.82rem;color:var(--crust-d);margin:.1rem 0 0}
+
+.stage{background:var(--flour-2);border-radius:28px;padding:1.1rem 1.2rem 1.3rem;box-shadow:inset 0 0 0 2.5px rgba(92,70,48,.15)}
+.stage h2{font-size:1.5rem;font-family:var(--d);margin-bottom:.2rem}
+.stage .say{font-size:.92rem;color:var(--rye);margin:0 0 .9rem}
+.tlwrap{background:var(--flour);border-radius:22px;padding:.6rem;touch-action:pan-y;cursor:grab;user-select:none}
+.tlwrap.drag{cursor:grabbing}
+.tlwrap svg{display:block;width:100%;height:auto}
+.tlfoot{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center;justify-content:space-between;margin-top:.7rem;font-size:.86rem;color:var(--rye)}
+.pill{display:inline-flex;align-items:center;gap:.4rem;background:var(--cream);border-radius:999px;padding:.25rem .8rem;font-weight:700;font-size:.82rem}
+.pill.warn{background:#f6d9c4;color:#a3441a}
+.nudge{display:flex;gap:.35rem}
+.nudge button{font-family:var(--s);font-weight:700;font-size:.84rem;background:var(--flour-2);border:2px solid rgba(92,70,48,.22);border-radius:999px;padding:.28rem .7rem;cursor:pointer;color:var(--rye)}
+.nudge button:hover{background:var(--rye);color:var(--flour);border-color:var(--rye)}
+
+/* steps */
+.steps{margin-top:1.2rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:1.2rem;align-items:start}
+@media(max-width:1080px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steplist{list-style:none;margin:0;padding:0}
+.steplist li{border-bottom:2px dotted rgba(92,70,48,.22)}
+.steplist .row{
+  width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:.5rem .9rem;align-items:baseline;
+  background:none;border:0;font:inherit;color:inherit;text-align:left;padding:.62rem .2rem;cursor:pointer;transition:background .18s;border-radius:12px;
+}
+.steplist .row:hover{background:var(--cream)}
+.steplist .clock{font-family:var(--d);font-weight:800;font-size:1.06rem;color:var(--crust-d);min-width:7.4em;font-variant-numeric:tabular-nums}
+.steplist .what{font-weight:700;color:var(--rye)}
+.steplist .what small{display:block;font-weight:400;font-size:.85rem;color:var(--crust-d)}
+.steplist .dur{font-size:.85rem;font-weight:700;color:var(--crust);white-space:nowrap}
+.steplist li.night .clock{color:#6a51a0}
+.steplist li.night .clock::after{content:" ·";color:#6a51a0}
+.why{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.steplist li[data-open="true"] .why{grid-template-rows:1fr}
+.why-in{overflow:hidden}
+.why-pad{padding:0 .2rem .9rem;font-size:.93rem;color:var(--rye)}
+.why-pad b{display:block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ember);margin-bottom:.2rem}
+
+.predict{background:var(--rye);color:#f3e7d4;border-radius:28px;padding:1.1rem 1.2rem 1.3rem}
+.predict h3{font-family:var(--d);font-size:1.35rem;color:#fff;margin-bottom:.1rem}
+.predict .p-sub{font-size:.85rem;color:#cbb79c;margin:0 0 .9rem}
+.predict .crumbbox{background:#f6ecd9;border-radius:20px;padding:.5rem;margin-bottom:.9rem}
+.predict .crumbbox svg{display:block;width:100%;height:auto;max-width:210px;margin:0 auto}
+.meter{margin:0 0 .7rem}
+.meter label{display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d9c6aa}
+.meter .track{height:10px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:.22rem}
+.meter .track i{display:block;height:100%;background:linear-gradient(90deg,var(--ember-l),var(--ember));transition:width .3s}
+.predict .verdict{font-size:.94rem;border-top:1px solid rgba(243,231,212,.25);padding-top:.7rem;margin:0}
+
+.pagefoot{margin-top:clamp(2.4rem,6vw,4rem);background:var(--rye);color:#f0e3d0;border-radius:40px 40px 0 0;padding:clamp(1.6rem,4vw,2.6rem) clamp(.9rem,3vw,2rem) 2.4rem}
+.pagefoot .inner{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.6rem}
+.pagefoot h3{font-family:var(--d);font-size:1.16rem;font-weight:600;margin-bottom:.4rem;color:#fff}
+.pagefoot a{color:var(--ember-l)}
+.pagefoot ul{list-style:none;margin:0;padding:0}
+.pagefoot .fine{max-width:1320px;margin:1.6rem auto 0;font-size:.8rem;color:#c4ae94;border-top:1px solid rgba(240,227,208,.2);padding-top:.9rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:.6rem;top:.6rem;z-index:99;background:var(--ember);color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#calc">Skip to the calculator</a>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M8 38 q2-20 22-22 q20-2 22 18 q2 16 -22 17 q-24 1 -22-13 Z" fill="#b5702f" stroke="#5c4630" stroke-width="2.6"/>
+        <path d="M17 26 q6-6 11 1 M28 22 q6-6 11 2 M38 24 q5-5 8 3" fill="none" stroke="#f3ead9" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M30 12 q-5-6 0-10 M36 13 q-4-5 0-8" fill="none" stroke="#e8702a" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span><b>Crumb &amp; Ember</b><i>Two ovens · Tue–Sat</i></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Bakery</a>
+      <a href="breads.html">Breads</a>
+      <a href="schedule.html" aria-current="page">Bake Calculator</a>
+      <a href="visit.html">Visit &amp; Pre-order</a>
+    </nav>
+  </div>
+</header>
+
+<div class="head">
+  <h1>Tell us when you want it<br>out of the oven. We'll work <em>backwards</em>.</h1>
+  <p>This is the sheet Teodor keeps taped inside the flour bin, turned into something you can drag.
+  Fermentation times below are real: they double for roughly every 8.3°C you add, which is why a
+  25°C kitchen and a 19°C kitchen are two completely different recipes.</p>
+  <div class="presets" role="group" aria-label="Presets">
+    <button class="pre" data-preset="0" aria-pressed="true">Saturday Big Round</button>
+    <button class="pre" data-preset="1" aria-pressed="false">Weeknight Country</button>
+    <button class="pre" data-preset="2" aria-pressed="false">Baguette Dash</button>
+  </div>
+</div>
+
+<div class="desk" id="calc">
+  <form class="panel" id="controls" onsubmit="return false">
+    <h2>The dough desk</h2>
+    <div class="field">
+      <label for="bread">Bread</label>
+      <select id="bread"></select>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="outday">Out of oven</label>
+        <select id="outday">
+          <option value="2">Tuesday</option><option value="3">Wednesday</option>
+          <option value="4">Thursday</option><option value="5">Friday</option>
+          <option value="6" selected>Saturday</option><option value="0">Sunday</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="outtime">at</label>
+        <input type="time" id="outtime" value="09:30" step="300">
+      </div>
+    </div>
+    <div class="field">
+      <label for="temp">Dough temperature <output id="tempOut">25°C</output></label>
+      <input type="range" id="temp" min="16" max="30" step="0.5" value="25">
+      <p class="hintline" id="tempHint"></p>
+    </div>
+    <div class="field">
+      <label for="hyd">Hydration <output id="hydOut">80%</output></label>
+      <input type="range" id="hyd" min="60" max="92" step="1" value="80">
+      <p class="hintline" id="hydHint"></p>
+    </div>
+    <div class="field">
+      <label for="ripe">Starter ripeness</label>
+      <select id="ripe">
+        <option value="young">Young — used at 80% of full rise</option>
+        <option value="peak" selected>At peak — domed, just about to fall</option>
+        <option value="past">Past peak — an hour over, sharper</option>
+      </select>
+      <p class="hintline" id="ripeHint"></p>
+    </div>
+    <div class="field">
+      <label for="retard">Cold retard <output id="retardOut">14 h</output></label>
+      <input type="range" id="retard" min="0" max="22" step="1" value="14">
+      <p class="hintline">At 4°C. Zero means straight from bench to oven — faster, blander, paler.</p>
+    </div>
+  </form>
+
+  <section class="stage">
+    <h2>Your plan</h2>
+    <p class="say">Drag the timeline sideways to shift the whole bake. Click any block or row to read
+    why that step exists. Purple blocks land in the small hours.</p>
+    <div class="tlwrap" id="tlwrap">
+      <svg id="timeline" viewBox="0 0 1000 230" role="img" aria-label="Horizontal timeline of the bake schedule; drag to shift"></svg>
+    </div>
+    <div class="tlfoot">
+      <span class="pill" id="totalPill">—</span>
+      <span class="pill" id="warnPill">—</span>
+      <span class="nudge">
+        <button type="button" data-nudge="-60">−1 h</button>
+        <button type="button" data-nudge="-15">−15 m</button>
+        <button type="button" data-nudge="15">+15 m</button>
+        <button type="button" data-nudge="60">+1 h</button>
+      </span>
+    </div>
+
+    <div class="steps">
+      <ol class="steplist" id="steplist"></ol>
+      <aside class="predict">
+        <h3>Crumb prediction</h3>
+        <p class="p-sub" id="predSub">From your temperature, hydration, ripeness and retard.</p>
+        <div class="crumbbox" id="crumbbox"></div>
+        <div class="meter"><label>Open crumb <span id="mOpenV">—</span></label><div class="track"><i id="mOpen" style="width:40%"></i></div></div>
+        <div class="meter"><label>Sourness <span id="mSourV">—</span></label><div class="track"><i id="mSour" style="width:40%"></i></div></div>
+        <div class="meter"><label>Crust colour <span id="mCrustV">—</span></label><div class="track"><i id="mCrust" style="width:40%"></i></div></div>
+        <div class="meter"><label>Ease of handling <span id="mEaseV">—</span></label><div class="track"><i id="mEase" style="width:40%"></i></div></div>
+        <p class="verdict" id="predVerdict">—</p>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<footer class="pagefoot">
+  <div class="inner">
+    <div><h3>Crumb &amp; Ember</h3><p>14b Pellet Lane. Tuesday to Saturday, 8 till sold out.</p></div>
+    <div><h3>Elsewhere</h3><ul>
+      <li><a href="index.html">The bakery</a></li>
+      <li><a href="breads.html">The ten breads</a></li>
+      <li><a href="visit.html">Visit &amp; pre-order</a></li>
+    </ul></div>
+    <div><h3>The rule of thumb</h3><p>Rate doubles per 8.3°C. If your kitchen is 8 degrees colder than
+    ours, your bulk takes twice as long. There is no way round it and no additive that fixes it.</p></div>
+  </div>
+  <p class="fine">An invented bakery, but the time–temperature model is the ordinary one: a Q₁₀ of about 2.3,
+  applied to bulk fermentation and to the starter's own rise, with small corrections for hydration and
+  inoculation ripeness. Treat it as a good first guess and then watch the dough, not the clock.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var WEEK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  /* ── bread definitions (base figures at 25°C dough) ───── */
+  var BREADS=[
+    {n:"Saturday Big Round", hyd:80, bulkBase:270, autolyse:50, folds:4, foldGap:45,
+     preshape:10, bench:30, shape:12, retard:14, mixTime:18,
+     bake1:{t:20,c:250,label:"covered, full steam"}, bake2:{t:26,c:220,label:"lid off, vent open"},
+     note:"Two kilos of dough. Everything takes longer because there is more of it."},
+    {n:"Pellet Lane Country", hyd:78, bulkBase:240, autolyse:45, folds:4, foldGap:40,
+     preshape:8, bench:25, shape:10, retard:14, mixTime:15,
+     bake1:{t:20,c:245,label:"covered, full steam"}, bake2:{t:22,c:215,label:"lid off"},
+     note:"The house loaf. The schedule everything else is a variation on."},
+    {n:"Ember Baguette", hyd:72, bulkBase:150, autolyse:30, folds:2, foldGap:45,
+     preshape:8, bench:20, shape:10, retard:2, mixTime:12,
+     bake1:{t:11,c:255,label:"heavy steam"}, bake2:{t:9,c:235,label:"steam out"},
+     note:"Short and sharp. A baguette that has been retarded overnight is a different, sadder object."},
+    {n:"Black Rye & Caraway", hyd:88, bulkBase:105, autolyse:0, folds:0, foldGap:0,
+     preshape:0, bench:0, shape:14, retard:2, mixTime:14,
+     bake1:{t:20,c:250,label:"steamed, tin covered"}, bake2:{t:45,c:180,label:"long and low"},
+     note:"No folds, no pre-shape: rye has no gluten net to build. Wet hands and a spatula."},
+    {n:"Seeded Spelt Batard", hyd:75, bulkBase:195, autolyse:35, folds:3, foldGap:40,
+     preshape:8, bench:20, shape:10, retard:12, mixTime:14,
+     bake1:{t:18,c:240,label:"covered, steam"}, bake2:{t:20,c:210,label:"uncovered"},
+     note:"Spelt over-ferments quickly. Cut bulk short rather than long if you are unsure."},
+    {n:"Slab Focaccia", hyd:90, bulkBase:135, autolyse:25, folds:4, foldGap:30,
+     preshape:0, bench:0, shape:8, retard:18, mixTime:12,
+     bake1:{t:12,c:245,label:"bottom heat, oiled tray"}, bake2:{t:10,c:225,label:"top colour"},
+     note:"Bulk in the tray, retard in the tray, dimple straight from the fridge."}
+  ];
+
+  var PRESETS=[
+    {bread:0, day:6, time:"09:30", temp:24, hyd:80, ripe:"peak", retard:14,
+     why:"How we actually do the Saturday round: mix Friday teatime, retard overnight, into Ember first thing."},
+    {bread:1, day:3, time:"18:00", temp:21, hyd:78, ripe:"peak", retard:12,
+     why:"A cool weeknight kitchen. Note how the bulk stretches once the dough drops to 21°C."},
+    {bread:2, day:5, time:"12:00", temp:26, hyd:72, ripe:"young", retard:0,
+     why:"Same day, no fridge, warm dough and a young starter — in and out inside seven hours."}
+  ];
+
+  /* ── fermentation model ───────────────────────────────── */
+  var TREF=25, Q10=2.3, DOUBLE_PER=Math.log(2)/Math.log(Q10)*10; /* ≈ 8.32°C per doubling */
+  function rate(T){ return Math.pow(2,(T-TREF)/DOUBLE_PER); }
+  function hydFactor(h){ return 1-(h-75)*0.0055; }        /* wetter ferments a touch faster */
+  function ripeFactor(r){ return r==='young'?1.22:(r==='past'?0.88:1); }
+  function starterPeak(T){ return 300*Math.pow(2,-(T-24)/DOUBLE_PER); } /* Bramwell: 5 h at 24°C */
+
+  /* ── state ────────────────────────────────────────────── */
+  var st={bread:0, day:6, outMin:9*60+30, temp:24, hyd:80, ripe:'peak', retard:14, sel:null};
+
+  var el={
+    bread:document.getElementById('bread'), day:document.getElementById('outday'),
+    time:document.getElementById('outtime'), temp:document.getElementById('temp'),
+    hyd:document.getElementById('hyd'), ripe:document.getElementById('ripe'),
+    retard:document.getElementById('retard')
+  };
+  el.bread.innerHTML=BREADS.map(function(b,i){return '<option value="'+i+'">'+b.n+'</option>';}).join('');
+
+  function absOut(){ return st.day*1440 + st.outMin; }
+
+  /* ── build the schedule, backwards ────────────────────── */
+  function build(){
+    var b=BREADS[st.bread];
+    var speed = rate(st.temp) * (1/hydFactor(st.hyd));  /* effective fermentation speed */
+    var bulk = Math.round(b.bulkBase * ripeFactor(st.ripe) / speed);
+    var bench = Math.round(b.bench * (b.bench?Math.max(0.7,Math.min(1.6,1/rate(st.temp))):0));
+    var peak = Math.round(starterPeak(st.temp) * (st.ripe==='young'?0.8:(st.ripe==='past'?1.2:1)));
+    var retardMin = st.retard*60;
+
+    var end=absOut(), steps=[];
+    function push(name, dur, note, why, kind){
+      end-=dur;
+      steps.unshift({name:name, start:end, dur:dur, note:note, why:why, kind:kind});
+    }
+    push('Bake — second stage', b.bake2.t,
+      b.bake2.c+'°C, '+b.bake2.label+'. Out when the base sounds hollow and the ears are dark.',
+      'The second stage is about colour and crust. Dropping the temperature and letting the steam go lets the sugars brown without burning the scored edges. A pale loaf is an under-baked loaf, whatever it looks like on top.','bake');
+    push('Bake — first stage', b.bake1.t,
+      b.bake1.c+'°C, '+b.bake1.label+'. Do not open the door.',
+      'Trapped steam keeps the crust soft for the first ten minutes so the loaf can spring. Every time you open the door you lose the steam and a centimetre of height.','bake');
+    if(retardMin>0){
+      push('Cold retard', retardMin,
+        'Into the fridge at 4°C, covered. '+st.retard+' hours.',
+        'Cold nearly stops the yeast but not the bacteria, so the dough gets sour without getting bigger. It also firms the dough up, which is the only reason a 90% hydration focaccia can be handled at all.','cold');
+    }
+    push('Final shape', b.shape,
+      'Tension the skin, seam down, into the banneton dusted with rice flour.',
+      'The final shape builds the surface tension that decides where the loaf opens. Too gentle and it spreads; too tight and it tears somewhere you did not choose.','shape');
+    if(b.bench>0) push('Bench rest', bench,
+      'Uncovered '+bench+' minutes, until the dough relaxes and spreads slightly.',
+      'Gluten needs to relax after pre-shaping or the final shape will fight you and tear. Cooler kitchens need longer; this figure already accounts for yours.','rest');
+    if(b.preshape>0) push('Pre-shape', b.preshape,
+      'Turn out, divide if needed, round up loosely on an unfloured bench.',
+      'Pre-shaping organises the dough into a shape that will take the final shape well. It is also your last honest look at how the bulk went.','shape');
+
+    /* bulk, with folds inside it */
+    push('Bulk fermentation', bulk,
+      bulk+' minutes at '+st.temp.toFixed(1)+'°C, with '+b.folds+' fold'+(b.folds===1?'':'s')+' inside it. Looking for about a 60–70% rise and a domed, jiggly mass.',
+      'This is the whole loaf. Rate roughly doubles for every '+DOUBLE_PER.toFixed(1)+'°C, so the same dough that takes '+Math.round(b.bulkBase*ripeFactor(st.ripe))+' minutes at 25°C takes '+bulk+' at '+st.temp.toFixed(1)+'°C. Judge by rise and feel, never by this number alone.','bulk');
+    var bulkStart=end;
+    var folds=[];
+    for(var f=1;f<=b.folds;f++){
+      var ft=bulkStart+Math.round(bulk*(f/(b.folds+1)));
+      folds.push({at:ft, n:f});
+    }
+
+    push('Mix — salt and starter', b.mixTime,
+      'Add '+Math.round(20+ (st.hyd-70))+'% starter and 2% salt, squeeze through until smooth.',
+      'Salt goes in after the autolyse because it tightens gluten and slows the yeast. Mixing to a smooth, slightly glossy dough now saves two folds later.','mix');
+    if(b.autolyse>0) push('Autolyse', b.autolyse,
+      'Flour and water only, covered, '+b.autolyse+' minutes.',
+      'Water and flour alone: the flour hydrates and enzymes start cutting the starch into sugars the yeast can use. No salt, no starter, no kneading. It buys you extensibility for free.','autolyse');
+    push('Feed the starter', peak,
+      'Feed 1:2:2 and leave at '+st.temp.toFixed(1)+'°C. It needs about '+fmtDur(peak)+' to reach '+
+        (st.ripe==='young'?'80% of full rise':(st.ripe==='past'?'an hour past peak':'peak'))+'.',
+      'The starter has the same temperature maths as the dough: Bramwell peaks in five hours at 24°C, under four at 28°C, and most of a working day at 17°C. Using it young gives a milder, slower loaf; using it past peak gives a sharper, faster one.','starter');
+
+    return {steps:steps, folds:folds, bulk:bulk, peak:peak, bench:bench, bread:b, retardMin:retardMin};
+  }
+
+  function fmtDur(m){
+    m=Math.round(m);
+    if(m<60) return m+' min';
+    var h=Math.floor(m/60), mm=m%60;
+    return h+' h'+(mm?' '+mm:'');
+  }
+  function clock(abs){
+    var day=((Math.floor(abs/1440))%7+7)%7;
+    var m=((abs%1440)+1440)%1440;
+    var hh=Math.floor(m/60), mm=Math.round(m%60);
+    return SHORT[day]+' '+(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+  }
+  function isNight(abs){
+    var m=((abs%1440)+1440)%1440;
+    return m>=23*60 || m<5.5*60;
+  }
+
+  /* ── timeline ─────────────────────────────────────────── */
+  var TLW=1000, TLH=230, PADL=8, PADR=8;
+  var COL={starter:'#c8a06a',autolyse:'#e0c08a',mix:'#d98a3e',bulk:'#e8702a',shape:'#b5702f',rest:'#cf9a5f',cold:'#6f7fb0',bake:'#8d3f16'};
+  var tlSvg=document.getElementById('timeline');
+
+  function draw(plan){
+    var s0=plan.steps[0].start, s1=plan.steps[plan.steps.length-1].start+plan.steps[plan.steps.length-1].dur;
+    var span=Math.max(60,s1-s0);
+    var x=function(t){ return PADL+(t-s0)/span*(TLW-PADL-PADR); };
+    var out='';
+
+    /* night bands */
+    var d0=Math.floor(s0/1440)-1;
+    for(var d=d0;d<=Math.floor(s1/1440)+1;d++){
+      var a=d*1440+23*60, bnd=d*1440+24*60+5.5*60;
+      if(bnd<s0||a>s1) continue;
+      var xa=x(Math.max(a,s0)), xb=x(Math.min(bnd,s1));
+      out+='<rect x="'+xa.toFixed(1)+'" y="24" width="'+Math.max(0,xb-xa).toFixed(1)+'" height="128" fill="#3d3350" opacity=".10"/>';
+    }
+    /* hour / day gridlines */
+    var stepH = span>1800?360:(span>900?180:60);
+    var t0=Math.ceil(s0/stepH)*stepH;
+    for(var t=t0;t<=s1;t+=stepH){
+      var xx=x(t);
+      var midnight=((t%1440)+1440)%1440===0;
+      out+='<path d="M'+xx.toFixed(1)+' 20 V162" stroke="'+(midnight?'#5c4630':'#c9b494')+'" stroke-width="'+(midnight?'2':'1')+'" opacity="'+(midnight?'.7':'.55')+'"/>';
+      out+='<text x="'+xx.toFixed(1)+'" y="14" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="700" fill="#8d5320">'+clock(t)+'</text>';
+    }
+
+    /* blocks */
+    plan.steps.forEach(function(s,i){
+      var xa=x(s.start), xb=x(s.start+s.dur), w=Math.max(4,xb-xa);
+      var night=isNight(s.start);
+      var col=COL[s.kind]||'#b5702f';
+      var selected = st.sel===i;
+      out+='<g class="blk" data-i="'+i+'" style="cursor:pointer">'+
+        '<rect x="'+xa.toFixed(1)+'" y="34" width="'+w.toFixed(1)+'" height="'+(s.kind==='bulk'||s.kind==='cold'?92:72)+'" rx="12" '+
+        'fill="'+col+'" opacity="'+(selected?1:.9)+'" stroke="'+(selected?'#2b2016':(night?'#4c3f74':'#5c4630'))+'" stroke-width="'+(selected?3.5:2)+'"/>';
+      if(w>62){
+        out+='<text x="'+(xa+9).toFixed(1)+'" y="54" font-family="Nunito,sans-serif" font-size="12.5" font-weight="700" fill="#fff5e6">'+
+          esc(shortName(s.name))+'</text>'+
+          '<text x="'+(xa+9).toFixed(1)+'" y="71" font-family="Nunito,sans-serif" font-size="11" fill="#ffe7c9">'+fmtDur(s.dur)+'</text>';
+      }
+      if(w>108){
+        out+='<text x="'+(xa+9).toFixed(1)+'" y="90" font-family="Fraunces,serif" font-size="13" font-weight="700" fill="#fff">'+clock(s.start)+'</text>';
+      }
+      if(night){
+        out+='<circle cx="'+(xb-12).toFixed(1)+'" cy="46" r="7" fill="#3d3350"/>'+
+             '<path d="M'+(xb-14).toFixed(1)+' 43 a5 5 0 1 0 4.6 6 a4 4 0 1 1 -4.6 -6 Z" fill="#ffe7c9"/>';
+      }
+      out+='</g>';
+    });
+
+    /* folds */
+    plan.folds.forEach(function(f){
+      var fx=x(f.at);
+      out+='<g><path d="M'+fx.toFixed(1)+' 126 v22" stroke="#2b2016" stroke-width="2"/>'+
+        '<circle cx="'+fx.toFixed(1)+'" cy="152" r="10" fill="#faf6ee" stroke="#2b2016" stroke-width="2"/>'+
+        '<text x="'+fx.toFixed(1)+'" y="156" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="700" fill="#2b2016">'+f.n+'</text></g>';
+    });
+    out+='<text x="'+PADL+'" y="180" font-family="Nunito,sans-serif" font-size="11.5" font-weight="700" fill="#5c4630">Numbered circles are stretch-and-folds during bulk</text>';
+
+    /* ruler */
+    out+='<path d="M'+PADL+' 196 H'+(TLW-PADR)+'" stroke="#5c4630" stroke-width="2"/>';
+    out+='<text x="'+PADL+'" y="216" font-family="Fraunces,serif" font-size="14" font-weight="700" fill="#5c4630">'+clock(s0)+' — start</text>';
+    out+='<text x="'+(TLW-PADR)+'" y="216" text-anchor="end" font-family="Fraunces,serif" font-size="14" font-weight="700" fill="#8d3f16">'+clock(s1)+' — out of the oven</text>';
+    out+='<text x="'+(TLW/2)+'" y="216" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12" font-weight="700" fill="#b5702f">← drag anywhere on this strip to move the whole plan →</text>';
+
+    tlSvg.innerHTML=out;
+  }
+  function shortName(n){ return n.replace(' — ',' · '); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  /* ── steps list + prediction ──────────────────────────── */
+  function renderSteps(plan){
+    var host=document.getElementById('steplist');
+    host.innerHTML=plan.steps.map(function(s,i){
+      return '<li data-i="'+i+'" data-open="'+(st.sel===i)+'"'+(isNight(s.start)?' class="night"':'')+'>'+
+        '<button class="row" type="button" aria-expanded="'+(st.sel===i)+'">'+
+          '<span class="clock">'+clock(s.start)+'</span>'+
+          '<span class="what">'+s.name+'<small>'+s.note+'</small></span>'+
+          '<span class="dur">'+fmtDur(s.dur)+'</span>'+
+        '</button>'+
+        '<div class="why"><div class="why-in"><div class="why-pad"><b>Why this step</b>'+s.why+'</div></div></div>'+
+      '</li>';
+    }).join('');
+
+    var nights=plan.steps.filter(function(s){return isNight(s.start);});
+    var total=plan.steps[plan.steps.length-1].start+plan.steps[plan.steps.length-1].dur-plan.steps[0].start;
+    document.getElementById('totalPill').textContent='Whole plan: '+fmtDur(total)+' · start '+clock(plan.steps[0].start);
+    var wp=document.getElementById('warnPill');
+    if(nights.length){
+      wp.className='pill warn';
+      wp.textContent=nights.length+' step'+(nights.length>1?'s':'')+' at an antisocial hour — '+
+        nights.map(function(s){return s.name.split(' — ')[0].toLowerCase()+' at '+clock(s.start).slice(4);}).join(', ');
+    } else {
+      wp.className='pill';
+      wp.textContent='No step lands between 23:00 and 05:30. Civilised.';
+    }
+  }
+
+  function rnd(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+  function crumbSvg(openness,seed){
+    var r=rnd(seed), S=120, cx=60, cy=60, R=52;
+    var maxR=2.2+openness*12, minR=1+openness*1.6, tries=Math.round(520-openness*190), wob=0.24+openness*0.5;
+    var cells=[], out='';
+    for(var i=0;i<tries;i++){
+      var a=r()*Math.PI*2, d=Math.sqrt(r())*(R-4);
+      var x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d;
+      var edge=1-Math.min(1,d/(R-4));
+      var rad=minR+Math.pow(r(),1.8)*(maxR-minR)*(0.35+0.65*edge);
+      if(d+rad>R-3.2) continue;
+      if(cells.some(function(c){return Math.hypot(c[0]-x,c[1]-y)<(c[2]+rad)*0.96;})) continue;
+      cells.push([x,y,rad]);
+      var pts='', n=6+Math.floor(r()*3);
+      for(var k=0;k<n;k++){
+        var aa=k/n*Math.PI*2, rr=rad*(1-wob/2+r()*wob);
+        pts+=(k?'L':'M')+(x+Math.cos(aa)*rr).toFixed(1)+' '+(y+Math.sin(aa)*rr*0.92).toFixed(1);
+      }
+      out+='<path d="'+pts+'Z"/>';
+    }
+    return '<svg viewBox="0 0 120 120" role="img" aria-label="Predicted crumb cross-section">'+
+      '<circle cx="60" cy="60" r="52" fill="#f6ecd9" stroke="#b5702f" stroke-width="'+(3.4+(1-openness)*2.4).toFixed(1)+'"/>'+
+      '<g fill="#e0cba6">'+out+'</g>'+
+      '<circle cx="60" cy="60" r="55" fill="none" stroke="#5c4630" stroke-width="2"/></svg>';
+  }
+
+  var crumbKey='';
+  function predict(plan){
+    var b=plan.bread;
+    var openness=Math.max(0,Math.min(1,(st.hyd-58)/36))*0.78
+      + Math.max(0,Math.min(1,(st.temp-18)/12))*0.14
+      + (st.ripe==='past'?0.05:(st.ripe==='young'?-0.03:0))
+      + (b.folds>=3?0.05:0);
+    openness=Math.max(0.04,Math.min(1,openness));
+    var sour=Math.max(0,Math.min(1, st.retard/22*0.62 + (st.ripe==='past'?0.24:(st.ripe==='young'?0.02:0.12)) + (b.n.indexOf('Rye')>-1?0.16:0) ));
+    var crust=Math.max(0,Math.min(1, (b.bake1.c-200)/70*0.5 + (b.bake2.t/40)*0.3 + st.retard/22*0.2 ));
+    var ease=Math.max(0,Math.min(1, 1 - (st.hyd-60)/34*0.8 + (st.retard>6?0.22:0) - (st.temp>27?0.12:0) ));
+
+    var key=st.bread+'/'+st.hyd+'/'+st.temp+'/'+st.ripe+'/'+st.retard;
+    if(key!==crumbKey){
+      crumbKey=key;
+      document.getElementById('crumbbox').innerHTML=
+        crumbSvg(openness, 1000+Math.round(st.hyd*7+st.temp*13+st.retard*3+st.bread*97));
+    }
+    function set(id,v,words){
+      document.getElementById('m'+id).style.width=(v*100).toFixed(0)+'%';
+      document.getElementById('m'+id+'V').textContent=words;
+    }
+    set('Open',openness, openness<0.3?'tight':(openness<0.52?'even':(openness<0.72?'open':(openness<0.88?'wild':'cavernous'))));
+    set('Sour',sour, sour<0.25?'mild, milky':(sour<0.5?'gentle tang':(sour<0.75?'properly sour':'sharp, vinegary')));
+    set('Crust',crust, crust<0.3?'pale gold':(crust<0.55?'deep gold':(crust<0.8?'mahogany':'nearly black at the ears')));
+    set('Ease',ease, ease<0.25?'a fight':(ease<0.5?'slack, needs nerve':(ease<0.75?'manageable':'easy, forgiving')));
+
+    var v='';
+    if(st.temp<20) v+='At '+st.temp.toFixed(1)+'°C the bulk stretches to '+fmtDur(plan.bulk)+' — nearly '+
+      (plan.bulk/BREADS[st.bread].bulkBase).toFixed(1)+'× the 25°C figure. ';
+    else if(st.temp>27) v+='At '+st.temp.toFixed(1)+'°C this moves fast: '+fmtDur(plan.bulk)+' of bulk and no time to be distracted. ';
+    else v+='Bulk works out at '+fmtDur(plan.bulk)+'. ';
+    if(st.hyd>=86) v+='At '+st.hyd+'% you are handling batter with ambition — wet hands, a scraper, and shape it cold. ';
+    else if(st.hyd<=66) v+='At '+st.hyd+'% the dough is stiff and biddable, and the crumb will be close and sandwich-ish. ';
+    if(st.retard===0) v+='No retard means less acid and a paler crust: bake it a shade longer than you think.';
+    else if(st.retard>=18) v+='An '+st.retard+'-hour retard is right at the edge — expect real sourness and a slightly weaker rise.';
+    else v+='A '+st.retard+'-hour retard gives you the flavour and, more usefully, a dough that shapes and scores cleanly.';
+    document.getElementById('predVerdict').textContent=v;
+    document.getElementById('predSub').textContent=BREADS[st.bread].n+' at '+st.hyd+'% · '+st.temp.toFixed(1)+'°C · '+
+      (st.ripe==='young'?'young starter':(st.ripe==='past'?'past-peak starter':'starter at peak'))+' · '+st.retard+' h cold.';
+  }
+
+  /* ── render everything ────────────────────────────────── */
+  var plan=null;
+  function render(){
+    plan=build();
+    draw(plan);
+    renderSteps(plan);
+    predict(plan);
+    document.getElementById('tempHint').textContent=
+      'Rate ×'+rate(st.temp).toFixed(2)+' against 25°C. '+(st.temp<20?'Cold kitchen — be patient.':(st.temp>27?'Hot — watch it, do not leave the room.':'Comfortable.'));
+    document.getElementById('hydHint').textContent=
+      st.hyd>=85?'Very wet. Bulk in a tub, shape with a scraper.':(st.hyd<=68?'Firm dough. Easy to shape, tighter crumb.':'A normal working dough.');
+    document.getElementById('ripeHint').textContent=
+      st.ripe==='young'?'Milder and slower: bulk runs about 22% longer.':
+      (st.ripe==='past'?'Sharper and faster: bulk runs about 12% shorter, flavour more acetic.':
+       'The standard. Domed, smells of yoghurt and apple.');
+  }
+
+  /* ── inputs ───────────────────────────────────────────── */
+  el.bread.addEventListener('change',function(){ st.bread=+el.bread.value; applyBreadDefaults(); render(); clearPreset(); });
+  function applyBreadDefaults(){
+    var b=BREADS[st.bread];
+    st.hyd=b.hyd; el.hyd.value=b.hyd; document.getElementById('hydOut').textContent=b.hyd+'%';
+    st.retard=b.retard; el.retard.value=b.retard; document.getElementById('retardOut').textContent=b.retard+' h';
+  }
+  el.day.addEventListener('change',function(){ st.day=+el.day.value; render(); clearPreset(); });
+  el.time.addEventListener('change',function(){
+    var p=el.time.value.split(':'); if(p.length<2) return;
+    st.outMin=(+p[0])*60+(+p[1]); render(); clearPreset();
+  });
+  el.temp.addEventListener('input',function(){ st.temp=+el.temp.value; document.getElementById('tempOut').textContent=st.temp.toFixed(1)+'°C'; render(); clearPreset(); });
+  el.hyd.addEventListener('input',function(){ st.hyd=+el.hyd.value; document.getElementById('hydOut').textContent=st.hyd+'%'; render(); clearPreset(); });
+  el.ripe.addEventListener('change',function(){ st.ripe=el.ripe.value; render(); clearPreset(); });
+  el.retard.addEventListener('input',function(){ st.retard=+el.retard.value; document.getElementById('retardOut').textContent=st.retard+' h'; render(); clearPreset(); });
+
+  function clearPreset(){ document.querySelectorAll('.pre').forEach(function(b){b.setAttribute('aria-pressed','false');}); }
+  document.querySelectorAll('.pre').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var p=PRESETS[+btn.dataset.preset];
+      st.bread=p.bread; st.day=p.day; st.temp=p.temp; st.hyd=p.hyd; st.ripe=p.ripe; st.retard=p.retard;
+      var t=p.time.split(':'); st.outMin=(+t[0])*60+(+t[1]);
+      el.bread.value=p.bread; el.day.value=p.day; el.time.value=p.time;
+      el.temp.value=p.temp; el.hyd.value=p.hyd; el.ripe.value=p.ripe; el.retard.value=p.retard;
+      document.getElementById('tempOut').textContent=p.temp.toFixed(1)+'°C';
+      document.getElementById('hydOut').textContent=p.hyd+'%';
+      document.getElementById('retardOut').textContent=p.retard+' h';
+      clearPreset(); btn.setAttribute('aria-pressed','true');
+      st.sel=null;
+      render();
+      document.getElementById('predVerdict').textContent=p.why+' '+document.getElementById('predVerdict').textContent;
+    });
+  });
+
+  /* ── drag the timeline ────────────────────────────────── */
+  var wrap=document.getElementById('tlwrap'), drag=false, lastX=0, minPerPx=1;
+  wrap.addEventListener('pointerdown',function(e){
+    drag=true; lastX=e.clientX; wrap.classList.add('drag');
+    wrap.setPointerCapture(e.pointerId);
+    var s0=plan.steps[0].start, s1=plan.steps[plan.steps.length-1].start+plan.steps[plan.steps.length-1].dur;
+    minPerPx=(s1-s0)/wrap.getBoundingClientRect().width;
+  });
+  wrap.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var dx=e.clientX-lastX;
+    if(Math.abs(dx)<1) return;
+    lastX=e.clientX;
+    shift(dx*minPerPx);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    wrap.addEventListener(ev,function(){ if(drag){drag=false;wrap.classList.remove('drag');snap();} });
+  });
+  var acc=0;
+  function shift(mins){
+    acc+=mins;
+    var whole=Math.trunc(acc);
+    if(!whole) return;
+    acc-=whole;
+    var abs=absOut()+whole;
+    setOut(abs);
+  }
+  function setOut(abs){
+    var day=((Math.floor(abs/1440))%7+7)%7;
+    st.day=day; st.outMin=((abs%1440)+1440)%1440;
+    el.day.value=String(day);
+    var hh=Math.floor(st.outMin/60), mm=Math.round(st.outMin%60);
+    el.time.value=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+    render();
+  }
+  function snap(){
+    var abs=absOut();
+    setOut(Math.round(abs/5)*5);
+  }
+  document.querySelectorAll('[data-nudge]').forEach(function(b){
+    b.addEventListener('click',function(){ setOut(absOut()+ +b.dataset.nudge); });
+  });
+
+  /* keyboard nudge */
+  document.addEventListener('keydown',function(e){
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if(e.key==='ArrowLeft'){ setOut(absOut()-15); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ setOut(absOut()+15); e.preventDefault(); }
+  });
+
+  /* select a step */
+  tlSvg.addEventListener('click',function(e){
+    var g=e.target.closest('.blk'); if(!g) return;
+    st.sel = st.sel===+g.dataset.i ? null : +g.dataset.i;
+    render();
+    var li=document.querySelector('#steplist li[data-i="'+g.dataset.i+'"]');
+    if(li && st.sel!==null) li.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  document.getElementById('steplist').addEventListener('click',function(e){
+    var row=e.target.closest('.row'); if(!row) return;
+    var li=row.closest('li');
+    st.sel = st.sel===+li.dataset.i ? null : +li.dataset.i;
+    render();
+  });
+
+  applyBreadDefaults();
+  el.temp.value=24; st.temp=24; document.getElementById('tempOut').textContent='24.0°C';
+  render();
+})();
+</script>
+</body>
+</html>

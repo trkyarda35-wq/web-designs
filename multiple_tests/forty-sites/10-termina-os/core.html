@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORE — TERMINA//OS v3.4 · Hadley Pile-3 Diagnostics</title>
+<meta name="description" content="Hadley Pile-3 reactor diagnostics and power allocation bus. 100 units, three subsystems, one xenon floor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b08; --bg2:#0b110c; --grn:#7dff9b; --grn-d:#3f8f5b; --grn-dd:#1e4530;
+  --amb:#ffb347; --red:#ff6b5e; --scan:rgba(0,0,0,.30);
+  --glow1:rgba(125,255,155,.42); --glow2:rgba(125,255,155,.14);
+  --vigtint:rgba(125,255,155,.05);
+  --mono:"Share Tech Mono",ui-monospace,"Courier New",monospace;
+  --disp:"VT323","Share Tech Mono",monospace;
+}
+/* ALARM CHANNEL — the whole phosphor gun swings to amber */
+body.alarm{
+  --grn:#ffb347; --grn-d:#a97430; --grn-dd:#4c3111;
+  --amb:#ff6b5e;
+  --glow1:rgba(255,179,71,.42); --glow2:rgba(255,179,71,.16);
+  --vigtint:rgba(255,179,71,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--grn);
+  font-family:var(--mono);font-size:15px;line-height:1.42;
+  text-shadow:0 0 5px var(--glow1),0 0 14px var(--glow2);
+  overflow:hidden;transition:color .35s linear;
+}
+#scanlines{position:fixed;inset:0;z-index:9000;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, var(--scan) 3px, var(--scan) 4px)}
+#vig{position:fixed;inset:0;z-index:9001;pointer-events:none;
+  background:radial-gradient(ellipse at center, var(--vigtint) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%);
+  animation:flicker 5.5s infinite steps(1)}
+@keyframes flicker{0%,97%{opacity:1}97.5%{opacity:.86}98%{opacity:1}98.6%{opacity:.9}99.2%{opacity:1}}
+#alarmedge{position:fixed;inset:0;z-index:8999;pointer-events:none;opacity:0;
+  box-shadow:inset 0 0 0 2px var(--amb), inset 0 0 60px rgba(255,107,94,.20);transition:opacity .3s}
+body.alarm #alarmedge{opacity:1;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.42}50%{opacity:1}}
+a{color:var(--amb);text-decoration:none;border-bottom:1px dotted currentColor}
+a:hover{color:var(--bg);background:var(--amb);text-shadow:none}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--grn);color:var(--bg);text-shadow:none}
+.dim{color:var(--grn-d)}.amb{color:var(--amb)}
+@keyframes bl{50%{opacity:0}}
+.blink{animation:bl 1.05s steps(1) infinite}
+
+#rail{position:fixed;top:0;left:0;right:0;height:30px;z-index:500;
+  display:flex;align-items:center;gap:14px;padding:0 10px;
+  border-bottom:1px solid var(--grn-dd);background:linear-gradient(var(--bg2),#070a07);font-size:13px}
+#rail .os{color:var(--grn);letter-spacing:.06em}
+#rail .os b{color:var(--amb);font-weight:normal}
+#rail nav{display:flex;gap:2px;margin-left:auto}
+#rail nav a{border:1px solid transparent;padding:2px 9px;border-bottom:0;color:var(--grn-d);letter-spacing:.08em}
+#rail nav a:hover{color:var(--grn);background:none;border-color:var(--grn-dd)}
+#rail nav a[aria-current="page"]{color:var(--bg);background:var(--grn);text-shadow:none}
+@media(max-width:700px){#rail .sep{display:none}#rail nav a{padding:2px 6px;font-size:12px}}
+
+#page{position:absolute;top:30px;left:0;right:0;bottom:26px;overflow-y:auto;overflow-x:hidden}
+#page::-webkit-scrollbar{width:10px}
+#page::-webkit-scrollbar-thumb{background:var(--grn-dd)}
+
+/* ---------- status banner ---------- */
+#banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 14px;
+  border-bottom:1px solid var(--grn-d);background:linear-gradient(180deg,#0a0f0a,#070a07)}
+#bigstate{font-family:var(--disp);font-size:clamp(38px,6vw,62px);line-height:.82;letter-spacing:.02em;color:var(--amb)}
+body:not(.alarm) #bigstate{color:var(--grn)}
+#bannermeta{display:flex;gap:22px;flex-wrap:wrap;font-size:13px}
+#bannermeta div{border-left:1px solid var(--grn-dd);padding-left:12px}
+#bannermeta .k{color:var(--grn-dd);font-size:11.5px;letter-spacing:.14em;display:block}
+#bannermeta .v{font-family:var(--disp);font-size:24px;line-height:1}
+#faultline{width:100%;font-size:13px;color:var(--amb);min-height:1.3em}
+
+/* ---------- main grid ---------- */
+#main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:0}
+#left{border-right:1px solid var(--grn-dd);min-width:0}
+.panel{border-bottom:1px solid var(--grn-dd);padding:9px 14px 14px}
+.phead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.phead h2{font-family:var(--disp);font-size:24px;letter-spacing:.05em;margin:0;font-weight:normal}
+.phead .n{color:var(--grn-dd);font-size:11.5px;letter-spacing:.14em}
+.phead .r{margin-left:auto;color:var(--grn-d);font-size:12px}
+
+/* schematic */
+#schem{width:100%;height:auto;display:block;max-height:340px}
+#schem .wire{fill:none;stroke:var(--grn-dd);stroke-width:1.4}
+#schem .flow{fill:none;stroke:var(--grn);stroke-width:1.8;stroke-dasharray:7 11;opacity:.9;
+  animation:dash 1.4s linear infinite}
+#schem .flow.slow{animation-duration:2.9s;opacity:.5}
+#schem .flow.fast{animation-duration:.7s}
+@keyframes dash{to{stroke-dashoffset:-36}}
+#schem .vessel{fill:rgba(125,255,155,.05);stroke:var(--grn-d);stroke-width:1.4}
+#schem .box{fill:#070a07;stroke:var(--grn-d);stroke-width:1.3}
+#schem .box.bad{stroke:var(--amb);fill:rgba(255,179,71,.09)}
+#schem .box.hot{stroke:var(--red);fill:rgba(255,107,94,.10)}
+#schem text{font-family:var(--mono);fill:var(--grn-d);font-size:9.5px;letter-spacing:.06em}
+#schem text.lab{fill:var(--grn);font-size:10.5px}
+#schem text.val{font-family:var(--disp);font-size:16px;fill:var(--amb)}
+#schem .rods rect{fill:var(--grn-d)}
+#schem .box.hi{stroke-width:3}
+
+/* gauges */
+#gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+.gauge{border:1px solid var(--grn-dd);padding:6px 8px 4px;position:relative}
+.gauge.warn{border-color:var(--amb)}
+.gauge.crit{border-color:var(--red)}
+.gauge .gk{font-size:11px;letter-spacing:.12em;color:var(--grn-dd)}
+.gauge svg{display:block;width:100%;height:62px;margin:2px 0 -6px}
+.gauge .arcbg{fill:none;stroke:var(--grn-dd);stroke-width:7}
+.gauge .arcfg{fill:none;stroke:var(--grn);stroke-width:7;transition:stroke-dasharray .3s linear}
+.gauge.warn .arcfg{stroke:var(--amb)}
+.gauge.crit .arcfg{stroke:var(--red)}
+.gauge .gv{font-family:var(--disp);font-size:31px;line-height:.9}
+.gauge .gu{font-size:11px;color:var(--grn-dd);letter-spacing:.1em}
+.gauge .gl{position:absolute;right:8px;top:6px;font-size:10.5px;color:var(--grn-dd)}
+
+/* trend */
+#trend{margin:0;font-size:11.5px;line-height:1.1;white-space:pre;overflow-x:auto;color:var(--grn-d)}
+
+/* event log */
+#logwrap{height:260px;overflow-y:auto;border:1px solid var(--grn-dd);padding:4px 8px;font-size:12.5px}
+#logwrap::-webkit-scrollbar{width:9px}
+#logwrap::-webkit-scrollbar-thumb{background:var(--grn-dd)}
+.ev{display:flex;gap:8px;border-bottom:1px dotted var(--grn-dd);padding:1px 0;white-space:pre-wrap}
+.ev .ts{color:var(--grn-dd);white-space:nowrap}
+.ev .sv{width:5.5ch;flex:none}
+.ev.i .sv{color:var(--grn-d)}
+.ev.w .sv,.ev.w .tx{color:var(--amb)}
+.ev.e .sv,.ev.e .tx{color:var(--red)}
+.ev.k .sv,.ev.k .tx{color:var(--grn)}
+.ev .tx{color:var(--grn-d)}
+#logfilter{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+#logfilter button{border:1px solid var(--grn-dd);padding:1px 9px;font-size:11.5px;color:var(--grn-dd);letter-spacing:.08em}
+#logfilter button[aria-pressed="true"]{background:var(--grn-d);color:#061006;text-shadow:none;border-color:var(--grn-d)}
+#logfilter button:hover{color:var(--grn)}
+
+/* ---------- allocator ---------- */
+#alloc{padding:10px 14px 26px}
+#budget{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+#budgetbar{flex:1;min-width:220px;height:22px;border:1px solid var(--grn-d);display:flex;position:relative;background:#060906}
+#budgetbar i{display:block;height:100%;transition:width .18s linear}
+#budgetbar .s1{background:rgba(125,255,155,.55)}
+#budgetbar .s2{background:rgba(125,255,155,.34)}
+#budgetbar .s3{background:rgba(125,255,155,.18)}
+body.alarm #budgetbar .s1{background:rgba(255,179,71,.55)}
+body.alarm #budgetbar .s2{background:rgba(255,179,71,.34)}
+body.alarm #budgetbar .s3{background:rgba(255,179,71,.18)}
+#floor{position:absolute;top:-3px;bottom:-3px;left:94%;width:1px;background:var(--amb)}
+#floorlab{position:absolute;left:94%;top:-16px;font-size:10.5px;color:var(--amb);transform:translateX(-50%);white-space:nowrap}
+#budgettot{font-family:var(--disp);font-size:32px;line-height:.9;min-width:5ch;text-align:right}
+
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px}
+.sl{border:1px solid var(--grn-dd);padding:8px 11px 11px}
+.sl.hot{border-color:var(--amb)}
+.sl.ok{border-color:var(--grn-d)}
+.sl .top{display:flex;align-items:baseline;gap:8px}
+.sl .nm{letter-spacing:.1em;font-size:13px}
+.sl .num{margin-left:auto;font-family:var(--disp);font-size:30px;line-height:.9;color:var(--amb)}
+.sl.ok .num{color:var(--grn)}
+.sl .rule{font-size:11.5px;color:var(--grn-dd);margin:1px 0 4px}
+.sl .state{font-size:12px;min-height:1.3em}
+.sl .state.bad{color:var(--amb)}
+.sl .state.good{color:var(--grn-d)}
+.track{position:relative;height:26px}
+.track input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:none;margin:0;position:relative;z-index:2}
+.track input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--grn-dd)}
+.track input[type=range]::-moz-range-track{height:6px;background:var(--grn-dd)}
+.track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:24px;margin-top:-9px;background:var(--amb);border:0}
+.track input[type=range]::-moz-range-thumb{width:12px;height:24px;background:var(--amb);border:0;border-radius:0}
+.zone{position:absolute;top:10px;height:6px;background:rgba(125,255,155,.22);pointer-events:none;z-index:1}
+body.alarm .zone{background:rgba(255,179,71,.20)}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--grn-dd);margin-top:-2px}
+
+#tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#tools button{border:1px solid var(--grn-dd);padding:3px 11px;color:var(--grn-d);letter-spacing:.08em;font-size:12.5px}
+#tools button:hover{color:var(--grn);border-color:var(--grn-d)}
+#note{margin-top:12px;border-left:2px solid var(--grn-d);padding:4px 0 4px 12px;white-space:pre-wrap;
+  font-size:12.5px;color:var(--grn-d);display:none;max-width:80ch}
+#note.on{display:block}
+#unlock{margin-top:16px;border:1px solid var(--grn);max-width:82ch;display:none}
+#unlock.on{display:block;animation:pop .5s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#unlock h3{margin:0;padding:4px 12px;background:var(--grn);color:#061006;text-shadow:none;font-size:13px;letter-spacing:.14em;font-weight:normal}
+#unlock .ub{padding:11px 14px 14px;font-size:13.5px}
+#unlock .ub p{margin:0 0 9px}
+#unlock .links{display:flex;gap:8px;flex-wrap:wrap}
+#unlock .links a{border:1px solid var(--amb);padding:3px 10px;letter-spacing:.08em;font-size:12.5px}
+
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:26px;z-index:500;display:flex;align-items:center;gap:10px;
+  padding:0 8px;border-top:1px solid var(--grn-dd);background:linear-gradient(#070a07,var(--bg2));font-size:12.5px;overflow:hidden}
+#taskbar .k{color:var(--grn-dd)}
+#tele{margin-left:auto;display:flex;gap:14px;color:var(--grn-d);white-space:nowrap}
+#tele b{font-weight:normal;color:var(--grn)}
+@media(max-width:820px){#tele .opt{display:none}}
+
+@media(max-width:960px){
+  #main{grid-template-columns:1fr}
+  #left{border-right:0}
+  #logwrap{height:210px}
+}
+@media (prefers-reduced-motion:reduce){
+  #vig{animation:none}#schem .flow{animation:none}
+  body.alarm #alarmedge{animation:none;opacity:1}
+  #unlock.on{animation:none}.blink{animation:none}
+  *{transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body class="alarm">
+<div id="scanlines" aria-hidden="true"></div>
+<div id="vig" aria-hidden="true"></div>
+<div id="alarmedge" aria-hidden="true"></div>
+
+<header id="rail">
+  <span class="os">TERMINA<b>//</b>OS v3.4</span>
+  <span class="sep dim">│</span>
+  <span class="dim sep">HADLEY PILE-3 &#183; REACTOR HALL &#183; DECK &#8722;2</span>
+  <nav aria-label="Main">
+    <a href="index.html">DESKTOP</a>
+    <a href="files.html">FILES</a>
+    <a href="comms.html">COMMS</a>
+    <a href="core.html" aria-current="page">CORE</a>
+  </nav>
+</header>
+
+<main id="page">
+
+  <div id="banner" aria-live="off">
+    <div>
+      <div class="dim" style="font-size:11.5px;letter-spacing:.16em">PILE STATE</div>
+      <div id="bigstate">DEGRADED</div>
+    </div>
+    <div id="bannermeta">
+      <div><span class="k">ALLOCATED</span><span class="v" id="m-alloc">88</span><span class="dim"> / 100</span></div>
+      <div><span class="k">XENON FLOOR</span><span class="v">94</span></div>
+      <div><span class="k">STABLE FOR</span><span class="v" id="m-stable">0</span><span class="dim"> s</span></div>
+      <div><span class="k">SIM CLOCK</span><span class="v" id="m-simclock">22:07:00</span></div>
+    </div>
+    <div id="faultline" role="status" aria-live="polite">&#9632; 3 ACTIVE FAULTS — reactor hall alarm asserted.</div>
+  </div>
+
+  <div id="main">
+    <div id="left">
+
+      <section class="panel" aria-labelledby="h-schem">
+        <div class="phead">
+          <h2 id="h-schem">PRIMARY LOOP</h2>
+          <span class="n">PILE-3 &#183; PRESSURISED HELIUM &#183; LOOP A/B</span>
+          <span class="r" id="loopstate">CIRCULATING</span>
+        </div>
+        <svg id="schem" viewBox="0 0 640 300" role="img" aria-label="Schematic of the Hadley Pile-3 primary coolant loop, heat exchanger, turbine and the three power buses">
+          <!-- core vessel -->
+          <rect class="vessel" x="34" y="86" width="118" height="128"/>
+          <g class="rods">
+            <rect x="52" y="102" width="6" height="96"/><rect x="68" y="102" width="6" height="96"/>
+            <rect x="84" y="102" width="6" height="96"/><rect x="100" y="102" width="6" height="96"/>
+            <rect x="116" y="102" width="6" height="96"/><rect x="132" y="96" width="6" height="102" id="rod6"/>
+          </g>
+          <text class="lab" x="34" y="78">PILE-3 CORE VESSEL</text>
+          <text x="34" y="230">GRAPHITE / He 4.1 MPa</text>
+          <text class="val" x="34" y="252" id="s-coretemp">318.4 °C</text>
+
+          <!-- hot leg -->
+          <path class="wire" d="M152 110 H262"/>
+          <path class="flow fast" id="f-hot" d="M152 110 H262"/>
+          <text x="176" y="102">HOT LEG A</text>
+          <!-- cold leg -->
+          <path class="wire" d="M262 190 H152"/>
+          <path class="flow" id="f-cold" d="M262 190 H152"/>
+          <text x="176" y="205">COLD LEG B</text>
+
+          <!-- heat exchanger -->
+          <rect class="box" x="262" y="86" width="92" height="128" id="bx-hx"/>
+          <path class="wire" d="M276 100 v100 M292 100 v100 M308 100 v100 M324 100 v100 M340 100 v100"/>
+          <text class="lab" x="262" y="78">EXCHANGER</text>
+          <text x="262" y="230" id="s-flow">— L/s</text>
+
+          <!-- turbine + generator -->
+          <path class="wire" d="M354 150 H400"/>
+          <path class="flow fast" d="M354 150 H400"/>
+          <polygon class="box" points="400,110 448,132 448,168 400,190"/>
+          <circle class="box" cx="484" cy="150" r="26"/>
+          <path class="wire" d="M448 150 H458"/>
+          <text class="lab" x="398" y="102">TURBINE</text>
+          <text x="462" y="196">ALTERNATOR</text>
+          <text class="val" x="440" y="90" id="s-mw">1.84 MW</text>
+
+          <!-- bus -->
+          <path class="wire" d="M510 150 H560 V44 M560 150 H600 M560 150 V256"/>
+          <path class="flow" id="f-bus" d="M510 150 H560"/>
+
+          <rect class="box" x="560" y="26" width="76" height="34" id="bx-life"/>
+          <text class="lab" x="566" y="40">LIFE SUP</text>
+          <text class="val" x="566" y="55" id="s-life">34</text>
+
+          <rect class="box" x="560" y="133" width="76" height="34" id="bx-cont"/>
+          <text class="lab" x="566" y="147">CONTAIN</text>
+          <text class="val" x="566" y="162" id="s-cont">28</text>
+
+          <rect class="box" x="560" y="240" width="76" height="34" id="bx-comms"/>
+          <text class="lab" x="566" y="254">COMMS</text>
+          <text class="val" x="566" y="269" id="s-comms">26</text>
+
+          <text x="510" y="142">BUS 1</text>
+        </svg>
+      </section>
+
+      <section class="panel" aria-labelledby="h-g">
+        <div class="phead">
+          <h2 id="h-g">INSTRUMENTS</h2>
+          <span class="n">SAMPLED 1.4 s &#183; 4 CHANNELS</span>
+        </div>
+        <div id="gauges"></div>
+        <pre id="trend" aria-label="Core temperature trend, last 52 samples"></pre>
+      </section>
+    </div>
+
+    <div id="right">
+      <section class="panel" aria-labelledby="h-log">
+        <div class="phead">
+          <h2 id="h-log">EVENT LOG</h2>
+          <span class="n">pile3-linkd</span>
+          <span class="r" id="evcount">0 events</span>
+        </div>
+        <div id="logfilter">
+          <button data-f="all" aria-pressed="true">ALL</button>
+          <button data-f="w" aria-pressed="false">WARN</button>
+          <button data-f="e" aria-pressed="false">FAULT</button>
+          <button data-f="k" aria-pressed="false">RECOVERY</button>
+        </div>
+        <div id="logwrap" role="log" aria-live="off" aria-label="Reactor event log"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-brief" style="border-bottom:0">
+        <div class="phead"><h2 id="h-brief">SHIFT ORDER</h2><span class="n">M. OKONKWO</span></div>
+        <p style="margin:0 0 8px;font-size:13px" class="dim">The pile hands you exactly <b class="amb">100 units</b>. It does not care
+        what you do with them, but it will not run <b>DEGRADED</b> quietly, and Meridian's flight
+        is on the pad in nine hours.</p>
+        <p style="margin:0;font-size:13px" class="dim">Spend at least 94. Never spend more than 100.
+        Respect the three limits below the sliders. There is at least one allocation that satisfies
+        every constraint at once — Okonkwo has written it down nowhere, on purpose.</p>
+      </section>
+    </div>
+  </div>
+
+  <section id="alloc" aria-labelledby="h-alloc">
+    <div class="phead">
+      <h2 id="h-alloc">POWER ALLOCATION BUS</h2>
+      <span class="n">/sys/boot.cfg &#183; budget.power 100</span>
+      <span class="r" id="allocstate">UNBALANCED</span>
+    </div>
+
+    <div id="budget">
+      <div id="budgetbar" role="img" aria-label="Power budget usage bar">
+        <i class="s1" id="bb-life" style="width:34%"></i>
+        <i class="s2" id="bb-cont" style="width:28%"></i>
+        <i class="s3" id="bb-comms" style="width:26%"></i>
+        <span id="floor"></span><span id="floorlab">XENON FLOOR 94</span>
+      </div>
+      <span id="budgettot">88</span>
+      <span class="dim" style="font-size:12px">units drawn<br>of 100 available</span>
+    </div>
+
+    <div class="sliders">
+      <div class="sl" id="sl-life">
+        <div class="top"><span class="nm">LIFE SUPPORT</span><span class="num" id="n-life">34</span></div>
+        <div class="rule">MIN 42 &#183; scrubber banks A/B, heat trace, 6 souls</div>
+        <div class="track"><span class="zone" id="z-life"></span>
+          <input type="range" id="r-life" min="0" max="60" step="1" value="34" aria-label="Life support allocation, units">
+        </div>
+        <div class="ticks"><span>0</span><span>30</span><span>60</span></div>
+        <div class="state bad" id="st-life">BELOW MINIMUM — scrubbers falling behind</div>
+      </div>
+
+      <div class="sl" id="sl-cont">
+        <div class="top"><span class="nm">CONTAINMENT FIELD</span><span class="num" id="n-cont">28</span></div>
+        <div class="rule">MIN 30 &#183; MAX 38 &#183; coolant loop cannot take the transient</div>
+        <div class="track"><span class="zone" id="z-cont"></span>
+          <input type="range" id="r-cont" min="0" max="60" step="1" value="28" aria-label="Containment field allocation, units">
+        </div>
+        <div class="ticks"><span>0</span><span>30</span><span>60</span></div>
+        <div class="state bad" id="st-cont">BELOW MINIMUM — field margin negative</div>
+      </div>
+
+      <div class="sl" id="sl-comms">
+        <div class="top"><span class="nm">COMMS ARRAY</span><span class="num" id="n-comms">26</span></div>
+        <div class="rule">MIN 24 &#183; MAX 30 &#183; above 30 it hashes the flux telemetry</div>
+        <div class="track"><span class="zone" id="z-comms"></span>
+          <input type="range" id="r-comms" min="0" max="60" step="1" value="26" aria-label="Comms array allocation, units">
+        </div>
+        <div class="ticks"><span>0</span><span>30</span><span>60</span></div>
+        <div class="state good" id="st-comms">WITHIN BAND</div>
+      </div>
+    </div>
+
+    <div id="tools">
+      <button id="b-note">OKONKWO&#8217;S NOTE &#183; /crew/okonkwo/notes.txt</button>
+      <button id="b-restore">RESTORE 88/100 (as found)</button>
+      <button id="b-clearlog">CLEAR LOG</button>
+    </div>
+    <pre id="note"></pre>
+
+    <div id="unlock">
+      <h3 id="u-h">■ ROUTING ACCEPTED — PILE STATE NOMINAL</h3>
+      <div class="ub" id="u-b"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="taskbar">
+  <span class="k">SLIDERS</span> <span class="dim">← → to trim by one unit</span>
+  <div id="tele">
+    <span class="opt">CORE <b id="t-core">318.4°C</b></span>
+    <span class="opt">FLUX <b id="t-flux">2.41e12</b></span>
+    <span class="opt">CONTAIN <b id="t-int">—</b></span>
+    <span>PWR <b id="t-pwr">DEGRADED</b></span>
+    <span><b id="t-clock">--:--:--</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   1. CONSTRAINTS — lifted verbatim from /crew/okonkwo/notes.txt
+   ========================================================= */
+var LIMITS={
+  life :{min:42, max:60, label:'LIFE SUPPORT'},
+  cont :{min:30, max:38, label:'CONTAINMENT FIELD'},
+  comms:{min:24, max:30, label:'COMMS ARRAY'}
+};
+var TOTAL_MIN=94, TOTAL_MAX=100;
+var START={life:34, cont:28, comms:26};
+var alloc={life:34, cont:28, comms:26};
+
+var NOTE_TEXT='Power routing, plain language, for whoever is on shift when I am not:\n\n'+
+'The pile gives you 100 units. You must spend between 94 and 100 of them\n'+
+'or the xenon builds and the state drops to DEGRADED.\n\n'+
+'LIFE SUPPORT      needs 42 or more. Below that the scrubbers fall behind.\n'+
+'CONTAINMENT FIELD needs 30 or more, and never above 38 — the coolant\n'+
+'                  loop cannot take the transient.\n'+
+'COMMS ARRAY       needs 24 or more, and never above 30 — above 30 it puts\n'+
+'                  RF hash into the flux telemetry and nobody can read it.\n\n'+
+'There is a combination that satisfies all of that. Find it before you\n'+
+'call me. — M.O.';
+
+/* =========================================================
+   2. SIMULATION STATE
+   ========================================================= */
+var SIM={
+  core:318.4, flow:43.2, mw:1.84, integrity:71.0, flux:2.41,
+  hist:[], stableTicks:0, solved:false, tick:0,
+  clock:{h:22,m:7,s:0}
+};
+for(var i=0;i<52;i++) SIM.hist.push(318+Math.sin(i/6)*2.2+Math.random()*1.2);
+
+function total(){ return alloc.life+alloc.cont+alloc.comms; }
+
+function faults(){
+  var f=[];
+  if(alloc.life  < LIMITS.life.min)  f.push({id:'LIFE_LOW', sv:'FAULT', cls:'e', t:'LIFE SUPPORT '+alloc.life+' UNITS — below minimum 42. Scrubber bank A cannot hold CO₂ for six souls.'});
+  if(alloc.cont  < LIMITS.cont.min)  f.push({id:'CONT_LOW', sv:'FAULT', cls:'e', t:'CONTAINMENT FIELD '+alloc.cont+' UNITS — below minimum 30. Field margin negative, vessel unshielded.'});
+  if(alloc.cont  > LIMITS.cont.max)  f.push({id:'CONT_HIGH',sv:'WARN',  cls:'w', t:'CONTAINMENT FIELD '+alloc.cont+' UNITS — above 38. Coolant loop B taking the transient; seal will not hold a second winter.'});
+  if(alloc.comms < LIMITS.comms.min) f.push({id:'COMM_LOW', sv:'FAULT', cls:'e', t:'COMMS ARRAY '+alloc.comms+' UNITS — below minimum 24. Mast 2 drops the Meridian carrier.'});
+  if(alloc.comms > LIMITS.comms.max) f.push({id:'COMM_HIGH',sv:'WARN',  cls:'w', t:'COMMS ARRAY '+alloc.comms+' UNITS — above 30. RF hash in the flux telemetry; instruments unreadable.'});
+  if(total()     < TOTAL_MIN)        f.push({id:'XENON',    sv:'WARN',  cls:'w', t:'ALLOCATION '+total()+'/100 — below xenon floor 94. Poison building in the graphite.'});
+  if(total()     > TOTAL_MAX)        f.push({id:'OVERDRAW', sv:'FAULT', cls:'e', t:'BUS OVERDRAW '+total()+'/100 — alternator field collapsing. Shed '+(total()-TOTAL_MAX)+' units now.'});
+  return f;
+}
+
+/* =========================================================
+   3. EVENT LOG
+   ========================================================= */
+var logWrap=document.getElementById('logwrap');
+var events=[], logFilter='all', prevFaults='';
+function stamp(){
+  function p(n){ return (n<10?'0':'')+n; }
+  return p(SIM.clock.h)+':'+p(SIM.clock.m)+':'+p(SIM.clock.s);
+}
+function logEvent(cls,sv,text){
+  events.push({ts:stamp(), cls:cls, sv:sv, tx:text});
+  if(events.length>90) events.shift();
+  paintLog();
+}
+function paintLog(){
+  var atBottom = logWrap.scrollTop+logWrap.clientHeight >= logWrap.scrollHeight-24;
+  var html='';
+  events.forEach(function(e){
+    if(logFilter!=='all' && e.cls!==logFilter) return;
+    html+='<div class="ev '+e.cls+'"><span class="ts">'+e.ts+'</span>'+
+          '<span class="sv">'+e.sv+'</span><span class="tx">'+e.tx.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></div>';
+  });
+  logWrap.innerHTML=html || '<div class="ev i"><span class="ts">--:--:--</span><span class="sv">····</span><span class="tx">no events in this filter</span></div>';
+  document.getElementById('evcount').textContent=events.length+' events';
+  if(atBottom) logWrap.scrollTop=logWrap.scrollHeight;
+}
+document.querySelectorAll('#logfilter button').forEach(function(b){
+  b.addEventListener('click',function(){
+    logFilter=b.dataset.f;
+    document.querySelectorAll('#logfilter button').forEach(function(o){ o.setAttribute('aria-pressed',String(o===b)); });
+    paintLog();
+  });
+});
+document.getElementById('b-clearlog').addEventListener('click',function(){
+  events=[]; paintLog();
+  logEvent('i','····','log cleared by operator vandenberg on console-1');
+});
+
+/* =========================================================
+   4. GAUGES
+   ========================================================= */
+var GDEF=[
+  {k:'core',  label:'CORE TEMP',      unit:'DEG C',  lo:290, hi:360, warnAt:332, critAt:346, dec:1},
+  {k:'flow',  label:'COOLANT FLOW',   unit:'L / s',  lo:0,   hi:70,  warnBelow:34, critBelow:26, dec:1},
+  {k:'mw',    label:'OUTPUT',         unit:'MW e',   lo:1.2, hi:2.3, warnBelow:1.9, critBelow:1.7, dec:2},
+  {k:'integrity',label:'CONTAINMENT', unit:'PERCENT',lo:0,   hi:100, warnBelow:85, critBelow:60, dec:1}
+];
+var ARC=157.08; /* length of a 50-radius semicircle */
+var gaugeEls={};
+(function buildGauges(){
+  var host=document.getElementById('gauges');
+  GDEF.forEach(function(g){
+    var d=document.createElement('div');
+    d.className='gauge';
+    d.innerHTML=
+      '<div class="gk">'+g.label+'</div>'+
+      '<span class="gl" id="gl-'+g.k+'">OK</span>'+
+      '<svg viewBox="0 0 120 66" aria-hidden="true">'+
+        '<path class="arcbg" d="M10 60 A50 50 0 0 1 110 60"/>'+
+        '<path class="arcfg" id="arc-'+g.k+'" d="M10 60 A50 50 0 0 1 110 60" stroke-dasharray="0 '+ARC+'"/>'+
+      '</svg>'+
+      '<div class="gv" id="gv-'+g.k+'">—</div>'+
+      '<div class="gu">'+g.unit+'</div>';
+    host.appendChild(d);
+    gaugeEls[g.k]={box:d, arc:d.querySelector('#arc-'+g.k), val:d.querySelector('#gv-'+g.k), flag:d.querySelector('#gl-'+g.k)};
+  });
+})();
+function paintGauges(){
+  GDEF.forEach(function(g){
+    var v=SIM[g.k];
+    var t=Math.max(0,Math.min(1,(v-g.lo)/(g.hi-g.lo)));
+    var e=gaugeEls[g.k];
+    e.arc.setAttribute('stroke-dasharray',(t*ARC).toFixed(2)+' '+ARC);
+    e.val.textContent=v.toFixed(g.dec);
+    var warn=false, crit=false;
+    if(g.warnAt!==undefined){ warn = v>=g.warnAt; crit = v>=g.critAt; }
+    else { warn = v<=g.warnBelow; crit = v<=g.critBelow; }
+    e.box.classList.toggle('warn',warn&&!crit);
+    e.box.classList.toggle('crit',crit);
+    e.flag.textContent = crit?'CRIT':(warn?'WARN':'OK');
+    e.flag.style.color = crit?'var(--red)':(warn?'var(--amb)':'var(--grn-dd)');
+  });
+}
+/* ASCII trend strip, same house style as the desktop telemetry window */
+var TW=52, TH=6;
+function paintTrend(){
+  var h=SIM.hist.slice(-TW);
+  var mn=Math.min.apply(null,h), mx=Math.max.apply(null,h);
+  if(mx-mn<2){ mx=mn+2; }
+  var rows=[];
+  for(var r=0;r<TH;r++) rows.push(new Array(TW).fill(' '));
+  for(var c=0;c<h.length;c++){
+    var lvl=Math.round((1-(h[c]-mn)/(mx-mn))*(TH-1));
+    rows[lvl][c]= c===h.length-1 ? '@' : '·';
+  }
+  var out='';
+  for(var r2=0;r2<TH;r2++){
+    var lab = r2===0 ? mx.toFixed(0) : (r2===TH-1 ? mn.toFixed(0) : '   ');
+    out += ('   '+lab).slice(-3)+' │'+rows[r2].join('')+'\n';
+  }
+  out += '    └'+new Array(TW+1).join('─')+'  CORE °C / 52 SAMPLES';
+  document.getElementById('trend').textContent=out;
+}
+
+/* =========================================================
+   5. SCHEMATIC + ALLOCATOR PAINT
+   ========================================================= */
+var keys=['life','cont','comms'];
+function paintAlloc(){
+  var t=total();
+  keys.forEach(function(k){
+    var L=LIMITS[k], v=alloc[k];
+    document.getElementById('n-'+k).textContent=String(v);
+    document.getElementById('r-'+k).value=String(v);
+    document.getElementById('s-'+k).textContent=String(v);
+    document.getElementById('bb-'+k).style.width=(v)+'%';
+    var box=document.getElementById('sl-'+k);
+    var st=document.getElementById('st-'+k);
+    var okLow=v>=L.min, okHigh=v<=L.max, ok=okLow&&okHigh;
+    box.classList.toggle('hot',!ok);
+    box.classList.toggle('ok',ok);
+    st.className='state '+(ok?'good':'bad');
+    st.textContent = !okLow ? ('BELOW MINIMUM '+L.min+' — deficit '+(L.min-v)+' units')
+                   : (!okHigh ? ('ABOVE CEILING '+L.max+' — excess '+(v-L.max)+' units')
+                   : 'WITHIN BAND '+L.min+'–'+(L.max<60?L.max:'60'));
+    var svgBox=document.getElementById('bx-'+k);
+    svgBox.classList.toggle('bad',!ok);
+    svgBox.classList.toggle('hot',!okLow);
+    /* the green zone drawn behind each slider track */
+    var z=document.getElementById('z-'+k);
+    z.style.left=(L.min/60*100)+'%';
+    z.style.width=((Math.min(L.max,60)-L.min)/60*100)+'%';
+  });
+  document.getElementById('budgettot').textContent=String(t);
+  document.getElementById('budgettot').style.color = (t>TOTAL_MAX)?'var(--red)':(t<TOTAL_MIN?'var(--amb)':'var(--grn)');
+  document.getElementById('m-alloc').textContent=String(t);
+  var f=faults();
+  document.getElementById('allocstate').textContent = f.length? (f.length+' CONSTRAINT'+(f.length>1?'S':'')+' VIOLATED') : 'BALANCED';
+  document.getElementById('f-bus').classList.toggle('fast', t>=TOTAL_MIN);
+  document.getElementById('f-bus').classList.toggle('slow', t<TOTAL_MIN);
+  document.getElementById('f-cold').classList.toggle('slow', alloc.cont<LIMITS.cont.min);
+}
+
+/* =========================================================
+   6. THE LOOP
+   ========================================================= */
+function advanceClock(){
+  SIM.clock.s+=5;
+  if(SIM.clock.s>=60){ SIM.clock.s-=60; SIM.clock.m++; }
+  if(SIM.clock.m>=60){ SIM.clock.m-=60; SIM.clock.h=(SIM.clock.h+1)%24; }
+  document.getElementById('m-simclock').textContent=stamp();
+}
+function tick(){
+  SIM.tick++;
+  advanceClock();
+  var t=total();
+  var contDef=Math.max(0, LIMITS.cont.min-alloc.cont);
+  var contExc=Math.max(0, alloc.cont-LIMITS.cont.max);
+  var xenon  =t<TOTAL_MIN ? (TOTAL_MIN-t)*1.15 : 0;
+  var over   =Math.max(0, t-TOTAL_MAX)*4;
+
+  var target=310 + contDef*3.9 + contExc*2.8 + xenon + over;
+  SIM.core += (target-SIM.core)*0.14 + (Math.random()-0.5)*0.7;
+  SIM.flow += ((17+alloc.cont*0.92) - SIM.flow)*0.2 + (Math.random()-0.5)*0.3;
+  SIM.mw   += ((t*0.0209 - over*0.02) - SIM.mw)*0.25 + (Math.random()-0.5)*0.006;
+  var integTarget=100 - contDef*8.5 - Math.max(0,SIM.core-330)*1.35 - over*1.2;
+  SIM.integrity += (Math.max(0,Math.min(100,integTarget)) - SIM.integrity)*0.18;
+  SIM.flux += (Math.random()-0.5)*0.02;
+  SIM.flux = Math.max(2.10,Math.min(2.80,SIM.flux));
+  if(alloc.comms>LIMITS.comms.max) SIM.flux += (Math.random()-0.5)*0.14; /* RF hash */
+
+  SIM.hist.push(SIM.core); if(SIM.hist.length>140) SIM.hist.shift();
+
+  document.getElementById('s-coretemp').textContent=SIM.core.toFixed(1)+' °C';
+  document.getElementById('s-flow').textContent=SIM.flow.toFixed(1)+' L/s';
+  document.getElementById('s-mw').textContent=SIM.mw.toFixed(2)+' MW';
+  document.getElementById('t-core').textContent=SIM.core.toFixed(1)+'°C';
+  document.getElementById('t-flux').textContent=SIM.flux.toFixed(2)+'e12';
+  document.getElementById('t-int').textContent=SIM.integrity.toFixed(0)+'%';
+  document.getElementById('loopstate').textContent = SIM.flow<26 ? 'FLOW LOW' : (SIM.core>336?'HOT':'CIRCULATING');
+  document.getElementById('bx-hx').classList.toggle('hot', SIM.core>340);
+
+  paintGauges();
+  paintTrend();
+  evaluate(true);
+}
+
+/* fault-state transitions, alarm channel and the unlock.
+   fromTick is true only for the 1.4 s simulation step, so the stability
+   counter measures elapsed time and not how often a slider was nudged. */
+var lastFaultLine='';
+function setFaultLine(s){
+  if(s===lastFaultLine) return;
+  lastFaultLine=s;
+  document.getElementById('faultline').textContent=s;
+}
+function evaluate(fromTick){
+  var f=faults();
+  var sig=f.map(function(x){ return x.id; }).sort().join(',');
+  var alarmed=f.length>0;
+
+  if(sig!==prevFaults){
+    /* announce what is newly wrong, and what has just cleared */
+    var was=prevFaults?prevFaults.split(','):[];
+    var now=sig?sig.split(','):[];
+    f.forEach(function(x){ if(was.indexOf(x.id)<0) logEvent(x.cls, x.sv, x.t); });
+    was.forEach(function(id){
+      if(now.indexOf(id)<0) logEvent('k','CLEAR','constraint '+id+' satisfied — condition cleared.');
+    });
+    prevFaults=sig;
+  }
+
+  document.body.classList.toggle('alarm', alarmed);
+  if(alarmed){
+    setFaultLine('■ '+f.length+' ACTIVE FAULT'+(f.length>1?'S':'')+' — '+f[0].t);
+    document.getElementById('bigstate').textContent = f.some(function(x){return x.cls==='e';}) ? 'FAULT' : 'DEGRADED';
+    document.getElementById('t-pwr').textContent = 'DEGRADED';
+    SIM.stableTicks=0;
+    if(SIM.solved){
+      SIM.solved=false;
+      document.getElementById('unlock').classList.remove('on');
+      logEvent('e','FAULT','routing lock released — allocation left the accepted envelope.');
+    }
+  }else{
+    if(fromTick) SIM.stableTicks++;
+    if(SIM.stableTicks>=5 && !SIM.solved) solve();
+    document.getElementById('bigstate').textContent = SIM.solved ? 'NOMINAL' : 'SETTLING';
+    document.getElementById('t-pwr').textContent = SIM.solved?'NOMINAL':'SETTLING';
+    setFaultLine(SIM.solved
+      ? '■ ALL CONSTRAINTS SATISFIED — pile state NOMINAL, alarm cleared at '+stamp()+'.'
+      : '■ constraints satisfied — holding for xenon burn-off ('+Math.max(0,5-SIM.stableTicks)+' samples)…');
+  }
+  document.getElementById('m-stable').textContent=String(SIM.stableTicks*5);
+}
+function solve(){
+  SIM.solved=true;
+  logEvent('k','KEY','routing accepted — '+alloc.life+'/'+alloc.cont+'/'+alloc.comms+' = '+total()+' units, all three bands held for 25 s.');
+  logEvent('k','KEY','xenon transient burning off. pile state -> NOMINAL.');
+  logEvent('k','KEY','containment field at full margin. comms array clean — mast 2 carrier recovered.');
+  document.getElementById('unlock').classList.add('on');
+  document.getElementById('u-b').innerHTML=
+    '<p><b class="amb">'+alloc.life+' / '+alloc.cont+' / '+alloc.comms+' — '+total()+' units.</b> Life support above 42, containment inside 30–38, '+
+    'comms inside 24–30, total above the xenon floor and under the bus ceiling. Pile-3 has stopped complaining.</p>'+
+    '<p>Two things follow. The containment field is back at full margin, which means the vessel will survive '+
+    'anything short of deliberate sabotage — and the comms array is clean for the first time in four days, '+
+    'which means the flux telemetry is readable and <b>mast 2 has recovered a carrier on 41.8 MHz</b>.</p>'+
+    '<p>Somebody is still transmitting on the unlicensed band. Take it to the decoder bench.</p>'+
+    '<p class="links"><a href="comms.html">OPEN COMMS &#183; DECODER BENCH</a>'+
+    '<a href="files.html">/station/maint/reactor-log.txt</a>'+
+    '<a href="index.html">RETURN TO DESKTOP</a></p>';
+  document.getElementById('unlock').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+}
+
+/* =========================================================
+   7. CONTROLS
+   ========================================================= */
+keys.forEach(function(k){
+  var r=document.getElementById('r-'+k);
+  r.addEventListener('input',function(){
+    alloc[k]=parseInt(r.value,10)||0;
+    paintAlloc();
+    evaluate(false);
+  });
+  var box=document.getElementById('sl-'+k);
+  box.addEventListener('mouseenter',function(){ document.getElementById('bx-'+k).classList.add('hi'); });
+  box.addEventListener('mouseleave',function(){ document.getElementById('bx-'+k).classList.remove('hi'); });
+});
+document.getElementById('b-restore').addEventListener('click',function(){
+  alloc={life:START.life, cont:START.cont, comms:START.comms};
+  paintAlloc(); evaluate(false);
+  logEvent('w','WARN','allocation restored to 88/100 as found on 11 NOV. This is the state Okonkwo complained about.');
+});
+var noteEl=document.getElementById('note'), noteBtn=document.getElementById('b-note');
+noteBtn.addEventListener('click',function(){
+  var on=noteEl.classList.toggle('on');
+  noteEl.textContent=NOTE_TEXT;
+  noteBtn.textContent = on ? 'HIDE OKONKWO’S NOTE' : 'OKONKWO’S NOTE · /crew/okonkwo/notes.txt';
+});
+
+/* =========================================================
+   8. RUN
+   ========================================================= */
+function clock(){
+  var d=new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  document.getElementById('t-clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+var simTimer=null, clkTimer=null;
+function start(){
+  if(!simTimer) simTimer=setInterval(tick,1400);
+  if(!clkTimer) clkTimer=setInterval(clock,1000);
+}
+function stop(){ clearInterval(simTimer); clearInterval(clkTimer); simTimer=clkTimer=null; }
+document.addEventListener('visibilitychange',function(){ document.hidden?stop():start(); });
+
+logEvent('i','····','pile3-linkd attached to console-1. 3 subsystems on bus 1.');
+logEvent('i','····','routing table loaded — life 34 / containment 28 / comms 26 = 88 units.');
+paintAlloc();
+paintGauges();
+paintTrend();
+clock();
+evaluate(false);
+start();
+})();
+</script>
+</body>
+</html>

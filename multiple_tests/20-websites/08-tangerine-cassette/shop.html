@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop — Tangerine Cassette</title>
+<meta name="description" content="Vinyl, tees, totes and pins from Tangerine Cassette. Colour variants, real stock states, and free UK shipping over £60.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tang:#ff5c1f; --cer:#1f4dff; --mint:#00d9a3; --gum:#ff7ae0; --lemon:#ffd93d;
+  --cream:#fdf6e8; --ink:#0a0a0a; --paper:#fffdf6;
+  --sh:8px 8px 0 var(--ink); --sh-sm:4px 4px 0 var(--ink); --sh-lg:14px 14px 0 var(--ink);
+  --spring:cubic-bezier(.34,1.6,.5,1);
+  --bd:3px solid var(--ink); --bd-fat:5px solid var(--ink);
+  --display:'Bricolage Grotesque','Arial Black','Helvetica Neue',sans-serif;
+  --body:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;overflow-x:hidden;
+  background-image:radial-gradient(circle at 1px 1px, rgba(0,0,0,.08) 1px, transparent 0);background-size:22px 22px}
+body.locked{overflow:hidden}
+::selection{background:var(--tang);color:var(--ink)}
+svg{display:block;max-width:100%}
+h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:.92;letter-spacing:-.03em;margin:0}
+p{margin:0 0 1em}
+:focus-visible{outline:4px solid var(--cer);outline-offset:3px}
+.skip{position:absolute;left:-9999px;background:var(--lemon);border:var(--bd);padding:.7rem 1.2rem;font-weight:700;z-index:999}
+.skip:focus{left:12px;top:12px}
+::-webkit-scrollbar{width:14px;height:14px}
+::-webkit-scrollbar-track{background:var(--cream);border-left:2px solid var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--lemon);border:2px solid var(--ink)}
+.wrap{width:min(1300px,93vw);margin-inline:auto}
+
+/* NAV (shared) */
+.nav-wrap{position:sticky;top:0;z-index:200;padding:14px 0 0;background:linear-gradient(var(--cream) 62%,transparent)}
+.nav{width:min(1300px,95vw);margin-inline:auto;background:var(--paper);border:var(--bd-fat);box-shadow:var(--sh);
+  display:flex;align-items:center;gap:.8rem;justify-content:space-between;padding:.55rem .7rem;border-radius:60px}
+.brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;font-family:var(--display);font-weight:800;
+  font-size:.95rem;line-height:.9;letter-spacing:-.02em;text-transform:uppercase;flex-shrink:0;padding-left:.35rem}
+.brand svg{transition:transform .5s var(--spring)}
+.brand:hover svg{transform:rotate(-12deg) scale(1.08)}
+.nav-links{list-style:none;display:flex;gap:.3rem;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{display:block;text-decoration:none;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;
+  padding:.5rem .85rem;border:2px solid transparent;border-radius:40px;white-space:nowrap;transition:all .25s var(--spring)}
+.nav-links a:hover{background:var(--lemon);border-color:var(--ink);transform:translateY(-2px) rotate(-2deg)}
+.nav-links a.is-active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.nav-links a.is-active:hover{background:var(--lemon);color:var(--ink);transform:translateY(-2px) rotate(2deg)}
+.cart-btn{display:flex;align-items:center;gap:.45rem;background:var(--tang);border:3px solid var(--ink);border-radius:40px;
+  font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:.82rem;padding:.45rem .9rem;cursor:pointer;
+  box-shadow:var(--sh-sm);transition:.2s var(--spring);white-space:nowrap}
+.cart-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);background:var(--lemon)}
+.cart-btn .bubble{background:var(--ink);color:var(--cream);border-radius:30px;min-width:22px;padding:0 .35rem;
+  font-size:.75rem;text-align:center;font-variant-numeric:tabular-nums}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+.cart-btn.pop{animation:pop .45s var(--spring)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 18s linear infinite}
+.deco{position:absolute;pointer-events:none;z-index:0}
+
+/* ---- SHOP BANNER: zigzag band ---- */
+.shead{padding:clamp(2rem,5vw,3.6rem) 0 clamp(1.2rem,2.5vw,2rem);position:relative}
+.shead h1{font-size:clamp(3.2rem,15vw,12rem);text-transform:uppercase;line-height:.74}
+.shead h1 .a{color:var(--tang);-webkit-text-stroke:2px var(--ink)}
+.shead h1 .b{color:var(--mint);-webkit-text-stroke:2px var(--ink);margin-left:.16em}
+.shead-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:2rem;align-items:end}
+.shead p{max-width:42ch}
+.ship-note{background:var(--lemon);border:var(--bd-fat);box-shadow:var(--sh);padding:1rem 1.2rem;transform:rotate(-1.4deg)}
+.ship-note b{font-family:var(--display);text-transform:uppercase;font-size:1.15rem;display:block}
+.ship-note span{font-size:.85rem}
+.zig{width:100%;height:26px;margin:1.4rem 0 0}
+
+/* ---- PRODUCT GRID ---- */
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.2rem,2.6vw,2rem);
+  padding-bottom:clamp(3rem,6vw,5rem)}
+.prod{border:var(--bd-fat);box-shadow:var(--sh);background:var(--paper);display:flex;flex-direction:column;
+  position:relative;overflow:hidden;transition:transform .35s var(--spring),box-shadow .35s var(--spring)}
+.prod:hover{transform:translate(-4px,-6px);box-shadow:13px 15px 0 var(--ink);z-index:3}
+.prod.wide{grid-column:span 2}
+.prod .shot{border-bottom:var(--bd-fat);aspect-ratio:4/3;display:grid;place-items:center;padding:1rem;position:relative;overflow:hidden}
+.prod .shot svg{width:min(100%,300px)}
+.sh-tang{background:var(--tang)} .sh-cer{background:var(--cer)} .sh-mint{background:var(--mint)}
+.sh-gum{background:var(--gum)} .sh-lemon{background:var(--lemon)} .sh-cream{background:var(--cream)}
+.prod-body{padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;flex:1;gap:.55rem}
+.kind{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--cer)}
+.prod h2{font-size:clamp(1.15rem,2.1vw,1.6rem);text-transform:uppercase}
+.prod .desc{font-size:.88rem;margin:0}
+.price-row{display:flex;align-items:baseline;gap:.6rem;margin-top:auto}
+.price{font-family:var(--display);font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.stock{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:.15rem .55rem;
+  border:2px solid var(--ink);border-radius:30px;background:var(--mint)}
+.stock.low{background:var(--lemon)}
+.stock.out{background:var(--ink);color:var(--cream)}
+.opts{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.opt-label{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;width:100%;opacity:.7}
+.swatch{width:30px;height:30px;border:3px solid var(--ink);border-radius:50%;cursor:pointer;padding:0;
+  transition:transform .22s var(--spring),box-shadow .22s var(--spring)}
+.swatch:hover{transform:scale(1.18) rotate(8deg)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink);transform:scale(1.12)}
+.size{font-family:var(--body);font-weight:700;font-size:.78rem;border:3px solid var(--ink);background:var(--paper);
+  padding:.25rem .6rem;cursor:pointer;transition:.2s var(--spring)}
+.size:hover{background:var(--lemon);transform:translateY(-2px)}
+.size[aria-pressed="true"]{background:var(--ink);color:var(--cream)}
+.add{width:100%;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:.95rem;
+  border:var(--bd);background:var(--tang);box-shadow:var(--sh-sm);padding:.65rem 1rem;cursor:pointer;
+  transition:.2s var(--spring);margin-top:.3rem}
+.add:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--ink);background:var(--lemon)}
+.add:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.add[disabled]{background:#d9d1c1;color:#6a6a6a;cursor:not-allowed;box-shadow:none;transform:none}
+.variant-name{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.sold-ribbon{position:absolute;top:14px;right:-46px;width:190px;transform:rotate(38deg);background:var(--ink);
+  color:var(--lemon);font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:.8rem;
+  text-align:center;padding:.35rem 0;letter-spacing:.14em;z-index:5;border-top:2px solid var(--lemon);border-bottom:2px solid var(--lemon)}
+
+/* ---- CART DRAWER ---- */
+.scrim{position:fixed;inset:0;background:rgba(10,10,10,.55);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:400}
+.scrim.open{opacity:1;pointer-events:auto}
+/* closed: parked offscreen AND visibility:hidden, so it can neither be tabbed into
+   nor contribute scrollable overflow to the document */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,92vw);background:var(--paper);border-left:var(--bd-fat);
+  z-index:401;transform:translateX(103%);visibility:hidden;
+  transition:transform .42s var(--spring),visibility 0s linear .42s;display:flex;flex-direction:column}
+.drawer.open{transform:none;visibility:visible;transition:transform .42s var(--spring),visibility 0s linear 0s}
+.dr-head{background:var(--ink);color:var(--cream);padding:1rem 1.1rem;display:flex;justify-content:space-between;
+  align-items:center;gap:1rem;border-bottom:var(--bd-fat)}
+.dr-head h2{font-size:1.5rem;text-transform:uppercase;color:var(--lemon)}
+.dr-close{background:var(--tang);border:3px solid var(--cream);color:var(--ink);width:40px;height:40px;border-radius:50%;
+  font-size:1.2rem;cursor:pointer;display:grid;place-items:center;transition:.2s var(--spring);font-family:var(--display);font-weight:800}
+.dr-close:hover{background:var(--lemon);transform:rotate(90deg) scale(1.1)}
+.dr-ship{padding:.9rem 1.1rem;border-bottom:var(--bd);background:var(--lemon)}
+.dr-ship p{margin:0 0 .4rem;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.track{height:16px;border:3px solid var(--ink);background:var(--paper);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--cer);transition:width .45s var(--spring)}
+.track i.done{background:var(--mint)}
+.dr-items{flex:1;overflow-y:auto;padding:.6rem 1.1rem}
+.line{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:.7rem;padding:.8rem 0;border-bottom:2px solid rgba(10,10,10,.15);align-items:center}
+.line-art{width:56px;height:56px;border:2px solid var(--ink);display:grid;place-items:center;overflow:hidden}
+.line-art svg{width:100%}
+.line b{display:block;font-family:var(--display);font-size:.95rem;text-transform:uppercase;line-height:1.05}
+.line small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;opacity:.7;margin-top:.1rem}
+.line .lp{font-family:var(--display);font-weight:800;font-variant-numeric:tabular-nums;font-size:.95rem;text-align:right}
+.step{display:flex;align-items:center;gap:.3rem;margin-top:.35rem}
+.step button{width:26px;height:26px;border:2px solid var(--ink);background:var(--cream);font-family:var(--display);
+  font-weight:800;cursor:pointer;line-height:1;transition:.15s var(--spring)}
+.step button:hover{background:var(--tang);transform:scale(1.12)}
+.step span{min-width:2ch;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem}
+.rm{background:none;border:none;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;text-decoration:underline;
+  cursor:pointer;padding:0;margin-top:.3rem;color:#8a2a00;font-weight:700}
+.empty-cart{padding:2.4rem 1rem;text-align:center}
+.empty-cart b{display:block;font-family:var(--display);font-size:1.3rem;text-transform:uppercase;margin-bottom:.4rem}
+.dr-foot{border-top:var(--bd-fat);padding:1rem 1.1rem 1.2rem;background:var(--cream)}
+.tot-row{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.35rem;font-variant-numeric:tabular-nums}
+.tot-row.big{font-family:var(--display);font-weight:800;font-size:1.4rem;text-transform:uppercase;
+  border-top:3px solid var(--ink);padding-top:.5rem;margin-top:.5rem}
+.checkout{width:100%;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.1rem;
+  border:var(--bd);background:var(--mint);box-shadow:var(--sh-sm);padding:.8rem;cursor:pointer;margin-top:.8rem;transition:.2s var(--spring)}
+.checkout:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--ink);background:var(--lemon)}
+.checkout[disabled]{background:#d9d1c1;color:#6a6a6a;cursor:not-allowed;box-shadow:none;transform:none}
+.dr-msg{font-size:.78rem;margin-top:.6rem;min-height:1.2em;font-weight:700;color:var(--cer)}
+
+/* ---- FAQ STRIP ---- */
+.faq{border-top:var(--bd-fat);background:var(--gum);padding:clamp(2.4rem,5vw,4rem) 0}
+.faq h2{font-size:clamp(1.9rem,5.5vw,3.4rem);text-transform:uppercase;margin-bottom:1.2rem}
+.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem}
+.faq-card{background:var(--paper);border:var(--bd);box-shadow:var(--sh-sm);padding:1rem;transition:transform .3s var(--spring)}
+.faq-card:hover{transform:rotate(-1.4deg) translateY(-4px);box-shadow:9px 10px 0 var(--ink)}
+.faq-card b{display:block;font-family:var(--display);text-transform:uppercase;font-size:1.05rem;margin-bottom:.3rem}
+.faq-card p{font-size:.88rem;margin:0}
+
+/* FOOTER (shared) */
+.foot{border-top:var(--bd-fat);background:var(--ink);color:var(--cream);padding:clamp(2.5rem,5vw,4rem) 0 1.5rem;position:relative;overflow:hidden}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2rem;position:relative;z-index:2}
+.foot h4{font-size:1.1rem;text-transform:uppercase;color:var(--lemon);margin-bottom:.7rem}
+.foot ul{list-style:none;margin:0;padding:0}.foot li{margin-bottom:.35rem}
+.foot a{text-decoration:none;font-weight:500;font-size:.95rem;color:inherit;border-bottom:2px solid transparent;transition:.2s}
+.foot a:hover{color:var(--tang);border-bottom-color:var(--tang)}
+.foot-brand{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,7vw,4.4rem);line-height:.85;text-transform:uppercase;margin:0}
+.foot-brand em{font-style:normal;color:var(--tang)}
+.foot-bottom{margin-top:2.5rem;padding-top:1.2rem;border-top:2px solid rgba(253,246,232,.25);display:flex;flex-wrap:wrap;
+  gap:.8rem;justify-content:space-between;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;position:relative;z-index:2}
+
+.rv{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s var(--spring)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:1000px){.shop{grid-template-columns:repeat(2,minmax(0,1fr))}.prod.wide{grid-column:span 2}}
+@media (max-width:860px){.shead-row{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .shop{grid-template-columns:1fr}.prod.wide{grid-column:span 1}
+  .nav{border-radius:26px;flex-wrap:wrap;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="./index.html" aria-label="Tangerine Cassette home">
+      <svg width="42" height="30" viewBox="0 0 42 30" role="img" aria-label="Cassette tape logo">
+        <rect x="1.5" y="1.5" width="39" height="27" rx="4" fill="#ff5c1f" stroke="#0a0a0a" stroke-width="3"/>
+        <rect x="7" y="8" width="28" height="11" rx="2" fill="#fdf6e8" stroke="#0a0a0a" stroke-width="2.5"/>
+        <circle cx="14" cy="13.5" r="2.6" fill="#0a0a0a"/><circle cx="28" cy="13.5" r="2.6" fill="#0a0a0a"/>
+        <path d="M9 25h24" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>Tangerine<br>Cassette</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="./index.html">Label</a></li>
+      <li><a href="./artists.html">Artists</a></li>
+      <li><a href="./releases.html">Releases</a></li>
+      <li><a href="./radio.html">Radio</a></li>
+      <li><a class="is-active" aria-current="page" href="./shop.html">Shop</a></li>
+    </ul>
+    <button class="cart-btn" id="cart-open" aria-label="Open basket">Basket <span class="bubble" id="bubble">0</span></button>
+  </nav>
+</div>
+
+<main id="main">
+<div class="wrap">
+  <header class="shead">
+    <div class="shead-row">
+      <div>
+        <h1><span class="a">The</span> <span class="b">Shop</span></h1>
+        <p>Records, shirts and a tote strong enough for four LPs. Everything is packed by hand in the back room, usually while the radio show is on, which is why your parcel occasionally contains a setlist.</p>
+      </div>
+      <div class="ship-note">
+        <b>Free UK shipping over £60</b>
+        <span>Europe £8 flat · Rest of world £14 flat. Records ship in stiffened mailers with the corners taped, because we've all had that parcel.</span>
+      </div>
+    </div>
+    <svg class="zig" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points="0,22 50,4 100,22 150,4 200,22 250,4 300,22 350,4 400,22 450,4 500,22 550,4 600,22 650,4 700,22 750,4 800,22 850,4 900,22 950,4 1000,22 1050,4 1100,22 1150,4 1200,22"
+        fill="none" stroke="#1f4dff" stroke-width="8"/>
+    </svg>
+  </header>
+
+  <section class="shop" id="shop" aria-label="Products">
+
+    <!-- P1 : record with colour variants -->
+    <article class="prod rv" data-id="tc022" data-name="Neon Laundrette LP" data-price="24" data-kind="record">
+      <div class="shot sh-cer">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Neon Laundrette LP, shown with the selected vinyl colour">
+          <rect x="16" y="16" width="228" height="228" fill="#ffd93d" stroke="#0a0a0a" stroke-width="6"/>
+          <rect x="44" y="44" width="172" height="172" fill="#ff7ae0" stroke="#0a0a0a" stroke-width="6"/>
+          <circle cx="130" cy="130" r="52" fill="#fdf6e8" stroke="#0a0a0a" stroke-width="6"/>
+          <g class="rec" style="transform-origin:200px 160px">
+            <circle class="disc" cx="200" cy="160" r="98" fill="#ff5c1f" stroke="#0a0a0a" stroke-width="6"/>
+            <g fill="none" stroke="rgba(10,10,10,.35)" stroke-width="2">
+              <circle cx="200" cy="160" r="88"/><circle cx="200" cy="160" r="78"/><circle cx="200" cy="160" r="68"/>
+              <circle cx="200" cy="160" r="58"/><circle cx="200" cy="160" r="48"/></g>
+            <circle cx="200" cy="160" r="36" fill="#0a0a0a"/>
+            <text x="200" y="166" text-anchor="middle" font-family="Bungee, sans-serif" font-size="15" fill="#ffd93d">TC-022</text>
+            <circle cx="200" cy="160" r="5" fill="#fdf6e8"/>
+          </g>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">TC-022 · Cuvée Mondial</span>
+        <h2>Neon Laundrette</h2>
+        <p class="desc">Debut-pressing LP, 180g, printed inner sleeve with Nell Ardley's launderette etchings. Download code tucked in the corner.</p>
+        <div class="opts" role="group" aria-label="Vinyl colour">
+          <span class="opt-label">Vinyl colour — <span class="variant-name">Translucent tangerine</span></span>
+          <button class="swatch" style="background:#ff5c1f" data-col="#ff5c1f" data-vname="Translucent tangerine" aria-pressed="true" aria-label="Translucent tangerine"></button>
+          <button class="swatch" style="background:#1f4dff" data-col="#1f4dff" data-vname="Deep cerulean" aria-pressed="false" aria-label="Deep cerulean"></button>
+          <button class="swatch" style="background:#00d9a3" data-col="#00d9a3" data-vname="Acid mint marble" aria-pressed="false" aria-label="Acid mint marble"></button>
+          <button class="swatch" style="background:#151515" data-col="#151515" data-vname="Classic black" aria-pressed="false" aria-label="Classic black"></button>
+        </div>
+        <div class="price-row"><span class="price">£24</span><span class="stock">In stock</span></div>
+        <button class="add">Add to basket</button>
+      </div>
+    </article>
+
+    <!-- P2 : record -->
+    <article class="prod rv" data-id="tc019" data-name="Bus Replacement Service LP" data-price="22" data-kind="record">
+      <div class="shot sh-gum">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Bus Replacement Service LP, shown with the selected vinyl colour">
+          <rect x="16" y="16" width="228" height="228" fill="#ff5c1f" stroke="#0a0a0a" stroke-width="6"/>
+          <path d="M40 132a62 62 0 0 1 124 0z" fill="#ffd93d" stroke="#0a0a0a" stroke-width="6"/>
+          <path d="M40 212a62 62 0 0 1 124 0z" fill="#00d9a3" stroke="#0a0a0a" stroke-width="6"/>
+          <g class="rec">
+            <circle class="disc" cx="200" cy="160" r="98" fill="#ffd93d" stroke="#0a0a0a" stroke-width="6"/>
+            <g fill="none" stroke="rgba(10,10,10,.35)" stroke-width="2">
+              <circle cx="200" cy="160" r="88"/><circle cx="200" cy="160" r="76"/><circle cx="200" cy="160" r="64"/>
+              <circle cx="200" cy="160" r="52"/></g>
+            <circle cx="200" cy="160" r="36" fill="#1f4dff" stroke="#0a0a0a" stroke-width="4"/>
+            <text x="200" y="166" text-anchor="middle" font-family="Bungee, sans-serif" font-size="15" fill="#fdf6e8">TC-019</text>
+            <circle cx="200" cy="160" r="5" fill="#fdf6e8"/>
+          </g>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">TC-019 · Peach Automatic</span>
+        <h2>Bus Replacement Service</h2>
+        <p class="desc">Second pressing after the first sold out in nine days. Gatefold, lyric insert, and a fold-out timetable nobody asked for.</p>
+        <div class="opts" role="group" aria-label="Vinyl colour">
+          <span class="opt-label">Vinyl colour — <span class="variant-name">Lemon</span></span>
+          <button class="swatch" style="background:#ffd93d" data-col="#ffd93d" data-vname="Lemon" aria-pressed="true" aria-label="Lemon"></button>
+          <button class="swatch" style="background:#ff7ae0" data-col="#ff7ae0" data-vname="Bubblegum" aria-pressed="false" aria-label="Bubblegum"></button>
+          <button class="swatch" style="background:#151515" data-col="#151515" data-vname="Classic black" aria-pressed="false" aria-label="Classic black"></button>
+        </div>
+        <div class="price-row"><span class="price">£22</span><span class="stock low">Low stock · 14 left</span></div>
+        <button class="add">Add to basket</button>
+      </div>
+    </article>
+
+    <!-- P3 : tee with sizes -->
+    <article class="prod rv" data-id="tee" data-name="Squiggle Tee" data-price="26" data-kind="apparel">
+      <div class="shot sh-lemon">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Cream t-shirt printed with a tangerine squiggle and the label name">
+          <path d="M96 52l-56 26 22 52 30-12v130h116V118l30 12 22-52-56-26-16 22h-76z" fill="#fdf6e8" stroke="#0a0a0a" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M108 100q22-30 44 0t44 0" fill="none" stroke="#ff5c1f" stroke-width="13" stroke-linecap="round"/>
+          <path d="M108 132q22-30 44 0t44 0" fill="none" stroke="#1f4dff" stroke-width="13" stroke-linecap="round"/>
+          <text x="150" y="192" text-anchor="middle" font-family="Bungee, sans-serif" font-size="19" fill="#0a0a0a">TANGERINE</text>
+          <text x="150" y="216" text-anchor="middle" font-family="Bungee, sans-serif" font-size="19" fill="#ff7ae0">CASSETTE</text>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">Apparel · Screen-printed</span>
+        <h2>Squiggle Tee</h2>
+        <p class="desc">Heavyweight cream cotton, three-colour hand pull on the front, small cassette on the left sleeve. Runs true, shrinks a whisker.</p>
+        <div class="opts" role="group" aria-label="Size">
+          <span class="opt-label">Size — <span class="variant-name">M</span></span>
+          <button class="size" data-vname="S" aria-pressed="false">S</button>
+          <button class="size" data-vname="M" aria-pressed="true">M</button>
+          <button class="size" data-vname="L" aria-pressed="false">L</button>
+          <button class="size" data-vname="XL" aria-pressed="false">XL</button>
+          <button class="size" data-vname="XXL" aria-pressed="false">XXL</button>
+        </div>
+        <div class="price-row"><span class="price">£26</span><span class="stock">In stock</span></div>
+        <button class="add">Add to basket</button>
+      </div>
+    </article>
+
+    <!-- P4 : sold out record -->
+    <article class="prod rv" data-id="tc013" data-name="One Two Six 12-inch" data-price="20" data-kind="record" data-soldout="1">
+      <span class="sold-ribbon">Sold out</span>
+      <div class="shot sh-cream">
+        <svg viewBox="0 0 300 300" role="img" aria-label="One Two Six twelve-inch, sold out">
+          <rect x="16" y="16" width="228" height="228" fill="#0a0a0a"/>
+          <g stroke="#ff5c1f" stroke-width="12" stroke-linecap="round">
+            <path d="M130 130L130 20"/><path d="M130 130L208 52"/><path d="M130 130L240 130"/><path d="M130 130L208 208"/>
+            <path d="M130 130L130 240"/><path d="M130 130L52 208"/><path d="M130 130L20 130"/><path d="M130 130L52 52"/></g>
+          <circle cx="130" cy="130" r="40" fill="#ff7ae0" stroke="#fdf6e8" stroke-width="5"/>
+          <g class="rec" opacity=".92">
+            <circle class="disc" cx="200" cy="170" r="90" fill="#151515" stroke="#0a0a0a" stroke-width="6"/>
+            <g fill="none" stroke="rgba(253,246,232,.28)" stroke-width="2">
+              <circle cx="200" cy="170" r="80"/><circle cx="200" cy="170" r="68"/><circle cx="200" cy="170" r="56"/></g>
+            <circle cx="200" cy="170" r="32" fill="#ffd93d" stroke="#0a0a0a" stroke-width="4"/>
+            <text x="200" y="176" text-anchor="middle" font-family="Bungee, sans-serif" font-size="14" fill="#0a0a0a">TC-013</text>
+          </g>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">TC-013 · Ivy Bandolier</span>
+        <h2>One Two Six</h2>
+        <p class="desc">400 copies, gone in a weekend. A repress is under discussion, which in our house means Ivy has to answer an email.</p>
+        <div class="price-row"><span class="price">£20</span><span class="stock out">Sold out</span></div>
+        <button class="add" disabled>Out of press</button>
+      </div>
+    </article>
+
+    <!-- P5 : tote (wide) -->
+    <article class="prod wide rv" data-id="tote" data-name="Four-LP Tote" data-price="14" data-kind="goods">
+      <div class="shot sh-mint">
+        <svg viewBox="0 0 400 300" role="img" aria-label="Canvas tote bag printed with terrazzo speckle and the label mark">
+          <defs><pattern id="tt" width="44" height="44" patternUnits="userSpaceOnUse">
+            <rect width="44" height="44" fill="#fdf6e8"/>
+            <circle cx="10" cy="12" r="4" fill="#ff5c1f"/><circle cx="32" cy="8" r="3" fill="#1f4dff"/>
+            <rect x="24" y="24" width="7" height="7" fill="#00d9a3" transform="rotate(22 27 27)"/>
+            <circle cx="38" cy="34" r="3" fill="#ff7ae0"/><rect x="6" y="32" width="6" height="5" fill="#0a0a0a"/>
+          </pattern></defs>
+          <path d="M140 74h120v190H140z" fill="url(#tt)" stroke="#0a0a0a" stroke-width="7"/>
+          <path d="M168 74V56a32 32 0 0 1 64 0v18" fill="none" stroke="#0a0a0a" stroke-width="9"/>
+          <rect x="158" y="140" width="84" height="58" rx="6" fill="#ff5c1f" stroke="#0a0a0a" stroke-width="6"/>
+          <rect x="170" y="154" width="60" height="22" rx="3" fill="#fdf6e8" stroke="#0a0a0a" stroke-width="4"/>
+          <circle cx="184" cy="165" r="5" fill="#0a0a0a"/><circle cx="216" cy="165" r="5" fill="#0a0a0a"/>
+          <text x="200" y="240" text-anchor="middle" font-family="Bungee, sans-serif" font-size="17" fill="#1f4dff">TANGERINE</text>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">Goods · 12oz canvas</span>
+        <h2>Four-LP Tote</h2>
+        <p class="desc">Boxed base, reinforced handles, tested to four LPs and one uncomfortable walk from the shop to the station. Riso-printed terrazzo on both sides — no two are identical.</p>
+        <div class="opts" role="group" aria-label="Print colour">
+          <span class="opt-label">Print colour — <span class="variant-name">Terrazzo on natural</span></span>
+          <button class="swatch" style="background:#fdf6e8" data-vname="Terrazzo on natural" aria-pressed="true" aria-label="Terrazzo on natural"></button>
+          <button class="swatch" style="background:#1f4dff" data-vname="Cerulean on natural" aria-pressed="false" aria-label="Cerulean on natural"></button>
+          <button class="swatch" style="background:#00d9a3" data-vname="Mint on black" aria-pressed="false" aria-label="Mint on black"></button>
+        </div>
+        <div class="price-row"><span class="price">£14</span><span class="stock">In stock</span></div>
+        <button class="add">Add to basket</button>
+      </div>
+    </article>
+
+    <!-- P6 : pins -->
+    <article class="prod rv" data-id="pins" data-name="Shape Pin Set" data-price="9" data-kind="goods">
+      <div class="shot sh-tang">
+        <svg viewBox="0 0 300 300" role="img" aria-label="A set of five enamel pins in Memphis shapes">
+          <g stroke="#0a0a0a" stroke-width="6">
+            <circle cx="80" cy="80" r="40" fill="#ffd93d"/>
+            <rect x="160" y="42" width="76" height="76" fill="#1f4dff" transform="rotate(14 198 80)"/>
+            <polygon points="80,150 128,232 32,232" fill="#00d9a3"/>
+            <path d="M160 232a44 44 0 0 1 88 0z" fill="#ff7ae0"/>
+            <path d="M160 232h88"/>
+            <path d="M148 148q20-26 40 0t40 0" fill="none" stroke="#fdf6e8" stroke-width="14" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">Goods · Hard enamel</span>
+        <h2>Shape Pin Set</h2>
+        <p class="desc">Five pins, five shapes, backed on a riso card you'll keep. Butterfly clutches, not the rubber ones that fall off on the bus.</p>
+        <div class="price-row"><span class="price">£9</span><span class="stock low">Low stock · 6 left</span></div>
+        <button class="add">Add to basket</button>
+      </div>
+    </article>
+
+    <!-- P7 : mug sold out -->
+    <article class="prod rv" data-id="mug" data-name="Shed Mug" data-price="11" data-kind="goods" data-soldout="1">
+      <span class="sold-ribbon">Sold out</span>
+      <div class="shot sh-cer">
+        <svg viewBox="0 0 300 300" role="img" aria-label="A cream mug printed with a zigzag, sold out">
+          <path d="M70 90h130v130a26 26 0 0 1-26 26H96a26 26 0 0 1-26-26z" fill="#fdf6e8" stroke="#0a0a0a" stroke-width="7"/>
+          <path d="M200 118h28a30 30 0 0 1 0 60h-28" fill="none" stroke="#0a0a0a" stroke-width="7"/>
+          <polyline points="86,150 110,124 134,150 158,124 182,150" fill="none" stroke="#ff5c1f" stroke-width="11"/>
+          <polyline points="86,192 110,166 134,192 158,166 182,192" fill="none" stroke="#00d9a3" stroke-width="11"/>
+          <ellipse cx="135" cy="90" rx="65" ry="14" fill="#ffd93d" stroke="#0a0a0a" stroke-width="7"/>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">Goods · Radio edition</span>
+        <h2>Shed Mug</h2>
+        <p class="desc">Made for the studio, sold by accident, gone within a day. Restock arrives when the kiln in Whitstable forgives us.</p>
+        <div class="price-row"><span class="price">£11</span><span class="stock out">Sold out</span></div>
+        <button class="add" disabled>Back in October</button>
+      </div>
+    </article>
+
+    <!-- P8 : subscription -->
+    <article class="prod rv" data-id="sub" data-name="Three-Record Subscription" data-price="60" data-kind="bundle">
+      <div class="shot sh-lemon">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Three records stacked in a box, the subscription bundle">
+          <rect x="34" y="112" width="232" height="140" rx="6" fill="#ff5c1f" stroke="#0a0a0a" stroke-width="7"/>
+          <path d="M34 150h232" stroke="#0a0a0a" stroke-width="7"/>
+          <circle cx="106" cy="98" r="60" fill="#1f4dff" stroke="#0a0a0a" stroke-width="6"/>
+          <circle cx="106" cy="98" r="20" fill="#ffd93d" stroke="#0a0a0a" stroke-width="5"/>
+          <circle cx="164" cy="86" r="60" fill="#00d9a3" stroke="#0a0a0a" stroke-width="6"/>
+          <circle cx="164" cy="86" r="20" fill="#ff7ae0" stroke="#0a0a0a" stroke-width="5"/>
+          <circle cx="216" cy="98" r="60" fill="#ff7ae0" stroke="#0a0a0a" stroke-width="6"/>
+          <circle cx="216" cy="98" r="20" fill="#fdf6e8" stroke="#0a0a0a" stroke-width="5"/>
+          <text x="150" y="210" text-anchor="middle" font-family="Bungee, sans-serif" font-size="26" fill="#fdf6e8">×3</text>
+        </svg>
+      </div>
+      <div class="prod-body">
+        <span class="kind">Bundle · Next three releases</span>
+        <h2>Three-Record Sub</h2>
+        <p class="desc">The next three LPs as they're pressed, always the colour variant, always before general release, plus a hand-written note about what went wrong in the studio.</p>
+        <div class="opts" role="group" aria-label="Shipping region">
+          <span class="opt-label">Region — <span class="variant-name">UK</span></span>
+          <button class="size" data-vname="UK" aria-pressed="true">UK</button>
+          <button class="size" data-vname="Europe" aria-pressed="false">Europe</button>
+          <button class="size" data-vname="Rest of world" aria-pressed="false">Worldwide</button>
+        </div>
+        <div class="price-row"><span class="price">£60</span><span class="stock">42 places left</span></div>
+        <button class="add">Add to basket</button>
+      </div>
+    </article>
+
+  </section>
+</div>
+
+<section class="faq">
+  <div class="wrap">
+    <h2>Before you ask</h2>
+    <div class="faq-grid">
+      <div class="faq-card"><b>When does it ship?</b><p>Within two working days, except Thursdays, when everyone is in the shed making a radio programme.</p></div>
+      <div class="faq-card"><b>Damaged corner?</b><p>Email a photo and we'll send a replacement sleeve free. We keep spares of everything for exactly this.</p></div>
+      <div class="faq-card"><b>Do you repress?</b><p>Sometimes. It's the artist's call, not ours. Join the list and you'll hear the moment one is confirmed.</p></div>
+      <div class="faq-card"><b>Trade orders?</b><p>Shops, get in touch at trade@tangerinecassette.example. Standard terms, sale or return on first orders.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-h" aria-hidden="true">
+  <div class="dr-head">
+    <h2 id="dr-h">Your basket</h2>
+    <button class="dr-close" id="dr-close" aria-label="Close basket">✕</button>
+  </div>
+  <div class="dr-ship">
+    <p id="ship-msg">Add £60.00 more for free UK shipping</p>
+    <div class="track" role="progressbar" aria-label="Progress to free shipping" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><i id="ship-bar"></i></div>
+  </div>
+  <div class="dr-items" id="dr-items"></div>
+  <div class="dr-foot">
+    <div class="tot-row"><span>Subtotal</span><span id="sub">£0.00</span></div>
+    <div class="tot-row"><span>Shipping (UK)</span><span id="ship">£0.00</span></div>
+    <div class="tot-row big"><span>Total</span><span id="tot">£0.00</span></div>
+    <button class="checkout" id="checkout" disabled>Checkout</button>
+    <p class="dr-msg" id="dr-msg" role="status"></p>
+  </div>
+</aside>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-brand">Tange<em>rine</em><br>Cassette</p>
+        <p style="max-width:26ch;font-size:.9rem;margin-top:.8rem;opacity:.85">Unit 4, The Old Bathing Pavilion, Margate CT9. Correspondence answered on Tuesdays.</p>
+      </div>
+      <div><h4>Explore</h4><ul>
+        <li><a href="./index.html">The label</a></li><li><a href="./artists.html">Artists</a></li>
+        <li><a href="./releases.html">Releases</a></li><li><a href="./radio.html">Radio</a></li><li><a href="./shop.html">Shop</a></li>
+      </ul></div>
+      <div><h4>Shipping</h4><p style="font-size:.9rem;opacity:.85;max-width:28ch">UK £4.50, free over £60. Europe £8. Rest of world £14. Tracked as standard on everything over £30.</p></div>
+      <div><h4>Returns</h4><p style="font-size:.9rem;opacity:.85;max-width:28ch">28 days, unplayed, sleeve intact. Faulty pressings replaced immediately, no photograph of the groove required.</p></div>
+    </div>
+    <div class="foot-bottom"><span>© 2016–2026 Tangerine Cassette Ltd.</span><span>All artwork drawn in-house</span><span>Made loud in Kent</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---------------- STATE ---------------- */
+  var cart=[];                 /* {key,id,name,variant,price,qty,art} */
+  var FREE=60, UK_SHIP=4.50;
+
+  var bubble=document.getElementById('bubble');
+  var drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim');
+  var itemsEl=document.getElementById('dr-items');
+  var subEl=document.getElementById('sub'), shipEl=document.getElementById('ship'), totEl=document.getElementById('tot');
+  var shipMsg=document.getElementById('ship-msg'), shipBar=document.getElementById('ship-bar');
+  var track=shipBar.parentElement;
+  var checkout=document.getElementById('checkout'), drMsg=document.getElementById('dr-msg');
+  var cartBtn=document.getElementById('cart-open');
+  var lastFocus=null;
+
+  function money(n){ return '£'+n.toFixed(2); }
+
+  /* ---------------- VARIANT PICKERS ---------------- */
+  document.querySelectorAll('.prod').forEach(function(prod){
+    /* colour swatches recolour the drawn record / print */
+    prod.querySelectorAll('.swatch').forEach(function(sw){
+      sw.addEventListener('click',function(){
+        var group=sw.parentElement;
+        group.querySelectorAll('.swatch').forEach(function(o){ o.setAttribute('aria-pressed', o===sw?'true':'false'); });
+        group.querySelector('.variant-name').textContent=sw.dataset.vname;
+        var disc=prod.querySelector('.disc');
+        if(disc && sw.dataset.col) disc.setAttribute('fill',sw.dataset.col);
+      });
+    });
+    /* size / region pickers */
+    prod.querySelectorAll('.size').forEach(function(sz){
+      sz.addEventListener('click',function(){
+        var group=sz.parentElement;
+        group.querySelectorAll('.size').forEach(function(o){ o.setAttribute('aria-pressed', o===sz?'true':'false'); });
+        group.querySelector('.variant-name').textContent=sz.dataset.vname;
+      });
+    });
+    /* add to basket */
+    var add=prod.querySelector('.add');
+    if(!add || add.disabled) return;
+    add.addEventListener('click',function(){
+      var chosen=prod.querySelector('[aria-pressed="true"].swatch, [aria-pressed="true"].size');
+      var variant=chosen ? chosen.dataset.vname : 'Standard';
+      var art=prod.querySelector('.shot svg');
+      addItem({
+        id:prod.dataset.id, name:prod.dataset.name, price:+prod.dataset.price,
+        variant:variant, art:art?art.outerHTML:''
+      });
+      add.textContent='Added ✓';
+      setTimeout(function(){ add.textContent='Add to basket'; },1100);
+    });
+  });
+
+  /* ---------------- CART OPS ---------------- */
+  function addItem(o){
+    var key=o.id+'|'+o.variant;
+    var found=null;
+    for(var i=0;i<cart.length;i++){ if(cart[i].key===key){ found=cart[i]; break; } }
+    if(found) found.qty++;
+    else cart.push({key:key,id:o.id,name:o.name,variant:o.variant,price:o.price,qty:1,art:o.art});
+    render();
+    cartBtn.classList.remove('pop'); void cartBtn.offsetWidth; cartBtn.classList.add('pop');
+    openDrawer();
+  }
+  function changeQty(key,delta){
+    for(var i=0;i<cart.length;i++){
+      if(cart[i].key===key){
+        cart[i].qty+=delta;
+        if(cart[i].qty<=0) cart.splice(i,1);
+        break;
+      }
+    }
+    render();
+  }
+  function removeItem(key){
+    cart=cart.filter(function(l){ return l.key!==key; });
+    render();
+  }
+
+  /* ---------------- RENDER ---------------- */
+  function render(){
+    var count=0, sub=0;
+    cart.forEach(function(l){ count+=l.qty; sub+=l.qty*l.price; });
+    bubble.textContent=count;
+    cartBtn.setAttribute('aria-label','Open basket, '+count+' item'+(count===1?'':'s'));
+
+    itemsEl.innerHTML='';
+    if(!cart.length){
+      var e=document.createElement('div');
+      e.className='empty-cart';
+      e.innerHTML='<b>Nothing in here yet</b><p style="font-size:.9rem;margin:0">Records go in the top. Everything else goes around them.</p>';
+      itemsEl.appendChild(e);
+    } else {
+      cart.forEach(function(l){
+        var row=document.createElement('div');
+        row.className='line';
+        row.innerHTML=
+          '<div class="line-art" aria-hidden="true">'+l.art+'</div>'+
+          '<div><b>'+l.name+'</b><small>'+l.variant+' · '+money(l.price)+' each</small>'+
+            '<div class="step">'+
+              '<button type="button" data-act="dec" aria-label="Decrease quantity of '+l.name+'">−</button>'+
+              '<span>'+l.qty+'</span>'+
+              '<button type="button" data-act="inc" aria-label="Increase quantity of '+l.name+'">+</button>'+
+            '</div>'+
+            '<button class="rm" type="button" data-act="rm">Remove</button>'+
+          '</div>'+
+          '<div class="lp">'+money(l.qty*l.price)+'</div>';
+        row.addEventListener('click',function(ev){
+          var a=ev.target.getAttribute && ev.target.getAttribute('data-act');
+          if(a==='inc') changeQty(l.key,1);
+          else if(a==='dec') changeQty(l.key,-1);
+          else if(a==='rm') removeItem(l.key);
+        });
+        itemsEl.appendChild(row);
+      });
+    }
+
+    var ship = (cart.length===0) ? 0 : (sub>=FREE ? 0 : UK_SHIP);
+    subEl.textContent=money(sub);
+    shipEl.textContent= (cart.length && sub>=FREE) ? 'Free' : money(ship);
+    totEl.textContent=money(sub+ship);
+    checkout.disabled = cart.length===0;
+
+    var pct=Math.min(100,(sub/FREE)*100);
+    shipBar.style.width=pct+'%';
+    shipBar.classList.toggle('done',sub>=FREE);
+    track.setAttribute('aria-valuenow',Math.min(FREE,sub).toFixed(2));
+    shipMsg.textContent = sub>=FREE
+      ? 'Free UK shipping unlocked — nicely done'
+      : 'Add '+money(FREE-sub)+' more for free UK shipping';
+  }
+
+  /* ---------------- DRAWER ---------------- */
+  function openDrawer(){
+    lastFocus=document.activeElement;
+    scrim.hidden=false;
+    requestAnimationFrame(function(){ scrim.classList.add('open'); });
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden','false');
+    document.body.classList.add('locked');
+    document.getElementById('dr-close').focus();
+  }
+  function closeDrawer(){
+    scrim.classList.remove('open');
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden','true');
+    document.body.classList.remove('locked');
+    setTimeout(function(){ scrim.hidden=true; },320);
+    if(lastFocus) lastFocus.focus();
+  }
+  cartBtn.addEventListener('click',openDrawer);
+  document.getElementById('dr-close').addEventListener('click',closeDrawer);
+  scrim.addEventListener('click',closeDrawer);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && drawer.classList.contains('open')) closeDrawer();
+    if(e.key==='Tab' && drawer.classList.contains('open')){
+      var f=drawer.querySelectorAll('button:not([disabled])');
+      if(!f.length) return;
+      var first=f[0], last=f[f.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  checkout.addEventListener('click',function(){
+    var count=cart.reduce(function(a,l){ return a+l.qty; },0);
+    drMsg.textContent='Reserved '+count+' item'+(count===1?'':'s')+'. In a real shop this is where the card form appears — here it just means somebody in Margate is already looking for a mailer.';
+  });
+
+  render();
+
+  /* reveal */
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.1});
+  document.querySelectorAll('.rv').forEach(function(el,i){ el.style.transitionDelay=(i%3*80)+'ms'; io.observe(el); });
+})();
+</script>
+</body>
+</html>

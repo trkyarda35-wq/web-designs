@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roasts — Nine coffees &amp; the flavour wheel · Ninth Parallel Coffee</title>
+<meta name="description" content="Nine coffees on the rack at Ninth Parallel. Filter them with an interactive flavour wheel, sort by roast level or price, and see body, acidity and sweetness for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --kraft:#e5d9c6; --oat:#f6f0e4; --esp:#2e1f16; --roast:#c0552b; --clay:#6b7f5e;
+  --ink:#4a3527; --faint:#705a47; --rule:#c9b89c; --paper:#fbf7ef; --deep:#211610;
+  --disp:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --pad:clamp(16px,4.6vw,74px);
+  --ease:cubic-bezier(.19,.86,.28,1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--oat);color:var(--esp);font-family:var(--sans);font-size:16px;
+  line-height:1.66;font-weight:380;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:oldstyle-nums proportional-nums;hanging-punctuation:first last}
+body::before{content:'';position:fixed;inset:0;background-image:var(--grain);opacity:.5;
+  pointer-events:none;z-index:900;mix-blend-mode:multiply}
+svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:500;margin:0;line-height:1.02;
+  font-variation-settings:'opsz' 96,'SOFT' 30,'WONK' 1}
+p{margin:0 0 1.05em}
+::selection{background:var(--roast);color:var(--oat)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--kraft)}
+::-webkit-scrollbar-thumb{background:var(--esp);border:3px solid var(--kraft);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:var(--roast)}
+:focus-visible{outline:2px solid var(--roast);outline-offset:3px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.nav{position:sticky;top:0;z-index:400;display:flex;align-items:center;gap:clamp(8px,2vw,30px);
+  padding:0 var(--pad);height:60px;background:var(--kraft);border-bottom:3px double var(--esp);
+  background-image:var(--grain);background-blend-mode:multiply}
+.brand{display:flex;align-items:baseline;gap:9px;flex:0 0 auto}
+.brand svg{width:19px;height:19px;align-self:center;color:var(--esp)}
+.bname{font-family:var(--disp);font-size:19px;font-weight:600;font-variation-settings:'opsz' 20,'SOFT' 20,'WONK' 0}
+.btag{font-size:9.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--faint);
+  border-left:1px solid var(--rule);padding-left:9px}
+@media(max-width:900px){.btag{display:none}}
+.nl{display:flex;gap:clamp(11px,2.1vw,30px);margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+.nl::-webkit-scrollbar{display:none}
+.nl a{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);white-space:nowrap;
+  position:relative;padding:4px 0;transition:color .3s}
+.nl a::after{content:'';position:absolute;left:0;right:100%;bottom:-1px;height:1.5px;background:var(--roast);transition:right .4s var(--ease)}
+.nl a:hover{color:var(--roast)}.nl a:hover::after{right:0}
+.nl a[aria-current]{color:var(--esp);font-weight:700}
+.nl a[aria-current]::after{right:0;background:var(--esp)}
+.navstamp{margin-left:clamp(10px,2vw,26px);padding-left:clamp(10px,2vw,26px);border-left:1px solid var(--rule);
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.navstamp b{color:var(--roast);font-weight:600}
+@media(max-width:1100px){.navstamp{display:none}}
+.foot{background:var(--deep);color:var(--kraft);padding:clamp(40px,7vw,84px) var(--pad) 30px;
+  background-image:var(--grain);background-blend-mode:overlay;position:relative}
+.foot a{color:var(--kraft)}
+.twine{position:absolute;top:0;left:0;right:0;height:16px;color:var(--roast)}
+.fgrid{display:grid;gap:clamp(24px,4vw,52px);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));max-width:1500px;margin:0 auto}
+.fh{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#a08a72;margin:0 0 14px;font-weight:600}
+.fl{list-style:none;margin:0;padding:0;font-size:14px;line-height:2}
+.fl a{opacity:.82;transition:opacity .25s,color .25s}.fl a:hover{opacity:1;color:var(--roast)}
+.fmark{display:flex;align-items:center;justify-content:center}
+.fmark svg{width:126px;height:126px;color:var(--roast);opacity:.9}
+.fbot{max-width:1500px;margin:clamp(30px,5vw,58px) auto 0;padding-top:18px;border-top:1px solid rgba(229,217,198,.2);
+  display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:#9d8770}
+.folio{font-family:var(--disp);font-style:italic;font-size:13px;text-transform:none;color:#b9a184}
+.eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--roast);font-weight:600;
+  margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:'';flex:1;height:1px;background:var(--rule)}
+.cap{font-family:var(--disp);font-style:italic;font-size:12.5px;line-height:1.5;color:var(--faint);
+  font-variation-settings:'opsz' 14,'SOFT' 60,'WONK' 1}
+.torn{line-height:0;position:relative;z-index:2}.torn svg{width:100%;height:34px}
+.stamp{display:inline-block;border:2px solid var(--roast);color:var(--roast);font-size:9.5px;letter-spacing:.2em;
+  text-transform:uppercase;font-weight:700;padding:6px 11px;transform:rotate(-4deg);border-radius:3px;opacity:.85}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;
+  transition-duration:.001ms!important}}
+
+/* ---------- masthead: a rack ---------- */
+.rack{background:var(--deep);color:var(--kraft);background-image:var(--grain);background-blend-mode:overlay;
+  padding:clamp(30px,5vw,64px) var(--pad) clamp(26px,4vw,44px)}
+.rwrap{max-width:1500px;margin:0 auto}
+.rack h1{font-size:clamp(2.6rem,10vw,8.6rem);line-height:.82;letter-spacing:-.035em;color:var(--kraft);
+  font-variation-settings:'opsz' 144,'SOFT' 14,'WONK' 1;margin:6px 0 0}
+.rack h1 em{font-style:italic;color:var(--roast);font-variation-settings:'opsz' 144,'SOFT' 100,'WONK' 1}
+.rmeta{display:flex;flex-wrap:wrap;gap:clamp(14px,3vw,42px);margin-top:clamp(20px,3vw,34px);
+  padding-top:16px;border-top:1px solid rgba(229,217,198,.26);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:#b09a80}
+.rmeta b{color:var(--kraft);font-weight:600}
+.rlead{max-width:52ch;color:#c3ae94;font-size:clamp(15px,1.7vw,18px);margin-top:18px}
+
+/* ---------- wheel ---------- */
+.finder{background:var(--kraft);background-image:var(--grain);background-blend-mode:multiply;
+  padding:clamp(34px,5vw,74px) var(--pad)}
+.fwrap{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);
+  gap:clamp(24px,4vw,60px);align-items:start}
+@media(max-width:960px){.fwrap{grid-template-columns:1fr}}
+.wheelbox{position:relative;display:flex;justify-content:center}
+#wheel{width:min(100%,660px);height:auto;overflow:visible}
+.seg{cursor:pointer;transition:opacity .3s,transform .45s var(--ease)}
+.seg .face{transition:fill .35s,stroke .35s}
+.seg:hover .face{stroke:var(--esp);stroke-width:1.6}
+.seg:focus-visible{outline:none}
+.seg:focus-visible .face{stroke:var(--esp);stroke-width:2.4}
+.seg text{pointer-events:none;font-family:'Public Sans',sans-serif;font-weight:600}
+.wheelhub{pointer-events:none}
+.hubn{font-family:'Fraunces',Georgia,serif;font-size:52px;font-weight:500;fill:#2e1f16;text-anchor:middle}
+.hubl{font-family:'Public Sans',sans-serif;font-size:9px;letter-spacing:2.6px;fill:#705a47;text-anchor:middle}
+.panel{border:1px solid var(--esp);background:var(--paper);padding:clamp(16px,2.4vw,26px);
+  box-shadow:6px 6px 0 rgba(46,31,22,.12)}
+.panel h2{font-size:clamp(1.3rem,2.4vw,1.9rem);margin-bottom:6px;font-variation-settings:'opsz' 36,'SOFT' 40,'WONK' 1}
+.pickbar{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 6px;min-height:34px}
+.pick{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;border:1px solid var(--esp);background:var(--kraft);padding:5px 9px;
+  border-radius:20px;cursor:pointer;font-family:inherit;color:var(--esp);
+  animation:lay .4s var(--ease) both}
+@keyframes lay{from{opacity:0;transform:translateY(-8px) rotate(-2deg)}to{opacity:1;transform:none}}
+.pick i{width:8px;height:8px;border-radius:50%;display:block}
+.pick:hover{background:var(--roast);color:var(--oat);border-color:var(--roast)}
+.pick:hover i{background:var(--oat)!important}
+.pempty{font-family:var(--disp);font-style:italic;color:var(--faint);font-size:14px}
+.modes{display:flex;gap:0;margin-top:14px;border:1px solid var(--esp);width:max-content}
+.modes button{font-family:inherit;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  background:transparent;border:0;padding:8px 14px;cursor:pointer;color:var(--ink);font-weight:600}
+.modes button+button{border-left:1px solid var(--esp)}
+.modes button[aria-pressed="true"]{background:var(--esp);color:var(--kraft)}
+.pact{display:flex;gap:12px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule)}
+.linkbtn{font-family:inherit;background:none;border:0;padding:0;cursor:pointer;font-size:10.5px;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--roast);font-weight:700;
+  border-bottom:1px solid transparent;transition:border-color .3s}
+.linkbtn:hover{border-color:var(--roast)}
+.legendk{display:grid;gap:8px;margin-top:20px}
+.legendk div{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.legendk i{width:14px;height:14px;border-radius:3px;flex:0 0 auto}
+
+/* ---------- controls + grid ---------- */
+.shelf{background:var(--oat);padding:clamp(28px,4vw,56px) var(--pad) clamp(50px,7vw,100px)}
+.swrap{max-width:1500px;margin:0 auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  padding-bottom:14px;border-bottom:2px solid var(--esp);margin-bottom:clamp(22px,3vw,38px)}
+.sorts{display:flex;flex-wrap:wrap;gap:8px}
+.sortb{font-family:inherit;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  background:transparent;border:1px solid var(--rule);color:var(--ink);padding:7px 12px;cursor:pointer;
+  transition:background .3s,color .3s,border-color .3s}
+.sortb:hover{border-color:var(--esp)}
+.sortb[aria-pressed="true"]{background:var(--esp);color:var(--kraft);border-color:var(--esp)}
+.count{font-family:var(--disp);font-style:italic;font-size:clamp(15px,2vw,20px);color:var(--ink)}
+.count b{font-style:normal;color:var(--roast);font-variant-numeric:lining-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:clamp(18px,2.6vw,34px)}
+.card{position:relative;background:var(--paper);border:1px solid var(--esp);padding:clamp(18px,2vw,26px) clamp(16px,2vw,24px) 20px;
+  display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 rgba(46,31,22,.1);
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.card:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:9px 11px 0 rgba(46,31,22,.14)}
+.card.lay{animation:layin .6s var(--ease) both}
+@keyframes layin{from{opacity:0;transform:translateY(22px) rotate(1deg)}to{opacity:1;transform:none}}
+.card .hole{position:absolute;top:12px;right:14px;width:11px;height:11px;border-radius:50%;
+  border:1.5px solid var(--esp);background:var(--oat)}
+.ctop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.corig{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--roast);font-weight:700}
+.cname{font-size:clamp(1.35rem,2.3vw,1.75rem);line-height:1.02;margin:6px 0 0;
+  font-variation-settings:'opsz' 40,'SOFT' 30,'WONK' 1;padding-right:22px}
+.cname em{font-style:italic}
+.cdesc{font-size:13.5px;line-height:1.6;color:var(--ink);margin:0}
+.roastbar{margin-top:2px}
+.rlab{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.rtrack{height:9px;border:1px solid var(--esp);position:relative;
+  background:linear-gradient(90deg,#e8c795 0%,#c98b4a 30%,#9a5f31 58%,#4d3020 82%,#251712 100%)}
+.rmark{position:absolute;top:-4px;width:2px;height:17px;background:var(--esp)}
+.rmark::after{content:'';position:absolute;top:-4px;left:-3px;width:8px;height:8px;
+  background:var(--paper);border:1.5px solid var(--esp);transform:rotate(45deg)}
+.meters{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;margin-top:2px}
+.meters span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--esp);display:block}
+.dots i.on{background:var(--clay);border-color:var(--clay)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;border:1px solid var(--rule);
+  padding:4px 8px;border-radius:14px;color:var(--faint);transition:all .3s}
+.chip.hit{border-color:var(--roast);color:var(--oat);background:var(--roast);font-weight:600}
+.cfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:auto;
+  padding-top:13px;border-top:1px solid var(--rule)}
+.price{font-family:var(--disp);font-size:clamp(1.4rem,2.4vw,1.9rem);line-height:1;
+  font-variant-numeric:lining-nums;font-variation-settings:'opsz' 40,'SOFT' 20,'WONK' 1}
+.price small{font-family:var(--sans);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);display:block;margin-top:5px;font-variant-numeric:normal}
+.bestfor{text-align:right;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.bestfor b{display:block;font-family:var(--disp);font-size:15px;letter-spacing:0;text-transform:none;
+  color:var(--esp);font-weight:500;margin-top:4px}
+.bag{width:40px;height:52px;flex:0 0 auto;color:var(--esp);opacity:.75}
+.empty{grid-column:1/-1;text-align:center;padding:clamp(40px,7vw,90px) 20px;border:1px dashed var(--rule)}
+.empty h3{font-size:clamp(1.4rem,3vw,2.2rem);margin-bottom:10px}
+.empty p{color:var(--faint);max-width:44ch;margin:0 auto 18px}
+
+/* ---------- notes on the rack ---------- */
+.notesec{background:var(--paper);padding:clamp(40px,6vw,84px) var(--pad);border-top:2px solid var(--esp)}
+.nwrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:clamp(22px,3.4vw,50px)}
+.nwrap h2{grid-column:1/-1;font-size:clamp(1.7rem,4vw,2.9rem);max-width:20ch;margin-bottom:6px}
+.ncol h3{font-family:var(--disp);font-size:17px;margin-bottom:8px;font-variation-settings:'opsz' 24,'SOFT' 40,'WONK' 0}
+.ncol p{font-size:14px;color:var(--ink);line-height:1.68;margin:0}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="./index.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+      <ellipse cx="12" cy="12" rx="6.4" ry="9.2" transform="rotate(28 12 12)"/>
+      <path d="M8.6 5.4c2.4 3.4 2.4 9.8 0 13.2" stroke-linecap="round"/>
+    </svg>
+    <span class="bname">Ninth Parallel</span>
+    <span class="btag">Coffee Roasters · Bristol · Est. 2016</span>
+  </a>
+  <nav class="nl" aria-label="Primary">
+    <a href="./index.html">Issue</a>
+    <a href="./origins.html">Origins</a>
+    <a href="./roasts.html" aria-current="page">Roasts</a>
+    <a href="./brewing.html">Brewing</a>
+    <a href="./subscription.html">Subscription</a>
+  </nav>
+  <span class="navstamp">Roasted <b>Tue &amp; Fri</b></span>
+</header>
+
+<main>
+<section class="rack">
+  <div class="rwrap">
+    <p class="eyebrow" style="color:#c0552b">On the rack · September 2026</p>
+    <h1>Nine <em>coffees</em></h1>
+    <p class="rlead">Everything here was roasted in the last nine days. Bags are 250 grams,
+      valved, stamped with the roast date, and posted the morning after they come off the drum.</p>
+    <div class="rmeta">
+      <span><b>6</b> origins</span><span><b>2</b> blends</span>
+      <span>Roast days <b>Tuesday &amp; Friday</b></span>
+      <span>Ground to order, free</span>
+      <span>Free UK post over <b>£28</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="finder" id="wheel" aria-labelledby="wt">
+  <div class="fwrap">
+    <div class="wheelbox">
+      <svg id="wheelsvg" viewBox="0 0 660 660" role="group"
+        aria-label="Interactive coffee flavour wheel. Select flavour notes to filter the coffee list."></svg>
+    </div>
+    <div class="panel">
+      <p class="eyebrow" style="margin-bottom:10px">The finder</p>
+      <h2 id="wt">Tell it what you like</h2>
+      <p class="cap" style="margin-bottom:0">Click the inner ring for a whole family, the outer
+        ring for a single note. Everything you pick stays lit.</p>
+
+      <div class="pickbar" id="pickbar" aria-live="polite"></div>
+
+      <div class="modes" role="group" aria-label="Match mode">
+        <button type="button" id="modeAny" aria-pressed="true">Match any note</button>
+        <button type="button" id="modeAll" aria-pressed="false">Match all</button>
+      </div>
+
+      <div class="pact">
+        <button type="button" class="linkbtn" id="clearBtn">Clear the wheel</button>
+        <button type="button" class="linkbtn" id="surpriseBtn">Surprise me</button>
+      </div>
+
+      <div class="legendk" id="legendk"></div>
+    </div>
+  </div>
+</section>
+
+<div class="torn" aria-hidden="true"><svg viewBox="0 0 1200 34" preserveAspectRatio="none"><path fill="#f6f0e4" d="M0 34V12l1200-8v30Z"/></svg></div>
+
+<section class="shelf">
+  <div class="swrap">
+    <div class="ctrl">
+      <p class="count" id="count">All <b>9</b> coffees</p>
+      <div class="sorts" role="group" aria-label="Sort the coffees">
+        <button type="button" class="sortb" data-sort="roast-asc" aria-pressed="true">Roast · light first</button>
+        <button type="button" class="sortb" data-sort="roast-desc" aria-pressed="false">Roast · dark first</button>
+        <button type="button" class="sortb" data-sort="price-asc" aria-pressed="false">Price · low first</button>
+        <button type="button" class="sortb" data-sort="price-desc" aria-pressed="false">Price · high first</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="notesec">
+  <div class="nwrap">
+    <h2>How to read the numbers on the bag</h2>
+    <div class="ncol"><h3>Roast level</h3><p>The scale runs 0 to 100 — 0 is green, 100 is
+      the point at which oil breaks the surface and we stop. Nothing here goes past 84.
+      Most of our filter coffees drop between 22 and 40, which is light by British high-street
+      standards and completely ordinary by specialty ones.</p></div>
+    <div class="ncol"><h3>Body, acidity, sweetness</h3><p>Five dots each, agreed across three
+      cuppers on a Wednesday morning. Acidity is not sourness — it is the brightness that makes
+      a Kenyan taste like blackcurrant. Body is weight on the tongue. Sweetness is the one that
+      matters most and the one people ask about least.</p></div>
+    <div class="ncol"><h3>Best for</h3><p>Not a rule, a starting point. Every coffee here will
+      work in every brewer if you adjust the grind. The listed method is simply the one we reach
+      for when we make it for ourselves at four in the afternoon.</p></div>
+    <div class="ncol"><h3>Roast date</h3><p>Stamped, not printed, so you can see it was done by
+      hand. Filter coffee is at its best from four days after roasting to about five weeks.
+      Espresso wants a week. After two months it is still coffee, just quieter.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <svg class="twine" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 8q30-7 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0"
+      fill="none" stroke="currentColor" stroke-width="2.2" opacity=".65"/></svg>
+  <div class="fgrid">
+    <div><p class="fh">The roastery</p><ul class="fl">
+      <li>14 Foundry Lane</li><li>Bristol BS1 6QW</li><li>Bar open Tue–Sat, 08:00</li>
+      <li><a href="mailto:table@ninthparallel.coffee">table@ninthparallel.coffee</a></li></ul></div>
+    <div><p class="fh">Read on</p><ul class="fl">
+      <li><a href="./index.html">This issue</a></li><li><a href="./origins.html">Origins</a></li>
+      <li><a href="./roasts.html">Roasts</a></li><li><a href="./brewing.html">Brewing</a></li>
+      <li><a href="./subscription.html">Subscription</a></li></ul></div>
+    <div><p class="fh">On the bag</p><ul class="fl">
+      <li>250 g, one-way valve</li><li>Roast date stamped by hand</li>
+      <li>Kraft, unbleached, home compostable</li><li>Ground to order at no charge</li></ul></div>
+    <div class="fmark" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width=".8"/>
+        <path id="arcp3" d="M60 18a42 42 0 1 1-.1 0" fill="none"/>
+        <text font-family="Public Sans,sans-serif" font-size="9.4" letter-spacing="3.4" fill="currentColor">
+          <textPath href="#arcp3" startOffset="2%">DIRECT TRADE · SMALL BATCH · SINCE 2016 · </textPath></text>
+        <ellipse cx="60" cy="60" rx="15" ry="22" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M52 42c5 8 5 28 0 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg></div>
+  </div>
+  <div class="fbot">
+    <span>© 2026 Ninth Parallel Coffee Ltd · Company 09884120</span>
+    <span class="folio">Issue No. 41 — pages ten to fifteen</span>
+    <span>Roasted, packed and posted in Bristol</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)if(a.hasOwnProperty(k))e.setAttribute(k,a[k]);return e;}
+
+/* ---------------- flavour taxonomy ---------------- */
+var FAMILIES=[
+ {id:'fruity', label:'Fruity',      colour:'#c0552b', subs:[
+   {id:'berry',label:'Berry'},{id:'citrus',label:'Citrus'},
+   {id:'orchard',label:'Orchard'},{id:'dried',label:'Dried fruit'}]},
+ {id:'floral', label:'Floral',      colour:'#9c7a94', subs:[
+   {id:'jasmine',label:'Jasmine'},{id:'rose',label:'Rose'},{id:'chamomile',label:'Chamomile'}]},
+ {id:'nutty',  label:'Nutty–Cocoa', colour:'#6f4c33', subs:[
+   {id:'almond',label:'Almond'},{id:'hazelnut',label:'Hazelnut'},
+   {id:'cocoa',label:'Cocoa'},{id:'darkchoc',label:'Dark choc'}]},
+ {id:'sweet',  label:'Sweet',       colour:'#d2a24c', subs:[
+   {id:'caramel',label:'Caramel'},{id:'honey',label:'Honey'},
+   {id:'vanilla',label:'Vanilla'},{id:'brownsugar',label:'Brown sugar'}]},
+ {id:'spice',  label:'Spice',       colour:'#7e8a52', subs:[
+   {id:'clove',label:'Clove'},{id:'cinnamon',label:'Cinnamon'},{id:'pepper',label:'Pepper'}]},
+ {id:'roasted',label:'Roasted',     colour:'#4a3a2e', subs:[
+   {id:'toast',label:'Toast'},{id:'malt',label:'Malt'},{id:'tobacco',label:'Tobacco'}]}
+];
+var SUB={},FAMOF={};
+FAMILIES.forEach(function(f){f.subs.forEach(function(s){SUB[s.id]=s.label;FAMOF[s.id]=f;});});
+
+/* ---------------- the nine ---------------- */
+var COFFEES=[
+ {name:'Konga Natural',origin:'Ethiopia · Yirgacheffe',link:'yirg',price:13.50,roast:22,
+  body:2,acid:5,sweet:4,best:'V60',brewnote:'Filter, 1:16',
+  notes:['berry','jasmine','honey','orchard'],
+  desc:'Eighteen days on the bed and it drinks like a fruit tea that happens to be coffee. Blueberry up front, honeysuckle behind it, bergamot in the finish.'},
+ {name:'La Esperanza',origin:'Colombia · Huila',link:'huila',price:11.50,roast:34,
+  body:3,acid:4,sweet:5,best:'Chemex',brewnote:'Filter, 1:16.6',
+  notes:['orchard','brownsugar','jasmine','almond'],
+  desc:'The most forgiving bag we sell. Red apple skin, a thick seam of panela through the middle, and something floral once the cup drops below sixty degrees.'},
+ {name:'Santa Rosita',origin:'Guatemala · Antigua',link:'antigua',price:10.50,roast:52,
+  body:4,acid:3,sweet:4,best:'Moka',brewnote:'Espresso, 1:2.2',
+  notes:['cocoa','citrus','caramel','almond'],
+  desc:'Eighty-year-old Bourbon grown in volcanic ash. Cocoa nib and toffee with an orange-peel lift that stops it going flat in milk.'},
+ {name:'Mikuba AA',origin:'Burundi · Kayanza',link:'kayanza',price:14.00,roast:26,
+  body:3,acid:5,sweet:4,best:'V60',brewnote:'Filter, 1:16',
+  notes:['berry','chamomile','brownsugar','rose'],
+  desc:'Double washed with an overnight soak. Blackcurrant and rooibos, a rose note on the nose, and a syrupy weight that surprises people who expect thin.'},
+ {name:'Peña Blanca',origin:'Guatemala · Huehuetenango',link:'huehue',price:12.00,roast:30,
+  body:3,acid:4,sweet:4,best:'AeroPress',brewnote:'Filter, 1:14',
+  notes:['orchard','almond','brownsugar','chamomile'],
+  desc:'Nine sacks a year, all of it ours. Green apple and cane sugar, marzipan underneath, and a clean chamomile finish that lasts a long time.'},
+ {name:'Aromas del Galeras',origin:'Colombia · Nariño',link:'narino',price:12.75,roast:38,
+  body:4,acid:4,sweet:5,best:'AeroPress',brewnote:'Filter, 1:15',
+  notes:['citrus','cocoa','vanilla','dried'],
+  desc:'Honey processed at two thousand and fifty metres. Mandarin, cherry cola, milk chocolate — the bag people come back to the bar to ask about by name.'},
+ {name:'Foundry Lane',origin:'Blend · Huila &amp; Antigua',link:'huila',price:10.00,roast:68,
+  body:5,acid:2,sweet:4,best:'Moka',brewnote:'Espresso, 1:2',
+  notes:['darkchoc','caramel','malt','hazelnut'],
+  desc:'Our house espresso, seventy per cent washed Colombian and thirty Guatemalan Bourbon. Dark chocolate and hazelnut, built to take milk without disappearing.'},
+ {name:'Nightshift',origin:'Blend · Antigua &amp; Nariño',link:'antigua',price:9.50,roast:84,
+  body:5,acid:1,sweet:3,best:'Moka',brewnote:'Espresso or stovetop',
+  notes:['darkchoc','toast','clove','tobacco','pepper'],
+  desc:'The dark one, for people who want the dark one, and we would rather roast it properly than pretend nobody asks. Bitter chocolate, toast, a pepper edge.'},
+ {name:'Cold Brew No. 4',origin:'Blend · Nariño &amp; Kayanza',link:'narino',price:11.00,roast:46,
+  body:4,acid:3,sweet:5,best:'Chemex',brewnote:'Cold, 1:8 for 16 h',
+  notes:['dried','cinnamon','vanilla','cocoa'],
+  desc:'Ground coarse and built for sixteen hours in the fridge. Raisin, cinnamon and vanilla, thick enough to drink over ice without watering down.'}
+];
+
+/* ---------------- build the wheel ---------------- */
+var cx=330,cy=330, R0=104,R1=176, R2=182,R3=262;
+var svgW=document.getElementById('wheelsvg');
+var selected={}, mode='any';
+
+function P(r,a){return [(cx+r*Math.cos(a)).toFixed(2),(cy+r*Math.sin(a)).toFixed(2)];}
+function seg(r0,r1,a0,a1){
+  var p0=P(r1,a0),p1=P(r1,a1),p2=P(r0,a1),p3=P(r0,a0);
+  var big=(a1-a0)>Math.PI?1:0;
+  return 'M'+p0[0]+' '+p0[1]+'A'+r1+' '+r1+' 0 '+big+' 1 '+p1[0]+' '+p1[1]+
+         'L'+p2[0]+' '+p2[1]+'A'+r0+' '+r0+' 0 '+big+' 0 '+p3[0]+' '+p3[1]+'Z';
+}
+function mix(hex,amt){ /* fade a hex toward kraft */
+  var k=[229,217,198], c=[parseInt(hex.substr(1,2),16),parseInt(hex.substr(3,2),16),parseInt(hex.substr(5,2),16)];
+  return 'rgb('+c.map(function(v,i){return Math.round(v+(k[i]-v)*amt);}).join(',')+')';
+}
+var TAU=Math.PI*2, START=-Math.PI/2, GAP=0.012;
+
+/* decorative outer tick ring */
+var deco=el('g',{opacity:'.55'});
+for(var t=0;t<72;t++){
+  var ta=START+t/72*TAU, a1=P(272,ta),a2=P(t%6===0?282:277,ta);
+  deco.appendChild(el('path',{d:'M'+a1[0]+' '+a1[1]+'L'+a2[0]+' '+a2[1],stroke:'#2e1f16','stroke-width':t%6===0?1.1:0.55}));
+}
+svgW.appendChild(deco);
+
+var famCount=FAMILIES.length;
+FAMILIES.forEach(function(f,fi){
+  var fa0=START+fi/famCount*TAU+GAP, fa1=START+(fi+1)/famCount*TAU-GAP;
+  /* inner family segment */
+  var g=el('g',{class:'seg',tabindex:'0',role:'checkbox','aria-checked':'false',
+    'aria-label':'Flavour family '+f.label});
+  g.setAttribute('data-fam',f.id);
+  var face=el('path',{class:'face',d:seg(R0,R1,fa0,fa1),fill:mix(f.colour,.68),
+    stroke:'#2e1f16','stroke-width':'.9'});
+  g.appendChild(face);
+  /* tangential label */
+  var mid=(fa0+fa1)/2, flip=Math.sin(mid)>0.05, tr=(R0+R1)/2+(flip?-3:3);
+  var lp = flip
+    ? 'M'+P(tr,fa1)[0]+' '+P(tr,fa1)[1]+'A'+tr+' '+tr+' 0 0 0 '+P(tr,fa0)[0]+' '+P(tr,fa0)[1]
+    : 'M'+P(tr,fa0)[0]+' '+P(tr,fa0)[1]+'A'+tr+' '+tr+' 0 0 1 '+P(tr,fa1)[0]+' '+P(tr,fa1)[1];
+  var pid='fam-'+f.id;
+  svgW.appendChild(el('path',{id:pid,d:lp,fill:'none',stroke:'none'}));
+  var txt=el('text',{'font-size':'13','letter-spacing':'2.4',fill:'#2e1f16'});
+  var tp=el('textPath',{href:'#'+pid,startOffset:'50%','text-anchor':'middle'});
+  tp.textContent=f.label.toUpperCase(); txt.appendChild(tp); g.appendChild(txt);
+  svgW.appendChild(g);
+
+  /* outer sub-notes, radial labels */
+  var n=f.subs.length;
+  f.subs.forEach(function(s,si){
+    var span=(fa1-fa0)/n;
+    var sa0=fa0+si*span+0.006, sa1=fa0+(si+1)*span-0.006;
+    var sg=el('g',{class:'seg',tabindex:'0',role:'checkbox','aria-checked':'false',
+      'aria-label':'Flavour note '+s.label+', in '+f.label});
+    sg.setAttribute('data-sub',s.id);
+    sg.appendChild(el('path',{class:'face',d:seg(R2,R3,sa0,sa1),fill:mix(f.colour,.86),
+      stroke:'#2e1f16','stroke-width':'.7'}));
+    var m=(sa0+sa1)/2, deg=m*180/Math.PI, back=(deg>90||deg<-90);
+    var st=el('text',{'font-size':'10','letter-spacing':'1.5',fill:'#2e1f16',
+      transform:'translate('+cx+','+cy+') rotate('+(back?deg+180:deg)+')',
+      x:back?-(R2+7):(R2+7), y:3.4,'text-anchor':back?'end':'start'});
+    st.textContent=s.label.toUpperCase();
+    sg.appendChild(st);
+    svgW.appendChild(sg);
+  });
+});
+
+/* hub */
+var hub=el('g',{class:'wheelhub'});
+hub.appendChild(el('circle',{cx:cx,cy:cy,r:R0-9,fill:'#f6f0e4',stroke:'#2e1f16','stroke-width':'1.4'}));
+hub.appendChild(el('circle',{cx:cx,cy:cy,r:R0-16,fill:'none',stroke:'#c9b89c','stroke-width':'.8'}));
+var hn=el('text',{class:'hubn',x:cx,y:cy+6}); hn.textContent='9';
+var hl=el('text',{class:'hubl',x:cx,y:cy+28}); hl.textContent='COFFEES MATCH';
+var hl2=el('text',{class:'hubl',x:cx,y:cy-34}); hl2.textContent='NINTH PARALLEL';
+hub.appendChild(hn);hub.appendChild(hl);hub.appendChild(hl2);
+svgW.appendChild(hub);
+
+/* legend */
+var lk=document.getElementById('legendk');
+FAMILIES.forEach(function(f){
+  var d=document.createElement('div');
+  d.innerHTML='<i style="background:'+f.colour+'"></i>'+f.label+' · '+f.subs.length+' notes';
+  lk.appendChild(d);
+});
+
+/* ---------------- interaction ---------------- */
+function famSelectedFully(f){return f.subs.every(function(s){return selected[s.id];});}
+function toggleSub(id){ selected[id]?delete selected[id]:selected[id]=true; sync(); }
+function toggleFam(f){
+  var full=famSelectedFully(f);
+  f.subs.forEach(function(s){ if(full) delete selected[s.id]; else selected[s.id]=true; });
+  sync();
+}
+svgW.addEventListener('click',function(e){
+  var g=e.target.closest('.seg'); if(!g) return;
+  if(g.dataset.sub) toggleSub(g.dataset.sub);
+  else { var f=FAMILIES.filter(function(x){return x.id===g.dataset.fam;})[0]; toggleFam(f); }
+});
+svgW.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ') return;
+  var g=e.target.closest('.seg'); if(!g) return; e.preventDefault();
+  if(g.dataset.sub) toggleSub(g.dataset.sub);
+  else { var f=FAMILIES.filter(function(x){return x.id===g.dataset.fam;})[0]; toggleFam(f); }
+});
+
+var modeAny=document.getElementById('modeAny'), modeAll=document.getElementById('modeAll');
+modeAny.addEventListener('click',function(){mode='any';modeAny.setAttribute('aria-pressed','true');
+  modeAll.setAttribute('aria-pressed','false');sync();});
+modeAll.addEventListener('click',function(){mode='all';modeAll.setAttribute('aria-pressed','true');
+  modeAny.setAttribute('aria-pressed','false');sync();});
+document.getElementById('clearBtn').addEventListener('click',function(){selected={};sync();});
+document.getElementById('surpriseBtn').addEventListener('click',function(){
+  selected={};
+  var all=Object.keys(SUB), n=1+Math.floor(Math.random()*2);
+  for(var i=0;i<n;i++){ selected[all[Math.floor(Math.random()*all.length)]]=true; }
+  sync();
+  document.getElementById('grid').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+});
+
+var sortKey='roast-asc';
+document.querySelectorAll('.sortb').forEach(function(b){
+  b.addEventListener('click',function(){
+    sortKey=b.dataset.sort;
+    document.querySelectorAll('.sortb').forEach(function(o){o.setAttribute('aria-pressed',String(o===b));});
+    sync();
+  });
+});
+
+/* ---------------- rendering ---------------- */
+var grid=document.getElementById('grid'), countEl=document.getElementById('count'),
+    pickbar=document.getElementById('pickbar');
+
+function bagSVG(roast){
+  var fill=roast>60?'#4a3527':(roast>40?'#8a5a33':'#c0552b');
+  return '<svg class="bag" viewBox="0 0 40 52" aria-hidden="true">'+
+    '<path d="M6 14h28v32a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.6"/>'+
+    '<path d="M6 14l3-6h22l3 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'+
+    '<path d="M9 8l4-4h14l4 4" fill="none" stroke="currentColor" stroke-width="1.2"/>'+
+    '<rect x="11" y="24" width="18" height="9" fill="'+fill+'" opacity=".85"/>'+
+    '<path d="M11 38h18M11 42h12" stroke="currentColor" stroke-width="1"/></svg>';
+}
+function dots(v){var s='<span class="dots" aria-hidden="true">';for(var i=1;i<=5;i++)s+='<i class="'+(i<=v?'on':'')+'"></i>';return s+'</span>';}
+
+function matches(c){
+  var keys=Object.keys(selected);
+  if(!keys.length) return true;
+  if(mode==='all') return keys.every(function(k){return c.notes.indexOf(k)>-1;});
+  return keys.some(function(k){return c.notes.indexOf(k)>-1;});
+}
+function score(c){var keys=Object.keys(selected);
+  return keys.filter(function(k){return c.notes.indexOf(k)>-1;}).length;}
+
+function sortList(list){
+  var s=sortKey.split('-'),k=s[0],dir=s[1]==='asc'?1:-1;
+  return list.slice().sort(function(a,b){
+    var av=k==='roast'?a.roast:a.price, bv=k==='roast'?b.roast:b.price;
+    if(av===bv) return a.name.localeCompare(b.name);
+    return (av-bv)*dir;
+  });
+}
+
+function render(){
+  var list=sortList(COFFEES.filter(matches));
+  grid.innerHTML='';
+  if(!list.length){
+    grid.innerHTML='<div class="empty"><h3>Nothing on the rack matches all of that</h3>'+
+      '<p>You have asked for a combination we do not currently have in a single bag. '+
+      'Try matching <em>any</em> note instead, or drop one of your picks.</p>'+
+      '<button type="button" class="linkbtn" id="relax">Switch to match any →</button></div>';
+    var r=document.getElementById('relax');
+    if(r) r.addEventListener('click',function(){modeAny.click();});
+  }
+  list.forEach(function(c,i){
+    var card=document.createElement('article');
+    card.className='card'+(reduce?'':' lay');
+    card.style.animationDelay=(i*55)+'ms';
+    var chips=c.notes.map(function(n){
+      return '<span class="chip'+(selected[n]?' hit':'')+'">'+SUB[n]+'</span>';}).join('');
+    card.innerHTML=
+      '<span class="hole" aria-hidden="true"></span>'+
+      '<div class="ctop"><div>'+
+        '<p class="corig"><a href="./origins.html#'+c.link+'">'+c.origin+'</a></p>'+
+        '<h3 class="cname">'+c.name+'</h3></div>'+
+        bagSVG(c.roast)+'</div>'+
+      '<p class="cdesc">'+c.desc+'</p>'+
+      '<div class="roastbar"><div class="rlab"><span>Roast level</span><span>'+c.roast+' / 100</span></div>'+
+        '<div class="rtrack"><span class="rmark" style="left:calc('+c.roast+'% - 1px)"></span></div></div>'+
+      '<div class="meters">'+
+        '<span>Body</span>'+dots(c.body)+
+        '<span>Acidity</span>'+dots(c.acid)+
+        '<span>Sweetness</span>'+dots(c.sweet)+
+      '</div>'+
+      '<div class="chips">'+chips+'</div>'+
+      '<div class="cfoot"><p class="price">£'+c.price.toFixed(2)+'<small>per 250 g bag</small></p>'+
+        '<p class="bestfor">Best for<b>'+c.best+'</b>'+c.brewnote+'</p></div>';
+    grid.appendChild(card);
+  });
+  var n=list.length, keys=Object.keys(selected);
+  countEl.innerHTML = keys.length
+    ? '<b>'+n+'</b> '+(n===1?'coffee matches':'coffees match')+' '+(mode==='all'?'all':'any')+' of your '+keys.length+' note'+(keys.length===1?'':'s')
+    : 'All <b>9</b> coffees';
+  hn.textContent=String(n);
+  hl.textContent = keys.length ? (n===1?'COFFEE MATCHES':'COFFEES MATCH') : 'COFFEES ON THE RACK';
+}
+
+function sync(){
+  /* light the wheel */
+  document.querySelectorAll('.seg').forEach(function(g){
+    var face=g.querySelector('.face');
+    if(g.dataset.sub){
+      var f=FAMOF[g.dataset.sub], on=!!selected[g.dataset.sub];
+      face.setAttribute('fill',on?f.colour:mix(f.colour,.86));
+      face.setAttribute('stroke-width',on?'1.5':'.7');
+      g.setAttribute('aria-checked',String(on));
+      g.querySelector('text').setAttribute('fill',on?'#f6f0e4':'#2e1f16');
+    }else{
+      var fam=FAMILIES.filter(function(x){return x.id===g.dataset.fam;})[0];
+      var any=fam.subs.some(function(s){return selected[s.id];});
+      var all=famSelectedFully(fam);
+      face.setAttribute('fill',all?fam.colour:(any?mix(fam.colour,.36):mix(fam.colour,.68)));
+      face.setAttribute('stroke-width',any?'1.5':'.9');
+      g.setAttribute('aria-checked',all?'true':(any?'mixed':'false'));
+      g.querySelector('text').setAttribute('fill',all?'#f6f0e4':'#2e1f16');
+    }
+  });
+  /* picked chips */
+  var keys=Object.keys(selected);
+  pickbar.innerHTML='';
+  if(!keys.length){
+    var e=document.createElement('span'); e.className='pempty';
+    e.textContent='Nothing picked — the whole rack is showing.'; pickbar.appendChild(e);
+  } else {
+    keys.forEach(function(k,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='pick'; b.style.animationDelay=(i*40)+'ms';
+      b.innerHTML='<i style="background:'+FAMOF[k].colour+'"></i>'+SUB[k]+' <span aria-hidden="true">×</span>';
+      b.setAttribute('aria-label','Remove '+SUB[k]);
+      b.addEventListener('click',function(){delete selected[k];sync();});
+      pickbar.appendChild(b);
+    });
+  }
+  render();
+}
+sync();
+
+/* torn edge */
+function seeded(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
+document.querySelectorAll('.torn').forEach(function(elm,i){
+  var path=elm.querySelector('path'),rnd=seeded(509+i*71),w=1200,h=34,steps=46,d='M0 '+h+'V'+(h*0.62);
+  for(var s2=1;s2<=steps;s2++){
+    var x=(w/steps)*s2,y=h*0.30+rnd()*h*0.42-(s2%3===0?h*0.12:0);
+    d+='Q'+(x-(w/steps)*0.5).toFixed(1)+' '+(h*0.28+rnd()*h*0.44).toFixed(1)+' '+x.toFixed(1)+' '+y.toFixed(1);
+  }
+  path.setAttribute('d',d+'V'+h+'Z');
+});
+})();
+</script>
+</body>
+</html>

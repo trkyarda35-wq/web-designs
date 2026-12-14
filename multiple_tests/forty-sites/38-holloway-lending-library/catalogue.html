@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Card Catalogue — Holloway Lending Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --manila:#e6ddc8; --manila-dk:#d8cdb2; --card:#f1ead9;
+  --buckram:#2f4b3f; --buckram-lt:#476a5b;
+  --violet:#5b3a8e; --stamp:#b0352c;
+  --ink:#2b2620; --pencil:#6b6455;
+  --rule:#c3b79a; --redrule:#c58f86;
+  --oak:#7a5432; --oak-d:#5c3d22; --brass:#c39a3e;
+  --f-type:"Courier Prime","Courier New",monospace;
+  --f-serif:"EB Garamond",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#ded4bd;color:var(--ink);font-family:var(--f-serif);font-size:18px;line-height:1.6;overflow-x:hidden}
+.paper{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.45;mix-blend-mode:multiply}
+a{color:var(--buckram)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.top{background:var(--buckram);color:#efe8d8;border-bottom:6px solid var(--ink)}
+.top .inner{max-width:1280px;margin:0 auto;padding:16px 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.crest{width:52px;height:52px;flex:0 0 auto}
+.title h1{margin:0;font-weight:600;font-size:clamp(21px,3.1vw,30px);letter-spacing:.04em;line-height:1.05}
+.title .sub{font-family:var(--f-type);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#a9c4b6;margin-top:4px}
+nav.cat{display:flex;flex-wrap:wrap;background:#263d33;border-top:1px solid var(--buckram-lt)}
+nav.cat a{flex:1 1 auto;text-align:center;padding:12px 16px;text-decoration:none;color:#d6e0d9;font-family:var(--f-type);font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-right:1px solid var(--buckram-lt);position:relative}
+nav.cat a:last-child{border-right:none}
+nav.cat a:hover{background:var(--buckram-lt);color:#fff}
+nav.cat a[aria-current="page"]{background:var(--manila);color:var(--ink);font-weight:700}
+nav.cat a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:6px;width:7px;height:7px;margin-left:-3.5px;background:var(--violet);border-radius:50%}
+.sheet{max-width:1280px;margin:0 auto;padding:26px 22px 70px}
+/* ---- search desk ---- */
+.desk{background:var(--manila);border:1px solid #b0a488;box-shadow:0 2px 0 rgba(43,38,32,.16);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+@media(max-width:820px){.desk{grid-template-columns:1fr}}
+.desk h2{margin:0 0 4px;font-family:var(--f-type);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--buckram)}
+.desk p{margin:0 0 12px;font-size:16px;max-width:70ch}
+.searchrow{display:flex;gap:8px;flex-wrap:wrap}
+.searchrow input[type=text]{flex:1 1 220px;min-width:0;background:#f6f0e2;border:2px solid var(--ink);padding:10px 12px;font-family:var(--f-type);font-size:14px;color:var(--ink)}
+.searchrow select{background:#f6f0e2;border:2px solid var(--ink);padding:10px;font-family:var(--f-type);font-size:12px;color:var(--ink)}
+.bt{background:var(--card);border:2px solid var(--ink);color:var(--ink);font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.bt:hover{background:var(--violet);color:#fff;border-color:var(--violet)}
+.bt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.bt.g{background:var(--buckram);color:#eef2ee;border-color:var(--ink)}
+.bt.g:hover{background:var(--violet)}
+.keyhelp{font-family:var(--f-type);font-size:10.5px;line-height:1.9;letter-spacing:.08em;color:var(--pencil);border-left:2px solid var(--rule);padding-left:12px;white-space:nowrap}
+@media(max-width:820px){.keyhelp{white-space:normal}}
+/* ---- drawer bank ---- */
+.bankhead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:34px 0 14px;border-bottom:3px double var(--ink);padding-bottom:8px}
+.bankhead h2{margin:0;font-size:clamp(23px,3.2vw,32px);font-weight:600}
+.bankhead span{font-family:var(--f-type);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--buckram);margin-left:auto}
+.bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;background:#4a3320;padding:14px;border:3px solid #2e1f11;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.drawer{position:relative;border:none;background:none;padding:0;cursor:pointer;display:block;transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+.drawer svg{display:block;width:100%;height:auto}
+.drawer:hover{transform:translateY(-3px)}
+.drawer.open{transform:translateY(13px)}
+.drawer .cnt{position:absolute;top:8px;right:10px;font-family:var(--f-type);font-size:9.5px;color:#f0e4c6;opacity:.75;letter-spacing:.1em}
+/* ---- tray ---- */
+.tray{margin-top:26px;display:none;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:22px;align-items:start}
+.tray.on{display:grid}
+@media(max-width:940px){.tray.on{grid-template-columns:1fr}}
+.traybox{background:#3f2c1a;border:3px solid #2e1f11;box-shadow:inset 0 10px 26px rgba(0,0,0,.5);padding:12px 12px 0;position:relative;overflow:hidden}
+.traytitle{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--f-type);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#e8d9b6;padding:4px 4px 10px;border-bottom:1px solid #5c4127}
+.traytitle b{color:var(--brass)}
+.stage{position:relative;height:430px;perspective:1000px;perspective-origin:50% 18%;touch-action:none;cursor:grab;outline:none}
+.stage.grabbing{cursor:grabbing}
+.stage:focus-visible{box-shadow:inset 0 0 0 3px var(--violet)}
+.cardholder{position:absolute;left:0;right:0;bottom:56px;width:min(86vw,480px);max-width:100%;height:286px;margin-left:auto;margin-right:auto;transform-origin:center bottom;transform-style:preserve-3d;will-change:transform}
+.ccard{position:absolute;inset:0;background:var(--card);border:1px solid #b6a98c;box-shadow:0 2px 5px rgba(0,0,0,.4);padding:12px 16px 26px;font-family:var(--f-type);font-size:11.5px;line-height:1.5;color:var(--ink);overflow:hidden;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 21px,#d9cdb0 21px 22px);background-position:0 44px}
+.ccard .topline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--redrule);padding-bottom:5px;margin-bottom:8px}
+.ccard .dew{font-weight:700;letter-spacing:.06em}
+.ccard .accn{color:var(--pencil)}
+.ccard .au{font-weight:700;letter-spacing:.02em}
+.ccard .ti{padding-left:26px;text-indent:-26px;margin:3px 0 2px}
+.ccard .imp,.ccard .coll{padding-left:26px;color:#4a4237}
+.ccard .tr{margin-top:7px;border-top:1px dotted var(--rule);padding-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.ccard .tr button{background:none;border:1px dotted var(--buckram);color:var(--buckram);font-family:var(--f-type);font-size:10px;padding:2px 5px;cursor:pointer;letter-spacing:.03em}
+.ccard .tr button:hover{background:var(--buckram);color:#eef2ee}
+.ccard .pen{position:absolute;right:14px;bottom:26px;max-width:56%;color:var(--pencil);font-size:10px;transform:rotate(-2.2deg);line-height:1.35;text-align:right;border-bottom:1px solid #b3aa94;padding-bottom:2px}
+.ccard .hole{position:absolute;left:50%;bottom:5px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#3f2c1a;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+.ccard .charged{position:absolute;right:16px;top:54px;border:2px solid var(--stamp);color:var(--stamp);font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 7px;transform:rotate(-9deg);opacity:.82;text-align:center;line-height:1.3}
+.ccard.sel{box-shadow:0 0 0 2px var(--violet),0 4px 10px rgba(0,0,0,.5)}
+.rod{position:absolute;left:0;right:0;bottom:60px;height:9px;background:linear-gradient(to bottom,#e6c877,#b9902f 45%,#7d5f19);border-top:1px solid #f2e0a8;z-index:3100;pointer-events:none}
+.rodcap{position:absolute;bottom:52px;width:22px;height:25px;background:linear-gradient(to bottom,#e6c877,#a37f22);border:1px solid #6b5115;z-index:3101;pointer-events:none}
+.rodcap.l{left:-4px}.rodcap.r{right:-4px}
+.trayctl{display:flex;gap:7px;flex-wrap:wrap;padding:10px 4px 12px;border-top:1px solid #5c4127;background:#3f2c1a}
+.trayctl .bt{box-shadow:2px 2px 0 #1c1209;font-size:10px;padding:8px 10px}
+.counter{margin-left:auto;font-family:var(--f-type);font-size:10.5px;color:#e8d9b6;letter-spacing:.12em;align-self:center}
+/* ---- side panel ---- */
+.side{display:flex;flex-direction:column;gap:18px}
+.pane{background:var(--manila);border:1px solid #b0a488;box-shadow:2px 3px 0 rgba(43,38,32,.14)}
+.pane h3{margin:0;font-family:var(--f-type);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;background:var(--buckram);color:#e9efe9;padding:8px 12px;font-weight:400}
+.pane .pb{padding:13px 14px 16px;font-family:var(--f-type);font-size:12px;line-height:1.65}
+#readout .t{font-family:var(--f-serif);font-size:20px;line-height:1.25;display:block;margin-bottom:5px}
+#readout dl{display:grid;grid-template-columns:auto 1fr;margin:8px 0 0;font-size:11px}
+#readout dt{color:var(--buckram);padding:4px 0;border-bottom:1px dotted var(--rule)}
+#readout dd{margin:0;padding:4px 0 4px 10px;border-bottom:1px dotted var(--rule);text-align:right}
+#basketList{list-style:none;margin:0;padding:0}
+#basketList li{border-bottom:1px dotted var(--rule);padding:7px 0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+#basketList li span{flex:1 1 auto}
+#basketList li button{background:none;border:none;color:var(--stamp);cursor:pointer;font-family:var(--f-type);font-size:15px;line-height:1;padding:0 2px}
+.basketempty{color:var(--pencil);font-style:italic;font-family:var(--f-serif);font-size:15px}
+/* ---- request slip ---- */
+.slipout{margin-top:14px;display:none}
+.slipout.on{display:block;animation:drop .3s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.reqslip{background:#f6f0e2;border:1px solid #b0a488;padding:14px 15px;position:relative;font-family:var(--f-type);font-size:11px;line-height:1.6}
+.reqslip h4{margin:0 0 8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.reqslip ol{margin:0;padding-left:18px}
+.reqslip li{padding:3px 0}
+.reqstamp{margin-top:12px;display:inline-block;border:2px solid var(--violet);color:var(--violet);padding:6px 9px;font-size:10px;letter-spacing:.12em;transform:rotate(-3deg);opacity:.85;text-align:center;line-height:1.4}
+/* empty state */
+.noresults{background:var(--card);border:2px dashed var(--ink);padding:26px 20px;text-align:center;font-family:var(--f-type);font-size:12px;margin-top:14px}
+.noresults b{display:block;font-family:var(--f-serif);font-size:21px;margin-bottom:8px;letter-spacing:.02em}
+footer{background:var(--buckram);color:#cfdcd4;margin-top:56px;border-top:6px solid var(--ink)}
+footer .fw{max-width:1280px;margin:0 auto;padding:24px 22px;font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#e9efe9}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<svg class="paper" aria-hidden="true"><filter id="pp"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#pp)" opacity="0.4"/></svg>
+
+<header class="top">
+  <div class="inner">
+    <svg class="crest" viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="2" width="48" height="48" fill="none" stroke="#a9c4b6" stroke-width="1.5"/><path d="M8 40 L26 10 L44 40 Z" fill="none" stroke="#e9efe9" stroke-width="1.5"/><path d="M14 40h24M18 34h16" stroke="#e9efe9" stroke-width="1.5"/><rect x="20" y="22" width="12" height="14" fill="#b0352c"/><path d="M26 22v14" stroke="#e9efe9" stroke-width="1"/><circle cx="26" cy="15" r="2.5" fill="#5b3a8e"/></svg>
+    <div class="title"><h1>Holloway Lending Library</h1><div class="sub">Established 1902 · Closed Wednesdays · Borough of Ashcombe</div></div>
+  </div>
+  <nav class="cat" aria-label="Main">
+    <a href="index.html">The Library</a>
+    <a href="catalogue.html" aria-current="page">Card Catalogue</a>
+    <a href="shelves.html">Shelves &amp; Dewey</a>
+    <a href="reading-room.html">Reading Room</a>
+  </nav>
+</header>
+
+<main class="sheet">
+  <section class="desk">
+    <div>
+      <h2>Enquiry desk · the author–title–subject catalogue</h2>
+      <p>Thirty-two cards are filed in this bank, typed on the Imperial 66 and corrected in pencil where the reader was right and the cataloguer was not. Open a drawer, then flip the cards: drag them, use the arrow keys, or click any card edge. Subject tracings at the foot of a card are live — follow one and the drawer refiles itself.</p>
+      <div class="searchrow">
+        <label for="qField" style="position:absolute;left:-9999px">Search field</label>
+        <select id="qField">
+          <option value="all">Any field</option>
+          <option value="a">Author</option>
+          <option value="t">Title</option>
+          <option value="s">Subject</option>
+          <option value="d">Dewey number</option>
+        </select>
+        <label for="qText" style="position:absolute;left:-9999px">Search text</label>
+        <input type="text" id="qText" placeholder="e.g. canal, Ivanova, 823" autocomplete="off">
+        <button class="bt g" id="findBtn">Find the card</button>
+        <button class="bt" id="resetBtn">Refile all</button>
+      </div>
+    </div>
+    <div class="keyhelp">
+      &uarr; &darr; &nbsp;flip one card<br>
+      &larr; &rarr; &nbsp;flip one card<br>
+      Home / End &nbsp;first, last<br>
+      Enter &nbsp;pull card forward<br>
+      + &nbsp;put card in the basket<br>
+      Esc &nbsp;close the drawer
+    </div>
+  </section>
+
+  <div class="bankhead">
+    <h2>The bank</h2>
+    <span id="bankNote">Six drawers · oak, 1928 · brass label holders</span>
+  </div>
+  <div class="bank" id="bank"></div>
+
+  <div class="tray" id="tray">
+    <div>
+      <div class="traybox">
+        <div class="traytitle"><span id="trayLabel">Drawer</span><span id="trayPos">Card 1 of 1</span></div>
+        <div class="stage" id="stage" tabindex="0" role="application" aria-label="Card stack. Drag, or use arrow keys to flip through the cards. Enter pulls a card forward; plus adds it to the basket.">
+          <div class="rod" aria-hidden="true"></div>
+          <div class="rodcap l" aria-hidden="true"></div>
+          <div class="rodcap r" aria-hidden="true"></div>
+        </div>
+        <div class="trayctl">
+          <button class="bt" id="prevBtn" aria-label="Previous card">&uarr; Back</button>
+          <button class="bt" id="nextBtn" aria-label="Next card">&darr; Forward</button>
+          <button class="bt" id="pullBtn">Pull card</button>
+          <button class="bt" id="addBtn">Basket +</button>
+          <button class="bt" id="closeBtn">Shut drawer</button>
+          <span class="counter" id="counter">&nbsp;</span>
+        </div>
+      </div>
+      <div id="noRes"></div>
+    </div>
+
+    <aside class="side">
+      <div class="pane" id="readout">
+        <h3>Card in hand</h3>
+        <div class="pb" id="readoutBody">
+          <span class="t">&mdash;</span>
+          <span>No card is forward. Pull one and its full entry appears here.</span>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>Basket of pulled cards</h3>
+        <div class="pb">
+          <ul id="basketList"></ul>
+          <p class="basketempty" id="basketEmpty">The basket is empty. Gather the cards you want and the counter will fetch the volumes from the stack.</p>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+            <button class="bt g" id="requestBtn">Request from the stacks</button>
+            <button class="bt" id="emptyBtn">Empty basket</button>
+          </div>
+          <div class="slipout" id="slipOut"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="fw"><span>Holloway Lending Library · Card catalogue · Counter 2</span><span><a href="shelves.html">Go to the shelves &rarr;</a></span></div></footer>
+
+<script>
+(function(){
+"use strict";
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============================ data ============================ */
+var C=[
+ {a:"Aldous, Peregrine",t:"The rain gauge: a life in meteorology",im:"Cambridge : Sedge Press, 1966.",co:"xii, 284 p. : ill. ; 22 cm.",s:["Meteorology — Biography","Rainfall — England"],d:"551.577",n:"38 442",out:null,p:"Author d. 1971 — obit. in file. A.F."},
+ {a:"Amberley, Josephine",t:"Six weeks in the fen country",im:"London : Marchbank & Co., 1958.",co:"196 p., 8 plates ; 20 cm.",s:["Fenland — Description and travel","Nature writing"],d:"914.26",n:"22 780",out:"03 MAY 1974",p:null},
+ {a:"Ashcombe, Borough of",t:"The Ashcombe poor law records, 1834–1871",im:"Ashcombe : The Borough, 1969.",co:"2 v. ; 30 cm. Index at end of v. 2.",s:["Ashcombe (Borough) — History","Poor laws — England — Sources"],d:"942.68",n:"40 902",out:null,p:"Index imperfect: surnames after Th- omitted. Do not rely on it. A.F."},
+ {a:"Brakespeare, T. H.",t:"Canal architecture of the north midlands",im:"Derby : Waterline, 1972.",co:"241 p. : ill., maps (1 folded, in pocket) ; 26 cm.",s:["Canals — England — Midlands","Architecture, Industrial"],d:"725.34",n:"41 088",out:null,p:"Folded map present 4 iii 74. Checked again 9 iii 74. Still present."},
+ {a:"Burrage, Nell",t:"Knitting from the Shetland pattern books",im:"Lerwick : Hjaltland, 1964.",co:"118 p. : ill. ; 19 cm.",s:["Knitting — Patterns","Shetland — Social life and customs"],d:"746.432",n:"31 006",out:"22 APR 1974",p:null},
+ {a:"Coltraine, Wilfred",t:"On the keeping of parish registers",im:"Oxford : Dunnett, 1949.",co:"vii, 160 p. ; 21 cm.",s:["Parish registers — England","Archives — Administration"],d:"929.3",n:"11 545",out:null,p:null},
+ {a:"Considine, Margaret",t:"The bell-founders of Whitchurch",im:"London : Marchbank & Co., 1961.",co:"203 p. : ill. ; 23 cm.",s:["Bell founding — History","Whitchurch — Industries"],d:"681.819",n:"26 118",out:null,p:"Second copy in stack — ask Whelan."},
+ {a:"Dacre, Oswald",t:"A short account of the Ashcombe tramways",im:"Ashcombe : Holloway Press, 1938.",co:"64 p. : ill., 1 map ; 18 cm.",s:["Street-railroads — Ashcombe","Ashcombe (Borough) — History"],d:"388.46",n:"04 217",out:null,p:"Local history. Reading room only."},
+ {a:"Ejiofor, Blessing",t:"Teaching arithmetic without apparatus",im:"London : Hearn & Sons, 1970.",co:"188 p. : ill. ; 22 cm.",s:["Arithmetic — Study and teaching","Education, Elementary"],d:"372.72",n:"39 880",out:null,p:null},
+ {a:"Farthingale, Hugh",t:"The lighthouse keepers: an oral record",im:"Penzance : Gurnard, 1967.",co:"x, 254 p. : ill. ; 24 cm.",s:["Lighthouses — England — Personal narratives","Oral history"],d:"387.155",n:"35 400",out:"11 APR 1974",p:null},
+ {a:"Ferrers, Kathleen",t:"The drowned meadows",im:"London : Marchbank & Co., 1973.",co:"238 p. ; 21 cm.",s:["English fiction — 20th century","Fenland — Fiction"],d:"823.914",n:"41 087",out:null,p:"Name appears as Ferrers-Hale on t.p. verso. A.F."},
+ {a:"Gallimore, Denis",t:"Slide rules and the working engineer",im:"Manchester : Rowan, 1959.",co:"142 p. : ill. ; 20 cm.",s:["Slide-rule","Engineering — Mathematics"],d:"510.28",n:"23 664",out:null,p:null},
+ {a:"Hollick, R. N.",t:"Steam on the branch lines",im:"Shrewsbury : Fenchurch, 1973.",co:"160 p. : chiefly ill. ; 25 cm.",s:["Railroads — England — History","Locomotives — Pictorial works"],d:"385.09",n:"41 099",out:"29 APR 1974",p:"Copy on order for junior library."},
+ {a:"Ivanova, M. P.",t:"Flora of chalk downland",im:"London : Bexley Scientific, 1972.",co:"318 p. : col. plates (tipped in) ; 25 cm.",s:["Botany — England","Chalk downs — Natural history"],d:"581.94",n:"41 101",out:null,p:"Plates 14 and 15 transposed by binder."},
+ {a:"Jerrold, Constance",t:"Household management on a fixed income",im:"London : Hearn & Sons, 1955.",co:"224 p. ; 19 cm.",s:["Home economics","Cost and standard of living"],d:"640.42",n:"18 903",out:null,p:null},
+ {a:"Kettleby, Dorothy",t:"Notes towards a history of this library",im:"Ashcombe : Holloway Press, 1972.",co:"48 p. : ill. ; 21 cm. Limited to 300 copies.",s:["Holloway Lending Library — History","Libraries — England — History"],d:"027.442",n:"40 551",out:null,p:"Written by the Borough Librarian. She will not discuss it."},
+ {a:"Larkspur, Aubrey",t:"The stone circles of the western moors",im:"Exeter : Tor & Combe, 1963.",co:"276 p. : ill., maps ; 24 cm.",s:["Megalithic monuments — England","Archaeology — Field work"],d:"936.2",n:"28 917",out:null,p:null},
+ {a:"Mallory, Ivy",t:"Cookery without a cooker",im:"London : Hearn & Sons, 1970.",co:"176 p. : ill. ; 20 cm.",s:["Cookery","Camping — Equipment and supplies"],d:"641.5",n:"41 095",out:"17 APR 1974",p:"Rebound in buckram, Feb. 1974."},
+ {a:"Moresby, Alec",t:"Chess endings for the club player",im:"London : Ravensworth, 1968.",co:"210 p. : diagrs. ; 21 cm.",s:["Chess — End games","Games"],d:"794.124",n:"36 720",out:null,p:null},
+ {a:"Nkemelu, Grace",t:"Wireless: a domestic history",im:"London : Bexley Scientific, 1974.",co:"264 p. : ill. ; 23 cm.",s:["Radio — History","Technology and civilization"],d:"621.384",n:"41 091",out:null,p:"Presented by the author, a junior member here 1949."},
+ {a:"Oyelaran, Michael",t:"Stories told at the junior library",im:"Ashcombe : Holloway Press, 1973.",co:"96 p. : ill. ; 22 cm.",s:["Children's stories, English","Storytelling"],d:"808.543",n:"41 004",out:null,p:null},
+ {a:"Pardoe, W.",t:"Bee-keeping for the allotment",im:"Norwich : Skep Books, 1971.",co:"140 p. : ill. ; 19 cm. 3rd ed.",s:["Bee culture","Allotment gardens"],d:"638.1",n:"41 093",out:"08 APR 1974",p:"Two requests outstanding."},
+ {a:"Quennell, Sybil",t:"The art of the printed endpaper",im:"London : Marchbank & Co., 1965.",co:"132 p. : col. ill. ; 27 cm.",s:["Endpapers","Bookbinding — History"],d:"686.36",n:"30 412",out:null,p:"Marbled specimens tipped in at p. 44."},
+ {a:"Rossiter, Emlyn",t:"Church clocks and their maintenance",im:"Salisbury : Verger, 1957.",co:"186 p. : ill., diagrs. ; 22 cm.",s:["Clocks and watches — Maintenance and repair","Church architecture"],d:"681.113",n:"21 338",out:null,p:null},
+ {a:"Saltmarsh, Dilys",t:"Welsh hymn tunes and their makers",im:"Cardiff : Penrhys, 1962.",co:"254 p. : music ; 23 cm.",s:["Hymns, Welsh — History and criticism","Church music — Wales"],d:"782.27",n:"27 501",out:null,p:null},
+ {a:"Sowerby, Kenneth",t:"Repairing the sash window",im:"London : Hearn & Sons, 1969.",co:"98 p. : ill. ; 20 cm.",s:["Windows — Maintenance and repair","Dwellings — Repairing"],d:"690.1",n:"38 006",out:"25 APR 1974",p:null},
+ {a:"Treloar, E. J.",t:"A grammar of the Cornish language",im:"Truro : Hendra, 1968.",co:"vii, 228 p. ; 22 cm.",s:["Cornish language — Grammar","Celtic languages"],d:"491.67",n:"41 096",out:null,p:"Bought at a reader's request, four times repeated."},
+ {a:"Underhill, Prudence",t:"The mending of nets",im:"Grimsby : Northgate, 1960.",co:"114 p. : ill. ; 19 cm.",s:["Fishing nets","Fisheries — England"],d:"639.2",n:"24 885",out:null,p:null},
+ {a:"Vance, Gordon",t:"Ordnance survey: reading the one-inch sheet",im:"Southampton : Benchmark, 1966.",co:"156 p. : maps ; 21 cm.",s:["Maps — England","Topographical drawing"],d:"912.42",n:"33 190",out:null,p:"Sheet 148 loose in rear pocket — replaced 1971."},
+ {a:"Wetherall, Iris",t:"Letters from the sanatorium, 1928–1931",im:"London : Marchbank & Co., 1971.",co:"208 p. ; 21 cm.",s:["English letters — 20th century","Tuberculosis — Personal narratives"],d:"826.912",n:"40 118",out:null,p:null},
+ {a:"Yarrow, Constance",t:"The parish schoolmistress",im:"London : Ravensworth, 1953.",co:"246 p. ; 20 cm.",s:["Teachers — England — Biography","Education, Rural"],d:"370.92",n:"16 447",out:null,p:"Miss Yarrow taught at St Cuthbert's, Ashcombe."},
+ {a:"Zennor, Hilda",t:"Sea-glass and other trifles: poems",im:"St Ives : Quay Press, 1970.",co:"64 p. ; 18 cm.",s:["English poetry — 20th century","Sea — Poetry"],d:"821.914",n:"39 662",out:null,p:null}
+];
+C.forEach(function(c,i){c.i=i;});
+function surname(c){return c.a.split(",")[0];}
+
+var DRAWERS=[
+ {lab:"AAR – BUR",tst:function(c){var s=surname(c).toUpperCase();return s>="A"&&s<"C";}},
+ {lab:"BUS – FAR",tst:function(c){var s=surname(c).toUpperCase();return s>="C"&&s<"FE";}},
+ {lab:"FEA – HOL",tst:function(c){var s=surname(c).toUpperCase();return s>="FE"&&s<"I";}},
+ {lab:"HOM – MOR",tst:function(c){var s=surname(c).toUpperCase();return s>="I"&&s<"N";}},
+ {lab:"MOS – ROS",tst:function(c){var s=surname(c).toUpperCase();return s>="N"&&s<"S";}},
+ {lab:"ROT – ZEN",tst:function(c){var s=surname(c).toUpperCase();return s>="S";}}
+];
+DRAWERS.forEach(function(d){d.cards=C.filter(d.tst).sort(function(x,y){return x.a<y.a?-1:1;});});
+
+/* ============================ drawer bank ============================ */
+function drawerSVG(label,i){
+  return '<svg viewBox="0 0 300 118" role="img" aria-label="Catalogue drawer '+label+'">'+
+   '<rect width="300" height="118" fill="#7a5432"/>'+
+   '<g stroke="#6a4729" stroke-width="1" opacity=".8">'+
+     '<path d="M12 0v118M46 0v118M83 0v118M124 0v118M166 0v118M205 0v118M244 0v118M281 0v118"/></g>'+
+   '<g stroke="#8d653e" stroke-width="1" opacity=".55"><path d="M28 0v118M104 0v118M186 0v118M262 0v118"/></g>'+
+   '<rect x="0" y="0" width="300" height="5" fill="#9a7148"/>'+
+   '<rect x="0" y="112" width="300" height="6" fill="#4a3120"/>'+
+   '<rect x="6" y="6" width="288" height="106" fill="none" stroke="#5c3d22" stroke-width="2"/>'+
+   /* brass label holder */
+   '<rect x="70" y="26" width="160" height="42" rx="3" fill="#c39a3e" stroke="#8a6a1e" stroke-width="2"/>'+
+   '<rect x="76" y="31" width="148" height="32" fill="#f2ecd8" stroke="#8a6a1e" stroke-width="1"/>'+
+   '<text x="150" y="52" text-anchor="middle" font-family="Courier Prime, Courier New, monospace" font-size="17" letter-spacing="2.5" fill="#2b2620">'+label+'</text>'+
+   '<circle cx="70" cy="47" r="4" fill="#8a6a1e"/><circle cx="230" cy="47" r="4" fill="#8a6a1e"/>'+
+   /* pull knob */
+   '<rect x="126" y="82" width="48" height="15" rx="7" fill="#c39a3e" stroke="#8a6a1e" stroke-width="2"/>'+
+   '<rect x="140" y="86" width="20" height="7" rx="3" fill="#8a6a1e" opacity=".5"/>'+
+   '<text x="18" y="104" font-family="Courier Prime, Courier New, monospace" font-size="11" fill="#e5d3ac" opacity=".8">'+String(i+1).padStart(2,"0")+'</text>'+
+   '</svg>';
+}
+var bank=document.getElementById("bank");
+bank.innerHTML=DRAWERS.map(function(d,i){
+  return '<button class="drawer" data-i="'+i+'" aria-expanded="false">'+drawerSVG(d.lab,i)+
+   '<span class="cnt">'+d.cards.length+' cards</span></button>';
+}).join("");
+
+/* ============================ stack state ============================ */
+var stage=document.getElementById("stage");
+var tray=document.getElementById("tray");
+var current={label:"",cards:[]};
+var pos=0, pulled=-1, openDrawer=-1, basket=[];
+var nodes=[];
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function cardHTML(c,idx){
+  return '<div class="ccard" data-idx="'+idx+'">'+
+   '<div class="topline"><span class="dew">'+esc(c.d)+'</span><span class="accn">acc. '+esc(c.n)+'</span></div>'+
+   '<div class="au">'+esc(c.a)+'</div>'+
+   '<div class="ti">'+esc(c.t)+'.</div>'+
+   '<div class="imp">'+esc(c.im)+'</div>'+
+   '<div class="coll">'+esc(c.co)+'</div>'+
+   '<div class="tr">'+c.s.map(function(s,k){return '<button type="button" data-subj="'+esc(s)+'">'+(k+1)+'. '+esc(s)+'</button>';}).join("")+
+     '<button type="button" data-subj="'+esc(c.a)+'" data-kind="au">I. '+esc(c.a)+'</button></div>'+
+   (c.p?'<div class="pen">'+esc(c.p)+'</div>':"")+
+   (c.out?'<div class="charged">CHARGED<br>DUE '+esc(c.out)+'</div>':"")+
+   '<div class="hole" aria-hidden="true"></div>'+
+   '</div>';
+}
+function buildStack(){
+  Array.prototype.forEach.call(stage.querySelectorAll(".cardholder"),function(n){n.remove();});
+  nodes=[];
+  current.cards.forEach(function(c,idx){
+    var h=document.createElement("div");
+    h.className="cardholder";
+    h.innerHTML=cardHTML(c,idx);
+    stage.appendChild(h);
+    nodes.push(h);
+  });
+  layout();
+}
+function layout(){
+  var n=nodes.length;
+  for(var i=0;i<n;i++){
+    var d=i-pos, h=nodes[i], tr, zi;
+    if(pulled===i){
+      tr="translate3d(0,-26px,220px) rotateX(0deg)";
+      zi=9000;
+    } else if(d>=-0.5){
+      var dd=Math.max(0,d);
+      tr="translate3d(0,"+(-dd*1.2).toFixed(1)+"px,"+(-dd*9).toFixed(1)+"px) rotateX("+(7+dd*0.95).toFixed(2)+"deg)";
+      zi=3000-Math.round(dd*2);
+    } else {
+      var k=Math.min(-d,16);
+      tr="translate3d(0,"+(6+k*1.6).toFixed(1)+"px,"+(46+k*3.4).toFixed(1)+"px) rotateX(-"+(58+k*2.1).toFixed(2)+"deg)";
+      zi=5200+Math.round(d*2);
+    }
+    h.style.transform=tr;
+    h.style.zIndex=zi;
+    h.style.transition=dragging?"none":"transform .26s ease-out";
+    var cc=h.firstChild;
+    var isCur=(Math.round(pos)===i);
+    cc.classList.toggle("sel",isCur);
+    cc.style.filter=(d>0)?("brightness("+(1-Math.min(0.35,d*0.035))+")"):"none";
+    h.setAttribute("aria-hidden",(Math.abs(d)>14)?"true":"false");
+  }
+  var cur=Math.round(pos);
+  document.getElementById("trayPos").textContent=n?("Card "+(cur+1)+" of "+n):"Drawer empty";
+  document.getElementById("counter").textContent=n?(current.cards[cur].a.split(",")[0]).toUpperCase():"";
+  if(pulled>=0)showReadout(current.cards[pulled]);
+}
+function showReadout(c){
+  document.getElementById("readoutBody").innerHTML=
+   '<span class="t">'+esc(c.t)+'</span>'+
+   '<div>'+esc(c.a)+'</div>'+
+   '<dl><dt>Imprint</dt><dd>'+esc(c.im)+'</dd>'+
+   '<dt>Collation</dt><dd>'+esc(c.co)+'</dd>'+
+   '<dt>Dewey</dt><dd>'+esc(c.d)+'</dd>'+
+   '<dt>Accession</dt><dd>'+esc(c.n)+'</dd>'+
+   '<dt>Status</dt><dd>'+(c.out?('<span style="color:var(--stamp)">Charged, due '+esc(c.out)+'</span>'):"On the shelf")+'</dd></dl>'+
+   (c.p?'<p style="color:var(--pencil);margin:10px 0 0;font-size:11px">Pencil note: '+esc(c.p)+'</p>':"");
+}
+function openTray(label,cards,startIdx){
+  current={label:label,cards:cards};
+  tray.classList.add("on");
+  document.getElementById("trayLabel").innerHTML="Drawer <b>"+esc(label)+"</b>";
+  pos=startIdx||0; pulled=-1;
+  buildStack();
+  var nr=document.getElementById("noRes");
+  nr.innerHTML=cards.length?"":'<div class="noresults"><b>The drawer is empty</b>Nothing is filed under that heading. Miss Kettleby suggests you try a broader term, or ask at Counter 2, where broader terms are a speciality.</div>';
+  tray.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+}
+function openDrawerIdx(i,startIdx){
+  openDrawer=i;
+  Array.prototype.forEach.call(bank.querySelectorAll(".drawer"),function(b,k){
+    b.classList.toggle("open",k===i);
+    b.setAttribute("aria-expanded",k===i?"true":"false");
+  });
+  openTray(DRAWERS[i].lab,DRAWERS[i].cards,startIdx||0);
+}
+bank.addEventListener("click",function(e){
+  var b=e.target.closest(".drawer"); if(!b)return;
+  var i=+b.getAttribute("data-i");
+  if(openDrawer===i){shut();return;}
+  openDrawerIdx(i,0);
+  stage.focus();
+});
+function shut(){
+  openDrawer=-1; pulled=-1;
+  tray.classList.remove("on");
+  Array.prototype.forEach.call(bank.querySelectorAll(".drawer"),function(b){b.classList.remove("open");b.setAttribute("aria-expanded","false");});
+}
+
+/* ============================ flipping ============================ */
+var dragging=false, lastY=0, accum=0;
+stage.addEventListener("pointerdown",function(e){
+  if(e.target.closest(".tr button"))return;
+  dragging=true; lastY=e.clientY; accum=0;
+  stage.classList.add("grabbing");
+  if(stage.setPointerCapture)stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener("pointermove",function(e){
+  if(!dragging)return;
+  var dy=e.clientY-lastY; lastY=e.clientY; accum+=Math.abs(dy);
+  pos=clamp(pos+dy/34);
+  layout();
+});
+function endDrag(e){
+  if(!dragging)return;
+  dragging=false; stage.classList.remove("grabbing");
+  pos=clamp(Math.round(pos));
+  layout();
+  if(accum<6&&e&&e.target){
+    var cc=e.target.closest(".ccard");
+    if(cc){
+      var idx=+cc.getAttribute("data-idx");
+      if(idx===Math.round(pos))togglePull(); else {pos=idx;pulled=-1;layout();}
+    }
+  }
+  if(stage.releasePointerCapture&&e&&e.pointerId!=null){try{stage.releasePointerCapture(e.pointerId);}catch(x){}}
+}
+stage.addEventListener("pointerup",endDrag);
+stage.addEventListener("pointercancel",function(){dragging=false;stage.classList.remove("grabbing");});
+function clamp(v){return Math.max(0,Math.min(current.cards.length-1,v));}
+function step(n){pos=clamp(Math.round(pos)+n);pulled=-1;layout();}
+function togglePull(){
+  var cur=Math.round(pos);
+  pulled=(pulled===cur)?-1:cur;
+  layout();
+  if(pulled<0){
+    document.getElementById("readoutBody").innerHTML='<span class="t">&mdash;</span><span>The card is back on the rod. Pull another to read it.</span>';
+  }
+}
+stage.addEventListener("keydown",function(e){
+  var k=e.key;
+  if(k==="ArrowDown"||k==="ArrowRight"){e.preventDefault();step(1);}
+  else if(k==="ArrowUp"||k==="ArrowLeft"){e.preventDefault();step(-1);}
+  else if(k==="Home"){e.preventDefault();pos=0;pulled=-1;layout();}
+  else if(k==="End"){e.preventDefault();pos=current.cards.length-1;pulled=-1;layout();}
+  else if(k==="Enter"){e.preventDefault();togglePull();}
+  else if(k==="+"||k==="="){e.preventDefault();addToBasket();}
+  else if(k==="Escape"){e.preventDefault();shut();}
+});
+document.getElementById("prevBtn").addEventListener("click",function(){step(-1);stage.focus();});
+document.getElementById("nextBtn").addEventListener("click",function(){step(1);stage.focus();});
+document.getElementById("pullBtn").addEventListener("click",function(){togglePull();stage.focus();});
+document.getElementById("closeBtn").addEventListener("click",shut);
+
+/* subject tracings — refile the drawer */
+stage.addEventListener("click",function(e){
+  var b=e.target.closest(".tr button"); if(!b)return;
+  e.stopPropagation();
+  var key=b.getAttribute("data-subj"), kind=b.getAttribute("data-kind");
+  var cards;
+  if(kind==="au"){ cards=C.filter(function(c){return c.a===key;}); }
+  else { cards=C.filter(function(c){return c.s.indexOf(key)>-1;}); }
+  cards.sort(function(x,y){return x.a<y.a?-1:1;});
+  openDrawer=-1;
+  Array.prototype.forEach.call(bank.querySelectorAll(".drawer"),function(x){x.classList.remove("open");x.setAttribute("aria-expanded","false");});
+  openTray((kind==="au"?"AUTHOR: ":"SUBJECT: ")+key,cards,0);
+  document.getElementById("bankNote").textContent="Drawer refiled to "+(kind==="au"?"author":"subject")+" — "+cards.length+" card"+(cards.length===1?"":"s");
+  stage.focus();
+});
+
+/* ============================ search ============================ */
+function matches(c,field,q){
+  q=q.toLowerCase();
+  if(field==="a")return c.a.toLowerCase().indexOf(q)>-1;
+  if(field==="t")return c.t.toLowerCase().indexOf(q)>-1;
+  if(field==="s")return c.s.join(" ").toLowerCase().indexOf(q)>-1;
+  if(field==="d")return c.d.indexOf(q)>-1;
+  return (c.a+" "+c.t+" "+c.s.join(" ")+" "+c.d+" "+c.im).toLowerCase().indexOf(q)>-1;
+}
+var riffleTimer=null;
+function riffleTo(target,then){
+  if(riffleTimer){clearInterval(riffleTimer);riffleTimer=null;}
+  if(reduced){pos=target;layout();if(then)then();return;}
+  var startT=performance.now(), from=pos, dur=520+Math.min(500,Math.abs(target-from)*70);
+  function frame(now){
+    var p=Math.min(1,(now-startT)/dur);
+    var e=1-Math.pow(1-p,3);
+    pos=from+(target-from)*e;
+    layout();
+    if(p<1)requestAnimationFrame(frame);
+    else {pos=target;layout();if(then)then();}
+  }
+  requestAnimationFrame(frame);
+}
+function doFind(){
+  var q=document.getElementById("qText").value.trim();
+  var field=document.getElementById("qField").value;
+  var note=document.getElementById("bankNote");
+  if(!q){note.textContent="Type something to look for, then press Find.";return;}
+  var hits=C.filter(function(c){return matches(c,field,q);});
+  if(!hits.length){
+    shut();
+    tray.classList.add("on");
+    current={label:"NOT FOUND",cards:[]};
+    document.getElementById("trayLabel").innerHTML="Drawer <b>&mdash;</b>";
+    buildStack();
+    document.getElementById("noRes").innerHTML='<div class="noresults"><b>No card answers to that</b>Nothing in this bank matches &ldquo;'+esc(q)+'&rdquo;. Holloway holds 41,208 volumes and 32 of them are catalogued on this page, so the fault may well be ours. Try a shorter word, or a subject rather than a title.</div>';
+    note.textContent="No card found for “"+q+"”";
+    return;
+  }
+  var first=hits[0];
+  var di=-1;
+  for(var i=0;i<DRAWERS.length;i++){ if(DRAWERS[i].cards.indexOf(first)>-1){di=i;break;} }
+  if(di<0)di=0;
+  var idx=DRAWERS[di].cards.indexOf(first);
+  openDrawerIdx(di,0);
+  document.getElementById("noRes").innerHTML="";
+  note.textContent=hits.length+" card"+(hits.length===1?"":"s")+" answer to “"+q+"” — drawer "+DRAWERS[di].lab+" opened at "+first.a.split(",")[0];
+  riffleTo(idx,function(){ pulled=idx; layout(); });
+  stage.focus();
+}
+document.getElementById("findBtn").addEventListener("click",doFind);
+document.getElementById("qText").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doFind();}});
+document.getElementById("resetBtn").addEventListener("click",function(){
+  document.getElementById("qText").value="";
+  document.getElementById("noRes").innerHTML="";
+  document.getElementById("bankNote").textContent="Six drawers · oak, 1928 · brass label holders";
+  shut();
+});
+
+/* ============================ basket ============================ */
+function addToBasket(){
+  if(!current.cards.length)return;
+  var c=current.cards[Math.round(pos)];
+  if(basket.indexOf(c)>-1)return;
+  basket.push(c); renderBasket();
+}
+document.getElementById("addBtn").addEventListener("click",function(){addToBasket();stage.focus();});
+function renderBasket(){
+  var ul=document.getElementById("basketList");
+  document.getElementById("basketEmpty").style.display=basket.length?"none":"block";
+  ul.innerHTML=basket.map(function(c,i){
+    return '<li><span><b>'+esc(c.d)+'</b> &nbsp;'+esc(c.a)+'<br>'+esc(c.t)+'</span>'+
+      '<button type="button" data-i="'+i+'" aria-label="Remove '+esc(c.t)+' from basket">&times;</button></li>';
+  }).join("");
+}
+document.getElementById("basketList").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  basket.splice(+b.getAttribute("data-i"),1); renderBasket();
+  document.getElementById("slipOut").classList.remove("on");
+});
+document.getElementById("emptyBtn").addEventListener("click",function(){
+  basket=[];renderBasket();document.getElementById("slipOut").classList.remove("on");
+});
+var reqNo=4417;
+document.getElementById("requestBtn").addEventListener("click",function(){
+  var out=document.getElementById("slipOut");
+  if(!basket.length){
+    out.classList.add("on");
+    out.innerHTML='<div class="reqslip"><h4>Request refused</h4>The basket is empty. Mr Whelan will go down to the stack for a book, for four books, or for a bet; he will not go down for nothing.</div>';
+    return;
+  }
+  reqNo++;
+  var onShelf=basket.filter(function(c){return !c.out;});
+  var charged=basket.filter(function(c){return !!c.out;});
+  out.classList.add("on");
+  out.innerHTML='<div class="reqslip"><h4>Stack request · no. '+reqNo+'</h4>'+
+   '<ol>'+basket.map(function(c){
+     return '<li>'+esc(c.d)+' &nbsp;'+esc(c.a)+', <i>'+esc(c.t)+'</i>'+(c.out?' — <span style="color:var(--stamp)">charged, due '+esc(c.out)+'</span>':'')+'</li>';
+   }).join("")+'</ol>'+
+   '<p style="margin:10px 0 0">'+onShelf.length+' volume'+(onShelf.length===1?"":"s")+' to be fetched from the basement stack. '+
+   (charged.length?charged.length+' item'+(charged.length===1?" is":"s are")+' out on loan and will be reserved; you will be sent a card.':'Nothing on this slip is out on loan.')+'</p>'+
+   '<div class="reqstamp">RECEIVED<br>COUNTER 2 · 09 APR 1974<br>DELIVERY 20 MIN</div></div>';
+});
+renderBasket();
+
+/* open the first drawer so the bank is never inert */
+openDrawerIdx(0,0);
+})();
+</script>
+</body>
+</html>

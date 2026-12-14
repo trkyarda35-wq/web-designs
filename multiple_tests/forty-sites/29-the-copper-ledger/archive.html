@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE COPPER LEDGER — The Morgue: Sixty Years of Front Pages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe9dd;--card:#e6dfd0;--ink:#000;--grey:#5d564c;--red:#b21d13;--rule:#0e0c0a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Spectral","Times New Roman",serif;font-size:15px;line-height:1.34}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;opacity:.26}
+::selection{background:var(--red);color:var(--paper)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{position:absolute;left:8px;top:8px;background:#000;color:#efe9dd;padding:8px;z-index:99}
+.sheet{max-width:1560px;margin:0 auto;padding:12px 16px 60px}
+.runhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:3px solid var(--rule);padding-bottom:4px;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.runhead strong{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(20px,2.4vw,32px);
+  text-transform:uppercase;letter-spacing:-.01em;text-shadow:.6px 0 0 rgba(178,29,19,.3)}
+nav.ledger-nav{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;
+  font-family:"Archivo Narrow",Arial Narrow,sans-serif;margin-bottom:14px}
+nav.ledger-nav a{text-decoration:none;padding:5px 14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  border-right:1px solid var(--rule);color:var(--ink)}
+nav.ledger-nav a:first-child{border-left:1px solid var(--rule)}
+nav.ledger-nav a:hover{background:var(--ink);color:var(--paper)}
+nav.ledger-nav a[aria-current="page"]{background:var(--red);color:var(--paper);font-weight:700}
+
+.morgue-head{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.morgue-head h1{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(28px,4.6vw,60px);margin:0;line-height:.9;letter-spacing:-.02em}
+.morgue-head p{margin:0;max-width:640px;font-size:13.4px;text-align:justify;hyphens:auto}
+.stamp{border:2px solid var(--red);color:var(--red);padding:5px 10px;transform:rotate(-4deg);
+  font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.24em;text-transform:uppercase;
+  line-height:1.3;text-align:center;opacity:.85;margin-left:auto;flex:0 0 auto}
+.stamp b{display:block;font-size:13px;letter-spacing:.12em}
+
+/* ---------- scrubber rail ---------- */
+.rail{border:1px solid var(--rule);background:rgba(255,255,255,.14);padding:10px 12px 4px;margin-bottom:18px}
+.rail-top{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}
+.bigdate{font-family:"Playfair Display",Georgia,serif;font-weight:900;line-height:.88}
+.bigdate .d{font-size:clamp(30px,5vw,58px);letter-spacing:-.02em;display:block;text-transform:uppercase}
+.bigdate .y{font-size:clamp(44px,8vw,96px);color:var(--red);letter-spacing:-.03em;display:block;
+  text-shadow:1px 0 0 rgba(0,0,0,.55)}
+.railmeta{font-family:"Archivo Narrow",sans-serif;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--grey);line-height:1.7;border-left:1px solid rgba(0,0,0,.4);padding-left:14px}
+.railbtns{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:flex-end}
+.railbtns button{font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  border:1px solid var(--rule);background:none;padding:4px 10px;cursor:pointer}
+.railbtns button:hover{background:var(--ink);color:var(--paper)}
+.railbtns button.red{border-color:var(--red);color:var(--red)}
+.railbtns button.red:hover{background:var(--red);color:var(--paper)}
+.track-wrap{position:relative;padding:4px 0 0}
+input[type=range].scrub{
+  -webkit-appearance:none;appearance:none;width:100%;background:transparent;margin:0;height:30px;cursor:ew-resize;display:block}
+input[type=range].scrub::-webkit-slider-runnable-track{height:12px;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.5) 0 1px,transparent 1px 6px),rgba(0,0,0,.07);
+  border:1px solid var(--rule)}
+input[type=range].scrub::-moz-range-track{height:12px;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.5) 0 1px,transparent 1px 6px),rgba(0,0,0,.07);border:1px solid var(--rule)}
+input[type=range].scrub::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:30px;background:var(--red);
+  border:1px solid #000;margin-top:-10px;cursor:ew-resize}
+input[type=range].scrub::-moz-range-thumb{width:9px;height:30px;background:var(--red);border:1px solid #000;border-radius:0;cursor:ew-resize}
+.decades{position:relative;height:30px;margin-top:-2px}
+.decades button{position:absolute;transform:translateX(-50%);top:0;background:none;border:0;padding:2px 3px;cursor:pointer;
+  font-family:"Archivo Narrow",sans-serif;font-size:9.5px;letter-spacing:.1em;color:var(--grey)}
+.decades button::before{content:"";display:block;width:1px;height:7px;background:var(--rule);margin:0 auto 2px}
+.decades button:hover{color:var(--red)}
+.decades button.era::after{content:"";display:block;height:2px;background:var(--red);opacity:.5;margin-top:1px}
+.notable{position:absolute;top:2px;width:3px;height:12px;background:var(--red);opacity:.55;pointer-events:none}
+
+/* ---------- main split ---------- */
+.split{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.cutting{border:1px solid var(--rule);background:var(--card);padding:16px 18px 18px;position:relative;
+  box-shadow:4px 4px 0 rgba(0,0,0,.22)}
+.cutting::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;
+  background:repeating-linear-gradient(90deg,var(--card) 0 7px,rgba(0,0,0,.18) 7px 9px)}
+.cut-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  border-bottom:1px solid var(--rule);padding-bottom:4px;margin-bottom:8px;color:var(--grey)}
+.cut-kicker{font-family:"Archivo Narrow",sans-serif;font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--red);border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:7px}
+.cut-head{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(24px,3.6vw,50px);line-height:.94;margin:0 0 8px;letter-spacing:-.015em}
+.cut-sub{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(14px,1.5vw,18px);
+  border-top:1px solid rgba(0,0,0,.45);border-bottom:1px solid rgba(0,0,0,.45);padding:5px 0;margin:0 0 9px}
+.cut-by{font-family:"Archivo Narrow",sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.cut-body{column-count:2;column-gap:20px;column-rule:1px solid rgba(0,0,0,.4);text-align:justify;hyphens:auto;font-size:13.4px}
+.cut-body p{margin:0 0 .5em;text-indent:1.05em}
+.cut-body p:first-child{text-indent:0}
+.cut-body p:first-child::first-letter{float:left;font-family:"Playfair Display",Georgia,serif;font-weight:900;
+  font-size:3.2em;line-height:.78;padding:.05em .08em 0 0}
+.cut-foot{border-top:1px solid var(--rule);margin-top:10px;padding-top:6px;display:flex;flex-wrap:wrap;gap:8px;
+  font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);
+  justify-content:space-between}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tags button{font-family:"Archivo Narrow",sans-serif;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid rgba(0,0,0,.55);background:none;padding:1px 6px;cursor:pointer}
+.tags button:hover{background:var(--red);color:var(--paper);border-color:var(--red)}
+.verified{color:var(--red);font-weight:700}
+/* side */
+.side .box{border:1px solid var(--rule);margin-bottom:14px;background:rgba(255,255,255,.13)}
+.side .box > h3{font-family:"Archivo Narrow",sans-serif;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+  margin:0;padding:5px 8px;background:var(--ink);color:var(--paper)}
+.side .box .pad{padding:9px}
+.searchrow{display:flex;gap:0;border:1px solid var(--rule)}
+.searchrow input{flex:1;border:0;background:transparent;font-family:"Spectral",serif;font-size:14px;padding:5px 7px;min-width:0}
+.searchrow input:focus{outline:none;background:rgba(178,29,19,.07)}
+.searchrow button{border:0;border-left:1px solid var(--rule);background:var(--ink);color:var(--paper);
+  font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:5px 10px;cursor:pointer}
+.searchrow button:hover{background:var(--red)}
+.hint{font-family:"Archivo Narrow",sans-serif;font-size:9.5px;letter-spacing:.1em;color:var(--grey);margin-top:5px;line-height:1.5}
+.hits{margin:9px 0 0;padding:0;list-style:none;max-height:420px;overflow-y:auto}
+.hits li{border-bottom:1px dotted rgba(0,0,0,.45);margin-bottom:6px;padding-bottom:6px}
+.hits button{background:none;border:0;text-align:left;width:100%;cursor:pointer;padding:2px;font:inherit}
+.hits button:hover{background:rgba(178,29,19,.1)}
+.hits .hd{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:14px;line-height:1.03;text-transform:uppercase}
+.hits .dt{font-family:"Archivo Narrow",sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.hits .sn{font-size:11.8px;color:#221d17}
+.hits mark{background:rgba(201,162,39,.45);color:inherit;padding:0 1px}
+.nohits{font-family:"Archivo Narrow",sans-serif;font-size:11px;text-align:center;color:var(--grey);padding:22px 8px;line-height:1.6}
+.nohits svg{width:56px;height:56px;opacity:.45;display:block;margin:0 auto 8px}
+/* compare */
+.compare{margin-top:22px;border-top:4px double var(--rule);padding-top:12px}
+.compare h2{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(20px,2.6vw,34px);margin:0 0 4px}
+.cmp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:"Archivo Narrow",sans-serif;
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.cmp-tools button{border:1px solid var(--rule);background:none;font:inherit;padding:4px 10px;cursor:pointer}
+.cmp-tools button:hover{background:var(--ink);color:var(--paper)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.cmp-grid > div{border-right:1px solid rgba(0,0,0,.5);padding-right:22px}
+.cmp-grid > div:last-child{border-right:0;padding-right:0}
+.cmp-card .cd{font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--red);border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.cmp-card h4{font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(18px,2.3vw,28px);line-height:.96;margin:0 0 6px}
+.cmp-card .sum{font-size:13px;text-align:justify;hyphens:auto}
+.cmp-note{grid-column:1/-1;border-top:1px solid var(--rule);margin-top:12px;padding-top:8px;font-style:italic;
+  font-size:13.4px;border-left:2px solid var(--red);padding-left:10px}
+footer.colophon{border-top:3px solid var(--rule);margin-top:24px;padding-top:8px;
+  font-family:"Archivo Narrow",sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);
+  display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+@media (max-width:980px){
+  .split{grid-template-columns:1fr}
+  .cut-body{column-count:1}
+}
+@media (max-width:700px){
+  .cmp-grid{grid-template-columns:1fr}
+  .cmp-grid > div{border-right:0;padding-right:0;margin-bottom:16px;border-bottom:1px solid rgba(0,0,0,.4);padding-bottom:14px}
+  nav.ledger-nav a{flex:1 1 auto;text-align:center;font-size:10.5px;padding:6px 6px}
+  .stamp{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#cutting">Skip to the front page for the chosen date</a>
+<div class="sheet">
+<div class="runhead">
+  <strong>The Copper Ledger</strong>
+  <span>The Morgue · Basement, Gallow Quay Works</span>
+  <span>Bound files 1879 — 1939</span>
+  <span>Open to the trade, 10 till 4</span>
+</div>
+<nav class="ledger-nav" aria-label="Sections of the paper">
+  <a href="index.html">Front Page</a>
+  <a href="sections.html">Inside Pages</a>
+  <a href="composing.html">Composing Room</a>
+  <a href="archive.html" aria-current="page">The Morgue</a>
+</nav>
+
+<div class="morgue-head">
+  <div>
+    <h1>The Morgue</h1>
+    <p>Every front page this newspaper has printed since the 1st of January 1879 is bound downstairs in one hundred and forty-four half-leather volumes, and a good deal of it is still legible. Run the scrubber along sixty years and the page for that day comes up. Search the files by word. Set two dates beside one another and see what the town was worrying about on the same morning, a lifetime apart.</p>
+  </div>
+  <div class="stamp">Ledger Library<br><b>Reference Only</b>Not to be taken out</div>
+</div>
+
+<!-- ================= SCRUBBER ================= -->
+<section class="rail" aria-labelledby="scrub-h">
+  <h2 id="scrub-h" style="position:absolute;left:-9999px">Date scrubber</h2>
+  <div class="rail-top">
+    <div class="bigdate"><span class="d" id="bdDay">Thursday 11 September</span><span class="y" id="bdYear">1939</span></div>
+    <div class="railmeta" id="railMeta"></div>
+    <div class="railbtns">
+      <button type="button" id="prevDay" aria-label="Go back one day">&#9664; Day</button>
+      <button type="button" id="nextDay" aria-label="Go forward one day">Day &#9654;</button>
+      <button type="button" id="prevYear" aria-label="Go back one year">&#9664; Year</button>
+      <button type="button" id="nextYear" aria-label="Go forward one year">Year &#9654;</button>
+      <button type="button" id="randDay" class="red">Any day at all</button>
+      <button type="button" id="pinDate" class="red">Pin for comparison</button>
+    </div>
+  </div>
+  <div class="track-wrap">
+    <input type="range" class="scrub" id="scrub" min="0" max="100" value="0"
+      aria-label="Scrub through sixty years of front pages" aria-valuetext="">
+    <div id="notables" aria-hidden="true"></div>
+    <div class="decades" id="decades"></div>
+  </div>
+</section>
+
+<!-- ================= MAIN SPLIT ================= -->
+<div class="split">
+  <article class="cutting" id="cutting" aria-live="polite">
+    <div class="cut-top" id="cutTop"></div>
+    <div class="cut-kicker" id="cutKicker"></div>
+    <h2 class="cut-head" id="cutHead"></h2>
+    <p class="cut-sub" id="cutSub"></p>
+    <p class="cut-by" id="cutBy"></p>
+    <div class="cut-body" id="cutBody"></div>
+    <div class="cut-foot">
+      <span id="cutFile"></span>
+      <span class="tags" id="cutTags"></span>
+    </div>
+  </article>
+
+  <aside class="side">
+    <section class="box" aria-labelledby="srch-h">
+      <h3 id="srch-h">Search the Files</h3>
+      <div class="pad">
+        <div class="searchrow">
+          <label for="q" style="position:absolute;left:-9999px">Keyword</label>
+          <input id="q" type="search" placeholder="ferry, flood, copper, Vasey…" autocomplete="off">
+          <button type="button" id="goSearch">Find</button>
+        </div>
+        <p class="hint">The index covers the <span id="corpusN">0</span> front pages the librarian has thought worth marking, 1879–1939. Try: <b>flood</b>, <b>strike</b>, <b>tariff</b>, <b>Ogunwale</b>, <b>fire</b>, <b>tram</b>, <b>dye</b>.</p>
+        <ul class="hits" id="hits"></ul>
+      </div>
+    </section>
+    <section class="box" aria-labelledby="near-h">
+      <h3 id="near-h">Marked Pages Near This Date</h3>
+      <div class="pad"><ul class="hits" id="near" style="max-height:none"></ul></div>
+    </section>
+  </aside>
+</div>
+
+<!-- ================= COMPARE ================= -->
+<section class="compare" aria-labelledby="cmp-h">
+  <h2 id="cmp-h">This Day, Two Ways</h2>
+  <div class="cmp-tools">
+    <span>Pinned:</span>
+    <span id="pinLabel" style="color:var(--red);font-weight:700">14th March 1911</span>
+    <button type="button" id="swapCmp">Swap the two</button>
+    <button type="button" id="sameDay">Same day, fifty years earlier</button>
+    <button type="button" id="clearPin">Pin to-day's date</button>
+  </div>
+  <div class="cmp-grid">
+    <div class="cmp-card" id="cmpA"></div>
+    <div class="cmp-card" id="cmpB"></div>
+    <p class="cmp-note" id="cmpNote"></p>
+  </div>
+</section>
+
+<footer class="colophon">
+  <span>The Copper Ledger · bound files, basement, Gallow Quay Works</span>
+  <span>Volumes I–CXLIV · half leather · brittle after 1917, handle flat</span>
+  <span><a href="composing.html" style="color:var(--red)">Set a page of your own &#8250;</a></span>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var DAY=86400000;
+var START=Date.UTC(1879,0,1), END=Date.UTC(1939,8,11);
+var NDAYS=Math.round((END-START)/DAY);
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function dOf(i){ return new Date(START+i*DAY); }
+function idxOf(y,m,d){ return Math.round((Date.UTC(y,m,d)-START)/DAY); }
+function ord(n){ var s=["th","st","nd","rd"],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function fmt(dt){ return DAYS[dt.getUTCDay()]+" "+ord(dt.getUTCDate())+" "+MONTHS[dt.getUTCMonth()]+" "+dt.getUTCFullYear(); }
+function shortFmt(dt){ return ord(dt.getUTCDate())+" "+MONTHS[dt.getUTCMonth()].slice(0,3)+" "+dt.getUTCFullYear(); }
+
+/* ============ THE MARKED FILE ============ */
+var CORPUS=[
+ {y:1879,m:0,d:1,k:"First Number",h:"A Paper For The Copper Trade, And For Ashmere",s:"The Ledger begins with four pages, a borrowed flat-bed press and a leader promising to be “dull, accurate, and here next week.” Price one penny.",by:"By The Proprietors",t:["founding","press"]},
+ {y:1881,m:10,d:4,k:"Gallow Quay",h:"Chain Ferry Opens To Foot And Cart",s:"The first chain across the reach is drawn at seven in the morning by twenty-two men and a donkey engine. Crossing time, eleven minutes. Fare, a halfpenny.",by:"By Our Harbour Reporter",t:["ferry","quay"]},
+ {y:1884,m:6,d:19,k:"Fire",h:"Ropewalk Burns For Nine Hours",s:"The Milburn ropewalk is destroyed between four in the afternoon and one the next morning. Two hundred out of work. No lives lost, chiefly through the presence of mind of a foreman named Keel.",by:"From Our Own Reporter",t:["fire","ropeworks"]},
+ {y:1887,m:2,d:22,k:"The Smelters",h:"Nine Weeks Out: The Pot Room Gives In",s:"The first great smelters' stoppage ends with the men back on the old terms and a promise about ventilation that is not kept until 1903.",by:"By Our Industrial Reporter",t:["strike","smelting"]},
+ {y:1890,m:4,d:9,k:"Corporation",h:"Gas Lamps For Fenwick Road At Last",s:"Forty-one standards approved after eleven years of argument, at a cost the committee declines to print. The Salt Gate must wait another decade.",by:"By Our Municipal Reporter",t:["lighting","corporation"]},
+ {y:1893,m:1,d:2,k:"Weather",h:"River Frozen From Bank To Bank",s:"Eleven days of hard frost. A cart is driven across at Milburn on a wager and the wager is paid. Three ferrymen laid off; coal at 44s. the ton.",by:"By Our Own Reporter",t:["weather","ferry","river"]},
+ {y:1896,m:8,d:30,k:"Shipping",h:"Gannet Ashore On The Hollows",s:"Captain Ogunwale's first command strikes in fog and is got off on the flood with the loss of her rudder and no one at all.",by:"By Our Shipping Correspondent",t:["shipping","Ogunwale","wreck"]},
+ {y:1899,m:11,d:31,k:"The Century",h:"Twenty Years Of The Ledger, And A New Press",s:"A rotary press is installed in the basement and the paper goes to eight pages. The leader wonders, at some length, what the next century can possibly find to print.",by:"By The Editor",t:["press","founding"]},
+ {y:1901,m:3,d:12,k:"Trams",h:"Electric Cars Run To Copperfield Green",s:"The first electric tram takes eleven minutes from the Salt Gate and carries, by the conductor's count, ninety-four people in a car built for forty.",by:"By Our Municipal Reporter",t:["tram","corporation"]},
+ {y:1904,m:5,d:18,k:"Assizes",h:"The Bellwether Street Forgeries",s:"A clerk of thirty-one years' standing is convicted on eleven counts. The ledgers he altered are still in the court's strong room and are still, the judge observes, beautifully kept.",by:"By Our Legal Correspondent",t:["assizes","fraud","ledger"]},
+ {y:1907,m:9,d:2,k:"The Dye Valley",h:"Weld Crop Fails: Nethercombe Buys Abroad",s:"Two wet summers together. The small dye-houses buy German synthetics for the first time and several never go back.",by:"From Our Agricultural Correspondent",t:["dye","weld","harvest"]},
+ {y:1909,m:0,d:26,k:"This Newspaper",h:"Mr. A. R. Fen Made Overseer Of The Composing Room",s:"On one condition, publicly stated: that he should still be allowed to set the Saturday leader himself. The condition is accepted and kept for thirty years.",by:"By The Editor",t:["press","Fen","composing"]},
+ {y:1911,m:2,d:14,k:"The Flood",h:"Nineteen Taken Off The Ropewalk Roof",s:"The river rises eleven feet in five hours. Captain Ogunwale takes the Gannet up a river he cannot see and brings off nineteen people. He accepts a certificate and refuses a medal.",by:"By H. M. Callander",t:["flood","Ogunwale","river","rescue"]},
+ {y:1913,m:7,d:8,k:"Labour",h:"Mrs. Keel Takes The Smelters' Secretaryship",s:"Elected over two men by a margin she declines to disclose. She holds the office twenty-six years and out-briefs every board she meets.",by:"By Our Industrial Reporter",t:["Keel","smelting","labour"]},
+ {y:1914,m:7,d:5,k:"The War",h:"Ashmere Wakes To A Smaller Paper",s:"Newsprint rationed from the first week. The Ledger goes to six pages and stays there for four years. The shipping column is suspended by order.",by:"By The Editor",t:["war","press"]},
+ {y:1916,m:6,d:4,k:"The War",h:"The Quay Works On Munitions, Night And Day",s:"Eleven hundred women on the benches by midsummer. The Board applies for a second generating house and gets it in nine days, a record nobody mentions afterwards.",by:"By Our Industrial Reporter",t:["war","smelting","quay"]},
+ {y:1918,m:10,d:11,k:"Armistice",h:"The Whistles At Eleven O'Clock",s:"Every whistle on the river sounds together for four minutes. The Ledger prints a single-column list, three pages long, and no leader at all.",by:"By The Editor",t:["war","armistice"]},
+ {y:1921,m:4,d:30,k:"The Tariff",h:"Copper Duty Revised; Matte Left Out",s:"The rebate that shapes the next twenty years of argument at Gallow Quay is granted on refined bar and withheld from matte. Nobody at the time thinks it important.",by:"By Our Commercial Editor",t:["tariff","copper","trade"]},
+ {y:1923,m:2,d:17,k:"Sport",h:"Wanderers Take The County Cup, At Last",s:"Before fourteen thousand at Fenwick Road, in the mud, by a goal scored with eleven minutes left by a man who had been dropped a fortnight earlier.",by:"By Our Football Correspondent",t:["sport","football","Wanderers"]},
+ {y:1926,m:4,d:4,k:"The Stoppage",h:"Nothing Moves On The River For Nine Days",s:"The general stoppage closes the wharves entirely. The Ledger prints a single sheet, set by the overseer and two apprentices, and sells every copy.",by:"By Our Industrial Reporter",t:["strike","river","press"]},
+ {y:1929,m:9,d:31,k:"The Markets",h:"Bellwether Street Falls Away",s:"Copper bar loses nine shillings in an afternoon. A jobber of thirty years tells our man it is “a day for the diary and not for the ledger,” and the phrase sticks in this office for a decade.",by:"By Our Commercial Editor",t:["markets","copper","slump"]},
+ {y:1931,m:5,d:9,k:"Corporation",h:"Lighter Wire Approved For The Tram Overhead",s:"A saving of £340 a year, carried eleven votes to seven. By 1939 the repairs have cost four times the saving, and one milk float.",by:"By Our Municipal Reporter",t:["tram","corporation","lighting"]},
+ {y:1931,m:2,d:21,k:"The River",h:"Arthur Sill Drowned On The Milburn Chain",s:"The Board's three-man crossing is tried for eleven weeks. After this night it is quietly abandoned and never put in writing, which is the whole of the present dispute.",by:"By H. M. Callander",t:["ferry","Sill","river","manning"]},
+ {y:1934,m:8,d:22,k:"Rowing",h:"Ryehaven Fours Take The Milburn Straight In 7m 38s",s:"A record that stands five years. The umpire's launch describes the water as “lively” and is thought to be understating it.",by:"By Our Rowing Correspondent",t:["sport","rowing","Ryehaven"]},
+ {y:1936,m:0,d:14,k:"The Arts",h:"The Empire Reopens With A New Roof And An Old Play",s:"Eleven months dark after the fire. The Pallister company returns with a revival nobody wanted and a house nobody expected.",by:"By Margery Nowell-Vane",t:["arts","Empire","theatre"]},
+ {y:1937,m:10,d:3,k:"The Dye Valley",h:"Nethercombe Returns To The Vat",s:"Four small dye-houses go back to weld, madder and woad, and find the trade waiting. Indigo is sown at Little Fenn for the first time since 1902.",by:"From Our Agricultural Correspondent",t:["dye","weld","madder","harvest"]},
+ {y:1938,m:3,d:19,k:"Shipping",h:"Kestrel Of Ryehaven Launched On The Slip",s:"Built for the coastwise salt trade, twenty-six feet at the keel, and fitted with a second-hand pump that will be the subject of a paragraph in these columns next September.",by:"By Our Shipping Correspondent",t:["shipping","Kestrel","Ryehaven"]},
+ {y:1939,m:7,d:29,k:"Gallow Quay",h:"Ferrymen Give Notice Over The Manning",s:"Fourteen days before the vote in the rain. The Board's first offer is two shillings and no change to the muster; the men's answer is printed here in full and occupies one line.",by:"By H. M. Callander",t:["ferry","strike","manning","quay"]},
+ {y:1939,m:8,d:11,k:"Gallow Quay",h:"Ferrymen Reject Board's Last Offer; River Stands Still",s:"Eleven hundred men out at the copper wharves; the works cannot bank their furnaces past Saturday; a deputation goes up to the Ministry at midnight on the 11.40.",by:"By H. M. Callander",t:["ferry","strike","copper","quay","tariff"]},
+ {y:1885,m:3,d:30,k:"Public Health",h:"Ashmere Gets Its Water From Above The Works",s:"The new main from Little Fenn is turned on at noon. Deaths from fever in the quay wards fall by two-thirds within four years and nobody makes a speech about it.",by:"By Our Municipal Reporter",t:["corporation","water","health"]},
+ {y:1892,m:7,d:13,k:"Crime",h:"The Salt Gate Safe-Breakers Taken At Ryehaven",s:"Three men and eleven pounds of copper bar, recovered from a fishing smack on the morning tide. The trial fills these columns for a fortnight.",by:"By Our Legal Correspondent",t:["crime","assizes","Ryehaven"]},
+ {y:1902,m:5,d:24,k:"The Dye Valley",h:"Indigo Ploughed Under At Little Fenn",s:"The last acres go back to barley. Synthetic blue has taken the trade in eleven years, and the dye-houses say so without much regret and some.",by:"From Our Agricultural Correspondent",t:["dye","indigo","harvest"]},
+ {y:1919,m:1,d:6,k:"Labour",h:"Women Off The Benches At The Quay Works",s:"Eleven hundred in 1916; four hundred by Christmas; ninety-one this week. Mrs. Keel's letter of protest is printed in full on page four and answered by nobody.",by:"By Our Industrial Reporter",t:["war","Keel","labour","smelting"]},
+ {y:1927,m:11,d:2,k:"Weather",h:"Gale Takes The Chain Ferry Moorings",s:"Eleven hours of south-westerly. Both chains part above Milburn; the ferries are found at Ryehaven bar, undamaged and entirely unattended.",by:"By Our Harbour Reporter",t:["weather","ferry","river"]},
+ {y:1933,m:6,d:7,k:"The Markets",h:"Copper At Its Lowest Since The War",s:"Bar at £41 the ton. Two furnaces banked at the Smelting Company and a third drawn cold, the first time since 1887 and the last until this month.",by:"By Our Commercial Editor",t:["markets","copper","slump","smelting"]},
+ {y:1935,m:4,d:16,k:"This Newspaper",h:"The Ledger Prints Its Corrections On Page One",s:"An experiment lasting eleven days, abandoned after a leader-writer counts six a day and the Editor counts them too.",by:"By The Editor",t:["press","corrections"]}
+];
+CORPUS.forEach(function(c){ c.i=idxOf(c.y,c.m,c.d); });
+CORPUS.sort(function(a,b){return a.i-b.i;});
+document.getElementById("corpusN").textContent=CORPUS.length;
+var byIndex={}; CORPUS.forEach(function(c){ byIndex[c.i]=c; });
+
+/* ============ THE GENERATOR (for every unmarked day) ============ */
+function hash(n){ var x=Math.sin(n*12.9898)*43758.5453; return x-Math.floor(x); }
+function pick(arr,n,salt){ return arr[Math.floor(hash(n*7.31+salt*1.77)*arr.length)%arr.length]; }
+var ERAS=[
+ {to:1899,name:"The Penny Years",
+  k:["Gallow Quay","Corporation","The Smelters","Assizes","Shipping","The Dye Valley","Fenwick Road","Country Notes"],
+  h:[["Harbour Board Defers","The Quay Question Again","Chain Ferry Takings","Smelters Ask For","Copper Bar Steady At","Ropewalk Hands Petition"],
+     ["Until The Spring","Before The Committee","Below Last Year's","A Shilling On The Week","Sixty-Eight The Ton","The Lighting Committee"]],
+  s:["The matter was adjourned to the next sitting, which is the customary end of it.",
+     "Our reporter counted eleven persons in the public gallery, four of whom were asleep.",
+     "The figures are given as the clerk read them and are believed, on the whole, to be right.",
+     "The chairman observed that the town had waited nine years and could wait until March."],
+  by:["By Our Own Reporter","By Our Harbour Reporter","By Our Municipal Reporter","From a Correspondent"]},
+ {to:1913,name:"The Electric Years",
+  k:["Trams","Guildhall","Gallow Quay","The Dye Valley","Shipping","Assizes","Sport","Public Health"],
+  h:[["Electric Cars Halt At","Corporation Approves","Copper Trade Reports","Ferry Takings Rise","Smelting Company Opens","Council Debates"],
+     ["Copperfield Green","Nine New Standards","A Quiet Half-Year","On The Summer Tides","A Second Pot Room","The River Wall"]],
+  s:["The engineer's report will come before the committee at its next meeting.",
+     "Mr. Halloran gave the figures without notes and was not contradicted.",
+     "The gallery was full and the proceedings lasted until a quarter to nine.",
+     "A deputation waited on the chairman afterwards and was received standing."],
+  by:["By Our Municipal Reporter","By Our Commercial Editor","By Our Own Reporter","By Our Harbour Reporter"]},
+ {to:1918,name:"The War Years",
+  k:["The War","Munitions","Gallow Quay","Home Front","Shipping","Guildhall"],
+  h:[["Quay Works Take On","Rationing Of","Ashmere Subscribes","Night Shift At","Harbour Board Places","Women's Committee Asks"],
+     ["Four Hundred More","Newsprint And Coal","Eleven Thousand Pounds","The Second Pot Room","A Further Order","For A Crèche At The Works"]],
+  s:["The censor has passed this paragraph in a shortened form.",
+     "Names of the fallen appear, as always, on page three, set in the same type as everything else.",
+     "The committee sat until late and issued a statement of four lines.",
+     "There is no shipping column in this edition, by order."],
+  by:["By Our Industrial Reporter","By The Editor","From Our Own Reporter","By Our Women's Page"]},
+ {to:1929,name:"The Between Years",
+  k:["The Tariff","Bellwether Street","Trams","Sport","The Dye Valley","Labour","The Arts"],
+  h:[["Copper Duty Argued","Market Closes","Wanderers Held At","Nethercombe Sale","Ferrymen Seek A","Empire Announces"],
+     ["In Committee Again","Quietly, Thinly","Fenwick Road","Firm On The Fortnight","Revised Muster Roll","A Winter Season"]],
+  s:["Turnover was slight and almost entirely professional.",
+     "Our correspondent reports the meeting as good-tempered, which is not always the case.",
+     "The secretary declined to put a figure on it and then put one on it.",
+     "Attendance was given as eleven thousand, which is generous."],
+  by:["By Our Commercial Editor","By Our Industrial Reporter","By Our Football Correspondent","By Winifred Ash"]},
+ {to:1939,name:"The Present File",
+  k:["Gallow Quay","Guildhall","Copperfield","The Dye Valley","Assizes","Sport","Shipping","The Arts"],
+  h:[["Alderman Vasey Tells","Tram Wire Down At","Ferrymen Meet At","Weld Crop Reported","Assizes Hear","Kestrel Reported"],
+     ["The Chamber Plainly","The Salt Gate Corner","The Weighbridge Room","Sound On The Slopes","The Trust's Clerk","Off The Bar, All Well"]],
+  s:["The chamber took it quietly. It has heard it before.",
+     "Mr. Enoch Pryde put the question twice and had the same answer twice.",
+     "The figures are the Corporation's own and are not disputed by anybody who has seen them.",
+     "Our carts came up the long way by Fenwick Road and this edition went to press late."],
+  by:["By H. M. Callander","By Winifred Ash","By D. R. Verity","From Our Own Reporter"]}
+];
+function eraFor(y){ for(var i=0;i<ERAS.length;i++) if(y<=ERAS[i].to) return ERAS[i]; return ERAS[ERAS.length-1]; }
+function pageFor(i){
+  if(byIndex[i]){ var c=byIndex[i]; return {marked:true,kicker:c.k,head:c.h,sum:c.s,by:c.by,tags:c.t,i:i}; }
+  var dt=dOf(i), y=dt.getUTCFullYear(), e=eraFor(y);
+  var head=pick(e.h[0],i,1)+" "+pick(e.h[1],i,2);
+  var sum=pick(e.s,i,3)+" "+pick(e.s,i,7);
+  return {marked:false,kicker:pick(e.k,i,4),head:head,sum:sum,by:pick(e.by,i,5),tags:[e.name],i:i,era:e.name};
+}
+function pagesFrom(p,i){
+  var dt=dOf(i), y=dt.getUTCFullYear();
+  var a=[
+   "The front page for this date runs six columns, as it has since the rotary press went in downstairs in December 1899. The lead occupies the first three, the weather ear the top left corner, and the classified announcements the foot.",
+   p.sum,
+   "Turn the volume flat: the paper of this period is brittle at the fore-edge and the librarian will say so, at length, if you do not."
+  ];
+  if(y>=1914&&y<=1918) a[2]="Six pages only, and the shipping column suspended. The paper of these years is the poorest the Ledger ever printed and has browned accordingly.";
+  if(y<1900) a[0]="The front page for this date carries advertisements above the fold, as every front page did until March 1901, and the news begins in column four.";
+  if(p.marked) a.push("This page is flagged in the librarian's index, which means somebody has asked for it more than three times since 1920.");
+  return a;
+}
+
+/* ============ STATE + RENDER ============ */
+var scrub=document.getElementById("scrub");
+scrub.max=NDAYS;
+var cur=NDAYS, pinned=idxOf(1911,2,14);
+
+function setDay(i,quiet){
+  cur=Math.max(0,Math.min(NDAYS,Math.round(i)));
+  scrub.value=cur;
+  var dt=dOf(cur), p=pageFor(cur);
+  document.getElementById("bdDay").textContent=DAYS[dt.getUTCDay()]+" "+ord(dt.getUTCDate())+" "+MONTHS[dt.getUTCMonth()];
+  document.getElementById("bdYear").textContent=dt.getUTCFullYear();
+  scrub.setAttribute("aria-valuetext",fmt(dt));
+  var vol=Math.floor(cur/152)+1;
+  var num=24118-(NDAYS-cur)+Math.floor((NDAYS-cur)/7); /* no Sunday edition */
+  document.getElementById("railMeta").innerHTML=
+    "Volume "+roman(Math.min(144,vol))+" · sheet "+((cur%152)+1)+"<br>"+
+    "Number "+Math.max(1,num).toLocaleString("en-GB")+" · "+(dt.getUTCFullYear()<1901?"Price one penny":dt.getUTCFullYear()<1920?"Price twopence":"Price fourpence")+"<br>"+
+    (p.marked?"<span style='color:var(--red)'>Marked in the index</span>":"Unmarked — routine file");
+
+  document.getElementById("cutTop").innerHTML=
+    "<span>"+fmt(dt)+" · Evening Edition</span><span>"+(p.marked?"<span class='verified'>Librarian's mark</span> · pulled from the bound file":"Pulled from the bound file")+"</span>";
+  document.getElementById("cutKicker").textContent=p.kicker;
+  document.getElementById("cutHead").textContent=p.head;
+  document.getElementById("cutSub").textContent=p.sum;
+  document.getElementById("cutBy").textContent=p.by+" · "+fmt(dt);
+  document.getElementById("cutBody").innerHTML=pagesFrom(p,cur).map(function(t){return "<p>"+t+"</p>";}).join("");
+  document.getElementById("cutFile").textContent="File ref. CL/"+dt.getUTCFullYear()+"/"+String(dt.getUTCMonth()+1).padStart(2,"0")+"/"+String(dt.getUTCDate()).padStart(2,"0");
+  document.getElementById("cutTags").innerHTML=p.tags.map(function(t){
+    return '<button type="button" data-tag="'+t+'" aria-label="Search the files for '+t+'">'+t+'</button>';
+  }).join("");
+  if(!quiet) drawNear();
+  drawCompare();
+}
+function roman(n){
+  var m=[[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],o="";
+  m.forEach(function(p){ while(n>=p[0]){o+=p[1];n-=p[0];} });
+  return o;
+}
+scrub.addEventListener("input",function(){ setDay(+scrub.value,true); });
+scrub.addEventListener("change",function(){ setDay(+scrub.value); });
+document.getElementById("prevDay").addEventListener("click",function(){ setDay(cur-1); });
+document.getElementById("nextDay").addEventListener("click",function(){ setDay(cur+1); });
+document.getElementById("prevYear").addEventListener("click",function(){ setDay(cur-365); });
+document.getElementById("nextYear").addEventListener("click",function(){ setDay(cur+365); });
+document.getElementById("randDay").addEventListener("click",function(){ setDay(Math.floor(Math.random()*NDAYS)); });
+document.getElementById("pinDate").addEventListener("click",function(){ pinned=cur; drawCompare(); });
+
+/* decade markers + notable ticks */
+(function(){
+  var dec=document.getElementById("decades"),h="";
+  for(var y=1880;y<=1930;y+=10){
+    var i=idxOf(y,0,1), pct=i/NDAYS*100;
+    h+='<button type="button" class="era" style="left:'+pct+'%" data-i="'+i+'" aria-label="Jump to January '+y+'">'+y+'</button>';
+  }
+  h+='<button type="button" style="left:100%" data-i="'+NDAYS+'" aria-label="Jump to the latest file">1939</button>';
+  dec.innerHTML=h;
+  dec.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    setDay(+b.getAttribute("data-i"));
+  });
+  var n=document.getElementById("notables"),nh="";
+  CORPUS.forEach(function(c){ nh+='<span class="notable" style="left:calc('+(c.i/NDAYS*100)+'% - 1px)"></span>'; });
+  n.innerHTML=nh;
+  n.style.position="absolute"; n.style.left="0"; n.style.right="0"; n.style.top="8px"; n.style.height="14px";
+})();
+
+/* ============ SEARCH ============ */
+var hits=document.getElementById("hits");
+function esc(s){ return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); }
+function mark(s,q){
+  if(!q) return esc(s);
+  var re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");
+  return esc(s).replace(re,"<mark>$1</mark>");
+}
+function search(q){
+  q=(q||"").trim();
+  if(!q){
+    hits.innerHTML='<li class="nohits"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="2">'+
+      '<rect x="8" y="12" width="44" height="36"/><path d="M8 22h44M20 12v36M34 12v36"/></g></svg>'+
+      'Type a word and the librarian will go downstairs.</li>';
+    return;
+  }
+  var res=CORPUS.filter(function(c){
+    var hay=(c.h+" "+c.s+" "+c.k+" "+c.by+" "+c.t.join(" ")).toLowerCase();
+    return hay.indexOf(q.toLowerCase())>=0;
+  });
+  if(!res.length){
+    hits.innerHTML='<li class="nohits"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="2">'+
+      '<circle cx="26" cy="26" r="15"/><path d="M37 37l14 14"/></g><path d="M20 26h12" stroke="#b21d13" stroke-width="3"/></svg>'+
+      'Nothing in the marked index for &ldquo;'+esc(q)+'&rdquo;.<br>The librarian suggests you try a shorter word,<br>or go down and look yourself.</li>';
+    return;
+  }
+  hits.innerHTML=res.map(function(c){
+    return '<li><button type="button" data-i="'+c.i+'">'+
+      '<span class="dt">'+shortFmt(dOf(c.i))+' · '+esc(c.k)+'</span>'+
+      '<span class="hd">'+mark(c.h,q)+'</span>'+
+      '<span class="sn">'+mark(c.s.slice(0,150)+(c.s.length>150?"…":""),q)+'</span></button></li>';
+  }).join("");
+}
+document.getElementById("q").addEventListener("input",function(){ search(this.value); });
+document.getElementById("goSearch").addEventListener("click",function(){ search(document.getElementById("q").value); });
+document.getElementById("q").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); search(this.value); } });
+hits.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-i]"); if(!b) return;
+  setDay(+b.getAttribute("data-i"));
+  document.getElementById("cutting").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("cutTags").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-tag]"); if(!b) return;
+  var t=b.getAttribute("data-tag");
+  document.getElementById("q").value=t; search(t);
+  document.getElementById("q").focus();
+});
+search("");
+
+/* nearby marked pages */
+function drawNear(){
+  var near=CORPUS.slice().sort(function(a,b){return Math.abs(a.i-cur)-Math.abs(b.i-cur);}).slice(0,5);
+  document.getElementById("near").innerHTML=near.map(function(c){
+    var yrs=Math.abs(c.i-cur)/365.25;
+    var away=yrs<1?Math.round(Math.abs(c.i-cur))+" days":yrs.toFixed(1)+" years";
+    return '<li><button type="button" data-i="'+c.i+'"><span class="dt">'+shortFmt(dOf(c.i))+' · '+away+' off</span>'+
+      '<span class="hd">'+esc(c.h)+'</span></button></li>';
+  }).join("");
+}
+document.getElementById("near").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-i]"); if(!b) return;
+  setDay(+b.getAttribute("data-i"));
+  document.getElementById("cutting").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* ============ COMPARE ============ */
+function card(i,label){
+  var p=pageFor(i), dt=dOf(i);
+  return '<div class="cd"><span>'+label+'</span><span>'+fmt(dt)+'</span></div>'+
+    '<div style="font-family:\'Archivo Narrow\',sans-serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#5d564c;margin-bottom:4px">'+esc(p.kicker)+'</div>'+
+    '<h4>'+esc(p.head)+'</h4>'+
+    '<p class="sum">'+esc(p.sum)+'</p>'+
+    '<div style="font-family:\'Archivo Narrow\',sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:6px;color:#5d564c">'+
+      esc(p.by)+' · '+(p.marked?'<span style="color:#b21d13">marked in the index</span>':'routine file')+'</div>';
+}
+function drawCompare(){
+  document.getElementById("cmpA").innerHTML=card(pinned,"Pinned");
+  document.getElementById("cmpB").innerHTML=card(cur,"On the scrubber");
+  document.getElementById("pinLabel").textContent=fmt(dOf(pinned));
+  var gap=Math.abs(cur-pinned)/365.25;
+  var a=pageFor(pinned),b=pageFor(cur);
+  var shared=a.tags.filter(function(t){return b.tags.indexOf(t)>=0;});
+  var note;
+  if(cur===pinned) note="The same day twice. The librarian raises an eyebrow but says nothing.";
+  else if(shared.length) note="Separated by "+gap.toFixed(1)+" years and still arguing about the same thing: "+shared.join(", ")+". The Ledger has never managed a decade without it.";
+  else if(gap<1) note="Eleven months or less between them — near enough the same file, the same ink, and very nearly the same complaint from the Corporation.";
+  else note=gap.toFixed(1)+" years apart. Different hands set these two pages; the second was set by men who had read the first as boys.";
+  document.getElementById("cmpNote").textContent=note;
+}
+document.getElementById("swapCmp").addEventListener("click",function(){
+  var t=pinned; pinned=cur; setDay(t);
+});
+document.getElementById("sameDay").addEventListener("click",function(){
+  var dt=dOf(cur);
+  var i=idxOf(dt.getUTCFullYear()-50,dt.getUTCMonth(),dt.getUTCDate());
+  if(i<0){ pinned=cur; i=idxOf(dt.getUTCFullYear()+50,dt.getUTCMonth(),dt.getUTCDate()); }
+  pinned=Math.max(0,Math.min(NDAYS,i));
+  drawCompare();
+});
+document.getElementById("clearPin").addEventListener("click",function(){ pinned=cur; drawCompare(); });
+
+/* keyboard on the rail */
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="INPUT"&&e.target.type!=="range") return;
+  if(e.key==="["){ setDay(cur-1); } else if(e.key==="]"){ setDay(cur+1); }
+});
+
+setDay(NDAYS);
+})();
+</script>
+</body>
+</html>

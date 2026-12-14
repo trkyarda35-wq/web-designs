@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAHN 74 — Netzplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e2001a; --blk:#000; --wht:#fff;
+  --g10:#f2f2f2; --g20:#d9d9d9; --g40:#a8a8a8; --g60:#6e6e6e; --g80:#3a3a3a;
+  --u:8px;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{max-width:100%}
+body{
+  margin:0; background:var(--wht); color:var(--blk); font-family:var(--sans);
+  font-size:15px; line-height:1.4; letter-spacing:-.011em;
+  font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol,figure,table{margin:0}
+ul{list-style:none; padding:0}
+a{color:inherit; text-decoration:none}
+button,input,select{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--red); outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.frame{max-width:1680px; margin:0 auto; padding:0 24px; position:relative}
+.g12{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px}
+#raster{position:fixed; inset:0; z-index:60; pointer-events:none; display:none}
+#raster.on{display:block}
+#raster .fr{max-width:1680px; margin:0 auto; padding:0 24px; height:100%}
+#raster .cols{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; height:100%}
+#raster .cols i{background:rgba(226,0,26,.07); border-left:1px solid rgba(226,0,26,.35); border-right:1px solid rgba(226,0,26,.35)}
+#raster .base{position:absolute; inset:0; background:repeating-linear-gradient(180deg, rgba(226,0,26,.16) 0 1px, transparent 1px 8px)}
+
+/* masthead */
+.top{border-bottom:1px solid var(--blk)}
+.topbar{max-width:1680px; margin:0 auto; padding:0 24px; display:flex; flex-wrap:wrap; align-items:stretch;
+  justify-content:space-between; gap:0 24px; min-height:56px}
+.brand{display:flex; align-items:center; gap:12px; padding:12px 0}
+.brand .mark{width:34px; height:34px; flex:none}
+.brand b{font-weight:700; font-size:19px; letter-spacing:-.03em; line-height:1}
+.brand span{display:block; font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--g60); margin-top:3px}
+.mainnav{display:flex; align-items:stretch; flex-wrap:wrap}
+.mainnav a{display:flex; align-items:center; padding:0 16px; font-size:12px; letter-spacing:.1em;
+  text-transform:uppercase; font-weight:500; color:var(--g60); border-left:1px solid var(--g20)}
+.mainnav a:hover{color:var(--blk); background:var(--g10)}
+.mainnav a[aria-current="page"]{color:var(--wht); background:var(--blk)}
+.mainnav a[aria-current="page"]::before{content:""; width:6px; height:6px; background:var(--red); margin-right:8px}
+.rasterbtn{border:0; border-left:1px solid var(--g20); background:none; padding:0 16px; cursor:pointer;
+  font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--g60)}
+.rasterbtn:hover,.rasterbtn[aria-pressed="true"]{color:var(--red)}
+
+/* hero */
+.hero{border-bottom:1px solid var(--blk); padding:24px 0}
+.hero .g12{align-items:end; row-gap:16px}
+.hero .lead{grid-column:1/span 7}
+.hero .kick{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--g60)}
+.hero h1{font-size:clamp(38px,6.6vw,80px); line-height:.92; letter-spacing:-.045em; font-weight:700; margin-top:8px}
+.hero .facts{grid-column:8/span 5; display:grid; grid-template-columns:repeat(4,1fr); gap:0 16px; text-align:left}
+.hero .facts div{border-top:3px solid var(--blk); padding-top:8px}
+.hero .facts b{display:block; font-size:26px; font-weight:600; letter-spacing:-.04em; line-height:1}
+.hero .facts span{display:block; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--g60); margin-top:6px}
+
+.sec{border-bottom:1px solid var(--blk); padding:24px 0 32px}
+.sechead{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px}
+.sechead h2{font-size:13px; letter-spacing:.14em; text-transform:uppercase; font-weight:600}
+.sechead .meta{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--g60)}
+.rule-red{height:3px; background:var(--red); margin-bottom:16px}
+
+/* toolbar */
+.tools{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:16px}
+.toolgrp{display:flex; flex-wrap:wrap; max-width:100%; border:1px solid var(--blk)}
+.toolgrp>span{display:flex; align-items:center; padding:0 12px; font-size:10px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--g60); border-right:1px solid var(--g20)}
+.lbtn{border:0; border-right:1px solid var(--g20); background:var(--wht); cursor:pointer; padding:8px 12px; flex:0 0 auto;
+  display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; letter-spacing:.06em}
+.lbtn:last-child{border-right:0}
+.lbtn i{display:block; width:14px; height:14px; background:currentColor}
+.lbtn[aria-pressed="false"]{color:var(--g40)}
+.lbtn[aria-pressed="false"] .lb{color:var(--g40)}
+.lbtn:hover{background:var(--g10)}
+.zbtn{border:0; border-right:1px solid var(--g20); background:var(--wht); cursor:pointer; width:40px;
+  font-size:15px; font-weight:600; line-height:1}
+.zbtn:last-child{border-right:0; width:auto; padding:0 12px; font-size:10px; letter-spacing:.14em; text-transform:uppercase}
+.zbtn:hover{background:var(--blk); color:var(--wht)}
+.zoomval{display:flex; align-items:center; padding:0 12px; font-size:12px; border-right:1px solid var(--g20); min-width:64px}
+
+/* map */
+.maprow{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; align-items:start}
+.mapbox{grid-column:1/span 9; border:1px solid var(--blk); position:relative; background:var(--wht);
+  touch-action:none; overflow:hidden; cursor:grab}
+.mapbox.drag{cursor:grabbing}
+.mapbox svg{display:block; width:100%; height:auto}
+.mapbox .hint{position:absolute; left:0; bottom:0; background:var(--blk); color:var(--wht); font-size:10px;
+  letter-spacing:.12em; text-transform:uppercase; padding:6px 10px}
+.stn-hit{fill:transparent; cursor:pointer}
+.stn-lab{font-size:11.5px; font-weight:500; letter-spacing:-.005em; fill:#000; pointer-events:none}
+.stn-lab.iX{font-weight:600}
+.lineg{transition:opacity .18s}
+.lineg.off{opacity:.07}
+.stng{transition:opacity .18s}
+.stng.off{opacity:.12}
+.stng.hot .stn-dot{stroke:var(--red)}
+.stng.hot .stn-lab{fill:var(--red); font-weight:700}
+.stng.sel .stn-dot{stroke:var(--red)}
+.stng.sel .stn-lab{fill:var(--red); font-weight:700}
+.halo{fill:none; stroke:var(--red); stroke-width:3; opacity:0}
+.stng.hot .halo,.stng.sel .halo{opacity:1}
+.lineg.hot path{stroke-width:9}
+
+/* panel */
+.panel{grid-column:10/span 3; border:1px solid var(--blk); position:sticky; top:16px}
+.panel .ph{background:var(--blk); color:var(--wht); padding:10px 12px; display:flex; justify-content:space-between; align-items:baseline}
+.panel .ph b{font-size:10px; letter-spacing:.16em; text-transform:uppercase; font-weight:500}
+.panel .ph em{font-style:normal; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--g40)}
+.panel .pname{padding:12px; border-bottom:1px solid var(--blk)}
+.panel .pname h3{font-size:26px; letter-spacing:-.04em; line-height:1; font-weight:700}
+.panel .pname p{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--g60); margin-top:8px}
+.krow{display:grid; grid-template-columns:80px 1fr; gap:0 12px; padding:8px 12px; border-bottom:1px solid var(--g20); align-items:baseline}
+.krow dt{font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--g60)}
+.krow dd{margin:0; font-size:14px}
+.krow dd b{font-weight:600}
+.chips{display:flex; flex-wrap:wrap; gap:4px}
+.chip{display:inline-flex; align-items:center; gap:5px; border:1px solid var(--g20); padding:2px 6px; font-size:11px}
+.chip i{width:9px; height:9px; display:block}
+.lchip{color:#fff; padding:2px 7px; font-size:12px; font-weight:600; letter-spacing:.04em}
+.bar{height:8px; background:var(--g10); margin-top:6px; position:relative}
+.bar i{display:block; height:100%; background:var(--red)}
+.panel .foot{padding:10px 12px; font-size:11px; color:var(--g60); letter-spacing:.04em}
+
+/* legend + tables */
+.legend{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:16px 24px; margin-top:16px}
+.legend>div{grid-column:span 3; display:flex; gap:10px; align-items:flex-start; font-size:12px; color:var(--g80)}
+.legend svg{flex:none}
+table{width:100%; border-collapse:collapse; font-size:13px}
+th{text-align:left; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--g60);
+  border-bottom:1px solid var(--blk); padding:0 12px 6px 0; font-weight:500}
+td{border-bottom:1px solid var(--g20); padding:9px 12px 9px 0; vertical-align:top}
+tr:hover td{background:var(--g10)}
+td.r,th.r{text-align:right; padding-right:0}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:660px}
+.linebadge{display:inline-block; color:#fff; font-weight:600; font-size:12px; padding:2px 8px; letter-spacing:.04em}
+
+footer{padding:32px 0 56px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--g60)}
+footer .g12>div{grid-column:span 3}
+footer b{display:block; color:var(--blk); font-weight:500; margin-bottom:6px}
+footer a:hover{color:var(--red)}
+
+@media (max-width:1180px){
+  .hero .lead{grid-column:1/span 12}
+  .hero .facts{grid-column:1/span 12}
+  .mapbox{grid-column:1/span 12}
+  .panel{grid-column:1/span 12; margin-top:16px; position:static}
+  .legend>div{grid-column:span 4}
+}
+@media (max-width:640px){
+  .frame{padding:0 16px}
+  .topbar{padding:0 16px}
+  .mainnav a{padding:10px 12px; font-size:11px}
+  .hero .facts{grid-template-columns:repeat(2,1fr); gap:16px}
+  .legend>div{grid-column:span 6}
+}
+@media (prefers-reduced-motion:reduce){
+  .lineg,.stng{transition:none}
+}
+
+/* --- Seitenrand: die Abschnittsregeln oben setzen die Kurzform padding und
+   loeschen dabei den Rand von .frame. Hier wird er verbindlich zurueckgeholt. --- */
+.frame{padding-left:24px; padding-right:24px}
+@media (max-width:640px){ .frame{padding-left:16px; padding-right:16px} }
+</style>
+</head>
+<body>
+<div id="raster" aria-hidden="true"><div class="fr"><div class="cols">
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="base"></div></div>
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" fill="#000"/>
+        <rect x="5" y="9" width="24" height="4" fill="#fff"/>
+        <rect x="5" y="16" width="24" height="4" fill="#e2001a"/>
+        <rect x="5" y="23" width="15" height="4" fill="#fff"/>
+      </svg>
+      <span><b>BAHN 74</b><span>Fahrplan &amp; Gestaltungssystem</span></span>
+    </div>
+    <nav class="mainnav" aria-label="Hauptnavigation">
+      <a href="index.html">Abfahrt</a>
+      <a href="network.html" aria-current="page">Netz</a>
+      <a href="planner.html">Reiseplaner</a>
+      <a href="standards.html">Handbuch</a>
+      <button class="rasterbtn" type="button" id="rasterBtn" aria-pressed="false" aria-label="Rasterlinien ein- und ausblenden">Raster</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero frame">
+    <div class="g12">
+      <div class="lead">
+        <p class="kick">Blatt 02 · Liniennetz · Ausgabe 4 · gültig ab Fahrplanwechsel</p>
+        <h1>Netzplan</h1>
+      </div>
+      <div class="facts">
+        <div><b class="num">5</b><span>Linien</span></div>
+        <div><b class="num">30</b><span>Stationen</span></div>
+        <div><b class="num">10</b><span>Umsteige&shy;punkte</span></div>
+        <div><b class="num">4</b><span>Tarifzonen</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec frame" aria-labelledby="plan">
+    <div class="sechead">
+      <h2 id="plan">Liniennetz / Schematic</h2>
+      <p class="meta">Winkel 45° und 90° · Massstab nicht längentreu · Zeiger auf eine Station legen</p>
+    </div>
+    <div class="rule-red"></div>
+
+    <div class="tools">
+      <div class="toolgrp" role="group" aria-label="Linien ein- und ausblenden">
+        <span>Linien</span>
+        <div id="lineBtns" style="display:flex;flex-wrap:wrap"></div>
+      </div>
+      <div class="toolgrp" role="group" aria-label="Zoom">
+        <span>Zoom</span>
+        <button class="zbtn" type="button" id="zOut" aria-label="Verkleinern">&minus;</button>
+        <span class="zoomval num" id="zVal">100 %</span>
+        <button class="zbtn" type="button" id="zIn" aria-label="Vergrössern">+</button>
+        <button class="zbtn" type="button" id="zReset">Zurücksetzen</button>
+      </div>
+      <div class="toolgrp" role="group" aria-label="Beschriftung">
+        <span>Zonen</span>
+        <button class="zbtn" type="button" id="zoneBtn" aria-pressed="true" style="width:auto;padding:0 12px;font-size:10px;letter-spacing:.14em;text-transform:uppercase">Grenzen zeigen</button>
+      </div>
+    </div>
+
+    <div class="maprow">
+      <div class="mapbox" id="mapBox">
+        <svg id="map" viewBox="0 0 1040 800" role="img" aria-label="Schematischer Netzplan mit fünf Linien und dreissig Stationen">
+          <g id="vp">
+            <g id="riverG"></g>
+            <g id="zoneG"></g>
+            <g id="linesG"></g>
+            <g id="stnsG"></g>
+          </g>
+        </svg>
+        <p class="hint">Ziehen zum Verschieben · Klick pinnt die Station</p>
+      </div>
+
+      <aside class="panel" id="panel" aria-live="polite">
+        <div class="ph"><b>Stationsdatenblatt</b><em id="pinState">frei</em></div>
+        <div id="panelBody"></div>
+      </aside>
+    </div>
+
+    <div class="legend">
+      <div>
+        <svg width="34" height="18" aria-hidden="true"><circle cx="17" cy="9" r="7.5" fill="#fff" stroke="#000" stroke-width="3"/></svg>
+        <span><b>Umsteigepunkt.</b> Ring 3 pt, Weissfläche frei von Linien.</span>
+      </div>
+      <div>
+        <svg width="34" height="18" aria-hidden="true"><circle cx="17" cy="9" r="4.5" fill="#fff" stroke="#000" stroke-width="2"/></svg>
+        <span><b>Halt einer Linie.</b> Punkt 4,5 pt auf der Linienachse.</span>
+      </div>
+      <div>
+        <svg width="34" height="18" aria-hidden="true"><line x1="2" y1="9" x2="32" y2="9" stroke="#a8a8a8" stroke-width="1.6" stroke-dasharray="6 5"/></svg>
+        <span><b>Tarifzonengrenze.</b> Achteck um den Hauptbahnhof, Strich 6/5.</span>
+      </div>
+      <div>
+        <svg width="34" height="18" aria-hidden="true"><line x1="2" y1="9" x2="32" y2="9" stroke="#d9d9d9" stroke-width="10"/></svg>
+        <span><b>Norne.</b> Gewässer, Grau 20, immer unter den Linien.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec frame" aria-labelledby="lv">
+    <div class="sechead">
+      <h2 id="lv">Linienverzeichnis / Line index</h2>
+      <p class="meta">Zeile anklicken blendet die übrigen Linien aus</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th style="width:64px">Linie</th><th>Bezeichnung</th><th>Von — Bis</th>
+          <th class="r">Halte</th><th class="r">Länge</th><th class="r">Takt</th><th class="r">Fahrzeit</th><th class="r">Betrieb</th>
+        </tr></thead>
+        <tbody id="lineTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec frame" aria-labelledby="tz">
+    <div class="sechead">
+      <h2 id="tz">Tarifzonen / Fare zones</h2>
+      <p class="meta">Einzelfahrt · Kinder bis 6 frei · Fahrrad ausserhalb 06:00–09:00</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th style="width:64px">Zone</th><th>Geltungsbereich</th><th class="r">Stationen</th><th class="r">Einzel</th><th class="r">Tages</th><th class="r">Monat</th></tr></thead>
+        <tbody>
+          <tr><td><b>A</b></td><td>Innenstadt innerhalb des Königstor-Achtecks</td><td class="r num" id="zc-A">—</td><td class="r num">2,40</td><td class="r num">7,10</td><td class="r num">68,00</td></tr>
+          <tr><td><b>B</b></td><td>Ringbahn und Gürtel, Klinikum bis Süderhof</td><td class="r num" id="zc-B">—</td><td class="r num">3,60</td><td class="r num">9,80</td><td class="r num">94,00</td></tr>
+          <tr><td><b>C</b></td><td>Aussenäste, Talwerk, Sternschanze, Grenzweg</td><td class="r num" id="zc-C">—</td><td class="r num">4,90</td><td class="r num">12,40</td><td class="r num">121,00</td></tr>
+          <tr><td><b>D</b></td><td>Werfthafen und Flughafen · Zuschlag 1,80</td><td class="r num" id="zc-D">—</td><td class="r num">6,70</td><td class="r num">15,90</td><td class="r num">148,00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:var(--g60);margin-top:12px;max-width:70ch">
+      Die Zonengrenzen sind Achtecke um den Hauptbahnhof, nicht um den geografischen Stadtmittelpunkt.
+      Der Reiseplaner rechnet mit denselben Daten wie dieses Blatt —
+      <a href="planner.html" style="color:var(--red)">zum Reiseplaner →</a>
+    </p>
+  </section>
+</main>
+
+<footer class="frame">
+  <div class="g12">
+    <div><b>BAHN 74</b>Fahrplan &amp; Gestaltungssystem<br>Ausgabe 4 · Blatt 02</div>
+    <div><b>Navigation</b><a href="index.html">Abfahrt</a> · <a href="planner.html">Reiseplaner</a> · <a href="standards.html">Handbuch</a></div>
+    <div><b>Kartografie</b>Netzgrafik Referat 74/3<br>Winkelraster 45°</div>
+    <div><b>Raster</b>12 Spalten · 24 px Steg<br>Grundlinie 8 px · Taste G</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ==================================================================
+   NETZDATEN — identisch mit planner.html
+   ================================================================== */
+var LINES = [
+  {id:'S1', name:'Nord-Süd-Achse',  col:'#1a1a1a', takt:5,  first:'04:38', last:'01:12', factor:0.90,
+   draw:[[480,80],[480,560],[400,640]],
+   seq:['nordfeld','brandt','seilerwiese','koenigstor','hbf','messeplatz','suedkreuz','talwerk']},
+  {id:'S2', name:'Ostspange',       col:'#e2001a', takt:5,  first:'04:44', last:'01:06', factor:1.00,
+   draw:[[120,320],[200,400],[640,400],[720,320]],
+   seq:['werfthafen','kanalstrasse','rathausmarkt','marktbruecke','hbf','domplatz','ostpark','grenzweg']},
+  {id:'S3', name:'Ringbahn',        col:'#0057a3', takt:10, first:'04:52', last:'00:48', factor:1.00,
+   draw:[[480,80],[560,160],[640,240],[720,320],[720,480],[640,560],[480,560],[360,560],[280,480],[280,280],[320,240],[400,160],[480,80]],
+   seq:['nordfeld','aue','domhuegel','grenzweg','ostkreuz','lohbrueck','suederhof','suedkreuz','bergedamm','klinikum','rathausmarkt','lindenau','rosengarten','nordfeld']},
+  {id:'S4', name:'Flughafenlinie',  col:'#007c4d', takt:10, first:'04:12', last:'00:58', factor:0.95,
+   draw:[[240,160],[480,400],[760,680]],
+   seq:['sternschanze','lindenau','weberplatz','hbf','feldsee','lohbrueck','flughafen']},
+  {id:'S5', name:'Werksbahn',       col:'#c8890a', takt:20, first:'04:26', last:'23:14', factor:1.15,
+   draw:[[116.5,323.5],[196.5,403.5],[240,447],[240,560],[320,640],[400,640],[483.5,563.5]],
+   seq:['werfthafen','kanalstrasse','eisenhorst','huettenfeld','talwerk','suedkreuz']}
+];
+
+/* Zwischenknicke für Streckenzeichnung im Reiseplaner und hier */
+var BENDS = { 'S3|rathausmarkt|lindenau':[[280,280]], 'S5|kanalstrasse|eisenhorst':[[240,447]] };
+
+/* id, Name, x, y, Zone, Beschriftungslage, Eröffnung, Fahrgäste/Tag, Umsteigeweg min, Gleise, Ausstattung */
+var STA = [
+ ['hbf','Hauptbahnhof',480,400,'A','ne',1874,214800,5,12,'Aufzug,Rolltreppe,Reisezentrum,Schliessfächer,Fundbüro,Bäckerei'],
+ ['koenigstor','Königstor',480,320,'A','e',1901,38200,3,2,'Aufzug,Kiosk'],
+ ['messeplatz','Messeplatz',480,480,'A','e',1962,44100,3,4,'Aufzug,Rolltreppe,Schliessfächer'],
+ ['marktbruecke','Marktbrücke',360,400,'A','n',1889,21600,2,2,'Kiosk'],
+ ['domplatz','Domplatz',560,400,'A','s',1893,33900,2,2,'Aufzug,Blindenleitsystem'],
+ ['weberplatz','Weberplatz',400,320,'A','sw',1974,17400,2,2,'Rolltreppe'],
+ ['feldsee','Feldsee',560,480,'A','ne',1974,12800,2,2,'Fahrradbügel'],
+ ['seilerwiese','Seilerwiese',480,240,'B','e',1907,27300,3,2,'Aufzug,Kiosk'],
+ ['suedkreuz','Südkreuz',480,560,'B','ne',1928,96400,4,6,'Aufzug,Rolltreppe,Schliessfächer,Reisezentrum'],
+ ['rathausmarkt','Rathausmarkt',280,400,'B','sw',1881,88700,4,6,'Aufzug,Rolltreppe,Fundbüro,Bäckerei'],
+ ['ostpark','Ostpark',640,400,'B','s',1934,29800,2,2,'Fahrradbügel,Kiosk'],
+ ['klinikum','Klinikum',280,480,'B','w',1969,24500,3,2,'Aufzug,Blindenleitsystem'],
+ ['bergedamm','Bergedamm',360,560,'B','s',1969,15900,2,2,'Fahrradbügel'],
+ ['suederhof','Süderhof',560,560,'B','s',1971,11200,2,2,'Kiosk'],
+ ['brandt','Brandt',480,160,'C','e',1911,19800,2,2,'Fahrradbügel'],
+ ['rosengarten','Rosengarten',400,160,'C','n',1969,9800,2,2,'—'],
+ ['kanalstrasse','Kanalstraße',200,400,'C','n',1884,31500,4,4,'Aufzug,Schliessfächer'],
+ ['grenzweg','Grenzweg',720,320,'C','ne',1938,26700,4,4,'Aufzug,Kiosk,Park-und-Ride'],
+ ['talwerk','Talwerk',400,640,'C','w',1902,41300,4,4,'Aufzug,Rolltreppe,Werkstor 3'],
+ ['nordfeld','Nordfeld',480,80,'C','e',1913,22400,4,4,'Aufzug,Park-und-Ride'],
+ ['aue','Aue',560,160,'C','e',1969,8600,2,2,'—'],
+ ['domhuegel','Domhügel',640,240,'C','e',1969,7900,2,2,'Fahrradbügel'],
+ ['ostkreuz','Ostkreuz',720,480,'C','e',1969,18300,3,2,'Aufzug,Kiosk'],
+ ['lindenau','Lindenau',320,240,'C','w',1969,20100,4,4,'Aufzug,Rolltreppe'],
+ ['lohbrueck','Lohbrück',640,560,'C','e',1958,34600,4,4,'Aufzug,Schliessfächer,Park-und-Ride'],
+ ['sternschanze','Sternschanze',240,160,'C','n',1958,15400,2,2,'Kiosk'],
+ ['eisenhorst','Eisenhorst',240,560,'C','w',1949,6400,2,2,'Werkstor 1'],
+ ['huettenfeld','Hüttenfeld',320,640,'C','s',1949,5100,2,2,'Werkstor 2'],
+ ['werfthafen','Werfthafen',120,320,'D','n',1884,12900,4,4,'Aufzug,Fähranleger'],
+ ['flughafen','Flughafen',760,680,'D','e',1988,68500,4,4,'Aufzug,Rolltreppe,Gepäckband,Reisezentrum']
+];
+
+var ST = {};
+STA.forEach(function(r,i){
+  ST[r[0]] = {id:r[0], name:r[1], x:r[2], y:r[3], zone:r[4], lab:r[5], opened:r[6],
+              pax:r[7], walk:r[8], tracks:r[9], fac:r[10].split(','), lines:[], idx:i};
+});
+LINES.forEach(function(L,li){
+  L.seq.forEach(function(id){
+    var s = ST[id];
+    if(s && s.lines.indexOf(L.id) < 0) s.lines.push(L.id);
+  });
+  L.i = li;
+});
+var LN = {}; LINES.forEach(function(L){ LN[L.id] = L; });
+
+function dist(a,b){ return Math.sqrt((a.x-b.x)*(a.x-b.x) + (a.y-b.y)*(a.y-b.y)); }
+function rideMin(L, aId, bId){
+  var d = dist(ST[aId], ST[bId]);
+  return Math.max(2, Math.round(d/45 * L.factor));
+}
+
+/* ==================================================================
+   Raster
+   ================================================================== */
+var raster = document.getElementById('raster'), rBtn = document.getElementById('rasterBtn');
+function toggleRaster(){ rBtn.setAttribute('aria-pressed', raster.classList.toggle('on') ? 'true':'false'); }
+rBtn.addEventListener('click', toggleRaster);
+document.addEventListener('keydown', function(e){
+  if(e.target.matches('input,select,textarea')) return;
+  if(e.key === 'g' || e.key === 'G') toggleRaster();
+});
+
+/* ==================================================================
+   Karte zeichnen
+   ================================================================== */
+var SVGNS = 'http://www.w3.org/2000/svg';
+function el(n, attrs){
+  var e = document.createElementNS(SVGNS, n);
+  for(var k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+/* Fluss */
+var riverG = document.getElementById('riverG');
+var RIVER = 'M -20 286 C 80 322 132 384 200 432 C 272 484 318 528 372 606 C 414 668 468 706 560 726 C 668 750 796 740 1060 706';
+riverG.appendChild(el('path', {d:RIVER, fill:'none', stroke:'#d9d9d9', 'stroke-width':22, 'stroke-linecap':'round'}));
+riverG.appendChild(el('path', {d:RIVER, fill:'none', stroke:'#eeeeee', 'stroke-width':22, 'stroke-linecap':'round', 'stroke-dasharray':'2 10', opacity:.9}));
+var rl = el('text', {x:150, y:520, 'font-size':13, fill:'#a8a8a8', 'letter-spacing':'.34em', transform:'rotate(38 150 520)'});
+rl.textContent = 'NORNE';
+riverG.appendChild(rl);
+
+/* Tarifzonen als Achtecke um den Hauptbahnhof */
+var zoneG = document.getElementById('zoneG');
+var ZONES = [{k:'A', r:130},{k:'B', r:215},{k:'C', r:345}];
+function octagon(cx, cy, R){
+  var s = R * 0.41421, p = [];
+  p.push([cx+R, cy-s]); p.push([cx+R, cy+s]); p.push([cx+s, cy+R]); p.push([cx-s, cy+R]);
+  p.push([cx-R, cy+s]); p.push([cx-R, cy-s]); p.push([cx-s, cy-R]); p.push([cx+s, cy-R]);
+  return p.map(function(q){ return q[0].toFixed(1)+','+q[1].toFixed(1); }).join(' ');
+}
+ZONES.forEach(function(z){
+  zoneG.appendChild(el('polygon', {points:octagon(480,400,z.r), fill:'none', stroke:'#a8a8a8',
+    'stroke-width':1.4, 'stroke-dasharray':'6 5'}));
+  var t = el('text', {x:480 - z.r*0.41421 - 14, y:400 - z.r + 20, 'font-size':15, 'font-weight':700,
+    fill:'#a8a8a8', 'text-anchor':'end'});
+  t.textContent = z.k;
+  zoneG.appendChild(t);
+});
+var td = el('text', {x:900, y:120, 'font-size':15, 'font-weight':700, fill:'#a8a8a8'});
+td.textContent = 'D';
+zoneG.appendChild(td);
+
+/* Linien */
+var linesG = document.getElementById('linesG');
+var lineEls = {};
+LINES.forEach(function(L){
+  var g = el('g', {class:'lineg', 'data-line':L.id});
+  var d = 'M ' + L.draw.map(function(p){ return p[0]+' '+p[1]; }).join(' L ');
+  g.appendChild(el('path', {d:d, fill:'none', stroke:L.col, 'stroke-width':7,
+    'stroke-linejoin':'round', 'stroke-linecap':'round'}));
+  linesG.appendChild(g);
+  lineEls[L.id] = g;
+});
+
+/* Stationen */
+var stnsG = document.getElementById('stnsG');
+var stnEls = {};
+var LABOFF = {
+  e:[13,0,'start',0.34], w:[-13,0,'end',0.34], n:[0,-14,'middle',0], s:[0,22,'middle',0],
+  ne:[11,-10,'start',0], nw:[-11,-10,'end',0], se:[11,17,'start',0], sw:[-11,17,'end',0]
+};
+STA.forEach(function(r){
+  var s = ST[r[0]];
+  var inter = s.lines.length > 1;
+  var g = el('g', {class:'stng', 'data-st':s.id, tabindex:'0', role:'button',
+    'aria-label': s.name + ', Zone ' + s.zone + ', Linien ' + s.lines.join(' ')});
+  g.appendChild(el('circle', {class:'halo', cx:s.x, cy:s.y, r: inter ? 15 : 11}));
+  g.appendChild(el('circle', {class:'stn-dot', cx:s.x, cy:s.y, r: inter ? 7.5 : 4.5,
+    fill:'#fff', stroke:'#000', 'stroke-width': inter ? 3 : 2}));
+  var o = LABOFF[s.lab];
+  var t = el('text', {class:'stn-lab' + (inter ? ' iX' : ''), x:s.x + o[0], y:s.y + o[1],
+    'text-anchor':o[2], dy:o[3] ? o[3]+'em' : 0});
+  t.textContent = s.name;
+  g.appendChild(t);
+  g.appendChild(el('circle', {class:'stn-hit', cx:s.x, cy:s.y, r:17}));
+  stnsG.appendChild(g);
+  stnEls[s.id] = g;
+});
+
+/* ==================================================================
+   Datenblatt
+   ================================================================== */
+var panelBody = document.getElementById('panelBody');
+var pinState = document.getElementById('pinState');
+var MAXPAX = 214800;
+var pinned = null, hovered = null;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderPanel(id){
+  if(!id){
+    panelBody.innerHTML =
+      '<div class="pname"><h3 style="color:#a8a8a8">Keine Station</h3>' +
+      '<p>Zeiger auf einen Punkt legen</p></div>' +
+      '<div class="krow"><dt>Netz</dt><dd>30 Stationen, 5 Linien, 4 Zonen</dd></div>' +
+      '<div class="krow"><dt>Erhebung</dt><dd>Zählwoche 41, Werktag Di–Do</dd></div>' +
+      '<div class="krow"><dt>Hinweis</dt><dd>Klick pinnt ein Datenblatt fest, Esc löst es.</dd></div>' +
+      '<p class="foot">Betriebsleitstelle Ost · Referat 74/3</p>';
+    return;
+  }
+  var s = ST[id];
+  var chips = s.lines.map(function(l){
+    return '<span class="lchip" style="background:' + LN[l].col + '">' + l + '</span>';
+  }).join(' ');
+  var fac = s.fac.map(function(f){
+    return '<span class="chip"><i style="background:' + (f === '—' ? '#d9d9d9' : '#000') + '"></i>' + esc(f) + '</span>';
+  }).join('');
+  var pct = Math.max(3, Math.round(s.pax / MAXPAX * 100));
+  panelBody.innerHTML =
+    '<div class="pname"><h3>' + esc(s.name) + '</h3><p>Zone ' + s.zone + ' · Station Nr. ' +
+      ('0' + (s.idx+1)).slice(-2) + ' · ' + s.tracks + ' Gleise</p></div>' +
+    '<div class="krow"><dt>Linien</dt><dd><span class="chips">' + chips + '</span></dd></div>' +
+    '<div class="krow"><dt>Fahrgäste</dt><dd><b class="num">' + s.pax.toLocaleString('de-DE') + '</b> / Werktag' +
+      '<span class="bar"><i style="width:' + pct + '%"></i></span></dd></div>' +
+    '<div class="krow"><dt>Eröffnet</dt><dd class="num">' + s.opened + '</dd></div>' +
+    '<div class="krow"><dt>Umsteigeweg</dt><dd class="num">' + s.walk + ' min</dd></div>' +
+    '<div class="krow"><dt>Ausstattung</dt><dd><span class="chips">' + fac + '</span></dd></div>' +
+    '<p class="foot">' + (s.lines.length > 1 ? 'Umsteigepunkt · Ring 3 pt' : 'Halt einer Linie · Punkt 4,5 pt') + '</p>';
+}
+renderPanel(null);
+
+function paintHighlight(){
+  var id = hovered || pinned;
+  Object.keys(stnEls).forEach(function(k){
+    stnEls[k].classList.toggle('hot', k === hovered);
+    stnEls[k].classList.toggle('sel', k === pinned && k !== hovered);
+  });
+  LINES.forEach(function(L){
+    lineEls[L.id].classList.toggle('hot', !!(id && ST[id].lines.indexOf(L.id) >= 0));
+  });
+  renderPanel(id);
+  pinState.textContent = pinned ? 'gepinnt' : (hovered ? 'Vorschau' : 'frei');
+}
+
+Object.keys(stnEls).forEach(function(id){
+  var g = stnEls[id];
+  g.addEventListener('mouseenter', function(){ hovered = id; paintHighlight(); });
+  g.addEventListener('mouseleave', function(){ if(hovered === id) hovered = null; paintHighlight(); });
+  g.addEventListener('focus', function(){ hovered = id; paintHighlight(); });
+  g.addEventListener('blur', function(){ if(hovered === id) hovered = null; paintHighlight(); });
+  g.addEventListener('click', function(e){ e.stopPropagation(); pinned = (pinned === id) ? null : id; paintHighlight(); });
+  g.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pinned = (pinned === id) ? null : id; paintHighlight(); }
+  });
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && pinned){ pinned = null; paintHighlight(); }
+});
+
+/* ==================================================================
+   Linienfilter
+   ================================================================== */
+var lineBtns = document.getElementById('lineBtns');
+var visible = {}; LINES.forEach(function(L){ visible[L.id] = true; });
+
+function applyFilter(){
+  LINES.forEach(function(L){ lineEls[L.id].classList.toggle('off', !visible[L.id]); });
+  Object.keys(stnEls).forEach(function(id){
+    var on = ST[id].lines.some(function(l){ return visible[l]; });
+    stnEls[id].classList.toggle('off', !on);
+  });
+  LINES.forEach(function(L){
+    L.btn.setAttribute('aria-pressed', visible[L.id] ? 'true' : 'false');
+    L.btn.style.color = visible[L.id] ? L.col : '';
+  });
+}
+LINES.forEach(function(L){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'lbtn'; b.setAttribute('aria-pressed','true');
+  b.innerHTML = '<i></i><span>' + L.id + '</span>';
+  b.setAttribute('aria-label', 'Linie ' + L.id + ' ' + L.name + ' ein- oder ausblenden');
+  b.addEventListener('click', function(){ visible[L.id] = !visible[L.id]; applyFilter(); });
+  lineBtns.appendChild(b);
+  L.btn = b;
+});
+applyFilter();
+
+/* ==================================================================
+   Zoom und Pan
+   ================================================================== */
+var vp = document.getElementById('vp'), mapBox = document.getElementById('mapBox');
+var zVal = document.getElementById('zVal');
+var view = {k:1, x:0, y:0};
+function applyView(){
+  vp.setAttribute('transform', 'translate(' + view.x.toFixed(1) + ' ' + view.y.toFixed(1) + ') scale(' + view.k.toFixed(3) + ')');
+  zVal.textContent = Math.round(view.k * 100) + ' %';
+}
+function zoomAt(f){
+  var nk = Math.min(3, Math.max(0.6, view.k * f));
+  var cx = 520, cy = 400;               /* Mitte des Blattes bleibt stehen */
+  view.x = cx - (cx - view.x) * (nk / view.k);
+  view.y = cy - (cy - view.y) * (nk / view.k);
+  view.k = nk;
+  applyView();
+}
+document.getElementById('zIn').addEventListener('click', function(){ zoomAt(1.25); });
+document.getElementById('zOut').addEventListener('click', function(){ zoomAt(0.8); });
+document.getElementById('zReset').addEventListener('click', function(){ view = {k:1, x:0, y:0}; applyView(); });
+
+var drag = null;
+mapBox.addEventListener('pointerdown', function(e){
+  if(e.button !== 0) return;
+  drag = {px:e.clientX, py:e.clientY, x:view.x, y:view.y, moved:false, id:e.pointerId};
+  mapBox.classList.add('drag');
+  mapBox.setPointerCapture(e.pointerId);
+});
+mapBox.addEventListener('pointermove', function(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  var r = mapBox.getBoundingClientRect();
+  var sc = 1040 / r.width;                 /* Bildschirm- in Blattkoordinaten */
+  view.x = drag.x + (e.clientX - drag.px) * sc;
+  view.y = drag.y + (e.clientY - drag.py) * sc;
+  if(Math.abs(e.clientX - drag.px) + Math.abs(e.clientY - drag.py) > 3) drag.moved = true;
+  applyView();
+});
+function endDrag(e){
+  if(!drag) return;
+  if(drag.moved) { var stop = function(ev){ ev.stopPropagation(); };
+    mapBox.addEventListener('click', stop, {capture:true, once:true}); }
+  try{ mapBox.releasePointerCapture(drag.id); }catch(err){}
+  drag = null;
+  mapBox.classList.remove('drag');
+}
+mapBox.addEventListener('pointerup', endDrag);
+mapBox.addEventListener('pointercancel', endDrag);
+mapBox.addEventListener('click', function(){ if(pinned){ pinned = null; paintHighlight(); } });
+applyView();
+
+/* Zonen ein/aus */
+var zoneBtn = document.getElementById('zoneBtn');
+zoneBtn.addEventListener('click', function(){
+  var on = zoneBtn.getAttribute('aria-pressed') !== 'true';
+  zoneBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  zoneG.style.display = on ? '' : 'none';
+  zoneBtn.textContent = on ? 'Grenzen zeigen' : 'Grenzen aus';
+});
+
+/* ==================================================================
+   Linienverzeichnis
+   ================================================================== */
+var lineTable = document.getElementById('lineTable');
+LINES.forEach(function(L){
+  var halte = L.seq.length, mins = 0, km = 0;
+  for(var i=0;i<L.seq.length-1;i++){
+    mins += rideMin(L, L.seq[i], L.seq[i+1]);
+    km += dist(ST[L.seq[i]], ST[L.seq[i+1]]) / 45 * 1.35;
+  }
+  if(L.id === 'S3') halte = L.seq.length - 1;
+  var tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td><span class="linebadge" style="background:' + L.col + '">' + L.id + '</span></td>' +
+    '<td><b>' + L.name + '</b></td>' +
+    '<td>' + ST[L.seq[0]].name + ' — ' + ST[L.seq[L.seq.length-1]].name + '</td>' +
+    '<td class="r num">' + halte + '</td>' +
+    '<td class="r num">' + km.toFixed(1) + ' km</td>' +
+    '<td class="r num">' + L.takt + '&prime;</td>' +
+    '<td class="r num">' + mins + ' min</td>' +
+    '<td class="r num">' + L.first + '–' + L.last + '</td>';
+  tr.style.cursor = 'pointer';
+  tr.addEventListener('click', function(){
+    var solo = LINES.every(function(o){ return visible[o.id] === (o.id === L.id); });
+    LINES.forEach(function(o){ visible[o.id] = solo ? true : (o.id === L.id); });
+    applyFilter();
+  });
+  lineTable.appendChild(tr);
+});
+
+/* Zonenzählung */
+var zc = {A:0,B:0,C:0,D:0};
+STA.forEach(function(r){ zc[r[4]]++; });
+['A','B','C','D'].forEach(function(k){ document.getElementById('zc-' + k).textContent = zc[k]; });
+
+})();
+</script>
+</body>
+</html>

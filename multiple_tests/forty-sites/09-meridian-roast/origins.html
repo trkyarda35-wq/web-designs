@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origins — Meridian Roast Works</title>
+<meta name="description" content="Four origins measured: Huila, Yirgacheffe, Antigua and Kayanza. Elevation strips, cupping-score overlays and an interactive flavour wheel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,900&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#faf7f1;--paper:#f2ebdf;--espresso:#241a14;--orange:#c2542a;
+  --rule:rgba(36,26,20,.22);--rule-strong:rgba(36,26,20,.55);--mute:rgba(36,26,20,.62);
+  --serif:"Fraunces","Playfair Display",Georgia,serif;
+  --body:"Spectral",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --gut:clamp(18px,4vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--espresso);font-family:var(--body);font-size:17px;line-height:1.62;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--gut)}
+
+.topbar{position:sticky;top:0;z-index:800;background:rgba(250,247,241,.93);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule-strong)}
+.topbar .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:20px;min-height:54px;padding-top:12px;padding-bottom:12px}
+.brandmark{font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.brandmark b{font-weight:500}.brandmark span{color:var(--orange)}
+nav.main ul{list-style:none;display:flex;gap:clamp(12px,2.4vw,34px);margin:0;padding:0}
+nav.main a{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+nav.main a:hover,nav.main a[aria-current="page"]{color:var(--espresso);border-bottom-color:var(--orange)}
+.navtoggle{display:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;background:none;border:1px solid var(--rule-strong);padding:7px 12px;cursor:pointer;color:var(--espresso)}
+@media (max-width:760px){
+  .navtoggle{display:block}
+  .brandmark{white-space:normal;line-height:1.5}
+  nav.main{position:absolute;left:0;right:0;top:100%;background:var(--ivory);border-bottom:1px solid var(--rule-strong);display:none}
+  nav.main.open{display:block}
+  nav.main ul{flex-direction:column;gap:0;padding:6px var(--gut) 18px}
+  nav.main a{display:block;padding:12px 0;border-bottom:1px solid var(--rule);font-size:12px}
+}
+
+/* ---- section head ---- */
+.pagehead{padding:clamp(40px,6vw,86px) 0 clamp(26px,4vw,44px);border-bottom:1px solid var(--rule-strong)}
+.pagehead .grid{display:grid;gap:24px clamp(24px,5vw,70px);grid-template-columns:1fr}
+@media(min-width:940px){.pagehead .grid{grid-template-columns:1.5fr 1fr;align-items:end}}
+h1.big{font-family:var(--serif);font-weight:900;font-size:clamp(44px,10vw,132px);line-height:.86;letter-spacing:-.03em;margin:16px 0 0;text-transform:uppercase}
+h1.big em{font-style:italic;font-weight:300;color:var(--orange)}
+.pagehead p{margin:0;max-width:44ch}
+.pagehead .idx{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px}
+.pagehead .idx a{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px}
+.pagehead .idx a:hover{color:var(--orange);border-color:var(--orange)}
+
+/* ---- spreads ---- */
+.spread{border-bottom:1px solid var(--rule-strong);padding-top:clamp(40px,6vw,84px);padding-bottom:clamp(40px,6vw,84px)}
+.spread .no{font-family:var(--serif);font-weight:900;font-size:clamp(52px,9vw,120px);line-height:.8;color:rgba(36,26,20,.13)}
+h2.orig{font-family:var(--serif);font-weight:400;font-size:clamp(30px,5vw,64px);line-height:.98;letter-spacing:-.025em;margin:6px 0 4px}
+h2.orig em{font-style:italic;color:var(--orange)}
+.sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:12px 0 22px}
+.spread p{margin:0 0 1.1em;max-width:60ch}
+.dc::first-letter{font-family:var(--serif);font-weight:900;float:left;font-size:3.5em;line-height:.8;padding:.05em .1em 0 0;margin-top:.05em;color:var(--orange)}
+
+.datablock{border-top:2px solid var(--espresso);margin-top:8px}
+.datablock table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.datablock th{text-align:left;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:8px 8px 8px 0;border-bottom:1px dotted var(--rule);width:48%;vertical-align:top}
+.datablock td{text-align:right;padding:8px 0;border-bottom:1px dotted var(--rule);vertical-align:top}
+.datablock caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);padding:10px 0}
+
+.elev{width:100%;height:auto;display:block;background:linear-gradient(#f6efe1,#f1e7d5);border:1px solid var(--rule)}
+.elevcap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:8px}
+
+/* layout variants */
+.sp1{display:grid;gap:clamp(22px,4vw,54px);grid-template-columns:1fr}
+@media(min-width:940px){.sp1{grid-template-columns:1.05fr .95fr;align-items:start}}
+.sp2{background:var(--espresso);color:var(--ivory);margin:0 calc(var(--gut)*-1);padding:clamp(34px,5vw,72px) var(--gut)}
+.sp2 .lbl,.sp2 .sub{color:rgba(250,247,241,.6)}
+.sp2 .no{color:rgba(250,247,241,.18)}
+.sp2 .datablock{border-top-color:var(--ivory)}
+.sp2 .datablock th{color:rgba(250,247,241,.6);border-bottom-color:rgba(250,247,241,.2)}
+.sp2 .datablock td{border-bottom-color:rgba(250,247,241,.2)}
+.sp2 .datablock caption{color:#e79a71}
+.sp2 h2.orig em{color:#e79a71}
+.sp2 .dc::first-letter{color:#e79a71}
+.sp2 .elev{background:#1a120d;border-color:rgba(250,247,241,.25)}
+.sp2 .cols{display:grid;gap:clamp(22px,4vw,48px);grid-template-columns:1fr}
+@media(min-width:940px){.sp2 .cols{grid-template-columns:.9fr 1.1fr}}
+.sp2 .twocol{columns:2;column-gap:38px}
+@media(max-width:700px){.sp2 .twocol{columns:1}}
+.sp3{display:grid;gap:clamp(22px,4vw,54px);grid-template-columns:1fr}
+@media(min-width:940px){.sp3{grid-template-columns:.78fr 1.22fr}}
+.sp4{position:relative}
+.sp4 .collage{position:relative;margin-top:20px}
+.sp4 .cardover{background:var(--ivory);border:1px solid var(--rule-strong);padding:clamp(18px,3vw,34px)}
+@media(min-width:1000px){
+  .sp4 .cardover{position:absolute;right:0;bottom:-38px;width:min(430px,42%);box-shadow:14px 14px 0 rgba(36,26,20,.09)}
+  .sp4 .collage{padding-bottom:60px}
+}
+
+.quote-break{
+  font-family:var(--serif);font-weight:300;font-style:italic;font-size:clamp(21px,2.9vw,36px);
+  line-height:1.12;letter-spacing:-.02em;margin:26px 0;padding:18px 0;
+  border-top:1px solid currentColor;border-bottom:1px solid currentColor;max-width:26ch;
+}
+.quote-break cite{display:block;font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin-top:12px;opacity:.65}
+
+/* ---- comparison ---- */
+.compare{padding:clamp(44px,6vw,92px) 0;border-bottom:1px solid var(--rule-strong)}
+.cmp-grid{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:1fr}
+@media(min-width:900px){.cmp-grid{grid-template-columns:1fr 1fr}}
+.pickrow{display:flex;flex-wrap:wrap;gap:14px 26px;margin:20px 0 8px}
+.picker{border:1px solid var(--rule-strong);padding:10px 14px;min-width:210px}
+.picker span{display:block;margin-bottom:5px}
+.picker select{width:100%;border:0;background:none;font-family:var(--serif);font-size:19px;color:var(--espresso);padding:2px 0;cursor:pointer}
+.swatchline{display:flex;align-items:center;gap:9px;margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.swatchline i{width:22px;height:3px;display:inline-block}
+.radarbox{border:1px solid var(--rule-strong);padding:clamp(10px,2vw,22px);background:var(--paper)}
+.radarbox svg{width:100%;height:auto;display:block}
+.scoretab{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;margin-top:18px}
+.scoretab th{text-align:left;font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:var(--mute);padding:9px 6px 9px 0;border-bottom:1px solid var(--rule-strong)}
+.scoretab td{padding:9px 6px 9px 0;border-bottom:1px dotted var(--rule)}
+.scoretab td.a{color:var(--orange)}
+.scoretab td.b{color:#5b7a5e}
+.scoretab td:not(:first-child){text-align:right}
+.delta{font-size:10.5px;opacity:.7}
+.toggle{display:inline-flex;border:1px solid var(--rule-strong)}
+.toggle button{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;background:none;border:0;padding:10px 15px;cursor:pointer;color:var(--mute)}
+.toggle button[aria-pressed="true"]{background:var(--espresso);color:var(--ivory)}
+
+/* ---- flavour wheel ---- */
+.wheelsec{padding:clamp(44px,6vw,92px) 0}
+.wheelgrid{display:grid;gap:clamp(24px,4vw,54px);grid-template-columns:1fr}
+@media(min-width:960px){.wheelgrid{grid-template-columns:1.15fr .85fr;align-items:start}}
+.wheelstage{position:relative}
+#wheel{width:100%;height:auto;display:block;touch-action:manipulation}
+#wheel .seg{cursor:pointer;transition:opacity .18s}
+#wheel .seg:hover{opacity:.82}
+#wheel .seg:focus-visible{outline:none}
+#wheel .seg:focus-visible path,#wheel .seg:focus-visible circle{stroke:#241a14;stroke-width:3.5;paint-order:stroke}
+#wheel text{pointer-events:none;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;min-height:34px}
+.crumb button{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;background:none;border:1px solid var(--rule-strong);padding:8px 12px;cursor:pointer;color:var(--espresso)}
+.crumb button:disabled{opacity:.35;cursor:default}
+.crumb .path{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.crumb .path b{color:var(--orange);font-weight:500}
+.wheelinfo{border-top:2px solid var(--espresso);padding-top:16px}
+.wheelinfo h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.4vw,38px);line-height:1.02;margin:6px 0 10px;letter-spacing:-.02em}
+.wheelinfo p{margin:0 0 1em;max-width:48ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--rule-strong);padding:7px 11px;color:var(--mute)}
+.chip.hit{border-color:var(--orange);color:var(--orange)}
+.emptystate{border:1px dashed var(--rule-strong);padding:22px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+
+footer.pagefoot{padding:34px 0 46px;border-top:1px solid var(--rule-strong)}
+footer.pagefoot .row{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between}
+footer.pagefoot a{text-decoration:none;color:var(--mute)}
+footer.pagefoot a:hover{color:var(--orange)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brandmark" href="index.html"><b>Meridian</b> Roast Works <span>&#9679;</span> Est. 2011</a>
+    <button class="navtoggle" aria-expanded="false" aria-controls="mainnav">Index</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Cover</a></li>
+        <li><a href="origins.html" aria-current="page">Origins</a></li>
+        <li><a href="roast-lab.html">Roast Lab</a></li>
+        <li><a href="subscribe.html">Subscribe</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="pagehead wrap">
+  <div class="grid">
+    <div>
+      <span class="lbl">Feature &nbsp;/&nbsp; Issue XI, pages 12&ndash;31</span>
+      <h1 class="big">Four<br><em>mountains</em></h1>
+    </div>
+    <div>
+      <p>Huila, Yirgacheffe, Antigua, Kayanza. Same drum, same probe, four completely different arguments about heat. Below: the contracts, the rainfall, the elevation strips and the cupping scores exactly as our panel recorded them in July.</p>
+      <div class="idx">
+        <a href="#huila">01 Huila</a><a href="#yirgacheffe">02 Yirgacheffe</a><a href="#antigua">03 Antigua</a><a href="#kayanza">04 Kayanza</a><a href="#compare">Overlay</a><a href="#wheel-sec">Flavour wheel</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 HUILA ================= -->
+<section class="spread wrap" id="huila" aria-labelledby="h-huila">
+  <div class="sp1">
+    <div>
+      <div class="no">01</div>
+      <h2 class="orig" id="h-huila">Huila, <em>Colombia</em></h2>
+      <p class="sub">La Esperanza &#183; Nelson Guzm&#225;n &amp; family &#183; 4.1 ha &#183; lot HUI&#8209;26&#8209;041</p>
+      <p class="dc">Nelson farms a slope so steep that the pickers work roped in pairs on the eastern bench. The farm sits at 1,840 metres on volcanic clay above the Magdalena valley, which means fog until eleven every morning and a cherry that ripens slowly and unevenly. He picks the same tree five times in a season. That is the whole secret, and it is not a secret; it is just expensive.</p>
+      <p>We have bought this lot for six consecutive harvests. The 2026 arrival is a split: Caturra from the older terraces and a small Pink Bourbon block Nelson planted in 2021 on the advice of nobody in particular. The Pink Bourbon is what turns the cup from &ldquo;a very good Colombian&rdquo; into something with a bergamot lift that survives milk, which is why half of it disappears into the espresso hopper.</p>
+      <blockquote class="quote-break">&ldquo;If you pick it green because the truck is coming, the truck has roasted your coffee for you.&rdquo;<cite>Nelson Guzm&#225;n</cite></blockquote>
+      <p>In the drum it is the most patient of the four. High density, slow turn, and a first crack that arrives late and quietly. Give it a flat middle and it goes to cocoa. Give it a declining rate of rise and it holds red apple and panela all the way to the cup.</p>
+    </div>
+    <div>
+      <div class="datablock">
+        <table>
+          <caption>Fig. 4 &nbsp;/&nbsp; Contract data, HUI&#8209;26&#8209;041</caption>
+          <tbody>
+          <tr><th scope="row">Altitude</th><td>1,780&ndash;1,900 m</td></tr>
+          <tr><th scope="row">Annual rainfall</th><td>1,620 mm</td></tr>
+          <tr><th scope="row">Mean temp</th><td>18.4 &#176;C</td></tr>
+          <tr><th scope="row">Soil</th><td>Volcanic clay loam</td></tr>
+          <tr><th scope="row">Varieties</th><td>Caturra, Pink Bourbon</td></tr>
+          <tr><th scope="row">Process</th><td>Washed, 36 h ferment</td></tr>
+          <tr><th scope="row">Drying</th><td>Raised bed, 14 days</td></tr>
+          <tr><th scope="row">Harvest</th><td>Apr&ndash;Jun / Oct&ndash;Dec</td></tr>
+          <tr><th scope="row">Density</th><td>0.741 g/ml</td></tr>
+          <tr><th scope="row">Moisture</th><td>10.6 %</td></tr>
+          <tr><th scope="row">Bags contracted</th><td>18 &#215; 70 kg</td></tr>
+          <tr><th scope="row">FOB paid</th><td>&#163;5.10 / kg</td></tr>
+          <tr><th scope="row">Panel score</th><td>86.75</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:26px">
+        <span class="lbl">Fig. 5 &nbsp;/&nbsp; Elevation strip, west&ndash;east across the finca</span>
+        <svg class="elev" viewBox="0 0 620 190" role="img" aria-label="Elevation profile of La Esperanza rising from 1,240 to 1,980 metres with the farm marked at 1,840 metres" style="margin-top:8px">
+          <defs><linearGradient id="e1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2542a" stop-opacity=".38"/><stop offset="1" stop-color="#c2542a" stop-opacity=".05"/></linearGradient></defs>
+          <g stroke="rgba(36,26,20,.16)" stroke-width="1">
+            <path d="M40 40 H600 M40 80 H600 M40 120 H600 M40 160 H600"/>
+          </g>
+          <path d="M40 172 L96 158 L150 140 L206 128 L262 96 L318 78 L372 52 L428 44 L484 62 L540 88 L600 118 L600 178 L40 178 Z" fill="url(#e1)" stroke="#241a14" stroke-width="2"/>
+          <g font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(36,26,20,.6)" letter-spacing="1">
+            <text x="4" y="43">2000</text><text x="4" y="83">1800</text><text x="4" y="123">1600</text><text x="4" y="163">1400</text>
+          </g>
+          <g><line x1="400" y1="48" x2="400" y2="178" stroke="#c2542a" stroke-width="1.5" stroke-dasharray="4 4"/>
+             <circle cx="400" cy="48" r="5" fill="#c2542a"/>
+             <text x="392" y="34" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="#c2542a" letter-spacing="1.4">1,840 m — WET MILL</text></g>
+          <g><circle cx="206" cy="128" r="3.5" fill="#241a14"/><text x="212" y="124" font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(36,26,20,.7)" letter-spacing="1">RIVER CROSSING</text></g>
+        </svg>
+        <div class="elevcap"><span class="lbl">W &#8212; Magdalena side</span><span class="lbl">3.4 km transect</span><span class="lbl">E &#8212; ridge</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 YIRGACHEFFE (dark spread) ================= -->
+<section class="spread wrap" id="yirgacheffe" aria-labelledby="h-yirg" style="border-bottom:0;padding-bottom:0">
+  <div class="sp2">
+    <div class="no">02</div>
+    <h2 class="orig" id="h-yirg" style="max-width:14ch">Yirgacheffe, <em>Ethiopia</em></h2>
+    <p class="sub">Konga washing station &#183; 640 smallholder deliveries &#183; lots YRG&#8209;26&#8209;107 to 109</p>
+    <div class="cols">
+      <div>
+        <div class="datablock">
+          <table>
+            <caption>Fig. 6 &nbsp;/&nbsp; Station data, Konga</caption>
+            <tbody>
+            <tr><th scope="row">Altitude</th><td>1,960&ndash;2,120 m</td></tr>
+            <tr><th scope="row">Annual rainfall</th><td>1,890 mm</td></tr>
+            <tr><th scope="row">Mean temp</th><td>16.8 &#176;C</td></tr>
+            <tr><th scope="row">Soil</th><td>Deep red nitisol</td></tr>
+            <tr><th scope="row">Varieties</th><td>74110, 74112, local landrace</td></tr>
+            <tr><th scope="row">Process</th><td>Washed, 48 h + 12 h soak</td></tr>
+            <tr><th scope="row">Drying</th><td>Raised bed, 18&ndash;21 days</td></tr>
+            <tr><th scope="row">Harvest</th><td>Nov&ndash;Jan</td></tr>
+            <tr><th scope="row">Density</th><td>0.768 g/ml</td></tr>
+            <tr><th scope="row">Moisture</th><td>10.1 %</td></tr>
+            <tr><th scope="row">Bags contracted</th><td>24 &#215; 60 kg</td></tr>
+            <tr><th scope="row">FOB paid</th><td>&#163;6.40 / kg</td></tr>
+            <tr><th scope="row">Panel score</th><td>88.25</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <p class="dc">Two thousand and ten metres does something to a coffee seed that no amount of processing can fake. At Konga the cherries come in from six hundred and forty separate half&#8209;hectare gardens, most of them intercropped with enset and shade&#8209;grown under wild fig, and the station manager Tesfaye Bekele sorts them into day&#8209;lots by float tank and by nothing more scientific than his own nose.</p>
+        <div class="twocol">
+          <p>The 12&#8209;hour clean&#8209;water soak after fermentation is the step that separates Konga from every other station in the woreda. It strips the last of the mucilage and, we think, resets the pH of the parchment before it hits the beds. The cup that results is almost aggressively clear: jasmine, bergamot, white peach, and an acidity that arrives like a struck bell and holds.</p>
+          <p>It is also the least forgiving green we buy. Dense, small&#8209;screen, and prone to stalling in the drying phase. Our first three attempts in 2024 all crashed the rate of rise somewhere around the four&#8209;minute mark and produced a flat, papery cup we could not sell. The fix was unglamorous: charge 1.2 kg lighter, hold the gas 12% higher through minute five, and open the airflow earlier than instinct suggests.</p>
+        </div>
+        <blockquote class="quote-break" style="max-width:30ch">&ldquo;You cannot roast altitude out of a coffee. You can only fail to roast up to it.&rdquo;<cite>Tesfaye Bekele, Konga station</cite></blockquote>
+      </div>
+    </div>
+    <div style="margin-top:30px">
+      <span class="lbl">Fig. 7 &nbsp;/&nbsp; Elevation strip, Konga catchment</span>
+      <svg class="elev" viewBox="0 0 1200 180" role="img" aria-label="Elevation profile of the Konga catchment, a high plateau between 1,960 and 2,120 metres" style="margin-top:8px">
+        <defs><linearGradient id="e2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e79a71" stop-opacity=".45"/><stop offset="1" stop-color="#e79a71" stop-opacity=".04"/></linearGradient></defs>
+        <g stroke="rgba(250,247,241,.14)"><path d="M46 34 H1180 M46 74 H1180 M46 114 H1180"/></g>
+        <path d="M46 148 L120 122 L200 96 L280 74 L360 56 L440 48 L520 60 L600 42 L680 38 L760 52 L840 44 L920 66 L1000 58 L1080 84 L1180 110 L1180 168 L46 168 Z" fill="url(#e2)" stroke="#e79a71" stroke-width="2"/>
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(250,247,241,.55)" letter-spacing="1">
+          <text x="4" y="37">2150</text><text x="4" y="77">2050</text><text x="4" y="117">1950</text>
+        </g>
+        <g stroke="rgba(250,247,241,.5)" stroke-dasharray="3 4">
+          <line x1="360" y1="56" x2="360" y2="168"/><line x1="680" y1="38" x2="680" y2="168"/><line x1="920" y1="66" x2="920" y2="168"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(250,247,241,.75)" letter-spacing="1.2">
+          <text x="366" y="52">GARDEN CLUSTER 3</text><text x="686" y="34">STATION 2,065 m</text><text x="926" y="62">CLUSTER 11</text>
+        </g>
+        <circle cx="680" cy="38" r="5" fill="#e79a71"/>
+      </svg>
+      <div class="elevcap"><span class="lbl">S &#8212; Gedeo road</span><span class="lbl">11.2 km transect &#183; 640 gardens</span><span class="lbl">N &#8212; forest margin</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 ANTIGUA ================= -->
+<section class="spread wrap" id="antigua" aria-labelledby="h-ant">
+  <div class="sp3">
+    <div>
+      <div class="no">03</div>
+      <h2 class="orig" id="h-ant">Antigua, <em>Guatemala</em></h2>
+      <p class="sub">Finca El Zarzal &#183; Bolaños family, fourth generation &#183; lot ANT&#8209;26&#8209;012</p>
+      <div class="datablock" style="margin-top:20px">
+        <table>
+          <caption>Fig. 8 &nbsp;/&nbsp; Contract data</caption>
+          <tbody>
+          <tr><th scope="row">Altitude</th><td>1,520&ndash;1,640 m</td></tr>
+          <tr><th scope="row">Annual rainfall</th><td>1,180 mm</td></tr>
+          <tr><th scope="row">Mean temp</th><td>19.6 &#176;C</td></tr>
+          <tr><th scope="row">Soil</th><td>Pumice-rich volcanic</td></tr>
+          <tr><th scope="row">Varieties</th><td>Bourbon, Caturra</td></tr>
+          <tr><th scope="row">Process</th><td>Washed, 18 h ferment</td></tr>
+          <tr><th scope="row">Drying</th><td>Patio, 9 days, turned 6&#215;</td></tr>
+          <tr><th scope="row">Harvest</th><td>Jan&ndash;Mar</td></tr>
+          <tr><th scope="row">Density</th><td>0.712 g/ml</td></tr>
+          <tr><th scope="row">Moisture</th><td>10.9 %</td></tr>
+          <tr><th scope="row">Bags contracted</th><td>32 &#215; 69 kg</td></tr>
+          <tr><th scope="row">FOB paid</th><td>&#163;4.65 / kg</td></tr>
+          <tr><th scope="row">Panel score</th><td>85.50</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <p class="dc">El Zarzal is the low one, and we say that with affection. Fifteen hundred and eighty metres in the shadow of three volcanoes, pumice in the soil down to a metre and a half, and a dry season so reliable that Mar&#237;a Bolaños has patio&#8209;dried in the same nine&#8209;day rhythm since 1994. Lower altitude means softer seed, earlier caramelisation and a coffee that will let you get away with almost anything &mdash; which is exactly the trap.</p>
+      <p>Because it forgives you, you stop paying attention. You let the middle of the roast go flat, you drop it forty seconds late, and what you get is a perfectly pleasant cup of chocolate&#8209;and&#8209;nothing. Our panel called that version &ldquo;a hotel breakfast&rdquo; in April and we have not recovered. The corrected profile runs a shorter development window &mdash; 19.1% rather than the house 21% &mdash; and lands on cocoa nib, red apple skin and a genuinely long finish.</p>
+      <p>This is the coffee that carries our espresso blend, at 55% against 45% Huila. The pumice soil gives it a mineral thickness in milk that the Colombian cannot manage alone, and the Bolaños dry mill sorts to a screen consistency that keeps our grinder honest.</p>
+      <blockquote class="quote-break" style="max-width:34ch">&ldquo;Nine days on the patio. Not eight because the forecast looks bad. Not ten because we are busy.&rdquo;<cite>Mar&#237;a Bolaños, El Zarzal</cite></blockquote>
+      <span class="lbl">Fig. 9 &nbsp;/&nbsp; Elevation strip, El Zarzal &amp; the three volcanoes</span>
+      <svg class="elev" viewBox="0 0 940 200" role="img" aria-label="Elevation profile of the Antigua valley with the farm on a bench at 1,580 metres between volcanic peaks" style="margin-top:8px">
+        <defs><linearGradient id="e3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2542a" stop-opacity=".34"/><stop offset="1" stop-color="#c2542a" stop-opacity=".04"/></linearGradient></defs>
+        <g stroke="rgba(36,26,20,.16)"><path d="M46 38 H920 M46 84 H920 M46 130 H920"/></g>
+        <path d="M46 176 L110 138 L150 40 L196 132 L280 150 L360 146 L440 148 L520 150 L560 30 L610 140 L700 152 L760 148 L830 56 L880 146 L920 168 L920 190 L46 190 Z" fill="url(#e3)" stroke="#241a14" stroke-width="2"/>
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(36,26,20,.6)" letter-spacing="1">
+          <text x="4" y="41">3700</text><text x="4" y="87">2600</text><text x="4" y="133">1550</text>
+        </g>
+        <rect x="330" y="140" width="200" height="12" fill="rgba(194,84,42,.22)"/>
+        <line x1="430" y1="148" x2="430" y2="190" stroke="#c2542a" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="430" cy="148" r="5" fill="#c2542a"/>
+        <text x="430" y="170" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#c2542a" letter-spacing="1.4">EL ZARZAL BENCH · 1,580 m</text>
+        <g font-family="IBM Plex Mono, monospace" font-size="8.5" fill="rgba(36,26,20,.65)" letter-spacing="1" text-anchor="middle">
+          <text x="150" y="32">AGUA</text><text x="560" y="22">FUEGO</text><text x="830" y="48">ACATENANGO</text>
+        </g>
+      </svg>
+      <div class="elevcap"><span class="lbl">SE &#8212; Agua flank</span><span class="lbl">21 km transect &#183; vertical &#215;3.2</span><span class="lbl">NW &#8212; Acatenango</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 KAYANZA (collage) ================= -->
+<section class="spread wrap" id="kayanza" aria-labelledby="h-kay">
+  <div class="sp4">
+    <div class="no">04</div>
+    <h2 class="orig" id="h-kay">Kayanza, <em>Burundi</em></h2>
+    <p class="sub">Gaharo Hill washing station &#183; 1,120 members &#183; lot KAY&#8209;26&#8209;088, day&#8209;lot 22</p>
+    <p class="dc" style="max-width:62ch">Burundi is the origin we very nearly gave up on. Landlocked, three border crossings to Mombasa, and a potato&#8209;defect risk that can ruin a whole container in a way you only discover on the cupping table eight weeks later. We stopped buying in 2019. Gaharo Hill is why we came back.</p>
+    <div class="collage">
+      <span class="lbl">Fig. 10 &nbsp;/&nbsp; Elevation strip, Gaharo Hill &amp; the collection routes</span>
+      <svg class="elev" viewBox="0 0 1200 300" role="img" aria-label="Elevation profile of Gaharo Hill showing collection routes climbing from 1,620 to 2,010 metres" style="margin-top:8px">
+        <defs>
+          <linearGradient id="e4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a14" stop-opacity=".2"/><stop offset="1" stop-color="#241a14" stop-opacity=".03"/></linearGradient>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(194,84,42,.35)" stroke-width="2"/>
+          </pattern>
+        </defs>
+        <g stroke="rgba(36,26,20,.14)"><path d="M52 50 H1170 M52 110 H1170 M52 170 H1170 M52 230 H1170"/></g>
+        <path d="M52 262 C 160 240, 240 210, 330 196 S 520 160, 620 120 S 800 76, 900 96 S 1060 160, 1170 214 L1170 286 L52 286 Z" fill="url(#e4)" stroke="#241a14" stroke-width="2.2"/>
+        <path d="M330 196 L 400 178 L 470 172 L 540 148 L 620 120" fill="none" stroke="url(#hatch)" stroke-width="10" opacity=".9"/>
+        <path d="M900 96 L 830 104 L 760 92 L 700 106 L 620 120" fill="none" stroke="url(#hatch)" stroke-width="10" opacity=".9"/>
+        <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="rgba(36,26,20,.6)" letter-spacing="1">
+          <text x="6" y="53">2050</text><text x="6" y="113">1930</text><text x="6" y="173">1810</text><text x="6" y="233">1690</text>
+        </g>
+        <circle cx="620" cy="120" r="6.5" fill="#c2542a"/>
+        <line x1="620" y1="120" x2="620" y2="286" stroke="#c2542a" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="620" y="106" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#c2542a" letter-spacing="1.6">GAHARO STATION · 1,930 m</text>
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(36,26,20,.7)" letter-spacing="1">
+          <text x="336" y="216">ROUTE A — 412 members</text><text x="906" y="90">ROUTE B — 708 members</text>
+        </g>
+        <g fill="#241a14" opacity=".75">
+          <circle cx="400" cy="178" r="3"/><circle cx="470" cy="172" r="3"/><circle cx="540" cy="148" r="3"/>
+          <circle cx="830" cy="104" r="3"/><circle cx="760" cy="92" r="3"/><circle cx="700" cy="106" r="3"/>
+        </g>
+      </svg>
+      <div class="elevcap"><span class="lbl">SW &#8212; Ruvubu side</span><span class="lbl">8.7 km &#183; 1,120 members &#183; 2 routes</span><span class="lbl">NE &#8212; Kayanza road</span></div>
+
+      <div class="cardover">
+        <span class="lbl">Fig. 11 &nbsp;/&nbsp; Contract data</span>
+        <div class="datablock" style="margin-top:12px">
+          <table>
+            <tbody>
+            <tr><th scope="row">Altitude</th><td>1,860&ndash;2,010 m</td></tr>
+            <tr><th scope="row">Annual rainfall</th><td>1,410 mm</td></tr>
+            <tr><th scope="row">Mean temp</th><td>17.9 &#176;C</td></tr>
+            <tr><th scope="row">Variety</th><td>Red Bourbon</td></tr>
+            <tr><th scope="row">Process</th><td>Double washed, 14 h soak</td></tr>
+            <tr><th scope="row">Drying</th><td>Raised bed, 16 days</td></tr>
+            <tr><th scope="row">Harvest</th><td>Apr&ndash;Jul</td></tr>
+            <tr><th scope="row">Density</th><td>0.759 g/ml</td></tr>
+            <tr><th scope="row">Moisture</th><td>10.4 %</td></tr>
+            <tr><th scope="row">Float rejects</th><td>2.1 %</td></tr>
+            <tr><th scope="row">FOB paid</th><td>&#163;5.85 / kg</td></tr>
+            <tr><th scope="row">Panel score</th><td>87.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:60ch;margin-top:30px">
+      <p>What changed at Gaharo was cherry handling, not processing. Every delivery is floated within ninety minutes of picking, and the station stopped taking afternoon deliveries entirely in 2022 &mdash; if you arrive after two, you come back tomorrow. Potato defect incidence in our last four containers: zero, zero, one cup in ninety, zero.</p>
+      <p>The cup is the most structurally interesting thing we buy. Blackcurrant and grapefruit up front, a body that behaves like a much lower&#8209;grown coffee, and a finish that goes sweet and slightly salty, like liquorice. It is the one origin our panel argues about, which is usually a good sign.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARISON ================= -->
+<section class="compare wrap" id="compare" aria-labelledby="h-cmp">
+  <span class="lbl">Instrument 01 &nbsp;/&nbsp; Cupping overlay</span>
+  <h2 class="orig" id="h-cmp" style="margin-top:10px">Put two <em>mountains</em> on top of each other</h2>
+  <p style="max-width:56ch;margin-top:12px">Panel of four, blind, three cups per lot, scored on the 10&#8209;point SCA attribute scale in July 2026. Choose any two origins to overlay.</p>
+
+  <div class="pickrow">
+    <label class="picker"><span class="lbl">Origin A</span>
+      <select id="selA">
+        <option value="huila">Huila — La Esperanza</option>
+        <option value="yirg">Yirgacheffe — Konga</option>
+        <option value="ant">Antigua — El Zarzal</option>
+        <option value="kay">Kayanza — Gaharo Hill</option>
+      </select>
+      <span class="swatchline" style="color:var(--orange)"><i style="background:#c2542a"></i> Series A</span>
+    </label>
+    <label class="picker"><span class="lbl">Origin B</span>
+      <select id="selB">
+        <option value="huila">Huila — La Esperanza</option>
+        <option value="yirg" selected>Yirgacheffe — Konga</option>
+        <option value="ant">Antigua — El Zarzal</option>
+        <option value="kay">Kayanza — Gaharo Hill</option>
+      </select>
+      <span class="swatchline" style="color:#5b7a5e"><i style="background:#5b7a5e"></i> Series B</span>
+    </label>
+    <div style="align-self:center">
+      <span class="lbl" style="display:block;margin-bottom:7px">Overlay B</span>
+      <div class="toggle">
+        <button id="tOn" aria-pressed="true">Show</button>
+        <button id="tOff" aria-pressed="false">Hide</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmp-grid" style="margin-top:26px">
+    <div class="radarbox">
+      <svg id="radar" viewBox="0 0 460 420" role="img" aria-labelledby="radar-title">
+        <title id="radar-title">Radar chart overlaying the cupping scores of two origins across six attributes</title>
+      </svg>
+    </div>
+    <div>
+      <table class="scoretab">
+        <caption class="lbl" style="text-align:left;padding-bottom:12px">Table 2 &nbsp;/&nbsp; Attribute scores, /10</caption>
+        <thead><tr><th scope="col">Attribute</th><th scope="col" id="thA">A</th><th scope="col" id="thB">B</th><th scope="col">&#916;</th></tr></thead>
+        <tbody id="scoreBody"></tbody>
+        <tfoot><tr><th scope="row" style="border-bottom:0;border-top:1px solid var(--rule-strong)">Total, SCA</th>
+          <td id="totA" class="a" style="border-bottom:0;border-top:1px solid var(--rule-strong)"></td>
+          <td id="totB" class="b" style="border-bottom:0;border-top:1px solid var(--rule-strong)"></td>
+          <td id="totD" style="border-bottom:0;border-top:1px solid var(--rule-strong)"></td></tr></tfoot>
+      </table>
+      <div id="verdict" style="margin-top:22px;border-left:2px solid var(--orange);padding:4px 0 4px 16px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FLAVOUR WHEEL ================= -->
+<section class="wheelsec wrap" id="wheel-sec" aria-labelledby="h-wheel">
+  <span class="lbl">Instrument 02 &nbsp;/&nbsp; The Meridian flavour wheel</span>
+  <h2 class="orig" id="h-wheel" style="margin-top:10px">Drill from <em>category</em> to the exact word</h2>
+  <p style="max-width:60ch;margin-top:12px">Our house lexicon, six families deep. Click a wedge to descend; click the centre or use the back step to climb. Each descriptor is annotated with the lots our panel actually found it in.</p>
+
+  <div class="wheelgrid" style="margin-top:26px">
+    <div class="wheelstage">
+      <div class="crumb">
+        <button id="wback" disabled>&#8592; Back</button>
+        <span class="path" id="wpath">Wheel root</span>
+      </div>
+      <svg id="wheel" viewBox="0 0 560 560" role="application" aria-label="Interactive flavour wheel. Use tab and enter to drill into categories."></svg>
+    </div>
+    <div class="wheelinfo" id="winfo"></div>
+  </div>
+</section>
+
+<footer class="pagefoot wrap">
+  <div class="row">
+    <span class="lbl">Meridian Roast Works &#183; Green buying desk, Lot Hall 4</span>
+    <span class="lbl"><a href="index.html">Cover</a> &nbsp;&#183;&nbsp; <a href="roast-lab.html">Roast Lab</a> &nbsp;&#183;&nbsp; <a href="subscribe.html">Subscribe</a></span>
+    <span class="lbl">Scores recorded 12&ndash;14 July 2026</span>
+  </div>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- nav ---------- */
+var tog=document.querySelector('.navtoggle'), nav=document.getElementById('mainnav');
+tog.addEventListener('click',function(){var o=nav.classList.toggle('open');tog.setAttribute('aria-expanded',o?'true':'false');tog.textContent=o?'Close':'Index';});
+
+/* =========================================================
+   RADAR / CUPPING OVERLAY
+   ========================================================= */
+var AXES = ['Acidity','Body','Sweetness','Aroma','Balance','Clarity'];
+var ORIGINS = {
+  huila:{name:'Huila — La Esperanza', short:'Huila', total:86.75, s:[8.50,7.50,8.25,8.00,8.25,8.00],
+    note:'Red apple, panela, bergamot lift from the Pink Bourbon block. Dense, patient in the drum.'},
+  yirg:{name:'Yirgacheffe — Konga', short:'Yirgacheffe', total:88.25, s:[9.25,6.50,8.00,9.00,8.25,9.00],
+    note:'Jasmine, white peach, struck-bell acidity. Highest clarity we buy; the thinnest body.'},
+  ant:{name:'Antigua — El Zarzal', short:'Antigua', total:85.50, s:[7.25,8.50,8.50,7.50,8.50,7.25],
+    note:'Cocoa nib, apple skin, mineral weight from pumice soil. The blend backbone.'},
+  kay:{name:'Kayanza — Gaharo Hill', short:'Kayanza', total:87.00, s:[8.75,7.00,8.25,8.50,8.00,8.75],
+    note:'Blackcurrant, grapefruit, liquorice finish. The lot the panel argues about.'}
+};
+var selA=document.getElementById('selA'), selB=document.getElementById('selB');
+var svgR=document.getElementById('radar'), scoreBody=document.getElementById('scoreBody');
+var showB=true, cur={a:ORIGINS.huila.s.slice(), b:ORIGINS.yirg.s.slice()}, anim=null;
+var CX=230, CY=205, R=150, MIN=5.5, MAX=9.6;
+
+function rad(i){ return (Math.PI*2*i/AXES.length) - Math.PI/2; }
+function pt(i,v){
+  var t=Math.max(0,Math.min(1,(v-MIN)/(MAX-MIN)));
+  var r=22+t*(R-22), a=rad(i);
+  return [CX+Math.cos(a)*r, CY+Math.sin(a)*r];
+}
+function poly(vals){ return vals.map(function(v,i){return pt(i,v).join(',');}).join(' '); }
+
+function drawStatic(){
+  var g='';
+  for(var ring=1;ring<=4;ring++){
+    var pts=[];
+    for(var i=0;i<AXES.length;i++){
+      var a=rad(i), r=22+(R-22)*ring/4;
+      pts.push((CX+Math.cos(a)*r).toFixed(1)+','+(CY+Math.sin(a)*r).toFixed(1));
+    }
+    g+='<polygon points="'+pts.join(' ')+'" fill="none" stroke="rgba(36,26,20,.18)" stroke-width="1"/>';
+  }
+  for(var j=0;j<AXES.length;j++){
+    var aa=rad(j);
+    g+='<line x1="'+CX+'" y1="'+CY+'" x2="'+(CX+Math.cos(aa)*R).toFixed(1)+'" y2="'+(CY+Math.sin(aa)*R).toFixed(1)+'" stroke="rgba(36,26,20,.28)" stroke-width="1"/>';
+    var lx=CX+Math.cos(aa)*(R+30), ly=CY+Math.sin(aa)*(R+30);
+    var anch = Math.abs(lx-CX)<4 ? 'middle' : (lx>CX?'start':'end');
+    g+='<text x="'+lx.toFixed(1)+'" y="'+(ly+4).toFixed(1)+'" text-anchor="'+anch+'" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="1.6" fill="rgba(36,26,20,.7)">'+AXES[j].toUpperCase()+'</text>';
+  }
+  g+='<text x="'+CX+'" y="'+(CY+R+70)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="1.6" fill="rgba(36,26,20,.5)">SCALE 5.5 — 9.6 · SCA ATTRIBUTE POINTS</text>';
+  g+='<polygon id="polyB" points="" fill="rgba(91,122,94,.20)" stroke="#5b7a5e" stroke-width="2" stroke-dasharray="6 4"/>';
+  g+='<polygon id="polyA" points="" fill="rgba(194,84,42,.24)" stroke="#c2542a" stroke-width="2.4"/>';
+  g+='<g id="dotsA"></g><g id="dotsB"></g>';
+  svgR.innerHTML='<title>Radar chart overlaying the cupping scores of two origins across six attributes</title>'+g;
+}
+function paint(){
+  var pa=document.getElementById('polyA'), pb=document.getElementById('polyB');
+  pa.setAttribute('points', poly(cur.a));
+  pb.setAttribute('points', showB ? poly(cur.b) : '');
+  pb.style.opacity = showB ? 1 : 0;
+  var da='', db='';
+  for(var i=0;i<AXES.length;i++){
+    var p=pt(i,cur.a[i]); da+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.6" fill="#c2542a"/>';
+    if(showB){ var q=pt(i,cur.b[i]); db+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3.2" fill="#5b7a5e"/>'; }
+  }
+  document.getElementById('dotsA').innerHTML=da;
+  document.getElementById('dotsB').innerHTML=db;
+}
+function tweenTo(ta,tb){
+  if(anim) cancelAnimationFrame(anim);
+  if(reduce){ cur.a=ta.slice(); cur.b=tb.slice(); paint(); return; }
+  var sa=cur.a.slice(), sb=cur.b.slice(), t0=performance.now(), dur=520;
+  (function step(now){
+    var k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3);
+    for(var i=0;i<AXES.length;i++){ cur.a[i]=sa[i]+(ta[i]-sa[i])*e; cur.b[i]=sb[i]+(tb[i]-sb[i])*e; }
+    paint();
+    if(k<1) anim=requestAnimationFrame(step);
+  })(performance.now());
+}
+function updateScores(){
+  var A=ORIGINS[selA.value], B=ORIGINS[selB.value];
+  document.getElementById('thA').textContent=A.short;
+  document.getElementById('thB').textContent=B.short;
+  scoreBody.innerHTML=AXES.map(function(ax,i){
+    var d=(A.s[i]-B.s[i]);
+    var ds=(d>0?'+':'')+d.toFixed(2);
+    return '<tr><th scope="row" style="font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:400;color:var(--mute);text-align:left;padding:9px 6px 9px 0;border-bottom:1px dotted var(--rule)">'+ax+'</th>'+
+      '<td class="a">'+A.s[i].toFixed(2)+'</td>'+
+      '<td class="b">'+(showB?B.s[i].toFixed(2):'—')+'</td>'+
+      '<td class="delta">'+(showB?ds:'—')+'</td></tr>';
+  }).join('');
+  document.getElementById('totA').textContent=A.total.toFixed(2);
+  document.getElementById('totB').textContent= showB ? B.total.toFixed(2) : '—';
+  var td=A.total-B.total;
+  document.getElementById('totD').textContent= showB ? ((td>0?'+':'')+td.toFixed(2)) : '—';
+
+  var v=document.getElementById('verdict');
+  if(!showB || selA.value===selB.value){
+    v.innerHTML='<span class="lbl">Reading</span><p style="margin:8px 0 0;max-width:44ch">'+A.note+'</p>';
+  }else{
+    var biggest=0, bi=0;
+    for(var i=0;i<AXES.length;i++){ if(Math.abs(A.s[i]-B.s[i])>biggest){ biggest=Math.abs(A.s[i]-B.s[i]); bi=i; } }
+    var winner = A.s[bi]>B.s[bi] ? A : B;
+    v.innerHTML='<span class="lbl">Reading</span>'+
+      '<p style="margin:8px 0 0;max-width:44ch">The two lots separate hardest on <strong>'+AXES[bi].toLowerCase()+'</strong> — '+
+      biggest.toFixed(2)+' points in favour of '+winner.short+'. '+
+      (Math.abs(td)<0.75 ? 'Overall they are within three quarters of a point, so this is a preference, not a ranking.' :
+        (td>0 ? A.short+' takes the total by '+td.toFixed(2)+'.' : B.short+' takes the total by '+(-td).toFixed(2)+'.'))+'</p>'+
+      '<p style="margin:10px 0 0;max-width:44ch;font-size:15px;color:rgba(36,26,20,.72)">'+A.short+': '+A.note+'</p>';
+  }
+}
+function refresh(){ tweenTo(ORIGINS[selA.value].s, ORIGINS[selB.value].s); updateScores(); }
+selA.addEventListener('change',refresh); selB.addEventListener('change',refresh);
+document.getElementById('tOn').addEventListener('click',function(){ showB=true; this.setAttribute('aria-pressed','true'); document.getElementById('tOff').setAttribute('aria-pressed','false'); paint(); updateScores(); });
+document.getElementById('tOff').addEventListener('click',function(){ showB=false; this.setAttribute('aria-pressed','true'); document.getElementById('tOn').setAttribute('aria-pressed','false'); paint(); updateScores(); });
+drawStatic(); paint(); updateScores();
+
+/* =========================================================
+   FLAVOUR WHEEL — sunburst drill-down
+   ========================================================= */
+var LOTS={h:'HUI-26-041',y:'YRG-26-107',a:'ANT-26-012',k:'KAY-26-088'};
+function d(n,desc,lots){ return {n:n, desc:desc, lots:lots||[]}; }
+var WHEEL = {n:'Meridian lexicon', c:'#241a14', desc:'Six families, seventeen groups, sixty-one descriptors. The house vocabulary every cupping sheet at Lot Hall 4 is scored against.', children:[
+ {n:'Fruity', c:'#c2542a', desc:'Everything that reads as fresh fruit acid and fruit sugar. The largest family and the one most sensitive to development time.', children:[
+   {n:'Berry', c:'#b34e2c', desc:'Dark, low-toned fruit. Turns up in high-grown washed lots with long soaks.', children:[
+     d('Raspberry','A bright, slightly seedy acid; the panel marks it when the finish tingles.',['k']),
+     d('Blackcurrant','Deep, almost resinous. The Kayanza signature and the reason we came back to Burundi.',['k']),
+     d('Blueberry','Soft and jammy; usually a natural process marker.',['y']),
+     d('Strawberry','Sweet-tart, appears when the drying phase runs long.',['k'])]},
+   {n:'Citrus', c:'#c05a2e', desc:'High, fast acidity that arrives first and leaves first.', children:[
+     d('Lemon','Clean and sharp. Over-represented in under-developed roasts.',['y']),
+     d('Bergamot','Perfumed citrus with a tea-like edge. The Pink Bourbon block gives us this.',['h','y']),
+     d('Grapefruit','Bitter-sweet citrus with pith. Structural rather than pretty.',['k']),
+     d('Lime','Green and piercing; a fault indicator above 8.5 acidity with low sweetness.',[])]},
+   {n:'Stone fruit', c:'#cb6538', desc:'Rounder acids with obvious sugar behind them. Our favourite thing to find.', children:[
+     d('White peach','Soft, floral-adjacent. Konga at 22% development, reliably.',['y']),
+     d('Apricot','Slightly drier than peach, with a stone bitterness at the end.',['y']),
+     d('Red apple','Crisp and mid-toned. The Huila house note.',['h']),
+     d('Plum','Dark and wine-adjacent; a marker of longer ferments.',['h','k'])]},
+   {n:'Tropical', c:'#d3743f', desc:'Loud, volatile aromatics. Rare in washed coffee and usually short-lived in the bag.', children:[
+     d('Mango','Thick and sweet; we see it in the first four weeks after roast only.',[]),
+     d('Passionfruit','Sharp tropical acid with a sulphurous top note.',['k']),
+     d('Lychee','Delicate and perfumed; borders on floral.',['y'])]}]},
+ {n:'Floral', c:'#a8632b', desc:'Aromatics above the fruit. Almost entirely a function of altitude and how gently you dry.', children:[
+   {n:'Blossom', c:'#a05f2b', desc:'White-flower aromatics, most obvious on the cup at 60 °C.', children:[
+     d('Jasmine','The Yirgacheffe headline. Fades fast if the drop is late.',['y']),
+     d('Orange blossom','Citrus-floral crossover, common in Ethiopian landrace.',['y']),
+     d('Honeysuckle','Sweet floral with nectar behind it.',['h'])]},
+   {n:'Tea-like', c:'#ab6a33', desc:'Dry, tannic aromatics — the sensation of black tea rather than the flavour.', children:[
+     d('Black tea','Tannic and drying, with a clean finish.',['y']),
+     d('Earl Grey','Black tea plus bergamot; our most-used two-word note.',['y','h']),
+     d('Rooibos','Reddish, slightly woody tea character.',[])]},
+   {n:'Herbal', c:'#b57340', desc:'Dried-flower and soft-herb aromatics; a good sign at low intensity, a fault above it.', children:[
+     d('Chamomile','Soft, hay-adjacent floral.',[]),
+     d('Rose hip','Tart floral with a dried-fruit body.',['k'])]}]},
+ {n:'Sweet', c:'#8c6b3a', desc:'Sugar-browning products. Development time ratio moves this family more than any other.', children:[
+   {n:'Sugars', c:'#87683a', desc:'Direct sweetness, from raw to burnt. The DTR dial in flavour form.', children:[
+     d('Cane sugar','Clean, uncomplicated sweetness. Low development.',['y']),
+     d('Panela','Unrefined cane with a mineral edge. The Huila mid-palate.',['h']),
+     d('Honey','Floral sweetness with weight.',['h','k']),
+     d('Caramel','Cooked sugar; arrives around 20% development.',['a']),
+     d('Molasses','Dark, slightly bitter sugar. Above 24% development.',['a'])]},
+   {n:'Dried fruit', c:'#93724a', desc:'Concentrated fruit sugar with the acid cooked out.', children:[
+     d('Raisin','Sweet and slightly papery.',['a']),
+     d('Date','Dense sugar with a savoury edge.',['a']),
+     d('Fig','Jammy with seed texture; the pleasant end of over-development.',['k'])]},
+   {n:'Vanilla &amp; nut sugar', c:'#9c7c53', desc:'Confection aromatics — the smell of a bakery, not a fruit bowl.', children:[
+     d('Vanilla','Creamy top note, usually a milk-drink descriptor.',['a']),
+     d('Marzipan','Almond plus sugar; a good sign in an espresso profile.',['a','h']),
+     d('Butterscotch','Dairy-sweet, appears with slow finishes.',['a'])]}]},
+ {n:'Nutty & Cocoa', c:'#6f5a3d', desc:'The comfort family. Easy to reach, easy to overshoot into flatness.', children:[
+   {n:'Nuts', c:'#6b573c', desc:'Roasted-nut aromatics, mostly Maillard products from the last two minutes.', children:[
+     d('Almond','Dry, clean, slightly bitter.',['a']),
+     d('Hazelnut','Rounder and sweeter than almond.',['a']),
+     d('Pecan','Buttery with a woody finish.',['a']),
+     d('Peanut skin','A fault at intensity; papery and drying.',[])]},
+   {n:'Cocoa', c:'#7a6446', desc:'Cacao-derived bitterness and aroma. Our espresso blend lives here.', children:[
+     d('Cocoa nib','Dry, bitter, aromatic. The El Zarzal correction target.',['a']),
+     d('Dark chocolate','Bitter-sweet with body.',['a','h']),
+     d('Milk chocolate','Softer, sweeter, more lactic.',['a'])]}]},
+ {n:'Roast & Spice', c:'#4d3b2a', desc:'What the drum contributes rather than the mountain. Every point here is a decision you made.', children:[
+   {n:'Roast', c:'#493829', desc:'Pyrolysis products. Past a certain point they are all you can taste.', children:[
+     d('Toast','Light, dry, grain-forward. Under 18% development.',[]),
+     d('Malt','Sweet cereal; the pleasant edge of a flat middle.',['a']),
+     d('Tobacco leaf','Dry and aromatic; the Iberico reference roast.',[]),
+     d('Cedar smoke','Second crack territory. A choice, not an accident.',[]),
+     d('Ash','A fault. Log it, drop earlier, move on.',[])]},
+   {n:'Spice', c:'#59452f', desc:'Warm aromatic compounds, mostly from the last 40 seconds.', children:[
+     d('Clove','Sharp, medicinal warmth.',[]),
+     d('Cinnamon','Sweet-warm, common in light Central American roasts.',['a']),
+     d('Nutmeg','Soft and dusty.',['h']),
+     d('Black pepper','A dry, biting finish; sometimes a green-defect signal.',[])]}]},
+ {n:'Ferment & Green', c:'#2f2119', desc:'The risk family. Some of these we chase; most of them mean something went wrong on a drying bed.', children:[
+   {n:'Winey', c:'#2c1f18', desc:'Controlled fermentation character. Delicious at 2 out of 5, disqualifying at 4.', children:[
+     d('Red wine','Tannic fruit with alcohol lift.',['k']),
+     d('Rum','Sweet, boozy, warm.',[]),
+     d('Cognac','Dried fruit plus spirit; the top end of a good natural.',[])]},
+   {n:'Savoury', c:'#3a2a20', desc:'Umami and brine. Almost always a processing artefact.', children:[
+     d('Liquorice','Sweet-savoury finish with a salted edge. Kayanza does this well.',['k']),
+     d('Green olive','Briny and vegetal. A defect above trace level.',[]),
+     d('Tomato leaf','Green, sharp, unmistakable once you have met it.',[])]},
+   {n:'Green', c:'#463427', desc:'Under-development or under-ripe cherry. The panel scores these against you.', children:[
+     d('Snap pea','Sweet green vegetable; under-developed roast.',[]),
+     d('Fresh grass','Chlorophyll. Usually a drying-phase failure.',[]),
+     d('Cucumber skin','Cool and watery; low sweetness always follows.',[]),
+     d('Potato','The Burundi risk. Zero tolerance; the reason for the two o&#39;clock rule.',[])]}]}
+]};
+
+var wsvg=document.getElementById('wheel'), wpath=document.getElementById('wpath'),
+    wback=document.getElementById('wback'), winfo=document.getElementById('winfo');
+var stack=[WHEEL];  // path of nodes
+var W=560, WC=280, HUB=62;
+
+function arcPath(r0,r1,a0,a1){
+  var large = (a1-a0) > Math.PI ? 1 : 0;
+  var x0=WC+r1*Math.sin(a0), y0=WC-r1*Math.cos(a0);
+  var x1=WC+r1*Math.sin(a1), y1=WC-r1*Math.cos(a1);
+  var x2=WC+r0*Math.sin(a1), y2=WC-r0*Math.cos(a1);
+  var x3=WC+r0*Math.sin(a0), y3=WC-r0*Math.cos(a0);
+  return 'M'+x0.toFixed(2)+' '+y0.toFixed(2)+
+         'A'+r1+' '+r1+' 0 '+large+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+
+         'L'+x2.toFixed(2)+' '+y2.toFixed(2)+
+         'A'+r0+' '+r0+' 0 '+large+' 0 '+x3.toFixed(2)+' '+y3.toFixed(2)+'Z';
+}
+function labelFor(txt, r, a0, a1, size, fill, radial){
+  var am=(a0+a1)/2, x=WC+r*Math.sin(am), y=WC-r*Math.cos(am), deg=am*180/Math.PI;
+  var t;
+  if(radial){
+    var flip = (deg>90 && deg<270);
+    t='translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+((flip?deg+180:deg)-90).toFixed(1)+')';
+    return '<text transform="'+t+'" text-anchor="'+(flip?'end':'start')+'" dy="3.2" font-size="'+size+'" fill="'+fill+'">'+txt+'</text>';
+  }
+  t='translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+(deg>180?deg-270:deg-90).toFixed(1)+')';
+  return '<text transform="'+t+'" text-anchor="middle" dy="3.2" font-size="'+size+'" fill="'+fill+'">'+txt+'</text>';
+}
+function shade(hex, amt){
+  var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  r=Math.round(r+(255-r)*amt); g=Math.round(g+(255-g)*amt); b=Math.round(b+(255-b)*amt);
+  return 'rgb('+r+','+g+','+b+')';
+}
+function esc(s){ return String(s).replace(/&(?!#?\w+;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function plain(s){ var d=document.createElement('div'); d.innerHTML=s; return d.textContent; }
+
+function draw(){
+  var node=stack[stack.length-1];
+  var kids=node.children||[];
+  var depth=stack.length-1; // 0 root, 1 category, 2 subcategory
+  var rings = depth===0 ? [[HUB+6,150],[152,210]] : (depth===1 ? [[HUB+6,150],[152,222]] : [[HUB+6,206]]);
+  var out='';
+  var span=Math.PI*2/Math.max(1,kids.length);
+
+  kids.forEach(function(k,i){
+    var a0=i*span, a1=(i+1)*span;
+    var col=k.c || node.c || '#8c6b3a';
+    out+='<g class="seg" tabindex="0" role="button" data-i="'+i+'" aria-label="'+esc(plain(k.n))+'">';
+    out+='<path d="'+arcPath(rings[0][0],rings[0][1],a0+0.006,a1-0.006)+'" fill="'+col+'" stroke="#faf7f1" stroke-width="1.5"/>';
+    var lbl=plain(k.n).toUpperCase();
+    var arcLen=(a1-a0)*((rings[0][0]+rings[0][1])/2);
+    if(kids.length<=6 && arcLen>70){
+      out+=labelFor(esc(lbl), (rings[0][0]+rings[0][1])/2, a0, a1, 11.5, '#faf7f1', false);
+    }else{
+      out+=labelFor(esc(lbl), rings[0][0]+8, a0, a1, 9, '#faf7f1', true);
+    }
+    out+='</g>';
+
+    // outer ring: grandchildren
+    if(rings[1] && k.children){
+      var sub=k.children, ss=(a1-a0)/sub.length;
+      sub.forEach(function(s,j){
+        var b0=a0+j*ss, b1=a0+(j+1)*ss;
+        out+='<g class="seg" tabindex="0" role="button" data-i="'+i+'" data-j="'+j+'" aria-label="'+esc(plain(s.n))+'">';
+        out+='<path d="'+arcPath(rings[1][0],rings[1][1],b0+0.004,b1-0.004)+'" fill="'+shade(s.c||col,.34)+'" stroke="#faf7f1" stroke-width="1.2"/>';
+        if((b1-b0)*rings[1][0] > 26){
+          out+=labelFor(esc(plain(s.n).toUpperCase()), rings[1][0]+6, b0, b1, 7.6, '#241a14', true);
+        }
+        out+='</g>';
+      });
+    }
+  });
+
+  // hub
+  out+='<g class="seg" id="hub" tabindex="0" role="button" aria-label="'+(stack.length>1?'Go back one level':'Wheel root')+'">';
+  out+='<circle cx="'+WC+'" cy="'+WC+'" r="'+HUB+'" fill="#241a14"/>';
+  var hubTxt = stack.length>1 ? plain(node.n).toUpperCase() : 'MERIDIAN';
+  var words=hubTxt.split(' ');
+  var lines = words.length>1 ? [words[0], words.slice(1).join(' ')] : [hubTxt];
+  lines.forEach(function(ln,li){
+    out+='<text x="'+WC+'" y="'+(WC-4+li*13+(lines.length>1?0:4))+'" text-anchor="middle" font-size="'+(ln.length>10?8:9.5)+'" fill="#faf7f1" letter-spacing="1.4">'+esc(ln)+'</text>';
+  });
+  out+='<text x="'+WC+'" y="'+(WC+26)+'" text-anchor="middle" font-size="7.5" fill="'+(stack.length>1?'#e79a71':'rgba(250,247,241,.45)')+'" letter-spacing="1.6">'+(stack.length>1?'← BACK':'6 FAMILIES')+'</text>';
+  out+='</g>';
+
+  wsvg.innerHTML=out;
+  if(!reduce){
+    wsvg.style.opacity='0'; wsvg.style.transform='scale(.97)';
+    requestAnimationFrame(function(){
+      wsvg.style.transition='opacity .3s ease, transform .3s ease';
+      wsvg.style.opacity='1'; wsvg.style.transform='none';
+    });
+  }
+
+  // wire
+  wsvg.querySelectorAll('.seg').forEach(function(g){
+    function act(){
+      if(g.id==='hub'){ if(stack.length>1){ stack.pop(); draw(); info(stack[stack.length-1]); } return; }
+      var i=+g.dataset.i, j=g.dataset.j;
+      var target = (j===undefined) ? kids[i] : kids[i].children[+j];
+      if(target.children && target.children.length){
+        if(j!==undefined){ stack.push(kids[i]); }
+        stack.push(target); draw(); info(target);
+      }else{
+        info(target, (j===undefined)?node:kids[i]);
+      }
+    }
+    g.addEventListener('click',act);
+    g.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+  });
+
+  wback.disabled = stack.length<2;
+  wpath.innerHTML = stack.map(function(n,i){
+    var t=esc(plain(n.n));
+    return i===stack.length-1 ? '<b>'+t+'</b>' : t;
+  }).join(' &#8250; ');
+}
+
+function info(node, parent){
+  var isLeaf = !node.children;
+  var lotmap={h:'Huila HUI-26-041',y:'Yirgacheffe YRG-26-107',a:'Antigua ANT-26-012',k:'Kayanza KAY-26-088'};
+  var h='<span class="lbl">'+(isLeaf?'Descriptor':(stack.length>2?'Group':(stack.length>1?'Family':'Lexicon')))+'</span>';
+  h+='<h3>'+node.n+'</h3>';
+  h+='<p>'+(node.desc||'')+'</p>';
+  if(isLeaf){
+    if(node.lots.length){
+      h+='<span class="lbl">Found in</span><div class="chips">'+node.lots.map(function(l){return '<span class="chip hit">'+lotmap[l]+'</span>';}).join('')+'</div>';
+    }else{
+      h+='<div class="emptystate" style="margin-top:14px">Not recorded in this issue&#8217;s four lots &#183; kept in the lexicon for scoring</div>';
+    }
+    if(parent) h+='<p style="margin-top:18px;font-size:15px;color:rgba(36,26,20,.7)"><span class="lbl">Group</span><br>'+parent.n+' &#8212; '+(parent.desc||'')+'</p>';
+  }else{
+    var count=0, deep=0;
+    (node.children||[]).forEach(function(c){ count++; deep += (c.children? c.children.length : 1); });
+    h+='<span class="lbl">Contains</span><div class="chips">'+(node.children||[]).map(function(c){return '<span class="chip">'+c.n+'</span>';}).join('')+'</div>';
+    h+='<p style="margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)">'+count+' group'+(count===1?'':'s')+' &#183; '+deep+' descriptor'+(deep===1?'':'s')+' below</p>';
+  }
+  winfo.innerHTML=h;
+}
+wback.addEventListener('click',function(){ if(stack.length>1){ stack.pop(); draw(); info(stack[stack.length-1]); } });
+draw(); info(WHEEL);
+})();
+</script>
+</body>
+</html>

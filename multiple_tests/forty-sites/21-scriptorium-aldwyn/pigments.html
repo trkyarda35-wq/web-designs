@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pigment Cupboard &mdash; Scriptorium of Aldwyn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vellum:#e8dcc0;--vellum-hi:#f2e9d4;--vellum-lo:#d8c8a4;
+  --ink:#3a2a18;--ink-soft:#6b573c;--rubric:#b2310f;--vermilion:#c8401a;
+  --lapis:#1f3f8f;--lapis-deep:#142a63;--rule:#b9a887;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);
+  font-family:"EB Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:19px;line-height:29px;
+  background:
+    radial-gradient(80% 50% at 80% 0%,rgba(255,250,232,.8),rgba(255,250,232,0) 60%),
+    radial-gradient(70% 60% at 5% 60%,rgba(160,130,80,.28),rgba(160,130,80,0) 60%),
+    linear-gradient(184deg,#e6dabe,#e8dcc0 40%,#dccbaa);
+  overflow-x:hidden;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='200' height='200' filter='url(%23g)' opacity='.55'/></svg>");
+  mix-blend-mode:multiply;opacity:.15;
+}
+a{color:var(--lapis)}
+:focus-visible{outline:2.5px solid var(--rubric);outline-offset:3px}
+
+.band{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(232,220,192,.97),rgba(228,214,182,.93));border-bottom:1.5px solid var(--ink)}
+.band-in{max-width:1420px;margin:0 auto;padding:8px 20px;display:flex;gap:18px;align-items:center}
+.sigil{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.sigil b{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:27px;line-height:1}
+.sigil small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);font-family:"Cormorant SC",Georgia,serif}
+nav.quire{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav.quire a{font-family:"Cormorant SC",Georgia,serif;font-size:15px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:7px 14px;border:1px solid transparent;position:relative}
+nav.quire a::before{content:"";position:absolute;left:6px;right:6px;bottom:4px;height:1px;background:rgba(58,42,24,.22)}
+nav.quire a:hover{color:var(--rubric);border-color:rgba(178,49,15,.45)}
+nav.quire a[aria-current="page"]{color:var(--rubric);border-color:var(--rubric);background:rgba(200,64,26,.08)}
+nav.quire a[aria-current="page"]::after{content:"";position:absolute;left:-1px;top:-1px;width:6px;height:6px;background:var(--rubric)}
+
+.hd{max-width:1420px;margin:0 auto;padding:24px 20px 6px;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+h1{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:clamp(34px,5vw,58px);margin:0;line-height:1.04}
+.hd p{margin:0;max-width:52ch;font-style:italic;color:#4a3722}
+.hd .tag{font-family:"Cormorant SC",Georgia,serif;font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--rubric)}
+
+/* layout */
+.shop{max-width:1420px;margin:14px auto 0;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.9fr);gap:28px;align-items:start}
+
+/* cupboard */
+.cupboard{border:2px solid var(--ink);background:linear-gradient(180deg,#7a5c36,#5d4326);padding:12px;box-shadow:inset 0 0 0 3px rgba(255,240,205,.14),8px 9px 0 -3px rgba(58,42,24,.2)}
+.cupboard h2{font-family:"Cormorant SC",Georgia,serif;font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:#f0e0b6;margin:2px 6px 10px;display:flex;gap:12px;align-items:center}
+.cupboard h2 span{margin-left:auto;color:#e0c890}
+.shelf{border-bottom:9px solid #3f2c17;box-shadow:0 3px 0 rgba(255,230,180,.18) inset;padding:10px 6px 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.shelf:last-child{border-bottom:none}
+.jar{
+  background:none;border:1px solid transparent;padding:5px 2px 3px;cursor:pointer;color:#f3e6c6;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-family:"Cormorant SC",Georgia,serif;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;transition:transform .18s,background .2s,border-color .2s;
+}
+.jar:hover{transform:translateY(-4px);background:rgba(255,236,190,.12);border-color:rgba(255,236,190,.4)}
+.jar[aria-pressed="true"]{background:rgba(255,236,190,.2);border-color:#f0d68a;transform:translateY(-4px)}
+.jar[aria-pressed="true"] .lbl{color:#fff3d0}
+.jar svg{display:block}
+.jar .lbl{line-height:1.15;text-align:center}
+.jar .tox{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+
+/* bench (swatch + recipe) */
+.bench{display:grid;gap:18px}
+.panel{border:1.5px solid var(--ink);background:linear-gradient(172deg,rgba(255,252,240,.8),rgba(216,200,164,.45));padding:16px 18px 18px;position:relative}
+.panel>h3{font-family:"Cormorant SC",Georgia,serif;font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--rubric);margin:0 0 8px}
+.swatchwrap{background:#efe5cb;border:1px solid var(--ink);padding:0;overflow:hidden}
+.swatchwrap svg{display:block;width:100%;height:auto}
+.namebar{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 2px}
+.namebar h4{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:30px;margin:0;line-height:1.1}
+.namebar .lat{font-style:italic;color:var(--ink-soft);font-size:16px}
+.facts{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;font-size:16.5px;line-height:25px}
+.facts dt{font-family:"Cormorant SC",Georgia,serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);padding-top:5px}
+.facts dd{margin:0}
+.toxpill{display:inline-flex;align-items:center;gap:7px;font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1px solid currentColor;padding:2px 9px}
+.recipe ol{margin:6px 0 0;padding:0 0 0 2px;list-style:none;counter-reset:st}
+.recipe li{counter-increment:st;padding:7px 0 7px 40px;position:relative;border-bottom:1px dotted rgba(58,42,24,.3);font-size:16.5px;line-height:25px}
+.recipe li:last-child{border-bottom:none}
+.recipe li::before{
+  content:counter(st);position:absolute;left:0;top:6px;width:26px;height:26px;display:grid;place-items:center;
+  font-family:"Cormorant SC",Georgia,serif;font-size:13px;color:#fff;background:var(--rubric);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+}
+.yield{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-style:italic;color:var(--ink-soft);font-size:16px}
+
+/* ledger */
+.ledger-wrap{max-width:1420px;margin:30px auto 0;padding:0 20px}
+.ledger-head{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:0}
+h2.big{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:clamp(26px,3.4vw,40px);margin:0}
+.sorts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.sorts button{
+  font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  background:rgba(255,252,240,.7);border:1px solid rgba(58,42,24,.45);color:var(--ink);padding:6px 12px;cursor:pointer;
+}
+.sorts button:hover{border-color:var(--rubric);color:var(--rubric)}
+.sorts button[aria-pressed="true"]{background:var(--lapis);border-color:var(--lapis-deep);color:#f4ecd6}
+.tscroll{overflow-x:auto;border:1.5px solid var(--ink);border-top:none;background:linear-gradient(180deg,rgba(255,252,240,.6),rgba(216,200,164,.35))}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:16.5px}
+thead th{
+  font-family:"Cormorant SC",Georgia,serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#f2e6c8;
+  background:var(--ink);padding:9px 12px;text-align:left;white-space:nowrap;
+}
+tbody td{padding:9px 12px;border-bottom:1px solid rgba(58,42,24,.2);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:rgba(200,64,26,.09)}
+tbody tr[data-sel="1"]{background:rgba(31,63,143,.13);box-shadow:inset 3px 0 0 var(--lapis)}
+td .chip{display:inline-block;width:16px;height:16px;border:1px solid var(--ink);vertical-align:-3px;margin-right:8px}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+caption{caption-side:bottom;text-align:left;padding:10px 12px;font-style:italic;color:var(--ink-soft);font-size:15.5px}
+
+footer{border-top:1.5px solid var(--ink);margin-top:34px;background:linear-gradient(180deg,rgba(214,198,162,.35),rgba(190,170,128,.5))}
+.foot-in{max-width:1420px;margin:0 auto;padding:20px 20px 38px;font-size:15.5px;color:#4a3722;display:flex;gap:26px;flex-wrap:wrap}
+.foot-in b{font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--rubric);display:block}
+
+@media (max-width:1040px){.shop{grid-template-columns:1fr}.shelf{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:620px){
+  body{font-size:18px}
+  .band-in{padding:8px 12px}nav.quire{width:100%;margin-left:0}nav.quire a{padding:6px 9px;font-size:13px}
+  .hd,.shop,.ledger-wrap{padding-left:12px;padding-right:12px}
+  .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-in">
+    <a class="sigil" href="index.html" aria-label="Scriptorium of Aldwyn, home">
+      <svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4f14"/><stop offset=".45" stop-color="#f6e3a4"/><stop offset=".7" stop-color="#c9a13a"/><stop offset="1" stop-color="#6d4f14"/></linearGradient></defs>
+        <path d="M2 3h30v36l-15-7-15 7z" fill="url(#sg)" stroke="#3a2a18" stroke-width="1.4"/>
+        <path d="M17 9v18M9 14l8 5 8-5" fill="none" stroke="#3a2a18" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="17" cy="30" r="2" fill="#b2310f"/>
+      </svg>
+      <span><b>Aldwyn</b><small>Scriptorium &middot; fd. 1103</small></span>
+    </a>
+    <nav class="quire" aria-label="Main">
+      <a href="index.html">The House</a>
+      <a href="pigments.html" aria-current="page">Pigment Cupboard</a>
+      <a href="illuminate.html">The Illuminator</a>
+      <a href="calendar.html">Kalendar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hd">
+  <div>
+    <p class="tag">Folio 12r &middot; De coloribus</p>
+    <h1>The Pigment Cupboard</h1>
+  </div>
+  <p>Ten colours kept under one lock, priced in the money of this house: a <em>mark</em> is thirteen shillings and fourpence, a <em>day&rsquo;s wage</em> for a rough mason is twopence. Take a jar down and the bench will tell you how to grind it, what to bind it with, and whether to wash your hands.</p>
+</div>
+
+<div class="shop">
+  <section class="cupboard" aria-label="Pigment jars on shelves">
+    <h2>Cupboard &mdash; north wall, keyed to the precentor <span id="cupCount">10 jars</span></h2>
+    <div class="shelf" id="shelf1"></div>
+    <div class="shelf" id="shelf2"></div>
+  </section>
+
+  <div class="bench">
+    <section class="panel" aria-label="Parchment swatch">
+      <h3>Sample leaf &mdash; scrap vellum, two coats</h3>
+      <div class="swatchwrap">
+        <svg viewBox="0 0 520 230" role="img" aria-label="A scrap of vellum with a painted swatch of the chosen pigment" id="swSvg">
+          <defs>
+            <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.06" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9"/></filter>
+            <filter id="soak"><feGaussianBlur stdDeviation="1.6"/></filter>
+            <linearGradient id="vell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ecd6"/><stop offset=".5" stop-color="#e9ddc0"/><stop offset="1" stop-color="#dccdaa"/></linearGradient>
+          </defs>
+          <rect width="520" height="230" fill="url(#vell)"/>
+          <path d="M0 0h520v230H0z" fill="none" stroke="#3a2a18" stroke-width="2" opacity=".5"/>
+          <path d="M18 206h484" stroke="#8fa8c4" stroke-width="1" opacity=".7"/>
+          <path d="M18 24h484" stroke="#8fa8c4" stroke-width="1" opacity=".7"/>
+          <g id="swGroup" opacity="0">
+            <rect id="swWash" x="44" y="46" width="250" height="136" fill="#888" filter="url(#rough)" opacity=".92"/>
+            <rect id="swWash2" x="60" y="62" width="218" height="104" fill="#888" filter="url(#soak)" opacity=".5"/>
+            <path id="swStroke" d="M330 70 C376 52 434 66 470 96 C438 126 372 138 332 120" fill="none" stroke="#888" stroke-width="17" stroke-linecap="round" filter="url(#rough)"/>
+            <path id="swThin" d="M334 152 C372 142 420 148 466 164" fill="none" stroke="#888" stroke-width="4" stroke-linecap="round"/>
+            <text id="swLabel" x="44" y="212" font-family="Cormorant SC, Georgia, serif" font-size="15" letter-spacing="2.6" fill="#3a2a18">&nbsp;</text>
+            <text id="swLabel2" x="502" y="212" text-anchor="end" font-family="EB Garamond, Georgia, serif" font-style="italic" font-size="15" fill="#6b573c">&nbsp;</text>
+          </g>
+          <text id="swIdle" x="260" y="120" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-style="italic" font-size="19" fill="#9a8562">&mdash; the leaf is clean; choose a jar &mdash;</text>
+        </svg>
+      </div>
+      <div class="namebar"><h4 id="pName">No pigment chosen</h4><span class="lat" id="pLat">nullus color</span></div>
+      <dl class="facts">
+        <dt>Source</dt><dd id="pSrc">&mdash;</dd>
+        <dt>Price</dt><dd id="pCost">&mdash;</dd>
+        <dt>Hazard</dt><dd><span class="toxpill" id="pTox" style="color:#6b573c">unknown</span> <span id="pToxNote"></span></dd>
+        <dt>Will not sit with</dt><dd id="pEnemy">&mdash;</dd>
+      </dl>
+    </section>
+
+    <section class="panel recipe" aria-label="Grind and bind recipe">
+      <h3>Grind &amp; bind &mdash; the bench receipt</h3>
+      <ol id="recipe"><li>Take a jar from the cupboard and the receipt for it will be written out here, step by step, as Brother Cuthwin set it down in the stock book.</li></ol>
+      <p class="yield" id="yield">Yield and keeping: &mdash;</p>
+    </section>
+  </div>
+</div>
+
+<section class="ledger-wrap" aria-labelledby="ledger">
+  <div class="ledger-head">
+    <h2 class="big" id="ledger">Stock Ledger, Michaelmas Term</h2>
+    <div class="sorts" role="group" aria-label="Sort the ledger">
+      <button type="button" data-sort="order" aria-pressed="true">Cupboard order</button>
+      <button type="button" data-sort="cost" aria-pressed="false">Dearest first</button>
+      <button type="button" data-sort="tox" aria-pressed="false">Most poisonous</button>
+      <button type="button" data-sort="name" aria-pressed="false">By name</button>
+    </div>
+  </div>
+  <div class="tscroll">
+    <table>
+      <caption>Prices are per ounce of dry pigment, ground. The house buys lapis once in three years and grinds it once in five &mdash; hence the entry &ldquo;none bought&rdquo;.</caption>
+      <thead><tr>
+        <th scope="col">Colour</th><th scope="col">Source</th><th scope="col">Price / oz</th><th scope="col">In days&rsquo; wage</th><th scope="col">Hazard</th><th scope="col">In stock</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer><div class="foot-in">
+  <div><b>Rule of the cupboard</b>No brush left standing in water. No orpiment near the verdigris. The key hangs with the precentor and nowhere else.</div>
+  <div><b>Next purchase</b>Two ounces vermilion at the Michaelmas fair; one pound of galls; madder root if the price falls below ninepence.</div>
+  <div><b>Warning</b>Sister Ingaret&rsquo;s hand still shakes from the year she pointed brushes with her lips. Point with the fingers.</div>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var P=[
+ {k:'lapis',name:'Ultramarine',lat:'lapis lazuli, azurium ultramarinum',hex:'#1f3f8f',hex2:'#2d55b4',
+  src:'Lapis stone out of the mountains beyond the Oxus, brought by way of Venice in a lump the size of a thumb.',
+  cost:'2 marks 4s the ounce',costD:320,tox:0,toxName:'harmless',
+  toxNote:'Harmless, and ruinously expensive; the danger is to the purse.',
+  enemy:'Nothing, but it dies under a thick glair &mdash; keep the binder thin.',
+  stock:'3 drams (none bought since 1144)',
+  steps:['Break the stone in a linen cloth; pick out every fleck of pyrite and white calcite with a needle, or the blue will come out grey.',
+   'Grind two hours on the porphyry slab &mdash; dry, then with a drop of water &mdash; until it sounds silent under the muller.',
+   'Knead into a pastille of pine resin, mastic and beeswax; leave nine days in a cold corner.',
+   'Work the pastille under warm lye in a bowl with two sticks. The first blue to fall is the best; the third washing is ash-blue and sold as such.',
+   'Bind with gum arabic and a very little glair. Lay in two thin coats, never one thick.'],
+  yieldTxt:'Yield: from one ounce of stone, two drams of first blue, three of second, and a spoon of grey for skies. Keeps forever dry.'},
+
+ {k:'vermilion',name:'Vermilion',lat:'minium graecum, cinabrium',hex:'#c8401a',hex2:'#e0542a',
+  src:'Made in the house: quicksilver and brimstone, sublimed in a luted flask over a slow fire.',
+  cost:'3s 6d the ounce',costD:42,tox:2,toxName:'poison',
+  toxNote:'Quicksilver. Do not breathe the fume; the man who makes it works at a door.',
+  enemy:'Lead white &mdash; the two go black together within a year.',
+  stock:'6 ounces, ground; 2 ounces in lump',
+  steps:['Take one part quicksilver to two of brimstone; grind cold in a mortar until the black ethiops is even and dull.',
+   'Seal in a flask with clay lute, leaving one small vent; heat slowly until a red vapour rises and cakes on the neck.',
+   'Break the flask when cold. The cake is red-black; grind it, and it turns scarlet as it comes to powder.',
+   'Wash six times with warm water, pouring off the cloudy part each time, until the water runs clean.',
+   'Bind with glair for the pen, with gum for the brush. Never mix wet with lead white.'],
+  yieldTxt:'Yield: three parts in four of the charge. One ounce rubricates a psalter of 180 leaves with some to spare.'},
+
+ {k:'orpiment',name:'Orpiment',lat:'auripigmentum',hex:'#e0a516',hex2:'#f0c03e',
+  src:'Yellow stone out of the Hungarian mines, sold at the fair by weight and by lies.',
+  cost:'1s 8d the ounce',costD:20,tox:3,toxName:'deadly',
+  toxNote:'Arsenic. It will kill. Grind it wet, out of doors, and never in the same hour as bread.',
+  enemy:'Lead white, verdigris and anything of copper &mdash; all go brown or black.',
+  stock:'1 ounce, sealed, marked with a cross',
+  steps:['Do this in the yard, with the wind at your back, and wash the slab afterwards into the midden and not the leat.',
+   'Break the stone and grind it WET only; the dust is the danger, not the paste.',
+   'Levigate three times: stir in water, pour off the fine part, let it settle, dry the settled cake in the shade.',
+   'Bind with gum arabic alone. Glair turns it sullen.',
+   'Lay it over nothing and under nothing. It wants a clean ground and no neighbours of copper or lead.'],
+  yieldTxt:'Yield: near all of it. Keeps well; the jar is kept on the top shelf and the key is not lent.'},
+
+ {k:'verdigris',name:'Verdigris',lat:'viride aeris',hex:'#2f7d68',hex2:'#3f9d80',
+  src:'Grown in the cellar: copper plates hung over hot vinegar in a sealed crock for a month.',
+  cost:'10d the ounce',costD:10,tox:2,toxName:'poison',
+  toxNote:'Copper salt. Bitter, corrosive; it eats the parchment under it if bound too strong.',
+  enemy:'Orpiment (blackens), and lead white (blackens faster).',
+  stock:'4 ounces, damp, in a glazed crock',
+  steps:['Hang thin copper plates in a crock over strong wine vinegar; stop the lid with dough. Keep it in the warm for thirty days.',
+   'Scrape the blue-green crust with a bone knife; never with iron, which spots it.',
+   'Grind with a little vinegar. It grinds easily and wants no long labour.',
+   'Bind with gum, and add a grain of resin if the colour must go over gold without creeping.',
+   'Varnish the finished green, or it will turn brown in the light within five years.'],
+  yieldTxt:'Yield: a good crock gives two ounces a month. Keeps damp; if it dries to powder it has gone weak.'},
+
+ {k:'madder',name:'Madder Lake',lat:'lacca de rubea, warancia',hex:'#a3324b',hex2:'#c04a62',
+  src:'Madder root from the Flemish dye-gardens, three years in the ground before lifting.',
+  cost:'11d the ounce',costD:11,tox:0,toxName:'harmless',
+  toxNote:'Harmless. The lye of the striking bath will take the skin off your knuckles; that is all.',
+  enemy:'Strong sun. It fades to a pale rose in a window and cannot be brought back.',
+  stock:'2 ounces of lake; 1 pound of dried root',
+  steps:['Chop and steep the dried root in soft rainwater, warm, for a day and a night, until the water runs deep red.',
+   'Strain through linen; discard the root to the herb garden, where it does some good.',
+   'Add lye of wood-ash until the liquor goes crimson, then alum dissolved in warm water; the colour strikes and falls as a curd.',
+   'Filter through a felt; wash the curd with clean water until it tastes of nothing; cut into little cakes and dry on a tile.',
+   'Bind with gum. It is a glazing colour: lay thin over white, thin again, and a third time for the deep.'],
+  yieldTxt:'Yield: a pound of root gives an ounce and a half of lake. The cakes keep a decade if dry.'},
+
+ {k:'malachite',name:'Malachite',lat:'viride azurium, chrysocolla',hex:'#3e8f5e',hex2:'#57ab77',
+  src:'Green copper ore from the Harz, bought in pieces at the same stall as the orpiment.',
+  cost:'1s 2d the ounce',costD:14,tox:1,toxName:'take care',
+  toxNote:'A copper ore. Mild, but do not taste it and do not point the brush with your mouth.',
+  enemy:'Over-grinding &mdash; it pales to nothing if you take it too fine.',
+  stock:'2 ounces coarse, 1 ounce fine',
+  steps:['Pick the stone for the deepest banded green; the pale banding is chalk and is worth nothing.',
+   'Crush coarse in a bronze mortar, then grind SHORT on the slab. This colour dies of too much labour.',
+   'Levigate and keep the coarse fraction; it is the coarse grain that holds the green.',
+   'Bind with gum and a little honey to keep the heavy grain from sinking off the brush.',
+   'Lay it thick and do not scrub it. Model the folds in it with a darker wash of the same, not with black.'],
+  yieldTxt:'Yield: half the stone by weight, the rest being chalk and dust. Keeps indefinitely.'},
+
+ {k:'minium',name:'Red Lead',lat:'minium, sandaraca',hex:'#e05a15',hex2:'#f2762c',
+  src:'Roasted in the house: lead white in an iron pan, stirred over the fire until it turns orange.',
+  cost:'5d the ounce',costD:5,tox:2,toxName:'poison',
+  toxNote:'Lead. Slow and certain. The old rubricators of this house all had the gripes.',
+  enemy:'Damp air and sulphur fumes &mdash; it darkens to a liver-brown.',
+  stock:'8 ounces (the common red for headings)',
+  steps:['Set lead white in a flat iron pan over a steady fire and stir with an iron rod without ceasing.',
+   'It goes yellow first, then orange; take it off the instant it is the colour of a hot coal, or it goes brick and dull.',
+   'Cool, grind fine and dry on the slab. It grinds sweetly and needs no water.',
+   'Bind with glair for pen-work; it flows better than vermilion and costs a seventh as much.',
+   'Use it for the common rubrics and save the vermilion for the great capitals, which is what everyone does and nobody admits.'],
+  yieldTxt:'Yield: a pound of white gives a pound and a quarter of red. Keeps well; darkens in a damp cupboard.'},
+
+ {k:'leadwhite',name:'Lead White',lat:'cerussa',hex:'#f2ece0',hex2:'#ffffff',
+  src:'Bought in cakes from the Bristol merchants; made with vinegar, dung and lead coils.',
+  cost:'4d the ounce',costD:4,tox:3,toxName:'deadly',
+  toxNote:'Lead again, and worse because it is used most. Wash before eating; the house insists.',
+  enemy:'Orpiment and vermilion, both of which it blackens. Keep a separate slab for it.',
+  stock:'1 pound 4 ounces, in cakes',
+  steps:['Scrape the cake and grind it dry on a slab kept only for white; any speck of another colour will show.',
+   'Levigate once in clean water. The finest fraction is kept for flesh and highlights.',
+   'Bind with glair for line-white, with gum for body-white.',
+   'For the final lights on a face, lay it in three strokes and do not go back into them.',
+   'Wash the slab, the muller, the brush and your hands. In that order and every time.'],
+  yieldTxt:'Yield: almost all. Keeps forever. It is the most used and most dangerous jar in the cupboard.'},
+
+ {k:'woad',name:'Woad Indigo',lat:'indicum, glastum',hex:'#2c4a6e',hex2:'#3b6494',
+  src:'Woad balls from the Ford&rsquo;s own dye-pit, fermented and dried; a poor cousin to true indigo.',
+  cost:'7d the ounce',costD:7,tox:0,toxName:'harmless',
+  toxNote:'Harmless, but the vat stinks so vilely that the dye-pit sits downwind of everything.',
+  enemy:'Nothing much; it is simply weaker and greyer than lapis and everyone knows it.',
+  stock:'5 ounces of dried couch',
+  steps:['Take the fermented woad couch, dried and broken, and steep it in warm lye for a day.',
+   'Grind wet, long and patiently; woad is gritty and never quite lets go of its chaff.',
+   'Levigate twice and keep only the middle fraction; the first is chaff, the last is mud.',
+   'Bind with gum. For a sky, thin it far and lay it in one confident sweep.',
+   'Where the purse allows, glaze lapis over woad: the woad does the work, the lapis takes the credit.'],
+  yieldTxt:'Yield: an ounce of couch gives two drams of usable blue. The trick of glazing lapis over it is not written down anywhere but here.'},
+
+ {k:'saffron',name:'Saffron',lat:'crocus, safranum',hex:'#d9a92c',hex2:'#eec55a',
+  src:'Crocus stigmas from the Walden fields; four thousand flowers to the ounce, picked at dawn.',
+  cost:'14s the ounce',costD:168,tox:0,toxName:'harmless',
+  toxNote:'Harmless and delicious, which is the problem: the kitchen steals it.',
+  enemy:'Time and light. It is a fugitive colour; in fifty years it is a ghost.',
+  stock:'2 drams, under the precentor&rsquo;s own key',
+  steps:['Steep the stigmas in glair or in thin size &mdash; never in plain water, which gives a weak and streaky yellow.',
+   'Leave overnight; press the threads with a bone spoon and strain through fine linen.',
+   'Use the liquor at once. It does not keep beyond three days before it turns muddy.',
+   'It is a dye and not a body colour: it glazes, it does not cover.',
+   'Its true use is over tin or silver leaf, which it turns to a passing likeness of gold at a hundredth of the cost.'],
+  yieldTxt:'Yield: one dram gilds a whole quire of false gold. Keeps three days wet, two years dry, and not one hour if the cook finds it.'}
+];
+/* repair two colour typos defensively */
+P[9].hex2='#eec55a';
+
+var TOXC=['#3d7a4a','#9a7c1c','#b2310f','#5b1616'];
+var TOXN=['harmless','take care','poison','deadly'];
+
+/* ---- build the cupboard ---- */
+function jarSVG(p,i){
+  var id='j'+i;
+  return '<svg width="78" height="88" viewBox="0 0 78 88" aria-hidden="true">'+
+  '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0">'+
+  '<stop offset="0" stop-color="'+p.hex+'"/><stop offset=".45" stop-color="'+p.hex2+'"/><stop offset="1" stop-color="'+p.hex+'"/></linearGradient>'+
+  '<linearGradient id="g'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8b48a" stop-opacity=".9"/><stop offset=".35" stop-color="#f0e6cc" stop-opacity=".55"/><stop offset="1" stop-color="#b6a077" stop-opacity=".9"/></linearGradient></defs>'+
+  '<path d="M22 16h34l4 10v46c0 6-5 10-11 10H29c-6 0-11-4-11-10V26z" fill="#d9cba6" stroke="#3a2a18" stroke-width="2"/>'+
+  '<path d="M22 40h34v32c0 5-4 8-9 8H31c-5 0-9-3-9-8z" fill="url(#'+id+')" stroke="none"/>'+
+  '<path d="M22 40c6 4 28 4 34 0" fill="none" stroke="#3a2a18" stroke-width="1.4" opacity=".7"/>'+
+  '<path d="M22 16h34l4 10v46c0 6-5 10-11 10H29c-6 0-11-4-11-10V26z" fill="url(#g'+id+')" stroke="#3a2a18" stroke-width="2"/>'+
+  '<path d="M18 22h42v8H18z" fill="#a98d5c" stroke="#3a2a18" stroke-width="2"/>'+
+  '<path d="M28 10h22v12H28z" fill="#8d7144" stroke="#3a2a18" stroke-width="2"/>'+
+  '<path d="M26 52c2 6 2 12 0 18" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>'+
+  '</svg>';
+}
+var shelves=[document.getElementById('shelf1'),document.getElementById('shelf2')];
+P.forEach(function(p,i){
+  var b=document.createElement('button');
+  b.type='button';b.className='jar';b.setAttribute('aria-pressed','false');b.dataset.i=i;
+  b.innerHTML=jarSVG(p,i)+'<span class="tox" style="background:'+TOXC[p.tox]+'" title="'+TOXN[p.tox]+'"></span><span class="lbl">'+p.name+'</span>';
+  shelves[i<5?0:1].appendChild(b);
+  b.addEventListener('click',function(){choose(i);});
+});
+
+/* ---- swatch + recipe ---- */
+var swG=document.getElementById('swGroup'),swIdle=document.getElementById('swIdle');
+var current=-1;
+function choose(i){
+  if(i===current){return;}
+  current=i;var p=P[i];
+  document.querySelectorAll('.jar').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.i===i?'true':'false');});
+  document.querySelectorAll('#tbody tr').forEach(function(r){r.setAttribute('data-sel',+r.dataset.i===i?'1':'0');});
+
+  swIdle.style.display='none';
+  /* re-run the wash animation */
+  swG.style.transition='none';swG.style.opacity='0';
+  var w=document.getElementById('swWash'),w2=document.getElementById('swWash2'),
+      s=document.getElementById('swStroke'),t=document.getElementById('swThin');
+  [w,w2].forEach(function(e){e.setAttribute('fill',p.hex);});
+  s.setAttribute('stroke',p.hex2);t.setAttribute('stroke',p.hex);
+  w2.setAttribute('fill',p.hex2);
+  document.getElementById('swLabel').textContent=p.name.toUpperCase()+' · TWO COATS';
+  document.getElementById('swLabel2').textContent=p.cost;
+  var len=260;
+  s.style.transition='none';s.setAttribute('stroke-dasharray',len);s.setAttribute('stroke-dashoffset',len);
+  t.style.transition='none';t.setAttribute('stroke-dasharray','150');t.setAttribute('stroke-dashoffset','150');
+  requestAnimationFrame(function(){
+    swG.style.transition='opacity .5s ease';swG.style.opacity='1';
+    s.style.transition='stroke-dashoffset .9s cubic-bezier(.3,.8,.3,1) .15s';s.setAttribute('stroke-dashoffset','0');
+    t.style.transition='stroke-dashoffset .7s ease .5s';t.setAttribute('stroke-dashoffset','0');
+  });
+
+  document.getElementById('pName').textContent=p.name;
+  document.getElementById('pLat').textContent=p.lat;
+  document.getElementById('pSrc').textContent=p.src;
+  document.getElementById('pCost').innerHTML=p.cost+' &mdash; <span style="color:var(--ink-soft)">'+Math.round(p.costD/2)+' days of a mason&rsquo;s wage</span>';
+  var tp=document.getElementById('pTox');
+  tp.textContent=TOXN[p.tox];tp.style.color=TOXC[p.tox];
+  document.getElementById('pToxNote').textContent=p.toxNote;
+  document.getElementById('pEnemy').textContent=p.enemy;
+  var ol=document.getElementById('recipe');ol.innerHTML='';
+  p.steps.forEach(function(st,n){
+    var li=document.createElement('li');li.textContent=st;
+    li.style.opacity='0';li.style.transform='translateY(6px)';
+    li.style.transition='opacity .35s ease '+(n*70+120)+'ms, transform .35s ease '+(n*70+120)+'ms';
+    ol.appendChild(li);
+    requestAnimationFrame(function(){li.style.opacity='1';li.style.transform='none';});
+  });
+  document.getElementById('yield').textContent=p.yieldTxt;
+}
+
+/* ---- ledger ---- */
+var tb=document.getElementById('tbody');
+var order=P.map(function(_,i){return i;});
+function drawTable(){
+  tb.innerHTML='';
+  order.forEach(function(i){
+    var p=P[i];
+    var tr=document.createElement('tr');
+    tr.dataset.i=i;tr.tabIndex=0;
+    tr.setAttribute('data-sel',i===current?'1':'0');
+    tr.innerHTML='<td><span class="chip" style="background:'+p.hex+'"></span>'+p.name+
+      '<div style="font-style:italic;color:var(--ink-soft);font-size:15px">'+p.lat+'</div></td>'+
+      '<td>'+p.src.split(/[;.]/)[0]+'</td>'+
+      '<td class="num">'+p.cost.replace(' the ounce','')+'</td>'+
+      '<td class="num">'+Math.round(p.costD/2)+' d.</td>'+
+      '<td style="color:'+TOXC[p.tox]+'">'+TOXN[p.tox]+'</td>'+
+      '<td>'+p.stock+'</td>';
+    tr.addEventListener('click',function(){choose(i);document.querySelector('.swatchwrap').scrollIntoView({behavior:'smooth',block:'center'});});
+    tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i);}});
+    tb.appendChild(tr);
+  });
+}
+document.querySelectorAll('.sorts button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.sorts button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false');});
+    var mode=b.dataset.sort;
+    order=P.map(function(_,i){return i;});
+    if(mode==='cost')order.sort(function(a,c){return P[c].costD-P[a].costD;});
+    else if(mode==='tox')order.sort(function(a,c){return P[c].tox-P[a].tox||P[c].costD-P[a].costD;});
+    else if(mode==='name')order.sort(function(a,c){return P[a].name.localeCompare(P[c].name);});
+    drawTable();
+  });
+});
+drawTable();
+choose(0);
+})();
+</script>
+</body>
+</html>

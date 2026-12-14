@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1226">
+<meta name="description" content="Five arcade high-score boards with a working three-slot initials entry kiosk: arrows to cycle A to Z, push start to take your rank.">
+<title>Hall of Fame — Quarter Drop Arcade high scores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============ QUARTER DROP ARCADE — locked 16 colour ramp ============ */
+:root{
+  --void:#1a1226; --blue:#29366f; --teal:#3b7d8c; --lime:#8bd93b;
+  --yellow:#ffd93b; --orange:#f8813f; --red:#e0334a; --pink:#ff77a8;
+  --white:#fff1e8; --ink:#0e0a16;
+  --g1:#221a30; --g2:#2d2438; --g3:#4a4058; --g4:#6b6280; --g5:#948ba8; --g6:#c0b8d0;
+  --u:4px;                 /* the pixel unit. everything is a multiple of this */
+  --shell:1240px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--white); overflow-x:hidden;
+  font-family:'VT323','Courier New',ui-monospace,monospace;
+  font-size:21px; line-height:1.32; letter-spacing:.01em;
+  background-color:var(--void);
+  background-image:
+    linear-gradient(180deg,#241a34 0 25%,#1f1730 25% 50%,#1a1226 50% 75%,#150e20 75% 100%),
+    repeating-linear-gradient(90deg,rgba(255,241,232,.022) 0 4px,rgba(0,0,0,0) 4px 8px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 4px,rgba(0,0,0,0) 4px 8px);
+  background-size:100% 100%,8px 8px,8px 8px;
+  background-attachment:fixed;
+  image-rendering:pixelated;
+}
+img,svg{image-rendering:pixelated}
+svg{shape-rendering:crispEdges}
+::selection{background:var(--yellow);color:var(--void)}
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background:var(--ink);border-left:4px solid var(--g2)}
+::-webkit-scrollbar-thumb{background:var(--g3);border:4px solid var(--ink)}
+::-webkit-scrollbar-thumb:hover{background:var(--lime)}
+:focus-visible{outline:4px solid var(--lime);outline-offset:3px}
+a{color:var(--yellow);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:400}
+p{margin:0 0 1em}
+.pxtxt{display:block;width:100%;height:auto}
+[data-art]{display:inline-block;line-height:0}
+[data-art] svg{display:block;width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.shell{width:min(100% - 32px,var(--shell));margin-inline:auto}
+
+/* ---------- pixel type ---------- */
+.ps{font-family:'Press Start 2P','VT323',ui-monospace,monospace;letter-spacing:.02em;line-height:1.6;
+    font-variant-numeric:tabular-nums;text-transform:uppercase}
+.tag{font-family:'Press Start 2P',ui-monospace,monospace;font-size:9px;letter-spacing:.14em;line-height:1.9;text-transform:uppercase}
+.lbl{font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:var(--g5)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- pixel frames ---------- */
+.frame{position:relative;background:var(--g1);border:var(--u) solid var(--g3);box-shadow:8px 8px 0 0 rgba(6,4,10,.72)}
+.frame--lit{border-color:var(--yellow)}
+.frame--in{background:var(--ink)}
+.plate{background:var(--ink);border:var(--u) solid var(--g2);
+  background-image:repeating-linear-gradient(135deg,rgba(255,241,232,.03) 0 4px,rgba(0,0,0,0) 4px 8px)}
+.dither{background-image:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 4px,rgba(0,0,0,0) 4px 8px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.32) 0 4px,rgba(0,0,0,0) 4px 8px)}
+.rule{height:var(--u);background:repeating-linear-gradient(90deg,var(--g3) 0 8px,transparent 8px 16px);border:0;margin:0}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-block;font-family:'Press Start 2P',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--void);background:var(--yellow);border:0;padding:12px 16px;cursor:pointer;
+  box-shadow:0 4px 0 0 var(--orange),0 8px 0 0 rgba(6,4,10,.7);transition:none}
+.btn:hover{background:var(--white);box-shadow:0 4px 0 0 var(--pink),0 8px 0 0 rgba(6,4,10,.7)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 0 var(--orange),0 4px 0 0 rgba(6,4,10,.7)}
+.btn--gh{background:transparent;color:var(--g6);box-shadow:0 0 0 4px var(--g3) inset}
+.btn--gh:hover{background:var(--g2);color:var(--white);box-shadow:0 0 0 4px var(--lime) inset}
+.btn--sm{font-size:9px;padding:9px 11px}
+
+/* ---------- CRT treatment ---------- */
+.crt{position:fixed;inset:0;pointer-events:none;z-index:9000}
+.crt i{position:absolute;inset:0;display:block}
+.scan{background:repeating-linear-gradient(180deg,rgba(8,5,13,.5) 0 2px,rgba(8,5,13,0) 2px 4px)}
+.rgb{opacity:.14;mix-blend-mode:screen;
+  background:repeating-linear-gradient(90deg,#ff0040 0 1px,#00ff66 1px 2px,#0066ff 2px 3px)}
+.vig{background:radial-gradient(115% 125% at 50% 46%,
+  rgba(0,0,0,0) 0 46%,rgba(0,0,0,.10) 46% 58%,rgba(0,0,0,.22) 58% 68%,
+  rgba(0,0,0,.38) 68% 78%,rgba(0,0,0,.56) 78% 88%,rgba(0,0,0,.80) 88% 100%)}
+.flick{background:var(--white);opacity:0}
+.bloom{background:radial-gradient(90% 60% at 50% 0%,rgba(255,217,59,.06) 0 40%,rgba(0,0,0,0) 40% 100%)}
+
+/* ---------- marquee bulbs ---------- */
+.bulbs{display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 6px;
+  background:var(--ink);overflow:hidden;border-bottom:var(--u) solid var(--g2)}
+.bulbs--btm{border-bottom:0;border-top:var(--u) solid var(--g2)}
+.bulb{flex:0 0 auto;display:block;color:var(--g3)}
+.bulb svg{display:block}
+
+/* ---------- nav ---------- */
+.top{position:sticky;top:0;z-index:800;background:var(--ink);
+  border-bottom:var(--u) solid var(--g3);box-shadow:0 8px 0 0 rgba(6,4,10,.5)}
+.top__in{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;
+  width:min(100% - 16px,var(--shell));margin-inline:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:12px 14px 12px 0;margin-right:auto}
+.brand__c{display:block}
+.brand__t{font-family:'Press Start 2P',ui-monospace,monospace;font-size:11px;color:var(--yellow);
+  letter-spacing:.06em;line-height:1.5}
+.brand__s{display:block;font-family:'VT323',monospace;font-size:16px;color:var(--g5);letter-spacing:.2em}
+.nav{display:flex;flex-wrap:wrap}
+.nav__a{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:56px;
+  font-family:'Press Start 2P',ui-monospace,monospace;font-size:9px;letter-spacing:.08em;
+  color:var(--g5);border-left:var(--u) solid var(--g2);background:transparent}
+.nav__a:last-child{border-right:var(--u) solid var(--g2)}
+.nav__k{color:var(--g3);font-size:9px}
+.nav__a:hover{color:var(--white);background:var(--g2)}
+.nav__a:hover .nav__k{color:var(--lime)}
+.nav__a.on{color:var(--void);background:var(--yellow);box-shadow:inset 0 -8px 0 0 var(--orange)}
+.nav__a.on .nav__k{color:var(--red)}
+
+/* ---------- footer ---------- */
+.foot{margin-top:64px;background:var(--ink);border-top:var(--u) solid var(--g3)}
+.foot__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px;padding:36px 0 26px}
+.foot h4{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--lime);letter-spacing:.1em;margin-bottom:12px}
+.foot p,.foot li{color:var(--g5);margin:0 0 4px}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot a:hover{color:var(--white);text-decoration:underline}
+.foot__bar{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;
+  padding:14px 0;border-top:var(--u) solid var(--g2);color:var(--g5);font-size:18px}
+.foot__bar b{color:var(--g5);font-weight:400}
+
+/* ---------- shared bits ---------- */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:'Press Start 2P',monospace;font-size:9px;
+  letter-spacing:.16em;color:var(--void);background:var(--lime);padding:7px 10px;text-transform:uppercase}
+.kicker--y{background:var(--yellow)}
+.kicker--p{background:var(--pink)}
+.kicker--t{background:var(--teal);color:var(--white)}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.chase{animation:chase 1.2s steps(1) infinite}
+@keyframes chase{0%{color:var(--yellow)}16%{color:var(--orange)}32%{color:var(--g3)}100%{color:var(--g3)}}
+.rev{opacity:0;transform:translateY(12px)}
+.rev.in{opacity:1;transform:none;transition:opacity .001s steps(1),transform .24s steps(3)}
+@keyframes phos{0%,96%{opacity:0}96.5%{opacity:.05}97%{opacity:0}98%{opacity:.028}98.5%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .flick{animation:phos 6.5s steps(1) infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .blink,.chase{animation:none!important}
+  .rev{opacity:1!important;transform:none!important}
+  *{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+}
+@media (max-width:640px){
+  body{font-size:20px}
+  .brand__s{display:none}
+  .nav__a{min-height:46px;padding:0 9px;font-size:8px}
+  .foot{margin-top:44px}
+}
+/* ================= HALL OF FAME ================= */
+.hsh{padding:44px 0 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:30px;align-items:center}
+.hsh .pxtxt{max-width:600px}
+.hsh p{color:var(--g6);max-width:44ch;margin-top:16px}
+.champ{background:#0e0a16;border:var(--u) solid var(--yellow);padding:18px;
+  box-shadow:0 0 0 4px var(--void),10px 10px 0 rgba(6,4,10,.75);text-align:center}
+.champ__k{font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.2em;color:var(--pink)}
+.champ__ini{margin:14px auto 12px;max-width:260px}
+.champ__sc{font-family:'Press Start 2P',monospace;font-size:clamp(13px,2.6vw,19px);letter-spacing:.06em;
+  font-variant-numeric:tabular-nums}
+.champ__m{color:var(--g5);font-size:19px;letter-spacing:.1em;margin-top:8px;text-transform:uppercase}
+
+/* board tabs */
+.tabs{display:flex;gap:0;overflow-x:auto;border-bottom:var(--u) solid var(--g3);margin-bottom:0;
+  scrollbar-width:thin}
+.tab{flex:0 0 auto;cursor:pointer;background:var(--g1);border:var(--u) solid var(--g2);border-bottom:0;
+  color:var(--g5);padding:12px 14px;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.08em;
+  white-space:nowrap}
+.tab:hover{color:var(--white);background:var(--g2)}
+.tab[aria-selected="true"]{background:var(--blue);color:var(--yellow);border-color:var(--yellow);
+  box-shadow:inset 0 6px 0 var(--teal)}
+
+.hsmain{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:26px;align-items:start;
+  padding-top:26px}
+.board{background:var(--g1);border:var(--u) solid var(--g3);padding:16px;box-shadow:8px 8px 0 rgba(6,4,10,.6);
+  overflow-x:auto}
+.board__h{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.board__h h2{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--white);letter-spacing:.06em}
+.board__h span{color:var(--g5);font-size:19px;letter-spacing:.1em;text-transform:uppercase}
+table.hs{width:100%;min-width:520px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.hs th{text-align:left;font-weight:400;color:var(--g5);font-family:'Press Start 2P',monospace;
+  font-size:9px;letter-spacing:.1em;padding:0 10px 12px;border-bottom:4px solid var(--g3)}
+table.hs td{padding:9px 10px;border-bottom:4px solid var(--g2);font-size:22px;color:var(--g6);letter-spacing:.06em}
+table.hs td.rk{color:var(--g5);width:58px}
+table.hs td.ini{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--white);letter-spacing:.22em;width:96px}
+table.hs td.sc{color:var(--yellow);font-size:24px;letter-spacing:.1em}
+table.hs td.dt{color:var(--g5);white-space:nowrap}
+table.hs tr:hover td{background:var(--g2)}
+table.hs tr.r1 td{background:#120c1c;color:var(--white)}
+table.hs tr.r1 td.rk,table.hs tr.r1 td.ini,table.hs tr.r1 td.sc{color:var(--cyc,#ffd93b)}
+table.hs tr.mine td{background:var(--blue);color:var(--white)}
+table.hs tr.mine td.sc{color:var(--lime)}
+table.hs tr.mine td.ini{color:var(--lime)}
+
+/* ---- initials kiosk ---- */
+.kiosk{background:#0e0a16;border:var(--u) solid var(--g3);padding:18px;box-shadow:8px 8px 0 rgba(6,4,10,.7)}
+@media (min-width:901px){ .kiosk{position:sticky;top:76px} }
+.kiosk h2{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--lime);letter-spacing:.1em;line-height:1.7}
+.kiosk__sub{color:var(--g5);font-size:19px;margin:8px 0 16px}
+.slots{display:flex;justify-content:center;gap:12px;padding:14px 6px 6px;background:var(--void);
+  border:4px solid var(--g2)}
+.slot{width:56px;text-align:center;font-family:'Press Start 2P',monospace;font-size:26px;color:var(--g5);
+  padding:8px 0 6px;border-bottom:6px solid var(--g3);line-height:1}
+.slot.on{color:var(--yellow);border-bottom-color:var(--yellow)}
+.slot.on::after{content:"";display:block;height:6px;margin-top:6px;background:var(--yellow);
+  animation:blink 1s steps(1) infinite}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.pad button{cursor:pointer;background:var(--g2);border:0;color:var(--white);padding:14px 0;
+  font-family:'Press Start 2P',monospace;font-size:12px;box-shadow:0 4px 0 var(--g3)}
+.pad button:hover{background:var(--g3)}
+.pad button:active{transform:translateY(4px);box-shadow:0 0 0 var(--g3)}
+.pad .sp{visibility:hidden}
+.krow{display:flex;align-items:center;gap:10px;margin-top:16px;border-top:4px solid var(--g2);padding-top:14px}
+.krow .lbl{font-size:18px}
+.krow output{margin-left:auto;font-family:'Press Start 2P',monospace;font-size:15px;color:var(--lime);
+  font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.kbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.kbtns .btn{flex:1 1 auto}
+.kmsg{margin-top:14px;min-height:56px;padding:10px;border:4px dashed var(--g3);color:var(--g5);font-size:19px}
+.kmsg b{color:var(--yellow);font-weight:400;font-family:'Press Start 2P',monospace;font-size:11px;
+  display:block;margin-bottom:6px}
+.hint{margin-top:12px;color:var(--g5);font-size:18px;line-height:1.4}
+.hint kbd{background:var(--g2);color:var(--white);padding:1px 6px;font-family:'VT323',monospace;
+  border-bottom:3px solid var(--g3)}
+
+.hsnotes{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.note{background:var(--g1);border:var(--u) solid var(--g2);padding:16px}
+.note h3{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--pink);letter-spacing:.1em;margin-bottom:10px}
+.note p{color:var(--g5);margin:0;font-size:20px}
+@media (max-width:900px){ .hsh,.hsmain{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:no-preference){
+  table.hs tr.r1 td.rk,table.hs tr.r1 td.ini,table.hs tr.r1 td.sc{animation:cyc 1.2s steps(1) infinite}
+}
+@keyframes cyc{
+  0%{color:#ffd93b}20%{color:#f8813f}40%{color:#e0334a}60%{color:#ff77a8}80%{color:#8bd93b}100%{color:#fff1e8}
+}
+</style>
+</head>
+<body data-page="hs">
+<div class="crt" aria-hidden="true"><i class="scan"></i><i class="rgb"></i><i class="vig"></i><i class="bloom"></i><i class="flick"></i></div>
+<a class="sr" href="#main">Skip to main content</a>
+<div class="bulbs" aria-hidden="true"></div>
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="./index.html">
+      <span class="brand__c" data-art="coin" data-size="34" aria-hidden="true"></span>
+      <span><span class="brand__t">QUARTER DROP</span><span class="brand__s">BELMONT AVE &middot; BASEMENT</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav__a" href="./index.html"><span class="nav__k">01</span>ATTRACT</a>
+      <a class="nav__a" href="./cabinets.html"><span class="nav__k">02</span>CABINETS</a>
+      <a class="nav__a on" aria-current="page" href="./highscores.html"><span class="nav__k">03</span>HI-SCORES</a>
+      <a class="nav__a" href="./tokens.html"><span class="nav__k">04</span>TOKENS</a>
+      <a class="nav__a" href="./play.html"><span class="nav__k">05</span>PLAY</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="shell">
+  <section class="hsh">
+    <div>
+      <h1 class="sr">Hall of fame &mdash; Quarter Drop high score boards</h1>
+      <span class="kicker kicker--p">Board resets never. Ever.</span>
+      <div style="margin-top:16px" data-pxtxt="HALL OF|FAME" data-ramp="#ff77a8,#e0334a,#f8813f,#ffd93b" data-sx="3" aria-hidden="true"></div>
+      <p>Five boards, kept on paper since 1987 and on the cabinets since the batteries were replaced.
+         Beat a line and put your three letters on it &mdash; the kiosk on the right works exactly like
+         the real thing, arrows and all.</p>
+    </div>
+    <aside class="champ" aria-live="polite">
+      <div class="champ__k">CURRENT CHAMPION</div>
+      <div class="champ__ini" id="champIni"></div>
+      <div class="champ__sc" id="champSc">00000000</div>
+      <div class="champ__m" id="champM">&mdash;</div>
+    </aside>
+  </section>
+
+  <section aria-labelledby="boardh">
+    <h2 id="boardh" class="sr">Score boards by cabinet</h2>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Choose a cabinet board"></div>
+
+    <div class="hsmain">
+      <div class="board" id="boardPanel" role="tabpanel" tabindex="0" aria-label="High score table">
+        <div class="board__h">
+          <h2 id="boardTitle">NEBULA WARDEN</h2>
+          <span id="boardMeta">CAB 07 &middot; 25&cent; PLAY &middot; 3 LIVES DEFAULT</span>
+        </div>
+        <table class="hs">
+          <thead><tr>
+            <th scope="col">RANK</th><th scope="col">NAME</th><th scope="col">SCORE</th>
+            <th scope="col">STAGE</th><th scope="col">DATE</th>
+          </tr></thead>
+          <tbody id="hsBody"></tbody>
+        </table>
+      </div>
+
+      <aside class="kiosk" aria-labelledby="kioskh">
+        <h2 id="kioskh">ENTER YOUR<br>INITIALS</h2>
+        <p class="kiosk__sub">Up / down changes the letter. Left / right changes the slot. Same as the cab.</p>
+        <div class="slots" id="slots" tabindex="0" role="group" aria-label="Three letter initials entry">
+          <span class="slot on" id="s0">A</span><span class="slot" id="s1">A</span><span class="slot" id="s2">A</span>
+        </div>
+        <div class="pad">
+          <button type="button" class="sp" tabindex="-1" aria-hidden="true">&nbsp;</button>
+          <button type="button" id="bUp" aria-label="Previous letter">&#9650;</button>
+          <button type="button" class="sp" tabindex="-1" aria-hidden="true">&nbsp;</button>
+          <button type="button" id="bLeft" aria-label="Previous slot">&#9664;</button>
+          <button type="button" id="bDown" aria-label="Next letter">&#9660;</button>
+          <button type="button" id="bRight" aria-label="Next slot">&#9654;</button>
+        </div>
+        <div class="krow">
+          <span class="lbl">Your score</span>
+          <output id="scoreOut" for="bScoreUp bScoreDown">00250000</output>
+        </div>
+        <div class="kbtns">
+          <button class="btn btn--gh btn--sm" type="button" id="bScoreDown">&minus;25K</button>
+          <button class="btn btn--gh btn--sm" type="button" id="bScoreUp">+25K</button>
+          <button class="btn btn--gh btn--sm" type="button" id="bRoll">SIM A RUN</button>
+        </div>
+        <div class="kbtns">
+          <button class="btn" type="button" id="bEnter">ENTER &mdash; PUSH START</button>
+        </div>
+        <div class="kmsg" id="kmsg" role="status" aria-live="polite">
+          <b>READY</b>Set three letters, set a score, push start. The board re-sorts live.
+        </div>
+        <p class="hint">Keyboard: focus the letter panel and use
+          <kbd>&#8592;</kbd><kbd>&#8594;</kbd><kbd>&#8593;</kbd><kbd>&#8595;</kbd> then <kbd>Enter</kbd>.</p>
+      </aside>
+    </div>
+
+    <div class="hsnotes">
+      <div class="note rev"><h3>Verification</h3><p>Anything above eight million gets photographed
+        and initialled by whoever is behind the bar. Twice we have had to un-ink a line. It was awkward both times.</p></div>
+      <div class="note rev"><h3>Monthly prize</h3><p>Top of the Nebula Warden board on the last Saturday
+        of the month walks out with a year of free play and a laminated card that says so.</p></div>
+      <div class="note rev"><h3>The paper ledger</h3><p>Every board is also written in a spiral notebook
+        behind the change machine. It has survived two floods and one very bad New Year.</p></div>
+      <div class="note rev"><h3>Tie-breaks</h3><p>Same score, earlier date wins. If the dates match too,
+        you play each other. That has happened once, in 1994, and people still talk about it.</p></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="bulbs bulbs--btm" aria-hidden="true"></div>
+  <div class="shell">
+    <div class="foot__grid">
+      <div>
+        <h4>Quarter Drop</h4>
+        <p>1487 N Belmont Ave &mdash; basement level<br>Chicago, IL 60657</p>
+        <p>Buzzer marked <b>QD</b>. Two flights down, past the boiler.<br>Mind the low beam by the Pinball row.</p>
+      </div>
+      <div>
+        <h4>Hours</h4>
+        <ul>
+          <li>MON &mdash; closed (repair day)</li>
+          <li>TUE &ndash; THU &mdash; 4pm &rarr; midnight</li>
+          <li>FRI &ndash; SAT &mdash; 2pm &rarr; 2am</li>
+          <li>SUN &mdash; noon &rarr; 10pm</li>
+          <li>Kids welcome until 8pm sharp</li>
+        </ul>
+      </div>
+      <div>
+        <h4>The floor</h4>
+        <ul>
+          <li><a href="./index.html">Attract mode</a></li>
+          <li><a href="./cabinets.html">All 24 featured cabinets</a></li>
+          <li><a href="./highscores.html">Hall of fame</a></li>
+          <li><a href="./tokens.html">Tokens, parties &amp; tournaments</a></li>
+          <li><a href="./play.html">Play Nebula Warden</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>House rules</h4>
+        <ul>
+          <li>One quarter on the bezel = next game.</li>
+          <li>No sitting on the pinball glass. Ever.</li>
+          <li>Tilt is a skill issue, not a bug.</li>
+          <li>Stuck token? Find Marv. He has the key.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__bar">
+      <span>&copy; 1987&ndash;2026 <b>Quarter Drop Amusements</b></span>
+      <span>60 cabinets &middot; 4 pinballs &middot; 1 very loud change machine</span>
+      <span>Cash, card or tokens &middot; No refunds on a sticky stick &mdash; tell Marv, he'll fix it</span>
+    </div>
+  </div>
+</footer>
+<script>
+/* ============ QUARTER DROP — shared pixel engine ============ */
+var PAL={'0':'#1a1226','1':'#29366f','2':'#3b7d8c','3':'#8bd93b','4':'#ffd93b','5':'#f8813f',
+'6':'#e0334a','7':'#ff77a8','8':'#fff1e8','9':'#0e0a16','a':'#6b6280','b':'#c0b8d0',
+'c':'#4a4058','d':'#948ba8','e':'#2d2438'};
+
+/* 5x7 pixel font — hand-plotted */
+var FONT={
+'A':'.###./#...#/#...#/#####/#...#/#...#/#...#',
+'B':'####./#...#/#...#/####./#...#/#...#/####.',
+'C':'.###./#...#/#..../#..../#..../#...#/.###.',
+'D':'####./#...#/#...#/#...#/#...#/#...#/####.',
+'E':'#####/#..../#..../####./#..../#..../#####',
+'F':'#####/#..../#..../####./#..../#..../#....',
+'G':'.###./#...#/#..../#.###/#...#/#...#/.###.',
+'H':'#...#/#...#/#...#/#####/#...#/#...#/#...#',
+'I':'#####/..#../..#../..#../..#../..#../#####',
+'J':'..###/...#./...#./...#./...#./#..#./.##..',
+'K':'#...#/#..#./#.#../##.../#.#../#..#./#...#',
+'L':'#..../#..../#..../#..../#..../#..../#####',
+'M':'#...#/##.##/#.#.#/#...#/#...#/#...#/#...#',
+'N':'#...#/##..#/#.#.#/#..##/#...#/#...#/#...#',
+'O':'.###./#...#/#...#/#...#/#...#/#...#/.###.',
+'P':'####./#...#/#...#/####./#..../#..../#....',
+'Q':'.###./#...#/#...#/#...#/#.#.#/#..#./.##.#',
+'R':'####./#...#/#...#/####./#.#../#..#./#...#',
+'S':'.####/#..../#..../.###./....#/....#/####.',
+'T':'#####/..#../..#../..#../..#../..#../..#..',
+'U':'#...#/#...#/#...#/#...#/#...#/#...#/.###.',
+'V':'#...#/#...#/#...#/#...#/#...#/.#.#./..#..',
+'W':'#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#',
+'X':'#...#/#...#/.#.#./..#../.#.#./#...#/#...#',
+'Y':'#...#/#...#/.#.#./..#../..#../..#../..#..',
+'Z':'#####/....#/...#./..#../.#.../#..../#####',
+'0':'.###./#...#/#..##/#.#.#/##..#/#...#/.###.',
+'1':'..#../.##../..#../..#../..#../..#../.###.',
+'2':'.###./#...#/....#/...#./..#../.#.../#####',
+'3':'#####/...#./..##./....#/....#/#...#/.###.',
+'4':'...#./..##./.#.#./#..#./#####/...#./...#.',
+'5':'#####/#..../####./....#/....#/#...#/.###.',
+'6':'..##./.#.../#..../####./#...#/#...#/.###.',
+'7':'#####/....#/...#./..#../.#.../.#.../.#...',
+'8':'.###./#...#/#...#/.###./#...#/#...#/.###.',
+'9':'.###./#...#/#...#/.####/....#/...#./.##..',
+' ':'...../...../...../...../...../...../.....',
+'-':'...../...../...../#####/...../...../.....',
+'.':'...../...../...../...../...../.##../.##..',
+'!':'..#../..#../..#../..#../..#../...../..#..',
+"'":'..#../..#../...../...../...../...../.....',
+'&':'.##../#..#./.##../##.#./#..##/#..#./.##.#',
+'/':'....#/...#./...#./..#../.#.../.#.../#....',
+':':'...../.##../.##../...../.##../.##../.....',
+'?':'.###./#...#/....#/..##./..#../...../..#..'
+};
+
+/* build a boolean grid from lines of text */
+function textGrid(lines){
+  var w=0,i,j;
+  for(i=0;i<lines.length;i++) w=Math.max(w,lines[i].length*6-1);
+  var h=lines.length*9-2, g=[];
+  for(j=0;j<h;j++){ g.push(new Array(w).fill(0)); }
+  for(i=0;i<lines.length;i++){
+    var s=lines[i].toUpperCase(), oy=i*9;
+    var lw=s.length*6-1, off=Math.floor((w-lw)/2);
+    for(var c=0;c<s.length;c++){
+      var gl=FONT[s[c]]||FONT['?'], rows=gl.split('/'), ox=off+c*6;
+      for(var y=0;y<7;y++) for(var x=0;x<5;x++)
+        if(rows[y][x]==='#') g[oy+y][ox+x]=1;
+    }
+  }
+  return {g:g,w:w,h:h};
+}
+
+/* Render pixel text as a genuine outlined+shadowed pixel-art SVG */
+function pixelText(lines,opt){
+  opt=opt||{};
+  var ramp=opt.ramp||['#ffd93b','#ffd93b','#f8813f','#f8813f','#e0334a','#e0334a','#e0334a'];
+  var out=opt.outline||'#fff1e8', sh=opt.shadow||'#0e0a16', sx=opt.sx===undefined?2:opt.sx;
+  var t=textGrid(lines), g=t.g, W=t.w, H=t.h, x,y;
+  var pad=2+Math.abs(sx), vw=W+pad*2, vh=H+pad*2;
+  function on(x,y){ return y>=0&&y<H&&x>=0&&x<W&&g[y][x]===1; }
+  var shadow='',outline='',fill='';
+  for(y=0;y<H;y++)for(x=0;x<W;x++){
+    if(on(x,y)){
+      var col=ramp[Math.min(ramp.length-1,Math.floor(y/H*ramp.length))];
+      fill+='<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="1" height="1" fill="'+col+'"/>';
+      shadow+='<rect x="'+(x+pad+sx)+'" y="'+(y+pad+sx)+'" width="1" height="1" fill="'+sh+'"/>';
+    } else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)||on(x-1,y-1)||on(x+1,y-1)||on(x-1,y+1)||on(x+1,y+1)){
+      outline+='<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="1" height="1" fill="'+out+'"/>';
+    }
+  }
+  return '<svg class="pxtxt" viewBox="0 0 '+vw+' '+vh+'" width="100%" preserveAspectRatio="xMidYMid meet" '+
+    'shape-rendering="crispEdges" role="img" aria-label="'+lines.join(' ').replace(/"/g,'')+'">'+
+    shadow+outline+fill+'</svg>';
+}
+
+/* Render an art-string sprite (array of rows, chars index PAL) as SVG rects */
+function artSVG(art,opt){
+  opt=opt||{};
+  var w=art[0].length,h=art.length,r='',y,x,run,ch;
+  for(y=0;y<h;y++){
+    x=0;
+    while(x<w){
+      ch=art[y][x];
+      if(ch==='.'){x++;continue;}
+      run=1; while(x+run<w&&art[y][x+run]===ch) run++;
+      r+='<rect x="'+x+'" y="'+y+'" width="'+run+'" height="1" fill="'+(PAL[ch]||'#f0f')+'"/>';
+      x+=run;
+    }
+  }
+  var extra=opt.inner||'';
+  if(opt.raw) return r+extra;
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="display:block;width:100%;height:auto" shape-rendering="crispEdges" '+
+    (opt.label?'role="img" aria-label="'+opt.label+'"':'aria-hidden="true"')+
+    ' preserveAspectRatio="xMidYMid meet">'+(opt.bg?'<rect width="'+w+'" height="'+h+'" fill="'+opt.bg+'"/>':'')+r+extra+'</svg>';
+}
+
+/* draw an art-string sprite to a 2d canvas context */
+function drawArt(ctx,art,px,py,flip){
+  var h=art.length,w=art[0].length,y,x,ch;
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    ch=art[y][x]; if(ch==='.')continue;
+    ctx.fillStyle=PAL[ch]||'#f0f';
+    ctx.fillRect(px+(flip?w-1-x:x),py+y,1,1);
+  }
+}
+
+/* ---- marquee bulb strips ---- */
+var BULB='.###./#####/#####/#####/.###.';
+function bulbSVG(){
+  var rows=BULB.split('/'),r='',y,x;
+  for(y=0;y<5;y++)for(x=0;x<5;x++) if(rows[y][x]==='#')
+    r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="currentColor"/>';
+  return '<svg viewBox="0 0 5 5" width="15" height="15" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+}
+function fillBulbs(){
+  var strips=document.querySelectorAll('.bulbs'),i,k;
+  for(i=0;i<strips.length;i++){
+    var n=Math.max(9,Math.floor(strips[i].clientWidth/25)),html='';
+    for(k=0;k<n;k++) html+='<span class="bulb chase" style="animation-delay:'+(-(k%6)*0.2).toFixed(1)+'s">'+bulbSVG()+'</span>';
+    strips[i].innerHTML=html;
+  }
+}
+
+/* ---- scroll reveals ---- */
+function wireReveals(){
+  var els=document.querySelectorAll('.rev');
+  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in');}); return; }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
+  },{rootMargin:'0px 0px -8% 0px',threshold:.12});
+  els.forEach(function(e){io.observe(e);});
+}
+
+/* ---- mount page headline ---- */
+function mountPixelHeads(){
+  document.querySelectorAll('[data-pxtxt]').forEach(function(el){
+    var lines=el.getAttribute('data-pxtxt').split('|');
+    var ramp=el.getAttribute('data-ramp');
+    el.innerHTML=pixelText(lines,{ramp:ramp?ramp.split(','):undefined,
+      outline:el.getAttribute('data-out')||undefined,sx:+(el.getAttribute('data-sx')||2)});
+  });
+}
+function boot(){ fillBulbs(); mountPixelHeads(); mountArts(); wireReveals(); if(window.pageInit) pageInit(); }
+
+
+/* ---- named sprites used in chrome ---- */
+var ART={
+coin:['..55555..','.5544455.','554488455','544899845','544899845','544899845','554488455','.5544455.','..55555..'],
+skull:['.8888.','888888','8.88.8','888888','.8888.','.8..8.'],
+heart:['.6.6.','66666','66666','.666.','..6..'],
+joy:['..999..','.99999.','..666..','..666..','.99999.','9999999'],
+tok:['.4444.','488884','484484','484484','488884','.4444.']
+};
+function mountArts(){
+  document.querySelectorAll('[data-art]').forEach(function(el){
+    var a=ART[el.getAttribute('data-art')]; if(!a)return;
+    var sz=el.getAttribute('data-size');
+    if(sz) el.style.width=sz+'px';
+    el.innerHTML=artSVG(a,{});
+  });
+}
+
+function R(x,y,w,h,f){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'; }
+
+/* draw pixel-font text onto a canvas (no anti-aliasing anywhere) */
+function drawText(ctx,str,x,y,color,scale){
+  scale=scale||1; ctx.fillStyle=color; str=String(str).toUpperCase();
+  for(var i=0;i<str.length;i++){
+    var gl=FONT[str.charAt(i)]; if(!gl) continue;
+    var rows=gl.split('/');
+    for(var ry=0;ry<7;ry++)for(var rx=0;rx<5;rx++)
+      if(rows[ry].charAt(rx)==='#') ctx.fillRect(x+i*6*scale+rx*scale,y+ry*scale,scale,scale);
+  }
+}
+function pad0(n,w){ var s=String(Math.max(0,Math.floor(n))); while(s.length<w)s='0'+s; return s; }
+
+var BOARDS=[
+{n:'NEBULA WARDEN',meta:'CAB 07 &middot; 25&cent; PLAY &middot; 3 LIVES DEFAULT',rows:[
+  {i:'MRV',s:9821450,st:'WAVE 41',d:'02 AUG 2026'},
+  {i:'DZL',s:8104220,st:'WAVE 37',d:'19 JUL 2026'},
+  {i:'AAA',s:7455900,st:'WAVE 34',d:'11 JUL 2026'},
+  {i:'JUN',s:6902130,st:'WAVE 31',d:'28 JUN 2026'},
+  {i:'K.O',s:5713880,st:'WAVE 29',d:'14 JUN 2026'},
+  {i:'RBT',s:4880010,st:'WAVE 26',d:'02 JUN 2026'},
+  {i:'PIP',s:3961470,st:'WAVE 22',d:'25 MAY 2026'},
+  {i:'GHO',s:3240900,st:'WAVE 19',d:'09 MAY 2026'},
+  {i:'TWN',s:2118600,st:'WAVE 15',d:'27 APR 2026'},
+  {i:'LOU',s:1447350,st:'WAVE 12',d:'12 APR 2026'}]},
+{n:'TITAN KNUCKLE',meta:'CAB 22 &middot; 25&cent; PLAY &middot; VS LADDER, 8 ROUNDS',rows:[
+  {i:'SUZ',s:4980000,st:'8 STRAIGHT',d:'30 AUG 2026'},
+  {i:'HEX',s:4415000,st:'8 STRAIGHT',d:'22 AUG 2026'},
+  {i:'MRV',s:3990500,st:'ROUND 8',d:'15 AUG 2026'},
+  {i:'BIG',s:3512000,st:'ROUND 7',d:'01 AUG 2026'},
+  {i:'ZZZ',s:2870000,st:'ROUND 7',d:'18 JUL 2026'},
+  {i:'CAM',s:2410500,st:'ROUND 6',d:'30 JUN 2026'},
+  {i:'ODA',s:1955000,st:'ROUND 5',d:'12 JUN 2026'},
+  {i:'FAY',s:1602000,st:'ROUND 5',d:'29 MAY 2026'},
+  {i:'NIC',s:1180000,st:'ROUND 4',d:'10 MAY 2026'},
+  {i:'BUD',s:842500,st:'ROUND 3',d:'21 APR 2026'}]},
+{n:'BLOCKWORKS',meta:'CAB 03 &middot; 25&cent; PLAY &middot; LEVEL 1 START',rows:[
+  {i:'EVE',s:1284600,st:'LEVEL 29',d:'28 AUG 2026'},
+  {i:'AJP',s:1119200,st:'LEVEL 27',d:'12 AUG 2026'},
+  {i:'MRV',s:997450,st:'LEVEL 25',d:'04 AUG 2026'},
+  {i:'TOM',s:884100,st:'LEVEL 24',d:'26 JUL 2026'},
+  {i:'ISA',s:765330,st:'LEVEL 22',d:'09 JUL 2026'},
+  {i:'DOT',s:641900,st:'LEVEL 20',d:'21 JUN 2026'},
+  {i:'RAY',s:522470,st:'LEVEL 18',d:'06 JUN 2026'},
+  {i:'PEG',s:410800,st:'LEVEL 16',d:'19 MAY 2026'},
+  {i:'SAM',s:318250,st:'LEVEL 14',d:'03 MAY 2026'},
+  {i:'ONI',s:207900,st:'LEVEL 11',d:'15 APR 2026'}]},
+{n:'ASPHALT COMET',meta:'CAB 44 &middot; 50&cent; PLAY &middot; SIT-DOWN, NIGHT STAGE',rows:[
+  {i:'VEL',s:688420,st:'LAP 3 &mdash; 1:52.44',d:'31 AUG 2026'},
+  {i:'GTX',s:651070,st:'LAP 3 &mdash; 1:54.09',d:'23 AUG 2026'},
+  {i:'ROS',s:619330,st:'LAP 3 &mdash; 1:55.87',d:'10 AUG 2026'},
+  {i:'MRV',s:588210,st:'LAP 3 &mdash; 1:57.20',d:'29 JUL 2026'},
+  {i:'DEN',s:544700,st:'LAP 3 &mdash; 2:00.15',d:'16 JUL 2026'},
+  {i:'AKI',s:501960,st:'LAP 3 &mdash; 2:02.88',d:'02 JUL 2026'},
+  {i:'BRZ',s:463110,st:'LAP 2',d:'20 JUN 2026'},
+  {i:'FOX',s:410400,st:'LAP 2',d:'05 JUN 2026'},
+  {i:'JET',s:355820,st:'LAP 2',d:'18 MAY 2026'},
+  {i:'MAE',s:290150,st:'LAP 1',d:'30 APR 2026'}]},
+{n:'ALLEY WOLVES',meta:'CAB 12 &middot; 25&cent; PLAY &middot; 3 PLAYER, 6 STAGES',rows:[
+  {i:'TRI',s:2455600,st:'STAGE 6 CLEAR',d:'29 AUG 2026'},
+  {i:'BEA',s:2201400,st:'STAGE 6 CLEAR',d:'17 AUG 2026'},
+  {i:'CHU',s:1988750,st:'STAGE 6',d:'06 AUG 2026'},
+  {i:'MRV',s:1744200,st:'STAGE 5',d:'25 JUL 2026'},
+  {i:'HAL',s:1512900,st:'STAGE 5',d:'11 JUL 2026'},
+  {i:'GUS',s:1330050,st:'STAGE 4',d:'27 JUN 2026'},
+  {i:'IVY',s:1122480,st:'STAGE 4',d:'13 JUN 2026'},
+  {i:'NAT',s:946600,st:'STAGE 3',d:'31 MAY 2026'},
+  {i:'OTT',s:771300,st:'STAGE 3',d:'14 MAY 2026'},
+  {i:'ROX',s:602900,st:'STAGE 2',d:'26 APR 2026'}]}
+];
+
+var ALPHA='ABCDEFGHIJKLMNOPQRSTUVWXYZ.-';
+var cur=0, slotI=0, letters=[0,0,0], myScore=0, mineKey=null, stepK=25000;
+
+/* each board runs on its own scale, so the stepper adapts to it */
+function fmtK(n){ return n>=1000?Math.round(n/1000)+'K':String(n); }
+function tuneToBoard(){
+  var b=BOARDS[cur];
+  stepK=Math.max(1000,Math.round(b.rows[0].s/100/1000)*1000);
+  myScore=Math.round(b.rows[4].s*1.02/1000)*1000;
+  var up=document.getElementById('bScoreUp'), dn=document.getElementById('bScoreDown');
+  if(up){ up.textContent='+'+fmtK(stepK); dn.innerHTML='&minus;'+fmtK(stepK); }
+  paintScore();
+}
+
+function renderTabs(){
+  var h='',i;
+  for(i=0;i<BOARDS.length;i++)
+    h+='<button class="tab" type="button" role="tab" id="tab'+i+'" aria-controls="boardPanel" aria-selected="'+
+       (i===cur)+'" data-b="'+i+'">'+BOARDS[i].n+'</button>';
+  document.getElementById('tabs').innerHTML=h;
+}
+function renderBoard(){
+  var b=BOARDS[cur],h='',i;
+  for(i=0;i<b.rows.length;i++){
+    var r=b.rows[i], cls=(i===0?'r1':'')+(r.k&&r.k===mineKey?' mine':'');
+    h+='<tr'+(cls.trim()?' class="'+cls.trim()+'"':'')+'>'+
+       '<td class="rk">'+pad0(i+1,2)+'</td>'+
+       '<td class="ini">'+r.i+'</td>'+
+       '<td class="sc num">'+pad0(r.s,8)+'</td>'+
+       '<td>'+r.st+'</td>'+
+       '<td class="dt">'+r.d+'</td></tr>';
+  }
+  document.getElementById('hsBody').innerHTML=h;
+  document.getElementById('boardTitle').textContent=b.n;
+  document.getElementById('boardMeta').innerHTML=b.meta;
+  var top=b.rows[0];
+  document.getElementById('champIni').innerHTML=pixelText([top.i],
+    {ramp:['#ffd93b','#f8813f','#e0334a','#ff77a8'],sx:2});
+  document.getElementById('champSc').textContent=pad0(top.s,8);
+  document.getElementById('champM').innerHTML=top.st+' &middot; '+top.d+' &middot; '+b.n;
+  [].forEach.call(document.querySelectorAll('.tab'),function(t){
+    t.setAttribute('aria-selected',String(+t.dataset.b===cur)); });
+}
+function paintSlots(){
+  for(var i=0;i<3;i++){
+    var el=document.getElementById('s'+i);
+    el.textContent=ALPHA.charAt(letters[i]);
+    el.classList.toggle('on',i===slotI);
+  }
+}
+function paintScore(){ document.getElementById('scoreOut').textContent=pad0(myScore,8); }
+function msg(title,body){ document.getElementById('kmsg').innerHTML='<b>'+title+'</b>'+body; }
+
+function submit(){
+  var ini=letters.map(function(n){return ALPHA.charAt(n);}).join('');
+  var b=BOARDS[cur];
+  var key='k'+Date.now();
+  var stages=['WAVE 18','ROUND 5','LEVEL 21','LAP 2','STAGE 4'];
+  var e={i:ini,s:myScore,st:stages[cur],d:'04 SEP 2026',k:key};
+  var rows=b.rows.slice(); rows.push(e);
+  rows.sort(function(x,y){ return y.s-x.s; });
+  var idx=rows.indexOf(e);
+  if(idx>=10){
+    msg('TOO LOW','<b style="color:var(--pink)">'+ini+'</b> at '+pad0(myScore,8)+
+      ' does not make the ten. The bottom line on this board is '+pad0(b.rows[9].s,8)+'. Go again.');
+    return;
+  }
+  rows.length=10;
+  b.rows=rows; mineKey=key;
+  renderBoard();
+  msg('RANK '+pad0(idx+1,2)+' — ON THE BOARD',
+    '<b style="color:var(--lime)">'+ini+'</b> is now number '+(idx+1)+' on '+b.n+
+    ' with '+pad0(myScore,8)+'. Somebody just got bumped off the bottom.');
+  var row=document.querySelector('#hsBody tr.mine');
+  if(row&&row.scrollIntoView) row.scrollIntoView({block:'nearest'});
+}
+
+function pageInit(){
+  renderTabs(); renderBoard(); paintSlots(); tuneToBoard();
+
+  document.getElementById('tabs').addEventListener('click',function(e){
+    var t=e.target.closest('.tab'); if(!t) return;
+    cur=+t.dataset.b; mineKey=null; renderBoard(); tuneToBoard();
+    msg('BOARD LOADED',BOARDS[cur].n+' runs on its own scale &mdash; the stepper is now '+
+      fmtK(stepK)+' a nudge, starting you around fifth place.');
+  });
+  document.getElementById('tabs').addEventListener('keydown',function(e){
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
+    e.preventDefault();
+    cur=(cur+(e.key==='ArrowRight'?1:BOARDS.length-1))%BOARDS.length;
+    mineKey=null; renderBoard(); tuneToBoard();
+    document.getElementById('tab'+cur).focus();
+  });
+
+  function move(d){ slotI=(slotI+d+3)%3; paintSlots(); }
+  function cycle(d){ letters[slotI]=(letters[slotI]+d+ALPHA.length)%ALPHA.length; paintSlots(); }
+  document.getElementById('bUp').addEventListener('click',function(){cycle(-1);});
+  document.getElementById('bDown').addEventListener('click',function(){cycle(1);});
+  document.getElementById('bLeft').addEventListener('click',function(){move(-1);});
+  document.getElementById('bRight').addEventListener('click',function(){move(1);});
+
+  var slots=document.getElementById('slots');
+  slots.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowUp'){cycle(-1);e.preventDefault();}
+    else if(k==='ArrowDown'){cycle(1);e.preventDefault();}
+    else if(k==='ArrowLeft'){move(-1);e.preventDefault();}
+    else if(k==='ArrowRight'){move(1);e.preventDefault();}
+    else if(k==='Enter'||k===' '){submit();e.preventDefault();}
+    else if(/^[a-zA-Z.\-]$/.test(k)){
+      var idx=ALPHA.indexOf(k.toUpperCase());
+      if(idx>=0){ letters[slotI]=idx; slotI=(slotI+1)%3; paintSlots(); e.preventDefault(); }
+    }
+  });
+  slots.addEventListener('click',function(){ slots.focus(); });
+
+  document.getElementById('bScoreUp').addEventListener('click',function(){
+    myScore=Math.min(99999999,myScore+stepK); paintScore(); });
+  document.getElementById('bScoreDown').addEventListener('click',function(){
+    myScore=Math.max(0,myScore-stepK); paintScore(); });
+  document.getElementById('bRoll').addEventListener('click',function(){
+    var b=BOARDS[cur], hi=b.rows[0].s, lo=b.rows[9].s;
+    myScore=Math.round((lo*0.55+Math.random()*(hi*1.12-lo*0.55))/10)*10;
+    paintScore();
+    msg('RUN SIMULATED','A plausible night on '+b.n+': '+pad0(myScore,8)+
+      '. Push start to put your letters against it.');
+  });
+  document.getElementById('bEnter').addEventListener('click',submit);
+}
+
+/* run everything only once the whole page script has been parsed */
+if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded',boot);
+var _rt; window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(fillBulbs,200);});
+</script>
+</body>
+</html>

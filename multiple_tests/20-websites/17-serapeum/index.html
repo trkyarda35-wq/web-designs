@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Serapeum Project — Propylaeum</title>
+<meta name="description" content="A digital reconstruction of the Library of Alexandria: a scholarly institution cataloguing the lost and surviving works of antiquity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══ TOKENS ═══════════════════════════════════════════════════════════ */
+:root{
+  --papyrus:#ded1b4; --papyrus-deep:#cdbb95; --papyrus-pale:#e8dec6;
+  --limestone:#efe9dc; --limestone-2:#e4ddcc;
+  --ink:#241d15; --ink-soft:#584a38; --ink-faint:#8a7c66;
+  --egypt:#1f4e79; --tyrian:#5d2e46; --ochre:#a3402c;
+  --bronze:#9c7a44; --bronze-lt:#c4a26b;
+  --rule:rgba(36,29,21,.20); --rule-hard:rgba(36,29,21,.45);
+  --disp:'Cinzel',Georgia,'Times New Roman',serif;
+  --text:'Gentium Book Plus','Cormorant Garamond',Georgia,serif;
+  --alt:'Cormorant Garamond',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --gut:clamp(18px,4vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--limestone); color:var(--ink);
+  font-family:var(--text); font-size:17px; line-height:1.62;
+  overflow-x:hidden; text-rendering:optimizeLegibility;
+  font-variant-ligatures:common-ligatures;
+}
+body::after{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:200; opacity:.30;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+::selection{background:var(--tyrian);color:#f4efe4}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--limestone-2)}
+::-webkit-scrollbar-thumb{background:var(--bronze);border:3px solid var(--limestone-2)}
+::-webkit-scrollbar-thumb:hover{background:var(--ochre)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--egypt);outline-offset:3px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:300;background:var(--ink);color:var(--limestone);padding:10px 16px;font-family:var(--disp)}
+
+/* ══ SHARED CHROME ════════════════════════════════════════════════════ */
+.masthead{
+  position:sticky; top:0; z-index:120; background:rgba(239,233,220,.94);
+  backdrop-filter:blur(6px); border-bottom:1px solid var(--rule);
+}
+.masthead-in{
+  max-width:1560px;margin:0 auto;padding:11px var(--gut) 9px;
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+}
+.sigil{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto}
+.sigil svg{display:block}
+.sigil b{font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.30em;text-transform:uppercase}
+.sigil i{font-family:var(--text);font-style:normal;font-size:12px;color:var(--ink-faint);letter-spacing:.12em}
+.nav{margin-left:auto;display:flex;gap:clamp(10px,2vw,30px);flex-wrap:wrap}
+.nav a{
+  font-family:var(--disp);font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink-soft);padding:6px 0;position:relative;transition:color .3s;
+}
+.nav a::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:var(--ochre);transition:right .45s cubic-bezier(.16,.84,.44,1)}
+.nav a:hover{color:var(--ink)} .nav a:hover::after{right:0}
+.nav a[aria-current="page"]{color:var(--ochre)}
+.nav a[aria-current="page"]::after{right:0;background:var(--ochre)}
+
+.meander{display:block;width:100%;height:22px;color:var(--bronze);opacity:.8}
+.rule{height:1px;background:var(--rule);border:0;margin:0}
+
+.foot{background:var(--ink);color:#cfc3ab;padding:clamp(40px,6vw,74px) var(--gut) 34px;position:relative}
+.foot-in{max-width:1560px;margin:0 auto;display:grid;gap:34px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.foot h4{font-family:var(--disp);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--bronze-lt);margin:0 0 12px}
+.foot p{margin:0 0 10px;font-size:14.5px;line-height:1.7;color:#b6a98f}
+.foot a{color:#cfc3ab;text-decoration:none;border-bottom:1px solid rgba(196,162,107,.35);transition:border-color .3s,color .3s}
+.foot a:hover{color:#f0e7d4;border-color:var(--bronze-lt)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14.5px}
+.colophon{max-width:1560px;margin:38px auto 0;padding-top:20px;border-top:1px solid rgba(196,162,107,.24);
+  display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#8d8067}
+.gr{font-family:var(--text);font-feature-settings:"kern" 1}
+
+/* reveal */
+.rise{clip-path:inset(100% 0 0 0);transform:translateY(26px);opacity:0;
+  transition:clip-path 1.15s cubic-bezier(.16,.84,.44,1),transform 1.15s cubic-bezier(.16,.84,.44,1),opacity .9s ease}
+.rise.in{clip-path:inset(0 0 0 0);transform:none;opacity:1}
+
+/* ══ PAGE: PROPYLAEUM ═════════════════════════════════════════════════ */
+.propylaeum{
+  background:var(--limestone);
+  background-image:
+    radial-gradient(120% 70% at 50% 0%,rgba(255,253,246,.9),transparent 62%),
+    repeating-linear-gradient(90deg,rgba(120,100,66,.045) 0 1px,transparent 1px 5px);
+  padding:clamp(20px,3vw,44px) var(--gut) 0;
+}
+.facade{max-width:1180px;margin:0 auto;display:block}
+.facade svg{width:100%;height:auto;display:block}
+
+.titleblock{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,50px) 0 clamp(30px,5vw,64px);text-align:center}
+.titleblock h1{
+  font-family:var(--disp);font-weight:600;margin:0;
+  font-size:clamp(2.1rem,8.6vw,7.4rem);line-height:.94;letter-spacing:.055em;
+  text-transform:uppercase;color:var(--ink);
+}
+.titleblock h1 span{display:block}
+.titleblock h1 .sm{font-size:.42em;letter-spacing:.30em;color:var(--ochre);margin-bottom:.30em}
+.greekline{
+  font-family:var(--text);font-size:clamp(15px,2.5vw,26px);letter-spacing:.22em;
+  color:var(--egypt);margin:clamp(14px,2.4vw,26px) 0 0;
+}
+.dedication{
+  max-width:720px;margin:clamp(20px,3vw,34px) auto 0;font-size:16.5px;color:var(--ink-soft);
+  font-style:italic;line-height:1.75;
+}
+.dedication b{font-style:normal;font-family:var(--disp);font-size:.82em;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+
+/* counters */
+.tally{background:var(--papyrus);border-top:1px solid var(--rule-hard);border-bottom:1px solid var(--rule-hard);
+  background-image:repeating-linear-gradient(90deg,rgba(120,95,55,.06) 0 1px,transparent 1px 4px),
+                   repeating-linear-gradient(0deg,rgba(120,95,55,.045) 0 1px,transparent 1px 7px);}
+.tally-in{max-width:1560px;margin:0 auto;padding:clamp(30px,4vw,54px) var(--gut);
+  display:grid;gap:1px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));background:var(--rule)}
+.tally-cell{background:var(--papyrus);padding:clamp(14px,2vw,24px) clamp(12px,2vw,26px);
+  background-image:inherit;text-align:center}
+.tally .n{font-family:var(--disp);font-weight:600;font-size:clamp(2.3rem,5.6vw,4.4rem);line-height:1;
+  color:var(--ink);font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em}
+.tally .n.loss{color:var(--ochre)}
+.tally .k{font-family:var(--disp);font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-soft);margin-top:12px}
+.tally .g{font-size:14px;color:var(--egypt);margin-top:4px}
+
+/* wings */
+.wings{max-width:1560px;margin:0 auto;padding:clamp(40px,6vw,90px) var(--gut) 0}
+.wings-head{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,40px)}
+.wings-head h2{font-family:var(--disp);font-size:clamp(1.1rem,2.3vw,1.8rem);letter-spacing:.22em;text-transform:uppercase;margin:0;font-weight:500}
+.wings-head p{margin:0;color:var(--ink-faint);font-size:15px;max-width:44ch}
+.wing{
+  display:grid;grid-template-columns:minmax(0,88px) minmax(0,1fr) minmax(0,1.35fr) minmax(0,160px);
+  gap:clamp(14px,3vw,42px);align-items:start;
+  padding:clamp(26px,3.6vw,52px) 0;text-decoration:none;position:relative;
+}
+.wing+.wing{border-top:1px solid var(--rule)}
+.wing .num{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ochre);padding-top:8px}
+.wing .emblem{grid-column:1;grid-row:2;margin-top:14px}
+.wing h3{font-family:var(--disp);font-weight:500;text-transform:uppercase;letter-spacing:.13em;
+  font-size:clamp(1.35rem,3.4vw,2.5rem);line-height:1.06;margin:0;transition:color .4s}
+.wing .gk{font-family:var(--text);color:var(--egypt);letter-spacing:.14em;font-size:clamp(15px,2vw,21px);margin-top:10px}
+.wing p{margin:0;color:var(--ink-soft);font-size:16px;line-height:1.68;max-width:56ch}
+.wing .meta{margin-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase}
+.wing .go{justify-self:end;align-self:center;font-family:var(--disp);font-size:11px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.wing .go svg{transition:transform .5s cubic-bezier(.16,.84,.44,1)}
+.wing:hover h3{color:var(--tyrian)}
+.wing:hover .go svg{transform:translateX(9px)}
+.wing::before{content:"";position:absolute;inset:-1px -14px;background:rgba(206,186,146,.24);
+  opacity:0;transition:opacity .45s;z-index:-1}
+.wing:hover::before{opacity:1}
+.wing-emb{width:64px;height:64px;color:var(--bronze)}
+
+/* apparatus */
+.apparatus{margin-top:clamp(40px,6vw,86px);background:var(--egypt);color:#e8e2d3;
+  padding:clamp(32px,5vw,70px) var(--gut);position:relative;overflow:hidden}
+.apparatus-in{max-width:1560px;margin:0 auto;display:grid;gap:clamp(22px,4vw,54px);
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.apparatus h2{font-family:var(--disp);font-weight:500;text-transform:uppercase;letter-spacing:.16em;
+  font-size:clamp(1.6rem,4.4vw,3.3rem);margin:0;line-height:1.02}
+.apparatus .gk{font-family:var(--text);letter-spacing:.2em;color:#a9c4dc;margin-top:12px;font-size:clamp(15px,2vw,22px)}
+.apparatus p{color:#c6d4e2;font-size:16.5px;line-height:1.72;margin:0 0 18px}
+.apparatus a.cta{display:inline-flex;align-items:center;gap:12px;font-family:var(--disp);font-size:11.5px;
+  letter-spacing:.26em;text-transform:uppercase;text-decoration:none;color:#f0e7d4;
+  border:1px solid rgba(240,231,212,.42);padding:13px 22px;transition:background .4s,color .4s,border-color .4s}
+.apparatus a.cta:hover{background:#f0e7d4;color:var(--egypt);border-color:#f0e7d4}
+.apparatus .keyart{width:100%;height:auto}
+
+/* evidence note */
+.evidence{max-width:1560px;margin:0 auto;padding:clamp(40px,6vw,90px) var(--gut)}
+.evidence-grid{display:grid;gap:clamp(24px,4vw,58px);grid-template-columns:minmax(0,240px) minmax(0,1fr)}
+.evidence h2{font-family:var(--disp);font-size:12px;letter-spacing:.28em;text-transform:uppercase;margin:0;
+  color:var(--ochre);position:sticky;top:96px}
+.cols{column-count:2;column-gap:clamp(24px,3.4vw,50px);column-rule:1px solid var(--rule)}
+.cols p{margin:0 0 1.05em;font-size:16.5px;line-height:1.74;text-align:justify;hyphens:auto}
+.cols p:first-child::first-letter{
+  font-family:var(--disp);font-size:3.5em;line-height:.82;float:left;margin:.06em .12em 0 0;color:var(--tyrian);font-weight:600}
+.marg{position:relative;padding-left:0}
+.marg .hang{font-family:var(--text);color:var(--egypt);font-size:14px;letter-spacing:.08em;
+  display:block;margin-bottom:2px}
+blockquote.stone{
+  margin:clamp(26px,4vw,48px) 0 0;padding:clamp(20px,3vw,34px);border:1px solid var(--rule-hard);
+  background:var(--papyrus-pale);break-inside:avoid;
+}
+blockquote.stone p{font-family:var(--alt);font-size:clamp(18px,2.4vw,26px);font-style:italic;line-height:1.5;
+  text-align:left;margin:0 0 12px;color:var(--ink)}
+blockquote.stone cite{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  font-style:normal;color:var(--ink-faint)}
+
+@media (max-width:1000px){
+  .apparatus-in{grid-template-columns:1fr}
+  .evidence-grid{grid-template-columns:1fr}
+  .evidence h2{position:static}
+  .wing{grid-template-columns:56px minmax(0,1fr);row-gap:14px}
+  .wing .go{grid-column:1/-1;justify-self:start;margin-top:6px}
+  .wing p{grid-column:1/-1}
+  .wing .emblem{display:none}
+}
+@media (max-width:620px){
+  .cols{column-count:1}
+  .nav{width:100%;margin-left:0;gap:14px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .rise{clip-path:none;transform:none;opacity:1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <a class="sigil" href="./index.html" aria-label="The Serapeum Project, home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="14" fill="none" stroke="#9c7a44" stroke-width="1"/>
+        <circle cx="15" cy="15" r="11" fill="none" stroke="#9c7a44" stroke-width=".5" opacity=".6"/>
+        <path d="M9 8h12M9 22h12" stroke="#a3402c" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M11.5 8v14M15 8v14M18.5 8v14" stroke="#1f4e79" stroke-width=".9"/>
+      </svg>
+      <span><b>Serapeum</b><br><i class="gr">τὸ Σεραπεῖον</i></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" aria-current="page">Propylaeum</a>
+      <a href="./scrolls.html">The Rolls</a>
+      <a href="./scholars.html">Scholars</a>
+      <a href="./halls.html">The Fabric</a>
+      <a href="./catalogue.html">Pinakes</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ═════ FACADE ═════ -->
+<section class="propylaeum" aria-labelledby="ttl">
+  <div class="facade">
+  <svg viewBox="0 0 1200 720" role="img" aria-labelledby="fcTitle fcDesc">
+    <title id="fcTitle">The propylaeum of the Serapeum</title>
+    <desc id="fcDesc">A hexastyle Ionic facade drawn in line: three steps, six fluted columns with volute capitals, a three-fascia architrave, a palmette frieze, dentils, cornice and a pediment carrying a central rosette and corner acroteria. The architrave is cut with the word SERAPEVM.</desc>
+    <defs>
+      <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6f1e5"/><stop offset="1" stop-color="#ded4bf"/>
+      </linearGradient>
+      <linearGradient id="shaftg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#d7ccb5"/><stop offset=".34" stop-color="#f7f3e9"/>
+        <stop offset=".72" stop-color="#e5dcc8"/><stop offset="1" stop-color="#cbbfa6"/>
+      </linearGradient>
+      <g id="ioncol">
+        <!-- plinth + torus base -->
+        <rect x="-31" y="626" width="62" height="14" fill="url(#stone)" stroke="#7d6a4c" stroke-width="1"/>
+        <rect x="-27" y="614" width="54" height="12" rx="5" fill="url(#stone)" stroke="#7d6a4c" stroke-width="1"/>
+        <rect x="-24" y="606" width="48" height="8" rx="3" fill="url(#stone)" stroke="#7d6a4c" stroke-width=".8"/>
+        <!-- shaft with entasis taper -->
+        <path d="M-23,606 C-23.6,470 -21.8,360 -19,252 L19,252 C21.8,360 23.6,470 23,606 Z"
+              fill="url(#shaftg)" stroke="#7d6a4c" stroke-width="1"/>
+        <!-- flutes -->
+        <g stroke="#a2906e" stroke-width=".7" opacity=".85" fill="none">
+          <path d="M-17.2,604 C-17.8,470 -16.4,360 -14.4,254"/>
+          <path d="M-11.4,604 C-11.9,470 -10.9,360 -9.6,254"/>
+          <path d="M-5.7,604 C-6,470 -5.4,360 -4.8,254"/>
+          <path d="M0,604 C0,470 0,360 0,254"/>
+          <path d="M5.7,604 C6,470 5.4,360 4.8,254"/>
+          <path d="M11.4,604 C11.9,470 10.9,360 9.6,254"/>
+          <path d="M17.2,604 C17.8,470 16.4,360 14.4,254"/>
+        </g>
+        <!-- capital: cushion, volutes, abacus -->
+        <path d="M-20,252 Q0,244 20,252 L20,240 Q0,232 -20,240 Z" fill="url(#stone)" stroke="#7d6a4c" stroke-width=".9"/>
+        <path d="M-30,240 Q0,231 30,240" fill="none" stroke="#7d6a4c" stroke-width="1"/>
+        <!-- egg and dart -->
+        <g fill="none" stroke="#a2906e" stroke-width=".7">
+          <ellipse cx="-13" cy="246" rx="3.4" ry="4.4"/><ellipse cx="0" cy="245" rx="3.4" ry="4.4"/>
+          <ellipse cx="13" cy="246" rx="3.4" ry="4.4"/>
+          <path d="M-6.5,242v8M6.5,242v8"/>
+        </g>
+        <!-- left volute -->
+        <g fill="none" stroke="#7d6a4c" stroke-width="1.05" stroke-linecap="round">
+          <path d="M-30,240 C-31.5,229 -27,221 -19.5,221 C-12.5,221 -8.5,227 -10,232.5
+                   C-11.3,237.2 -17,238.5 -19.6,235.4 C-21.6,233 -20.4,229.6 -17.6,229.6"/>
+          <circle cx="-19.4" cy="230.6" r="1.5" fill="#7d6a4c" stroke="none"/>
+          <path d="M30,240 C31.5,229 27,221 19.5,221 C12.5,221 8.5,227 10,232.5
+                   C11.3,237.2 17,238.5 19.6,235.4 C21.6,233 20.4,229.6 17.6,229.6"/>
+          <circle cx="19.4" cy="230.6" r="1.5" fill="#7d6a4c" stroke="none"/>
+        </g>
+        <rect x="-33" y="210" width="66" height="11" fill="url(#stone)" stroke="#7d6a4c" stroke-width="1"/>
+      </g>
+      <pattern id="key" width="26" height="18" patternUnits="userSpaceOnUse">
+        <path d="M1,17 V1 H25 V15 H8 V6 H20 V11.5 H12.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      </pattern>
+      <g id="palmette">
+        <path d="M0,0 C0,-13 0,-20 0,-24" fill="none" stroke="#8b7448" stroke-width="1.1"/>
+        <path d="M0,-2 C-4,-9 -9,-14 -14,-15 C-11,-9 -6,-4 0,-2Z
+                 M0,-2 C4,-9 9,-14 14,-15 C11,-9 6,-4 0,-2Z" fill="none" stroke="#8b7448" stroke-width="1.05"/>
+        <path d="M0,-4 C-3.4,-12 -6.6,-18 -9,-21 C-8,-14 -4.4,-8 0,-4Z
+                 M0,-4 C3.4,-12 6.6,-18 9,-21 C8,-14 4.4,-8 0,-4Z" fill="none" stroke="#8b7448" stroke-width="1.05"/>
+        <path d="M0,-5 C-1.6,-13 -2.4,-19 -3,-23 M0,-5 C1.6,-13 2.4,-19 3,-23" fill="none" stroke="#8b7448" stroke-width="1.05"/>
+        <path d="M-14,-15 C-18,-13 -20,-9 -19,-5 M14,-15 C18,-13 20,-9 19,-5" fill="none" stroke="#8b7448" stroke-width="1"/>
+      </g>
+    </defs>
+
+    <!-- sky wash -->
+    <rect x="0" y="0" width="1200" height="720" fill="none"/>
+
+    <!-- steps (crepidoma) -->
+    <g stroke="#7d6a4c" stroke-width="1">
+      <rect x="72" y="694" width="1056" height="26" fill="#d5c9b1"/>
+      <rect x="96" y="668" width="1008" height="26" fill="#e0d6c0"/>
+      <rect x="120" y="640" width="960" height="28" fill="url(#stone)"/>
+    </g>
+
+    <!-- cella wall behind -->
+    <rect x="176" y="222" width="848" height="418" fill="#cfc4ab" opacity=".55"/>
+    <rect x="540" y="392" width="120" height="248" fill="#7e7156" opacity=".6"/>
+    <path d="M540,392 h120" stroke="#6d6047" stroke-width="2"/>
+
+    <!-- columns -->
+    <use href="#ioncol" x="180"/><use href="#ioncol" x="348"/><use href="#ioncol" x="516"/>
+    <use href="#ioncol" x="684"/><use href="#ioncol" x="852"/><use href="#ioncol" x="1020"/>
+
+    <!-- architrave: three fasciae + inscription -->
+    <rect x="132" y="166" width="936" height="44" fill="url(#stone)" stroke="#7d6a4c" stroke-width="1"/>
+    <path d="M132,196 h936 M132,182 h936" stroke="#a2906e" stroke-width=".8"/>
+    <text x="600" y="192" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-size="21"
+          letter-spacing="16" fill="#4a3f31" font-weight="600">SERAPEVM</text>
+
+    <!-- frieze band with palmette + meander -->
+    <rect x="126" y="128" width="948" height="38" fill="#e8dfc9" stroke="#7d6a4c" stroke-width="1"/>
+    <g color="#9c7a44" opacity=".9">
+      <rect x="132" y="134" width="936" height="18" fill="url(#key)"/>
+    </g>
+    <path d="M126,158 h948" stroke="#a2906e" stroke-width=".7"/>
+
+    <!-- dentils -->
+    <rect x="120" y="110" width="960" height="18" fill="url(#stone)" stroke="#7d6a4c" stroke-width="1"/>
+    <g fill="#c9bda3" stroke="#a2906e" stroke-width=".6" id="dent"></g>
+
+    <!-- cornice -->
+    <rect x="110" y="94" width="980" height="16" fill="url(#stone)" stroke="#7d6a4c" stroke-width="1"/>
+
+    <!-- pediment -->
+    <path d="M110,94 L600,10 L1090,94 Z" fill="#eae2ce" stroke="#7d6a4c" stroke-width="1.2"/>
+    <path d="M132,94 L600,14 L1068,94" fill="none" stroke="#a2906e" stroke-width=".9"/>
+    <!-- tympanum ornament -->
+    <g transform="translate(600,86)"><use href="#palmette" transform="scale(1.5)"/></g>
+    <g transform="translate(600,50)"><circle r="12" fill="none" stroke="#8b7448" stroke-width="1"/>
+      <circle r="5" fill="none" stroke="#8b7448" stroke-width=".9"/>
+      <g stroke="#8b7448" stroke-width=".8">
+        <path d="M0,-12 V-6M0,6 V12M-12,0 H-6M6,0 H12M-8.5,-8.5 L-4.3,-4.3M8.5,8.5 L4.3,4.3M8.5,-8.5 L4.3,-4.3M-8.5,8.5 L-4.3,4.3"/>
+      </g>
+    </g>
+    <g transform="translate(430,88)"><use href="#palmette" transform="scale(.85)"/></g>
+    <g transform="translate(770,88)"><use href="#palmette" transform="scale(.85)"/></g>
+    <!-- acroteria -->
+    <g transform="translate(600,4)"><use href="#palmette" transform="scale(1.15)"/></g>
+    <g transform="translate(110,92)"><use href="#palmette" transform="scale(.8)"/></g>
+    <g transform="translate(1090,92)"><use href="#palmette" transform="scale(.8)"/></g>
+
+    <!-- inscribed stylobate line -->
+    <text x="600" y="660" text-anchor="middle" class="gr" font-family="'Gentium Book Plus',Georgia,serif"
+          font-size="17" letter-spacing="9" fill="#5d2e46">ΨΥΧΗΣ ΙΑΤΡΕΙΟΝ</text>
+  </svg>
+  </div>
+
+  <div class="titleblock">
+    <h1 id="ttl" class="rise">
+      <span class="sm">A Digital Reconstruction</span>
+      <span>The Serapeum</span>
+      <span>Project</span>
+    </h1>
+    <p class="greekline gr rise">Ἡ Βιβλιοθήκη τῆς Ἀλεξανδρείας</p>
+    <p class="dedication rise">
+      <b>Dedication.</b> To every roll that burned, was eaten, was scraped clean for a psalter, or
+      simply stopped being copied because nobody asked for it again. This institution exists to hold
+      an accurate account of what antiquity wrote, what survived the passage into codex and print,
+      and what we know only because somebody once quoted it.
+    </p>
+  </div>
+</section>
+
+<svg class="meander" viewBox="0 0 1040 22" preserveAspectRatio="none" aria-hidden="true">
+  <rect width="1040" height="22" fill="url(#key)"/>
+</svg>
+
+<!-- ═════ TALLY ═════ -->
+<section class="tally" aria-label="Holdings in numbers">
+  <div class="tally-in" id="tally">
+    <div class="tally-cell">
+      <div class="n" data-to="1447">0</div>
+      <div class="k">Works Catalogued</div>
+      <div class="g gr">βιβλία ἀναγεγραμμένα</div>
+    </div>
+    <div class="tally-cell">
+      <div class="n loss" data-to="802">0</div>
+      <div class="k">Wholly Lost</div>
+      <div class="g gr">ἀπολωλότα</div>
+    </div>
+    <div class="tally-cell">
+      <div class="n" data-to="311">0</div>
+      <div class="k">Fragmentary</div>
+      <div class="g gr">ἐν ἀποσπάσμασιν</div>
+    </div>
+    <div class="tally-cell">
+      <div class="n" data-to="46">0</div>
+      <div class="k">Shelf Ranges Mapped</div>
+      <div class="g gr">νίδοι</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ WINGS ═════ -->
+<section class="wings" aria-labelledby="wingsh">
+  <div class="wings-head rise">
+    <h2 id="wingsh">The Three Wings</h2>
+    <p>The project is built in three parts, each answering a different question about the same vanished institution.</p>
+  </div>
+
+  <a class="wing rise" href="./scrolls.html">
+    <span class="num">WING I</span>
+    <span>
+      <h3>The Rolls</h3>
+      <span class="gk gr">τὰ βιβλία</span>
+      <span class="meta">20 works · reader · filters</span>
+    </span>
+    <p>Twenty works, extant and vanished, with author, date, subject, language, condition and an
+      estimated line count taken from ancient stichometry. Each entry opens into a papyrus reader
+      that unrolls horizontally in narrow columns, exactly as a reader in the third century BC
+      would have held it — lacunae bracketed, scholia in the margin.</p>
+    <span class="go">Enter
+      <svg width="34" height="9" viewBox="0 0 34 9" fill="none" aria-hidden="true"><path d="M0 4.5h31M27 1l4 3.5-4 3.5" stroke="currentColor" stroke-width="1.2"/></svg>
+    </span>
+    <span class="emblem"><svg class="wing-emb" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor">
+      <rect x="8" y="14" width="48" height="36" stroke-width="1.2"/>
+      <ellipse cx="8" cy="32" rx="6" ry="18" stroke-width="1.2" fill="#e8dec6"/>
+      <ellipse cx="56" cy="32" rx="6" ry="18" stroke-width="1.2" fill="#e8dec6"/>
+      <path d="M18 22h28M18 28h28M18 34h20M18 40h26" stroke-width=".9" opacity=".7"/>
+    </svg></span>
+  </a>
+
+  <a class="wing rise" href="./scholars.html">
+    <span class="num">WING II</span>
+    <span>
+      <h3>The Scholars</h3>
+      <span class="gk gr">οἱ διδάσκαλοι</span>
+      <span class="meta">8 figures · tenure rail · lineage</span>
+    </span>
+    <p>Eight librarians and scholars of the Mouseion, from Zenodotus of Ephesus to Hypatia,
+      drawn as coin-profiles and set on a chronological rail where their tenures overlap.
+      A lineage diagram traces who taught whom, and where the transmission breaks.</p>
+    <span class="go">Enter
+      <svg width="34" height="9" viewBox="0 0 34 9" fill="none" aria-hidden="true"><path d="M0 4.5h31M27 1l4 3.5-4 3.5" stroke="currentColor" stroke-width="1.2"/></svg>
+    </span>
+    <span class="emblem"><svg class="wing-emb" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor">
+      <circle cx="32" cy="32" r="24" stroke-width="1.2"/><circle cx="32" cy="32" r="20" stroke-width=".6"/>
+      <path d="M24 46c0-9 2-14 3-18 1-5 0-9 3-12 3-3 9-2 10 3 1 4-1 7 0 11 1 3 3 5 3 8" stroke-width="1.2"/>
+      <path d="M27 27c2-2 5-2 7 0" stroke-width=".9"/>
+    </svg></span>
+  </a>
+
+  <a class="wing rise" href="./halls.html">
+    <span class="num">WING III</span>
+    <span>
+      <h3>The Fabric</h3>
+      <span class="gk gr">τὸ οἰκοδόμημα</span>
+      <span class="meta">plan · axonometric · section</span>
+    </span>
+    <p>A measured ground plan of the Mouseion complex — peristyle, exedra, refectory, lecture
+      halls, the great hall of rolls, observatory and garden — with dimensions in cubits and
+      metres, an archaeological note on the evidence for each space, and a section through the
+      pigeonhole shelving with the capacity arithmetic worked out.</p>
+    <span class="go">Enter
+      <svg width="34" height="9" viewBox="0 0 34 9" fill="none" aria-hidden="true"><path d="M0 4.5h31M27 1l4 3.5-4 3.5" stroke="currentColor" stroke-width="1.2"/></svg>
+    </span>
+    <span class="emblem"><svg class="wing-emb" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor">
+      <rect x="8" y="8" width="48" height="48" stroke-width="1.2"/>
+      <rect x="18" y="18" width="28" height="28" stroke-width=".8"/>
+      <path d="M8 8l10 10M56 8L46 18M8 56l10-10M56 56L46 46" stroke-width=".7"/>
+      <circle cx="32" cy="32" r="4" stroke-width=".9"/>
+    </svg></span>
+  </a>
+</section>
+
+<!-- ═════ APPARATUS ═════ -->
+<section class="apparatus" aria-labelledby="apph">
+  <div class="apparatus-in">
+    <div class="rise">
+      <h2 id="apph">The Pinakes</h2>
+      <p class="gk gr">Πίνακες τῶν ἐν πάσῃ παιδείᾳ διαλαμψάντων</p>
+      <p style="margin-top:22px">Callimachus of Cyrene compiled a catalogue in one hundred and twenty rolls:
+        <em>Tables of those who were eminent in every branch of learning, and of what they wrote</em>.
+        It is itself lost. We have rebuilt its apparatus — eight classes, shelf marks, Greek incipits,
+        cross-references between traditions, and a concordance tool that asks which authors a
+        librarian would have had to file twice.</p>
+      <a class="cta" href="./catalogue.html">Consult the Tables
+        <svg width="30" height="9" viewBox="0 0 30 9" fill="none" aria-hidden="true"><path d="M0 4.5h27M23 1l4 3.5-4 3.5" stroke="currentColor" stroke-width="1.2"/></svg>
+      </a>
+    </div>
+    <svg class="keyart" viewBox="0 0 520 300" role="img" aria-label="Diagram of eight catalogue classes radiating from a central axis to shelved rolls">
+      <g stroke="#7fa3c4" fill="none" stroke-width="1">
+        <line x1="30" y1="150" x2="490" y2="150" stroke="#a9c4dc"/>
+        <g id="pinlines"></g>
+      </g>
+      <g fill="#a9c4dc" font-family="'IBM Plex Mono',monospace" font-size="9" letter-spacing="1" id="pinlabels"></g>
+      <circle cx="260" cy="150" r="26" fill="none" stroke="#e8e2d3" stroke-width="1.2"/>
+      <circle cx="260" cy="150" r="18" fill="none" stroke="#e8e2d3" stroke-width=".6"/>
+      <text x="260" y="154" text-anchor="middle" font-family="Cinzel,serif" font-size="12" fill="#f0e7d4" letter-spacing="2">Π</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ═════ EVIDENCE ═════ -->
+<section class="evidence" aria-labelledby="evh">
+  <div class="evidence-grid">
+    <h2 id="evh">On the Evidence</h2>
+    <div>
+      <div class="cols">
+        <p>Nobody living has seen the Library of Alexandria. There is no excavated reading room, no
+          surviving shelf list, no floor mosaic with a caption telling us what the room was for. What
+          there is instead is a scatter: a sentence in Strabo, a hostile aside in Tzetzes, a papyrus
+          fragment from Oxyrhynchus that preserves the tail of a catalogue entry, and an enormous
+          amount of later invention repeated until it acquired the texture of fact.</p>
+        <p class="marg"><span class="hang gr">μαρτυρίαι</span>
+          This project is explicit about that scatter. Every space in the ground plan carries a note
+          on what it rests on: a text, an analogy with Pergamon or the Athenian Kerameikos, or an
+          honest admission that the room is a reasonable guess about a building we cannot locate.
+          Dimensions are given in cubits first because that is the unit the masons used, and in
+          metres second because that is the unit you think in.</p>
+        <p>The counts on this page are counts of catalogue entries, not of physical rolls. A work in
+          twelve books occupied twelve rolls and one entry. Where an ancient stichometric note gives
+          a line count we use it; where it does not, we estimate from the surviving text at a
+          standard fifteen syllables to the line, and mark the figure as reconstructed.</p>
+        <p class="marg"><span class="hang gr">ἀπορία</span>
+          The hardest category is the fourth: <em>attested only</em>. These are works we know
+          existed because a later writer named them, and nothing else. Ctesias wrote a
+          <em>Persica</em> in twenty-three books; we have Photius reading it in the ninth century AD
+          and telling us, briskly, that the man was a liar. That summary is now the work.</p>
+        <p>The burning is the part everyone remembers, and it is the part that matters least. Rolls
+          are not destroyed by fire so much as by indifference: by a copying tradition that quietly
+          stops, by a scriptorium that judges a text not worth the parchment, by four centuries in
+          which nobody asks for Book II. Loss is usually administrative.</p>
+      </div>
+      <blockquote class="stone">
+        <p class="gr">μέγα βιβλίον, μέγα κακόν.</p>
+        <p>A big book is a big evil.</p>
+        <cite>Callimachus of Cyrene, fr. 465 Pfeiffer — the librarian's complaint, recorded by a man who wrote a catalogue in one hundred and twenty rolls</cite>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h4>The Serapeum Project</h4>
+      <p>A digital reconstruction of the Alexandrian library and its catalogue, maintained as a
+        working reference apparatus rather than a monument.</p>
+      <p class="gr" style="color:#c4a26b">ψυχῆς ἰατρεῖον — the healing place of the soul</p>
+    </div>
+    <div>
+      <h4>Wings</h4>
+      <ul>
+        <li><a href="./index.html">Propylaeum</a></li>
+        <li><a href="./scrolls.html">The Rolls — catalogue &amp; reader</a></li>
+        <li><a href="./scholars.html">Scholars — tenure &amp; lineage</a></li>
+        <li><a href="./halls.html">The Fabric — plan &amp; section</a></li>
+        <li><a href="./catalogue.html">Pinakes — the tables</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Conventions</h4>
+      <p>Shelf marks follow the form <span style="font-family:var(--mono)">CLASS · ROLL · NIDUS</span>.
+        Bracketed gaps <span style="font-family:var(--mono)">[ … ]</span> mark lacunae. Dates BC
+        unless marked AD. Line counts marked <span style="font-family:var(--mono)">†</span> are reconstructed.</p>
+    </div>
+  </div>
+  <div class="colophon">
+    <span>ESTABLISHED III BC · RECONSTRUCTED MMXXVI</span>
+    <span>SET IN CINZEL, GENTIUM BOOK PLUS &amp; IBM PLEX MONO</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── dentils, drawn programmatically to stay measured ── */
+  var dent = document.getElementById('dent');
+  if(dent){
+    var s='';
+    for(var x=128; x<1072; x+=24){ s += '<rect x="'+x+'" y="112" width="14" height="14"/>'; }
+    dent.innerHTML = s;
+  }
+
+  /* ── pinakes key-art: eight class ticks ── */
+  var pl=document.getElementById('pinlines'), plab=document.getElementById('pinlabels');
+  if(pl){
+    var classes=['RHET','LAW','EPIC','TRAG','COM','LYR','HIST','MED'];
+    var a='',b='';
+    for(var i=0;i<8;i++){
+      var cx = 60 + i*57.2;
+      var up = (i%2===0);
+      var h  = 34 + (i%4)*14;
+      a += '<path d="M'+cx+',150 V'+(up?150-h:150+h)+' h'+(up?26:26)+'"/>';
+      for(var r=0;r<4;r++){
+        var ry = (up?150-h:150+h) + (up? -0 : 0);
+        a += '<rect x="'+(cx+6+r*5)+'" y="'+(up?ry-16:ry+2)+'" width="3.4" height="14"/>';
+      }
+      b += '<text x="'+(cx+2)+'" y="'+(up?150-h-8:150+h+16)+'">'+classes[i]+'</text>';
+    }
+    pl.innerHTML=a; plab.innerHTML=b;
+  }
+
+  /* ── reveal on scroll ── */
+  var risers=[].slice.call(document.querySelectorAll('.rise'));
+  if(reduce || !('IntersectionObserver' in window)){
+    risers.forEach(function(el){el.classList.add('in');});
+  } else {
+    risers.forEach(function(el,i){ el.style.transitionDelay=(Math.min(i,6)*70)+'ms'; });
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+    },{threshold:.14,rootMargin:'0px 0px -6% 0px'});
+    risers.forEach(function(el){io.observe(el);});
+  }
+
+  /* ── counters ── */
+  function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+  var cells=[].slice.call(document.querySelectorAll('.tally .n'));
+  function run(el){
+    var to=parseInt(el.getAttribute('data-to'),10);
+    if(reduce){ el.textContent=fmt(to); return; }
+    var t0=null, dur=1800;
+    function step(t){
+      if(!t0)t0=t;
+      var p=Math.min(1,(t-t0)/dur);
+      var e=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.round(to*e));
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if(!('IntersectionObserver' in window)){ cells.forEach(run); }
+  else{
+    var io2=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ run(e.target); io2.unobserve(e.target);} });
+    },{threshold:.5});
+    cells.forEach(function(c){io2.observe(c);});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>null.terminal — iris vanterpool, systems programmer</title>
+<meta name="description" content="The personal system of Iris Vanterpool: systems programmer, reverse engineer, allocator obsessive. Rotterdam, NL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════ null.terminal — shared identity ══════════════════ */
+:root{
+  /* 16 colours. nothing else. */
+  --bg:#12100e;   --bg1:#1a1714;  --bg2:#241f1a;  --bg3:#332c25;
+  --dim:#6b6055;  --fg:#e8dcc8;   --fg1:#f5efe4;  --white:#fffaf0;
+  --red:#f14c4c;  --orange:#ce9178;--yellow:#dcdcaa;--green:#6a9955;
+  --cyan:#4ec9b0; --blue:#569cd6; --magenta:#c586c0;--brown:#8a6f4e;
+  --mono:'JetBrains Mono','IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace;
+  --glow:0 0 6px rgba(232,220,200,.13);
+  --tab:34px; --status:24px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:var(--mono);font-size:13.5px;line-height:1.5;
+  font-variant-ligatures:none;font-variant-numeric:tabular-nums;
+  text-shadow:var(--glow);
+  overflow:hidden;
+}
+::selection{background:var(--fg);color:var(--bg);text-shadow:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:1px solid var(--cyan);outline-offset:1px}
+b,strong{font-weight:700}
+/* scanlines + phosphor bloom */
+.crt{position:fixed;inset:0;pointer-events:none;z-index:900}
+.crt::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 1px,rgba(0,0,0,0) 1px 3px);
+  opacity:.55;mix-blend-mode:multiply}
+.crt::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(120% 100% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+/* scrollbars */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--bg1)}
+*::-webkit-scrollbar-thumb{background:var(--bg3);border:2px solid var(--bg1)}
+*::-webkit-scrollbar-thumb:hover{background:var(--dim)}
+*{scrollbar-width:thin;scrollbar-color:var(--bg3) var(--bg1)}
+
+/* ── chrome: tab bar / status bar ── */
+.shell{display:grid;grid-template-rows:var(--tab) 1fr var(--status);height:100dvh}
+.tabbar{display:flex;align-items:stretch;background:var(--bg1);
+  border-bottom:1px solid var(--bg3);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:.5ch;padding:0 1.2ch;color:var(--magenta);
+  font-weight:700;letter-spacing:.02em;white-space:nowrap;border-right:1px solid var(--bg3)}
+.brand i{font-style:normal;color:var(--bg);background:var(--magenta);padding:0 .5ch}
+.tabs{display:flex;align-items:stretch}
+.tab{display:flex;align-items:center;gap:.7ch;padding:0 1.4ch;color:var(--dim);
+  border-right:1px solid var(--bg3);white-space:nowrap;transition:color .12s,background .12s}
+.tab span.k{color:var(--bg3)}
+.tab:hover{color:var(--fg);background:var(--bg2)}
+.tab[aria-current="page"]{background:var(--bg2);color:var(--fg1);box-shadow:inset 0 2px 0 var(--cyan)}
+.tab[aria-current="page"] span.k{color:var(--cyan)}
+.tabfill{flex:1;border-bottom:0}
+.tabmeta{display:flex;align-items:center;gap:1.2ch;padding:0 1.2ch;color:var(--dim);
+  border-left:1px solid var(--bg3);white-space:nowrap}
+.tabmeta .load{color:var(--green)}
+
+.statusbar{display:flex;align-items:center;background:var(--bg2);border-top:1px solid var(--bg3);
+  font-size:12.5px;white-space:nowrap;overflow:hidden}
+.seg{display:flex;align-items:center;gap:.6ch;padding:0 1.2ch;height:100%}
+.seg.mode{background:var(--cyan);color:var(--bg);font-weight:700;text-shadow:none;letter-spacing:.06em}
+.seg.file{background:var(--bg3);color:var(--fg1)}
+.seg.br{color:var(--magenta)}
+.seg.grow{flex:1;color:var(--dim);min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;
+  line-height:var(--status)}
+.seg.pos{background:var(--bg3);color:var(--fg1)}
+.seg.clock{background:var(--cyan);color:var(--bg);font-weight:700;text-shadow:none}
+.sep{color:var(--bg3)}
+
+/* ── panes ── */
+.pane{display:flex;flex-direction:column;border:1px solid var(--bg3);background:var(--bg);min-height:0;min-width:0}
+.pane-hd{display:flex;align-items:center;gap:.8ch;padding:.15em 1ch;background:var(--bg1);
+  border-bottom:1px solid var(--bg3);color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden}
+.pane-hd .tt{color:var(--bg3)}
+.pane-hd .nm{color:var(--yellow);letter-spacing:.08em;text-transform:uppercase}
+.pane-hd .fill{flex:1}
+.pane-hd .hint{color:var(--bg3)}
+.pane-bd{flex:1;min-height:0;overflow:auto;padding:1ch 1.4ch}
+pre{margin:0;font:inherit;white-space:pre}
+
+.cur{display:inline-block;width:1ch;height:1.05em;background:var(--fg);
+  vertical-align:-.17em;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+.c-cy{color:var(--cyan)}.c-ma{color:var(--magenta)}.c-ye{color:var(--yellow)}
+.c-rd{color:var(--red)}.c-bl{color:var(--blue)}.c-gr{color:var(--green)}
+.c-or{color:var(--orange)}.c-dm{color:var(--dim)}.c-br{color:var(--brown)}
+.c-w{color:var(--fg1)}
+
+/* ══════════════════ page: shell / boot ══════════════════ */
+#boot{position:fixed;inset:0;z-index:800;background:var(--bg);padding:2.5vh 3vw;
+  overflow:hidden;font-size:12.5px;line-height:1.55}
+#boot .l{white-space:pre-wrap;word-break:break-word}
+#boot .ts{color:var(--bg3)}
+#boot .ok{color:var(--green)}
+#boot .fail{color:var(--red)}
+#boot .skip{position:absolute;right:3vw;bottom:2.5vh;color:var(--bg3)}
+#boot.done{opacity:0;transition:opacity .34s ease;pointer-events:none}
+
+main.workspace{display:grid;gap:0;min-height:0;
+  grid-template-columns:minmax(0,42ch) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) minmax(0,19.2rem);
+  grid-template-areas:"logo info" "motd commits";
+  opacity:0}
+main.workspace.up{opacity:1}
+.workspace>*{border-right:1px solid var(--bg3);border-bottom:1px solid var(--bg3);border-top:0;border-left:0}
+.workspace>*:nth-child(2n){border-right:0}
+.a-logo{grid-area:logo}.a-info{grid-area:info}.a-motd{grid-area:motd}.a-commits{grid-area:commits}
+
+.rise{transform:translateY(6px);opacity:0}
+main.workspace.up .rise{transform:none;opacity:1;transition:opacity .4s ease,transform .4s cubic-bezier(.2,.7,.3,1)}
+main.workspace.up .a-info{transition-delay:.08s}
+main.workspace.up .a-motd{transition-delay:.16s}
+main.workspace.up .a-commits{transition-delay:.24s}
+
+.logo-wrap{display:flex;flex-direction:column;justify-content:center;gap:1.2em;height:100%}
+.ascii{font-size:clamp(9px,1.55vw,15px);line-height:1.02;letter-spacing:0;color:var(--cyan);
+  text-shadow:0 0 10px rgba(78,201,176,.28)}
+.ascii .u{color:var(--magenta);text-shadow:0 0 10px rgba(197,134,192,.25)}
+.ascii .sub{color:var(--dim);text-shadow:none}
+.swatch{display:flex;flex-wrap:wrap;font-size:15px;line-height:1}
+.swatch span{padding:0}
+.tagline{color:var(--dim);max-width:38ch}
+.tagline b{color:var(--fg1);font-weight:400}
+
+.kv{display:grid;grid-template-columns:12ch minmax(0,1fr);gap:.05em 1ch;align-content:start}
+.kv dt{color:var(--cyan)}
+.kv dd{margin:0;color:var(--fg);min-width:0;overflow-wrap:anywhere}
+.kv dd .m{color:var(--dim)}
+.rule{color:var(--bg3);white-space:pre;overflow:hidden;line-height:1.1}
+.userline{color:var(--yellow);margin-bottom:.2em}
+.userline .at{color:var(--dim)}
+.bar{display:inline-block;color:var(--bg3)}
+.bar i{font-style:normal;color:var(--green)}
+
+.motd{color:var(--fg);max-width:74ch}
+.motd .q{color:var(--orange)}
+.motd p{margin:0 0 .42em}
+.a-motd .pane-bd{padding:.2ch 1.4ch .4ch}
+.motd .sig{color:var(--dim)}
+.motd .box{color:var(--bg3);white-space:pre;overflow:hidden}
+
+table.commits{border-collapse:collapse;width:100%;font-size:12.8px}
+table.commits th{text-align:left;font-weight:400;color:var(--dim);padding:.1em 1.4ch .35em 0;
+  border-bottom:1px solid var(--bg3);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;
+  position:sticky;top:0;background:var(--bg)}
+table.commits td{padding:.12em 1.4ch .12em 0;white-space:nowrap;border-bottom:1px solid transparent}
+table.commits tr:hover td{background:var(--bg1)}
+table.commits td.msg{white-space:normal;color:var(--fg);width:99%}
+table.commits td.hash{color:var(--yellow)}
+table.commits td.repo{color:var(--cyan)}
+table.commits td.when{color:var(--dim)}
+table.commits td.churn{text-align:right}
+.chip{border:1px solid var(--bg3);padding:0 .6ch;color:var(--dim);font-size:11.5px}
+
+@media (max-width:1000px){
+  main.workspace{grid-template-columns:minmax(0,1fr);
+    grid-template-rows:repeat(4,min-content);
+    grid-template-areas:"logo" "info" "motd" "commits";
+    overflow:auto}
+  .workspace>*{border-right:0;min-height:auto}
+  .pane-bd{overflow:visible}
+  .logo-wrap{gap:1em;padding:.6em 0}
+  .a-commits .pane-bd{overflow-x:auto;overflow-y:visible}
+  table.commits{min-width:620px}
+  table.commits td.msg{white-space:nowrap}
+  table.commits th{position:static}
+}
+@media (max-width:620px){
+  body{font-size:12.5px}
+  .kv{grid-template-columns:10ch minmax(0,1fr)}
+  .seg.br,.seg.grow{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .cur{animation:none}
+  .rise,main.workspace{transition:none!important;opacity:1;transform:none}
+  #boot.done{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+
+<div class="shell">
+  <!-- ─────────────── tab bar / nav ─────────────── -->
+  <nav class="tabbar" aria-label="Primary">
+    <div class="brand"><i>◈</i> null.terminal</div>
+    <div class="tabs">
+      <a class="tab" href="./index.html" aria-current="page"><span class="k">1</span> shell</a>
+      <a class="tab" href="./projects.html"><span class="k">2</span> projects</a>
+      <a class="tab" href="./whoami.html"><span class="k">3</span> whoami</a>
+      <a class="tab" href="./logs.html"><span class="k">4</span> logs</a>
+      <a class="tab" href="./contact.html"><span class="k">5</span> contact</a>
+    </div>
+    <div class="tab tabfill" aria-hidden="true"></div>
+    <div class="tabmeta"><span class="load">▁▂▃▅▃▂▁</span> <span>0.41 0.38 0.29</span></div>
+  </nav>
+
+  <!-- ─────────────── boot sequence ─────────────── -->
+  <div id="boot" role="status" aria-live="polite" aria-label="System boot log">
+    <div id="bootlog"></div>
+    <div class="skip">press any key to skip</div>
+  </div>
+
+  <!-- ─────────────── workspace ─────────────── -->
+  <main class="workspace" id="ws">
+    <section class="pane a-logo rise" aria-labelledby="h-logo">
+      <header class="pane-hd"><span class="tt">┤</span><span class="nm" id="h-logo">neofetch</span><span class="tt">├</span><span class="fill"></span><span class="hint">1/4</span></header>
+      <div class="pane-bd">
+        <div class="logo-wrap">
+          <pre class="ascii" role="img" aria-label="ASCII wordmark reading null dot terminal">█▄   █ <span class="u">█    █ █      █     </span>
+█▀▄  █ <span class="u">█    █ █      █     </span>
+█  ▀▄█ <span class="u">█    █ █      █     </span>
+█   ▀█ <span class="u">█    █ █      █     </span>
+█    █ <span class="u">▀▄▄▄▄▀ ▀▄▄▄▄▄ ▀▄▄▄▄▄</span>
+<span class="sub">▄▄▄▄▄▄▄ .terminal ▄▄▄▄▄▄▄▄▄</span></pre>
+          <div class="swatch" aria-hidden="true">
+            <span class="c-rd">███</span><span class="c-or">███</span><span class="c-ye">███</span><span class="c-gr">███</span><span class="c-cy">███</span><span class="c-bl">███</span><span class="c-ma">███</span><span class="c-br">███</span>
+          </div>
+          <p class="tagline"><b>Iris Vanterpool.</b> I write the parts nobody sees: allocators, decoders, schedulers, and the eight hundred lines of glue between a socket and a screen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane a-info" aria-labelledby="h-info">
+      <header class="pane-hd"><span class="tt">┤</span><span class="nm" id="h-info">sysinfo</span><span class="tt">├</span><span class="fill"></span><span class="hint">read-only</span></header>
+      <div class="pane-bd">
+        <div class="userline">iris<span class="at">@</span>null <span class="c-dm">— session 3,114</span></div>
+        <div class="rule">────────────────────────────────────────────────────────────────</div>
+        <dl class="kv">
+          <dt>OS</dt><dd>NullOS 6.9.1-hardened <span class="m">x86_64</span></dd>
+          <dt>Host</dt><dd>ThinkPad X220 <span class="m">(recapped, 16G, coreboot)</span></dd>
+          <dt>Kernel</dt><dd>6.9.1-rt17 <span class="m">PREEMPT_RT</span></dd>
+          <dt>Uptime</dt><dd>11 years, 4 months, 2 days</dd>
+          <dt>Packages</dt><dd>812 <span class="m">(pacman)</span>, 41 <span class="m">(cargo)</span></dd>
+          <dt>Shell</dt><dd>zsh 5.9 <span class="m">— vi keybinds, no framework</span></dd>
+          <dt>WM</dt><dd>dwm 6.5 <span class="m">(11 patches, all mine)</span></dd>
+          <dt>Terminal</dt><dd>st 0.9.2 <span class="m">— 14px, no ligatures</span></dd>
+          <dt>Editor</dt><dd>vim 9.1 <span class="m">— 62-line vimrc</span></dd>
+          <dt>CPU</dt><dd>i7-2620M <span class="m">@ 3.40GHz (2C/4T)</span></dd>
+          <dt>Memory</dt><dd>3,241MiB / 15,872MiB</dd>
+          <dt>Languages</dt><dd>C · Rust · Zig · x86-64 asm · a little Forth</dd>
+          <dt>Role</dt><dd>Systems programmer &amp; reverse engineer</dd>
+          <dt>Currently</dt><dd>Runtime team, <span class="c-cy">Halide Compute</span> — Rotterdam</dd>
+          <dt>Locale</dt><dd>Rotterdam, NL <span class="m">(UTC+01:00)</span></dd>
+          <dt>Public key</dt><dd><span class="c-ma">7F2C 9A41 D0E8 BB13</span></dd>
+        </dl>
+        <div class="rule">────────────────────────────────────────────────────────────────</div>
+        <dl class="kv" style="margin-top:.4em">
+          <dt>Disk /</dt><dd><span class="bar">[<i id="d1">███████████████░░░░░░░░░</i>]</span> 61% <span class="m">of 480G</span></dd>
+          <dt>Battery</dt><dd><span class="bar">[<i class="c-ye" id="d2">████████████████████░░░░</i>]</span> 84% <span class="m">discharging</span></dd>
+          <dt>Load</dt><dd><span class="bar">[<i class="c-cy" id="d3">█████░░░░░░░░░░░░░░░░░░░</i>]</span> 0.41 <span class="m">1m avg</span></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="pane a-motd" aria-labelledby="h-motd">
+      <header class="pane-hd"><span class="tt">┤</span><span class="nm" id="h-motd">/etc/motd</span><span class="tt">├</span><span class="fill"></span><span class="hint">last edit 6d ago</span></header>
+      <div class="pane-bd">
+        <div class="motd">
+          <div class="box">╔════════════════════════════════════════════════════════╗</div>
+          <p style="margin-top:.5em">No dashboard, no analytics, no newsletter. Somewhere
+to put the things I take apart, and nothing else.</p>
+          <p><span class="q">"Every abstraction leaks. The job is deciding
+which drips you can live with."</span></p>
+          <p><span class="c-ye">projects</span> <span class="c-ye">whoami</span> <span class="c-ye">logs</span> <span class="c-ye">contact</span> — or press <span class="c-ma">1</span>–<span class="c-ma">5</span>.</p>
+          <p class="sig">— iris, 14:02, a Tuesday, mildly caffeinated <span class="cur"></span></p>
+          <div class="box">╚════════════════════════════════════════════════════════╝</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane a-commits" aria-labelledby="h-commits">
+      <header class="pane-hd"><span class="tt">┤</span><span class="nm" id="h-commits">git log --all --oneline</span><span class="tt">├</span><span class="fill"></span><span class="hint">▐░ scroll</span></header>
+      <div class="pane-bd">
+        <table class="commits">
+          <caption class="sr-only" style="position:absolute;left:-9999px">Recent commits across all repositories</caption>
+          <thead><tr><th scope="col">hash</th><th scope="col">when</th><th scope="col">repo</th><th scope="col">message</th><th scope="col">churn</th></tr></thead>
+          <tbody>
+            <tr><td class="hash">a91f3ce</td><td class="when">4 min ago</td><td class="repo">slabcake</td><td class="msg">fix: return remote frees to the owning arena instead of leaking them</td><td class="churn"><span class="c-gr">+118</span> <span class="c-rd">−204</span></td></tr>
+            <tr><td class="hash">2d70b84</td><td class="when">2 h ago</td><td class="repo">cinder-vm</td><td class="msg">perf: fuse LD_CONST/ADD into a superinstruction, 9% on the fib bench</td><td class="churn"><span class="c-gr">+96</span> <span class="c-rd">−31</span></td></tr>
+            <tr><td class="hash">7bc0119</td><td class="when">9 h ago</td><td class="repo">gridiron</td><td class="msg">gamma-correct the coverage blend; stems stop looking anaemic</td><td class="churn"><span class="c-gr">+44</span> <span class="c-rd">−19</span></td></tr>
+            <tr><td class="hash">c34ae0d</td><td class="when">yesterday</td><td class="repo">tapwire</td><td class="msg">ring buffer: drop the mutex, one producer was always enough</td><td class="churn"><span class="c-gr">+61</span> <span class="c-rd">−140</span></td></tr>
+            <tr><td class="hash">18ff7a2</td><td class="when">yesterday</td><td class="repo">hexpanse</td><td class="msg">feat: structure overlay reads a .ksy subset, finally</td><td class="churn"><span class="c-gr">+412</span> <span class="c-rd">−7</span></td></tr>
+            <tr><td class="hash">e05b6da</td><td class="when">2 d ago</td><td class="repo">unwind-dw</td><td class="msg">handle DW_CFA_val_expression without pretending it is a register</td><td class="churn"><span class="c-gr">+73</span> <span class="c-rd">−12</span></td></tr>
+            <tr><td class="hash">4a2c8f1</td><td class="when">3 d ago</td><td class="repo">ttyforge</td><td class="msg">wcwidth for emoji ZWJ sequences; my terminal no longer eats cats</td><td class="churn"><span class="c-gr">+205</span> <span class="c-rd">−88</span></td></tr>
+            <tr><td class="hash">9df6b30</td><td class="when">4 d ago</td><td class="repo">nullfs</td><td class="msg">chunker: content-defined boundaries via a 48-byte gear hash</td><td class="churn"><span class="c-gr">+167</span> <span class="c-rd">−53</span></td></tr>
+            <tr><td class="hash">b6e1055</td><td class="when">5 d ago</td><td class="repo">slabcake</td><td class="msg">docs: explain why the 3rd size class is 112 and not 128</td><td class="churn"><span class="c-gr">+38</span> <span class="c-rd">−2</span></td></tr>
+            <tr><td class="hash">f0aa947</td><td class="when">6 d ago</td><td class="repo">cinder-vm</td><td class="msg">revert "computed goto everywhere" — MSVC exists, apparently</td><td class="churn"><span class="c-gr">+29</span> <span class="c-rd">−311</span></td></tr>
+            <tr><td class="hash">55c9db8</td><td class="when">1 w ago</td><td class="repo">gridiron</td><td class="msg">cache atlas rows by (glyph, subpixel offset) — 4× on scroll</td><td class="churn"><span class="c-gr">+188</span> <span class="c-rd">−64</span></td></tr>
+            <tr><td class="hash">31b4e7a</td><td class="when">1 w ago</td><td class="repo">tapwire</td><td class="msg">BPF: reject filters that can loop; add fuzz corpus from pcaps</td><td class="churn"><span class="c-gr">+96</span> <span class="c-rd">−18</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─────────────── status bar ─────────────── -->
+  <footer class="statusbar">
+    <span class="seg mode">SHELL</span>
+    <span class="seg file">~/.motd</span>
+    <span class="seg br">⑂ main</span>
+    <span class="seg grow" id="sbmsg">"~/.motd" 14L, 612B — 12 repos tracked, 4 dirty</span>
+    <span class="seg pos" id="sbpos">utf-8[unix]</span>
+    <span class="seg pos">1:1</span>
+    <span class="seg clock" id="sbclock">00:00:00</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── clock in the status bar (every page) ── */
+  var clk = document.getElementById('sbclock');
+  function tick(){
+    var d = new Date(), p = function(n){return String(n).padStart(2,'0')};
+    clk.textContent = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ── global tab hotkeys 1-5 ── */
+  var ROUTES = ['index.html','projects.html','whoami.html','logs.html','contact.html'];
+  document.addEventListener('keydown', function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var t = e.target;
+    if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if(e.key >= '1' && e.key <= '5'){ location.href = './' + ROUTES[+e.key - 1]; }
+  });
+
+  /* ── boot sequence ── */
+  var log = document.getElementById('bootlog'),
+      boot = document.getElementById('boot'),
+      ws = document.getElementById('ws');
+
+  var L = [
+    [['[    0.000000] ','ts'],['NullOS 6.9.1-hardened (iris@null) #241 SMP PREEMPT_RT']],
+    [['[    0.000188] ','ts'],['Command line: root=/dev/nvme0n1p2 ro quiet coffee=black']],
+    [['[    0.003417] ','ts'],['Memory: 15872M/16384M available (reserved 512M)']],
+    [['[    0.011902] ','ts'],['CPU0: Intel(R) Core(TM) i7-2620M @ 3.40GHz microcode 0x2f']],
+    [['[    0.024810] ','ts'],['ACPI: thermal zone TZ0 at 41.0 C — fan is, for now, quiet']],
+    [['[    0.117043] ','ts'],['nvme nvme0: 480GB, firmware 3B2QGXA7, 4 queues']],
+    [['[    0.204551] ','ts'],['random: crng init done — entropy sourced from keystrokes']],
+    [['[  OK  ] ','ok'],['Mounted '],['/dev/nvme0n1p2','cy'],[' on / (ext4, noatime)']],
+    [['[  OK  ] ','ok'],['Started '],['tapwire.socket','cy'],[' — packet capture listener']],
+    [['[  OK  ] ','ok'],['Reached target '],['multi-user.target','cy']],
+    [['[  OK  ] ','ok'],['Loaded '],['12','ye'],[' repositories, '],['4','ye'],[' with uncommitted work']],
+    [['[ WARN ] ','fail'],['inbox: '],['31','ye'],[' unread — triage deferred to never']],
+    [['[  OK  ] ','ok'],['Started '],['motd-generator.service','cy']],
+    [['[    1.884120] ','ts'],['null.terminal: attaching tty1 to /dev/browser']],
+    [['[    1.902003] ','ts'],['handing control to userspace…']]
+  ];
+
+  function finish(){
+    boot.classList.add('done');
+    setTimeout(function(){ boot.remove(); }, RM ? 0 : 340);
+    ws.classList.add('up');
+  }
+
+  if(RM){
+    L.forEach(function(line){
+      var d = document.createElement('div'); d.className='l';
+      line.forEach(function(seg){
+        var s = document.createElement('span'); if(seg[1]) s.className = seg[1];
+        s.textContent = seg[0]; d.appendChild(s);
+      });
+      log.appendChild(d);
+    });
+    finish();
+  } else {
+    var li = 0, si = 0, ci = 0, cur = null, span = null, skipped = false;
+    function dumpRest(){
+      if(cur){ cur.remove(); cur = null; }
+      for(; li < L.length; li++){
+        var d = document.createElement('div'); d.className='l';
+        L[li].forEach(function(seg){
+          var s = document.createElement('span'); if(seg[1]) s.className = seg[1];
+          s.textContent = seg[0];
+          d.appendChild(s);
+        });
+        log.appendChild(d);
+      }
+      finish();
+    }
+    function step(){
+      if(skipped) return;
+      if(li >= L.length){ setTimeout(finish, 280); return; }
+      if(!cur){ cur = document.createElement('div'); cur.className='l'; cur._i = li; log.appendChild(cur); si=0; ci=0; span=null; }
+      var segs = L[li];
+      if(si >= segs.length){ cur = null; li++; setTimeout(step, 34); return; }
+      if(!span){ span = document.createElement('span'); if(segs[si][1]) span.className = segs[si][1]; cur.appendChild(span); }
+      var txt = segs[si][0];
+      span.textContent = txt.slice(0, ++ci);
+      if(ci >= txt.length){ si++; ci=0; span=null; }
+      setTimeout(step, 2.4);
+    }
+    step();
+    var skip = function(){ if(skipped) return; skipped = true; dumpRest(); };
+    document.addEventListener('keydown', skip, {once:true});
+    document.addEventListener('pointerdown', skip, {once:true});
+    setTimeout(function(){ if(!skipped && li < L.length){ skipped = true; dumpRest(); } }, 6500);
+  }
+
+  /* ── live-ish meters in the sysinfo pane ── */
+  var d3 = document.getElementById('d3'), msg = document.getElementById('sbmsg');
+  var MSGS = [
+    '"~/.motd" 14L, 612B — 12 repos tracked, 4 dirty',
+    'tapwire: 1,204 pkts captured on wlan0 since login',
+    'slabcake: fuzz run 88,412 execs, 0 crashes, 2 timeouts',
+    'reminder: the 112-byte size class is load-bearing, do not touch'
+  ], mi = 0;
+  if(!RM){
+    setInterval(function(){
+      var n = 3 + Math.floor(Math.random()*7);
+      d3.textContent = '█'.repeat(n) + '░'.repeat(24-n);
+    }, 2400);
+    setInterval(function(){ mi = (mi+1) % MSGS.length; msg.textContent = MSGS[mi]; }, 7000);
+  }
+})();
+</script>
+</body>
+</html>

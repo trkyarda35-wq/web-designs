@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tsukikage 月影 — a nine-room ryokan in the Hida mountains</title>
+<meta name="description" content="Tsukikage is a nine-room ryokan with private onsen in the Hida mountains of Gifu. Paper, ink, water, silence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────── tokens ─────────── */
+:root{
+  --washi:#f7f4ee;
+  --washi-2:#f1ece3;
+  --sumi:#1c1a17;
+  --ink-80:rgba(28,26,23,.80);
+  --ink-62:rgba(28,26,23,.62);
+  --ink-42:rgba(28,26,23,.42);
+  --ink-26:rgba(28,26,23,.26);
+  --rule:rgba(28,26,23,.15);
+  --indigo:#2c3e57;
+  --persimmon:#c1502e;
+  --serif:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',Georgia,'Times New Roman',serif;
+  --sans:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --e:cubic-bezier(.19,1,.22,1);
+  --d:1100ms;
+  --gut:clamp(20px,7vw,132px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--washi);color:var(--sumi);
+  font-family:var(--serif);font-size:15px;line-height:2.05;
+  font-feature-settings:"palt" 1;letter-spacing:.01em;
+  overflow-x:hidden;
+}
+/* washi fibre */
+body::before{
+  content:"";position:fixed;inset:0;z-index:9;pointer-events:none;
+  opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.4;
+  background:
+    repeating-linear-gradient(96deg,transparent 0 5px,rgba(28,26,23,.014) 5px 6px),
+    repeating-linear-gradient(3deg,transparent 0 11px,rgba(28,26,23,.010) 11px 12px);
+}
+::selection{background:rgba(193,80,46,.16);color:var(--sumi)}
+:focus-visible{outline:1px solid var(--persimmon);outline-offset:5px}
+img,svg{max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,figure,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--washi)}
+::-webkit-scrollbar-thumb{background:rgba(28,26,23,.16)}
+::-webkit-scrollbar-thumb:hover{background:rgba(28,26,23,.3)}
+
+/* ─────────── shared chrome ─────────── */
+.mono{font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;line-height:1.9}
+.vtxt{writing-mode:vertical-rl;text-orientation:mixed}
+
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px var(--gut) 20px;
+  background:linear-gradient(var(--washi) 58%,rgba(247,244,238,0));
+  transition:opacity 800ms var(--e);
+}
+.nav__mark{display:flex;align-items:baseline;gap:11px}
+.nav__mark b{font-family:var(--serif);font-weight:500;font-size:17px;letter-spacing:.34em}
+.nav__mark span{color:var(--ink-42)}
+.nav__links{display:flex;gap:clamp(14px,2.4vw,34px);align-items:center}
+.nav__links a{color:var(--ink-62);position:relative;padding-bottom:3px;transition:color 600ms var(--e)}
+.nav__links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sumi);
+  transform:scaleX(0);transform-origin:right;transition:transform 800ms var(--e);
+}
+.nav__links a:hover{color:var(--sumi)}
+.nav__links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav__links a[aria-current="page"]{color:var(--sumi)}
+.nav__links a[aria-current="page"]::after{transform:scaleX(1);background:var(--persimmon)}
+
+.rail{
+  position:fixed;top:0;bottom:0;left:max(14px,calc(var(--gut) * .28));z-index:20;
+  display:flex;align-items:center;pointer-events:none;
+}
+.rail p{
+  writing-mode:vertical-rl;font-size:12px;letter-spacing:.42em;color:var(--ink-26);
+  line-height:1;font-weight:400;
+}
+@media (max-width:900px){.rail{display:none}}
+
+.foot{
+  border-top:1px solid var(--rule);margin-top:clamp(90px,16vh,190px);
+  padding:clamp(48px,8vh,96px) var(--gut) 54px;
+}
+.foot__grid{display:grid;gap:clamp(30px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:start}
+.foot h4{font-family:var(--sans);font-weight:400;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-42);margin-bottom:16px}
+.foot li{font-size:14px;color:var(--ink-80)}
+.foot__mark{display:flex;gap:14px;align-items:flex-start}
+.foot__mark .k{font-size:26px;letter-spacing:.2em;writing-mode:vertical-rl;line-height:1}
+.foot__base{
+  margin-top:clamp(44px,7vh,86px);padding-top:20px;border-top:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;color:var(--ink-42);
+}
+.seigaiha{display:block;width:100%;height:52px;margin-top:34px;opacity:.5}
+
+/* reveals */
+.rv{opacity:0;transform:translateY(22px);transition:opacity 1400ms var(--e),transform 1400ms var(--e)}
+.rv.in{opacity:1;transform:none}
+.rvd1{transition-delay:180ms}.rvd2{transition-delay:360ms}.rvd3{transition-delay:540ms}.rvd4{transition-delay:720ms}
+
+/* ─────────── hero ─────────── */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-rows:1fr auto;overflow:hidden}
+.hero__ink{position:absolute;inset:0;z-index:0}
+.hero__ink svg{position:absolute;inset:0;width:100%;height:100%}
+.wash{opacity:0;transition:opacity 2600ms var(--e),transform 2600ms var(--e);transform:translateY(26px)}
+.loaded .wash{opacity:1;transform:none}
+.loaded .w1{transition-delay:300ms}
+.loaded .w2{transition-delay:800ms}
+.loaded .w3{transition-delay:1300ms}
+.loaded .w4{transition-delay:1750ms}
+.moon{opacity:0;transform:translateY(46px);transition:opacity 3000ms var(--e),transform 3000ms var(--e);transition-delay:200ms}
+.loaded .moon{opacity:1;transform:none}
+
+.hero__inner{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:center;
+  padding:132px var(--gut) 40px;
+}
+.title{display:flex;gap:clamp(18px,4vw,48px);align-items:flex-start}
+.title__k{
+  writing-mode:vertical-rl;font-weight:500;line-height:1.02;
+  font-size:clamp(64px,13.5vw,168px);letter-spacing:.06em;
+}
+.title__k span{display:inline-block;opacity:0;transform:translateY(-38px);
+  transition:opacity 1600ms var(--e),transform 1600ms var(--e)}
+.loaded .title__k span{opacity:1;transform:none}
+.loaded .title__k span:nth-child(2){transition-delay:420ms}
+.title__side{padding-top:clamp(8px,3vw,32px);max-width:23ch}
+.title__side .lat{
+  font-family:var(--sans);font-weight:300;font-size:11px;letter-spacing:.44em;
+  text-transform:uppercase;color:var(--ink-62);
+}
+.title__side .sub{margin-top:26px;font-size:14.5px;line-height:2.3;color:var(--ink-80)}
+.title__side .loc{margin-top:30px;color:var(--ink-42)}
+
+.hero__base{
+  position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:18px 40px;
+  align-items:flex-end;justify-content:space-between;
+  padding:0 var(--gut) 34px;
+}
+.scrollcue{display:flex;align-items:center;gap:12px;color:var(--ink-42)}
+.scrollcue i{display:block;width:1px;height:52px;background:linear-gradient(var(--ink-26),transparent);position:relative;overflow:hidden}
+.scrollcue i::after{content:"";position:absolute;inset:0;background:var(--sumi);animation:drip 3400ms var(--e) infinite}
+@keyframes drip{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+
+/* ─────────── seasonal ─────────── */
+.season{
+  padding:clamp(110px,20vh,240px) var(--gut) 0;
+  display:grid;gap:clamp(28px,5vw,70px);
+  grid-template-columns:minmax(0,auto) minmax(0,1fr);
+  align-items:start;
+}
+.season__k{
+  writing-mode:vertical-rl;font-size:clamp(30px,5.4vw,58px);letter-spacing:.22em;
+  line-height:1.1;color:var(--indigo);font-weight:500;
+}
+.season__body{max-width:52ch;padding-top:8px}
+.season__no{color:var(--persimmon);font-family:var(--sans);font-weight:400;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase}
+.season__t{margin-top:18px;font-size:clamp(21px,3vw,29px);line-height:1.72;font-weight:400}
+.season__p{margin-top:26px;color:var(--ink-62);font-size:14.5px;line-height:2.35}
+.season__meta{margin-top:40px;display:grid;gap:0;border-top:1px solid var(--rule);max-width:430px}
+.season__meta div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.season__meta dt{color:var(--ink-42);font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+.season__meta dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+
+/* ─────────── statements ─────────── */
+.statements{margin-top:clamp(80px,14vh,170px)}
+.st{
+  min-height:88svh;display:grid;align-content:center;
+  padding:clamp(60px,10vh,120px) var(--gut);
+  border-top:1px solid var(--rule);
+}
+.st__no{display:flex;align-items:center;gap:16px;color:var(--ink-42);margin-bottom:clamp(30px,6vh,64px)}
+.st__no b{font-family:var(--sans);font-weight:400;font-size:10.5px;letter-spacing:.26em}
+.st__no i{display:block;width:clamp(30px,7vw,86px);height:1px;background:var(--ink-26)}
+.st h2{
+  font-weight:400;font-size:clamp(27px,5.2vw,62px);line-height:1.5;letter-spacing:-.005em;
+  max-width:17ch;
+}
+.st h2 em{font-style:normal;color:var(--indigo)}
+.st__tail{
+  margin-top:clamp(34px,6vh,72px);display:grid;gap:clamp(22px,4vw,56px);
+  grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
+  width:100%;max-width:1000px;
+}
+.st__tail p{color:var(--ink-62);font-size:14px;line-height:2.3}
+/* alignment is done inside the items, never with justify-items —
+   that would size each item to max-content and burst the viewport */
+.st--b{text-align:right}
+.st--b h2{margin-left:auto}
+.st--b .st__no{flex-direction:row-reverse}
+.st--b .st__tail{margin-left:auto;text-align:left}
+.st--c{text-align:center}
+.st--c .st__no{justify-content:center}
+.st--c h2{max-width:20ch;margin-left:auto;margin-right:auto}
+.st--c .st__tail{margin-left:auto;margin-right:auto}
+.st__jp{writing-mode:vertical-rl;letter-spacing:.34em;color:var(--ink-26);font-size:12px;height:150px;margin-bottom:26px}
+.st--c .st__jp{margin:0 auto 26px}
+
+/* closing */
+.close{padding:clamp(80px,14vh,170px) var(--gut) 0;border-top:1px solid var(--rule);text-align:center}
+.close .big{font-size:clamp(34px,8vw,96px);line-height:1.25;font-weight:400;letter-spacing:.02em}
+.close .big b{font-weight:400;color:var(--persimmon)}
+.close p{margin:34px auto 0;max-width:44ch;color:var(--ink-62);font-size:14px}
+.enq{
+  display:inline-flex;align-items:center;gap:14px;margin-top:46px;
+  padding-bottom:7px;border-bottom:1px solid var(--sumi);
+  font-family:var(--sans);font-weight:400;font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+}
+.enq i{display:block;width:26px;height:1px;background:var(--sumi);transition:width 900ms var(--e)}
+.enq:hover i{width:52px}
+
+@media (max-width:760px){
+  .season{grid-template-columns:1fr}
+  .season__k{writing-mode:horizontal-tb;letter-spacing:.12em}
+  .title{flex-direction:row}
+  .title__side{max-width:16ch}
+}
+@media (max-width:620px){
+  .nav{gap:10px;padding:18px var(--gut) 16px}
+  .nav__mark{flex-direction:column;gap:2px}
+  .nav__links{gap:10px;flex:1;justify-content:flex-end;min-width:0}
+  .nav__links a{font-size:9.5px;letter-spacing:.1em}
+  .hero__inner{padding-top:118px}
+  .hero__base{flex-direction:column;align-items:flex-start}
+  .hero__base p{text-align:left!important}
+  .st h2{max-width:none}
+  .st--b,.st--b .st__tail{text-align:left}
+  .st--b .st__no{flex-direction:row}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary">
+  <a class="nav__mark" href="./index.html"><b>月影</b><span class="mono">Tsukikage</span></a>
+  <div class="nav__links mono">
+    <a href="./index.html" aria-current="page">Ryokan</a>
+    <a href="./rooms.html">Rooms</a>
+    <a href="./onsen.html">Onsen</a>
+    <a href="./kaiseki.html">Kaiseki</a>
+    <a href="./access.html">Access</a>
+  </div>
+</nav>
+
+<div class="rail" aria-hidden="true"><p>山あいの九室　湯の宿</p></div>
+
+<main id="main">
+
+  <!-- ═══════════ hero ═══════════ -->
+  <header class="hero">
+    <div class="hero__ink" aria-hidden="true">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ink-wash drawing of the Hida mountains beneath a rising moon">
+        <defs>
+          <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2c3e57" stop-opacity=".26"/>
+            <stop offset="1" stop-color="#2c3e57" stop-opacity=".02"/>
+          </linearGradient>
+          <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2c3e57" stop-opacity=".40"/>
+            <stop offset="1" stop-color="#2c3e57" stop-opacity=".05"/>
+          </linearGradient>
+          <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1c1a17" stop-opacity=".52"/>
+            <stop offset="1" stop-color="#1c1a17" stop-opacity=".10"/>
+          </linearGradient>
+          <radialGradient id="gMoon" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#1c1a17" stop-opacity=".10"/>
+            <stop offset=".72" stop-color="#1c1a17" stop-opacity=".05"/>
+            <stop offset="1" stop-color="#1c1a17" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="fWash" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="7"/>
+          </filter>
+          <filter id="fSoft" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.2"/>
+          </filter>
+        </defs>
+
+        <g class="moon">
+          <circle cx="1218" cy="228" r="196" fill="url(#gMoon)"/>
+          <circle cx="1218" cy="228" r="88" fill="none" stroke="#1c1a17" stroke-opacity=".22" stroke-width="1"/>
+          <circle cx="1218" cy="228" r="88" fill="#f7f4ee" fill-opacity=".55"/>
+        </g>
+
+        <!-- far ridge -->
+        <g class="wash w1" filter="url(#fWash)">
+          <path d="M-40 640 L180 470 L300 545 L470 400 L610 520 L760 415 L900 540 L1060 455 L1240 575 L1420 470 L1640 600 L1640 900 L-40 900 Z" fill="url(#gFar)"/>
+        </g>
+        <!-- mid ridge -->
+        <g class="wash w2" filter="url(#fSoft)">
+          <path d="M-40 720 L140 600 L268 660 L430 540 L560 632 L700 566 L860 676 L1010 600 L1180 700 L1370 604 L1640 716 L1640 900 L-40 900 Z" fill="url(#gMid)"/>
+          <path d="M430 540 L470 578 L500 560 L560 632" fill="none" stroke="#f7f4ee" stroke-opacity=".5" stroke-width="2"/>
+        </g>
+        <!-- near ridge -->
+        <g class="wash w3">
+          <path d="M-40 812 L170 736 L340 792 L520 712 L700 800 L880 738 L1080 812 L1300 742 L1640 820 L1640 900 L-40 900 Z" fill="url(#gNear)"/>
+        </g>
+        <!-- valley mist -->
+        <g class="wash w4" filter="url(#fWash)" opacity=".7">
+          <ellipse cx="700" cy="770" rx="620" ry="26" fill="#f7f4ee"/>
+          <ellipse cx="1180" cy="806" rx="420" ry="18" fill="#f7f4ee"/>
+        </g>
+        <!-- a lone pine -->
+        <g class="wash w4" stroke="#1c1a17" stroke-opacity=".5" fill="none" stroke-width="1.4">
+          <path d="M262 862 L262 792"/>
+          <path d="M262 806 L222 786 M262 806 L302 788 M262 828 L228 812 M262 828 L296 814 M262 792 L238 776 M262 792 L286 778"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hero__inner">
+      <div class="title">
+        <h1 class="title__k" aria-label="Tsukikage"><span>月</span><span>影</span></h1>
+        <div class="title__side">
+          <p class="lat">Tsukikage&nbsp;·&nbsp;Ryokan</p>
+          <p class="sub">Nine rooms in a fold of the Hida mountains. Hot water from the rock beneath. A single meal, served twice a day, made from what the valley is doing this week.</p>
+          <p class="loc mono">Gifu — 36.2° N&nbsp;·&nbsp;est. 1911</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__base">
+      <div class="scrollcue mono"><i aria-hidden="true"></i><span>Scroll</span></div>
+      <p class="mono" style="color:var(--ink-42);text-align:right">Nine rooms&nbsp;·&nbsp;Six with private rotenburo<br>Two seatings&nbsp;·&nbsp;No televisions</p>
+    </div>
+  </header>
+
+  <!-- ═══════════ season ═══════════ -->
+  <section class="season" aria-labelledby="season-h">
+    <p class="season__k rv">白露</p>
+    <div class="season__body">
+      <p class="season__no rv">Sekki 15 of 24 — current</p>
+      <h2 class="season__t rv rvd1" id="season-h">Hakuro. White dew settles on the grass and does not lift until the sun clears the eastern ridge.</h2>
+      <p class="season__p rv rvd2">The valley has turned. Mornings arrive at nine degrees and the cedar shade holds frost-cold air until noon. Matsutake are coming up on the north slope above the shrine, three weeks early this year. The river is low and clear enough to count the stones. In the kitchen, Ogawa has begun the chestnut work: peeling, soaking, peeling again, four days before a single one reaches a bowl.</p>
+      <dl class="season__meta rv rvd3">
+        <div><dt>Today</dt><dd>4 September 2026</dd></div>
+        <div><dt>Valley temperature</dt><dd>9° — 21°C</dd></div>
+        <div><dt>Source temperature</dt><dd>42.4°C</dd></div>
+        <div><dt>First frost, expected</dt><dd>28 October</dd></div>
+        <div><dt>Rooms open this month</dt><dd>Four of nine</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ═══════════ statements ═══════════ -->
+  <section class="statements" aria-label="What the house is">
+
+    <article class="st">
+      <div class="st__no"><b class="mono">One</b><i aria-hidden="true"></i><span class="mono">間 — Ma</span></div>
+      <h2 class="rv">A room is mostly the <em>space</em> nobody has put anything into.</h2>
+      <div class="st__tail">
+        <p class="rv rvd1">Each of the nine rooms holds a low table, a scroll, a vase with whatever was cut that morning, and nothing else until you ask. The futon is laid while you bathe and taken up while you eat. You will never see the house working.</p>
+        <p class="rv rvd2">Walls are cedar and paper. Sound travels as a courtesy, not as a fact — we ask for quiet after ten and the valley enforces it better than we could.</p>
+      </div>
+    </article>
+
+    <article class="st st--b">
+      <div class="st__no"><b class="mono">Two</b><i aria-hidden="true"></i><span class="mono">湯 — Yu</span></div>
+      <h2 class="rv">The water was here <em>eleven thousand years</em> before the house was.</h2>
+      <div class="st__tail">
+        <p class="rv rvd1">Sodium bicarbonate, pH 8.2, arriving at 42.4°C from a fissure 190 metres below the bath floor. It is not heated, not cooled, not recirculated and not chlorinated. It runs through, and then it runs out into the stream.</p>
+        <p class="rv rvd2">Two communal baths — one indoor, one cut into the rock outside — swap between men and women at four in the morning. Six rooms have their own rotenburo on their own veranda, fed from the same line.</p>
+      </div>
+    </article>
+
+    <article class="st st--c">
+      <p class="st__jp" aria-hidden="true">一期一会</p>
+      <div class="st__no"><b class="mono">Three</b><i aria-hidden="true"></i><span class="mono">食 — Shoku</span></div>
+      <h2 class="rv">Nine courses, cooked by <em>four people</em>, for eighteen guests at most.</h2>
+      <div class="st__tail" style="grid-template-columns:minmax(0,1fr);max-width:60ch">
+        <p class="rv rvd1">The menu is written on the morning of the day it is served. It cannot be requested in advance because it does not exist in advance. Tell us what you cannot eat when you book and we will build around it without mentioning it again.</p>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ═══════════ close ═══════════ -->
+  <section class="close">
+    <p class="big rv">Nine rooms.<br>One valley.<br><b>No hurry.</b></p>
+    <p class="rv rvd1">We take bookings ninety days ahead and we answer every enquiry by hand, usually within two days. There is no instant confirmation because there is no instant anything here.</p>
+    <p><a class="enq rv rvd2" href="./access.html"><span>Enquire about a stay</span><i aria-hidden="true"></i></a></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__grid">
+    <div class="foot__mark">
+      <p class="k">月影</p>
+      <div>
+        <p class="mono" style="color:var(--ink-42)">Tsukikage Ryokan</p>
+        <p style="font-size:14px;margin-top:10px;color:var(--ink-80);max-width:24ch">Kamitakara, Takayama-shi, Gifu 506-1421</p>
+      </div>
+    </div>
+    <div>
+      <h4>Pages</h4>
+      <ul>
+        <li><a href="./index.html">The ryokan</a></li>
+        <li><a href="./rooms.html">Nine rooms</a></li>
+        <li><a href="./onsen.html">The springs</a></li>
+        <li><a href="./kaiseki.html">Autumn kaiseki</a></li>
+        <li><a href="./access.html">Access &amp; enquiry</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>House</h4>
+      <ul>
+        <li>Check-in 15:00 — 17:30</li>
+        <li>Dinner 18:00 or 19:30</li>
+        <li>Quiet hours from 22:00</li>
+        <li>Check-out 10:30</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Enquiries</h4>
+      <ul>
+        <li>+81 578 89 0119</li>
+        <li>tomari@tsukikage.example</li>
+        <li style="color:var(--ink-42);margin-top:10px">Answered 09:00–17:00 JST</li>
+      </ul>
+    </div>
+  </div>
+
+  <svg class="seigaiha" viewBox="0 0 480 52" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="sg" width="40" height="20" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#2c3e57" stroke-opacity=".38" stroke-width=".9">
+          <circle cx="20" cy="20" r="19"/><circle cx="20" cy="20" r="13.5"/>
+          <circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="3"/>
+          <circle cx="0" cy="20" r="19"/><circle cx="0" cy="20" r="13.5"/>
+          <circle cx="0" cy="20" r="8"/><circle cx="0" cy="20" r="3"/>
+          <circle cx="40" cy="20" r="19"/><circle cx="40" cy="20" r="13.5"/>
+          <circle cx="40" cy="20" r="8"/><circle cx="40" cy="20" r="3"/>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="480" height="52" fill="url(#sg)"/>
+  </svg>
+
+  <div class="foot__base mono">
+    <span>© 2026 Tsukikage — 月影旅館</span>
+    <span>Registered lodging 岐阜 第 41-08 号</span>
+    <span>Paper, ink, water, silence</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* hero reveal */
+  requestAnimationFrame(function(){
+    setTimeout(function(){ document.body.classList.add('loaded'); }, 90);
+  });
+
+  /* scroll reveals */
+  var items = document.querySelectorAll('.rv');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function(n){ n.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -12% 0px', threshold:0.12});
+    items.forEach(function(n){ io.observe(n); });
+  }
+
+  /* slow parallax on the ink layers + moon rise */
+  var layers = [
+    {el:document.querySelector('.w1'), k:0.055},
+    {el:document.querySelector('.w2'), k:0.085},
+    {el:document.querySelector('.w3'), k:0.13},
+    {el:document.querySelector('.moon'), k:-0.10}
+  ].filter(function(l){ return l.el; });
+
+  var hero = document.querySelector('.hero'), ticking = false;
+  function frame(){
+    ticking = false;
+    var y = window.scrollY || 0;
+    if (y > window.innerHeight * 1.2) return;
+    layers.forEach(function(l){
+      l.el.style.transform = 'translate3d(0,' + (y * l.k).toFixed(2) + 'px,0)';
+    });
+    if (hero) hero.style.setProperty('--p', (y / window.innerHeight).toFixed(3));
+  }
+  if (!reduce) {
+    window.addEventListener('scroll', function(){
+      if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+    }, {passive:true});
+  }
+
+  /* nav fades while the hero title is on screen being read */
+  var nav = document.querySelector('.nav');
+  var last = 0;
+  window.addEventListener('scroll', function(){
+    var y = window.scrollY;
+    if (nav) nav.style.opacity = (y > 90 && y > last) ? '0.35' : '1';
+    last = y;
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmission log — Kepler Drift Survey</title>
+<meta name="description" content="Mission log timeline for the Kepler Drift Survey and a decoder panel that resolves recovered transmissions out of noise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300;400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060a; --ink:#cad4de; --ink2:#8b98a5; --dim:#54626f; --faint:#2c3540;
+  --cy:#63f2e0; --am:#ffb347; --red:#ff6b5f; --line:#141a22; --line2:#212a34;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --grot:"Space Grotesk", "JetBrains Mono", system-ui, sans-serif;
+  --rail:264px;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--mono); font-size:13px; font-weight:300; line-height:1.55; overflow-x:hidden}
+::selection{background:var(--am); color:#140c02}
+h1,h2,h3{margin:0; font-weight:400} p{margin:0}
+.vignette{position:fixed; inset:0; z-index:1; pointer-events:none;
+  background:radial-gradient(130% 100% at 50% 34%, rgba(0,0,0,0) 40%, rgba(0,0,0,.52) 80%, rgba(0,0,0,.92) 100%)}
+.scan{position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.34;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.028) 0 1px, transparent 1px 3px)}
+.rail{position:fixed; top:0; left:0; bottom:0; width:var(--rail); z-index:20; border-right:1px solid var(--line2);
+  background:linear-gradient(180deg,#070910,#05060a 60%); display:flex; flex-direction:column; padding:18px 0 0}
+.brand{padding:0 16px 14px; border-bottom:1px solid var(--line2)}
+.brand .t1{font-size:12px; letter-spacing:.3em; margin-top:9px}
+.brand .t2{font-size:9.5px; letter-spacing:.2em; color:var(--dim); margin-top:3px}
+.railmeta{padding:12px 16px; border-bottom:1px solid var(--line); font-size:10px; color:var(--dim)}
+.railmeta dl{margin:0; display:grid; grid-template-columns:1fr auto; gap:4px 8px}
+.railmeta dt{color:var(--faint); text-transform:uppercase; letter-spacing:.16em}
+.railmeta dd{margin:0; color:var(--ink2); text-align:right; font-variant-numeric:tabular-nums}
+nav.mainnav{padding:10px 0; border-bottom:1px solid var(--line)}
+nav.mainnav a{display:flex; gap:10px; padding:8px 16px; text-decoration:none; font-size:11px;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--ink2); border-left:2px solid transparent; transition:.15s}
+nav.mainnav a .idx{font-size:9px; color:var(--faint)}
+nav.mainnav a:hover{background:#0b1017; color:var(--cy)}
+nav.mainnav a.on{color:var(--cy); border-left-color:var(--cy); background:#080e14}
+.railscroll{overflow-y:auto; flex:1}
+.railfoot{border-top:1px solid var(--line2); padding:10px 16px; font-size:9.5px; letter-spacing:.14em; color:var(--faint)}
+.led{display:inline-block; width:6px; height:6px; background:var(--cy); margin-right:6px; box-shadow:0 0 8px var(--cy)}
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{outline:1px solid var(--cy); outline-offset:2px}
+.mobar{display:none; position:sticky; top:0; z-index:30; background:#05060ae6; border-bottom:1px solid var(--line2);
+  padding:9px 14px; align-items:center; justify-content:space-between}
+.mobar b{font-size:11px; letter-spacing:.26em; font-weight:400}
+.hamb{background:transparent; border:1px solid var(--line2); color:var(--cy); padding:6px 9px; cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.2em}
+
+main{position:relative; z-index:5; margin-left:var(--rail); padding-bottom:70px}
+
+/* ---------- decoder console ---------- */
+.console{border-bottom:1px solid var(--line2); display:grid; grid-template-columns:290px minmax(0,1fr)}
+.chanlist{border-right:1px solid var(--line); padding:16px 0 18px}
+.chanlist .h{padding:0 16px 10px; font-size:9.5px; letter-spacing:.22em; color:var(--faint); text-transform:uppercase}
+.chanlist button{display:block; width:100%; text-align:left; background:transparent; border:0;
+  border-top:1px solid var(--line); padding:10px 16px; cursor:pointer; color:var(--ink2); font-family:var(--mono); transition:.14s}
+.chanlist button:hover{background:#0a1017; color:var(--cy)}
+.chanlist button.on{background:#0a1219; color:var(--cy); box-shadow:inset 2px 0 0 var(--cy)}
+.chanlist .cid{font-size:9.5px; letter-spacing:.18em; color:var(--faint)}
+.chanlist button.on .cid{color:var(--am)}
+.chanlist .cnm{font-size:12px; margin-top:3px; letter-spacing:.03em}
+.chanlist .cmt{font-size:9.5px; letter-spacing:.14em; color:var(--faint); margin-top:4px; text-transform:uppercase}
+.decode{padding:18px clamp(14px,2.4vw,30px) 22px}
+.dhead{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:baseline}
+.dhead h1{font-family:var(--grot); font-size:clamp(20px,2.8vw,32px); font-weight:500; letter-spacing:-.01em}
+.dhead .st{font-size:9.5px; letter-spacing:.22em; color:var(--am); text-transform:uppercase}
+.wavebox{margin-top:14px; border:1px solid var(--line2); background:#060910}
+#wave{display:block; width:100%; height:110px}
+.dmeta{display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:14px}
+.dmeta div{background:#070a10; padding:8px 10px}
+.dmeta .k{font-size:8.5px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase}
+.dmeta .v{font-size:13px; margin-top:3px; font-variant-numeric:tabular-nums}
+.msgbox{margin-top:14px; border:1px solid var(--line2); background:#060910; padding:16px clamp(12px,1.8vw,20px); position:relative; min-height:190px}
+.msgbox:before{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(99,242,224,.05), transparent 30%)}
+#msg{font-size:13px; line-height:1.95; white-space:pre-wrap; word-break:break-word; color:var(--ink);
+  letter-spacing:.04em; font-weight:300}
+#msg .lk{color:var(--cy)}
+#msg .nz{color:#33414c}
+.dctl{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px}
+.btn{font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; background:transparent;
+  color:var(--ink2); border:1px solid var(--line2); padding:7px 13px; cursor:pointer; transition:.15s}
+.btn:hover{border-color:var(--cy); color:var(--cy)}
+.btn.pri{border-color:var(--cy); color:var(--cy)}
+.btn.pri:hover{background:var(--cy); color:#04121a}
+.prog{flex:1; min-width:120px; height:3px; background:var(--line2); position:relative}
+.prog i{position:absolute; inset:0 auto 0 0; width:0; background:var(--am); transition:width .12s linear}
+.pnum{font-size:10px; letter-spacing:.16em; color:var(--am); font-variant-numeric:tabular-nums}
+
+/* ---------- timeline ---------- */
+.sechead{display:flex; align-items:baseline; justify-content:space-between; gap:18px; flex-wrap:wrap;
+  padding:clamp(26px,4vw,52px) clamp(14px,2.6vw,38px) 12px}
+.sechead h2{font-family:var(--grot); font-size:clamp(18px,2.3vw,26px); font-weight:500}
+.sechead .n{font-size:9.5px; letter-spacing:.22em; color:var(--faint); text-transform:uppercase}
+.tlctl{display:flex; gap:5px; flex-wrap:wrap; padding:0 clamp(14px,2.6vw,38px) 16px}
+.chip{font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; padding:5px 9px;
+  border:1px solid var(--line2); background:transparent; color:var(--dim); cursor:pointer; transition:.14s}
+.chip:hover{color:var(--cy); border-color:#28414a}
+.chip.on{background:var(--cy); color:#04121a; border-color:var(--cy)}
+.timeline{padding:0 clamp(14px,2.6vw,38px) 10px; position:relative}
+.tl{position:relative; padding-left:0}
+.ev{display:grid; grid-template-columns:118px 30px minmax(0,1fr); gap:0; align-items:start;
+  border-top:1px solid var(--line); transition:background .16s}
+.ev:hover{background:#080d13}
+.ev.hide{display:none}
+.ev .yr{padding:16px 12px 16px 0; font-size:11px; letter-spacing:.12em; color:var(--faint); text-align:right; white-space:nowrap}
+.ev:hover .yr{color:var(--am)}
+.ev .spine{position:relative}
+.ev .spine:before{content:""; position:absolute; left:14px; top:0; bottom:-1px; width:1px; background:var(--line2)}
+.ev .spine i{position:absolute; left:10px; top:22px; width:9px; height:9px; border:1px solid var(--cy); background:var(--bg); transform:rotate(45deg); transition:.16s}
+.ev:hover .spine i, .ev.open .spine i{background:var(--cy); box-shadow:0 0 10px rgba(99,242,224,.5)}
+.ev.major .spine i{border-color:var(--am)}
+.ev.major:hover .spine i, .ev.major.open .spine i{background:var(--am); box-shadow:0 0 10px rgba(255,179,71,.5)}
+.ev .bd{padding:14px 0 16px 6px}
+.ev h3{font-family:var(--grot); font-size:16px; letter-spacing:-.005em; cursor:pointer}
+.ev.major h3{color:var(--am)}
+.ev .tag{display:inline-block; font-size:8.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim);
+  border:1px solid var(--line2); padding:2px 7px; margin-left:9px; vertical-align:middle}
+.ev p{margin-top:8px; color:var(--ink2); font-size:12px; line-height:1.75; max-width:80ch}
+.ev .more{max-height:0; overflow:hidden; transition:max-height .3s ease}
+.ev.open .more{max-height:340px}
+.ev .more p{border-left:1px solid var(--line2); padding-left:12px; margin-top:10px; color:var(--dim); font-size:11.5px}
+.ev .exp{background:transparent; border:0; color:var(--faint); font-family:var(--mono); font-size:9.5px;
+  letter-spacing:.18em; text-transform:uppercase; cursor:pointer; padding:8px 0 0}
+.ev .exp:hover{color:var(--cy)}
+footer{padding:26px clamp(14px,2.6vw,38px) 0; border-top:1px solid var(--line2); display:flex; flex-wrap:wrap;
+  gap:16px; justify-content:space-between; font-size:10px; letter-spacing:.16em; color:var(--faint); text-transform:uppercase}
+footer a{color:var(--dim); text-decoration:none} footer a:hover{color:var(--cy)}
+@media (max-width:1020px){ .console{grid-template-columns:1fr} .chanlist{border-right:0; border-bottom:1px solid var(--line)} }
+@media (max-width:900px){
+  :root{--rail:0px}
+  .mobar{display:flex}
+  .rail{position:static; width:100%; display:none; border-right:0; border-bottom:1px solid var(--line2); padding-top:0}
+  .rail.open{display:flex}
+  main{margin-left:0}
+  .ev{grid-template-columns:76px 22px minmax(0,1fr)}
+  .ev .yr{font-size:10px; padding-right:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important; animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+<div class="mobar"><b>KEPLER DRIFT</b><button class="hamb" id="hamb" aria-expanded="false" aria-controls="rail" aria-label="Toggle survey navigation">MENU</button></div>
+
+<aside class="rail" id="rail">
+  <div class="railscroll">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+        <circle cx="21" cy="21" r="19.5" fill="none" stroke="#212a34"/>
+        <ellipse cx="21" cy="21" rx="19" ry="7" fill="none" stroke="#63f2e0" stroke-width=".8" transform="rotate(-22 21 21)"/>
+        <ellipse cx="21" cy="21" rx="12" ry="4.4" fill="none" stroke="#ffb347" stroke-width=".8" transform="rotate(14 21 21)"/>
+        <circle cx="21" cy="21" r="3.2" fill="#63f2e0"/><circle cx="37.5" cy="14.5" r="1.6" fill="#ffb347"/>
+      </svg>
+      <div class="t1">KEPLER DRIFT</div>
+      <div class="t2">EXTRASOLAR BIOSIGNATURE REGISTRY</div>
+    </div>
+    <div class="railmeta">
+      <dl>
+        <dt>Log</dt><dd>KDS.OPS</dd>
+        <dt>Entries</dt><dd>14</dd>
+        <dt>Span</dt><dd>2117–2149</dd>
+        <dt>Downlink</dt><dd>DSN-7</dd>
+        <dt>Latency</dt><dd>5.02 s</dd>
+      </dl>
+    </div>
+    <nav class="mainnav" aria-label="Survey sections">
+      <a href="index.html"><span class="idx">01</span> Overview</a>
+      <a href="catalog.html"><span class="idx">02</span> Catalogue</a>
+      <a href="specimen.html"><span class="idx">03</span> Specimen 9c</a>
+      <a href="transmission.html" class="on" aria-current="page"><span class="idx">04</span> Transmission</a>
+    </nav>
+    <div class="railmeta" style="border-bottom:0">
+      <dl><dt>Channel</dt><dd id="chlab">TX-4471</dd><dt>Decoded</dt><dd id="pclab">0 %</dd><dt>Bit err</dt><dd id="belab">1.4e-3</dd></dl>
+    </div>
+  </div>
+  <div class="railfoot"><span class="led"></span>CARRIER LOCKED · 8.41 GHz</div>
+</aside>
+
+<main>
+  <section class="console">
+    <div class="chanlist" id="chanlist">
+      <div class="h">RECOVERED CHANNELS</div>
+    </div>
+    <div class="decode">
+      <div class="dhead">
+        <h1 id="dtitle">Decoded signal</h1>
+        <div class="st" id="dstatus">STANDBY</div>
+      </div>
+      <div class="wavebox"><canvas id="wave" aria-label="Animated waveform of the selected transmission"></canvas></div>
+      <div class="dmeta">
+        <div><div class="k">Carrier</div><div class="v" id="mcar">8.4100 GHz</div></div>
+        <div><div class="k">Rate</div><div class="v" id="mrate">2.4 kbaud</div></div>
+        <div><div class="k">SNR</div><div class="v" id="msnr">14.2 dB</div></div>
+        <div><div class="k">Frames</div><div class="v" id="mfrm">1 108</div></div>
+        <div><div class="k">Received</div><div class="v" id="mrec">2149-08-09</div></div>
+      </div>
+      <div class="msgbox"><div id="msg" aria-live="polite"></div></div>
+      <div class="dctl">
+        <button class="btn pri" id="decodeBtn">DECODE</button>
+        <button class="btn" id="scrubBtn">SCRAMBLE</button>
+        <button class="btn" id="speedBtn" aria-pressed="false">FAST ×1</button>
+        <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+        <div class="pnum" id="prognum">0 %</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sechead">
+    <h2>Mission log</h2>
+    <div class="n">14 ENTRIES · 2117 → 2149 · CLICK A HEADLINE TO EXPAND</div>
+  </div>
+  <div class="tlctl" id="tlctl" role="group" aria-label="Filter mission log by category">
+    <button class="chip on" data-t="ALL">ALL</button>
+    <button class="chip" data-t="PROGRAM">PROGRAM</button>
+    <button class="chip" data-t="HARDWARE">HARDWARE</button>
+    <button class="chip" data-t="SCIENCE">SCIENCE</button>
+    <button class="chip" data-t="ANOMALY">ANOMALY</button>
+  </div>
+  <section class="timeline"><div class="tl" id="tl"></div></section>
+
+  <footer>
+    <span>KEPLER DRIFT SURVEY · OPS LOG · L2 NODE A</span>
+    <span><a href="index.html">OVERVIEW</a> · <a href="catalog.html">CATALOGUE</a> · <a href="specimen.html">SPECIMEN 9C</a></span>
+    <span>FICTIONAL MISSION RECORD</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var hamb=document.getElementById("hamb"), rail=document.getElementById("rail");
+hamb.addEventListener("click",function(){var o=rail.classList.toggle("open");hamb.setAttribute("aria-expanded",o);hamb.textContent=o?"CLOSE":"MENU";});
+
+/* ================= CHANNELS ================= */
+var CHANNELS=[
+{id:"TX-4471", nm:"KD-9c epoch-3 science summary", mt:"2149-08-09 · 1 108 FRAMES",
+ car:"8.4100 GHz", rate:"2.4 kbaud", snr:"14.2 dB", frm:"1 108", rec:"2149-08-09",
+ body:"EPOCH 3 CLOSED AT 289 HOURS. METHANE 39 PLUS MINUS 11 PPM. OZONE ANALOGUE 58 PLUS MINUS 14 PPM. JOINT POSTERIOR 0.88.\n\nTHE BAND HELD. THAT IS THE WHOLE MESSAGE. WE HAVE NOW WATCHED THIS WORLD FOR NINE HUNDRED AND ELEVEN HOURS ACROSS THREE SEASONS AND THE AIR STILL WILL NOT SIT STILL THE WAY DEAD AIR SITS.\n\nRECOMMEND 640 HOURS AT R EQUALS 1400 IN THE 2150-01 WINDOW. RECOMMEND NO PRESS STATEMENT. RECOMMEND PATIENCE.\n\n— OKONKWO-VARELA, ATMOSPHERIC RETRIEVAL, L2 NODE A"},
+{id:"TX-4463", nm:"KD-217b demotion notice", mt:"2149-08-04 · 402 FRAMES",
+ car:"8.4102 GHz", rate:"2.4 kbaud", snr:"12.8 dB", frm:"402", rec:"2149-08-04",
+ body:"THE OXYGEN SHOULDER ON KD-217B WAS A FRINGE AT THE DETECTOR SEAM. IT WAS ALWAYS A FRINGE AT THE DETECTOR SEAM.\n\nEIGHTEEN MONTHS OF WORK RESOLVES TO A NINE PIXEL DISCONTINUITY AT COLUMN 1104. THE ENTRY IS DEMOTED. THE CANDIDATE LIST IS SHORTER BY ONE AND MORE HONEST BY THE SAME AMOUNT.\n\nI AM PUTTING THIS IN THE PERMANENT LOG RATHER THAN A FOOTNOTE BECAUSE THE FAILURES ARE THE PART OF THE ARCHIVE THAT PROVES THE REST OF IT.\n\n— HALVORSEN, PHOTOCHEMISTRY"},
+{id:"TX-4448", nm:"KD-51d glint report", mt:"2149-07-28 · 655 FRAMES",
+ car:"8.4098 GHz", rate:"2.4 kbaud", snr:"11.1 dB", frm:"655", rec:"2149-07-28",
+ body:"PHASE CURVE ASYMMETRY 2.4 SIGMA PEAKING AT 0.78 MICRONS. SPECULAR REFLECTION FROM A LIQUID SURFACE COVERING APPROXIMATELY 31 PERCENT OF THE ILLUMINATED DISC.\n\nCAUTION. A SUFFICIENTLY FLAT ICE SHEET PRODUCES THE SAME CURVE. POLARIMETRY IN THE 2150 WINDOW SEPARATES THEM AT 3 SIGMA IF THE ARRAY HOLDS PHASE.\n\nDO NOT LET ANYONE OUTSIDE THE BOARD CALL THIS AN OCEAN YET.\n\n— WEXFORD-AMADI, PHASE CURVE GROUP"},
+{id:"TX-4102", nm:"Aperture D re-phasing confirmation", mt:"2149-07-02 · 88 FRAMES",
+ car:"8.4100 GHz", rate:"1.2 kbaud", snr:"18.6 dB", frm:"88", rec:"2149-07-02",
+ body:"DELAY LINE D DRIFTED 41 NANOMETRES OVER 62 DAYS. RE-PHASED AGAINST THE REFERENCE COMB AT 04:12 UTC.\n\nNULL DEPTH RECOVERED FROM 4.1E-6 TO 1.04E-6. ALL FIELD 04 CUBES BEFORE 2149-06-28 ARE QUEUED FOR RE-REDUCTION. ESTIMATED 340 CORE HOURS.\n\nTHE ARRAY IS FORTY ONE YEARS OLD AND IT STILL HOLDS A NULL ONE PART IN A MILLION. SOMEBODY BUILT THIS WELL.\n\n— OPERATIONS, L2 NODE A"},
+{id:"TX-0001", nm:"First light, Field 04", mt:"2117-11-14 · 12 FRAMES",
+ car:"8.4000 GHz", rate:"0.4 kbaud", snr:"21.0 dB", frm:"12", rec:"2117-11-14",
+ body:"FIRST LIGHT 2117-11-14 AT 22:41 UTC. FOUR APERTURES PHASED. NULL DEPTH 2.2E-4 AND FALLING.\n\nFIRST TARGET KD-9. FIRST FRINGE AT 03:12. THE STAR WENT DARK AND THE SPACE BESIDE IT DID NOT, AND EVERY PERSON ON THIS DECK UNDERSTOOD WHAT THAT MEANT AT THE SAME SECOND.\n\nTHIRTY TWO YEARS OF ARGUMENT, BUDGET AND VACUUM WELDING. IT WORKS.\n\n— COMMISSIONING TEAM"}
+];
+
+var chIdx=0;
+var chanlist=document.getElementById("chanlist");
+CHANNELS.forEach(function(c,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className=(i===0?"on":"");
+  b.setAttribute("aria-pressed", i===0);
+  b.innerHTML='<div class="cid">'+c.id+'</div><div class="cnm">'+c.nm+'</div><div class="cmt">'+c.mt+'</div>';
+  b.addEventListener("click",function(){ selectChannel(i); });
+  chanlist.appendChild(b);
+});
+function selectChannel(i){
+  chIdx=i;
+  [].forEach.call(chanlist.querySelectorAll("button"),function(b,k){ b.classList.toggle("on",k===i); b.setAttribute("aria-pressed",k===i); });
+  var c=CHANNELS[i];
+  document.getElementById("dtitle").textContent=c.nm;
+  document.getElementById("mcar").textContent=c.car;
+  document.getElementById("mrate").textContent=c.rate;
+  document.getElementById("msnr").textContent=c.snr;
+  document.getElementById("mfrm").textContent=c.frm;
+  document.getElementById("mrec").textContent=c.rec;
+  document.getElementById("chlab").textContent=c.id;
+  startDecode();
+}
+
+/* ================= DECODER ================= */
+var NOISECH="▚▞▓▒░#%&$@*+=~^:;/\\|<>[]{}0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var msgEl=document.getElementById("msg");
+var lockState=[], target="", decodeRAF=null, decodedFrac=0, speed=1;
+
+function randCh(){ return NOISECH[(Math.random()*NOISECH.length)|0]; }
+function renderMsg(){
+  var out="", inLock=false, buf="";
+  for(var i=0;i<target.length;i++){
+    var isLock=lockState[i];
+    var ch = isLock ? target[i] : (target[i]==="\n" ? "\n" : randCh());
+    if(isLock!==inLock){
+      if(buf) out+='<span class="'+(inLock?"lk":"nz")+'">'+esc(buf)+'</span>';
+      buf=""; inLock=isLock;
+    }
+    buf+=ch;
+  }
+  if(buf) out+='<span class="'+(inLock?"lk":"nz")+'">'+esc(buf)+'</span>';
+  msgEl.innerHTML=out;
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function startDecode(){
+  target=CHANNELS[chIdx].body;
+  lockState=new Array(target.length).fill(false);
+  decodedFrac=0;
+  document.getElementById("dstatus").textContent="DECODING";
+  document.getElementById("dstatus").style.color="#ffb347";
+  if(decodeRAF) cancelAnimationFrame(decodeRAF);
+  if(reduce){
+    lockState=lockState.map(function(){return true;});
+    decodedFrac=1; renderMsg(); finish(); return;
+  }
+  var t0=performance.now();
+  var DUR=4200/speed;
+  function step(now){
+    var p=Math.min(1,(now-t0)/DUR);
+    /* wavefront with jitter: characters lock progressively left to right */
+    var front=p*target.length*1.25;
+    var newly=0;
+    for(var i=0;i<target.length;i++){
+      if(!lockState[i]){
+        var prob = (front - i) / 22;
+        if(prob>0 && Math.random()<prob*0.4){ lockState[i]=true; newly++; }
+      }
+    }
+    if(p>=1) for(var j=0;j<target.length;j++) lockState[j]=true;
+    var locked=0; for(var k=0;k<lockState.length;k++) if(lockState[k]) locked++;
+    decodedFrac=locked/target.length;
+    document.getElementById("progbar").style.width=(decodedFrac*100).toFixed(1)+"%";
+    document.getElementById("prognum").textContent=Math.round(decodedFrac*100)+" %";
+    document.getElementById("pclab").textContent=Math.round(decodedFrac*100)+" %";
+    document.getElementById("belab").textContent=(1.4e-3*(1-decodedFrac)+2e-6).toExponential(1);
+    renderMsg();
+    if(decodedFrac<1) decodeRAF=requestAnimationFrame(step); else finish();
+  }
+  decodeRAF=requestAnimationFrame(step);
+}
+function finish(){
+  document.getElementById("dstatus").textContent="DECODED · CHECKSUM OK";
+  document.getElementById("dstatus").style.color="#63f2e0";
+  document.getElementById("progbar").style.width="100%";
+  document.getElementById("prognum").textContent="100 %";
+  document.getElementById("pclab").textContent="100 %";
+  renderMsg();
+}
+document.getElementById("decodeBtn").addEventListener("click",startDecode);
+document.getElementById("scrubBtn").addEventListener("click",function(){
+  if(decodeRAF) cancelAnimationFrame(decodeRAF);
+  lockState=new Array(target.length).fill(false); decodedFrac=0;
+  document.getElementById("dstatus").textContent="SIGNAL SCRAMBLED";
+  document.getElementById("dstatus").style.color="#ff6b5f";
+  document.getElementById("progbar").style.width="0%";
+  document.getElementById("prognum").textContent="0 %";
+  document.getElementById("pclab").textContent="0 %";
+  var n=0;
+  var iv=setInterval(function(){ renderMsg(); if(++n>26 || decodedFrac>0) clearInterval(iv); }, reduce?400:60);
+});
+var speedBtn=document.getElementById("speedBtn");
+speedBtn.addEventListener("click",function(){
+  speed = speed===1?3:1;
+  speedBtn.textContent="FAST ×"+speed;
+  speedBtn.setAttribute("aria-pressed", speed!==1);
+});
+
+/* noise shimmer while undecoded */
+setInterval(function(){
+  if(document.hidden || reduce) return;
+  if(decodedFrac<1 && target) renderMsg();
+}, 90);
+
+/* ================= WAVEFORM ================= */
+var wv=document.getElementById("wave"), wx=wv.getContext("2d"), WW=0,WH=110,WD=1, visible=true;
+function sizeWave(){
+  var b=wv.parentNode.getBoundingClientRect();
+  WD=Math.min(window.devicePixelRatio||1,2);
+  WW=Math.max(240,b.width); wv.width=WW*WD; wv.height=WH*WD; wx.setTransform(WD,0,0,WD,0,0);
+}
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(en){ en.forEach(function(x){ visible=x.isIntersecting; }); },{threshold:.02}).observe(wv);
+}
+function drawWave(ts){
+  requestAnimationFrame(drawWave);
+  if(document.hidden || !visible) return;
+  if(!WW) sizeWave();
+  wx.clearRect(0,0,WW,WH);
+  wx.strokeStyle="#101720"; wx.lineWidth=1;
+  for(var g=1;g<6;g++){ var gy=WH/6*g; wx.beginPath(); wx.moveTo(0,gy); wx.lineTo(WW,gy); wx.stroke(); }
+  var t=ts*0.001, clean=decodedFrac, noise=1-clean;
+  wx.beginPath();
+  for(var x=0;x<=WW;x+=2){
+    var u=x/WW;
+    var sig=Math.sin(u*34+t*2.1)*0.34 + Math.sin(u*11-t*1.3)*0.22 + Math.sin(u*67+t*3.7)*0.09;
+    var nz=(Math.random()-0.5)*1.5*noise;
+    var y=WH/2 + (sig*(0.35+0.65*clean) + nz)*WH*0.34;
+    if(x===0) wx.moveTo(x,y); else wx.lineTo(x,y);
+  }
+  wx.strokeStyle = clean>0.99 ? "#63f2e0" : "#8fb6b0";
+  wx.lineWidth=1.2; wx.stroke();
+  /* sweep bar */
+  var sx=(clean%1)*WW;
+  if(clean<1){
+    wx.fillStyle="rgba(255,179,71,.16)"; wx.fillRect(0,0,sx,WH);
+    wx.strokeStyle="#ffb347"; wx.beginPath(); wx.moveTo(sx,0); wx.lineTo(sx,WH); wx.stroke();
+  }
+  wx.fillStyle="#2f3945"; wx.font="8px 'JetBrains Mono', monospace";
+  wx.fillText("I/Q BASEBAND · "+CHANNELS[chIdx].id, 8, 14);
+  wx.fillText((clean*100).toFixed(0)+"% LOCK", WW-70, 14);
+}
+sizeWave(); requestAnimationFrame(drawWave);
+var rz; window.addEventListener("resize",function(){ clearTimeout(rz); rz=setTimeout(sizeWave,180); });
+
+/* ================= TIMELINE ================= */
+var EVENTS=[
+{y:"2117-11-14", t:"PROGRAM", major:true, h:"First light, Field 04",
+ p:"Four apertures phased at L2 after a thirty-two-year build. Null depth 2.2 × 10⁻⁴ at first fringe, three orders short of specification and entirely sufficient to prove the geometry.",
+ m:"The commissioning team had budgeted eleven days for phase lock. They got it in nineteen hours and then spent the remaining ten days finding out why the delay lines were better than the model said they could be. The answer was thermal: L2 is quieter than the test chamber was."},
+{y:"2119-03-02", t:"HARDWARE", major:false, h:"Null depth reaches specification",
+ p:"After 14 months of delay-line conditioning the array holds 1.1 × 10⁻⁶. The survey's science case opens for the first time.",
+ m:"Specification was 1.0 × 10⁻⁶. The board accepted 1.1 as operational after arguing about the tenth digit for two full sessions."},
+{y:"2121-06-19", t:"SCIENCE", major:false, h:"KD-7b: first thermal detection",
+ p:"A 1.11 R⊕ lava world at 4.9 pc becomes the first object detected by the array in its own light rather than by transit.",
+ m:"KD-7b has no atmosphere and never will. It remains the survey's photometric null reference precisely because it is so completely dead."},
+{y:"2124-09-30", t:"ANOMALY", major:false, h:"The Cygnus fringe",
+ p:"A 44-day periodic signal appears in every Field 04 cube. Attributed to biology for six weeks, then to a solar panel resonance for the following eleven years.",
+ m:"Root cause identified in 2135: a 44-day beat between the reaction wheel cage and the sunshade tensioner. The 2124 candidate list was retracted in full. Nobody involved has forgotten it, which is the point of writing it down."},
+{y:"2127-02-11", t:"SCIENCE", major:true, h:"First water band: KD-51d",
+ p:"A clean 1.4 µm H₂O absorption in a temperate world's transmission spectrum. Depth 118 ppm, S/N 8.4.",
+ m:"The retrieval ran overnight on a single node. The morning shift found the posterior already converged and simply left it on the screen for the incoming team to see for themselves."},
+{y:"2131-08-04", t:"HARDWARE", major:false, h:"Cryocooler B replaced",
+ p:"Detector temperature drifted from 6.8 K to 9.2 K over four months. Robotic servicing restored 6.81 K in a 41-hour intervention.",
+ m:"The failed cooler was returned to Earth in 2133 and is now the most examined piece of hardware in the programme's history."},
+{y:"2134-05-22", t:"PROGRAM", major:false, h:"Registry opened to public query",
+ p:"All 178 confirmed worlds and their raw cubes published under an open licence. Query load peaked at 2.1 million requests in the first week.",
+ m:"The board's condition for publication was that failures be published at the same cadence as detections. Fourteen years later that is still the rule."},
+{y:"2137-12-08", t:"SCIENCE", major:false, h:"KD-9c first flagged",
+ p:"A 3.31 µm residual survives the initial reduction. Confidence 0.21. The entry is filed and not discussed further for four years.",
+ m:"The original note reads, in full: 'Residual at 3.31. Probably persistence. Recheck when we have more hours.' It took twelve years to accumulate those hours."},
+{y:"2140-04-17", t:"ANOMALY", major:false, h:"Delay line C latch failure",
+ p:"Aperture C dropped phase for 71 hours during a KD-140 transit window. The entire transit was lost.",
+ m:"KD-140e's water detection was consequently delayed to the 2143 season. The latch has been re-designed twice since."},
+{y:"2143-07-29", t:"SCIENCE", major:true, h:"KD-9c: methane confirmed at epoch 1",
+ p:"41 ppm at 3.312 µm, surviving dark-frame re-derivation and two independent reduction chains. Confidence lifts to 0.44.",
+ m:"Two of four chains had flagged it as detector persistence. The flag did not survive re-derivation, and the residual has appeared in every epoch since."},
+{y:"2146-01-15", t:"PROGRAM", major:false, h:"Mission extended to 2161",
+ p:"Extension approved on the strength of the KD-9c and KD-244f candidates. Funded through 2161 with a mid-term review in 2154.",
+ m:"The extension case ran to 900 pages. The board reported that the decisive figure was the one showing eleven retracted candidates alongside the surviving four."},
+{y:"2148-06-03", t:"SCIENCE", major:false, h:"Ozone analogue recovered, epoch 2",
+ p:"311 hours of stacking yields a 4.738 µm feature at 62 ppm, S/N 6.1. The oxidised half of the pair is on the table.",
+ m:"Assignment is preferred at odds 41:1 over N₂O at 4.50 µm — real, but not the 10⁴:1 that a claim of this weight deserves. Hence the 2150 request at R = 1400."},
+{y:"2149-08-04", t:"ANOMALY", major:false, h:"KD-217b demoted",
+ p:"The oxygen shoulder resolves to a nine-pixel discontinuity at detector column 1104. Confidence falls from 0.61 to 0.09.",
+ m:"Eighteen months of work. The demotion notice was written and transmitted the same day the fringe was identified, before any external announcement could be built on it."},
+{y:"2149-08-09", t:"SCIENCE", major:true, h:"Epoch 3 closes: the band holds",
+ p:"CH₄ at 39 ± 11 ppm and the 4.74 µm feature at 58 ± 14 ppm, both consistent with the previous two epochs. Joint posterior 0.88.",
+ m:"Status upgraded from candidate to unresolved disequilibrium. This is not a detection of life and the registry will not describe it as one. It is a measurement that no abiotic model in our library can currently reproduce, published so that somebody else can try."}
+];
+var tl=document.getElementById("tl");
+tl.innerHTML=EVENTS.map(function(e,i){
+  return '<article class="ev'+(e.major?" major":"")+'" data-t="'+e.t+'">'+
+    '<div class="yr">'+e.y+'</div><div class="spine"><i></i></div>'+
+    '<div class="bd"><h3 tabindex="0" role="button" aria-expanded="false" data-i="'+i+'">'+e.h+
+    '<span class="tag">'+e.t+'</span></h3><p>'+e.p+'</p>'+
+    '<div class="more"><p>'+e.m+'</p></div>'+
+    '<button class="exp" data-i="'+i+'">+ EXPAND NOTE</button></div></article>';
+}).join("");
+function toggleEv(i){
+  var ev=tl.children[i];
+  var open=ev.classList.toggle("open");
+  ev.querySelector("h3").setAttribute("aria-expanded",open);
+  ev.querySelector(".exp").textContent = open ? "− COLLAPSE" : "+ EXPAND NOTE";
+}
+tl.addEventListener("click",function(e){
+  var b=e.target.closest("[data-i]"); if(!b) return;
+  toggleEv(parseInt(b.getAttribute("data-i"),10));
+});
+tl.addEventListener("keydown",function(e){
+  if(e.key!=="Enter" && e.key!==" ") return;
+  var b=e.target.closest("h3[data-i]"); if(!b) return;
+  e.preventDefault(); toggleEv(parseInt(b.getAttribute("data-i"),10));
+});
+document.getElementById("tlctl").addEventListener("click",function(e){
+  var b=e.target.closest(".chip"); if(!b) return;
+  var t=b.getAttribute("data-t");
+  [].forEach.call(this.children,function(x){ x.classList.toggle("on",x===b); });
+  [].forEach.call(tl.children,function(ev){
+    ev.classList.toggle("hide", t!=="ALL" && ev.getAttribute("data-t")!==t);
+  });
+});
+
+selectChannel(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Season 2026 — SCUDERIA VELLUM</title>
+<meta name="description" content="Championship standings, the 2026 results matrix, points evolution and the race strategy simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600;1,800&family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141619; --panel:#191c21; --line:#272d34; --line2:#343c45;
+  --orange:#ff4d00; --lime:#c8ff00; --purple:#a855ff; --green:#00d46a; --yellow:#ffcc00; --blue:#00a8ff;
+  --txt:#d9dee4; --dim:#7a838d; --dimmer:#545c66;
+  --f-disp:"Saira Condensed","Oswald","Arial Narrow",sans-serif;
+  --f-body:"Archivo Narrow","Roboto Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden}
+#carbon{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
+.wrap{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--f-disp);margin:0;text-transform:uppercase;font-weight:800}
+a{color:inherit}button{font-family:var(--f-body);color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.strip{position:sticky;top:0;z-index:60;background:#0c0e10;border-bottom:1px solid var(--line2);display:flex;height:34px;overflow:hidden;
+  font-family:var(--f-disp);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.strip .cell{display:flex;align-items:center;gap:7px;padding:0 12px;border-right:1px solid var(--line);white-space:nowrap;color:var(--dim)}
+.strip .cell b{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+.strip .live{color:var(--orange)}
+.strip .dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:blip 1.6s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.15}}
+.sectors{display:flex;gap:3px}.sec{width:26px;height:5px;background:#2a3038}
+.sec.p{background:var(--purple)}.sec.g{background:var(--green)}.sec.y{background:var(--yellow)}
+.tick{flex:1;overflow:hidden;position:relative;border-right:1px solid var(--line)}
+.tick .run{position:absolute;white-space:nowrap;line-height:34px;will-change:transform}
+.tick .run span{margin-right:34px;color:var(--dim)}.tick .run b{color:var(--lime);font-variant-numeric:tabular-nums}
+.strip .clk{color:var(--lime);font-variant-numeric:tabular-nums}
+@media(max-width:820px){.strip .hideS{display:none}}
+nav.main{position:sticky;top:34px;z-index:55;background:rgba(15,17,20,.94);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;padding:9px 0;text-decoration:none}
+.brand .bt{font-family:var(--f-disp);font-weight:800;font-style:italic;font-size:21px;letter-spacing:.03em;line-height:.95}
+.brand .bs{font-family:var(--f-disp);font-size:10px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+.links{display:flex;gap:2px}
+.links a{font-family:var(--f-disp);text-transform:uppercase;font-size:14px;letter-spacing:.13em;text-decoration:none;color:var(--dim);padding:8px 13px;border:1px solid transparent}
+.links a:hover{color:var(--txt);border-color:var(--line2)}
+.links a[aria-current="page"]{color:#0c0e10;background:var(--orange);font-weight:700}
+.links a .idx{font-size:9px;vertical-align:super;opacity:.6;margin-right:3px}
+@media(max-width:700px){nav.main{padding:0 12px}.links{width:100%;border-top:1px solid var(--line);overflow-x:auto}.links a{flex:1 0 auto;text-align:center;font-size:13px;padding:9px}}
+
+.shell{max-width:1620px;margin:0 auto;padding:0 16px 70px}
+.stencil{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.34em;color:var(--orange);text-transform:uppercase}
+.phead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding:24px 0 18px;border-bottom:1px solid var(--line)}
+@media(max-width:800px){.phead{grid-template-columns:1fr}}
+.phead h1{font-style:italic;font-size:clamp(36px,7vw,84px);line-height:.82;color:#f2f5f8;margin-top:8px}
+.phead h1 b{color:var(--orange)}
+.kpis{display:flex;gap:0;border-left:1px solid var(--line)}
+.kpis div{padding:6px 16px;border-right:1px solid var(--line)}
+.kpis .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.kpis .v{font-family:var(--f-disp);font-size:32px;font-style:italic;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#eef2f6}
+.kpis .v.l{color:var(--lime)}
+@media(max-width:800px){.kpis{flex-wrap:wrap;border-left:0}.kpis div{padding:6px 14px 6px 0}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:34px 0;border-bottom:1px solid var(--line)}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+h2.sec{font-style:italic;font-size:clamp(20px,2.6vw,30px);line-height:.95;margin-bottom:3px}
+.sublab{color:var(--dim);font-size:13px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{font-family:var(--f-disp);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--lime)}
+th.sortable:after{content:"";opacity:.4;margin-left:5px}
+th.sortable[data-dir="asc"]:after{content:"▲";opacity:1;color:var(--lime)}
+th.sortable[data-dir="desc"]:after{content:"▼";opacity:1;color:var(--lime)}
+td.pos{font-family:var(--f-disp);font-size:18px;font-variant-numeric:tabular-nums;color:var(--dimmer);width:34px}
+td.pts{font-family:var(--f-disp);font-size:19px;font-variant-numeric:tabular-nums;color:#eef2f6;text-align:right}
+tr.us td{background:rgba(255,77,0,.09)}
+tr.us td.nm{color:var(--orange);font-weight:600}
+.ptsbar{height:5px;background:#22272d;margin-top:4px;position:relative;overflow:hidden}
+.ptsbar i{position:absolute;inset:0 auto 0 0;background:var(--dim);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+tr.us .ptsbar i{background:var(--orange)}
+.team{font-size:12px;color:var(--dim)}
+
+/* matrix */
+.matwrap{overflow-x:auto;border:1px solid var(--line2);background:#101317}
+.mat{border-collapse:collapse;min-width:1080px;width:100%}
+.mat th{padding:6px 4px;text-align:center;font-size:9.5px;border-bottom:1px solid var(--line2);color:var(--dim)}
+.mat th.rname{text-align:left;padding-left:10px;width:92px}
+.mat td{padding:3px;text-align:center;border-bottom:1px solid #1b2026}
+.mat td.rname{text-align:left;padding-left:10px;font-family:var(--f-disp);letter-spacing:.08em;font-size:13px;color:#b9c1c9;white-space:nowrap}
+.chip{display:block;width:100%;min-width:34px;border:0;padding:6px 2px;font-family:var(--f-disp);font-variant-numeric:tabular-nums;
+  font-size:14px;background:#1c2127;color:#98a1aa;cursor:pointer;border-bottom:2px solid transparent}
+.chip:hover{outline:1px solid var(--lime)}
+.chip.w{background:var(--orange);color:#12151a;font-weight:700}
+.chip.p{background:rgba(200,255,0,.85);color:#12151a;font-weight:700}
+.chip.pts{background:#252c34;color:#d9dee4}
+.chip.dnf{background:#2a1618;color:#ff6b6b;border-bottom-color:#ff2b2b}
+.chip.sel{outline:2px solid #fff}
+.roundinfo{border:1px solid var(--line2);border-top:0;background:#14181c;padding:12px 14px;display:flex;gap:22px;flex-wrap:wrap;align-items:baseline}
+.roundinfo .rn{font-family:var(--f-disp);font-size:20px;font-style:italic;color:#eef2f6}
+.roundinfo .rd{font-family:var(--f-disp);font-size:11px;letter-spacing:.2em;color:var(--orange);text-transform:uppercase}
+.roundinfo .note{color:var(--dim);font-size:13.5px;flex:1;min-width:240px}
+.legendrow{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-disp);font-size:10.5px;letter-spacing:.16em;color:var(--dim);
+  text-transform:uppercase;padding:10px 2px 0}
+.legendrow span{display:inline-flex;align-items:center;gap:6px}
+.legendrow i{width:14px;height:10px;display:inline-block}
+
+/* charts */
+.chartbox{border:1px solid var(--line2);background:#101317;position:relative}
+.chartbox svg{display:block;width:100%;height:auto}
+.teamtoggles{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.teamtoggles button{background:none;border:1px solid var(--line);color:var(--dim);font-family:var(--f-disp);font-size:11px;
+  letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.teamtoggles button i{width:10px;height:10px;display:inline-block}
+.teamtoggles button[aria-pressed="false"]{opacity:.4}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1040px){.sim{grid-template-columns:minmax(0,1fr)}}
+.simctrl{border:1px solid var(--line2);background:var(--panel);padding:16px}
+.stopsel{display:flex;border:1px solid var(--line2);margin:6px 0 16px}
+.stopsel button{flex:1;background:none;border:0;border-right:1px solid var(--line2);padding:8px;font-family:var(--f-disp);
+  font-size:12px;letter-spacing:.14em;color:var(--dim);cursor:pointer;text-transform:uppercase}
+.stopsel button:last-child{border-right:0}
+.stopsel button[aria-pressed="true"]{background:var(--orange);color:#12151a;font-weight:700}
+.stint{border:1px solid var(--line);padding:10px 12px;margin-bottom:10px;background:#15181d}
+.stint h4{font-family:var(--f-disp);font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin:0 0 8px}
+.cbtns{display:flex;gap:5px;margin-bottom:9px}
+.cbtns button{flex:1;background:none;border:1px solid var(--line2);color:var(--dim);font-family:var(--f-disp);font-size:12px;
+  letter-spacing:.1em;padding:6px 4px;cursor:pointer;text-transform:uppercase}
+.cbtns button[aria-pressed="true"][data-c="c1"]{background:#e8edf2;color:#12151a;border-color:#e8edf2;font-weight:700}
+.cbtns button[aria-pressed="true"][data-c="c3"]{background:var(--yellow);color:#12151a;border-color:var(--yellow);font-weight:700}
+.cbtns button[aria-pressed="true"][data-c="c4"]{background:var(--orange);color:#12151a;border-color:var(--orange);font-weight:700}
+.slabel{display:flex;justify-content:space-between;font-family:var(--f-disp);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+.slabel b{color:var(--lime);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:#2b323a}
+input[type=range]::-moz-range-track{height:3px;background:#2b323a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:20px;background:var(--lime);margin-top:-8px;border:0}
+input[type=range]::-moz-range-thumb{width:11px;height:20px;background:var(--lime);border:0;border-radius:0}
+.simbtns{display:flex;gap:8px;margin-top:6px}
+.simbtns button{flex:1;background:#1b1f24;border:1px solid var(--line2);color:var(--txt);font-family:var(--f-disp);font-size:12px;
+  letter-spacing:.14em;text-transform:uppercase;padding:9px;cursor:pointer}
+.simbtns button.go{background:var(--lime);border-color:var(--lime);color:#12151a;font-weight:700}
+.simbtns button:hover{border-color:var(--dim)}
+.warn{border-left:3px solid var(--yellow);background:rgba(255,204,0,.08);padding:8px 10px;font-size:13px;color:#e6d9a8;margin-top:12px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.result div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 12px;background:#16191d}
+.result .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.result .v{font-family:var(--f-disp);font-size:27px;font-style:italic;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;color:#eef2f6}
+.result .v.o{color:var(--orange)}.result .v.l{color:var(--lime)}.result .s{font-size:12px;color:var(--dimmer)}
+.stinttbl{margin-top:14px;border:1px solid var(--line2)}
+.stinttbl table{min-width:520px}
+.stinttbl th{background:#121519}
+.stinttblwrap{overflow-x:auto}
+footer{border-top:1px solid var(--line2);padding:26px 16px 50px;color:var(--dimmer);font-size:12.5px}
+footer .in{max-width:1620px;margin:0 auto;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+footer .pn{font-family:var(--f-disp);letter-spacing:.22em;text-transform:uppercase;font-size:10.5px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<svg id="carbon" aria-hidden="true" focusable="false"><defs>
+<pattern id="cf" width="16" height="16" patternUnits="userSpaceOnUse">
+  <rect width="16" height="16" fill="#15181c"/>
+  <g stroke="#1f242a" stroke-width="1.5"><path d="M0 8 L8 0 M0 3 L3 0 M5 8 L8 5"/><path d="M8 16 L16 8 M8 11 L11 8 M13 16 L16 13"/></g>
+  <g stroke="#0d0f12" stroke-width="1.5"><path d="M8 0 L16 8 M8 5 L11 8 M13 0 L16 3"/><path d="M0 8 L8 16 M0 13 L3 16 M5 8 L8 11"/></g>
+  <rect width="8" height="8" fill="url(#sh1)"/><rect x="8" y="8" width="8" height="8" fill="url(#sh1)"/>
+</pattern>
+<linearGradient id="sh1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".055"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+</defs><rect width="100%" height="100%" fill="url(#cf)"/></svg>
+
+<div class="wrap">
+<div class="strip" role="status" aria-label="Live timing strip">
+  <div class="cell"><span class="dot" aria-hidden="true"></span><span class="live">SEASON</span></div>
+  <div class="cell hideS">ROUND <b>18</b>/22</div>
+  <div class="cell hideS">CONSTRUCTORS <b>P2</b></div>
+  <div class="cell">GAP TO P1 <b>36 PTS</b> <span class="sectors" aria-hidden="true"><i class="sec g" id="s1"></i><i class="sec y" id="s2"></i><i class="sec p" id="s3"></i></span></div>
+  <div class="tick"><div class="run" id="ticker"></div></div>
+  <div class="cell"><span class="clk" id="clk">--:--:--</span></div>
+</div>
+
+<nav class="main" aria-label="Primary">
+  <a class="brand" href="index.html">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <path d="M2 30 L17 3 L32 30 Z" fill="none" stroke="#ff4d00" stroke-width="2"/>
+      <path d="M9 24 L17 10 L25 24 Z" fill="#c8ff00" opacity=".85"/><path d="M2 30 H32" stroke="#c8ff00" stroke-width="2"/>
+    </svg>
+    <span><span class="bt">SCUDERIA VELLUM</span><br><span class="bs">Race Engineering Div.</span></span>
+  </a>
+  <div class="links">
+    <a href="index.html"><span class="idx">01</span>Team</a>
+    <a href="car.html"><span class="idx">02</span>VM-11</a>
+    <a href="telemetry.html"><span class="idx">03</span>Telemetry</a>
+    <a href="season.html" aria-current="page"><span class="idx">04</span>Season</a>
+  </div>
+</nav>
+
+<main class="shell">
+  <header class="phead">
+    <div>
+      <div class="stencil">World Series 2026 &mdash; after Round 18 of 22</div>
+      <h1>SECOND, AND<br><b>NOT SETTLED.</b></h1>
+    </div>
+    <div class="kpis">
+      <div><div class="k">Points</div><div class="v">465</div></div>
+      <div><div class="k">Wins</div><div class="v l">7</div></div>
+      <div><div class="k">Podiums</div><div class="v">16</div></div>
+      <div><div class="k">Deficit</div><div class="v">36</div></div>
+    </div>
+  </header>
+
+  <div class="two">
+    <section>
+      <h2 class="sec">CONSTRUCTORS</h2>
+      <p class="sublab">Four rounds remain: 4 &times; 43 points still on the table for a team that scores with both cars.</p>
+      <table id="ctbl"><thead><tr><th>#</th><th>Constructor</th><th style="text-align:right">Pts</th><th style="text-align:right">Wins</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section>
+      <h2 class="sec">DRIVERS</h2>
+      <p class="sublab">Click a column heading to sort. Podium and average finish are computed across all 18 rounds.</p>
+      <table id="dtbl"><thead><tr>
+        <th>#</th>
+        <th class="sortable" data-key="name">Driver</th>
+        <th class="sortable" data-key="pts" data-dir="desc" style="text-align:right">Pts</th>
+        <th class="sortable" data-key="pod" style="text-align:right">Pod</th>
+        <th class="sortable" data-key="avg" style="text-align:right">Avg fin</th>
+      </tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+
+  <section style="padding:34px 0;border-bottom:1px solid var(--line)">
+    <h2 class="sec">RESULTS MATRIX &mdash; 18 ROUNDS</h2>
+    <p class="sublab">Every finish for car 11 and car 12. Click a result for the race note.</p>
+    <div class="matwrap"><table class="mat" id="mat"></table></div>
+    <div class="roundinfo" id="rinfo">
+      <span class="rd" id="ri-rd">Round 18</span>
+      <span class="rn" id="ri-rn">Verdiglio</span>
+      <span class="note" id="ri-note">Select a result above.</span>
+    </div>
+    <div class="legendrow">
+      <span><i style="background:#ff4d00"></i>Win</span><span><i style="background:rgba(200,255,0,.85)"></i>Podium</span>
+      <span><i style="background:#252c34"></i>Points</span><span><i style="background:#1c2127"></i>No points</span>
+      <span><i style="background:#2a1618;border-bottom:2px solid #ff2b2b"></i>Retirement</span>
+    </div>
+  </section>
+
+  <section style="padding:34px 0;border-bottom:1px solid var(--line)">
+    <h2 class="sec">POINTS EVOLUTION</h2>
+    <p class="sublab">Cumulative constructor points, Round 1 to 18. Move the pointer across the chart to read the table at that round.</p>
+    <div class="chartbox">
+      <div class="teamtoggles" id="ttog"></div>
+      <svg id="evo" viewBox="0 0 1100 460" role="img" aria-label="Cumulative constructor championship points by round"></svg>
+    </div>
+  </section>
+
+  <section style="padding:34px 0">
+    <h2 class="sec">STRATEGY SIMULATOR &mdash; MONTECALVO, 58 LAPS</h2>
+    <p class="sublab">The tool the strategists run on Saturday night. Choose stops, compounds and pit laps; it models fuel burn, compound offset, thermal degradation past the cliff, pit-lane loss and the traffic you rejoin into. Regulations require at least two different compounds.</p>
+    <div class="sim">
+      <div class="simctrl">
+        <div class="slabel" style="margin-bottom:2px"><span>Pit stops</span><b id="stopn">2</b></div>
+        <div class="stopsel" role="group" aria-label="Number of pit stops">
+          <button type="button" data-s="1" aria-pressed="false">One stop</button>
+          <button type="button" data-s="2" aria-pressed="true">Two stops</button>
+          <button type="button" data-s="3" aria-pressed="false">Three stops</button>
+        </div>
+        <div id="stints"></div>
+        <div class="simbtns">
+          <button type="button" class="go" id="optimise">Find optimum</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+        <div id="warnbox"></div>
+      </div>
+      <div>
+        <div class="result">
+          <div><div class="k">Race time</div><div class="v o" id="rTime">1:22:41.6</div><div class="s">58 laps, standing start excluded</div></div>
+          <div><div class="k">vs optimum</div><div class="v l" id="rDelta">+0.00</div><div class="s" id="rOpt">optimum: &mdash;</div></div>
+          <div><div class="k">Avg lap</div><div class="v" id="rAvg">85.54</div><div class="s">seconds, including pit laps</div></div>
+          <div><div class="k">Pit loss</div><div class="v" id="rPit">42.8</div><div class="s">s, 21.4 s per stop</div></div>
+          <div><div class="k">Deg loss</div><div class="v" id="rDeg">61.2</div><div class="s">s, cumulative tyre fall-off</div></div>
+          <div><div class="k">Traffic</div><div class="v" id="rTraf">4.9</div><div class="s">s lost rejoining</div></div>
+        </div>
+        <div class="chartbox" style="margin-top:16px">
+          <svg id="lapchart" viewBox="0 0 1100 400" role="img" aria-label="Predicted lap time for every lap of the race under the selected strategy"></svg>
+        </div>
+        <div class="stinttbl"><div class="stinttblwrap"><table id="stbl">
+          <thead><tr><th>Stint</th><th>Compound</th><th>Laps</th><th>Avg lap</th><th>Deg at end</th><th>Pit on lap</th><th>Traffic</th></tr></thead>
+          <tbody></tbody></table></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="in">
+  <div><span class="pn">SCUDERIA VELLUM &mdash; SPORTING DEPARTMENT</span><br>Championship, results and standings are invented for this fictional series.</div>
+  <div style="text-align:right"><span class="pn">DOC 04-S / REV 18 / 2026-09-11</span><br>Strategy model simplified from the race-weekend tool.</div>
+</div></footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- strip ---- */
+var msgs=["R18 VERDIGLIO P1 CAR 11","CONSTRUCTORS GAP -36","FASTEST LAPS 6","PIT AVG 2.31 s","POINTS 465",
+ "R19 SABLE COAST IN 12 DAYS","UPGRADE FLOOR SPEC E","POWER UNIT 4 OF 4","TYRE ALLOCATION 13 SETS"];
+var tick=document.getElementById("ticker");
+tick.innerHTML=msgs.concat(msgs).map(function(t){var p=t.split(" ");var l=p.pop();return "<span>"+p.join(" ")+" <b>"+l+"</b></span>";}).join("");
+var tx=0,tw=0,raf=null;
+function tstep(){if(!tw)tw=tick.scrollWidth/2;tx-=0.45;if(-tx>=tw)tx=0;tick.style.transform="translateX("+tx+"px)";raf=requestAnimationFrame(tstep);}
+function tstart(){if(!raf&&!reduce)raf=requestAnimationFrame(tstep);}
+function tstop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+document.addEventListener("visibilitychange",function(){document.hidden?tstop():tstart();});tstart();
+var clk=document.getElementById("clk"),n0=0;
+setInterval(function(){if(document.hidden)return;var d=new Date();
+ clk.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
+ if(++n0%9===0){var c=["p","g","y"];["s1","s2","s3"].forEach(function(id){var e=document.getElementById(id);if(e)e.className="sec "+c[Math.floor(Math.random()*3)];});}
+},1000);
+
+/* ================= championship data ================= */
+var ROUNDS=[
+ {n:"Montecalvo",c:"Valtoria",d:"08 Mar",r11:1,r12:5,note:"Wet-dry. Called the switch to slicks two laps before the field and led every lap after it."},
+ {n:"Vellaross",c:"Adriamark",d:"22 Mar",r11:3,r12:7,note:"Undercut twice and still lost the lead in the pit lane. Wheel-gun cross-thread cost 3.1 s."},
+ {n:"Cape Sorrel",c:"Ilmara",d:"05 Apr",r11:2,r12:4,note:"One-stop held to the end. Car 11 finished on tyres 34 laps old, 0.9 s off the pace."},
+ {n:"Port Aurelian",c:"Aurelia",d:"19 Apr",r11:1,r12:"R",note:"Car 12 retired lap 11, hydraulic pressure. Car 11 controlled the race from pole."},
+ {n:"Tannhaus Ring",c:"Ostravel",d:"03 May",r11:6,r12:3,note:"Wrong end of a safety car. Car 12's long first stint paid; car 11's did not."},
+ {n:"Almeira Bay",c:"Almeira",d:"17 May",r11:"R",r12:8,note:"Contact at turn 3, front-left suspension. No fault found with the car."},
+ {n:"Kestrel Flats",c:"Valtoria",d:"31 May",r11:1,r12:6,note:"Lights to flag. Fastest lap on the final tour on 19-lap softs."},
+ {n:"Mont Ferrance",c:"Grevaux",d:"14 Jun",r11:4,r12:2,note:"Car 12's first front row. Two-stop was 1.4 s quicker than the field's one-stop."},
+ {n:"Shinkai",c:"Hoshinai",d:"28 Jun",r11:2,r12:9,note:"Thermal degradation off the scale at 48 &deg;C track. Everyone three-stopped."},
+ {n:"Rivermouth",c:"Adriamark",d:"12 Jul",r11:1,r12:5,note:"Floor spec D debut, worth 0.22 s a lap in the high-speed sector."},
+ {n:"Ghiaccio Nord",c:"Valtoria",d:"26 Jul",r11:7,r12:4,note:"Qualifying went wrong in Q2. Recovery drive from P14 with a two-stop offset."},
+ {n:"Solvang Park",c:"Nordhavn",d:"09 Aug",r11:1,r12:3,note:"First double podium of the season. Pit stops of 2.02 s and 2.11 s."},
+ {n:"Terrazza",c:"Ilmara",d:"23 Aug",r11:"R",r12:6,note:"Gearbox oil pressure, lap 41, while running second. The only power-train loss of the year."},
+ {n:"Black Harbour",c:"Aurelia",d:"06 Sep",r11:2,r12:5,note:"Lost the lead to a late safety car; the tyre delta was 14 laps and unrecoverable."},
+ {n:"Ostravel Park",c:"Ostravel",d:"20 Sep",r11:1,r12:8,note:"Pole, win, fastest lap. Car 12 damaged the front wing at the start."},
+ {n:"Sable Coast",c:"Marek",d:"04 Oct",r11:5,r12:2,note:"Car 11 took a five-place grid penalty for a gearbox change."},
+ {n:"Dunes of Marek",c:"Marek",d:"18 Oct",r11:3,r12:7,note:"Sandstorm shortened the race to 41 laps. Points awarded in full."},
+ {n:"Verdiglio",c:"Grevaux",d:"01 Nov",r11:1,r12:4,note:"The one-stop nobody else believed in. Traffic model said it worked; it worked."}
+];
+var PTS=[25,18,15,12,10,8,6,4,2,1];
+function ptsFor(p){ return (typeof p==="number" && p<=10) ? PTS[p-1] : 0; }
+var TEAMS=[
+ {n:"Kastellan Racing",col:"#00a8ff",pts:501,wins:9},
+ {n:"Scuderia Vellum",col:"#ff4d00",pts:465,wins:7,us:true},
+ {n:"Arnholt Motorsport",col:"#c8ff00",pts:388,wins:2},
+ {n:"Team Tessera",col:"#a855ff",pts:246,wins:0},
+ {n:"Brookvale Grand Prix",col:"#ffcc00",pts:131,wins:0},
+ {n:"Ostravel Motori",col:"#8c96a1",pts:44,wins:0}
+];
+var v11=0,v12=0,pod11=0,pod12=0,fin11=[],fin12=[];
+ROUNDS.forEach(function(r){
+  v11+=ptsFor(r.r11); v12+=ptsFor(r.r12);
+  if(typeof r.r11==="number"){ fin11.push(r.r11); if(r.r11<=3)pod11++; }
+  if(typeof r.r12==="number"){ fin12.push(r.r12); if(r.r12<=3)pod12++; }
+});
+function avg(a){ return a.length? (a.reduce(function(x,y){return x+y;},0)/a.length) : 0; }
+var DRIVERS=[
+ {name:"R. Solheim-Vance",team:"Kastellan Racing",pts:312,pod:14,avg:2.6},
+ {name:"I. Dragomir-Kestrel",team:"Scuderia Vellum",pts:v11,pod:pod11,avg:avg(fin11),us:true},
+ {name:"P. Arnholt-Reyes",team:"Arnholt Motorsport",pts:226,pod:5,avg:5.1},
+ {name:"M. Okonkwo-Bruhn",team:"Kastellan Racing",pts:189,pod:6,avg:5.4},
+ {name:"N. Halvorsen",team:"Scuderia Vellum",pts:v12,pod:pod12,avg:avg(fin12),us:true},
+ {name:"D. Vasquez-Lund",team:"Arnholt Motorsport",pts:162,pod:2,avg:6.2},
+ {name:"S. Ibraimova",team:"Team Tessera",pts:151,pod:1,avg:7.0},
+ {name:"K. Moreau-Dietz",team:"Team Tessera",pts:95,pod:0,avg:8.4},
+ {name:"A. Whitlock",team:"Brookvale Grand Prix",pts:88,pod:0,avg:9.1},
+ {name:"J. Perrault-Sund",team:"Brookvale Grand Prix",pts:43,pod:0,avg:11.2},
+ {name:"H. Castellane",team:"Ostravel Motori",pts:29,pod:0,avg:12.8},
+ {name:"E. Novak-Riis",team:"Ostravel Motori",pts:15,pod:0,avg:13.9}
+];
+/* constructors table */
+(function(){
+  var max=TEAMS[0].pts;
+  document.querySelector("#ctbl tbody").innerHTML=TEAMS.map(function(t,i){
+    return '<tr class="'+(t.us?"us":"")+'"><td class="pos">'+(i+1)+'</td>'+
+      '<td class="nm">'+t.n+'<div class="ptsbar"><i style="width:0"></i></div></td>'+
+      '<td class="pts">'+t.pts+'</td><td class="pts" style="color:'+(t.wins?"#c8ff00":"#545c66")+'">'+t.wins+'</td></tr>';
+  }).join("");
+  requestAnimationFrame(function(){
+    document.querySelectorAll("#ctbl .ptsbar i").forEach(function(b,i){ b.style.width=(TEAMS[i].pts/max*100).toFixed(1)+"%"; });
+  });
+})();
+/* drivers table, sortable */
+var dsort={key:"pts",dir:"desc"};
+function renderDrivers(){
+  var list=DRIVERS.slice().sort(function(a,b){
+    var x=a[dsort.key], y=b[dsort.key];
+    if(typeof x==="string"){ return dsort.dir==="asc"? x.localeCompare(y) : y.localeCompare(x); }
+    return dsort.dir==="asc" ? x-y : y-x;
+  });
+  document.querySelector("#dtbl tbody").innerHTML=list.map(function(d,i){
+    return '<tr class="'+(d.us?"us":"")+'"><td class="pos">'+(i+1)+'</td>'+
+      '<td class="nm">'+d.name+'<div class="team">'+d.team+'</div></td>'+
+      '<td class="pts">'+d.pts+'</td><td class="pts" style="color:'+(d.pod?"#c8ff00":"#545c66")+'">'+d.pod+'</td>'+
+      '<td class="pts" style="font-size:15px;color:#98a1aa">'+d.avg.toFixed(1)+'</td></tr>';
+  }).join("");
+}
+document.querySelectorAll("#dtbl th.sortable").forEach(function(th){
+  th.addEventListener("click",function(){
+    var k=th.dataset.key;
+    dsort.dir = (dsort.key===k && dsort.dir==="desc") ? "asc" : "desc";
+    dsort.key=k;
+    document.querySelectorAll("#dtbl th.sortable").forEach(function(o){ o.removeAttribute("data-dir"); });
+    th.setAttribute("data-dir",dsort.dir);
+    renderDrivers();
+  });
+});
+renderDrivers();
+
+/* results matrix */
+(function(){
+  var head='<thead><tr><th class="rname">Round</th>'+ROUNDS.map(function(r,i){return '<th>'+(i+1)+'</th>';}).join("")+'</tr>'+
+    '<tr><th class="rname" style="color:#545c66">Date</th>'+ROUNDS.map(function(r){return '<th style="font-size:8.5px;color:#4f5762">'+r.d.split(" ")[0]+'</th>';}).join("")+'</tr></thead>';
+  function row(key,label,col){
+    return '<tr><td class="rname" style="color:'+col+'">'+label+'</td>'+ROUNDS.map(function(r,i){
+      var v=r[key], cls = v==="R" ? "dnf" : v===1 ? "w" : v<=3 ? "p" : v<=10 ? "pts" : "";
+      return '<td><button class="chip '+cls+'" data-r="'+i+'" type="button" aria-label="Round '+(i+1)+' '+r.n+', '+(v==="R"?"retired":"finished P"+v)+'">'+v+'</button></td>';
+    }).join("")+'</tr>';
+  }
+  document.getElementById("mat").innerHTML = head+'<tbody>'+row("r11","11 IDK","#ff4d00")+row("r12","12 NH","#c8ff00")+
+    '<tr><td class="rname" style="color:#545c66">Pts</td>'+ROUNDS.map(function(r){
+      return '<td style="font-family:var(--f-disp);font-size:13px;color:#98a1aa">'+(ptsFor(r.r11)+ptsFor(r.r12))+'</td>';}).join("")+'</tr></tbody>';
+  function show(i){
+    var r=ROUNDS[i];
+    document.getElementById("ri-rd").textContent="Round "+(i+1)+" · "+r.d;
+    document.getElementById("ri-rn").textContent=r.n+", "+r.c;
+    document.getElementById("ri-note").innerHTML=r.note+' <b style="color:#c8ff00">['+(ptsFor(r.r11)+ptsFor(r.r12))+' pts]</b>';
+    document.querySelectorAll("#mat .chip").forEach(function(c){ c.classList.toggle("sel", +c.dataset.r===i); });
+  }
+  document.querySelectorAll("#mat .chip").forEach(function(c){
+    c.addEventListener("click",function(){ show(+c.dataset.r); });
+    c.addEventListener("mouseenter",function(){ show(+c.dataset.r); });
+  });
+  show(17);
+})();
+
+/* points evolution */
+(function(){
+  function mkSeason(total,seed){
+    var s=seed,out=[],w=[],sum=0;
+    for(var i=0;i<18;i++){ s=(s*1103515245+12345)%2147483648; var x=0.35+(s/2147483648); w.push(x); sum+=x; }
+    var acc=0;
+    for(var j=0;j<18;j++){ var val=Math.floor(total*w[j]/sum); out.push(val); acc+=val; }
+    out[17]+=total-acc;
+    if(out[17]<0){ out[16]+=out[17]; out[17]=0; }
+    return out;
+  }
+  var series=TEAMS.map(function(t,i){
+    var per = t.us ? ROUNDS.map(function(r){return ptsFor(r.r11)+ptsFor(r.r12);}) : mkSeason(t.pts, 77+i*913);
+    var cum=[],a=0;
+    per.forEach(function(p){ a+=p; cum.push(a); });
+    return {n:t.n,col:t.col,cum:cum,per:per,on:true,us:t.us};
+  });
+  var svg=document.getElementById("evo"), W=1100,H=460,ML=52,MR=190,MT=20,MB=40;
+  var maxP=Math.max.apply(null,series.map(function(s){return s.cum[17];}))*1.04;
+  function X(i){ return ML+(i/17)*(W-ML-MR); }
+  function Y(p){ return MT+(1-p/maxP)*(H-MT-MB); }
+  var hoverR=17;
+  function draw(){
+    var s='';
+    for(var g=0;g<=maxP;g+=100){
+      s+='<line x1="'+ML+'" y1="'+Y(g).toFixed(1)+'" x2="'+(W-MR)+'" y2="'+Y(g).toFixed(1)+'" stroke="#20252b"/>';
+      s+='<text x="'+(ML-8)+'" y="'+(Y(g)+4).toFixed(1)+'" fill="#5f6871" font-size="11" text-anchor="end" font-family="Saira Condensed,sans-serif">'+g+'</text>';
+    }
+    for(var r=0;r<18;r++){
+      s+='<line x1="'+X(r).toFixed(1)+'" y1="'+MT+'" x2="'+X(r).toFixed(1)+'" y2="'+(H-MB)+'" stroke="'+(r===hoverR?"#c8ff00":"#191e24")+'" stroke-width="'+(r===hoverR?1.5:1)+'"/>';
+      if(r%2===0) s+='<text x="'+X(r).toFixed(1)+'" y="'+(H-MB+18)+'" fill="#5f6871" font-size="10.5" text-anchor="middle" font-family="Saira Condensed,sans-serif">R'+(r+1)+'</text>';
+    }
+    series.forEach(function(se){
+      if(!se.on) return;
+      var d="";
+      se.cum.forEach(function(p,i){ d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(p).toFixed(1); });
+      s+='<path d="'+d+'" fill="none" stroke="'+se.col+'" stroke-width="'+(se.us?3:1.6)+'" opacity="'+(se.us?1:.8)+'"/>';
+      s+='<circle cx="'+X(hoverR).toFixed(1)+'" cy="'+Y(se.cum[hoverR]).toFixed(1)+'" r="'+(se.us?5:3.5)+'" fill="'+se.col+'" stroke="#101317" stroke-width="1.5"/>';
+    });
+    var ranked=series.filter(function(s2){return s2.on;}).slice().sort(function(a,b){return b.cum[hoverR]-a.cum[hoverR];});
+    s+='<text x="'+(W-MR+14)+'" y="'+(MT+12)+'" fill="#7a838d" font-size="10.5" letter-spacing="2.5" font-family="Saira Condensed,sans-serif">AFTER ROUND '+(hoverR+1)+'</text>';
+    ranked.forEach(function(se,i){
+      var y=MT+34+i*26;
+      s+='<rect x="'+(W-MR+14)+'" y="'+(y-9)+'" width="10" height="10" fill="'+se.col+'"/>';
+      s+='<text x="'+(W-MR+30)+'" y="'+y+'" fill="'+(se.us?"#eef2f6":"#98a1aa")+'" font-size="12.5" font-family="Saira Condensed,sans-serif">'+se.n.split(" ")[0]+'</text>';
+      s+='<text x="'+(W-8)+'" y="'+y+'" fill="'+se.col+'" font-size="14" text-anchor="end" font-family="Saira Condensed,sans-serif">'+se.cum[hoverR]+'</text>';
+    });
+    svg.innerHTML=s;
+  }
+  svg.addEventListener("mousemove",function(e){
+    var r=svg.getBoundingClientRect();
+    var px=(e.clientX-r.left)/r.width*W;
+    var idx=Math.round((px-ML)/(W-ML-MR)*17);
+    hoverR=Math.max(0,Math.min(17,idx)); draw();
+  });
+  document.getElementById("ttog").innerHTML=series.map(function(se,i){
+    return '<button type="button" data-i="'+i+'" aria-pressed="true"><i style="background:'+se.col+'"></i>'+se.n+'</button>';
+  }).join("");
+  document.querySelectorAll("#ttog button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var se=series[+b.dataset.i]; se.on=!se.on; b.setAttribute("aria-pressed",se.on); draw();
+    });
+  });
+  draw();
+})();
+
+/* ================= strategy simulator ================= */
+var RACE_LAPS=58, PIT_LOSS=21.4, FUEL_START=102, BURN=1.76, FUEL_S=0.031, BASE=83.20;
+var COMP={
+  c1:{n:"C1 Hard",  off:0.95, deg:0.040, cliff:34, col:"#e8edf2"},
+  c3:{n:"C3 Medium",off:0.35, deg:0.062, cliff:26, col:"#ffcc00"},
+  c4:{n:"C4 Soft",  off:0.00, deg:0.098, cliff:18, col:"#ff4d00"}
+};
+/* traffic density: the midfield pit windows. Deterministic, not random. */
+var TRAFFIC=[];
+(function(){
+  for(var l=0;l<=RACE_LAPS;l++){
+    var d=0.12;
+    d+=0.72*Math.exp(-Math.pow(l-16,2)/34);   // first midfield window
+    d+=0.60*Math.exp(-Math.pow(l-34,2)/40);   // second window
+    d+=0.34*Math.exp(-Math.pow(l-47,2)/26);   // late stoppers
+    TRAFFIC.push(Math.min(1,d));
+  }
+})();
+function degLoss(c,age){
+  var k=COMP[c];
+  return k.deg*age + Math.pow(Math.max(0,age-k.cliff),2)*k.deg*0.11;
+}
+function simulate(stints){
+  /* stints: [{c:"c4", end:lap}] last end is RACE_LAPS */
+  var laps=[], total=0, deg=0, traffic=0, pit=0, lap=1;
+  var stintOut=[];
+  for(var s=0;s<stints.length;s++){
+    var st=stints[s], from=lap, to=st.end, age=0, sum=0, cnt=0;
+    for(; lap<=to && lap<=RACE_LAPS; lap++, age++){
+      var fuel=Math.max(0,FUEL_START-BURN*(lap-1));
+      var warm = age===0?0.85 : age===1?0.30 : 0;
+      var d=degLoss(st.c,age);
+      var lt=BASE+COMP[st.c].off+fuel*FUEL_S+d+warm;
+      var isPit=(lap===to && s<stints.length-1);
+      var tr=0;
+      if(isPit){ tr=TRAFFIC[Math.min(RACE_LAPS,lap+1)]*4.6; traffic+=tr; lt+=PIT_LOSS+tr; pit+=PIT_LOSS; }
+      laps.push({lap:lap,t:lt,c:st.c,pit:isPit});
+      total+=lt; sum+=lt; cnt++; deg+=d;
+    }
+    stintOut.push({c:st.c,from:from,to:Math.min(to,RACE_LAPS),laps:cnt,avg:cnt?sum/cnt:0,
+      endDeg:degLoss(st.c,Math.max(0,cnt-1)), pitLap:(s<stints.length-1?to:null),
+      traffic:(s<stints.length-1?TRAFFIC[Math.min(RACE_LAPS,to+1)]*4.6:0)});
+  }
+  return {laps:laps,total:total,deg:deg,traffic:traffic,pit:pit,stints:stintOut};
+}
+function twoCompounds(stints){
+  var set={}; stints.forEach(function(s){set[s.c]=1;});
+  return Object.keys(set).length>=2;
+}
+/* ---- state ---- */
+var stops=2, chosen=[{c:"c4",end:18},{c:"c3",end:38},{c:"c1",end:RACE_LAPS}];
+function defaultFor(n){
+  if(n===1) return [{c:"c3",end:26},{c:"c1",end:RACE_LAPS}];
+  if(n===2) return [{c:"c4",end:18},{c:"c3",end:38},{c:"c1",end:RACE_LAPS}];
+  return [{c:"c4",end:13},{c:"c4",end:27},{c:"c3",end:42},{c:"c1",end:RACE_LAPS}];
+}
+function clampPits(){
+  for(var i=0;i<chosen.length-1;i++){
+    var min=(i===0?4:chosen[i-1].end+4);
+    var max=RACE_LAPS-4-(chosen.length-2-i)*4;
+    chosen[i].end=Math.max(min,Math.min(max,chosen[i].end));
+  }
+  chosen[chosen.length-1].end=RACE_LAPS;
+}
+function fmtRace(t){
+  var h=Math.floor(t/3600), m=Math.floor((t-h*3600)/60), s=t-h*3600-m*60;
+  return h+":"+String(m).padStart(2,"0")+":"+(s<10?"0":"")+s.toFixed(1);
+}
+function optimum(){
+  var best=null;
+  var keys=["c1","c3","c4"];
+  function tryIt(st){
+    if(!twoCompounds(st))return;
+    var r=simulate(st.map(function(x){return {c:x.c,end:x.end};}));
+    if(!best||r.total<best.total){ best={total:r.total,st:st.map(function(x){return {c:x.c,end:x.end};})}; }
+  }
+  // one stop
+  for(var p=8;p<=RACE_LAPS-8;p++)
+    for(var a=0;a<3;a++) for(var b=0;b<3;b++)
+      tryIt([{c:keys[a],end:p},{c:keys[b],end:RACE_LAPS}]);
+  // two stops
+  for(var p1=6;p1<=RACE_LAPS-14;p1+=1)
+    for(var p2=p1+6;p2<=RACE_LAPS-6;p2+=1)
+      for(var a2=0;a2<3;a2++) for(var b2=0;b2<3;b2++) for(var c2=0;c2<3;c2++)
+        tryIt([{c:keys[a2],end:p1},{c:keys[b2],end:p2},{c:keys[c2],end:RACE_LAPS}]);
+  // three stops (coarser grid)
+  var fast=["c4","c3"];
+  for(var q1=6;q1<=RACE_LAPS-20;q1+=3)
+    for(var q2=q1+6;q2<=RACE_LAPS-14;q2+=3)
+      for(var q3=q2+6;q3<=RACE_LAPS-6;q3+=3)
+        for(var a3=0;a3<2;a3++) for(var b3=0;b3<2;b3++) for(var c3=0;c3<2;c3++) for(var d3=0;d3<3;d3++)
+          tryIt([{c:fast[a3],end:q1},{c:fast[b3],end:q2},{c:fast[c3],end:q3},{c:keys[d3],end:RACE_LAPS}]);
+  return best;
+}
+var OPT=null;
+function renderStints(){
+  var host=document.getElementById("stints");
+  host.innerHTML=chosen.map(function(st,i){
+    var last=i===chosen.length-1;
+    return '<div class="stint"><h4>Stint '+(i+1)+(last?" — to the flag":"")+'</h4>'+
+      '<div class="cbtns" role="group" aria-label="Compound for stint '+(i+1)+'">'+
+        ["c4","c3","c1"].map(function(k){
+          return '<button type="button" data-i="'+i+'" data-c="'+k+'" aria-pressed="'+(st.c===k)+'">'+COMP[k].n.split(" ")[1]+'</button>';
+        }).join("")+'</div>'+
+      (last?'<div class="slabel"><span>Laps</span><b>'+(RACE_LAPS-(i?chosen[i-1].end:0))+'</b></div>'
+           :'<div class="slabel"><span>Pit on lap</span><b>'+st.end+'</b></div>'+
+            '<input type="range" min="4" max="'+(RACE_LAPS-4)+'" value="'+st.end+'" data-i="'+i+'" aria-label="Pit lap for stint '+(i+1)+'">')+
+      '</div>';
+  }).join("");
+  host.querySelectorAll(".cbtns button").forEach(function(b){
+    b.addEventListener("click",function(){ chosen[+b.dataset.i].c=b.dataset.c; renderStints(); run(); });
+  });
+  host.querySelectorAll('input[type=range]').forEach(function(r){
+    r.addEventListener("input",function(){ chosen[+r.dataset.i].end=+r.value; clampPits(); renderStints(); run(); });
+  });
+}
+function drawLapChart(res){
+  var svg=document.getElementById("lapchart"), W=1100,H=400,ML=52,MR=16,MT=18,MB=36;
+  var ts=res.laps.map(function(l){return l.pit? l.t-PIT_LOSS : l.t;});
+  var lo=Math.floor(Math.min.apply(null,ts)-1), hi=Math.ceil(Math.max.apply(null,ts)+1.5);
+  function X(i){ return ML+(i/(RACE_LAPS-1))*(W-ML-MR); }
+  function Y(t){ return MT+(1-(t-lo)/(hi-lo))*(H-MT-MB); }
+  var s='';
+  for(var g=lo;g<=hi;g+=1){
+    s+='<line x1="'+ML+'" y1="'+Y(g).toFixed(1)+'" x2="'+(W-MR)+'" y2="'+Y(g).toFixed(1)+'" stroke="#1d2228"/>';
+    s+='<text x="'+(ML-8)+'" y="'+(Y(g)+4).toFixed(1)+'" fill="#5f6871" font-size="11" text-anchor="end" font-family="Saira Condensed,sans-serif">'+g.toFixed(0)+'</text>';
+  }
+  for(var l2=0;l2<RACE_LAPS;l2+=5){
+    s+='<text x="'+X(l2).toFixed(1)+'" y="'+(H-MB+18)+'" fill="#5f6871" font-size="10.5" text-anchor="middle" font-family="Saira Condensed,sans-serif">'+(l2+1)+'</text>';
+  }
+  // stint segments
+  var idx=0;
+  res.stints.forEach(function(st,si){
+    var d="";
+    for(var k=0;k<st.laps;k++,idx++){
+      var t=res.laps[idx].pit? res.laps[idx].t-PIT_LOSS : res.laps[idx].t;
+      d+=(k?"L":"M")+X(idx).toFixed(1)+" "+Y(t).toFixed(1);
+    }
+    s+='<path d="'+d+'" fill="none" stroke="'+COMP[st.c].col+'" stroke-width="2.2"/>';
+    if(st.pitLap){
+      s+='<line x1="'+X(idx-1).toFixed(1)+'" y1="'+MT+'" x2="'+X(idx-1).toFixed(1)+'" y2="'+(H-MB)+'" stroke="#c8ff00" stroke-dasharray="3 4"/>';
+      s+='<text x="'+(X(idx-1)+4).toFixed(1)+'" y="'+(MT+13)+'" fill="#c8ff00" font-size="11" font-family="Saira Condensed,sans-serif">BOX L'+st.pitLap+'</text>';
+    }
+  });
+  // traffic density band
+  var td="M"+ML+" "+(H-MB);
+  for(var l3=0;l3<RACE_LAPS;l3++) td+="L"+X(l3).toFixed(1)+" "+(H-MB-TRAFFIC[l3+1]*22).toFixed(1);
+  td+="L"+(W-MR)+" "+(H-MB)+"Z";
+  s+='<path d="'+td+'" fill="rgba(168,85,255,.22)" stroke="#a855ff" stroke-width="1"/>';
+  s+='<text x="'+(ML+8)+'" y="'+(H-MB-26)+'" fill="#a855ff" font-size="10.5" letter-spacing="2" font-family="Saira Condensed,sans-serif">TRAFFIC DENSITY</text>';
+  s+='<text x="'+(W-MR-6)+'" y="'+(MT+14)+'" fill="#6b747e" font-size="10.5" text-anchor="end" letter-spacing="2.5" font-family="Saira Condensed,sans-serif">LAP TIME (s), PIT LOSS EXCLUDED</text>';
+  svg.innerHTML=s;
+}
+function run(){
+  var res=simulate(chosen);
+  document.getElementById("rTime").textContent=fmtRace(res.total);
+  document.getElementById("rAvg").textContent=(res.total/RACE_LAPS).toFixed(2);
+  document.getElementById("rPit").textContent=res.pit.toFixed(1);
+  document.getElementById("rDeg").textContent=res.deg.toFixed(1);
+  document.getElementById("rTraf").textContent=res.traffic.toFixed(1);
+  var ok=twoCompounds(chosen);
+  var wb=document.getElementById("warnbox");
+  wb.innerHTML = ok ? "" : '<div class="warn"><b>Illegal strategy.</b> The regulations require two different dry compounds during the race. As it stands the car would be disqualified, so the time below is academic.</div>';
+  if(OPT){
+    var d=res.total-OPT.total;
+    var el=document.getElementById("rDelta");
+    el.textContent=(d<=0.001?"":"+")+d.toFixed(2);
+    el.style.color = d<0.35 ? "var(--lime)" : d<3 ? "#eef2f6" : "var(--orange)";
+    document.getElementById("rOpt").textContent="optimum: "+OPT.st.map(function(s,i){
+      return COMP[s.c].n.split(" ")[1].charAt(0)+(i<OPT.st.length-1?" L"+s.end:"");
+    }).join(" / ");
+  }
+  var body=document.querySelector("#stbl tbody");
+  body.innerHTML=res.stints.map(function(st,i){
+    return '<tr><td style="font-family:var(--f-disp);font-size:16px">'+(i+1)+'</td>'+
+      '<td><span style="display:inline-block;width:9px;height:9px;background:'+COMP[st.c].col+';margin-right:7px"></span>'+COMP[st.c].n+'</td>'+
+      '<td style="font-family:var(--f-disp)">'+st.from+'&ndash;'+st.to+' ('+st.laps+')</td>'+
+      '<td style="font-family:var(--f-disp);color:#eef2f6">'+st.avg.toFixed(3)+'</td>'+
+      '<td style="font-family:var(--f-disp);color:'+(st.endDeg>2.4?"#ff4d00":"#c8ff00")+'">+'+st.endDeg.toFixed(2)+' s</td>'+
+      '<td style="font-family:var(--f-disp)">'+(st.pitLap?("L"+st.pitLap):"—")+'</td>'+
+      '<td style="font-family:var(--f-disp);color:'+(st.traffic>2?"#ffcc00":"#7a838d")+'">'+(st.pitLap?("+"+st.traffic.toFixed(1)+" s"):"—")+'</td></tr>';
+  }).join("");
+  drawLapChart(res);
+}
+document.querySelectorAll(".stopsel button").forEach(function(b){
+  b.addEventListener("click",function(){
+    stops=+b.dataset.s;
+    document.querySelectorAll(".stopsel button").forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false");});
+    document.getElementById("stopn").textContent=stops;
+    chosen=defaultFor(stops); clampPits(); renderStints(); run();
+  });
+});
+document.getElementById("reset").addEventListener("click",function(){
+  chosen=defaultFor(stops); clampPits(); renderStints(); run();
+});
+document.getElementById("optimise").addEventListener("click",function(){
+  if(!OPT) OPT=optimum();
+  chosen=OPT.st.map(function(s){return {c:s.c,end:s.end};});
+  stops=chosen.length-1;
+  document.querySelectorAll(".stopsel button").forEach(function(o){o.setAttribute("aria-pressed",(+o.dataset.s===stops)?"true":"false");});
+  document.getElementById("stopn").textContent=stops;
+  renderStints(); run();
+});
+/* compute the optimum once, off the critical path */
+setTimeout(function(){ OPT=optimum(); run(); },60);
+renderStints(); run();
+})();
+</script>
+</body>
+</html>

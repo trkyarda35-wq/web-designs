@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glaze Lab — KILNHOUSE</title>
+<meta name="description" content="Layer two of ten Kilnhouse glazes on four thrown forms, set the cone and the atmosphere, and see what the kiln would do with it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..800&family=Karla:ital,wght@0,300..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bisque:#f0e7dc; --oat:#e2d5c3; --oat-deep:#d0bda3;
+  --sage:#8b9c85; --sage-deep:#647557; --sage-pale:#c3ccbb;
+  --terra:#c2683f; --terra-deep:#93482a; --terra-pale:#e6b79b;
+  --ink:#3a2c23; --ink-soft:#6f5b4c; --ink-faint:#9c8878; --cream:#faf5ee;
+  --shadow-soft:0 2px 4px rgba(58,44,35,.05),0 8px 18px rgba(58,44,35,.06),0 24px 48px rgba(58,44,35,.07);
+  --shadow-lift:0 4px 8px rgba(58,44,35,.08),0 18px 40px rgba(58,44,35,.12),0 50px 80px rgba(58,44,35,.10);
+  --ease:cubic-bezier(.22,1.2,.36,1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bisque);color:var(--ink);
+  font-family:Karla,"Segoe UI",system-ui,sans-serif;font-size:clamp(15px,.5vw+13.8px,16.5px);line-height:1.62;overflow-x:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.06;margin:0;letter-spacing:-.015em}
+p{margin:0 0 .95em}
+a{color:inherit}
+::selection{background:var(--terra-pale)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--cream);padding:.6rem 1rem;z-index:300}
+.skip:focus{left:1rem}
+:focus-visible{outline:2.5px dashed var(--terra-deep);outline-offset:3px;border-radius:4px}
+
+.topbar{position:sticky;top:0;z-index:120;backdrop-filter:blur(6px);
+  background:linear-gradient(to bottom,rgba(240,231,220,.96),rgba(240,231,220,.82));border-bottom:1px solid rgba(58,44,35,.10)}
+.topbar-in{max-width:1560px;margin:0 auto;padding:.7rem clamp(1rem,3vw,2.4rem);display:flex;align-items:center;gap:1.5rem;justify-content:space-between}
+.mark{display:flex;align-items:center;gap:.6rem;text-decoration:none;flex-shrink:0}
+.mark b{font-family:Fraunces;font-weight:600;font-size:1.16rem;letter-spacing:.13em;line-height:1}
+.mark i{display:block;font-style:normal;font-size:.6rem;letter-spacing:.28em;color:var(--ink-faint);text-transform:uppercase;margin-top:.22rem}
+nav ul{list-style:none;display:flex;gap:.35rem;margin:0;padding:0;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;padding:.5rem .85rem;border-radius:999px;display:block;transition:background .35s var(--ease)}
+nav a:hover{background:var(--oat)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--cream)}
+.navtoggle{display:none;background:var(--oat);border:1px solid rgba(58,44,35,.15);border-radius:999px;padding:.5rem .9rem;font:inherit;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;color:inherit}
+@media(max-width:900px){
+  .navtoggle{display:block}
+  nav{position:absolute;top:100%;left:0;right:0;background:var(--cream);box-shadow:var(--shadow-soft);padding:.6rem clamp(1rem,4vw,3rem) 1.2rem}
+  nav[hidden]{display:none}
+  nav ul{flex-direction:column;gap:.15rem}
+  nav a{padding:.75rem .9rem;font-size:.85rem}
+}
+
+.head{padding:clamp(1.8rem,4vw,3rem) 0 clamp(1rem,2vw,1.6rem)}
+.wrap{max-width:1560px;margin:0 auto;padding:0 clamp(1rem,3vw,2.4rem)}
+.eyebrow{font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;color:var(--terra-deep);margin-bottom:.7rem}
+h1{font-size:clamp(2.3rem,6vw,4.6rem);font-weight:300;font-variation-settings:"SOFT" 60,"WONK" 1;letter-spacing:-.04em}
+h1 em{font-style:italic;color:var(--sage-deep)}
+.headgrid{display:grid;gap:1.4rem}
+@media(min-width:900px){.headgrid{grid-template-columns:1.1fr .9fr;align-items:end}}
+.headgrid p{max-width:52ch;color:var(--ink-soft);margin:0}
+
+/* ---- lab layout ---- */
+.lab{display:grid;gap:clamp(1.2rem,2.5vw,2rem);padding-bottom:4rem}
+@media(min-width:1040px){.lab{grid-template-columns:minmax(0,1fr) 400px;align-items:start}}
+.stagecol{display:grid;gap:1.2rem}
+@media(min-width:1040px){.stagecol{position:sticky;top:5.4rem}}
+.stage{background:linear-gradient(160deg,#fbf7f1,#efe4d6);border-radius:40px;box-shadow:var(--shadow-lift);
+  padding:1.6rem;display:flex;align-items:center;justify-content:center;min-height:min(58vh,520px);position:relative;overflow:hidden}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(70% 55% at 50% 18%,rgba(255,255,255,.7),transparent 70%)}
+.stage svg{display:block;max-height:min(52vh,460px);width:auto;overflow:visible;position:relative;z-index:1;
+  transition:filter .5s var(--ease)}
+.stage.busy svg{filter:blur(1.2px) saturate(1.1)}
+
+.results{background:var(--cream);border-radius:32px;box-shadow:var(--shadow-soft);padding:1.5rem 1.6rem 1.7rem}
+.results h2{font-size:1.05rem;letter-spacing:.2em;text-transform:uppercase;font-family:Karla;font-weight:700;font-size:.7rem;color:var(--ink-faint);margin-bottom:.9rem}
+.rname{font-family:Fraunces;font-size:clamp(1.35rem,2.6vw,1.95rem);font-weight:400;line-height:1.14;margin-bottom:.5rem}
+.rgrid{display:grid;gap:1.1rem;margin-top:1.2rem}
+@media(min-width:620px){.rgrid{grid-template-columns:1fr 1fr}}
+.rblock h3{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;font-family:Karla;font-weight:700;color:var(--terra-deep);margin-bottom:.35rem}
+.rblock p{font-size:.89rem;color:var(--ink-soft);margin:0}
+.meter{margin-top:.45rem;height:9px;border-radius:999px;background:var(--oat);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;transition:width .6s var(--ease),background .6s ease}
+.risknum{font-family:Fraunces;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1}
+.risknum span{font-family:Karla;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-left:.4rem}
+
+/* ---- control rail ---- */
+.rail{display:grid;gap:1rem}
+.panel{background:var(--cream);border-radius:28px;box-shadow:var(--shadow-soft);padding:1.25rem 1.3rem 1.4rem}
+.panel > h2{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;font-family:Karla;font-weight:700;color:var(--ink-faint);margin-bottom:.85rem;display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.panel > h2 b{font-family:Fraunces;font-weight:400;font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+.formrow{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.formbtn{background:var(--bisque);border:1px solid transparent;border-radius:18px;padding:.6rem .3rem .5rem;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:.3rem;font:inherit;font-size:.66rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-soft);transition:all .35s var(--ease)}
+.formbtn svg{height:44px;width:auto}
+.formbtn:hover{background:var(--oat)}
+.formbtn[aria-pressed="true"]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.formbtn[aria-pressed="true"] svg path{fill:#e6b79b}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.45rem}
+.sw{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;aspect-ratio:1.35;
+  box-shadow:inset 0 0 0 1px rgba(58,44,35,.12);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.sw:hover{transform:translateY(-3px)}
+.sw[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink),0 6px 14px rgba(58,44,35,.2)}
+.sw .lbl{position:absolute;left:0;right:0;bottom:0;font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(250,245,238,.86);color:var(--ink);padding:.18rem .2rem;line-height:1.15}
+.sw.none{background:repeating-linear-gradient(45deg,#e7dbcc,#e7dbcc 6px,#f5ede2 6px,#f5ede2 12px)}
+.sliderow{display:flex;align-items:center;gap:.8rem}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:999px;background:var(--oat-deep);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--terra);border:3px solid var(--cream);box-shadow:0 2px 6px rgba(58,44,35,.3);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--terra);border:3px solid var(--cream);cursor:pointer}
+.conenum{font-family:Fraunces;font-size:1.6rem;min-width:2.6ch;text-align:right;font-variant-numeric:tabular-nums}
+.conescale{display:flex;justify-content:space-between;font-size:.62rem;color:var(--ink-faint);margin-top:.3rem;letter-spacing:.1em}
+.atmos{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.atmos button{font:inherit;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:.6rem .3rem;border-radius:16px;
+  border:1px solid var(--oat-deep);background:transparent;color:var(--ink-soft);cursor:pointer;transition:all .3s var(--ease)}
+.atmos button:hover{border-color:var(--terra)}
+.atmos button[aria-pressed="true"]{background:var(--sage-deep);border-color:var(--sage-deep);color:#f2f5ee}
+.recipes{display:grid;gap:.4rem}
+.recipe{display:flex;gap:.7rem;align-items:center;text-align:left;background:var(--bisque);border:0;border-radius:16px;
+  padding:.6rem .75rem;cursor:pointer;font:inherit;color:inherit;transition:background .3s var(--ease),transform .3s var(--ease)}
+.recipe:hover{background:var(--oat);transform:translateX(3px)}
+.recipe .dots{display:flex;flex-shrink:0}
+.recipe .dots i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--cream)}
+.recipe .dots i+i{margin-left:-6px}
+.recipe b{display:block;font-family:Fraunces;font-weight:500;font-size:.95rem;letter-spacing:0}
+.recipe span{font-size:.72rem;color:var(--ink-faint)}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn{font:inherit;font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;padding:.7rem 1.1rem;border-radius:999px;
+  border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;flex:1;
+  transition:background .3s var(--ease),color .3s var(--ease),transform .3s var(--ease)}
+.btn:hover{background:var(--ink);color:var(--cream);transform:translateY(-2px)}
+.btn.solid{background:var(--terra);border-color:var(--terra);color:#fff4ec}
+.btn.solid:hover{background:var(--terra-deep);border-color:var(--terra-deep)}
+.tip{font-size:.74rem;color:var(--ink-faint);margin:.7rem 0 0}
+footer{background:var(--oat);padding:2.4rem 0 1.6rem}
+.fwrap{max-width:1560px;margin:0 auto;padding:0 clamp(1rem,3vw,2.4rem);display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;font-size:.78rem;color:var(--ink-soft)}
+.fwrap a{text-decoration:none;border-bottom:1px solid transparent}
+.fwrap a:hover{border-color:var(--terra)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#lab">Skip to the glaze lab</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html" aria-label="Kilnhouse, home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <path d="M5 27.5c1.8-.6 4.6-1.1 12-1.1s10.3.5 12 1.1c-.6-3.4-2.4-6.1-5.4-8.2 1.4-2.1 1.9-4.6 1.2-7.3C24 8.6 21 6 17.2 6 13 6 9.7 8.9 9 12.6c-.5 2.6.1 4.9 1.5 6.8-3.1 2-5 4.7-5.5 8.1Z" fill="#c2683f"/>
+        <path d="M12.4 12.9c.4-2 2.3-3.5 4.6-3.5 2.4 0 4.3 1.6 4.6 3.7" stroke="#f0e7dc" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span><b>KILNHOUSE</b><i>Est. 2009 · Wren Estuary</i></span>
+    </a>
+    <button class="navtoggle" id="navToggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">The Studio</a></li>
+        <li><a href="catalogue.html">Catalogue</a></li>
+        <li><a href="glaze-lab.html" aria-current="page">Glaze Lab</a></li>
+        <li><a href="classes.html">Classes</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="head"><div class="wrap"><div class="headgrid">
+  <div>
+    <p class="eyebrow">The glaze lab</p>
+    <h1>Two glazes,<br>one <em>argument</em>.</h1>
+  </div>
+  <p>Pick a form. Dip it in a base glaze, pour an overglaze on top if you like, then tell the kiln what cone to reach and what kind of air to breathe. Everything you see is worked out from Sunniva's notebooks — the same rule table we use to guess at a firing before we light it. No dice are rolled.</p>
+</div></div></section>
+
+<div class="wrap lab" id="lab">
+  <div class="stagecol">
+    <div class="stage" id="stage" aria-live="polite">
+      <div id="pot"></div>
+    </div>
+    <section class="results" aria-label="Predicted result">
+      <h2>Predicted result <span id="stampCode" style="float:right;font-family:Fraunces;font-weight:400;letter-spacing:0;text-transform:none;font-size:.85rem;color:var(--ink)"></span></h2>
+      <p class="rname" id="rName">—</p>
+      <div class="rgrid">
+        <div class="rblock"><h3>Surface</h3><p id="rSurface">—</p></div>
+        <div class="rblock"><h3>Colour response</h3><p id="rColour">—</p></div>
+        <div class="rblock">
+          <h3>Crazing risk</h3>
+          <p class="risknum"><span id="rRiskNum" style="font-family:Fraunces;font-size:1.5rem;letter-spacing:0;text-transform:none;color:var(--ink);margin:0">—</span><span id="rRiskWord">—</span></p>
+          <div class="meter"><i id="rRiskBar" style="width:0%;background:var(--sage)"></i></div>
+          <p id="rRiskNote" style="margin-top:.45rem"></p>
+        </div>
+        <div class="rblock"><h3>Firing note</h3><p id="rNote">—</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="rail">
+    <section class="panel">
+      <h2>Form <b id="formName">Tumbler</b></h2>
+      <div class="formrow" id="formRow"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Base glaze <b id="baseName">—</b></h2>
+      <div class="swatches" id="baseSw"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Overglaze <b id="overName">None</b></h2>
+      <div class="swatches" id="overSw"></div>
+      <p class="tip">Poured over the top third and allowed to find its own way down.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Cone <b id="coneLabel">Cone 11</b></h2>
+      <div class="sliderow">
+        <input type="range" id="cone" min="6" max="12" step="1" value="11" aria-label="Firing cone, 6 to 12">
+        <span class="conenum" id="coneNum">11</span>
+      </div>
+      <div class="conescale"><span>6 · 1222°C</span><span>9 · 1280°C</span><span>12 · 1326°C</span></div>
+      <h2 style="margin-top:1.2rem">Atmosphere <b id="atmosName">Wood</b></h2>
+      <div class="atmos" id="atmosRow">
+        <button type="button" data-a="oxidation" aria-pressed="false">Oxidation</button>
+        <button type="button" data-a="reduction" aria-pressed="false">Reduction</button>
+        <button type="button" data-a="wood" aria-pressed="true">Wood</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Notebook recipes</h2>
+      <div class="recipes" id="recipeList"></div>
+    </section>
+
+    <div class="actions">
+      <button class="btn solid" id="randomise" type="button">Randomise</button>
+      <button class="btn" id="reset" type="button">Reset</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="fwrap">
+    <span>Glaze rule table v4 · Sunniva Roeg, notebooks 7–11</span>
+    <span><a href="catalogue.html">See fired results</a> · <a href="classes.html">Glaze day school</a> · <a href="index.html">Studio</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var nav=document.getElementById('mainnav'),tog=document.getElementById('navToggle');
+function syncNav(){ if(window.innerWidth<=900){ nav.hidden=tog.getAttribute('aria-expanded')!=='true'; } else nav.hidden=false; }
+tog.addEventListener('click',function(){ tog.setAttribute('aria-expanded',String(tog.getAttribute('aria-expanded')!=='true')); syncNav(); });
+window.addEventListener('resize',syncNav); syncNav();
+
+/* ==================================================================
+   THE RULE TABLE
+   ================================================================== */
+
+/* Ten invented glazes. h/s/l is the fired base colour in oxidation at
+   the glaze's own ideal cone; every other condition is derived. */
+var GLAZES=[
+ {id:"ash",   name:"Estuary Ash",     colorant:"ash",       h:48, s:.38,l:.44, gloss:.62,flux:.78,mottle:.72,breakiness:.85,coe:.52,cone:11,opacity:.80,
+  family:"a natural ash glaze made from the sievings of our own firebox"},
+ {id:"kelp",  name:"Kelp Celadon",    colorant:"iron",      h:150,s:.24,l:.56, gloss:.92,flux:.55,mottle:.28,breakiness:.68,coe:.74,cone:10,opacity:.55,
+  family:"a thin, transparent celadon that lives in the throwing rings"},
+ {id:"shino", name:"Oyster Shino",    colorant:"shino",     h:28, s:.30,l:.76, gloss:.34,flux:.30,mottle:.86,breakiness:.44,coe:.30,cone:10,opacity:.92,
+  family:"a fat, crawling feldspathic shino that carbon-traps"},
+ {id:"hare",  name:"Hare's Fur",      colorant:"iron",      h:22, s:.48,l:.26, gloss:.86,flux:.72,mottle:.90,breakiness:.92,coe:.58,cone:11,opacity:.96,
+  family:"an iron-saturate that streaks when it is over-loaded"},
+ {id:"nuka",  name:"Fettle Nuka",     colorant:"titanium",  h:44, s:.14,l:.86, gloss:.58,flux:.48,mottle:.34,breakiness:.60,coe:.44,cone:10,opacity:.94,
+  family:"a rice-ash white, milky and slightly blue where it is thick"},
+ {id:"copper",name:"Sluice Copper",   colorant:"copper",    h:112,s:.36,l:.42, gloss:.80,flux:.66,mottle:.52,breakiness:.74,coe:.66,cone:9, opacity:.78,
+  family:"a copper glaze that cannot be trusted and is kept anyway"},
+ {id:"cobalt",name:"Wrenmouth Cobalt",colorant:"cobalt",    h:222,s:.46,l:.36, gloss:.88,flux:.44,mottle:.24,breakiness:.52,coe:.62,cone:10,opacity:.86,
+  family:"a hard blue borrowed from the boatyard's paint locker"},
+ {id:"rutile",name:"Saltmarsh Rutile",colorant:"rutile",    h:38, s:.32,l:.62, gloss:.66,flux:.60,mottle:.94,breakiness:.80,coe:.56,cone:11,opacity:.84,
+  family:"a rutile break that crystallises into little rivers"},
+ {id:"tenmo", name:"Fettle Tenmoku",  colorant:"iron",      h:18, s:.56,l:.17, gloss:.94,flux:.68,mottle:.42,breakiness:.96,coe:.48,cone:11,opacity:.99,
+  family:"a black-brown tenmoku that goes rust at every edge"},
+ {id:"mang",  name:"Cinder Manganese",colorant:"manganese", h:348,s:.24,l:.28, gloss:.40,flux:.50,mottle:.66,breakiness:.58,coe:.38,cone:9, opacity:.90,
+  family:"a dry purple-brown that behaves like a fired bruise"}
+];
+var byId={}; GLAZES.forEach(function(g){ byId[g.id]=g; });
+
+/* How each colourant answers the air in the kiln. dh in degrees. */
+var ATMOS={
+ oxidation:{
+  label:"Oxidation", short:"clean electric air",
+  copper:  {dh:6,  ds:.10, dl:.06, word:"a flat grass green, occasionally turquoise where it pools"},
+  iron:    {dh:8,  ds:.18, dl:.10, word:"amber and honey, warm all the way through"},
+  ash:     {dh:6,  ds:.10, dl:.08, word:"a pale straw yellow with very little movement"},
+  shino:   {dh:4,  ds:.06, dl:.10, word:"cream and apricot, with no carbon trapping at all"},
+  titanium:{dh:2,  ds:.08, dl:.06, word:"a chalky ivory that stays exactly where you put it"},
+  cobalt:  {dh:-4, ds:.14, dl:.06, word:"a bright, insistent blue"},
+  rutile:  {dh:8,  ds:.16, dl:.08, word:"tan and buttermilk streaks"},
+  manganese:{dh:6, ds:.10, dl:.08, word:"a dusty mauve-brown"}
+ },
+ reduction:{
+  label:"Reduction", short:"starved gas air",
+  copper:  {dh:-118,ds:.28, dl:-.10,word:"copper red — oxblood in the thick, peach at the edges"},
+  iron:    {dh:64, ds:-.06,dl:-.03,word:"a blue-green celadon where thin, going black where thick"},
+  ash:     {dh:52, ds:.02, dl:-.06,word:"olive drab with grey undertones"},
+  shino:   {dh:-6, ds:.14, dl:-.10,word:"orange flashing with hard grey carbon trapped in the wall"},
+  titanium:{dh:24, ds:.04, dl:-.02,word:"a cold blue-white, like skimmed milk"},
+  cobalt:  {dh:6,  ds:.10, dl:-.06,word:"an ink blue that reads almost black in the wells"},
+  rutile:  {dh:34, ds:.08, dl:-.06,word:"blue-grey rivers over a fawn ground"},
+  manganese:{dh:-14,ds:.14,dl:-.08,word:"a metallic purple with a faint sheen"}
+ },
+ wood:{
+  label:"Wood", short:"forty hours of flame and flying ash",
+  copper:  {dh:-64,ds:.20, dl:-.06,word:"peach bloom in patches, green on the sheltered side"},
+  iron:    {dh:26, ds:.14, dl:-.09,word:"olive on the flame side, tenmoku brown behind it"},
+  ash:     {dh:22, ds:.16, dl:-.05,word:"green-gold where the ash lay thickest, dry buff where it did not"},
+  shino:   {dh:-4, ds:.22, dl:-.06,word:"fire-orange scorch marks with grey carbon shadows"},
+  titanium:{dh:16, ds:.14, dl:-.08,word:"a warm bone white blushed with orange along the flame path"},
+  cobalt:  {dh:14, ds:.06, dl:-.10,word:"blue-black with a green cast where ash landed"},
+  rutile:  {dh:20, ds:.20, dl:-.07,word:"gold and rust crystals crawling along the throwing rings"},
+  manganese:{dh:-8,ds:.18,dl:-.10,word:"aubergine going bronze where the flame touched"}
+ }
+};
+
+/* Four thrown forms, drawn as profiles. Coordinates in millimetres,
+   x centred on 0, y = 0 at the foot, negative upward. */
+var FORMS={
+ tumbler:{name:"Tumbler",h:110,w:86,rim:41,foot:32,
+   d:"M-32 0 C-38 -13 -43 -24 -43 -38 C-43 -62 -42 -86 -41 -110 L41 -110 C42 -86 43 -62 43 -38 C43 -24 38 -13 32 0 Z"},
+ bowl:{name:"Bowl",h:88,w:220,rim:110,foot:34,
+   d:"M-34 0 C-48 -2 -58 -9 -63 -21 C-73 -43 -88 -63 -106 -78 C-110 -82 -110 -88 -110 -88 L110 -88 C110 -88 110 -82 106 -78 C88 -63 73 -43 63 -21 C58 -9 48 -2 34 0 Z"},
+ bottle:{name:"Bottle",h:250,w:140,rim:19,foot:44,
+   d:"M-44 0 C-56 -14 -66 -38 -68 -70 C-70 -108 -58 -140 -40 -162 C-30 -174 -26 -186 -25 -200 C-24 -218 -22 -236 -21 -250 L21 -250 C22 -236 24 -218 25 -200 C26 -186 30 -174 40 -162 C58 -140 70 -108 68 -70 C66 -38 56 -14 44 0 Z"},
+ plate:{name:"Plate",h:38,w:280,rim:138,foot:44,
+   d:"M-44 0 C-64 0 -80 -4 -98 -11 C-118 -19 -132 -27 -138 -33 C-141 -36 -140 -38 -136 -38 L136 -38 C140 -38 141 -36 138 -33 C132 -27 118 -19 98 -11 C80 -4 64 0 44 0 Z"}
+};
+
+/* ---------- colour helpers ---------- */
+function hsl(h,s,l,a){ h=((h%360)+360)%360; s=Math.max(0,Math.min(1,s)); l=Math.max(0,Math.min(1,l));
+  return 'hsla('+h.toFixed(1)+','+(s*100).toFixed(1)+'%,'+(l*100).toFixed(1)+'%,'+(a===undefined?1:a)+')'; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+/* ---------- state ---------- */
+var state={form:"tumbler",base:"ash",over:null,cone:11,atmos:"wood"};
+
+/* ---------- the model ---------- */
+function fired(glaze,cone,atmos){
+  var resp=ATMOS[atmos][glaze.colorant];
+  var dc=cone-glaze.cone;                       // cones above/below the glaze's own maturity
+  var h=glaze.h+resp.dh + dc*1.6;
+  var s=glaze.s+resp.ds + dc*.016;
+  var l=glaze.l+resp.dl - dc*.022;
+  // fluidity climbs steeply above maturity, dies below it
+  var flux=clamp(glaze.flux*(1+dc*0.26),.02,1.6);
+  var gloss=clamp(glaze.gloss + dc*0.11 + (atmos==='wood'?0.06:0),0,1);
+  var mottle=clamp(glaze.mottle*(atmos==='wood'?1.28:atmos==='reduction'?1.06:0.84),0,1.4);
+  var brk=clamp(glaze.breakiness*(0.55+0.55*flux),0,1.5);
+  return {
+    g:glaze, dc:dc, resp:resp, flux:flux, gloss:gloss, mottle:mottle, brk:brk,
+    body:{h:h,s:s,l:l},
+    pool:{h:h+ (glaze.colorant==='iron'?-6:8), s:clamp(s+.18,0,1), l:clamp(l-.20,0.03,1)},
+    edge:{h:h+ (glaze.colorant==='copper'?24:16), s:clamp(s+.10,0,1), l:clamp(l+.22*brk,0,.97)}
+  };
+}
+
+function evaluate(){
+  var base=byId[state.base], over=state.over?byId[state.over]:null;
+  var A=fired(base,state.cone,state.atmos);
+  var B=over?fired(over,state.cone,state.atmos):null;
+  var f=FORMS[state.form];
+
+  /* --- layered colour --- */
+  var alpha=0;
+  if(B){
+    // a fluid overglaze thins on the shoulder and thickens toward the foot
+    alpha=clamp(over.opacity*(0.62+0.30*B.flux),0,.96);
+  }
+  function mix(a,b,t){
+    var dh=((b.h-a.h+540)%360)-180;
+    return {h:a.h+dh*t, s:a.s+(b.s-a.s)*t, l:a.l+(b.l-a.l)*t};
+  }
+  var shoulder = B? mix(A.body,B.body,alpha*0.55) : A.body;   // over runs off the top
+  var belly    = B? mix(A.body,B.body,alpha)      : A.body;
+  var footC    = B? mix(A.pool ,B.pool ,clamp(alpha*1.15,0,1)) : A.pool;
+  var rimC     = B? mix(A.edge ,B.edge ,alpha*0.30) : A.edge;
+
+  /* --- crazing risk: expansion mismatch, layer thickness, cone fit --- */
+  var risk = base.coe*86;
+  if(over) risk += over.coe*30 + 8;                       // two coats = a thicker, less obedient skin
+  risk -= (state.cone-9)*4.6;                             // hotter = tighter body = better fit
+  if(A.dc < -1) risk += 14;                               // immature glaze: open, crazes on the way out
+  if(state.atmos==='wood') risk += 6;                     // flying ash raises alkali
+  if(state.atmos==='reduction') risk += 2;
+  if(A.flux>1.05) risk -= 7;                              // very fluid glazes heal their own crazes
+  risk = Math.round(clamp(risk,3,97));
+
+  /* --- shivering, the opposite failure --- */
+  var shiver = (base.coe<.40 && state.cone>=11 && !over);
+
+  /* --- run-off --- */
+  var runoff = A.flux + (B?B.flux*0.5:0);
+
+  /* --- prose, all derived --- */
+  var surface, note, colourText, riskNote;
+
+  if(A.dc<=-2)      surface="Under-fired. The glaze has not gone into solution: expect a dry, sugary skin with pinholes and a matt, unresolved edge at the rim.";
+  else if(A.dc<=-1) surface="Just short of maturity — semi-matt, a little starved, and stiff enough that the throwing rings stay razor-sharp under it.";
+  else if(A.dc<1.2) surface=(A.gloss>.78?"Fully melted and glossy":A.gloss>.5?"Melted to a soft satin":"Melted to a dry matt")+", sitting properly in the throwing rings and breaking "+(A.brk>.9?"hard":A.brk>.6?"cleanly":"gently")+" over every ridge.";
+  else if(A.dc<2.5) surface="Over-cone. Fluid and glassy: thin and translucent on the rim and shoulder, thick and dark in the well and against the foot.";
+  else              surface="Well over-cone. This will move. Expect the rim almost bare, heavy pooling at the foot, and a real chance of the piece welding itself to the shelf.";
+
+  if(f.name==="Plate" && runoff>1.1) surface+=" On a plate all that movement collects in the well, which is at least where you want it.";
+  if(f.name==="Bottle" && A.mottle>.9) surface+=" The long unbroken wall of a bottle shows the mottling better than anything else we make.";
+
+  colourText = "In "+ATMOS[state.atmos].label.toLowerCase()+" at cone "+state.cone+", "+base.name+" reads as "+A.resp.word+".";
+  if(over) colourText += " "+over.name+" over the top gives "+B.resp.word+" where it lies thick, and lets the "+base.name.toLowerCase()+" through on the rim and the high ridges.";
+  else colourText += " Bare clay at the foot will flash the usual estuary orange.";
+
+  if(risk<20) riskNote="A tight fit. These should ring true out of the kiln and stay quiet for years.";
+  else if(risk<40) riskNote="Fine, slow crazing likely within a year of use. We would still sell it as tableware.";
+  else if(risk<62) riskNote="Visible crazing in the cooling, audible as ticking on the unpacking table. Decorative, or for dry goods.";
+  else if(risk<80) riskNote="A dense craze network within hours. Attractive on a vase, a nuisance on anything that holds soup.";
+  else riskNote="Severe. This will craze in the kiln before you get the door bricks off, and may craze right through the wall.";
+  if(shiver) riskNote+=" The opposite risk applies too: a very low-expansion glaze this hot can shiver off the rim in flakes.";
+
+  var noteBits=[];
+  noteBits.push("Fire on a wadded shelf"+(runoff>1.15?" with a catch tile — this one will run":"")+".");
+  if(state.atmos==='wood') noteBits.push("Front chamber, flame side, for the ash to reach it; behind the bag wall if you want the colour even.");
+  else if(state.atmos==='reduction') noteBits.push("Body reduction from 900 °C and hold it there; let it clear for the last twenty minutes.");
+  else noteBits.push("Straight electric ramp, 100 °C an hour over the last two hundred.");
+  if(A.dc>1.5) noteBits.push("Consider dropping to cone "+base.cone+" or wiping the bottom 15 mm back to bare clay.");
+  if(A.dc<-1.5) noteBits.push("Wants at least cone "+base.cone+" to melt. As set, it will come out looking like a bisque.");
+  if(over && byId[state.over].flux>0.7 && state.cone>=11) noteBits.push("The overglaze is a runner at this temperature — keep it off the bottom third.");
+  note=noteBits.join(" ");
+
+  var pieceName;
+  var adj = A.dc>1.5?"Running":A.dc<-1.5?"Starved":(A.mottle>.9?"Mottled":A.gloss>.85?"Glossy":A.gloss<.45?"Dry":"Soft");
+  pieceName = adj+" "+base.name+(over?" under "+byId[state.over].name:"")+", "+f.name.toLowerCase();
+
+  return {A:A,B:B,f:f,base:base,over:over,alpha:alpha,
+    shoulder:shoulder,belly:belly,foot:footC,rim:rimC,
+    risk:risk,runoff:runoff,surface:surface,colourText:colourText,riskNote:riskNote,note:note,name:pieceName};
+}
+
+/* ---------- deterministic seed from the recipe ---------- */
+function seedOf(){
+  var s=state.form+"|"+state.base+"|"+(state.over||"-")+"|"+state.cone+"|"+state.atmos;
+  var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; }
+  return h;
+}
+function rnd(seed,i){ var x=Math.sin(seed*0.0001+i*12.9898)*43758.5453; return x-Math.floor(x); }
+
+/* ---------- painting ---------- */
+function paint(){
+  var R=evaluate(), f=R.f, seed=seedOf();
+  var pad=14;
+  var vb=(-f.w/2-pad)+' '+(-f.h-pad-6)+' '+(f.w+pad*2)+' '+(f.h+pad*2+8);
+  var A=R.A;
+  var rings='';
+  var nRings=Math.max(4,Math.min(14,Math.round(f.h/19)));
+  for(var i=1;i<nRings;i++){
+    var u=i/nRings, y=-f.h*u;
+    var rr=f.w*0.5*(0.62+0.34*Math.sin(u*2.6+0.6));
+    var op=(0.06+0.30*A.brk*(0.4+0.6*Math.abs(Math.sin(u*9)))).toFixed(3);
+    rings+='<ellipse cx="0" cy="'+y.toFixed(1)+'" rx="'+(f.w*0.44).toFixed(1)+'" ry="'+(f.w*0.072).toFixed(1)+
+      '" fill="none" stroke="'+hsl(R.rim.h,R.rim.s,clamp(R.rim.l+0.12,0,.98))+'" stroke-width="'+(1+A.brk*1.6).toFixed(2)+'" opacity="'+op+'"/>';
+  }
+  /* drips, only when the glaze is actually fluid */
+  var drips='';
+  var nD = R.runoff>0.85 ? Math.round(clamp((R.runoff-0.8)*10,1,7)) : 0;
+  for(var d=0;d<nD;d++){
+    var px=(rnd(seed,d)*2-1)*f.w*0.42;
+    var len=f.h*(0.18+0.55*rnd(seed,d+40)*clamp(R.runoff-0.7,0,1));
+    var start=-f.h*(0.55+0.35*rnd(seed,d+90));
+    var wdt=1.6+3.4*rnd(seed,d+140);
+    drips+='<path d="M'+px.toFixed(1)+' '+start.toFixed(1)+' q'+(wdt*0.4).toFixed(1)+' '+(len*0.5).toFixed(1)+' 0 '+len.toFixed(1)+
+      ' q'+(-wdt*0.4).toFixed(1)+' '+(-len*0.5).toFixed(1)+' 0 '+(-len).toFixed(1)+'Z" fill="'+hsl(R.foot.h,R.foot.s,R.foot.l)+'" opacity="'+(0.30+0.4*rnd(seed,d+7)).toFixed(2)+'"/>';
+    drips+='<ellipse cx="'+px.toFixed(1)+'" cy="'+(start+len).toFixed(1)+'" rx="'+(wdt*1.1).toFixed(1)+'" ry="'+(wdt*1.5).toFixed(1)+'" fill="'+hsl(R.foot.h,R.foot.s,clamp(R.foot.l-0.05,0,1))+'" opacity=".55"/>';
+  }
+  /* crazing web, drawn only when the risk earns it */
+  var craze='';
+  if(R.risk>34){
+    var n=Math.round((R.risk-30)*0.9);
+    for(var c=0;c<n;c++){
+      var x1=(rnd(seed,c+200)*2-1)*f.w*0.46, y1=-f.h*rnd(seed,c+260);
+      var a1=rnd(seed,c+300)*Math.PI*2, L=6+18*rnd(seed,c+330);
+      craze+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' l'+(Math.cos(a1)*L).toFixed(1)+' '+(Math.sin(a1)*L).toFixed(1)+
+        ' l'+(Math.cos(a1+1.1)*L*0.7).toFixed(1)+' '+(Math.sin(a1+1.1)*L*0.7).toFixed(1)+
+        '" fill="none" stroke="#2b1c12" stroke-width=".7" opacity="'+(0.10+R.risk/260).toFixed(3)+'"/>';
+    }
+  }
+  var glossOp=(0.10+A.gloss*0.42).toFixed(2);
+  var mottleOp=clamp(A.mottle*0.5,0,.62).toFixed(2);
+  var svg=
+  '<svg viewBox="'+vb+'" role="img" aria-label="'+R.name+'">'+
+  '<defs>'+
+    '<linearGradient id="lv" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="'+hsl(R.rim.h,R.rim.s,R.rim.l)+'"/>'+
+      '<stop offset="'+(0.10+0.10*(1-A.flux)).toFixed(2)+'" stop-color="'+hsl(R.shoulder.h,R.shoulder.s,R.shoulder.l)+'"/>'+
+      '<stop offset=".55" stop-color="'+hsl(R.belly.h,R.belly.s,R.belly.l)+'"/>'+
+      '<stop offset="1" stop-color="'+hsl(R.foot.h,R.foot.s,R.foot.l)+'"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="lh" x1="0" y1="0" x2="1" y2="0">'+
+      '<stop offset="0" stop-color="#1d120b" stop-opacity=".55"/>'+
+      '<stop offset=".18" stop-color="#1d120b" stop-opacity=".14"/>'+
+      '<stop offset=".40" stop-color="#ffffff" stop-opacity="'+glossOp+'"/>'+
+      '<stop offset=".56" stop-color="#ffffff" stop-opacity="0"/>'+
+      '<stop offset=".82" stop-color="#1d120b" stop-opacity=".18"/>'+
+      '<stop offset="1" stop-color="#1d120b" stop-opacity=".58"/>'+
+    '</linearGradient>'+
+    '<filter id="mot" x="-25%" y="-25%" width="150%" height="150%">'+
+      '<feTurbulence type="fractalNoise" baseFrequency="'+(0.020+A.mottle*0.05).toFixed(3)+' '+(0.006+A.mottle*0.012).toFixed(3)+
+        '" numOctaves="4" seed="'+(seed%97)+'" result="t"/>'+
+      '<feDisplacementMap in="SourceGraphic" in2="t" scale="'+(f.w*0.10*A.mottle+4).toFixed(1)+'"/>'+
+    '</filter>'+
+    '<clipPath id="cp"><path d="'+f.d+'"/></clipPath>'+
+  '</defs>'+
+  '<ellipse cx="0" cy="4" rx="'+(f.w*0.48).toFixed(1)+'" ry="'+Math.max(4,f.w*0.06).toFixed(1)+'" fill="#3a2c23" opacity=".18"/>'+
+  '<path d="'+f.d+'" fill="url(#lv)"/>'+
+  '<g clip-path="url(#cp)">'+
+    /* mottling: the same colour, displaced, so it reads as movement in one skin */
+    '<rect x="'+(-f.w).toFixed(0)+'" y="'+(-f.h-40).toFixed(0)+'" width="'+(f.w*2).toFixed(0)+'" height="'+(f.h+80).toFixed(0)+
+      '" fill="'+hsl(R.foot.h,R.foot.s,clamp(R.foot.l-0.06,0,1))+'" opacity="'+mottleOp+'" filter="url(#mot)"/>'+
+    '<rect x="'+(-f.w).toFixed(0)+'" y="'+(-f.h-40).toFixed(0)+'" width="'+(f.w*2).toFixed(0)+'" height="'+(f.h+80).toFixed(0)+
+      '" fill="'+hsl(R.rim.h,R.rim.s,clamp(R.rim.l+0.10,0,.98))+'" opacity="'+(mottleOp*0.6).toFixed(2)+'" filter="url(#mot)" transform="translate(6,-14)"/>'+
+    drips+ rings+ craze+
+    '<path d="'+f.d+'" fill="url(#lh)"/>'+
+  '</g>'+
+  /* breaking over the rim */
+  (f.name==='Plate'?'':
+    '<ellipse cx="0" cy="'+(-f.h).toFixed(0)+'" rx="'+f.rim+'" ry="'+Math.max(2.4,f.rim*0.2).toFixed(1)+
+      '" fill="'+hsl(R.belly.h,clamp(R.belly.s+.1,0,1),clamp(R.belly.l-.22,0.03,1))+'"/>')+
+  '<path d="M'+(-f.rim)+' '+(-f.h)+' A '+f.rim+' '+(f.rim*0.2).toFixed(1)+' 0 0 1 '+f.rim+' '+(-f.h)+
+    '" fill="none" stroke="'+hsl(R.rim.h,R.rim.s,clamp(R.rim.l+0.16*A.brk,0,.98))+'" stroke-width="'+(1.4+A.brk*2.6).toFixed(1)+'" opacity="'+(0.45+0.5*A.brk).toFixed(2)+'"/>'+
+  /* bare foot ring */
+  '<path d="M'+(-f.foot)+' -1 A '+f.foot+' '+(f.foot*0.22).toFixed(1)+' 0 0 0 '+f.foot+' -1" fill="none" stroke="#8a5a3a" stroke-width="3" opacity=".55"/>'+
+  '<path d="'+f.d+'" fill="none" stroke="#2b1c12" stroke-width=".9" opacity=".30"/>'+
+  '</svg>';
+
+  document.getElementById('pot').innerHTML=svg;
+
+  /* results card */
+  document.getElementById('rName').textContent=R.name;
+  document.getElementById('rSurface').textContent=R.surface;
+  document.getElementById('rColour').textContent=R.colourText;
+  document.getElementById('rNote').textContent=R.note;
+  document.getElementById('rRiskNum').textContent=R.risk+'%';
+  var word = R.risk<20?'Low':R.risk<40?'Slight':R.risk<62?'Moderate':R.risk<80?'High':'Severe';
+  document.getElementById('rRiskWord').textContent=word;
+  document.getElementById('rRiskNote').textContent=R.riskNote;
+  var bar=document.getElementById('rRiskBar');
+  bar.style.width=R.risk+'%';
+  bar.style.background = R.risk<40?'#8b9c85' : R.risk<70?'#c2683f' : '#93482a';
+  document.getElementById('stampCode').textContent=
+    'C'+state.cone+'/'+state.atmos.slice(0,3).toUpperCase()+'/'+R.base.id.toUpperCase()+(R.over?'+'+R.over.id.toUpperCase():'');
+
+  /* labels */
+  document.getElementById('formName').textContent=f.name;
+  document.getElementById('baseName').textContent=R.base.name;
+  document.getElementById('overName').textContent=R.over?R.over.name:'None';
+  document.getElementById('coneLabel').textContent='Cone '+state.cone;
+  document.getElementById('coneNum').textContent=state.cone;
+  document.getElementById('atmosName').textContent=ATMOS[state.atmos].label;
+}
+
+/* ---------- build the controls ---------- */
+var formIcons={
+ tumbler:'<path d="M9 4h18l-2 30a4 4 0 0 1-14 0Z"/>',
+ bowl:'<path d="M3 12h30c-1 14-7 22-15 22S4 26 3 12Z"/>',
+ bottle:'<path d="M15 2h6l1 12c5 4 8 10 8 16 0 6-4 10-12 10S6 36 6 30c0-6 3-12 8-16Z"/>',
+ plate:'<path d="M2 16h32c-2 8-8 12-16 12S4 24 2 16Z"/>'
+};
+var formRow=document.getElementById('formRow');
+Object.keys(FORMS).forEach(function(k){
+  var b=document.createElement('button');
+  b.className='formbtn'; b.type='button'; b.setAttribute('aria-pressed',String(state.form===k));
+  b.innerHTML='<svg viewBox="0 0 36 40" aria-hidden="true">'+formIcons[k].replace('<path','<path fill="#6f5b4c"')+'</svg>'+FORMS[k].name;
+  b.addEventListener('click',function(){ state.form=k; sync(); });
+  b.dataset.k=k; formRow.appendChild(b);
+});
+
+function swatchStyle(g){
+  var f=fired(g,g.cone,'wood');
+  return 'background:linear-gradient(150deg,'+hsl(f.edge.h,f.edge.s,f.edge.l)+' 0%,'+
+    hsl(f.body.h,f.body.s,f.body.l)+' 45%,'+hsl(f.pool.h,f.pool.s,f.pool.l)+' 100%)';
+}
+var baseSw=document.getElementById('baseSw'), overSw=document.getElementById('overSw');
+GLAZES.forEach(function(g){
+  var b=document.createElement('button');
+  b.className='sw'; b.type='button'; b.style.cssText=swatchStyle(g);
+  b.innerHTML='<span class="lbl">'+g.name+'</span>';
+  b.setAttribute('aria-label','Base glaze: '+g.name+' — '+g.family);
+  b.title=g.family;
+  b.addEventListener('click',function(){ state.base=g.id; if(state.over===g.id) state.over=null; sync(); });
+  b.dataset.id=g.id; baseSw.appendChild(b);
+});
+var noneBtn=document.createElement('button');
+noneBtn.className='sw none'; noneBtn.type='button'; noneBtn.innerHTML='<span class="lbl">None</span>';
+noneBtn.setAttribute('aria-label','No overglaze');
+noneBtn.addEventListener('click',function(){ state.over=null; sync(); });
+noneBtn.dataset.id='';
+overSw.appendChild(noneBtn);
+GLAZES.forEach(function(g){
+  var b=document.createElement('button');
+  b.className='sw'; b.type='button'; b.style.cssText=swatchStyle(g);
+  b.innerHTML='<span class="lbl">'+g.name+'</span>';
+  b.setAttribute('aria-label','Overglaze: '+g.name+' — '+g.family);
+  b.title=g.family;
+  b.addEventListener('click',function(){ state.over=(state.over===g.id)?null:g.id; if(state.base===state.over) state.over=null; sync(); });
+  b.dataset.id=g.id; overSw.appendChild(b);
+});
+document.getElementById('cone').addEventListener('input',function(e){ state.cone=parseInt(e.target.value,10); sync(); });
+Array.prototype.forEach.call(document.querySelectorAll('#atmosRow button'),function(b){
+  b.addEventListener('click',function(){ state.atmos=b.dataset.a; sync(); });
+});
+
+/* ---------- notebook recipes ---------- */
+var RECIPES=[
+ {n:"Sunniva's №7",     s:"Kelp Celadon under Fettle Nuka · cone 10 · reduction", st:{form:"tumbler",base:"kelp",over:"nuka",cone:10,atmos:"reduction"}},
+ {n:"Firing 38, shelf 2",s:"Estuary Ash under Sluice Copper · cone 11 · wood",   st:{form:"bottle", base:"ash", over:"copper",cone:11,atmos:"wood"}},
+ {n:"Winter tenmoku",    s:"Fettle Tenmoku, single dip · cone 11 · reduction",   st:{form:"bowl",   base:"tenmo",over:null,   cone:11,atmos:"reduction"}},
+ {n:"The 2019 disaster", s:"Kelp Celadon under Estuary Ash · cone 12 · wood",    st:{form:"plate",  base:"kelp",over:"ash",   cone:12,atmos:"wood"}}
+];
+var rl=document.getElementById('recipeList');
+RECIPES.forEach(function(r){
+  var b=document.createElement('button'); b.className='recipe'; b.type='button';
+  var c1=fired(byId[r.st.base],r.st.cone,r.st.atmos);
+  var dots='<i style="background:'+hsl(c1.body.h,c1.body.s,c1.body.l)+'"></i>';
+  if(r.st.over){ var c2=fired(byId[r.st.over],r.st.cone,r.st.atmos); dots+='<i style="background:'+hsl(c2.body.h,c2.body.s,c2.body.l)+'"></i>'; }
+  b.innerHTML='<span class="dots">'+dots+'</span><span><b>'+r.n+'</b><span>'+r.s+'</span></span>';
+  b.addEventListener('click',function(){
+    state.form=r.st.form; state.base=r.st.base; state.over=r.st.over; state.cone=r.st.cone; state.atmos=r.st.atmos;
+    document.getElementById('cone').value=state.cone; sync();
+  });
+  rl.appendChild(b);
+});
+
+document.getElementById('randomise').addEventListener('click',function(){
+  var fk=Object.keys(FORMS);
+  state.form=fk[Math.floor(Math.random()*fk.length)];
+  state.base=GLAZES[Math.floor(Math.random()*GLAZES.length)].id;
+  var o=Math.random();
+  state.over = o<0.28 ? null : GLAZES[Math.floor(Math.random()*GLAZES.length)].id;
+  if(state.over===state.base) state.over=null;
+  state.cone=6+Math.floor(Math.random()*7);
+  var ak=['oxidation','reduction','wood'];
+  state.atmos=ak[Math.floor(Math.random()*3)];
+  document.getElementById('cone').value=state.cone;
+  sync();
+});
+document.getElementById('reset').addEventListener('click',function(){
+  state={form:"tumbler",base:"ash",over:null,cone:11,atmos:"wood"};
+  document.getElementById('cone').value=11; sync();
+});
+
+function sync(){
+  Array.prototype.forEach.call(formRow.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.k===state.form)); });
+  Array.prototype.forEach.call(baseSw.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.id===state.base)); });
+  Array.prototype.forEach.call(overSw.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.id===(state.over||''))); });
+  Array.prototype.forEach.call(document.querySelectorAll('#atmosRow button'),function(b){ b.setAttribute('aria-pressed',String(b.dataset.a===state.atmos)); });
+  var st=document.getElementById('stage');
+  st.classList.add('busy');
+  window.setTimeout(function(){ st.classList.remove('busy'); },140);
+  paint();
+}
+sync();
+})();
+</script>
+</body>
+</html>

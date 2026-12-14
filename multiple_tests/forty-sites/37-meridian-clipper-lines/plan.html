@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan a Flight — The Route Globe — Meridian Clipper Lines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oat:#f0e7d5; --oat-2:#e6d9c0; --teal:#00707a; --teal-dk:#004f56;
+  --orange:#e2622c; --mustard:#d8a326; --aub:#3a2036; --rule:#c9b894;
+  --f-disp:"Jost","Futura","Century Gothic","Trebuchet MS",sans-serif;
+  --f-mono:"Space Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--aub);color:var(--oat);font-family:var(--f-disp);font-size:17px;line-height:1.5;overflow-x:hidden}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.32;mix-blend-mode:overlay}
+.topbar{position:sticky;top:0;z-index:800;background:var(--oat);border-bottom:2px solid var(--aub);color:var(--aub)}
+.topbar .inner{max-width:1460px;margin:0 auto;padding:0 20px;display:flex;align-items:stretch;gap:18px;min-height:74px}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;padding:12px 0;color:var(--aub)}
+.mark .globe{width:38px;height:38px;flex:0 0 auto}
+.mark .wm b{display:block;font-weight:600;letter-spacing:.30em;font-size:15px;text-transform:uppercase;line-height:1}
+.mark .wm span{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.24em;color:var(--teal);margin-top:4px}
+nav.main{margin-left:auto;display:flex;align-items:stretch}
+nav.main a{display:flex;align-items:center;padding:0 20px;text-decoration:none;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;border-left:1px solid var(--rule);color:var(--aub)}
+nav.main a:last-child{border-right:1px solid var(--rule)}
+nav.main a[aria-current="page"]{background:var(--teal);color:var(--oat)}
+nav.main a:not([aria-current]):hover{background:var(--mustard)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,#globeWrap:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.navtoggle{display:none;margin-left:auto;align-self:center;background:none;border:2px solid var(--aub);padding:9px 13px;font-family:var(--f-mono);font-size:11px;letter-spacing:.18em;cursor:pointer;text-transform:uppercase;color:var(--aub)}
+@media(max-width:940px){
+  nav.main{position:absolute;top:100%;left:0;right:0;background:var(--oat);border-bottom:2px solid var(--aub);flex-direction:column;display:none}
+  nav.main.open{display:flex}
+  nav.main a{border-left:none;border-top:1px solid var(--rule);padding:15px 20px}
+  .navtoggle{display:block}
+}
+.page{max-width:1460px;margin:0 auto;padding:0 20px 60px}
+.hd{padding:28px 0 20px;border-bottom:1px solid #5c3f56;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.hd h1{margin:0;font-size:clamp(28px,4.6vw,52px);text-transform:uppercase;letter-spacing:.07em;font-weight:600;line-height:.98}
+.hd h1 em{font-style:normal;color:var(--mustard)}
+.hd p{margin:10px 0 0;max-width:64ch;color:#dcc9d6;font-size:16px}
+.hd .keycap{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;color:var(--oat);border:1px solid #6c4d66;padding:8px 10px;text-transform:uppercase;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:26px;margin-top:24px;align-items:start}
+@media(max-width:1080px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .hd{grid-template-columns:minmax(0,1fr)}
+  .hd .keycap{white-space:normal}
+}
+/* globe */
+.globebox{background:#2d1829;border:2px solid var(--mustard);position:relative;padding:14px}
+.globebox .corner{position:absolute;width:16px;height:16px;border:2px solid var(--orange)}
+.c1{top:6px;left:6px;border-right:none;border-bottom:none}
+.c2{top:6px;right:6px;border-left:none;border-bottom:none}
+.c3{bottom:6px;left:6px;border-right:none;border-top:none}
+.c4{bottom:6px;right:6px;border-left:none;border-top:none}
+#globeWrap{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:1/1;touch-action:none;cursor:grab}
+#globeWrap.drag{cursor:grabbing}
+#globe{position:absolute;inset:0;width:100%;height:100%;display:block}
+#night{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.city{cursor:pointer}
+.city:focus{outline:none}
+.readout{display:flex;flex-wrap:wrap;gap:0;border:1px solid #6c4d66;margin-top:14px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em}
+.readout div{flex:1 1 130px;padding:8px 10px;border-right:1px solid #6c4d66}
+.readout div:last-child{border-right:none}
+.readout span{display:block;color:#b39dad;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
+.readout b{color:var(--mustard);font-size:14px;font-weight:700}
+/* controls */
+.ctrls{border:2px solid var(--oat);background:#2d1829}
+.ctrls h2{margin:0;font-family:var(--f-mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;background:var(--oat);color:var(--aub);padding:9px 14px}
+.cbody{padding:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.row .fld{flex:1 1 130px}
+label.lb{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mustard);margin-bottom:5px}
+select,input[type=range]{width:100%}
+select{background:var(--oat);border:2px solid var(--aub);color:var(--aub);font-family:var(--f-mono);font-size:12px;padding:8px}
+input[type=range]{appearance:none;height:26px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:var(--teal-dk);border:1px solid var(--oat)}
+input[type=range]::-moz-range-track{height:8px;background:var(--teal-dk);border:1px solid var(--oat)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:24px;background:var(--mustard);border:2px solid var(--aub);margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:16px;height:24px;background:var(--mustard);border:2px solid var(--aub);border-radius:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.b{flex:1 1 auto;background:var(--oat);color:var(--aub);border:2px solid var(--aub);padding:9px 10px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.b:hover{background:var(--mustard)}
+.b[aria-pressed="true"]{background:var(--orange);color:var(--oat)}
+.b.warn{background:transparent;color:var(--oat);border-color:#6c4d66}
+.b.warn:hover{background:#6c4d66}
+.citylist{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:6px}
+.citylist button{background:transparent;border:1px solid #6c4d66;color:var(--oat);font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;padding:7px 6px;cursor:pointer;text-align:left;display:flex;justify-content:space-between;gap:4px}
+.citylist button:hover{background:var(--teal)}
+.citylist button.sel{background:var(--orange);border-color:var(--orange)}
+.citylist button .cd{color:var(--mustard)}
+.citylist button.sel .cd{color:var(--oat)}
+/* ticket */
+.ticket{margin-top:26px;background:var(--oat);color:var(--aub);border:2px solid var(--mustard);position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;left:0;right:0;height:10px;background-image:radial-gradient(circle at 5px 5px,var(--aub) 3.2px,transparent 3.4px);background-size:14px 10px}
+.ticket::before{top:-1px}
+.ticket::after{bottom:-1px}
+.tk-head{padding:18px 16px 12px;border-bottom:2px dashed var(--aub);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:9px}
+.tk-head h3{margin:0;font-size:19px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.tk-head .sn{font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;color:var(--teal)}
+.tk-body{padding:6px 16px 14px}
+.coupon{border-bottom:1px dotted var(--rule);padding:11px 0;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;font-family:var(--f-mono);font-size:11.5px;animation:pop .32s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.coupon .fn{background:var(--aub);color:var(--mustard);padding:3px 6px;font-weight:700;font-size:10.5px;letter-spacing:.1em}
+.coupon .rt{font-family:var(--f-disp);font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.coupon .dt{color:var(--teal-dk);display:block;font-size:10.5px;letter-spacing:.06em}
+.coupon .pr{font-weight:700;text-align:right;color:var(--orange)}
+.lay{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;color:var(--teal);text-transform:uppercase;padding:5px 0 5px 14px;position:relative}
+.lay::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--teal);transform:rotate(45deg)}
+.tk-tot{border-top:2px solid var(--aub);margin-top:8px;padding-top:10px;font-family:var(--f-mono);font-size:12px}
+.tk-tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tk-tot .big{font-size:19px;font-weight:700;color:var(--orange);border-top:1px dotted var(--rule);margin-top:6px;padding-top:8px}
+.tk-empty{padding:22px 16px 26px;text-align:center;font-family:var(--f-mono);font-size:11.5px;color:var(--teal-dk);line-height:1.8}
+.stampwrap{padding:0 16px 18px;display:flex;justify-content:flex-end}
+.stamp{border:3px solid var(--orange);color:var(--orange);font-family:var(--f-mono);font-size:10px;letter-spacing:.2em;padding:7px 11px;transform:rotate(-7deg);text-transform:uppercase;opacity:.9}
+/* notes */
+.notes{margin-top:36px;border-top:1px solid #5c3f56;padding-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px}
+.notes h4{margin:0 0 8px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mustard)}
+.notes p{margin:0;color:#dcc9d6;font-size:15px}
+footer{background:var(--oat);color:var(--aub);padding:30px 0;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-top:2px solid var(--mustard)}
+footer .wrap{max-width:1460px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--teal)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)" opacity="0.55"/></svg>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="mark" href="index.html">
+      <svg class="globe" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#00707a"/><path d="M20 2a18 18 0 010 36M2 20h36M6 10h28M6 30h28" fill="none" stroke="#f0e7d5" stroke-width="1.4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#3a2036" stroke-width="2"/><path d="M4 26l32-12" stroke="#e2622c" stroke-width="2.4"/></svg>
+      <span class="wm"><b>Meridian Clipper</b><span>Lines &nbsp;·&nbsp; est. mcmlii</span></span>
+    </a>
+    <button class="navtoggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <a href="index.html">The Airline</a>
+      <a href="destinations.html">Destinations</a>
+      <a href="plan.html" aria-current="page">Plan a Flight</a>
+      <a href="timetable.html">Timetable</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="hd">
+    <div>
+      <h1>The Route Globe<br><em>Great circles, honestly drawn</em></h1>
+      <p>Meridian's ticket agents work from a sixteen-inch globe and a length of string, because a great circle on a flat map is a lie and the shortest way to Tokyo goes over ice. This is that globe. Turn it, pick two cities, and the company will tell you the distance, the flying time for the aeroplane you choose, and the fare — all of it computed, none of it rounded to make a point.</p>
+    </div>
+    <div class="keycap">Drag to turn &nbsp;·&nbsp; &larr; &uarr; &rarr; &darr; to nudge<br>Shift + arrow for 15&deg; &nbsp;·&nbsp; Click a city to add a leg</div>
+  </div>
+
+  <div class="stage">
+    <section class="globebox" aria-label="Route globe">
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div id="globeWrap" tabindex="0" role="application" aria-label="Orthographic route globe. Drag or use arrow keys to rotate. Use the city list below to add legs by keyboard.">
+        <svg id="globe" viewBox="0 0 600 600">
+          <defs>
+            <pattern id="halft" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#00707a"/>
+              <circle cx="2" cy="2" r="1.1" fill="#00838f"/>
+              <circle cx="6" cy="6" r="1.1" fill="#00838f"/>
+            </pattern>
+          </defs>
+          <circle cx="300" cy="300" r="262" fill="none" stroke="#d8a326" stroke-width="1" stroke-dasharray="3 6"/>
+          <circle id="ocean" cx="300" cy="300" r="250" fill="url(#halft)"/>
+          <path id="grat" fill="none" stroke="#004f56" stroke-width="1.1"/>
+          <path id="landShadow" fill="#e2622c" opacity=".85" transform="translate(5,5)"/>
+          <path id="land" fill="#f0e7d5" stroke="#3a2036" stroke-width="1.1"/>
+          <path id="routes" fill="none" stroke="#3a2036" stroke-width="5.5" stroke-linecap="round"/>
+          <path id="routes2" fill="none" stroke="#d8a326" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="9 7"/>
+          <g id="cities"></g>
+          <circle cx="300" cy="300" r="250" fill="none" stroke="#3a2036" stroke-width="3"/>
+          <circle cx="300" cy="300" r="250" fill="none" stroke="#d8a326" stroke-width="1.2"/>
+          <g id="sunmark"></g>
+        </svg>
+        <canvas id="night" width="150" height="150" aria-hidden="true"></canvas>
+      </div>
+      <div class="readout">
+        <div><span>Centre of disc</span><b id="roCentre">0.0&deg;N 30.0&deg;W</b></div>
+        <div><span>Sun overhead</span><b id="roSun">—</b></div>
+        <div><span>Legs plotted</span><b id="roLegs">0</b></div>
+        <div><span>Total great-circle</span><b id="roDist">0 mi</b></div>
+      </div>
+    </section>
+
+    <section class="ctrls" aria-label="Flight controls">
+      <h2>Ticket desk · form MCL-14</h2>
+      <div class="cbody">
+        <div class="row">
+          <div class="fld">
+            <label class="lb" for="acSel">Equipment</label>
+            <select id="acSel">
+              <option value="880">Aurora 880 · 540 mph</option>
+              <option value="601">Skyliner 601 · 505 mph</option>
+              <option value="440">Coronado 440 · 310 mph</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label class="lb" for="clsSel">Class of travel</label>
+            <select id="clsSel">
+              <option value="club">Clipper Club</option>
+              <option value="first">Meridian First</option>
+              <option value="coach">Voyager Coach</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="fld" style="flex:1 1 100%">
+            <label class="lb" for="todSlider">Time of day (GMT) — <span id="todLabel">14:00</span></label>
+            <input type="range" id="todSlider" min="0" max="1439" step="10" value="840" aria-label="Time of day in GMT, moves the day and night terminator">
+          </div>
+        </div>
+        <div class="btnrow" style="margin-bottom:14px">
+          <button class="b" id="spinBtn" aria-pressed="false">Auto-rotate</button>
+          <button class="b" id="homeBtn">Centre on hub</button>
+          <button class="b warn" id="clearBtn">Clear trip</button>
+          <button class="b warn" id="undoBtn">Undo leg</button>
+        </div>
+        <label class="lb" for="cityListWrap">Stations — click to add a leg</label>
+        <div class="citylist" id="cityListWrap"></div>
+      </div>
+
+      <div class="ticket" id="ticket">
+        <div class="tk-head">
+          <div><h3>Passenger Coupon</h3><div class="sn" id="ticketNo">MCL / 000000</div></div>
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#00707a" stroke-width="2"/><path d="M22 2a20 20 0 010 40M2 22h40" fill="none" stroke="#00707a" stroke-width="1"/><path d="M6 30 L38 14" stroke="#e2622c" stroke-width="2.5"/></svg>
+        </div>
+        <div class="tk-body" id="tkBody">
+          <div class="tk-empty">— no itinerary —<br>Pick a city on the globe,<br>then pick another.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <div><h4>How the distance is found</h4><p>Each city is held as a latitude and longitude. The globe converts both to a unit vector, takes the angle between them, and multiplies by the mean radius of the earth — 3,958.8 statute miles. The arc you see is the same computation, interpolated spherically at ninety steps, so it is the true path and not a drawn curve.</p></div>
+    <div><h4>How the time is found</h4><p>Flying time is the great-circle distance divided by the block cruising speed of the equipment you select, plus twenty-five minutes for climb, descent and taxi at each end. Connections add a ground period of one hour thirty at intermediate stations.</p></div>
+    <div><h4>The terminator</h4><p>The shading is real: the sun is placed overhead at the longitude the slider gives and at a declination of +4.4&deg; for mid-September, and every point on the disc is tested against it. Move the slider and watch the Atlantic sectors depart into the dark, which is how they are scheduled.</p></div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>Meridian Clipper Lines · Route Globe · Form MCL-14</span><span><a href="timetable.html">Read the printed timetable &rarr;</a></span></div></footer>
+
+<script>
+(function(){
+"use strict";
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var tog=document.querySelector(".navtoggle"), nav=document.getElementById("mainnav");
+tog.addEventListener("click",function(){var o=nav.classList.toggle("open");tog.setAttribute("aria-expanded",o?"true":"false");tog.textContent=o?"Close":"Menu";});
+
+/* ============ geography ============ */
+function P(s){ // "lon,lat lon,lat" -> array
+  return s.trim().split(" ").map(function(p){var a=p.split(",");return [parseFloat(a[0]),parseFloat(a[1])];});
+}
+var LAND=[
+ P("-168,65 -165,60 -155,58 -145,60 -135,57 -130,52 -124,48 -124,40 -117,32 -110,23 -105,20 -97,16 -92,15 -87,13 -83,9 -79,9 -83,10 -88,16 -90,19 -94,18 -97,22 -97,26 -94,29 -89,29 -85,30 -82,25 -80,27 -81,32 -76,35 -74,40 -70,42 -67,45 -65,48 -60,47 -56,51 -64,54 -78,52 -79,62 -95,70 -125,70 -140,70 -156,71"),
+ P("-81,-5 -79,0 -77,8 -72,12 -62,10 -52,5 -50,0 -44,-2 -35,-5 -39,-13 -48,-25 -53,-34 -58,-38 -62,-40 -65,-45 -68,-52 -75,-52 -73,-45 -73,-37 -71,-30 -70,-20 -76,-14"),
+ P("-17,15 -17,21 -12,28 -6,36 10,37 20,32 25,32 33,31 36,22 38,16 43,12 51,12 48,5 41,-2 40,-10 36,-18 35,-24 32,-29 26,-34 18,-34 14,-23 12,-16 9,4 3,6 -8,4 -13,9"),
+ P("-9,43 -9,39 -6,36 0,39 3,42 8,44 12,45 16,42 19,40 23,38 27,37 26,41 29,41 32,36 36,36 36,31 35,29 38,20 43,12 48,14 53,17 57,22 59,25 57,27 50,30 48,30 56,26 61,25 67,25 70,20 73,16 76,9 80,13 82,17 87,21 90,22 92,21 95,16 98,9 100,4 104,2 105,10 109,11 108,16 106,20 110,21 117,23 121,30 122,37 126,40 129,43 135,48 141,53 143,59 150,59 160,61 170,60 179,65 179,69 170,70 160,70 140,73 130,72 110,74 90,76 75,72 68,72 60,70 50,68 40,66 33,70 28,71 24,70 16,68 12,65 5,60 8,58 10,55 8,54 4,52 -1,49 -4,48 -2,44"),
+ P("113,-22 114,-26 116,-32 119,-34 125,-33 130,-32 134,-33 138,-35 141,-38 146,-39 150,-37 153,-31 153,-27 149,-21 146,-19 142,-11 136,-12 131,-12 129,-15 125,-14 122,-17 117,-20"),
+ P("-45,60 -52,64 -55,68 -58,72 -62,76 -68,79 -60,82 -45,83 -30,82 -22,76 -25,72 -35,68 -42,63"),
+ P("-5,50 -3,51 1,51 0,53 -1,54 -3,55 -2,57 -3,58 -5,58 -6,56 -5,54 -4,53 -5,52"),
+ P("-10,52 -6,52 -6,54 -8,55 -10,54"),
+ P("130,31 132,34 135,34 137,35 140,35 141,39 141,41 145,44 142,45 140,42 139,38 136,37 133,35 131,34"),
+ P("44,-16 48,-13 50,-16 50,-22 47,-25 45,-25 43,-22"),
+ P("173,-35 176,-38 178,-38 177,-40 174,-41 172,-43 170,-46 167,-46 170,-43 172,-40"),
+ P("-95,20 -90,22 -85,22 -78,20 -74,19 -78,18 -84,20 -90,19"),
+ P("95,6 100,6 104,2 106,-3 110,-7 114,-8 106,-6 104,-1 99,2"),
+ P("119,-9 123,-8 128,-8 132,-5 137,-8 128,-4 122,-6"),
+ P("-70,19 -68,19 -69,18 -72,18"),
+ P("0,-60 40,-66 80,-67 120,-66 160,-70 -170,-74 -140,-74 -100,-72 -70,-68 -60,-63 -30,-70 0,-70")
+];
+var GRAT=[];
+for(var g=-180;g<180;g+=30){var m=[];for(var la=-80;la<=80;la+=5)m.push([g,la]);GRAT.push(m);}
+for(var la2=-60;la2<=60;la2+=30){var pr=[];for(var lo=-180;lo<=180;lo+=5)pr.push([lo,la2]);GRAT.push(pr);}
+
+var CITIES=[
+ {c:"NYC",n:"New York",lat:40.64,lon:-73.78},
+ {c:"LIS",n:"Lisbon",lat:38.77,lon:-9.13},
+ {c:"ROM",n:"Rome",lat:41.80,lon:12.59},
+ {c:"IST",n:"Istanbul",lat:40.98,lon:28.81},
+ {c:"CAS",n:"Casablanca",lat:33.55,lon:-7.66},
+ {c:"NBO",n:"Nairobi",lat:-1.32,lon:36.93},
+ {c:"BKK",n:"Bangkok",lat:13.91,lon:100.60},
+ {c:"TYO",n:"Tokyo",lat:35.55,lon:139.78},
+ {c:"RIO",n:"Rio de Janeiro",lat:-22.81,lon:-43.25},
+ {c:"SYD",n:"Sydney",lat:-33.94,lon:151.18}
+];
+var AC={"880":{n:"Aurora 880",v:540},"601":{n:"Skyliner 601",v:505},"440":{n:"Coronado 440",v:310}};
+var RATES={first:0.135,club:0.095,coach:0.065};
+var CLSN={first:"Meridian First",club:"Clipper Club",coach:"Voyager Coach"};
+
+/* ============ maths ============ */
+var D2R=Math.PI/180, R=250, CX=300, CY=300;
+var rotLon=-30, rotLat=15;
+function vec(lon,lat){var p=lat*D2R,l=lon*D2R,c=Math.cos(p);return [c*Math.cos(l),c*Math.sin(l),Math.sin(p)];}
+var cA=1,sA=0,cB=1,sB=0;
+function setRot(){var a=rotLon*D2R,b=rotLat*D2R;cA=Math.cos(a);sA=Math.sin(a);cB=Math.cos(b);sB=Math.sin(b);}
+function rot(v){
+  var x1=v[0]*cA+v[1]*sA, y1=-v[0]*sA+v[1]*cA, z1=v[2];
+  return [x1*cB+z1*sB, y1, -x1*sB+z1*cB];
+}
+function proj(v){var r=rot(v);return {x:CX+R*r[1], y:CY-R*r[2], vis:r[0]>0, d:r[0]};}
+function projClamp(v){
+  var r=rot(v), y=r[1], z=r[2];
+  if(r[0]>0) return [CX+R*y, CY-R*z];
+  var m=Math.hypot(y,z)||1e-9;
+  return [CX+R*y/m, CY-R*z/m];
+}
+function gcDist(a,b){var d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];d=Math.max(-1,Math.min(1,d));return Math.acos(d);}
+function slerp(a,b,t){
+  var o=gcDist(a,b);
+  if(o<1e-8)return a.slice();
+  var s=Math.sin(o), f1=Math.sin((1-t)*o)/s, f2=Math.sin(t*o)/s;
+  return [a[0]*f1+b[0]*f2, a[1]*f1+b[1]*f2, a[2]*f1+b[2]*f2];
+}
+
+/* ============ rendering ============ */
+var elLand=document.getElementById("land"), elShadow=document.getElementById("landShadow"),
+    elGrat=document.getElementById("grat"), elRoutes=document.getElementById("routes"),
+    elRoutes2=document.getElementById("routes2"), elCities=document.getElementById("cities"),
+    elSun=document.getElementById("sunmark");
+var nightCv=document.getElementById("night"), nctx=nightCv.getContext("2d");
+var NW=nightCv.width, NIMG=nctx.createImageData(NW,NW);
+
+/* densify polygons once */
+var LAND_D=LAND.map(function(poly){
+  var out=[];
+  for(var i=0;i<poly.length;i++){
+    var a=poly[i], b=poly[(i+1)%poly.length];
+    var dl=b[0]-a[0]; if(dl>180)dl-=360; if(dl<-180)dl+=360;
+    var steps=Math.max(1,Math.ceil(Math.max(Math.abs(dl),Math.abs(b[1]-a[1]))/4));
+    for(var s=0;s<steps;s++){var t=s/steps;out.push(vec(a[0]+dl*t, a[1]+(b[1]-a[1])*t));}
+  }
+  return out;
+});
+var GRAT_D=GRAT.map(function(l){return l.map(function(p){return vec(p[0],p[1]);});});
+
+function landPath(){
+  var d="";
+  for(var i=0;i<LAND_D.length;i++){
+    var poly=LAND_D[i], anyVis=false;
+    for(var k=0;k<poly.length;k++){ if(rot(poly[k])[0]>0.002){anyVis=true;break;} }
+    if(!anyVis)continue;
+    for(var j=0;j<poly.length;j++){
+      var p=projClamp(poly[j]);
+      d+=(j===0?"M":"L")+p[0].toFixed(1)+" "+p[1].toFixed(1);
+    }
+    d+="Z";
+  }
+  return d;
+}
+function gratPath(){
+  var d="";
+  for(var i=0;i<GRAT_D.length;i++){
+    var line=GRAT_D[i], pen=false;
+    for(var j=0;j<line.length;j++){
+      var p=proj(line[j]);
+      if(p.vis){ d+=(pen?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1); pen=true; }
+      else pen=false;
+    }
+  }
+  return d;
+}
+function arcPath(a,b){
+  var d="", pen=false, N=96;
+  for(var i=0;i<=N;i++){
+    var v=slerp(a,b,i/N), p=proj(v);
+    if(p.vis){ d+=(pen?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1); pen=true; }
+    else pen=false;
+  }
+  return d;
+}
+
+/* city nodes */
+var cityNodes=[];
+CITIES.forEach(function(ct,i){
+  var g=document.createElementNS("http://www.w3.org/2000/svg","g");
+  g.setAttribute("class","city");
+  g.setAttribute("tabindex","-1");
+  g.innerHTML='<circle r="12" fill="transparent"/>'+
+    '<circle class="dot" r="6" fill="#e2622c" stroke="#3a2036" stroke-width="2"/>'+
+    '<circle class="ring" r="11" fill="none" stroke="#d8a326" stroke-width="2" opacity="0"/>'+
+    '<text class="lbl" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#3a2036" stroke="#f0e7d5" stroke-width="3.5" paint-order="stroke" letter-spacing="1">'+ct.c+'</text>';
+  g.addEventListener("click",function(e){e.stopPropagation();addLeg(i);});
+  elCities.appendChild(g);
+  cityNodes.push(g);
+});
+
+/* sun / night */
+var todMin=840, DECL=4.4;
+function sunVec(){
+  var lon=180-(todMin/1440)*360;
+  if(lon>180)lon-=360; if(lon<-180)lon+=360;
+  return {v:vec(lon,DECL), lon:lon, lat:DECL};
+}
+function drawNight(){
+  var sv=sunVec(), sr=rot(sv.v);
+  var img=NIMG, dta=img.data;
+  var half=NW/2;
+  for(var j=0;j<NW;j++){
+    for(var i=0;i<NW;i++){
+      var idx=(j*NW+i)*4;
+      var yy=(i+0.5-half)/half, zz=-(j+0.5-half)/half;
+      var rr=yy*yy+zz*zz;
+      if(rr>1){dta[idx+3]=0;continue;}
+      var xx=Math.sqrt(1-rr);
+      var dot=xx*sr[0]+yy*sr[1]+zz*sr[2];
+      if(dot>0.02){dta[idx+3]=0;continue;}
+      var checker=((i+j)%2===0);
+      if(dot>-0.14 && checker){dta[idx+3]=0;continue;}
+      dta[idx]=44;dta[idx+1]=22;dta[idx+2]=48;
+      dta[idx+3]=(dot>-0.30)?110:168;
+    }
+  }
+  nctx.putImageData(img,0,0);
+  /* sun marker */
+  var p=proj(sv.v);
+  if(p.vis){
+    elSun.innerHTML='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="13" fill="#d8a326" stroke="#3a2036" stroke-width="2"/>'+
+      '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="20" fill="none" stroke="#d8a326" stroke-width="1.5" stroke-dasharray="3 5"/>';
+  } else elSun.innerHTML="";
+  document.getElementById("roSun").textContent=fmtLat(sv.lat)+" "+fmtLon(sv.lon);
+}
+function fmtLat(v){return Math.abs(v).toFixed(1)+"°"+(v>=0?"N":"S");}
+function fmtLon(v){return Math.abs(v).toFixed(1)+"°"+(v>=0?"E":"W");}
+
+/* ============ itinerary ============ */
+var trip=[]; /* indices of cities in order */
+function addLeg(i){
+  if(trip.length && trip[trip.length-1]===i) return;
+  trip.push(i);
+  if(trip.length>7)trip.shift();
+  refresh(); updateTicket();
+}
+function updateTicket(){
+  var body=document.getElementById("tkBody");
+  var ac=AC[document.getElementById("acSel").value];
+  var cls=document.getElementById("clsSel").value;
+  var rate=RATES[cls];
+  if(trip.length<2){
+    body.innerHTML='<div class="tk-empty">— no itinerary —<br>'+(trip.length?("Origin set: "+CITIES[trip[0]].n+"<br>now choose where to go."):"Pick a city on the globe,<br>then pick another.")+'</div>';
+    document.getElementById("roLegs").textContent=Math.max(0,trip.length-1);
+    document.getElementById("roDist").textContent="0 mi";
+    return;
+  }
+  var html="", totMi=0, totKm=0, totHr=0, totFare=0;
+  for(var i=0;i<trip.length-1;i++){
+    var a=CITIES[trip[i]], b=CITIES[trip[i+1]];
+    var ang=gcDist(vec(a.lon,a.lat),vec(b.lon,b.lat));
+    var mi=ang*3958.8, km=ang*6371;
+    var hr=mi/ac.v+0.42;
+    var fare=Math.max(28, mi*rate);
+    totMi+=mi; totKm+=km; totHr+=hr; totFare+=fare;
+    var fn="MC "+(100+ (trip[i]*7+trip[i+1]*13)%800);
+    if(i>0){ html+='<div class="lay">Ground time at '+a.c+' &mdash; 1 h 30 m</div>'; totHr+=1.5; }
+    html+='<div class="coupon"><span class="fn">'+fn+'</span>'+
+      '<span><span class="rt">'+a.c+' &rarr; '+b.c+'</span>'+
+      '<span class="dt">'+a.n+' to '+b.n+' &middot; '+Math.round(mi).toLocaleString()+' mi / '+Math.round(km).toLocaleString()+' km &middot; '+hm(hr)+' &middot; '+ac.n+'</span></span>'+
+      '<span class="pr">$'+fare.toFixed(0)+'</span></div>';
+  }
+  html+='<div class="tk-tot">'+
+    '<div><span>Great-circle, total</span><span>'+Math.round(totMi).toLocaleString()+' mi &nbsp;/&nbsp; '+Math.round(totKm).toLocaleString()+' km</span></div>'+
+    '<div><span>Elapsed, gate to gate</span><span>'+hm(totHr)+'</span></div>'+
+    '<div><span>Equipment</span><span>'+ac.n+'</span></div>'+
+    '<div><span>Class</span><span>'+CLSN[cls]+'</span></div>'+
+    '<div class="big"><span>Fare, one way</span><span>$'+totFare.toFixed(2)+'</span></div></div>'+
+    '<div class="stampwrap"><div class="stamp">Issued · Clipper House · New York</div></div>';
+  body.innerHTML=html;
+  document.getElementById("roLegs").textContent=trip.length-1;
+  document.getElementById("roDist").textContent=Math.round(totMi).toLocaleString()+" mi";
+  var sn=0; trip.forEach(function(t,i){sn+=(t+3)*(i+7)*137;});
+  document.getElementById("ticketNo").textContent="MCL / "+String(100000+(sn%899999)).slice(0,6);
+}
+function hm(h){var t=Math.round(h*60);return Math.floor(t/60)+" h "+String(t%60).padStart(2,"0")+" m";}
+
+/* ============ refresh ============ */
+function refresh(){
+  setRot();
+  var d=landPath();
+  elLand.setAttribute("d",d);
+  elShadow.setAttribute("d",d);
+  elGrat.setAttribute("d",gratPath());
+  var rd="";
+  for(var i=0;i<trip.length-1;i++){
+    var a=CITIES[trip[i]], b=CITIES[trip[i+1]];
+    rd+=arcPath(vec(a.lon,a.lat),vec(b.lon,b.lat));
+  }
+  elRoutes.setAttribute("d",rd); elRoutes2.setAttribute("d",rd);
+  CITIES.forEach(function(ct,i){
+    var p=proj(vec(ct.lon,ct.lat));
+    var g=cityNodes[i];
+    if(!p.vis){ g.setAttribute("opacity","0"); g.style.pointerEvents="none"; return; }
+    g.setAttribute("opacity","1"); g.style.pointerEvents="auto";
+    g.setAttribute("transform","translate("+p.x.toFixed(1)+","+p.y.toFixed(1)+")");
+    var sel=trip.indexOf(i)>-1;
+    var dot=g.querySelector(".dot"), ring=g.querySelector(".ring"), lbl=g.querySelector(".lbl");
+    dot.setAttribute("fill",sel?"#d8a326":"#e2622c");
+    dot.setAttribute("r",sel?"8":"6");
+    ring.setAttribute("opacity",sel?"1":"0");
+    var right=p.x<CX;
+    lbl.setAttribute("x",right?14:-14);
+    lbl.setAttribute("y",4);
+    lbl.setAttribute("text-anchor",right?"start":"end");
+  });
+  document.getElementById("roCentre").textContent=fmtLat(rotLat)+" "+fmtLon(rotLon);
+  drawNight();
+  Array.prototype.forEach.call(document.querySelectorAll("#cityListWrap button"),function(b,i){
+    b.classList.toggle("sel",trip.indexOf(i)>-1);
+  });
+}
+
+/* ============ interaction ============ */
+var wrap=document.getElementById("globeWrap");
+var dragging=false, lastX=0, lastY=0, moved=0;
+wrap.addEventListener("pointerdown",function(e){
+  dragging=true; moved=0; lastX=e.clientX; lastY=e.clientY;
+  wrap.classList.add("drag");
+  spinning=false; updateSpinBtn();
+  if(wrap.setPointerCapture)wrap.setPointerCapture(e.pointerId);
+});
+wrap.addEventListener("pointermove",function(e){
+  if(!dragging)return;
+  var dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
+  var k=180/wrap.clientWidth;
+  rotLon-=dx*k;
+  rotLat+=dy*k;
+  rotLat=Math.max(-85,Math.min(85,rotLat));
+  rotLon=((rotLon+180)%360+360)%360-180;
+  refresh();
+});
+function endDrag(e){ if(!dragging)return; dragging=false; wrap.classList.remove("drag");
+  if(wrap.releasePointerCapture&&e&&e.pointerId!=null){try{wrap.releasePointerCapture(e.pointerId);}catch(x){}} }
+wrap.addEventListener("pointerup",endDrag);
+wrap.addEventListener("pointercancel",endDrag);
+wrap.addEventListener("keydown",function(e){
+  var step=e.shiftKey?15:4, used=true;
+  if(e.key==="ArrowLeft")rotLon-=step;
+  else if(e.key==="ArrowRight")rotLon+=step;
+  else if(e.key==="ArrowUp")rotLat=Math.min(85,rotLat+step);
+  else if(e.key==="ArrowDown")rotLat=Math.max(-85,rotLat-step);
+  else used=false;
+  if(used){e.preventDefault();spinning=false;updateSpinBtn();rotLon=((rotLon+180)%360+360)%360-180;refresh();}
+});
+
+/* city list buttons */
+document.getElementById("cityListWrap").innerHTML=CITIES.map(function(c,i){
+  return '<button type="button" data-i="'+i+'"><span>'+c.n+'</span><span class="cd">'+c.c+'</span></button>';
+}).join("");
+document.getElementById("cityListWrap").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  var i=parseInt(b.getAttribute("data-i"),10);
+  addLeg(i);
+  var ct=CITIES[i];
+  rotLon=ct.lon; rotLat=Math.max(-70,Math.min(70,ct.lat)); spinning=false; updateSpinBtn(); refresh();
+});
+
+/* controls */
+var spinning=false, raf=null, onScreen=true;
+function updateSpinBtn(){
+  var b=document.getElementById("spinBtn");
+  b.setAttribute("aria-pressed",spinning?"true":"false");
+  b.textContent=spinning?"Stop rotation":"Auto-rotate";
+  if(spinning&&!raf&&onScreen&&!document.hidden)raf=requestAnimationFrame(tick);
+  if(!spinning&&raf){cancelAnimationFrame(raf);raf=null;}
+}
+function tick(){
+  if(!spinning){raf=null;return;}
+  rotLon+=0.28; if(rotLon>180)rotLon-=360;
+  refresh();
+  raf=requestAnimationFrame(tick);
+}
+document.getElementById("spinBtn").addEventListener("click",function(){
+  if(reduced&&!spinning){spinning=false;rotLon+=20;refresh();return;}
+  spinning=!spinning;updateSpinBtn();
+});
+document.getElementById("homeBtn").addEventListener("click",function(){
+  rotLon=-73.78;rotLat=40.64;spinning=false;updateSpinBtn();refresh();
+});
+document.getElementById("clearBtn").addEventListener("click",function(){trip=[];refresh();updateTicket();});
+document.getElementById("undoBtn").addEventListener("click",function(){trip.pop();refresh();updateTicket();});
+document.getElementById("acSel").addEventListener("change",updateTicket);
+document.getElementById("clsSel").addEventListener("change",updateTicket);
+var slider=document.getElementById("todSlider");
+slider.addEventListener("input",function(){
+  todMin=parseInt(slider.value,10);
+  var hh=String(Math.floor(todMin/60)).padStart(2,"0"), mm=String(todMin%60).padStart(2,"0");
+  document.getElementById("todLabel").textContent=hh+":"+mm;
+  drawNight();
+});
+
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&raf){cancelAnimationFrame(raf);raf=null;}
+  else if(!document.hidden&&spinning&&!raf&&onScreen)raf=requestAnimationFrame(tick);
+});
+var io=new IntersectionObserver(function(es){
+  onScreen=es[0].isIntersecting;
+  if(!onScreen&&raf){cancelAnimationFrame(raf);raf=null;}
+  else if(onScreen&&spinning&&!raf)raf=requestAnimationFrame(tick);
+},{threshold:0.05});
+io.observe(wrap);
+
+/* seed a suggested trip */
+trip=[0,2];
+refresh(); updateTicket();
+})();
+</script>
+</body>
+</html>

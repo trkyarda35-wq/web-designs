@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Species Catalogue — Hadal Station Aurelia</title>
+<meta name="description" content="Twelve organisms of the Kermadec Trench, drawn from station observations. Toggle each animal's bioluminescence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss-0:#03080e; --abyss-1:#06121c; --abyss-2:#0a1f2c;
+  --ink:#dbe8ef; --ink-dim:#8ba0ac; --ink-faint:#57707e;
+  --cyan:#4ff0d0; --violet:#8b6cff; --amber:#ffb95e;
+  --hair:rgba(180,220,232,.15); --hair-soft:rgba(180,220,232,.07);
+  --sans:'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace;
+  --gut:clamp(18px,4vw,64px);
+}
+*{box-sizing:border-box}
+body{margin:0; background:#03080e; color:var(--ink); font-family:var(--sans); font-weight:300;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  background-image:radial-gradient(60% 40% at 20% -5%, rgba(139,108,255,.10), transparent 60%),
+    radial-gradient(55% 45% at 88% 20%, rgba(79,240,208,.08), transparent 65%),
+    radial-gradient(50% 40% at 50% 110%, rgba(255,185,94,.05), transparent 70%);
+  background-attachment:fixed;}
+::selection{background:rgba(139,108,255,.3); color:#f2edff}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:#03080e}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1d4b52,#2a2f6b); border-radius:9px}
+a{color:inherit; text-decoration:none}
+:focus-visible{outline:1px solid var(--cyan); outline-offset:3px}
+h1,h2,h3{font-weight:400; margin:0; letter-spacing:-.02em}
+p{margin:0}
+button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
+.tag{font-family:var(--mono); font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-faint)}
+
+#snow{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.45}
+.vignette{position:fixed; inset:0; z-index:2; pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 45%, transparent 38%, rgba(0,0,0,.55) 100%)}
+.grain{position:fixed; inset:-50%; z-index:2; pointer-events:none; opacity:.03; mix-blend-mode:screen}
+
+/* NAV */
+.nav{position:fixed; top:0; left:0; right:0; z-index:60; display:flex; align-items:center;
+  gap:clamp(10px,2vw,28px); padding:14px var(--gut); border-bottom:1px solid var(--hair-soft);
+  background:linear-gradient(180deg,rgba(3,8,14,.94),rgba(3,8,14,.4) 70%,transparent); backdrop-filter:blur(7px)}
+.brand{display:flex; align-items:center; gap:10px; margin-right:auto}
+.brand svg{filter:drop-shadow(0 0 6px rgba(79,240,208,.7))}
+.brand b{font-weight:500; font-size:13px; letter-spacing:.22em; text-transform:uppercase}
+.brand span span{display:block; font-family:var(--mono); font-size:9px; letter-spacing:.24em; color:var(--ink-faint)}
+.nav a.n{font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-dim); padding:6px 2px; position:relative; transition:color .3s}
+.nav a.n::after{content:''; position:absolute; left:0; right:100%; bottom:0; height:1px;
+  background:var(--cyan); box-shadow:0 0 8px var(--cyan); transition:right .35s cubic-bezier(.2,.8,.2,1)}
+.nav a.n:hover{color:var(--ink)} .nav a.n:hover::after{right:0}
+.nav a.n[aria-current="page"]{color:var(--cyan)} .nav a.n[aria-current="page"]::after{right:0}
+@media(max-width:820px){.nav{flex-wrap:wrap; padding:10px 16px; gap:8px 14px} .nav a.n{font-size:9.5px; letter-spacing:.14em}}
+
+main{position:relative; z-index:5}
+
+/* ---- HEADER: vertical key ---- */
+.chead{display:grid; grid-template-columns:minmax(200px,300px) 1fr; gap:clamp(24px,5vw,72px);
+  padding:clamp(112px,17vh,180px) var(--gut) clamp(40px,7vh,80px); max-width:1560px; margin:0 auto; align-items:end}
+.chead h1{font-size:clamp(46px,11vw,168px); line-height:.82; letter-spacing:-.055em; text-transform:uppercase; font-weight:300}
+.chead h1 .l2{display:block; color:transparent; -webkit-text-stroke:1px rgba(139,108,255,.55)}
+.ckey{border-left:1px solid var(--hair); padding-left:20px}
+.ckey p{font-size:13.5px; line-height:1.85; color:var(--ink-dim); margin-bottom:20px}
+.ckey dl{margin:0}
+.ckey .k{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--hair-soft);
+  font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase}
+.ckey .k dt{color:var(--ink-faint)} .ckey .k dd{margin:0; color:var(--ink)}
+@media(max-width:900px){.chead{grid-template-columns:1fr; align-items:start} .ckey{order:2}}
+
+.hint{max-width:1560px; margin:0 auto; padding:0 var(--gut); display:flex; gap:18px; flex-wrap:wrap;
+  align-items:center; font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-faint)}
+.hint kbd{font-family:var(--mono); border:1px solid var(--hair); padding:2px 7px; border-radius:2px; color:var(--ink-dim); font-size:9.5px}
+
+/* ---- GRID ---- */
+.cat{max-width:1560px; margin:26px auto 0; padding:0 var(--gut) 110px}
+.cgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--hair-soft);
+  border:1px solid var(--hair-soft)}
+@media(max-width:1180px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){.cgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:470px){.cgrid{grid-template-columns:1fr}}
+.tile{background:#04101a; position:relative; padding:18px 18px 22px; text-align:left; width:100%;
+  display:flex; flex-direction:column; min-height:290px; transition:background .55s;
+  cursor:pointer; overflow:hidden}
+.tile::after{content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .6s;
+  background:radial-gradient(70% 60% at 50% 55%, rgba(79,240,208,.13), transparent 70%)}
+.tile:hover{background:#061622} .tile:hover::after{opacity:1}
+.tile .no{font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; color:var(--ink-faint)}
+.tile .art{flex:1; display:grid; place-items:center; padding:14px 0 12px; position:relative; z-index:1}
+.tile .art svg{width:100%; height:auto; max-height:150px}
+.tile h3{font-size:16px; letter-spacing:-.01em; position:relative; z-index:1}
+.tile .lat{font-family:var(--mono); font-size:10px; letter-spacing:.06em; color:var(--violet);
+  margin-top:5px; font-style:italic; opacity:.75; transition:opacity .4s; position:relative; z-index:1}
+.tile:hover .lat{opacity:1}
+.tile .dep{font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; color:var(--ink-faint); margin-top:10px;
+  display:flex; justify-content:space-between; position:relative; z-index:1}
+.tile .dep i{font-style:normal; color:var(--cyan)}
+.tile[aria-expanded="true"]{background:#07202c}
+
+/* organism drawing states */
+.org .bio{opacity:.2; transition:opacity 1s ease, filter 1s ease}
+.org.lit .bio{opacity:1; filter:url(#bioglow)}
+.org .body{transition:opacity .8s}
+.org.lit .body{opacity:.45}
+.tile:hover .org .bio{opacity:.55}
+
+@media(prefers-reduced-motion:no-preference){
+  .sway{animation:sway 7s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 0%}
+  .sway2{animation:sway 9s ease-in-out infinite reverse; transform-box:fill-box; transform-origin:50% 0%}
+  .throb{animation:throb 4.2s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 50%}
+  .throb-s{animation:throb 3s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 50%}
+  .bob{animation:bob 6s ease-in-out infinite}
+  .flick{animation:flick 3.6s ease-in-out infinite}
+  .flick2{animation:flick 2.4s ease-in-out infinite .6s}
+  .ripple{animation:ripple 5s linear infinite}
+  .wig{animation:wig 4.4s ease-in-out infinite; transform-box:fill-box; transform-origin:0% 50%}
+}
+@keyframes sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.075)}}
+@keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@keyframes flick{0%,100%{opacity:.25}45%{opacity:1}60%{opacity:.4}}
+@keyframes ripple{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-40}}
+@keyframes wig{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important} .rv{opacity:1!important;transform:none!important}}
+
+/* ---- DETAIL OVERLAY ---- */
+.sheet{position:fixed; inset:0; z-index:80; display:grid; grid-template-columns:1fr minmax(340px,640px);
+  pointer-events:none}
+.sheet[hidden]{display:none}
+.scrim{background:rgba(2,6,10,.72); backdrop-filter:blur(5px); opacity:0; transition:opacity .5s; pointer-events:auto}
+.sheet.on .scrim{opacity:1}
+.panel{background:#050e16; border-left:1px solid var(--hair); pointer-events:auto; overflow-y:auto;
+  transform:translateX(100%); transition:transform .62s cubic-bezier(.22,.9,.2,1); position:relative}
+.sheet.on .panel{transform:none}
+.panel::before{content:''; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(60% 40% at 50% 0%, rgba(79,240,208,.10), transparent 70%)}
+.pinner{position:relative; padding:26px clamp(20px,3.4vw,44px) 60px}
+.pbar{display:flex; align-items:center; gap:14px; padding-bottom:18px; border-bottom:1px solid var(--hair-soft)}
+.pbar .idx{font-family:var(--mono); font-size:10px; letter-spacing:.22em; color:var(--amber)}
+.pbar .nav-b{margin-left:auto; display:flex; gap:6px}
+.iconb{width:32px; height:32px; border:1px solid var(--hair); border-radius:2px; display:grid; place-items:center;
+  color:var(--ink-dim); transition:all .3s; font-family:var(--mono); font-size:13px}
+.iconb:hover{border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 16px rgba(79,240,208,.2)}
+.pstage{position:relative; margin:22px 0 4px; border:1px solid var(--hair-soft); background:
+  radial-gradient(70% 70% at 50% 50%, rgba(9,26,38,.9), rgba(3,8,14,.9)); display:grid; place-items:center; padding:18px}
+.pstage svg{width:100%; max-width:340px; height:auto}
+.pstage .depthwm{position:absolute; right:10px; bottom:8px; font-family:var(--mono); font-size:9px;
+  letter-spacing:.2em; color:var(--ink-faint)}
+.panel h2{font-size:clamp(26px,3.6vw,42px); letter-spacing:-.03em; margin-top:22px}
+.panel .lat{font-family:var(--mono); font-style:italic; color:var(--violet); font-size:13px; margin-top:7px; letter-spacing:.03em}
+.tabs{display:flex; gap:0; margin-top:22px; border-bottom:1px solid var(--hair-soft)}
+.tabs button{font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-faint); padding:10px 14px 11px; border-bottom:1px solid transparent; margin-bottom:-1px; transition:all .3s}
+.tabs button[aria-selected="true"]{color:var(--cyan); border-bottom-color:var(--cyan)}
+.tabs button:hover{color:var(--ink)}
+.tabpanel{padding-top:20px}
+.tabpanel[hidden]{display:none}
+.taxon{display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--hair-soft); border:1px solid var(--hair-soft)}
+.taxon div{background:#050e16; padding:12px 14px}
+.taxon dt{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-faint)}
+.taxon dd{margin:6px 0 0; font-size:13px; color:var(--ink)}
+.notes p{font-size:14px; line-height:1.9; color:var(--ink-dim)}
+.notes p + p{margin-top:14px}
+.notes .obs{margin-top:20px; padding:14px 16px; border-left:1px solid var(--amber);
+  background:rgba(255,185,94,.045); font-family:var(--mono); font-size:11.5px; line-height:1.85; color:#e6cba2}
+
+/* mini depth gauge */
+.mini{margin-top:24px}
+.mini h4{font-family:var(--mono); font-size:9px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 12px; font-weight:400}
+.mgauge{position:relative; height:14px; border:1px solid var(--hair-soft); background:
+  linear-gradient(90deg,#0b2233,#071722 40%,#03080e); border-radius:2px}
+.mband{position:absolute; top:0; bottom:0; background:linear-gradient(90deg,rgba(79,240,208,.55),rgba(139,108,255,.55));
+  box-shadow:0 0 18px rgba(79,240,208,.4); border-radius:2px; transition:left .6s, width .6s}
+.mticks{display:flex; justify-content:space-between; margin-top:7px; font-family:var(--mono); font-size:8.5px;
+  letter-spacing:.14em; color:var(--ink-faint)}
+.mrange{font-family:var(--mono); font-size:11.5px; color:var(--cyan); margin-top:10px; letter-spacing:.1em}
+
+.biotoggle{margin-top:24px; display:flex; align-items:center; gap:14px; padding:15px 16px;
+  border:1px solid var(--hair-soft); background:rgba(255,255,255,.015); transition:border-color .5s, box-shadow .5s}
+.biotoggle.on{border-color:rgba(79,240,208,.4); box-shadow:0 0 34px rgba(79,240,208,.09)}
+.biotoggle .lb{flex:1}
+.biotoggle .lb b{display:block; font-weight:400; font-size:14px}
+.biotoggle .lb span{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--ink-faint); text-transform:uppercase}
+.sw{width:52px; height:26px; border:1px solid var(--hair); border-radius:26px; position:relative; flex:0 0 auto;
+  transition:border-color .4s, background .4s}
+.sw::after{content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
+  background:var(--ink-faint); transition:transform .45s cubic-bezier(.2,.8,.2,1), background .4s, box-shadow .4s}
+.biotoggle.on .sw{border-color:var(--cyan); background:rgba(79,240,208,.12)}
+.biotoggle.on .sw::after{transform:translateX(26px); background:var(--cyan); box-shadow:0 0 16px var(--cyan)}
+
+@media(max-width:900px){
+  .sheet{grid-template-columns:0 1fr}
+  .panel{border-left:0}
+}
+
+.rv{opacity:0; transform:translateY(22px); transition:opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1; transform:none}
+.rv.d1{transition-delay:.06s}.rv.d2{transition-delay:.12s}.rv.d3{transition-delay:.18s}
+
+/* FOOTER */
+.foot{position:relative; z-index:10; border-top:1px solid var(--hair-soft);
+  padding:56px var(--gut) 40px; background:linear-gradient(180deg,transparent,rgba(2,6,10,.9))}
+.foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:36px; max-width:1400px; margin:0 auto}
+.foot h4{font-family:var(--mono); font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px; font-weight:400}
+.foot ul{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+.foot li a{font-size:13.5px; color:var(--ink-dim); transition:color .3s, transform .3s; display:inline-block}
+.foot li a:hover{color:var(--cyan); transform:translateX(4px)}
+.foot .lede{font-size:14px; line-height:1.7; color:var(--ink-dim); max-width:38ch}
+.foot .coord{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:18px; line-height:2}
+.foot-base{max-width:1400px; margin:44px auto 0; padding-top:18px; border-top:1px solid var(--hair-soft);
+  display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--ink-faint); text-transform:uppercase}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
+
+<!-- global SVG filters -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="bioglow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softglow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Hadal Station Aurelia, home">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <circle cx="13" cy="13" r="6.5" fill="none" stroke="#4ff0d0" stroke-width="1"/>
+      <circle cx="13" cy="13" r="2.2" fill="#4ff0d0"/>
+      <path d="M13 1.5v4M13 20.5v4M1.5 13h4M20.5 13h4" stroke="#4ff0d0" stroke-width=".8" opacity=".7"/>
+      <circle cx="13" cy="13" r="11.5" fill="none" stroke="#8b6cff" stroke-width=".6" opacity=".55"/>
+    </svg>
+    <span><b>Aurelia</b><span>Hadal Station · KRM-6400</span></span>
+  </a>
+  <nav aria-label="Primary">
+    <a class="n" href="./index.html">Descent</a>
+    <a class="n" href="./dives.html">Dives</a>
+    <a class="n" href="./species.html" aria-current="page">Catalogue</a>
+    <a class="n" href="./vessel.html">Station</a>
+    <a class="n" href="./transmissions.html">Transmissions</a>
+  </nav>
+</header>
+
+<main>
+<section class="chead">
+  <div class="ckey rv in">
+    <p>Twelve animals recorded from the station and its vehicles between 2029 and 2036.
+      Every drawing here was made from our own footage. None of them is to scale with
+      any of the others, and four of them have no formal description.</p>
+    <dl>
+      <div class="k"><dt>Records</dt><dd>12</dd></div>
+      <div class="k"><dt>Undescribed</dt><dd>04</dd></div>
+      <div class="k"><dt>Bioluminescent</dt><dd>09</dd></div>
+      <div class="k"><dt>Deepest</dt><dd>8,178 m</dd></div>
+      <div class="k"><dt>Illustrator</dt><dd>R. Ferreira</dd></div>
+    </dl>
+  </div>
+  <div>
+    <p class="tag rv in" style="margin-bottom:20px">Section 03 · Biology</p>
+    <h1 class="rv in d1">Field<span class="l2">Catalogue</span></h1>
+  </div>
+</section>
+
+<div class="hint rv in d2">
+  <span>Select an organism</span>
+  <span><kbd>←</kbd> <kbd>→</kbd> browse</span>
+  <span><kbd>B</kbd> bioluminescence</span>
+  <span><kbd>Esc</kbd> close</span>
+</div>
+
+<section class="cat" aria-label="Species catalogue">
+  <div class="cgrid" id="grid">
+
+    <!-- 01 SIPHONOPHORE -->
+    <button class="tile rv" data-i="0" aria-expanded="false">
+      <span class="no">01 / SIPH</span>
+      <span class="art"><svg class="org" viewBox="0 0 120 150" role="img" aria-label="Siphonophore: a chain of translucent bells trailing long fishing tentacles">
+        <g class="sway">
+          <ellipse class="body" cx="60" cy="18" rx="13" ry="10" fill="none" stroke="#9fd8e6" stroke-width="1.1" opacity=".8"/>
+          <ellipse class="body" cx="55" cy="30" rx="11" ry="8" fill="none" stroke="#9fd8e6" stroke-width="1" opacity=".7"/>
+          <ellipse class="body" cx="64" cy="40" rx="10" ry="7" fill="none" stroke="#9fd8e6" stroke-width="1" opacity=".6"/>
+          <path class="body" d="M60 46 q-3 18 1 34 q4 20 -1 40" fill="none" stroke="#9fd8e6" stroke-width="1.2" opacity=".55"/>
+          <g class="bio" fill="#4ff0d0">
+            <circle cx="60" cy="18" r="2.4"/><circle cx="55" cy="30" r="2"/><circle cx="64" cy="40" r="1.8"/>
+            <circle cx="59" cy="56" r="1.6"/><circle cx="61" cy="68" r="1.6"/><circle cx="60" cy="80" r="1.6"/>
+            <circle cx="61" cy="94" r="1.6"/><circle cx="60" cy="108" r="1.5"/>
+          </g>
+          <g stroke="#7fc9db" stroke-width=".6" fill="none" opacity=".45">
+            <path d="M59 56 q-16 12 -20 30M61 68 q16 14 19 32M60 80 q-13 16 -14 34M61 94 q13 14 12 32M60 108 q-6 16 -5 30"/>
+          </g>
+          <g class="bio" fill="#8b6cff">
+            <circle cx="39" cy="86" r="1.3"/><circle cx="80" cy="100" r="1.3"/><circle cx="46" cy="114" r="1.2"/><circle cx="73" cy="126" r="1.2"/>
+          </g>
+        </g>
+      </svg></span>
+      <h3>Chain Siphonophore</h3>
+      <span class="lat">Praya cf. dubia</span>
+      <span class="dep">Colonial cnidarian <i>700–5,940 m</i></span>
+    </button>
+
+    <!-- 02 DUMBO OCTOPUS -->
+    <button class="tile rv d1" data-i="1" aria-expanded="false">
+      <span class="no">02 / GRIM</span>
+      <span class="art"><svg class="org" viewBox="0 0 140 130" role="img" aria-label="Dumbo octopus: a bell-shaped body with two ear-like fins and webbed arms">
+        <g class="bob">
+          <path class="body" d="M70 26 c22 0 34 18 34 34 c0 10 -6 16 -10 20 l-48 0 c-4 -4 -10 -10 -10 -20 c0 -16 12 -34 34 -34z"
+            fill="#123243" stroke="#9fd8e6" stroke-width="1.2" opacity=".9"/>
+          <path class="body throb-s" d="M36 40 c-16 -10 -24 -4 -22 4 c2 8 12 12 22 12z" fill="#0e2b39" stroke="#9fd8e6" stroke-width="1.1"/>
+          <path class="body throb-s" d="M104 40 c16 -10 24 -4 22 4 c-2 8 -12 12 -22 12z" fill="#0e2b39" stroke="#9fd8e6" stroke-width="1.1"/>
+          <path d="M46 80 q-8 18 -2 32M56 82 q-4 20 2 30M70 84 q0 20 0 30M84 82 q4 20 -2 30M94 80 q8 18 2 32"
+            fill="none" stroke="#9fd8e6" stroke-width="1.1" opacity=".75"/>
+          <path d="M46 80 q24 14 48 0 q-6 22 -24 26 q-18 -4 -24 -26z" fill="#0d2734" stroke="#7fc9db" stroke-width=".8" opacity=".8"/>
+          <g class="bio" fill="#ffb95e"><ellipse cx="58" cy="52" rx="4" ry="3.2"/><ellipse cx="82" cy="52" rx="4" ry="3.2"/></g>
+          <g class="bio" fill="#4ff0d0" opacity=".8"><circle cx="70" cy="70" r="1.6"/><circle cx="58" cy="98" r="1.2"/><circle cx="82" cy="98" r="1.2"/></g>
+        </g>
+      </svg></span>
+      <h3>Dumbo Octopus</h3>
+      <span class="lat">Grimpoteuthis abyssicola</span>
+      <span class="dep">Cephalopod <i>1,200–6,957 m</i></span>
+    </button>
+
+    <!-- 03 AMPHIPOD -->
+    <button class="tile rv d2" data-i="2" aria-expanded="false">
+      <span class="no">03 / ALIC</span>
+      <span class="art"><svg class="org" viewBox="0 0 150 120" role="img" aria-label="Giant amphipod: a segmented pale crustacean curled like a shrimp">
+        <g class="bob">
+          <path class="body" d="M24 66 q6 -30 40 -34 q34 -4 52 14 q14 14 8 30 q-6 16 -26 18 q-24 2 -44 -6 q-24 -8 -30 -22z"
+            fill="#14313f" stroke="#cfe9ef" stroke-width="1.2" opacity=".92"/>
+          <g stroke="#cfe9ef" stroke-width=".8" opacity=".55" fill="none">
+            <path d="M50 34 q4 30 -2 48M66 32 q4 32 -2 50M82 34 q4 30 -2 48M98 40 q3 26 -2 42"/>
+          </g>
+          <g stroke="#9fd8e6" stroke-width="1" fill="none" opacity=".8">
+            <path d="M44 78 l-8 22M58 82 l-6 24M72 84 l-2 24M86 82 l4 24M100 78 l10 22"/>
+            <path d="M28 56 l-20 -14M30 62 l-22 -6"/>
+          </g>
+          <path d="M122 58 q16 -6 22 -18 M122 66 q18 2 24 -6" fill="none" stroke="#9fd8e6" stroke-width="1" opacity=".7"/>
+          <g class="bio" fill="#4ff0d0"><circle cx="112" cy="56" r="2.6"/><circle cx="36" cy="72" r="1.4"/><circle cx="52" cy="76" r="1.4"/><circle cx="68" cy="78" r="1.4"/></g>
+        </g>
+      </svg></span>
+      <h3>Supergiant Amphipod</h3>
+      <span class="lat">Alicella gigantea</span>
+      <span class="dep">Crustacean <i>4,000–8,178 m</i></span>
+    </button>
+
+    <!-- 04 GLASS SQUID -->
+    <button class="tile rv d3" data-i="3" aria-expanded="false">
+      <span class="no">04 / TEUT</span>
+      <span class="art"><svg class="org" viewBox="0 0 120 150" role="img" aria-label="Glass squid: a transparent barrel body with two large eyes and trailing arms">
+        <g class="bob">
+          <path class="body" d="M60 16 c16 0 24 16 24 40 c0 22 -8 34 -24 34 c-16 0 -24 -12 -24 -34 c0 -24 8 -40 24 -40z"
+            fill="rgba(120,200,220,.08)" stroke="#9fd8e6" stroke-width="1.2"/>
+          <path class="body" d="M60 16 q-9 -12 -3 -14 q6 -2 6 8" fill="none" stroke="#9fd8e6" stroke-width="1" opacity=".7"/>
+          <g class="body" fill="none" stroke="#7fc9db" stroke-width=".7" opacity=".5">
+            <path d="M42 36 q18 8 36 0M40 52 q20 8 40 0M42 68 q18 8 36 0"/>
+          </g>
+          <ellipse cx="50" cy="76" rx="6.5" ry="8" fill="#0b2130" stroke="#9fd8e6" stroke-width="1"/>
+          <ellipse cx="70" cy="76" rx="6.5" ry="8" fill="#0b2130" stroke="#9fd8e6" stroke-width="1"/>
+          <g class="bio" fill="#4ff0d0"><ellipse cx="50" cy="84" rx="4" ry="2"/><ellipse cx="70" cy="84" rx="4" ry="2"/></g>
+          <g class="sway2" stroke="#9fd8e6" stroke-width="1" fill="none" opacity=".75">
+            <path d="M50 90 q-8 22 -4 42M57 90 q-3 24 -1 44M63 90 q3 24 1 44M70 90 q8 22 4 42M60 90 q0 30 12 52"/>
+          </g>
+          <g class="bio" fill="#8b6cff"><circle cx="46" cy="124" r="1.3"/><circle cx="56" cy="132" r="1.3"/><circle cx="66" cy="130" r="1.3"/><circle cx="74" cy="120" r="1.3"/></g>
+        </g>
+      </svg></span>
+      <h3>Cockatoo Glass Squid</h3>
+      <span class="lat">Teuthowenia kermadeca</span>
+      <span class="dep">Cephalopod <i>600–2,800 m</i></span>
+    </button>
+
+    <!-- 05 TRIPOD FISH -->
+    <button class="tile rv" data-i="4" aria-expanded="false">
+      <span class="no">05 / BATH</span>
+      <span class="art"><svg class="org" viewBox="0 0 160 130" role="img" aria-label="Tripod fish standing on three long stilt-like fin rays above the seafloor">
+        <g>
+          <path class="body" d="M34 40 q34 -12 74 -2 q18 4 26 10 q-8 6 -26 10 q-40 10 -74 -2 q-10 -8 0 -16z"
+            fill="#122c3a" stroke="#9fd8e6" stroke-width="1.2"/>
+          <path class="body" d="M108 38 l22 -12 l-2 14 M108 50 l22 12 l-2 -14" fill="none" stroke="#9fd8e6" stroke-width="1"/>
+          <path class="body" d="M60 38 q10 -12 22 -8" fill="none" stroke="#9fd8e6" stroke-width="1" opacity=".7"/>
+          <g stroke="#cfe9ef" stroke-width="1.2" fill="none" opacity=".85">
+            <path d="M46 52 l-14 62M74 54 l6 60M126 56 l14 58"/>
+          </g>
+          <g stroke="#9fd8e6" stroke-width="1" fill="none" opacity=".7" class="sway">
+            <path d="M40 40 q-16 -14 -28 -10M40 46 q-18 -6 -30 -2"/>
+          </g>
+          <line x1="16" y1="116" x2="150" y2="116" stroke="rgba(180,220,232,.18)" stroke-width="1"/>
+          <g class="bio" fill="#ffb95e"><circle cx="44" cy="42" r="2.2"/></g>
+          <g class="bio" fill="#4ff0d0"><circle cx="70" cy="48" r="1.3"/><circle cx="86" cy="46" r="1.3"/><circle cx="102" cy="46" r="1.3"/></g>
+        </g>
+      </svg></span>
+      <h3>Tripod Fish</h3>
+      <span class="lat">Bathypterois grallator</span>
+      <span class="dep">Aulopiform fish <i>870–4,720 m</i></span>
+    </button>
+
+    <!-- 06 SNAILFISH -->
+    <button class="tile rv d1" data-i="5" aria-expanded="false">
+      <span class="no">06 / NOTO</span>
+      <span class="art"><svg class="org" viewBox="0 0 160 110" role="img" aria-label="Hadal snailfish: a pale translucent tadpole-shaped fish with a broad head">
+        <g class="bob">
+          <path class="body" d="M30 54 q6 -24 30 -26 q28 -2 48 10 q26 14 40 30 q-16 6 -34 4 q-26 -2 -50 -2 q-26 0 -34 -16z"
+            fill="rgba(150,210,225,.10)" stroke="#cfe9ef" stroke-width="1.2"/>
+          <path class="body" d="M118 60 q16 4 30 -6 q-4 16 4 26 q-18 -4 -32 -12z" fill="rgba(150,210,225,.08)" stroke="#cfe9ef" stroke-width="1"/>
+          <path class="body" d="M60 32 q22 8 44 22 q14 10 24 18" fill="none" stroke="#9fd8e6" stroke-width=".7" opacity=".5"/>
+          <path d="M40 46 q10 -8 22 -6" fill="none" stroke="#9fd8e6" stroke-width=".9" opacity=".7"/>
+          <circle cx="44" cy="48" r="3" fill="#0b2130" stroke="#cfe9ef" stroke-width=".9"/>
+          <g stroke="#9fd8e6" stroke-width=".8" opacity=".45" fill="none">
+            <path d="M64 40 v22M78 42 v24M92 46 v22M106 52 v18"/>
+          </g>
+          <g class="bio" fill="#4ff0d0"><circle cx="46" cy="60" r="1.4"/><circle cx="64" cy="66" r="1.2"/><circle cx="84" cy="68" r="1.2"/></g>
+        </g>
+      </svg></span>
+      <h3>Kermadec Snailfish</h3>
+      <span class="lat">Notoliparis kermadecensis</span>
+      <span class="dep">Liparid fish <i>6,000–7,560 m</i></span>
+    </button>
+
+    <!-- 07 COMB JELLY -->
+    <button class="tile rv d2" data-i="6" aria-expanded="false">
+      <span class="no">07 / CTEN</span>
+      <span class="art"><svg class="org" viewBox="0 0 120 150" role="img" aria-label="Comb jelly: an oval transparent body with eight rows of shimmering ciliary combs">
+        <g class="bob">
+          <ellipse class="body" cx="60" cy="58" rx="26" ry="40" fill="rgba(130,205,225,.07)" stroke="#9fd8e6" stroke-width="1.2"/>
+          <g stroke="#4ff0d0" stroke-width="1.6" fill="none" stroke-dasharray="3 5" opacity=".85" class="ripple bio">
+            <path d="M46 22 q-10 36 2 72M60 18 q-8 40 0 78M74 22 q10 36 -2 72M36 34 q-8 26 2 48M84 34 q8 26 -2 48"/>
+          </g>
+          <g stroke="#8b6cff" stroke-width=".7" fill="none" opacity=".5" class="sway2">
+            <path d="M50 96 q-6 26 -2 44M70 96 q6 26 2 44"/>
+          </g>
+          <ellipse class="body" cx="60" cy="52" rx="10" ry="20" fill="none" stroke="#7fc9db" stroke-width=".7" opacity=".6"/>
+          <g class="bio" fill="#8b6cff"><circle cx="60" cy="20" r="1.8"/><circle cx="48" cy="140" r="1.2"/><circle cx="72" cy="140" r="1.2"/></g>
+        </g>
+      </svg></span>
+      <h3>Lobed Comb Jelly</h3>
+      <span class="lat">Bathocyroe cf. fosteri</span>
+      <span class="dep">Ctenophore <i>400–4,100 m</i></span>
+    </button>
+
+    <!-- 08 VAMPIRE SQUID -->
+    <button class="tile rv d3" data-i="7" aria-expanded="false">
+      <span class="no">08 / VAMP</span>
+      <span class="art"><svg class="org" viewBox="0 0 130 140" role="img" aria-label="Vampire squid with its webbed arms spread into an open umbrella">
+        <g class="bob">
+          <path class="body" d="M65 20 c14 0 22 14 22 30 c0 8 -4 14 -8 18 h-28 c-4 -4 -8 -10 -8 -18 c0 -16 8 -30 22 -30z"
+            fill="#2a1230" stroke="#c9a4d8" stroke-width="1.2" opacity=".9"/>
+          <path class="body throb" d="M51 68 q-30 24 -30 58 q22 -14 44 -14 q22 0 44 14 q0 -34 -30 -58z"
+            fill="rgba(90,40,110,.28)" stroke="#c9a4d8" stroke-width="1.1"/>
+          <g stroke="#c9a4d8" stroke-width=".8" fill="none" opacity=".6">
+            <path d="M65 68 v52M53 72 q-10 26 -14 44M77 72 q10 26 14 44M42 80 q-10 20 -14 34M88 80 q10 20 14 34"/>
+          </g>
+          <path class="body" d="M46 32 q-14 -12 -22 -6M84 32 q14 -12 22 -6" fill="none" stroke="#c9a4d8" stroke-width="1" opacity=".55"/>
+          <circle cx="65" cy="40" r="6" fill="#0d0a1a" stroke="#ffb95e" stroke-width="1.1"/>
+          <g class="bio" fill="#4ff0d0">
+            <circle cx="65" cy="40" r="2.6"/>
+            <circle cx="39" cy="118" r="2"/><circle cx="91" cy="118" r="2"/><circle cx="65" cy="124" r="2"/>
+            <circle cx="28" cy="112" r="1.5"/><circle cx="102" cy="112" r="1.5"/>
+          </g>
+        </g>
+      </svg></span>
+      <h3>Vampire Squid</h3>
+      <span class="lat">Vampyroteuthis infernalis</span>
+      <span class="dep">Cephalopod <i>600–3,000 m</i></span>
+    </button>
+
+    <!-- 09 SEA PIG -->
+    <button class="tile rv" data-i="8" aria-expanded="false">
+      <span class="no">09 / SCOT</span>
+      <span class="art"><svg class="org" viewBox="0 0 160 120" role="img" aria-label="Sea pig: a plump pink sea cucumber walking on stout tube feet">
+        <g class="bob">
+          <path class="body" d="M32 62 q4 -26 32 -30 q34 -6 58 6 q22 8 20 26 q-2 16 -26 20 q-32 6 -60 0 q-26 -6 -24 -22z"
+            fill="#3a2530" stroke="#e6b3c2" stroke-width="1.2" opacity=".92"/>
+          <g stroke="#e6b3c2" stroke-width="1.4" fill="none" opacity=".8">
+            <path d="M46 84 v20M62 88 v20M80 90 v20M98 88 v20M114 84 v18"/>
+          </g>
+          <g stroke="#e6b3c2" stroke-width="1" fill="none" opacity=".6" class="sway">
+            <path d="M52 34 v-18M72 30 v-22M94 30 v-20M114 36 v-16"/>
+          </g>
+          <path d="M32 62 q-12 -4 -16 -12M32 68 q-12 4 -14 12" fill="none" stroke="#e6b3c2" stroke-width="1" opacity=".6"/>
+          <line x1="20" y1="106" x2="146" y2="106" stroke="rgba(180,220,232,.16)"/>
+          <g class="bio" fill="#ffb95e"><circle cx="52" cy="16" r="1.6"/><circle cx="72" cy="8" r="1.6"/><circle cx="94" cy="10" r="1.6"/><circle cx="114" cy="20" r="1.6"/></g>
+          <g class="bio" fill="#4ff0d0"><circle cx="24" cy="62" r="1.6"/></g>
+        </g>
+      </svg></span>
+      <h3>Sea Pig</h3>
+      <span class="lat">Scotoplanes globosa</span>
+      <span class="dep">Holothurian <i>1,200–6,050 m</i></span>
+    </button>
+
+    <!-- 10 BONE-EATING WORM -->
+    <button class="tile rv d1" data-i="9" aria-expanded="false">
+      <span class="no">10 / OSED</span>
+      <span class="art"><svg class="org" viewBox="0 0 150 130" role="img" aria-label="Bone-eating worms: feathery plumes rising from root structures embedded in whale bone">
+        <g>
+          <path d="M10 92 q34 -14 70 -8 q40 6 60 22 l0 24 l-130 0z" fill="#101d24" stroke="#7fc9db" stroke-width=".9" opacity=".8"/>
+          <g stroke="#7fc9db" stroke-width=".6" opacity=".35" fill="none"><path d="M28 96 q20 8 44 8M60 92 q30 10 56 16"/></g>
+          <g class="sway">
+            <path d="M44 88 q-4 -28 2 -46" fill="none" stroke="#e08a8a" stroke-width="1.6"/>
+            <g stroke="#e08a8a" stroke-width=".9" fill="none" opacity=".85">
+              <path d="M46 60 q-12 -8 -16 -18M46 60 q12 -8 16 -18M44 72 q-12 -6 -18 -14M44 72 q12 -6 18 -14"/>
+            </g>
+          </g>
+          <g class="sway2">
+            <path d="M86 92 q6 -26 2 -42" fill="none" stroke="#e08a8a" stroke-width="1.6"/>
+            <g stroke="#e08a8a" stroke-width=".9" fill="none" opacity=".85">
+              <path d="M88 64 q-12 -8 -16 -16M88 64 q12 -8 16 -16M87 76 q-12 -6 -18 -12M87 76 q12 -6 18 -12"/>
+            </g>
+          </g>
+          <g class="sway">
+            <path d="M116 98 q4 -20 0 -32" fill="none" stroke="#e08a8a" stroke-width="1.4"/>
+            <g stroke="#e08a8a" stroke-width=".8" fill="none" opacity=".8">
+              <path d="M116 74 q-10 -6 -14 -14M116 74 q10 -6 14 -14"/>
+            </g>
+          </g>
+          <g stroke="#9fd8e6" stroke-width=".7" fill="none" opacity=".45">
+            <path d="M44 88 q-8 14 -12 24M86 92 q8 14 10 22M116 98 q6 10 8 18"/>
+          </g>
+          <g class="bio" fill="#4ff0d0"><circle cx="46" cy="44" r="1.5"/><circle cx="88" cy="50" r="1.5"/><circle cx="116" cy="66" r="1.3"/></g>
+        </g>
+      </svg></span>
+      <h3>Bone-Eating Worm</h3>
+      <span class="lat">Osedax vestimentum</span>
+      <span class="dep">Annelid <i>1,000–6,355 m</i></span>
+    </button>
+
+    <!-- 11 BLACK SWALLOWER -->
+    <button class="tile rv d2" data-i="10" aria-expanded="false">
+      <span class="no">11 / CHIA</span>
+      <span class="art"><svg class="org" viewBox="0 0 160 120" role="img" aria-label="Black swallower: a small dark fish with a hugely distended stomach containing swallowed prey">
+        <g class="bob">
+          <path class="body" d="M28 44 q14 -14 34 -12 q10 1 16 8 q22 -4 44 22 q22 26 8 44 q-16 20 -50 8 q-30 -10 -42 -32 q-12 -22 -10 -38z"
+            fill="#0c1620" stroke="#8fb3c2" stroke-width="1.2"/>
+          <path d="M62 84 q22 -22 44 -6 q18 14 8 26 q-12 12 -32 2 q-16 -8 -20 -22z" fill="none" stroke="#ffb95e" stroke-width=".9" opacity=".65" stroke-dasharray="4 4"/>
+          <path class="body" d="M28 44 q-14 -6 -20 -14 q0 14 -4 22 q10 -2 24 -8z" fill="#0c1620" stroke="#8fb3c2" stroke-width="1"/>
+          <path d="M30 40 q16 6 30 4" fill="none" stroke="#8fb3c2" stroke-width=".9" opacity=".7"/>
+          <g stroke="#cfe9ef" stroke-width=".7" opacity=".6"><path d="M34 38 l3 5M40 40 l3 5M46 41 l3 5M52 41 l3 5"/></g>
+          <circle cx="40" cy="30" r="3" fill="#0b2130" stroke="#cfe9ef" stroke-width=".9"/>
+          <g class="bio" fill="#ffb95e"><ellipse cx="92" cy="92" rx="12" ry="8" opacity=".6"/></g>
+          <g class="bio" fill="#4ff0d0"><circle cx="42" cy="30" r="1.4"/><circle cx="60" cy="56" r="1.3"/></g>
+        </g>
+      </svg></span>
+      <h3>Black Swallower</h3>
+      <span class="lat">Chiasmodon niger</span>
+      <span class="dep">Perciform fish <i>700–2,745 m</i></span>
+    </button>
+
+    <!-- 12 ANGLERFISH -->
+    <button class="tile rv d3" data-i="11" aria-expanded="false">
+      <span class="no">12 / MELA</span>
+      <span class="art"><svg class="org" viewBox="0 0 150 130" role="img" aria-label="Deep-sea anglerfish with a glowing lure suspended above its toothed jaws">
+        <g class="bob">
+          <path class="body" d="M40 72 q-4 -28 24 -36 q30 -8 50 8 q22 14 22 32 q0 18 -22 26 q-28 10 -52 0 q-20 -8 -22 -30z"
+            fill="#0b141c" stroke="#8fb3c2" stroke-width="1.2"/>
+          <path class="body" d="M132 76 l16 -14 l-4 18 l4 18 l-16 -14z" fill="#0b141c" stroke="#8fb3c2" stroke-width="1"/>
+          <path d="M42 78 q26 12 54 6 q18 -4 28 -12" fill="none" stroke="#8fb3c2" stroke-width="1" opacity=".7"/>
+          <g stroke="#e6f3f7" stroke-width="1" opacity=".85" fill="none">
+            <path d="M48 74 l-3 -9M56 78 l-2 -9M64 80 l-2 -9M72 81 l-1 -9M80 81 l0 -9M88 80 l1 -9"/>
+            <path d="M50 84 l-2 8M58 87 l-1 8M66 89 l0 8M74 89 l1 8M82 88 l2 8"/>
+          </g>
+          <circle cx="62" cy="56" r="3.4" fill="#0b2130" stroke="#cfe9ef" stroke-width=".9"/>
+          <path class="illic" d="M64 40 q4 -26 24 -30" fill="none" stroke="#8fb3c2" stroke-width="1.4" class="sway"/>
+          <g class="bio">
+            <circle cx="90" cy="10" r="5" fill="#4ff0d0"/>
+            <circle cx="90" cy="10" r="9" fill="none" stroke="#4ff0d0" stroke-width=".7" opacity=".5"/>
+          </g>
+          <g class="bio" fill="#8b6cff"><circle cx="46" cy="86" r="1.4"/><circle cx="60" cy="92" r="1.4"/><circle cx="76" cy="94" r="1.4"/></g>
+        </g>
+      </svg></span>
+      <h3>Humpback Anglerfish</h3>
+      <span class="lat">Melanocetus johnsonii</span>
+      <span class="dep">Lophiiform fish <i>1,000–4,500 m</i></span>
+    </button>
+
+  </div>
+</section>
+</main>
+
+<!-- ---- DETAIL SHEET ---- -->
+<div class="sheet" id="sheet" hidden>
+  <div class="scrim" id="scrim"></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle" id="panel">
+    <div class="pinner">
+      <div class="pbar">
+        <span class="idx" id="pIdx">01 / 12</span>
+        <span class="nav-b">
+          <button class="iconb" id="pPrev" aria-label="Previous organism">←</button>
+          <button class="iconb" id="pNext" aria-label="Next organism">→</button>
+          <button class="iconb" id="pClose" aria-label="Close detail view">✕</button>
+        </span>
+      </div>
+      <div class="pstage" id="pStage"><span class="depthwm" id="pWm">6,400 m</span></div>
+      <h2 id="pTitle">—</h2>
+      <p class="lat" id="pLat">—</p>
+
+      <div class="biotoggle" id="bioToggle">
+        <span class="lb"><b>Bioluminescence</b><span id="bioState">Dormant</span></span>
+        <button class="sw" id="bioBtn" role="switch" aria-checked="false" aria-label="Toggle bioluminescence"></button>
+      </div>
+
+      <div class="mini">
+        <h4>Observed depth range</h4>
+        <div class="mgauge"><div class="mband" id="mBand"></div></div>
+        <div class="mticks"><span>0</span><span>2,000</span><span>4,000</span><span>6,000</span><span>8,200 m</span></div>
+        <div class="mrange" id="mRange">—</div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabA" aria-selected="true" aria-controls="panA">Field notes</button>
+        <button role="tab" id="tabB" aria-selected="false" aria-controls="panB">Taxonomy</button>
+      </div>
+      <div class="tabpanel notes" id="panA" role="tabpanel" aria-labelledby="tabA">
+        <div id="pNotes"></div>
+        <p class="obs" id="pObs"></p>
+      </div>
+      <div class="tabpanel" id="panB" role="tabpanel" aria-labelledby="tabB" hidden>
+        <dl class="taxon" id="pTax"></dl>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div>
+      <h4>Hadal Station Aurelia</h4>
+      <p class="lede">Catalogue entries are working documents. Depth ranges reflect our own
+        observations plus the Kermadec literature; four entries carry provisional names only.</p>
+      <p class="coord">31°06′14″S · 177°42′51″W<br>Voucher store: Lab module, −4 °C<br>Sequencing: shore lab, Wellington</p>
+    </div>
+    <div>
+      <h4>Sections</h4>
+      <ul>
+        <li><a href="./index.html">Descent</a></li>
+        <li><a href="./dives.html">Dive Log</a></li>
+        <li><a href="./species.html">Species Catalogue</a></li>
+        <li><a href="./vessel.html">The Station</a></li>
+        <li><a href="./transmissions.html">Transmissions</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Biology</h4>
+      <ul>
+        <li><a href="./dives.html">Collection dives</a></li>
+        <li><a href="./transmissions.html">Observation journals</a></li>
+        <li><a href="./vessel.html#systems">Cold chain status</a></li>
+        <li><a href="./index.html#z2">Deep scattering layer</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© 2036 Southern Trench Consortium</span>
+    <span>Nine of twelve make their own light</span>
+    <span>Cycle 41 · Day 27</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var SPECIES = [
+    { n:'Chain Siphonophore', lat:'Praya cf. dubia', code:'SIPH', min:700, max:5940, bio:true,
+      tax:[['Phylum','Cnidaria'],['Class','Hydrozoa'],['Order','Siphonophorae'],['Family','Prayidae'],
+           ['Status','Provisional'],['Colony length','up to 3.4 m']],
+      notes:['Not one animal but a colony of clones, each specialised until it can no longer live alone — '+
+             'swimming bells at the front, feeding polyps and reproductive units strung behind on a stem '+
+             'thinner than fishing line. The specimen recovered on dive KRM-078 measured 3.1 m and weighed '+
+             'under 90 grams.',
+             'It hunts by hanging still with its tentacles spread into a curtain, then flashing. Prey that '+
+             'orients to light swims into a net it cannot see.'],
+      obs:'Slurp bin 6 held it intact for four hours. It pulsed blue for most of them, in waves that ran the '+
+          'length of the stem about once every nine seconds. Nobody in the control cabin spoke.' },
+
+    { n:'Dumbo Octopus', lat:'Grimpoteuthis abyssicola', code:'GRIM', min:1200, max:6957, bio:false,
+      tax:[['Phylum','Mollusca'],['Class','Cephalopoda'],['Order','Octopoda'],['Family','Opisthoteuthidae'],
+           ['Status','Described 1990'],['Mantle length','170 mm']],
+      notes:['The deepest-living octopus known, and the gentlest thing in the trench. It flies rather than '+
+             'crawls, flapping two ear-like fins above the eyes and steering with a webbed skirt that opens '+
+             'and closes like an umbrella.',
+             'It swallows prey whole — no radula drilling, no venom. Amphipods and polychaetes, taken off '+
+             'the sediment in a single soft pounce.'],
+      obs:'Encountered on six separate dives, always alone, always within two metres of the bottom. It has '+
+          'never once fled from the vehicle. It simply rearranges itself and continues.' },
+
+    { n:'Supergiant Amphipod', lat:'Alicella gigantea', code:'ALIC', min:4000, max:8178, bio:true,
+      tax:[['Phylum','Arthropoda'],['Class','Malacostraca'],['Order','Amphipoda'],['Family','Alicellidae'],
+           ['Status','Described 1899'],['Length','up to 340 mm']],
+      notes:['Most amphipods are the size of a grain of rice. This one is the size of a forearm. Gigantism '+
+             'in the hadal zone is real and nobody has fully explained it — cold, pressure, oxygen and the '+
+             'sheer unpredictability of food all appear in the argument.',
+             'They arrive at a food fall in minutes, in thousands, and strip it. Their gut contains a '+
+             'pressure-tolerant enzyme suite that we are, frankly, still trying to understand.'],
+      obs:'On the KRM-089 long soak, the trap at 50 m from the hull caught 4.1× the density of the control '+
+          'site. We are feeding them. We did not intend to and we cannot easily stop.' },
+
+    { n:'Cockatoo Glass Squid', lat:'Teuthowenia kermadeca', code:'TEUT', min:600, max:2800, bio:true,
+      tax:[['Phylum','Mollusca'],['Class','Cephalopoda'],['Order','Oegopsida'],['Family','Cranchiidae'],
+           ['Status','Provisional'],['Mantle length','230 mm']],
+      notes:['Almost entirely transparent except for the eyes, the digestive gland and the ink sac — the '+
+             'three organs that refuse to disappear. To hide the eyes it carries a photophore beneath each '+
+             'one, matched in brightness to the faint light from above, erasing its own shadow.',
+             'When threatened it inflates its body cavity with ammonia-rich fluid and rolls into a ball, '+
+             'pulling head and arms inside. A glass sphere with a squid folded into it.'],
+      obs:'Filmed at 1,840 m on the north wall transect. Under our lights it went from invisible to fully '+
+          'resolved in about a second, which was disturbing in a way that is hard to write down.' },
+
+    { n:'Tripod Fish', lat:'Bathypterois grallator', code:'BATH', min:870, max:4720, bio:false,
+      tax:[['Phylum','Chordata'],['Class','Actinopterygii'],['Order','Aulopiformes'],['Family','Ipnopidae'],
+           ['Status','Described 1878'],['Body length','370 mm']],
+      notes:['It stands. Three elongated fin rays — two pelvic, one from the tail — hold it above the '+
+             'sediment on a tripod up to a metre tall, facing into the current, waiting for food to drift '+
+             'into its outstretched pectoral fins.',
+             'Its eyes are all but useless. The pectorals do the seeing: they are covered in mechanoreceptors '+
+             'and held forward like antennae. It is a fish that has decided sight is not worth the energy.'],
+      obs:'The stilts are stiffened by a fluid pressure system that collapses on contact. We have watched one '+
+          'stand in the same spot for the full six hours of a lander deployment, rotating perhaps ten degrees.' },
+
+    { n:'Kermadec Snailfish', lat:'Notoliparis kermadecensis', code:'NOTO', min:6000, max:7560, bio:false,
+      tax:[['Phylum','Chordata'],['Class','Actinopterygii'],['Order','Scorpaeniformes'],['Family','Liparidae'],
+           ['Status','Described 2008'],['Body length','260 mm']],
+      notes:['The top predator of this trench, and it looks like something half-finished — pale, gelatinous, '+
+             'scaleless, with a skull you can see through. It is the most common vertebrate below 6,000 m '+
+             'here and it eats the amphipods that eat everything else.',
+             'Its cells are stuffed with trimethylamine N-oxide, a molecule that stops proteins from folding '+
+             'wrongly under pressure. The concentration it needs at 8,200 m would make its tissue isotonic '+
+             'with seawater, which is probably why no fish lives deeper than that anywhere on Earth.'],
+      obs:'They ignore the lights and the vehicle entirely. Twice, one has come to rest on the lander frame '+
+          'and stayed there for the length of a time-lapse sequence — 40 minutes, barely moving.' },
+
+    { n:'Lobed Comb Jelly', lat:'Bathocyroe cf. fosteri', code:'CTEN', min:400, max:4100, bio:true,
+      tax:[['Phylum','Ctenophora'],['Class','Tentaculata'],['Order','Lobata'],['Family','Bathocyroidae'],
+           ['Status','Provisional'],['Body length','65 mm']],
+      notes:['Eight rows of fused cilia beat in sequence down the body, and because they are microscopic '+
+             'diffraction gratings they scatter our lights into travelling rainbows. That shimmer is not '+
+             'bioluminescence — it is structural colour, and it is the only rainbow at 3,000 m.',
+             'The animal does produce real light, separately: a blue-green flash from the body wall when '+
+             'struck, bright enough to register on the low-light camera without gain.'],
+      obs:'Comb rows keep beating for up to eleven minutes after the animal is otherwise dead. The tissue '+
+          'does not know yet.' },
+
+    { n:'Vampire Squid', lat:'Vampyroteuthis infernalis', code:'VAMP', min:600, max:3000, bio:true,
+      tax:[['Phylum','Mollusca'],['Class','Cephalopoda'],['Order','Vampyromorphida'],['Family','Vampyroteuthidae'],
+           ['Status','Described 1903'],['Mantle length','130 mm']],
+      notes:['Neither squid nor octopus but the last survivor of its own order, living in the oxygen minimum '+
+             'zone where almost nothing else can respire. It has the lowest metabolic rate of any cephalopod '+
+             'measured, and it does not hunt.',
+             'It eats marine snow — the drifting remains of everything that died above it — gathered on two '+
+             'retractable filaments and rolled in mucus. A scavenger with the face of a predator.'],
+      obs:'Under threat it turns itself inside out, drawing the web over its head into a spined pineapple, '+
+          'and ejects a cloud of luminous mucus instead of ink. The cloud glows for nearly ten minutes. We '+
+          'have provoked this exactly once, by accident, and will not do it again.' },
+
+    { n:'Sea Pig', lat:'Scotoplanes globosa', code:'SCOT', min:1200, max:6050, bio:false,
+      tax:[['Phylum','Echinodermata'],['Class','Holothuroidea'],['Order','Elasipodida'],['Family','Elpidiidae'],
+           ['Status','Described 1882'],['Body length','150 mm']],
+      notes:['A sea cucumber that walks on water. Its legs are tube feet inflated by an internal hydraulic '+
+             'system, and it moves across the sediment in herds of a hundred or more, all facing the same '+
+             'way — into whatever current last carried food.',
+             'It eats mud, selectively, sorting out the freshest organic particles with a ring of feeding '+
+             'tentacles. A sea pig can tell the age of a mouthful of seafloor better than our instruments can.'],
+      obs:'Juvenile king crabs ride underneath them for protection. We have counted as many as three on a '+
+          'single animal, which appears not to notice or not to mind.' },
+
+    { n:'Bone-Eating Worm', lat:'Osedax vestimentum', code:'OSED', min:1000, max:6355, bio:false,
+      tax:[['Phylum','Annelida'],['Class','Polychaeta'],['Order','Sabellida'],['Family','Siboglinidae'],
+           ['Status','Provisional'],['Plume height','28 mm']],
+      notes:['It has no mouth, no gut and no anus. It drills into whale bone with an acid secreted from a '+
+             'root system, and symbiotic bacteria inside those roots digest the fats locked in the marrow. '+
+             'Everything above the bone is gill.',
+             'Every visible worm is female. The males are microscopic, dozens of them living inside her tube '+
+             'as larvae that never develop further — a harem of unfinished animals.'],
+      obs:'First appeared on the KRM-063 whale fall at hour 140, on the exposed vertebrae. By the return '+
+          'visit eleven months later the skeleton looked, under the lights, like a red lawn.' },
+
+    { n:'Black Swallower', lat:'Chiasmodon niger', code:'CHIA', min:700, max:2745, bio:true,
+      tax:[['Phylum','Chordata'],['Class','Actinopterygii'],['Order','Scombriformes'],['Family','Chiasmodontidae'],
+           ['Status','Described 1864'],['Body length','190 mm']],
+      notes:['It swallows fish longer than itself and more than ten times its mass, walking its jaws over '+
+             'the prey the way a snake does, then holding the meal in a stomach that stretches until it is '+
+             'transparent and you can read the shape of the victim through it.',
+             'The strategy is a bet on scarcity: at these depths a meal may not come again for months, so '+
+             'take everything, whatever the cost.'],
+      obs:'It frequently loses the bet. Specimens are most often found at the surface, dead, floating — the '+
+          'swallowed fish decomposed and inflated them before they could digest it. That is how most museums '+
+          'got theirs, and how we got ours.' },
+
+    { n:'Humpback Anglerfish', lat:'Melanocetus johnsonii', code:'MELA', min:1000, max:4500, bio:true,
+      tax:[['Phylum','Chordata'],['Class','Actinopterygii'],['Order','Lophiiformes'],['Family','Melanocetidae'],
+           ['Status','Described 1864'],['Body length','118 mm']],
+      notes:['The lure is a bacterial farm. The esca at the tip of the modified dorsal spine is a pocket of '+
+             'symbiotic Photobacterium that the fish cannot make light without, and which it must acquire '+
+             'from the open water as a juvenile.',
+             'Its skin is ultra-black — a lattice of pigment granules that absorbs more than 99.5 % of the '+
+             'light striking it. Lit at close range, it reads on our sensors as a hole.'],
+      obs:'Filmed twice on the north wall. On the second encounter it approached the vehicle and held its '+
+          'lure eleven centimetres from the port camera dome for four minutes, pulsing. It was, we think, '+
+          'fishing for the light.' }
+  ];
+
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile'));
+  var sheet=document.getElementById('sheet'), scrim=document.getElementById('scrim'),
+      stage=document.getElementById('pStage'), wm=document.getElementById('pWm'),
+      title=document.getElementById('pTitle'), lat=document.getElementById('pLat'),
+      idx=document.getElementById('pIdx'), notesEl=document.getElementById('pNotes'),
+      obsEl=document.getElementById('pObs'), taxEl=document.getElementById('pTax'),
+      band=document.getElementById('mBand'), rangeEl=document.getElementById('mRange'),
+      bioT=document.getElementById('bioToggle'), bioBtn=document.getElementById('bioBtn'),
+      bioState=document.getElementById('bioState');
+  var current = -1, lit = false, lastFocus = null;
+  var GMAX = 8200;
+
+  function render(i){
+    var s = SPECIES[i]; current = i;
+    /* clone the tile's drawing at full size */
+    var svg = tiles[i].querySelector('svg').cloneNode(true);
+    svg.removeAttribute('style');
+    var old = stage.querySelector('svg'); if(old) old.remove();
+    stage.insertBefore(svg, stage.firstChild);
+    svg.classList.toggle('lit', lit);
+
+    title.textContent = s.n;
+    lat.textContent = s.lat;
+    idx.textContent = String(i+1).padStart(2,'0') + ' / 12 · ' + s.code;
+    wm.textContent = s.max.toLocaleString() + ' m max';
+    band.style.left = (s.min/GMAX*100)+'%';
+    band.style.width = ((s.max-s.min)/GMAX*100)+'%';
+    rangeEl.textContent = s.min.toLocaleString()+' – '+s.max.toLocaleString()+' m';
+    notesEl.innerHTML = s.notes.map(function(p){ return '<p>'+p+'</p>'; }).join('');
+    obsEl.textContent = '⟡ Station observation — ' + s.obs;
+    taxEl.innerHTML = s.tax.map(function(t){
+      return '<div><dt>'+t[0]+'</dt><dd>'+t[1]+'</dd></div>';
+    }).join('');
+    if(!s.bio){
+      bioState.textContent = 'No light organs recorded';
+      bioT.classList.remove('on'); bioBtn.setAttribute('aria-checked','false');
+      bioBtn.disabled = false;
+    } else {
+      bioState.textContent = lit ? 'Emitting · 470–490 nm' : 'Dormant';
+      bioT.classList.toggle('on', lit); bioBtn.setAttribute('aria-checked', String(lit));
+    }
+    tiles.forEach(function(t,k){ t.setAttribute('aria-expanded', String(k===i)); });
+  }
+
+  function setLit(v){
+    lit = v;
+    var svg = stage.querySelector('svg'); if(svg) svg.classList.toggle('lit', lit);
+    var s = SPECIES[current];
+    bioT.classList.toggle('on', lit);
+    bioBtn.setAttribute('aria-checked', String(lit));
+    if(s) bioState.textContent = !s.bio ? (lit ? 'Simulated — no light organs recorded' : 'No light organs recorded')
+                                        : (lit ? 'Emitting · 470–490 nm' : 'Dormant');
+  }
+
+  function open(i){
+    lastFocus = document.activeElement;
+    sheet.hidden = false;
+    render(i);
+    requestAnimationFrame(function(){ sheet.classList.add('on'); });
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){ document.getElementById('pClose').focus(); }, 60);
+  }
+  function close(){
+    sheet.classList.remove('on');
+    document.body.style.overflow = '';
+    tiles.forEach(function(t){ t.setAttribute('aria-expanded','false'); });
+    setTimeout(function(){ sheet.hidden = true; }, reduce?0:520);
+    if(lastFocus) lastFocus.focus();
+    current = -1;
+  }
+  function step(d){
+    if(current<0) return;
+    open2((current + d + SPECIES.length) % SPECIES.length);
+  }
+  function open2(i){ render(i); }
+
+  tiles.forEach(function(t){
+    t.addEventListener('click', function(){ open(Number(t.dataset.i)); });
+  });
+  document.getElementById('pClose').addEventListener('click', close);
+  scrim.addEventListener('click', close);
+  document.getElementById('pPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('pNext').addEventListener('click', function(){ step(1); });
+  bioBtn.addEventListener('click', function(){ setLit(!lit); });
+
+  document.addEventListener('keydown', function(e){
+    if(sheet.hidden) return;
+    if(e.key==='Escape'){ close(); }
+    else if(e.key==='ArrowRight'){ step(1); }
+    else if(e.key==='ArrowLeft'){ step(-1); }
+    else if(e.key==='b' || e.key==='B'){ setLit(!lit); }
+  });
+
+  /* ---- reveal ---- */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(n){ io.observe(n); });
+
+  /* ---- marine snow ---- */
+  var cv=document.getElementById('snow'), ctx=cv.getContext('2d'), parts=[], W=0,H=0, dpr=Math.min(2,devicePixelRatio||1);
+  function resize(){
+    W=cv.width=Math.floor(innerWidth*dpr); H=cv.height=Math.floor(innerHeight*dpr);
+    cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+    var n=Math.round(Math.min(140, innerWidth*innerHeight/12000)); parts=[];
+    for(var i=0;i<n;i++) parts.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.3+.3)*dpr,
+      v:(Math.random()*.26+.05)*dpr, d:(Math.random()-.5)*.1*dpr, a:Math.random()*.4+.1, ph:Math.random()*6.28});
+  }
+  resize(); addEventListener('resize', resize);
+  function loop(ts){
+    var t=ts/1000; ctx.clearRect(0,0,W,H);
+    for(var i=0;i<parts.length;i++){ var p=parts[i];
+      if(!reduce){ p.y+=p.v; p.x+=p.d+Math.sin(t*.35+p.ph)*.1*dpr; }
+      if(p.y>H+4){p.y=-4;p.x=Math.random()*W;}
+      ctx.beginPath(); ctx.fillStyle='rgba(198,232,240,'+(p.a*(.7+Math.sin(t*.8+p.ph)*.3)*.5)+')';
+      ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

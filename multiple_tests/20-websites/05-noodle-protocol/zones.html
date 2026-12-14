@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coverage Map — NOODLE//PROTOCOL</title>
+<meta name="description" content="Isometric coverage map of Sector 9: nine districts, live surge multipliers, congestion and delivery ETA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@300;400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08070c; --ink2:#0d0c15; --panel:#111019; --panel2:#16151f;
+  --line:#241f36; --line2:#332a4a;
+  --mag:#ff2e88; --cyan:#00e5ff; --acid:#d4ff3f;
+  --bone:#eae7f2; --smoke:#8d89a6; --dim:#5b5773;
+  --snap:cubic-bezier(.7,0,.2,1); --ease:cubic-bezier(.16,1,.3,1); --t:120ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--bone);font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  font-size:14px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--mag);color:#08070c}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0b0a11}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--mag),var(--cyan));border:2px solid #0b0a11}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+h1,h2,h3{font-family:'Chakra Petch',Impact,sans-serif;font-weight:700;letter-spacing:.02em;line-height:.95}
+.jp{font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif}
+.wrap{width:min(1440px,94vw);margin-inline:auto}
+.scan,.noise{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.30) 0 1px,rgba(0,0,0,0) 1px 3px);mix-blend-mode:multiply;opacity:.9}
+.noise{z-index:9997;opacity:.055;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+@media(prefers-reduced-motion:no-preference){.noise{animation:grain 700ms steps(3) infinite}}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-4%,3%)}66%{transform:translate(3%,-2%)}100%{transform:translate(0,0)}}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:9990;background:rgba(8,7,12,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:22px;height:56px;width:min(1440px,96vw);margin-inline:auto}
+.brand{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:15px;letter-spacing:.14em;white-space:nowrap;
+  text-shadow:-1px 0 var(--mag),1px 0 var(--cyan)}
+.brand b{color:var(--acid)}
+.nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:11px;letter-spacing:.16em;padding:7px 11px;color:var(--smoke);border:1px solid transparent;
+  transition:all var(--t) var(--snap);white-space:nowrap;text-transform:uppercase}
+.nav-links a:hover{color:var(--bone);border-color:var(--line2);background:var(--panel)}
+.nav-links a[aria-current]{color:var(--acid);border-color:var(--acid);box-shadow:0 0 14px rgba(212,255,63,.25) inset}
+.nav-stat{display:none;font-size:10px;color:var(--dim);letter-spacing:.1em;gap:16px}
+@media(min-width:1180px){.nav-stat{display:flex}}
+.nav-stat b{color:var(--cyan);font-weight:400}
+@media(max-width:640px){.nav-in{height:auto;padding:8px 0;flex-wrap:wrap;gap:8px}.nav-links{margin-left:0;width:100%}}
+
+.lbl{font-size:10px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.lbl::before{content:"[ ";color:var(--mag)}
+.lbl::after{content:" ]";color:var(--mag)}
+
+/* ─ head: centred, tight ─ */
+.zhead{margin-top:56px;border-bottom:1px solid var(--line);padding:44px 0 26px;text-align:center;position:relative;overflow:hidden}
+.zhead::after{content:"";position:absolute;left:50%;bottom:0;width:min(900px,90vw);height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,var(--mag),var(--cyan),transparent)}
+.zhead h1{font-size:clamp(34px,7.4vw,92px);text-transform:uppercase;text-shadow:-2px 0 rgba(255,46,136,.5),2px 0 rgba(0,229,255,.45)}
+.zhead h1 span{color:var(--acid)}
+.zhead .jp{font-size:11px;letter-spacing:.7em;color:var(--dim);margin-top:14px}
+.zhead p{color:var(--smoke);font-size:12.5px;max-width:60ch;margin:16px auto 0}
+
+/* ─ district ribbon ─ */
+.ribbon{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--line);background:#0a0910;scrollbar-width:thin}
+.rib{flex:1 0 138px;padding:12px 14px;border-right:1px solid var(--line);cursor:pointer;background:transparent;
+  font-family:inherit;text-align:left;color:inherit;transition:background var(--t) linear}
+.rib:hover{background:var(--panel)}
+.rib[aria-pressed=true]{background:#160b18;box-shadow:inset 0 -2px 0 var(--mag)}
+.rib .rn{font-size:10px;letter-spacing:.14em;color:var(--smoke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rib .rv{font-family:'Chakra Petch',sans-serif;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.rib .rb{height:4px;background:#191723;margin-top:6px;position:relative}
+.rib .rb i{position:absolute;inset:0 auto 0 0;transition:width 600ms var(--ease),background var(--t) linear}
+
+/* ─ layout ─ */
+.grid{display:grid;gap:0;grid-template-columns:1fr;padding-bottom:60px}
+@media(min-width:1020px){.grid{grid-template-columns:minmax(0,1fr) 370px}}
+.mapcol{padding:22px 0}
+@media(min-width:1020px){.mapcol{padding-right:26px;border-right:1px solid var(--line)}}
+.mapbox{position:relative;border:1px solid var(--line);background:
+  radial-gradient(ellipse at 50% 20%,rgba(0,229,255,.09),transparent 60%),#09080f;overflow:hidden}
+#map{display:block;width:100%;height:auto;touch-action:manipulation}
+.tile{cursor:pointer}
+.tile .top{transition:fill 700ms linear,opacity var(--t) linear}
+.tile:hover .top,.tile:focus .top{opacity:1}
+.tile:focus{outline:none}
+.tile:focus .ring{opacity:1}
+.tile .ring{opacity:0;transition:opacity var(--t) linear}
+.tip{position:absolute;pointer-events:none;z-index:20;background:rgba(8,7,12,.95);border:1px solid var(--cyan);
+  padding:10px 12px;font-size:10.5px;letter-spacing:.06em;min-width:186px;opacity:0;transform:translate(-50%,-118%);
+  transition:opacity 100ms linear;box-shadow:0 0 24px rgba(0,229,255,.22)}
+.tip.on{opacity:1}
+.tip h4{font-family:'Chakra Petch',sans-serif;font-size:14px;letter-spacing:.06em;color:var(--acid);text-transform:uppercase;margin-bottom:6px}
+.tip .tl{display:flex;justify-content:space-between;gap:14px;color:var(--dim)}
+.tip .tl b{color:var(--bone);font-weight:400;font-variant-numeric:tabular-nums}
+.maplegend{display:flex;gap:18px;flex-wrap:wrap;padding:14px 4px 0;font-size:9.5px;letter-spacing:.16em;color:var(--dim)}
+.maplegend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle}
+
+/* ─ console feed ─ */
+.feed{margin-top:22px;border:1px solid var(--line);background:#0a0910}
+.feed h3{font-size:10px;letter-spacing:.22em;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line);text-transform:uppercase}
+.feed ul{list-style:none;max-height:190px;overflow-y:auto;padding:8px 14px 12px;font-size:11px}
+.feed li{padding:3px 0;color:var(--smoke);border-bottom:1px dotted #191723}
+.feed li b{color:var(--cyan);font-weight:400}
+.feed li.hot b{color:var(--mag)}
+.feed li time{color:var(--dim);margin-right:10px}
+
+/* ─ dossier ─ */
+.dossier{padding:22px 0}
+@media(min-width:1020px){.dossier{padding:22px 0 22px 26px;position:sticky;top:56px;align-self:start;max-height:calc(100vh - 56px);overflow-y:auto}}
+.dos-card{border:1px solid var(--line);background:linear-gradient(170deg,var(--panel),#0a0910);
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+.dos-head{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.dos-head h2{font-size:26px;text-transform:uppercase;letter-spacing:.03em}
+.dos-head .jp{font-size:11px;letter-spacing:.34em;color:var(--dim);margin-top:8px}
+.dos-head .code{font-size:10px;letter-spacing:.2em;color:var(--mag);margin-top:10px}
+.dos-nums{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.dos-nums div{padding:14px 12px;border-right:1px solid var(--line)}
+.dos-nums div:last-child{border-right:none}
+.dos-nums .v{font-family:'Chakra Petch',sans-serif;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;transition:color var(--t) linear}
+.dos-nums .k{font-size:9px;letter-spacing:.14em;color:var(--dim);margin-top:6px;text-transform:uppercase}
+.dos-body{padding:16px 18px 18px;font-size:12px;color:var(--smoke)}
+.dos-body p + p{margin-top:12px}
+.dos-body b{color:var(--bone);font-weight:400}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:11px;padding:6px 0;border-bottom:1px dotted var(--line);color:var(--dim)}
+.kv b{color:var(--bone);font-weight:400;text-align:right}
+.demand{margin-top:16px}
+.demand h4{font-size:9.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:8px;text-transform:uppercase}
+#demand{display:block;width:100%;height:auto}
+.hint{font-size:10px;color:var(--dim);letter-spacing:.1em;margin-top:14px;text-align:center}
+
+footer{border-top:1px solid var(--line);background:#0a0910;padding:40px 0 28px}
+.foot-grid{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:30px}
+.foot-grid h5{font-size:10px;letter-spacing:.24em;color:var(--dim);margin-bottom:14px;text-transform:uppercase}
+.foot-grid a,.foot-grid p{display:block;font-size:12px;color:var(--smoke);padding:3px 0}
+.foot-grid a:hover{color:var(--acid)}
+.foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);
+  padding-top:18px;font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="./index.html">NOODLE<b>//</b>PROTOCOL</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./index.html">[01] Network</a>
+      <a href="./menu.html">[02] Configurator</a>
+      <a href="./couriers.html">[03] Fleet</a>
+      <a href="./zones.html" aria-current="page">[04] Coverage</a>
+      <a href="./terminal.html">[05] Terminal</a>
+    </nav>
+    <div class="nav-stat"><span>RAIN <b id="rain">0.71</b></span><span>MEAN SURGE <b id="ms">1.0×</b></span><span>UPTIME <b id="up">00:00:00</b></span></div>
+  </div>
+</header>
+
+<div class="zhead">
+  <div class="wrap">
+    <p class="lbl">Sector 9 · nine districts · live</p>
+    <h1 style="margin-top:14px">Coverage <span>Map</span></h1>
+    <div class="jp">配送圏図</div>
+    <p>Block height is congestion. Block colour is the surge multiplier, recomputed by the broker every few seconds. Hover a district for a quick read; select one for the full dossier.</p>
+  </div>
+</div>
+
+<div class="ribbon" id="ribbon" role="group" aria-label="District quick select"></div>
+
+<main class="wrap grid">
+  <section class="mapcol" aria-label="Isometric district map">
+    <div class="mapbox">
+      <svg id="map" viewBox="0 0 900 640" role="group" aria-label="Isometric map of Sector 9 with nine selectable districts"></svg>
+      <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
+    </div>
+    <div class="maplegend">
+      <span><i style="background:#00e5ff"></i>SURGE ≤ 1.2×</span>
+      <span><i style="background:#d4ff3f"></i>1.2 – 1.6×</span>
+      <span><i style="background:#ff8a3d"></i>1.6 – 2.1×</span>
+      <span><i style="background:#ff2e88"></i>&gt; 2.1× PRIORITY ONLY</span>
+      <span style="margin-left:auto">BLOCK HEIGHT = CONGESTION INDEX</span>
+    </div>
+
+    <div class="feed">
+      <h3>Broker feed · surge events</h3>
+      <ul id="feed"></ul>
+    </div>
+  </section>
+
+  <aside class="dossier" aria-label="District dossier">
+    <p class="lbl" style="margin-bottom:12px">Dossier</p>
+    <div class="dos-card">
+      <div class="dos-head">
+        <h2 id="d-name">Canal Row</h2>
+        <div class="jp" id="d-jp">運河通り</div>
+        <div class="code" id="d-code">GRID 9-A1 · KITCHEN 9-C · 0.4 km</div>
+      </div>
+      <div class="dos-nums">
+        <div><div class="v" id="d-eta" style="color:var(--cyan)">7:20</div><div class="k">ETA m:ss</div></div>
+        <div><div class="v" id="d-surge" style="color:var(--acid)">1.0×</div><div class="k">surge</div></div>
+        <div><div class="v" id="d-cong" style="color:var(--mag)">38</div><div class="k">congestion</div></div>
+      </div>
+      <div class="dos-body">
+        <p id="d-note">Canal Row is the network's home water.</p>
+        <div style="margin-top:14px">
+          <div class="kv"><span>POPULATION</span><b id="d-pop">—</b></div>
+          <div class="kv"><span>LANDMARK</span><b id="d-mark">—</b></div>
+          <div class="kv"><span>TOP ORDER</span><b id="d-top">—</b></div>
+          <div class="kv"><span>ASSIGNED UNITS</span><b id="d-units">—</b></div>
+          <div class="kv"><span>DROP TYPE</span><b id="d-drop">—</b></div>
+        </div>
+        <div class="demand">
+          <h4>Demand curve · 24h</h4>
+          <svg id="demand" viewBox="0 0 300 90" role="img" aria-label="Twenty-four hour demand curve for the selected district"></svg>
+        </div>
+        <p class="hint">Click a block or use Tab and Enter on the map.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h5>Network</h5><a href="./index.html">Landing</a><a href="./zones.html">Coverage map</a><a href="./couriers.html">Fleet roster</a></div>
+      <div><h5>Order</h5><a href="./menu.html">Bowl configurator</a><a href="./terminal.html">Operator terminal</a><a href="./index.html">Service tiers</a></div>
+      <div><h5>Coverage</h5><p>Nine districts · 26 km radius</p><p>Outside the ring, call the depot</p><p>No dead zones since 2084</p></div>
+      <div><h5>Surge policy</h5><p>Multipliers are published live and never applied retroactively. What you saw at checkout is what you pay.</p></div>
+    </div>
+    <div class="foot-bottom">
+      <span>NOODLE//PROTOCOL · A SECTOR 9 COOPERATIVE · EST. 2081</span>
+      <span>MAP ENGINE v3.11 · ISO PROJECTION</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ══ chrome ══ */
+(function(){
+  var t0=Date.now()-41*3600e3-12*60e3, up=document.getElementById('up'), rain=document.getElementById('rain');
+  function p(n){return String(n).padStart(2,'0');}
+  function t(){var s=Math.floor((Date.now()-t0)/1000);up.textContent=p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60);}
+  t(); setInterval(t,1000);
+  setInterval(function(){ rain.textContent=(0.4+Math.random()*0.5).toFixed(2); },5000);
+})();
+
+/* ══ DISTRICTS ══ */
+var D = [
+  {i:0,j:0,id:'9-A1',name:'Canal Row',jp:'運河通り',pop:'41,200',eta:440,cong:38,surge:1.0,dist:'0.4 km',
+   mark:'Kitchen 9-C · the sublevel arch',top:'Tonkotsu Black, thick gauge',units:'MAGPIE · SUMP',drop:'Ledge hook',
+   note:'The network\'s home water. Four blocks of stacked noodle stalls, half of them ours, all of them wet. Couriers cross it in under three minutes and the broth barely notices the trip.'},
+  {i:1,j:0,id:'9-A2',name:'Ash Terrace',jp:'灰段',pop:'28,900',eta:620,cong:64,surge:1.3,dist:'2.1 km',
+   mark:'The stepped incinerator gardens',top:'Miso Reactor, wavy gauge',units:'LATTICE · KITE',drop:'Stairwell hand-off',
+   note:'Built on the old burn terraces, which means stairs — eleven flights of them. Only the walker chassis and the mules will take Ash Terrace after midnight, and they charge for the privilege in minutes, not credits.'},
+  {i:2,j:0,id:'9-A3',name:'Wire Market',jp:'電線市場',pop:'55,700',eta:520,cong:81,surge:1.8,dist:'3.6 km',
+   mark:'Six thousand signs, none of them off',top:'Shoyu Neon, thin gauge',units:'CINDER · VESPER',drop:'Stall counter',
+   note:'The densest airspace in the sector. Cable runs at every altitude below thirty metres force the quadrotors up into the weather deck, and rain up there comes sideways.'},
+  {i:0,j:1,id:'9-B1',name:'Sublevel Nine',jp:'地下九',pop:'19,400',eta:700,cong:52,surge:1.1,dist:'1.2 km',
+   mark:'Pump hall 4 · the flooded concourse',top:'Vegan Circuit, thin gauge',units:'SUMP · GRAVEL',drop:'Dock rail',
+   note:'Below the water table and proud of it. No drone will fly the concourse, so this is mule country: slow, dry inside the sleeve, and reliably about eleven minutes.'},
+  {i:1,j:1,id:'9-B2',name:'The Spine',jp:'背骨',pop:'62,100',eta:380,cong:74,surge:1.6,dist:'0.0 km',
+   mark:'Central transit column · depot 9-C',top:'Tonkotsu Black, medium gauge',units:'ALL · rotating',drop:'Tube capsule',
+   note:'Everything routes through here. The depot, the charge floor, and the broker rack all sit in the column, which means the Spine gets the fastest bowls in Sector 9 and the worst surge when the shift changes.'},
+  {i:2,j:1,id:'9-B3',name:'Gutter Park',jp:'溝公園',pop:'12,600',eta:540,cong:29,surge:1.0,dist:'4.4 km',
+   mark:'The overflow basin and its ducks',top:'Shoyu Neon, medium gauge',units:'MAGPIE',drop:'Bench drop',
+   note:'Quiet, green in a chemical sort of way, and the only district where we are permitted to land on the grass. Orders peak at four in the morning for reasons nobody at the depot has explained.'},
+  {i:0,j:2,id:'9-C1',name:'Salt Quay',jp:'塩埠頭',pop:'33,800',eta:660,cong:47,surge:1.2,dist:'5.9 km',
+   mark:'Container stacks 1 through 40',top:'Miso Reactor, thick gauge',units:'GRAVEL · KITE',drop:'Crane cleat',
+   note:'Working docks, shift patterns instead of clocks. Salt air eats rotor bearings, so the fleet rotates chassis out of Salt Quay every fourteen days whether they need it or not.'},
+  {i:1,j:2,id:'9-C2',name:'Filament District',jp:'電球街',pop:'47,300',eta:480,cong:69,surge:1.5,dist:'4.0 km',
+   mark:'The lamp works · night shift 20:00',top:'Miso Reactor, wavy gauge',units:'VESPER · CINDER',drop:'Window sill',
+   note:'Where the signage gets made. Half the district works nights, which is why our second-busiest hour here is 03:00 and why every unit assigned to Filament runs the low-noise rotor set.'},
+  {i:2,j:2,id:'9-C3',name:'Old Cistern',jp:'旧水槽',pop:'8,900',eta:820,cong:22,surge:1.0,dist:'7.8 km',
+   mark:'The dry reservoir · echo forty seconds',top:'Vegan Circuit, wavy gauge',units:'LATTICE',drop:'Rope basket',
+   note:'The edge of the ring. Nine hundred residents live inside the reservoir shell itself. Delivery here is slow, occasionally beautiful, and never surges — we made that a rule.'}
+];
+D.forEach(function(d){ d.baseEta=d.eta; d.baseCong=d.cong; });
+
+/* ══ ISO MAP ══ */
+var TW=196, TH=100, CX=450, CY=178;
+function proj(i,j){ return { x: CX + (i-j)*TW/2, y: CY + (i+j)*TH/2 }; }
+function surgeColor(s){
+  if(s <= 1.2) return ['#00e5ff','#0b6c7c','#084a56'];
+  if(s <= 1.6) return ['#d4ff3f','#6f8a1c','#4a5c12'];
+  if(s <= 2.1) return ['#ff8a3d','#8a441a','#5c2d11'];
+  return ['#ff2e88','#8a163f','#5c0f2b'];
+}
+var selected = D[0], hovered = null;
+
+function buildMap(){
+  var out = '<defs>'+
+    '<filter id="mg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>'+
+    '<linearGradient id="sweep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5ff" stop-opacity="0"/>'+
+    '<stop offset=".5" stop-color="#00e5ff" stop-opacity=".22"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></linearGradient>'+
+    '</defs>';
+  /* ground grid */
+  out += '<g opacity=".35">';
+  for(var k=-1;k<=3;k++){
+    var a=proj(k,-1), b=proj(k,3), c=proj(-1,k), e=proj(3,k);
+    out += '<line x1="'+a.x+'" y1="'+(a.y+TH/2)+'" x2="'+b.x+'" y2="'+(b.y+TH/2)+'" stroke="#241f36"/>';
+    out += '<line x1="'+c.x+'" y1="'+(c.y+TH/2)+'" x2="'+e.x+'" y2="'+(e.y+TH/2)+'" stroke="#241f36"/>';
+  }
+  out += '</g>';
+  /* depot beacon at centre */
+  var sp = proj(1,1);
+  out += '<g id="beacon"><line x1="'+sp.x+'" y1="'+(sp.y-40)+'" x2="'+sp.x+'" y2="'+(sp.y-190)+'" stroke="#d4ff3f" stroke-width="1.4" opacity=".5" stroke-dasharray="4 6"/>'+
+    '<circle cx="'+sp.x+'" cy="'+(sp.y-196)+'" r="5" fill="#d4ff3f" filter="url(#mg)"/>'+
+    '<circle cx="'+sp.x+'" cy="'+(sp.y-196)+'" r="3" fill="#d4ff3f"/>'+
+    '<text x="'+(sp.x+12)+'" y="'+(sp.y-192)+'" font-family="JetBrains Mono, monospace" font-size="9" fill="#d4ff3f" letter-spacing="2">DEPOT 9-C</text></g>';
+
+  /* tiles, painters order: back to front by (i+j) */
+  var sorted = D.slice().sort(function(a,b){ return (a.i+a.j)-(b.i+b.j) || a.i-b.i; });
+  sorted.forEach(function(d){
+    var p = proj(d.i,d.j), h = 22 + d.cong*0.62, ty = p.y - h;
+    var col = surgeColor(d.surge);
+    var top = [ [p.x,ty-TH/2], [p.x+TW/2,ty], [p.x,ty+TH/2], [p.x-TW/2,ty] ].map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    var left = [ [p.x-TW/2,ty], [p.x,ty+TH/2], [p.x,p.y+TH/2], [p.x-TW/2,p.y] ].map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    var right= [ [p.x+TW/2,ty], [p.x,ty+TH/2], [p.x,p.y+TH/2], [p.x+TW/2,p.y] ].map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    out += '<g class="tile" data-id="'+d.id+'" tabindex="0" role="button" aria-label="'+d.name+', ETA '+Math.round(d.eta/60)+' minutes, surge '+d.surge.toFixed(1)+' times, congestion '+Math.round(d.cong)+'">';
+    out += '<polygon points="'+left+'" fill="'+col[2]+'" class="side"/>';
+    out += '<polygon points="'+right+'" fill="'+col[1]+'" class="side"/>';
+    out += '<polygon points="'+top+'" fill="'+col[0]+'" class="top" opacity=".82"/>';
+    /* rooftop detail */
+    out += '<polygon points="'+top+'" fill="none" stroke="#08070c" stroke-width="1.2" opacity=".5"/>';
+    out += '<line x1="'+(p.x-TW/4).toFixed(1)+'" y1="'+(ty-TH/4).toFixed(1)+'" x2="'+(p.x+TW/4).toFixed(1)+'" y2="'+(ty+TH/4).toFixed(1)+'" stroke="#08070c" stroke-width="1" opacity=".35"/>';
+    out += '<circle class="pip" cx="'+p.x.toFixed(1)+'" cy="'+ty.toFixed(1)+'" r="4" fill="#08070c" opacity=".7"/>';
+    out += '<polygon class="ring" points="'+top+'" fill="none" stroke="#d4ff3f" stroke-width="3"/>';
+    out += '<polygon class="sel" points="'+top+'" fill="none" stroke="#eae7f2" stroke-width="'+(d===selected?2.4:0)+'" opacity=".9"/>';
+    out += '<text x="'+p.x.toFixed(1)+'" y="'+(p.y+TH/2+18).toFixed(1)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="1.6" fill="'+(d===selected?'#d4ff3f':'#8d89a6')+'">'+d.name.toUpperCase()+'</text>';
+    out += '<text x="'+p.x.toFixed(1)+'" y="'+(p.y+TH/2+30).toFixed(1)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.4" fill="#5b5773">'+d.id+' · '+d.surge.toFixed(1)+'×</text>';
+    out += '</g>';
+  });
+  document.getElementById('map').innerHTML = out;
+  wireTiles();
+}
+function repaint(){
+  var svg = document.getElementById('map');
+  D.forEach(function(d){
+    var g = svg.querySelector('[data-id="'+d.id+'"]'); if(!g) return;
+    var p = proj(d.i,d.j), h = 22 + d.cong*0.62, ty = p.y - h, col = surgeColor(d.surge);
+    var top = [ [p.x,ty-TH/2], [p.x+TW/2,ty], [p.x,ty+TH/2], [p.x-TW/2,ty] ].map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    var left = [ [p.x-TW/2,ty], [p.x,ty+TH/2], [p.x,p.y+TH/2], [p.x-TW/2,p.y] ].map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    var right= [ [p.x+TW/2,ty], [p.x,ty+TH/2], [p.x,p.y+TH/2], [p.x+TW/2,p.y] ].map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    var polys = g.querySelectorAll('polygon'), texts = g.querySelectorAll('text');
+    polys[0].setAttribute('points',left); polys[0].setAttribute('fill',col[2]);
+    polys[1].setAttribute('points',right); polys[1].setAttribute('fill',col[1]);
+    polys[2].setAttribute('points',top); polys[2].setAttribute('fill',col[0]);
+    polys[3].setAttribute('points',top);
+    polys[4].setAttribute('points',top); polys[5].setAttribute('points',top);
+    polys[5].setAttribute('stroke-width', d===selected?2.4:0);
+    g.querySelector('.pip').setAttribute('cy',ty.toFixed(1));
+    g.querySelectorAll('line')[0].setAttribute('y1',(ty-TH/4).toFixed(1));
+    g.querySelectorAll('line')[0].setAttribute('y2',(ty+TH/4).toFixed(1));
+    texts[0].setAttribute('fill', d===selected?'#d4ff3f':'#8d89a6');
+    texts[1].textContent = d.id+' · '+d.surge.toFixed(1)+'×';
+    g.setAttribute('aria-label', d.name+', ETA '+Math.round(d.eta/60)+' minutes, surge '+d.surge.toFixed(1)+' times, congestion '+Math.round(d.cong));
+  });
+}
+
+/* ══ tooltip + selection ══ */
+var tip = document.getElementById('tip');
+function showTip(d, ev){
+  var box = document.querySelector('.mapbox').getBoundingClientRect();
+  tip.innerHTML = '<h4>'+d.name+'</h4>'+
+    '<div class="tl"><span>ETA</span><b>'+Math.floor(d.eta/60)+':'+String(Math.round(d.eta)%60).padStart(2,'0')+'</b></div>'+
+    '<div class="tl"><span>SURGE</span><b>'+d.surge.toFixed(2)+'×</b></div>'+
+    '<div class="tl"><span>CONGESTION</span><b>'+Math.round(d.cong)+'/100</b></div>'+
+    '<div class="tl"><span>GRID</span><b>'+d.id+'</b></div>';
+  tip.style.left = (ev.clientX - box.left)+'px';
+  tip.style.top = (ev.clientY - box.top - 10)+'px';
+  tip.classList.add('on'); tip.setAttribute('aria-hidden','false');
+}
+function hideTip(){ tip.classList.remove('on'); tip.setAttribute('aria-hidden','true'); }
+function wireTiles(){
+  document.querySelectorAll('.tile').forEach(function(g){
+    var d = D.filter(function(x){return x.id===g.dataset.id;})[0];
+    g.addEventListener('mousemove', function(ev){ hovered=d; showTip(d,ev); });
+    g.addEventListener('mouseleave', function(){ hovered=null; hideTip(); });
+    g.addEventListener('click', function(){ select(d); });
+    g.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); select(d); } });
+    g.addEventListener('focus', function(){
+      var b = g.getBoundingClientRect();
+      showTip(d,{clientX:b.left+b.width/2, clientY:b.top+b.height/2});
+    });
+    g.addEventListener('blur', hideTip);
+  });
+}
+function demandCurve(d){
+  /* deterministic seed from the whole grid id — ids are 4 chars ("9-A1"),
+     so indexing past the end would yield NaN and poison every coordinate. */
+  var seed = 0;
+  for(var si=0; si<d.id.length; si++) seed += d.id.charCodeAt(si)*(si+1);
+  var pts=[], bars='';
+  for(var h=0;h<24;h++){
+    var base = 0.35 + 0.5*Math.abs(Math.sin((h+seed)*0.42)) + (h>=22||h<=3 ? 0.28 : 0) + (h>=11&&h<=13?0.2:0);
+    base = Math.min(1, base*(0.7+d.cong/160));
+    pts.push(base);
+    bars += '<rect x="'+(h*12.4+2).toFixed(1)+'" y="'+(78-base*68).toFixed(1)+'" width="9" height="'+(base*68).toFixed(1)+'" fill="'+(base>0.82?'#ff2e88':base>0.6?'#d4ff3f':'#00e5ff')+'" opacity="'+(0.4+base*0.55).toFixed(2)+'"/>';
+  }
+  var line = pts.map(function(v,i){ return (i*12.4+6.5).toFixed(1)+','+(78-v*68).toFixed(1); }).join(' ');
+  document.getElementById('demand').innerHTML = bars +
+    '<polyline points="'+line+'" fill="none" stroke="#eae7f2" stroke-width="1.2" opacity=".55"/>'+
+    '<line x1="0" y1="79" x2="300" y2="79" stroke="#241f36"/>'+
+    '<text x="2" y="88" font-family="JetBrains Mono, monospace" font-size="7" fill="#5b5773">00</text>'+
+    '<text x="146" y="88" font-family="JetBrains Mono, monospace" font-size="7" fill="#5b5773">12</text>'+
+    '<text x="284" y="88" font-family="JetBrains Mono, monospace" font-size="7" fill="#5b5773">23</text>';
+}
+function select(d){
+  selected = d;
+  document.getElementById('d-name').textContent = d.name;
+  document.getElementById('d-jp').textContent = d.jp;
+  document.getElementById('d-code').textContent = 'GRID '+d.id+' · KITCHEN 9-C · '+d.dist;
+  document.getElementById('d-note').textContent = d.note;
+  document.getElementById('d-pop').textContent = d.pop;
+  document.getElementById('d-mark').textContent = d.mark;
+  document.getElementById('d-top').textContent = d.top;
+  document.getElementById('d-units').textContent = d.units;
+  document.getElementById('d-drop').textContent = d.drop;
+  demandCurve(d);
+  updateDossierNums();
+  repaint(); paintRibbon();
+}
+function updateDossierNums(){
+  var d = selected;
+  document.getElementById('d-eta').textContent = Math.floor(d.eta/60)+':'+String(Math.round(d.eta)%60).padStart(2,'0');
+  var s = document.getElementById('d-surge');
+  s.textContent = d.surge.toFixed(2)+'×';
+  s.style.color = surgeColor(d.surge)[0];
+  document.getElementById('d-cong').textContent = Math.round(d.cong);
+}
+
+/* ══ ribbon ══ */
+function paintRibbon(){
+  document.getElementById('ribbon').innerHTML = D.map(function(d){
+    var c = surgeColor(d.surge)[0];
+    return '<button class="rib" data-id="'+d.id+'" aria-pressed="'+(d===selected)+'">'+
+      '<div class="rn">'+d.name+'</div>'+
+      '<div class="rv" style="color:'+c+'">'+d.surge.toFixed(2)+'×</div>'+
+      '<div class="rb"><i style="width:'+Math.round(d.cong)+'%;background:'+c+'"></i></div></button>';
+  }).join('');
+  document.querySelectorAll('.rib').forEach(function(b){
+    b.addEventListener('click', function(){ select(D.filter(function(x){return x.id===b.dataset.id;})[0]); });
+  });
+}
+
+/* ══ surge simulation ══ */
+var feed = document.getElementById('feed'), ms = document.getElementById('ms');
+function stamp(){ var d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0'); }
+function log(msg, hot){
+  var li = document.createElement('li');
+  if(hot) li.className='hot';
+  li.innerHTML = '<time>'+stamp()+'</time>'+msg;
+  feed.insertBefore(li, feed.firstChild);
+  while(feed.children.length>40) feed.removeChild(feed.lastChild);
+}
+function simulate(){
+  var spike = Math.random() < 0.28 ? D[Math.floor(Math.random()*D.length)] : null;
+  D.forEach(function(d){
+    var drift = (Math.random()-0.5)*0.26;
+    var target = 1.0 + (d.baseCong/100)*0.8;
+    d.surge = Math.max(1.0, Math.min(3.4, d.surge + drift + (target-d.surge)*0.18));
+    d.cong = Math.max(8, Math.min(98, d.cong + (Math.random()-0.5)*11 + (d.baseCong-d.cong)*0.14));
+    d.eta = Math.max(150, Math.min(1400, d.baseEta*(0.75 + d.cong/110) ));
+  });
+  if(spike && spike.name !== 'Old Cistern'){
+    spike.surge = Math.min(3.4, spike.surge + 0.6 + Math.random()*0.9);
+    spike.cong = Math.min(98, spike.cong + 14);
+    log('<b>SURGE</b> '+spike.name+' → '+spike.surge.toFixed(2)+'× · '+
+        ['stall queue overflow','rain density spike','shift change','bridge lift','signal blackout','festival crowd'][Math.floor(Math.random()*6)], true);
+  } else {
+    var d2 = D[Math.floor(Math.random()*D.length)];
+    log('<b>NOMINAL</b> '+d2.name+' holding at '+d2.surge.toFixed(2)+'× · ETA '+Math.round(d2.eta/60)+'m · '+Math.round(d2.cong)+'/100 congestion');
+  }
+  var mean = D.reduce(function(a,d){return a+d.surge;},0)/D.length;
+  ms.textContent = mean.toFixed(2)+'×';
+  repaint(); paintRibbon(); updateDossierNums();
+}
+
+buildMap(); paintRibbon(); select(D[0]);
+log('<b>BROKER</b> surge engine online · nine districts subscribed');
+log('<b>BROKER</b> rain model 0.71 applied to all air corridors');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  setInterval(simulate, 3200);
+} else {
+  log('<b>BROKER</b> live simulation paused · reduced-motion preference detected');
+}
+</script>
+</body>
+</html>

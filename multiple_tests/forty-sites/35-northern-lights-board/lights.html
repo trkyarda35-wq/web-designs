@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List of Lights — The Northern Lights Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f6f7; --paper-2:#e9edef; --navy:#0e2740; --navy-2:#17395c; --navy-3:#091b2d;
+  --brass:#b98f3e; --brass-2:#d8b36a; --amber:#e8a020; --warn:#bb4a1c;
+  --rule:#b9c4cb; --rule-2:#8d9ca6; --ink:#10202d;
+  --serif:"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans Condensed","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:15px;line-height:1.7}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.25;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");}
+.wrap{max-width:1340px;margin:0 auto;padding:0 22px}
+a{color:var(--navy-2)}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+
+.bar{background:var(--navy);color:#cfdae2;font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.bar .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding-top:7px;padding-bottom:7px}
+.bar b{color:var(--brass-2);font-weight:600}
+.mast{border-bottom:3px double var(--navy);background:#fff}
+.mast .wrap{padding:16px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.mark{font-size:clamp(15px,2.4vw,22px);font-weight:700;color:var(--navy);letter-spacing:.06em;margin:0}
+.mark small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.26em;color:var(--brass);font-weight:500;margin-top:3px}
+.edition{font-family:var(--mono);font-size:11px;color:var(--rule-2);text-align:right;line-height:1.7}
+nav.primary{border-bottom:1px solid var(--rule);background:var(--paper-2)}
+nav.primary ul{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0}
+nav.primary a{display:block;padding:11px 20px;font-family:var(--sans);font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  text-decoration:none;color:var(--navy);border-right:1px solid var(--rule);position:relative}
+nav.primary li:first-child a{border-left:1px solid var(--rule)}
+nav.primary a:hover{background:#fff}
+nav.primary a[aria-current="page"]{color:#fff;background:var(--navy)}
+nav.primary a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--brass)}
+
+.pagehead{background:var(--navy);color:#dbe6ed;padding:30px 0 26px}
+.pagehead h1{font-size:clamp(23px,4vw,38px);margin:0;color:#fff;letter-spacing:.01em}
+.pagehead p{max-width:70ch;color:#9ab0c1;font-style:italic;margin:8px 0 0}
+.pagehead .kv{display:flex;gap:30px;flex-wrap:wrap;margin-top:18px;font-family:var(--sans);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7f99ab}
+.pagehead .kv b{display:block;font-family:var(--mono);font-size:17px;letter-spacing:0;color:var(--brass-2);font-weight:500;text-transform:none}
+
+.toolbar{background:#fff;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.toolbar .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding-top:11px;padding-bottom:11px}
+.chipset{display:flex;flex-wrap:wrap;border:1px solid var(--rule)}
+.chipset button{background:#fff;border:0;border-right:1px solid var(--rule);padding:7px 12px;cursor:pointer;
+  font-family:var(--sans);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--navy-2)}
+.chipset button:last-child{border-right:0}
+.chipset button:hover{background:var(--paper-2)}
+.chipset button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);padding:5px 10px;background:#fff}
+.search input{border:0;font-family:var(--sans);font-size:13px;padding:2px 0;width:170px;background:transparent;color:var(--ink)}
+.search input:focus{outline:none}
+.search:focus-within{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.tally{font-family:var(--mono);font-size:11.5px;color:var(--rule-2);margin-left:auto}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 366px;gap:26px;align-items:start;padding:26px 0 60px}
+.tablecase{border:1px solid var(--navy);background:#fff;overflow-x:auto}
+table.reg{border-collapse:collapse;width:100%;min-width:860px;font-family:var(--sans);font-size:13px}
+table.reg thead th{position:sticky;top:0;background:var(--navy);color:#e3edf3;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  padding:0;text-align:left;border-right:1px solid #2b4b69;z-index:5}
+table.reg thead th:last-child{border-right:0}
+table.reg thead button{width:100%;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;
+  padding:10px 10px;text-align:left;cursor:pointer;display:flex;gap:6px;align-items:center;white-space:nowrap}
+table.reg thead button:hover{background:#1c4064}
+table.reg thead button .arw{color:var(--brass-2);opacity:0;font-size:9px}
+table.reg thead th[aria-sort] button{background:#1c4064}
+table.reg thead th[aria-sort] button .arw{opacity:1}
+table.reg td{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:0;vertical-align:middle}
+table.reg td:last-child{border-right:0}
+table.reg td .cell{padding:8px 10px;display:block}
+table.reg tbody tr{cursor:pointer}
+table.reg tbody tr:nth-child(even){background:#f8fafb}
+table.reg tbody tr:hover{background:#fdf5e6}
+table.reg tbody tr[aria-selected="true"]{background:var(--navy);color:#fff}
+table.reg tbody tr[aria-selected="true"] .ch{color:var(--brass-2)}
+table.reg tbody tr[aria-selected="true"] .sub{color:#9cb4c6}
+.ch{font-family:var(--mono);font-size:12px;color:var(--navy-2);white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.nm{font-weight:600}
+.sub{display:block;font-size:11px;color:var(--rule-2);letter-spacing:.04em}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.W{background:#f2e4c2;box-shadow:0 0 0 1px #b2a077}
+.dot.R{background:#c8392b}.dot.G{background:#2f8e5b}.dot.WR{background:linear-gradient(90deg,#f2e4c2 50%,#c8392b 50%)}
+
+/* inspector */
+.inspector{position:sticky;top:64px;border:1px solid var(--navy);background:#fff}
+.inspector h2{margin:0;font-size:16px;color:#fff;background:var(--navy);padding:10px 14px;letter-spacing:.02em}
+.inspector h2 span{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass-2);font-weight:500}
+.lampbox{background:var(--navy-3);padding:20px 14px;text-align:center;position:relative;overflow:hidden}
+.lampbox .sea{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(180deg,#0a1d2e,#050d15)}
+.lampbox .horizon{position:absolute;left:0;right:0;bottom:38%;height:1px;background:#2e5069}
+.biglamp{width:54px;height:54px;border-radius:50%;background:#132a3d;margin:4px auto 10px;position:relative;transition:none}
+.biglamp::after{content:"";position:absolute;inset:-26px;border-radius:50%;pointer-events:none}
+.charline{font-family:var(--mono);font-size:16px;color:var(--brass-2);position:relative}
+.reading{font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8ba3b6;margin-top:6px;position:relative}
+.diagram{padding:12px 14px;border-bottom:1px solid var(--rule)}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram .cap{font-family:var(--sans);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--rule-2);margin-bottom:6px}
+.specs{margin:0;padding:0 14px 14px;font-family:var(--sans);font-size:12.5px}
+.specs div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--rule);padding:6px 0}
+.specs dt{color:var(--rule-2);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding-top:2px}
+.specs dd{margin:0;font-family:var(--mono);font-size:12px;text-align:right}
+.note{padding:0 14px 16px;font-size:12.5px;font-style:italic;color:#43596b;font-family:var(--serif);line-height:1.6}
+.hintbar{font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--rule-2);
+  padding:8px 14px;border-top:1px solid var(--rule);background:var(--paper-2)}
+.empty{padding:40px 18px;text-align:center;color:var(--rule-2);font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+footer{background:var(--navy-3);color:#7f96a8;font-family:var(--sans);font-size:12px;padding:28px 0 40px;border-top:4px solid var(--brass)}
+footer .sig{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:14px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+footer a{color:#a8bccb}
+
+@media (max-width:1080px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .inspector{position:static;order:-1}
+}
+@media (max-width:620px){
+  nav.primary a{padding:10px 13px;font-size:11px;letter-spacing:.14em}
+  .search input{width:120px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <span>List of Lights &amp; Buoys &middot; <b>2026 edition</b></span>
+  <span>Corrected to Notice <b>41/26</b></span>
+  <span>Timings verified by stopwatch from the sea</span>
+</div></div>
+
+<header class="mast"><div class="wrap">
+  <h1 class="mark">THE NORTHERN LIGHTS BOARD<small>Keepers of forty-one lights and eleven buoys</small></h1>
+  <div class="edition">VOL. II &mdash; NORTHERN DISTRICT<br>12 principal sea-lights tabulated</div>
+</div></header>
+
+<nav class="primary" aria-label="Primary"><div class="wrap" style="padding:0">
+  <ul>
+    <li><a href="index.html">The Board</a></li>
+    <li><a href="lights.html" aria-current="page">The Register</a></li>
+    <li><a href="characteristic.html">Characteristic Simulator</a></li>
+    <li><a href="optics.html">The Lens Hall</a></li>
+  </ul>
+</div></nav>
+
+<div class="pagehead"><div class="wrap">
+  <h1>The Register</h1>
+  <p>Every light in the Board's keeping, with its position to the nearest tenth of a minute, its characteristic as measured, its focal elevation above mean high water springs, and its nominal range in clear weather.</p>
+  <div class="kv">
+    <span>Entries<b>12</b></span>
+    <span>Oldest<b>1832</b></span>
+    <span>Greatest range<b>24M</b></span>
+    <span>Highest focal plane<b>52m</b></span>
+    <span>Still attended<b>2</b></span>
+  </div>
+</div></div>
+
+<div class="toolbar"><div class="wrap">
+  <div class="chipset" role="group" aria-label="Filter by characteristic class">
+    <button type="button" data-c="all" aria-pressed="true">All classes</button>
+    <button type="button" data-c="Fl" aria-pressed="false">Flashing</button>
+    <button type="button" data-c="FlG" aria-pressed="false">Group Fl</button>
+    <button type="button" data-c="Oc" aria-pressed="false">Occulting</button>
+    <button type="button" data-c="Iso" aria-pressed="false">Isophase</button>
+    <button type="button" data-c="Q" aria-pressed="false">Quick</button>
+    <button type="button" data-c="LFl" aria-pressed="false">Long Flash</button>
+    <button type="button" data-c="Al" aria-pressed="false">Alternating</button>
+  </div>
+  <label class="search">
+    <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><circle cx="5.4" cy="5.4" r="4.2" fill="none" stroke="#8d9ca6" stroke-width="1.3"/><path d="M8.6 8.6 L12 12" stroke="#8d9ca6" stroke-width="1.3"/></svg>
+    <input type="search" id="q" placeholder="Name, optic or keeper…" aria-label="Search the register">
+  </label>
+  <span class="tally" id="tally"></span>
+</div></div>
+
+<main class="wrap">
+<div class="layout">
+  <div>
+    <div class="tablecase">
+      <table class="reg" id="reg">
+        <caption class="sr-only" style="position:absolute;left:-9999px">Register of lights, sortable</caption>
+        <thead><tr id="headrow"></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+    <p style="font-family:var(--sans);font-size:12px;color:#4c6272;margin-top:14px;max-width:78ch">
+      Ranges are nominal, computed for a meteorological visibility of ten sea miles; the geographic range from a
+      given height of eye is a separate matter and may be worked on the <a href="characteristic.html">simulator page</a>.
+      Select any row to draw its timing diagram; the lamp above the diagram then keeps that light's own rhythm in real time.
+      Use <span class="ch">&#8593;</span> and <span class="ch">&#8595;</span> to walk the register from the keyboard.
+    </p>
+  </div>
+
+  <aside class="inspector" aria-live="polite">
+    <h2 id="inspName">Select a light<span id="inspPos">No entry selected</span></h2>
+    <div class="lampbox">
+      <div class="sea"></div><div class="horizon"></div>
+      <div class="biglamp" id="biglamp" aria-hidden="true"></div>
+      <div class="charline" id="inspChar">&mdash;</div>
+      <div class="reading" id="inspRead">Awaiting selection</div>
+    </div>
+    <div class="diagram">
+      <div class="cap">Timing diagram &mdash; one full period</div>
+      <svg id="tdia" viewBox="0 0 340 96" role="img" aria-label="Timing diagram of the selected light"></svg>
+    </div>
+    <dl class="specs" id="specs"><div class="empty" style="width:100%">Nothing selected</div></dl>
+    <p class="note" id="inspNote"></p>
+    <div class="hintbar" id="hint">12 entries &middot; click a row</div>
+  </aside>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <p>Office of the Clerk, Kilnbrae Yard &middot; Defect reports by the standing form only &middot; <a href="optics.html">Notes on Optical Apparatus</a></p>
+  <p class="sig">A fictional authority. Not to be used for navigation.</p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var COLS = [
+  {k:"name",  t:"Light",         type:"s"},
+  {k:"pos",   t:"Position",      type:"s"},
+  {k:"char",  t:"Characteristic",type:"s"},
+  {k:"elev",  t:"Elev (m)",      type:"n"},
+  {k:"range", t:"Range (M)",     type:"n"},
+  {k:"est",   t:"Est.",          type:"n"},
+  {k:"optic", t:"Optic",         type:"s"},
+  {k:"keeper",t:"Keeper status", type:"s"}
+];
+
+var L = [
+ {name:"Skerryvane Head", pos:"58°21.4′N 006°14.8′W", cls:"Fl", grp:3, period:20, col:"W", char:"Fl(3) W 20s", elev:44, range:22, est:1844, optic:"1st-order Fresnel, 12 panels", keeper:"Automated 1988", rock:"Skerryvane Rock", note:"Three seasons were spent on the rock before the base course was closed. The optic floats on 380 kg of mercury and is turned by a weight that once fell the full height of the shaft."},
+ {name:"Brendan's Stack", pos:"59°02.7′N 004°51.3′W", cls:"Fl", grp:1, period:5,  col:"W", char:"Fl W 5s",    elev:31, range:18, est:1871, optic:"3rd-order Fresnel, 6 panels", keeper:"Automated 1994", rock:"The Stack", note:"Landings are possible on nineteen days of the year by the Board's own reckoning. The helipad of 1994 has made a nonsense of that figure and the keepers' cottages are now a store."},
+ {name:"Corrieburn Point", pos:"57°44.1′N 007°02.9′W", cls:"Oc", grp:1, period:8, col:"R", char:"Oc R 8s",   elev:19, range:13, est:1902, optic:"4th-order Fresnel, fixed drum", keeper:"Automated 1979", rock:"Corrieburn shore", note:"Red throughout, marking the foul ground east of the point. Under standing defect report 26/114 for a rotation-motor bearing; the light is exhibiting correctly and the eclipse is within 60 ms of specification."},
+ {name:"Muckle Gorse", pos:"60°11.6′N 001°18.2′W", cls:"Iso", grp:1, period:6, col:"W", char:"Iso W 6s",     elev:27, range:16, est:1858, optic:"Catoptric, 21 reflectors", keeper:"Attended (relief)", rock:"Gorse Ness", note:"The confusion of 1858, in which a master took Muckle Gorse for The Sisters Rock, produced Standing Order 7 and with it the rule that no two lights within sixty miles may share a characteristic."},
+ {name:"The Sisters Rock", pos:"58°55.3′N 003°09.7′W", cls:"Fl", grp:2, period:10, col:"W", char:"Fl(2) W 10s", elev:36, range:20, est:1889, optic:"2nd-order Fresnel, 8 panels", keeper:"Automated 1991", rock:"North Sister", note:"Built on the northern of the two stacks; the southern carries only a daymark. The pair are 340 m apart and from the southward they close and appear as one."},
+ {name:"Varne Ledge", pos:"56°38.9′N 002°21.5′W", cls:"Q", grp:1, period:1, col:"W", char:"Q W 1s",         elev:12, range:9,  est:1937, optic:"LED array, 36 diodes", keeper:"Automated 2011", rock:"Varne shoal", note:"Established after the strandings of 1934 and 1936. Converted to a diode array in the trial of 2011; two diodes have since failed, which is within the tolerance of the specification but is logged at every inspection."},
+ {name:"Ardnacraig", pos:"57°10.2′N 006°47.4′W", cls:"LFl", grp:1, period:10, col:"W", char:"LFl W 10s",    elev:52, range:24, est:1832, optic:"1st-order Fresnel, 4 panels", keeper:"Attended (principal)", rock:"Craig headland", note:"The oldest light of the establishment and the only one that has never had its characteristic altered. The two-second flash is long enough to be read without a stopwatch, which was the whole of the argument in 1832."},
+ {name:"Kilnbrae Sands", pos:"55°59.8′N 005°33.1′W", cls:"Fl", grp:1, period:3, col:"G", char:"Fl G 3s",     elev:9,  range:7,  est:1966, optic:"LED array, 18 diodes", keeper:"Automated 2007", rock:"Sand spit", note:"Green, marking the starboard hand of the approach channel. Presently reduced to 4M by sand scour on the sector screen; the screen is to be replaced by the Ardent on her next northern passage."},
+ {name:"Hesketh Skerries", pos:"59°27.5′N 002°44.6′W", cls:"Fl", grp:4, period:25, col:"W", char:"Fl(4) W 25s", elev:41, range:21, est:1855, optic:"1st-order Fresnel, 16 panels", keeper:"Automated 1996", rock:"Middle Skerry", note:"Four flashes at two-second intervals and then seventeen seconds of darkness — the longest eclipse in the register and, in fog, the most trying to count."},
+ {name:"Norwick Tail", pos:"60°48.3′N 000°52.9′W", cls:"Al", grp:1, period:12, col:"WR", char:"Al WR 12s",   elev:33, range:18, est:1911, optic:"3rd-order Fresnel, sectored", keeper:"Automated 1999", rock:"Tail of Norwick", note:"White and red shown alternately from the same optic through a coloured panel. The red sector, verified this season, runs 019° to 047° and covers the Ruskie Baas."},
+ {name:"Portlaggan", pos:"56°04.7′N 004°12.8′W", cls:"Oc", grp:2, period:12, col:"W", char:"Oc(2) W 12s",   elev:22, range:15, est:1878, optic:"4th-order Fresnel, fixed drum", keeper:"Automated 1983", rock:"Laggan Point", note:"Two eclipses in each period, a character chosen so that it could not be mistaken for the harbour lights of the town behind it, which in 1878 were simply fixed and numerous."},
+ {name:"Drumskellig Bar", pos:"57°33.6′N 001°49.2′W", cls:"Fl", grp:1, period:6, col:"R", char:"Fl R 6s",    elev:14, range:10, est:1924, optic:"Catoptric, 9 reflectors", keeper:"Automated 1972", rock:"Bar beacon", note:"First of the establishment to be automated, in 1972, and the argument for the whole programme. Presently exhibiting on the reserve lamp with the range reduced to 7M."}
+];
+
+/* ------- characteristic engine (shared with the simulator) ------- */
+var COLOURS = {W:"#ffe9bd", R:"#ff4a3d", G:"#3fe08a"};
+function buildPattern(cls, n, period, col){
+  var segs = [], i, used = 0, c2;
+  function push(d,on,c){ if(d>0.001) segs.push({d:d,on:on,c:c||col}); }
+  if (cls === "F"){ push(period,1); return segs; }
+  if (cls === "Iso"){ push(period/2,1); push(period/2,0); return segs; }
+  if (cls === "LFl"){ var f = Math.min(2.5, period*0.35); push(f,1); push(period-f,0); return segs; }
+  if (cls === "Q"){
+    var cyc = 1.0, flashes = Math.max(1, Math.round(period/cyc));
+    for(i=0;i<flashes;i++){ push(0.3,1); push(0.7,0); }
+    return segs;
+  }
+  if (cls === "Oc"){
+    var ecl = 1.0, lit = (period - n*ecl - (n-1)*0.8)/1;
+    if (n === 1){ push(period-ecl,1); push(ecl,0); return segs; }
+    for(i=0;i<n;i++){ push(0.8,1); push(ecl,0); used += 1.8; }
+    segs.splice(segs.length-1,1); used -= ecl;
+    push(period-used,1);
+    return segs;
+  }
+  if (cls === "Al"){
+    var cs = ["W","R"], per = period/2;
+    for(i=0;i<2;i++){ push(0.6,1,COLOURS[cs[i]]); push(per-0.6,0,COLOURS[cs[i]]); }
+    return segs;
+  }
+  /* Fl and group flashing */
+  var fl = n>1 ? 0.5 : Math.min(0.8, period*0.16), gap = 2.0 - (n>3?0.5:0);
+  for (i=0;i<n;i++){ push(fl,1); used += fl; if (i<n-1){ push(gap,0); used += gap; } }
+  push(Math.max(0.2, period-used), 0);
+  return segs;
+}
+function patternFor(L){
+  var col = COLOURS[L.col === "WR" ? "W" : L.col];
+  return buildPattern(L.cls, L.grp, L.period, col);
+}
+var WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve",
+"thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+function numWord(n){
+  n = Math.round(n);
+  if (n <= 20) return WORDS[n];
+  var tens = ["","","twenty","thirty","forty","fifty","sixty"];
+  var t = Math.floor(n/10), u = n%10;
+  return u ? tens[t] + "-" + WORDS[u] : tens[t];
+}
+var COLNAME = {W:"white", R:"red", G:"green", WR:"white and red"};
+function readingFor(L){
+  var c = COLNAME[L.col];
+  switch(L.cls){
+    case "F":   return "Fixed " + c + ", shown continuously.";
+    case "Iso": return "Isophase " + c + ", equal light and darkness every " + numWord(L.period) + " seconds.";
+    case "Oc":  return (L.grp>1 ? "Group occulting " + c + ", " + numWord(L.grp) + " eclipses" : "Occulting " + c + ", one eclipse") + " every " + numWord(L.period) + " seconds.";
+    case "Q":   return "Quick " + c + ", sixty flashes to the minute.";
+    case "LFl": return "Long-flashing " + c + ", a flash of two seconds every " + numWord(L.period) + " seconds.";
+    case "Al":  return "Alternating white and red every " + numWord(L.period) + " seconds.";
+    default:    return (L.grp>1 ? "Group flashing " + c + ", " + numWord(L.grp) + " flashes" : "Flashing " + c + ", one flash") + " every " + numWord(L.period) + " seconds.";
+  }
+}
+
+/* ------- table ------- */
+var sortKey = "name", sortDir = 1, filterClass = "all", query = "", selected = -1;
+var head = document.getElementById("headrow");
+var body = document.getElementById("body");
+var tally = document.getElementById("tally");
+
+COLS.forEach(function(c){
+  var th = document.createElement("th");
+  th.scope = "col";
+  th.innerHTML = '<button type="button" data-k="'+c.k+'">'+c.t+'<span class="arw">&#9650;</span></button>';
+  head.appendChild(th);
+});
+head.addEventListener("click", function(e){
+  var b = e.target.closest("button[data-k]"); if(!b) return;
+  var k = b.getAttribute("data-k");
+  if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+  render();
+});
+
+function matches(x){
+  if (filterClass !== "all"){
+    if (filterClass === "Fl" && !(x.cls === "Fl" && x.grp === 1)) return false;
+    if (filterClass === "FlG" && !(x.cls === "Fl" && x.grp > 1)) return false;
+    if (["Oc","Iso","Q","LFl","Al"].indexOf(filterClass) >= 0 && x.cls !== filterClass) return false;
+  }
+  if (query){
+    var hay = (x.name + " " + x.optic + " " + x.keeper + " " + x.char + " " + x.pos).toLowerCase();
+    if (hay.indexOf(query) < 0) return false;
+  }
+  return true;
+}
+function rowsNow(){
+  var r = L.filter(matches);
+  var col = COLS.filter(function(c){return c.k===sortKey;})[0];
+  r.sort(function(a,b){
+    var av = a[sortKey], bv = b[sortKey];
+    if (col.type === "n") return (av - bv) * sortDir;
+    return String(av).localeCompare(String(bv)) * sortDir;
+  });
+  return r;
+}
+function render(){
+  var rows = rowsNow();
+  Array.prototype.slice.call(head.querySelectorAll("th")).forEach(function(th){
+    var k = th.querySelector("button").getAttribute("data-k");
+    if (k === sortKey){ th.setAttribute("aria-sort", sortDir>0?"ascending":"descending");
+      th.querySelector(".arw").innerHTML = sortDir>0 ? "&#9650;" : "&#9660;"; }
+    else th.removeAttribute("aria-sort");
+  });
+  if (!rows.length){
+    body.innerHTML = '<tr><td colspan="8"><div class="empty">'
+      + '<svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true" style="opacity:.45"><path d="M23 6 L38 38 H8 Z" fill="none" stroke="#b98f3e" stroke-width="1.3"/><path d="M23 18 v10M23 32 v2" stroke="#b98f3e" stroke-width="1.5"/></svg>'
+      + '<div style="margin-top:10px">No light in the register answers that description</div>'
+      + '<div style="margin-top:4px;text-transform:none;letter-spacing:.02em;font-size:12px;font-family:var(--serif);font-style:italic">Clear the search, or try another characteristic class.</div>'
+      + '</div></td></tr>';
+    tally.textContent = "0 of " + L.length + " entries";
+    return;
+  }
+  var html = "";
+  rows.forEach(function(x){
+    var idx = L.indexOf(x);
+    html += '<tr tabindex="0" data-i="'+idx+'" aria-selected="'+(idx===selected)+'">'
+      + '<td><span class="cell nm">'+x.name+'<span class="sub">'+x.rock+'</span></span></td>'
+      + '<td><span class="cell ch">'+x.pos+'</span></td>'
+      + '<td><span class="cell ch"><span class="dot '+x.col+'"></span>'+x.char+'</span></td>'
+      + '<td class="num"><span class="cell">'+x.elev+'</span></td>'
+      + '<td class="num"><span class="cell">'+x.range+'</span></td>'
+      + '<td class="num"><span class="cell">'+x.est+'</span></td>'
+      + '<td><span class="cell">'+x.optic+'</span></td>'
+      + '<td><span class="cell">'+x.keeper+'</span></td></tr>';
+  });
+  body.innerHTML = html;
+  tally.textContent = rows.length + " of " + L.length + " entries shown · sorted by " + COLS.filter(function(c){return c.k===sortKey;})[0].t.toLowerCase();
+}
+
+body.addEventListener("click", function(e){
+  var tr = e.target.closest("tr[data-i]"); if(!tr) return;
+  select(parseInt(tr.getAttribute("data-i"),10));
+});
+body.addEventListener("keydown", function(e){
+  var tr = e.target.closest("tr[data-i]"); if(!tr) return;
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); select(parseInt(tr.getAttribute("data-i"),10)); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    e.preventDefault();
+    var all = Array.prototype.slice.call(body.querySelectorAll("tr[data-i]"));
+    var p = all.indexOf(tr) + (e.key === "ArrowDown" ? 1 : -1);
+    if (p >= 0 && p < all.length){ all[p].focus(); select(parseInt(all[p].getAttribute("data-i"),10)); }
+  }
+});
+
+Array.prototype.slice.call(document.querySelectorAll(".chipset button")).forEach(function(b){
+  b.addEventListener("click", function(){
+    filterClass = b.getAttribute("data-c");
+    Array.prototype.slice.call(document.querySelectorAll(".chipset button")).forEach(function(o){
+      o.setAttribute("aria-pressed", o===b ? "true":"false");
+    });
+    render();
+  });
+});
+document.getElementById("q").addEventListener("input", function(e){
+  query = e.target.value.trim().toLowerCase(); render();
+});
+
+/* ------- inspector ------- */
+var current = null, currentPattern = null, periodNow = 20;
+var biglamp = document.getElementById("biglamp");
+function select(i){
+  selected = i; current = L[i];
+  currentPattern = patternFor(current);
+  periodNow = currentPattern.reduce(function(a,s){return a+s.d;},0);
+  document.getElementById("inspName").childNodes[0].nodeValue = current.name;
+  document.getElementById("inspPos").textContent = current.pos + " · est. " + current.est;
+  document.getElementById("inspChar").textContent = current.char + "  " + current.elev + "m  " + current.range + "M";
+  document.getElementById("inspRead").textContent = readingFor(current);
+  document.getElementById("inspNote").textContent = current.note;
+  document.getElementById("hint").innerHTML = "Period measured " + periodNow.toFixed(2) + " s &middot; lamp running live";
+  var sp = document.getElementById("specs");
+  sp.innerHTML =
+     row("Characteristic", current.char)
+   + row("Focal elevation", current.elev + " m MHWS")
+   + row("Nominal range", current.range + " M")
+   + row("Geographic range", (2.03*(Math.sqrt(current.elev) + Math.sqrt(3))).toFixed(1) + " M @ h.o.e. 3 m")
+   + row("Established", String(current.est))
+   + row("Optic", current.optic)
+   + row("Keeper", current.keeper)
+   + row("Period", periodNow.toFixed(2) + " s");
+  drawDiagram();
+  render();
+}
+function row(k,v){ return '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>'; }
+
+function drawDiagram(){
+  var svg = document.getElementById("tdia");
+  if (!current){ svg.innerHTML = ""; return; }
+  var W = 340, H = 96, x0 = 8, x1 = 332, w = x1-x0, baseY = 62, topY = 22;
+  var s = '<rect x="0" y="0" width="340" height="96" fill="#fbfcfc"/>';
+  /* second grid */
+  var step = periodNow > 14 ? 5 : (periodNow > 6 ? 2 : 1);
+  for (var t=0;t<=periodNow+0.001;t+=step){
+    var gx = x0 + (t/periodNow)*w;
+    s += '<line x1="'+gx.toFixed(1)+'" y1="14" x2="'+gx.toFixed(1)+'" y2="'+(baseY+6)+'" stroke="#dfe6ea" stroke-width="1"/>';
+    s += '<text x="'+gx.toFixed(1)+'" y="'+(baseY+20)+'" font-family="IBM Plex Mono,monospace" font-size="8" fill="#8d9ca6" text-anchor="middle">'+t+'</text>';
+  }
+  s += '<line x1="'+x0+'" y1="'+baseY+'" x2="'+x1+'" y2="'+baseY+'" stroke="#0e2740" stroke-width="1"/>';
+  var acc = 0;
+  currentPattern.forEach(function(seg){
+    var gx = x0 + (acc/periodNow)*w, gw = (seg.d/periodNow)*w;
+    if (seg.on){
+      s += '<rect x="'+gx.toFixed(2)+'" y="'+topY+'" width="'+Math.max(1.2,gw).toFixed(2)+'" height="'+(baseY-topY)+'" fill="'+seg.c+'" stroke="#0e2740" stroke-width=".8"/>';
+    } else {
+      s += '<rect x="'+gx.toFixed(2)+'" y="'+(baseY-4)+'" width="'+Math.max(0.6,gw).toFixed(2)+'" height="4" fill="#0e2740" opacity=".18"/>';
+    }
+    acc += seg.d;
+  });
+  s += '<text x="'+x0+'" y="12" font-family="IBM Plex Sans Condensed,sans-serif" font-size="8.5" letter-spacing="1.6" fill="#b98f3e">LIGHT</text>';
+  s += '<text x="'+x1+'" y="12" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#8d9ca6">PERIOD '+periodNow.toFixed(1)+'s</text>';
+  s += '<line id="playhead" x1="'+x0+'" y1="16" x2="'+x0+'" y2="'+(baseY+6)+'" stroke="#bb4a1c" stroke-width="1.4"/>';
+  s += '<text x="'+x0+'" y="'+(baseY+32)+'" font-family="IBM Plex Sans Condensed,sans-serif" font-size="8.5" letter-spacing="1.4" fill="#8d9ca6">SECONDS FROM START OF PERIOD</text>';
+  svg.innerHTML = s;
+}
+
+/* ------- live lamp ------- */
+var raf = null, alive = true;
+function litAt(t){
+  if (!currentPattern) return null;
+  var x = t % periodNow, acc = 0;
+  for (var i=0;i<currentPattern.length;i++){
+    acc += currentPattern[i].d;
+    if (x < acc) return currentPattern[i];
+  }
+  return currentPattern[currentPattern.length-1];
+}
+function loop(now){
+  raf = null;
+  if (!alive) return;
+  if (current){
+    var t = now/1000, seg = litAt(t);
+    var on = seg && seg.on;
+    biglamp.style.background = on ? seg.c : "#132a3d";
+    biglamp.style.boxShadow = on ? "0 0 34px 8px " + seg.c + ", 0 0 90px 18px " + seg.c + "55" : "none";
+    var ph = document.getElementById("playhead");
+    if (ph){ var px = 8 + ((t % periodNow)/periodNow)*324; ph.setAttribute("x1",px.toFixed(1)); ph.setAttribute("x2",px.toFixed(1)); }
+  }
+  raf = requestAnimationFrame(loop);
+}
+function go(){ if(!raf && alive) raf = requestAnimationFrame(loop); }
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden){ alive=false; if(raf){cancelAnimationFrame(raf);raf=null;} }
+  else { alive=true; go(); }
+});
+render();
+select(0);
+go();
+})();
+</script>
+</body>
+</html>

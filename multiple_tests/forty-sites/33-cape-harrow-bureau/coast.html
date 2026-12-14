@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coastal Waters — Cape Harrow Weather Bureau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chart:#f7f7f4; --ink:#132440; --ink-2:#3d4d68; --ink-3:#76839a;
+  --warm:#c8102e; --cold:#1358a8; --amber:#b8761a; --sea:#dfe6ea; --rule:#b9bdb6;
+  --f-disp:"Archivo",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --f-num:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--chart);color:var(--ink);font-family:var(--f-disp);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.28;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.45'/></svg>")}
+h1,h2,h3,h4{margin:0;font-weight:700}
+:focus-visible{outline:2.5px solid var(--warm);outline-offset:2px}
+.mast{background:var(--chart);border-bottom:2.5px solid var(--ink)}
+.mast-in{max-width:1440px;margin:0 auto;padding:11px 18px 8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mast-in h1{font-size:clamp(15px,2vw,20px);text-transform:uppercase;letter-spacing:.15em;font-weight:800}
+.mast-in .sub{font-size:10.5px;text-transform:uppercase;letter-spacing:.2em;color:var(--ink-3);margin-left:auto;font-family:var(--f-num)}
+nav.tabs{border-top:1px solid var(--rule);background:#f1f1ec}
+nav.tabs ul{max-width:1440px;margin:0 auto;padding:0 12px;list-style:none;display:flex;flex-wrap:wrap}
+nav.tabs a{display:block;padding:9px 15px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;
+  text-decoration:none;color:var(--ink-2);border-right:1px solid var(--rule)}
+nav.tabs li:first-child a{border-left:1px solid var(--rule)}
+nav.tabs a:hover{background:#e4e6e0;color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--chart)}
+
+main{max-width:1440px;margin:0 auto;padding:0 18px 70px}
+.sechead{display:flex;align-items:baseline;gap:12px;margin:34px 0 14px;border-bottom:2.5px solid var(--ink);padding-bottom:5px;flex-wrap:wrap}
+.sechead h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.26em}
+.sechead .meta{margin-left:auto;font-family:var(--f-num);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+
+/* ---- map + detail ---- */
+.maprow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:920px){.maprow{grid-template-columns:1fr}}
+.mapbox{border:2.5px solid var(--ink);background:#eef1ee}
+.mapbox svg{display:block;width:100%;height:auto}
+.zone{fill:#dfe6ea;stroke:#132440;stroke-width:1.4;cursor:pointer;transition:fill .12s}
+.zone:hover{fill:#cfe0ea}
+.zone.on{fill:#132440}
+.zlab{pointer-events:none;font-family:"Archivo",sans-serif;font-size:12px;font-weight:700;letter-spacing:1.4px;fill:#2b3d5c;text-transform:uppercase}
+.zlab.on{fill:#f7f7f4}
+.znum{pointer-events:none;font-family:"Roboto Mono",monospace;font-size:21px;font-weight:700;fill:#b8c6cf}
+.znum.on{fill:#2f4260}
+.gale-dot{pointer-events:none}
+
+.detail{border:2.5px solid var(--ink);background:#fff}
+.detail .hd{background:var(--ink);color:var(--chart);padding:10px 14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.detail .hd h3{font-size:17px;text-transform:uppercase;letter-spacing:.1em}
+.detail .hd .n{font-family:var(--f-num);font-size:12px;opacity:.65;margin-left:auto}
+.detail .bd{padding:14px}
+.gauge{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0;border:1.5px solid var(--ink);margin-bottom:14px}
+.gauge div{padding:9px 11px;border-right:1.5px solid var(--ink)}
+.gauge div:last-child{border-right:0}
+.gauge dt{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-3)}
+.gauge dd{margin:2px 0 0;font-family:var(--f-num);font-size:20px;font-weight:700;line-height:1}
+.gauge dd small{font-size:11px;font-weight:500;color:var(--ink-2)}
+.rows{margin:0}
+.rows div{display:grid;grid-template-columns:82px 1fr;gap:10px;padding:6px 0;border-bottom:1px dotted var(--rule);font-size:13.5px}
+.rows div:last-child{border-bottom:0}
+.rows dt{font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);padding-top:3px}
+.rows dd{margin:0}
+.swellrose{float:right;margin:0 0 6px 12px}
+.badge{display:inline-block;font:700 9.5px/1 var(--f-disp);letter-spacing:.15em;text-transform:uppercase;padding:4px 7px;color:#fff;background:var(--ink)}
+.badge.g{background:var(--warm)}
+
+/* ---- beaufort ---- */
+.beauwrap{border:2.5px solid var(--ink);background:#fff}
+.bscale{display:flex;overflow-x:auto;border-bottom:2.5px solid var(--ink)}
+.bscale button{flex:1 0 62px;border:0;border-right:1px solid rgba(19,36,64,.3);padding:9px 4px 10px;cursor:pointer;
+  font-family:var(--f-num);font-weight:700;font-size:16px;color:var(--ink);background:transparent;line-height:1}
+.bscale button small{display:block;font-family:var(--f-disp);font-size:8px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-top:3px;opacity:.8}
+.bscale button[aria-pressed="true"]{box-shadow:inset 0 -5px 0 var(--warm)}
+.brow{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0}
+@media(max-width:840px){.brow{grid-template-columns:1fr}}
+.seabox{border-right:2.5px solid var(--ink);background:#0e1c30}
+@media(max-width:840px){.seabox{border-right:0;border-bottom:2.5px solid var(--ink)}}
+.seabox svg{display:block;width:100%;height:auto}
+.binfo{padding:15px 16px}
+.binfo h3{font-size:clamp(20px,3vw,30px);text-transform:uppercase;letter-spacing:.03em;line-height:1}
+.binfo .kt{font-family:var(--f-num);font-size:13px;color:var(--warm);font-weight:700;letter-spacing:.06em;margin:4px 0 10px}
+.binfo ul{margin:10px 0 0;padding:0;list-style:none}
+.binfo li{position:relative;padding:5px 0 5px 20px;font-size:13.5px;border-bottom:1px dotted var(--rule)}
+.binfo li::before{content:"";position:absolute;left:0;top:12px;width:11px;height:2.5px;background:var(--warm)}
+.binfo .stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;border-top:2.5px solid var(--ink);padding-top:10px}
+.binfo .stats div{font-family:var(--f-num)}
+.binfo .stats span{display:block;font-family:var(--f-disp);font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3)}
+.binfo .stats b{font-size:19px}
+
+/* ---- tides ---- */
+.tiderow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:920px){.tiderow{grid-template-columns:1fr}}
+.tidebox{border:2.5px solid var(--ink);background:#fff}
+.tidebox svg{display:block;width:100%;height:auto;touch-action:none;cursor:ew-resize}
+.tctl{padding:12px 14px;border-top:1.5px solid var(--ink);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tctl input[type=range]{flex:1 1 200px;accent-color:#c8102e}
+.tread{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));border:2.5px solid var(--ink);border-top:0}
+.tread div{padding:9px 11px;border-right:1.5px solid var(--ink)}
+.tread div:last-child{border-right:0}
+.tread dt{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-3)}
+.tread dd{margin:2px 0 0;font-family:var(--f-num);font-size:19px;font-weight:700;line-height:1.05}
+.ttab{border:2.5px solid var(--ink);background:#fff;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:300px}
+th{background:var(--ink);color:var(--chart);font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;padding:7px 9px;text-align:left}
+td{padding:5px 9px;border-bottom:1px solid #e0e2dc;font-family:var(--f-num);font-variant-numeric:tabular-nums}
+td.d{font-family:var(--f-disp);font-weight:600}
+tr.hw td{background:#fff4f4}
+tr.cur td{background:#132440;color:#f7f7f4}
+.foot{border-top:2.5px solid var(--ink);margin-top:40px;padding:15px 20px 40px;font-size:10.5px;color:var(--ink-2);
+  letter-spacing:.1em;text-transform:uppercase;display:flex;gap:20px;flex-wrap:wrap;max-width:1440px;margin-left:auto;margin-right:auto;font-family:var(--f-num)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <svg width="30" height="30" viewBox="0 0 62 62" aria-hidden="true">
+      <circle cx="31" cy="31" r="29" fill="none" stroke="#132440" stroke-width="3"/>
+      <path d="M31 12 L36 31 L31 50 L26 31 Z" fill="#c8102e" stroke="#132440" stroke-width="2"/>
+      <path d="M12 31 L31 26 L50 31 L31 36 Z" fill="#132440" stroke="#132440" stroke-width="2"/>
+    </svg>
+    <h1>Coastal waters &amp; inshore forecast</h1>
+    <span class="sub">Areas 1–8 · Beaufort · Tides at Harrow Quay</span>
+  </div>
+  <nav class="tabs" aria-label="Primary">
+    <ul>
+      <li><a href="index.html">The Bureau</a></li>
+      <li><a href="charts.html">Synoptic Chart</a></li>
+      <li><a href="coast.html" aria-current="page">Coastal Waters</a></li>
+      <li><a href="log.html">Storm Log</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <div class="sechead"><h2>Sea areas — select on the chart</h2>
+    <span class="meta">Valid 0600–1800 UTC · gale in 5 of 8 areas</span></div>
+  <div class="maprow">
+    <div class="mapbox">
+      <svg viewBox="0 0 620 645" role="group" aria-label="Chart of the eight coastal sea areas">
+        <defs>
+          <pattern id="land" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="7" height="7" fill="#e7e4d8"/><path d="M0 0 V7" stroke="#c2bda8" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="620" height="645" fill="#eef1ee"/>
+        <g id="zones"></g>
+        <path d="M620 0 L560 40 L540 110 L570 170 L545 225 L500 250 L520 300 L490 350 L515 400 L470 450 L500 505 L455 560 L490 620 L540 645 L620 645 Z"
+              fill="url(#land)" stroke="#5c6a58" stroke-width="2"/>
+        <g font-family="Archivo, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.5" fill="#5c6a58">
+          <circle cx="547" cy="228" r="3"/><text x="554" y="232">CAPE HARROW</text>
+          <circle cx="497" cy="352" r="3"/><text x="504" y="356">IVELTHORPE</text>
+          <circle cx="472" cy="452" r="3"/><text x="479" y="456">TOLLESBY</text>
+          <circle cx="562" cy="42" r="3"/><text x="474" y="34">WRACKMOOR HD</text>
+        </g>
+        <g stroke="#8fa3b1" stroke-width=".9" stroke-dasharray="4 4" fill="none" opacity=".7">
+          <path d="M40 60 C160 130 200 260 150 420 C120 520 140 590 190 640"/>
+          <path d="M250 20 C330 150 300 320 340 460 C360 540 340 600 330 640"/>
+        </g>
+        <text x="44" y="56" font-family="Roboto Mono, monospace" font-size="9" fill="#6f8695">200 m</text>
+        <text x="254" y="18" font-family="Roboto Mono, monospace" font-size="9" fill="#6f8695">100 m</text>
+        <g transform="translate(56,596)">
+          <path d="M0 -34 L7 0 L0 -7 L-7 0 Z" fill="#132440"/>
+          <path d="M0 34 L7 0 L0 7 L-7 0 Z" fill="none" stroke="#132440" stroke-width="1.4"/>
+          <text x="0" y="-40" text-anchor="middle" font-family="Archivo, sans-serif" font-size="11" font-weight="800" fill="#132440">N</text>
+        </g>
+        <g transform="translate(110,616)">
+          <path d="M0 0 H120 M0 -5 V5 M40 -5 V5 M80 -5 V5 M120 -5 V5" stroke="#132440" stroke-width="1.4"/>
+          <rect x="0" y="-5" width="40" height="5" fill="#132440"/><rect x="80" y="-5" width="40" height="5" fill="#132440"/>
+          <text x="60" y="19" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="9.5" fill="#132440">60 NAUTICAL MILES</text>
+        </g>
+      </svg>
+    </div>
+
+    <section class="detail" aria-live="polite">
+      <div class="hd"><h3 id="dName">Harrow Deeps</h3><span class="n" id="dNo">Area 01</span></div>
+      <div class="bd" id="dBody"></div>
+    </section>
+  </div>
+
+  <div class="sechead"><h2>Beaufort scale explorer</h2>
+    <span class="meta">Sea state drawn from the chosen force</span></div>
+  <div class="beauwrap">
+    <div class="bscale" id="bscale" role="group" aria-label="Choose a Beaufort force"></div>
+    <div class="brow">
+      <div class="seabox">
+        <svg id="seasvg" viewBox="0 0 620 340" role="img" aria-label="Illustration of the sea at the selected Beaufort force">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b3050"/><stop offset="1" stop-color="#5a7186"/>
+            </linearGradient>
+          </defs>
+          <rect width="620" height="340" fill="url(#sky)"/>
+          <g id="seaG"></g>
+        </svg>
+      </div>
+      <div class="binfo">
+        <h3 id="bName">Gale</h3>
+        <p class="kt" id="bKt">34–40 kt · 17.2–20.7 m/s</p>
+        <p id="bSea" style="margin:0;font-size:14.5px;max-width:46ch"></p>
+        <ul id="bEff"></ul>
+        <div class="stats">
+          <div><span>Force</span><b id="bF">8</b></div>
+          <div><span>Probable Hs</span><b id="bH">5.5</b> m</div>
+          <div><span>Max wave</span><b id="bM">7.5</b> m</div>
+          <div><span>Sea state code</span><b id="bC">6</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sechead"><h2>Tides — Harrow Quay (standard port)</h2>
+    <span class="meta">Chart datum 0.00 m · scrub the curve</span></div>
+  <div class="tiderow">
+    <div>
+      <div class="tidebox">
+        <svg id="tide" viewBox="0 0 820 300" role="img" aria-label="Tide curve for three days, scrub to read the height" tabindex="0">
+          <g id="tideG"></g>
+        </svg>
+        <div class="tctl">
+          <label for="tsl" style="font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3)">Time</label>
+          <input type="range" id="tsl" min="0" max="4320" step="5" value="360">
+          <button type="button" id="tnow" style="font:700 10.5px/1 var(--f-disp);letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1.5px solid var(--ink);background:transparent;cursor:pointer">Now (0600)</button>
+        </div>
+      </div>
+      <dl class="tread">
+        <div><dt>Height</dt><dd id="tH">—</dd></div>
+        <div><dt>Clock</dt><dd id="tC">—</dd></div>
+        <div><dt>State</dt><dd id="tS">—</dd></div>
+        <div><dt>Rate</dt><dd id="tR">—</dd></div>
+        <div><dt>Over Coldrake bar</dt><dd id="tB">—</dd></div>
+      </dl>
+    </div>
+    <div class="ttab">
+      <table>
+        <caption style="position:absolute;left:-9999px">High and low water times and heights for three days</caption>
+        <thead><tr><th>Day</th><th>Time UTC</th><th>Tide</th><th>Ht m</th></tr></thead>
+        <tbody id="ttb"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>Cape Harrow Weather Bureau</span><span>Tidal predictions from the bureau's own harmonic constants</span>
+  <span style="margin-left:auto">Heights are above chart datum</span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ================= sea areas ================= */
+var ZONES=[
+ {n:1,name:"Harrow Deeps",gale:true,pts:"0,0 215,0 215,175 0,200",lx:100,ly:95,
+  wind:"SE 7 to severe gale 9, veering W 8 to storm 10 later",kt:"38–55",sea:"Very rough or high, phenomenal in the far west",hs:"6.5–9.5",
+  vis:"Moderate or poor, occasionally very poor",swell:"WSW 11 s, 6.8 m, building",swd:247,
+  note:"The deepest water on the chart and the first to feel a western swell. No shelter anywhere in the area; the nearest refuge is Skerry Sound, 40 n mile east."},
+ {n:2,name:"Skerry Bight",gale:true,pts:"215,0 430,0 430,155 215,175",lx:318,ly:88,
+  wind:"S 7 to gale 8, backing SE 9 for a time",kt:"33–47",sea:"Rough or very rough",hs:"4.5–7.0",
+  vis:"Poor, occasionally very poor in rain",swell:"SW 9 s, 4.2 m",swd:225,
+  note:"Steep short seas over the Skerry shelf where the bottom rises from 90 m to 22 m in under two miles. Lit by Skerry Light, Fl(3) W 20 s, 41 m, 22 n mile."},
+ {n:3,name:"Coldrake",gale:true,pts:"430,0 560,40 540,110 570,170 545,225 500,250 430,230",lx:480,ly:130,
+  wind:"SSE severe gale 9, veering W 8 by dawn",kt:"41–52",sea:"High, very high over the bar",hs:"7.0–9.0",
+  vis:"Poor",swell:"SSW 10 s, 5.5 m",swd:202,
+  note:"Coldrake bar breaks in any swell above 2 m on the ebb. Spring ebb runs 2.4 kt through the narrows. Passage is not advised at any state of the tide during this warning."},
+ {n:4,name:"Wrackmoor",gale:false,pts:"430,230 500,250 520,300 490,350 515,400 430,400",lx:462,ly:318,
+  wind:"SW 6, becoming gale 8 later",kt:"25–36",sea:"Rough, becoming very rough",hs:"3.0–5.5",
+  vis:"Good, occasionally moderate",swell:"SW 8 s, 2.9 m",swd:228,
+  note:"Under the lee of Wrackmoor Head in anything from the north-west. Anchorage in Ness Bay holds well in sand, but rolls badly once the swell gets round the head."},
+ {n:5,name:"Fenn Bank",gale:true,pts:"215,175 430,155 430,400 215,390",lx:320,ly:280,
+  wind:"S gale 8 to severe gale 9",kt:"36–48",sea:"Very rough or high, heavy westerly swell",hs:"5.5–8.0",
+  vis:"Moderate or poor",swell:"WSW 11 s, 6.1 m",swd:250,
+  note:"Fenn Bank light-vessel sits in 14 m on the northern edge of the shoal. Long-period swell across the bank produces a confused, breaking sea over the 6 m patch."},
+ {n:6,name:"Tollesby",gale:false,pts:"360,400 515,400 470,450 500,505 455,560 490,620 360,620",lx:412,ly:520,
+  wind:"SW 5 or 6, occasionally 7 in the north",kt:"18–28",sea:"Moderate or rough",hs:"2.0–3.5",
+  vis:"Moderate, occasionally very poor in fog",swell:"SW 7 s, 1.4 m",swd:230,
+  note:"Advection fog forms over the cold inshore water whenever the flow turns southerly. Sound signals in use off Tollesby Ness; the fog bank sits on the 20 m line."},
+ {n:7,name:"Lower Mordant",gale:false,pts:"180,390 360,400 360,620 180,620",lx:268,ly:510,
+  wind:"W 4, becoming variable 3 for a time",kt:"9–16",sea:"Slight or moderate",hs:"0.8–1.6",
+  vis:"Good, occasionally moderate in haze",swell:"W 6 s, 0.7 m",swd:270,
+  note:"Under the Mordant ridge, 1031 hPa. The quietest water on the chart for another eighteen hours; the gradient tightens here from midnight tomorrow."},
+ {n:8,name:"Gannet Reach",gale:false,pts:"0,200 215,175 215,390 180,390 180,620 0,620",lx:88,ly:410,
+  wind:"SW 5 to 6, increasing 7 later",kt:"16–30",sea:"Moderate, becoming rough",hs:"1.5–3.5",
+  vis:"Good",swell:"SW 8 s, 2.1 m",swd:222,
+  note:"Ahead of the front and still in the warm sector. The rain arrives with the evening and the wind follows it within the hour."}
+];
+var sel=0;
+var zg=document.getElementById("zones");
+function drawZones(){
+  zg.innerHTML=ZONES.map(function(z,i){
+    var on=i===sel;
+    return '<g><polygon class="zone'+(on?" on":"")+'" points="'+z.pts+'" data-i="'+i+'" tabindex="0" role="button" aria-pressed="'+on+'" aria-label="Sea area '+z.n+', '+z.name+'"></polygon>'
+      +'<text class="znum'+(on?" on":"")+'" x="'+(z.lx-16)+'" y="'+(z.ly-14)+'">'+(z.n<10?"0":"")+z.n+'</text>'
+      +'<text class="zlab'+(on?" on":"")+'" x="'+(z.lx-16)+'" y="'+(z.ly+4)+'">'+z.name.toUpperCase()+'</text>'
+      +(z.gale?'<g class="gale-dot" transform="translate('+(z.lx+56)+','+(z.ly-22)+')"><circle r="8" fill="#c8102e"/><text x="0" y="3.5" text-anchor="middle" font-family="Archivo,sans-serif" font-size="9" font-weight="800" fill="#fff">G</text></g>':'')
+      +'</g>';
+  }).join("");
+}
+function rose(deg,size){
+  var a=(deg-90)*Math.PI/180, r=size/2-4;
+  var x=Math.cos(a)*r, y=Math.sin(a)*r;
+  return '<svg class="swellrose" width="'+size+'" height="'+size+'" viewBox="'+(-size/2)+' '+(-size/2)+' '+size+' '+size+'" role="img" aria-label="Swell from '+deg+' degrees">'
+   +'<circle r="'+(size/2-2)+'" fill="none" stroke="#132440" stroke-width="1.4"/>'
+   +'<path d="M0 -'+(size/2-2)+' V'+(size/2-2)+' M-'+(size/2-2)+' 0 H'+(size/2-2)+'" stroke="#cdd2cb" stroke-width="1"/>'
+   +'<path d="M'+(-x).toFixed(1)+' '+(-y).toFixed(1)+' L'+x.toFixed(1)+' '+y.toFixed(1)+'" stroke="#1358a8" stroke-width="2.6"/>'
+   +'<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' l'+(Math.cos(a+2.5)*7).toFixed(1)+' '+(Math.sin(a+2.5)*7).toFixed(1)+' M'+x.toFixed(1)+' '+y.toFixed(1)+' l'+(Math.cos(a-2.5)*7).toFixed(1)+' '+(Math.sin(a-2.5)*7).toFixed(1)+'" stroke="#1358a8" stroke-width="2.6" fill="none"/>'
+   +'<text y="'+(size/2-6)+'" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="9" fill="#76839a">'+deg+'°</text></svg>';
+}
+function drawDetail(){
+  var z=ZONES[sel];
+  document.getElementById("dName").textContent=z.name;
+  document.getElementById("dNo").textContent="Area "+(z.n<10?"0":"")+z.n+(z.gale?" · gale warning":"");
+  document.getElementById("dBody").innerHTML=
+    (z.gale?'<p style="margin:0 0 11px"><span class="badge g">Gale warning in force</span></p>':'<p style="margin:0 0 11px"><span class="badge">No warning</span></p>')
+   +'<dl class="gauge"><div><dt>Mean wind</dt><dd>'+z.kt+' <small>kt</small></dd></div>'
+   +'<div><dt>Wave Hs</dt><dd>'+z.hs+' <small>m</small></dd></div>'
+   +'<div><dt>Sea state</dt><dd>'+seaCode(parseFloat(z.hs.split("–")[1]))+' <small>code</small></dd></div></dl>'
+   +rose(z.swd,84)
+   +'<dl class="rows"><div><dt>Wind</dt><dd>'+z.wind+'</dd></div>'
+   +'<div><dt>Sea</dt><dd>'+z.sea+'</dd></div>'
+   +'<div><dt>Visibility</dt><dd>'+z.vis+'</dd></div>'
+   +'<div><dt>Swell</dt><dd>'+z.swell+'</dd></div></dl>'
+   +'<p style="clear:both;margin:12px 0 0;font-size:13.5px;color:var(--ink-2);border-top:1.5px solid var(--ink);padding-top:10px">'+z.note+'</p>';
+}
+function seaCode(hs){
+  var lim=[0.1,0.5,1.25,2.5,4,6,9,14];
+  for(var i=0;i<lim.length;i++) if(hs<lim[i]) return i;
+  return 9;
+}
+zg.addEventListener("click",function(e){
+  var p=e.target.closest(".zone"); if(!p)return; sel=+p.dataset.i; drawZones(); drawDetail();
+});
+zg.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var p=e.target.closest(".zone"); if(!p)return; e.preventDefault(); sel=+p.dataset.i; drawZones(); drawDetail();
+  var n=zg.querySelector('.zone[data-i="'+sel+'"]'); if(n)n.focus();
+});
+drawZones(); drawDetail();
+
+/* ================= beaufort explorer ================= */
+var BEAU=[
+ {f:0,n:"Calm",kt:"less than 1 kt · 0–0.2 m/s",sea:"Sea like a mirror. The surface takes the colour of the sky exactly.",hs:0,mx:0,
+  eff:["Smoke rises vertically from the Harrow Quay chimneys.","No ripple anywhere on the water.","Radar returns from the sea surface fall to nothing."]},
+ {f:1,n:"Light air",kt:"1–3 kt · 0.3–1.5 m/s",sea:"Ripples with the appearance of scales, no foam crests.",hs:0.1,mx:0.1,
+  eff:["Direction shown by smoke drift, not by the wind vane.","Ripples form and die within a few metres.","Fog, if present, will not clear."]},
+ {f:2,n:"Light breeze",kt:"4–6 kt · 1.6–3.3 m/s",sea:"Small wavelets, short but pronounced. Crests glassy and do not break.",hs:0.2,mx:0.3,
+  eff:["Wind felt on the face; leaves rustle ashore.","The vane begins to answer the wind.","Steerage way for a dinghy under sail."]},
+ {f:3,n:"Gentle breeze",kt:"7–10 kt · 3.4–5.4 m/s",sea:"Large wavelets. Crests begin to break; scattered white horses.",hs:0.6,mx:1,
+  eff:["Light flags extended.","First white horses appear, perhaps one in twenty crests.","Pleasant working conditions on deck."]},
+ {f:4,n:"Moderate breeze",kt:"11–16 kt · 5.5–7.9 m/s",sea:"Small waves becoming longer. Fairly frequent white horses.",hs:1,mx:1.5,
+  eff:["Dust and loose paper raised on the quay.","Small boats begin to take spray over the bow.","Whitecaps on perhaps a third of the crests."]},
+ {f:5,n:"Fresh breeze",kt:"17–21 kt · 8.0–10.7 m/s",sea:"Moderate waves, taking a pronounced long form. Many white horses, some spray.",hs:2,mx:2.5,
+  eff:["Small trees in leaf begin to sway.","Reef down. Open boats should consider running for shelter.","Spray begins to be blown from the crests."]},
+ {f:6,n:"Strong breeze",kt:"22–27 kt · 10.8–13.8 m/s",sea:"Large waves begin to form. White foam crests everywhere, some spray.",hs:3,mx:4,
+  eff:["Umbrellas used with difficulty; telegraph wires whistle.","Small-craft warning displayed at the Cape Harrow mast.","Working on open deck becomes hazardous."]},
+ {f:7,n:"Near gale",kt:"28–33 kt · 13.9–17.1 m/s",sea:"Sea heaps up. White foam from breaking waves blows in streaks along the wind.",hs:4,mx:5.5,
+  eff:["Whole trees in motion; inconvenience walking against the wind.","Foam streaks clearly aligned with the wind direction.","Inshore fishing fleet returns to harbour."]},
+ {f:8,n:"Gale",kt:"34–40 kt · 17.2–20.7 m/s",sea:"Moderately high waves of greater length. Crests begin to break into spindrift. Foam in well-marked streaks.",hs:5.5,mx:7.5,
+  eff:["Twigs break from trees; progress on foot generally impeded.","Gale warning issued; harbour closed to vessels under 12 m.","Spindrift begins to reduce visibility at sea level."]},
+ {f:9,n:"Severe gale",kt:"41–47 kt · 20.8–24.4 m/s",sea:"High waves. Dense streaks of foam. Crests begin to topple, tumble and roll over. Spray may affect visibility.",hs:7,mx:10,
+  eff:["Slight structural damage ashore — slates and chimney pots.","Visibility at deck level falls below 1 n mile in spray.","The Coldrake bar becomes impassable on any state of tide."]},
+ {f:10,n:"Storm",kt:"48–55 kt · 24.5–28.4 m/s",sea:"Very high waves with long overhanging crests. The whole surface takes on a white appearance. Visibility affected.",hs:9,mx:12.5,
+  eff:["Trees uprooted; considerable structural damage.","The sea surface appears white with great patches of foam.","All bureau stations report hourly; the storm log is opened."]},
+ {f:11,n:"Violent storm",kt:"56–63 kt · 28.5–32.6 m/s",sea:"Exceptionally high waves. Small and medium ships lost to view behind the waves. Sea completely covered with foam patches.",hs:11.5,mx:16,
+  eff:["Widespread damage ashore; rarely experienced inland.","Wave crests blown into froth everywhere.","Edges of wave crests are blown into froth; visibility poor."]},
+ {f:12,n:"Hurricane force",kt:"64 kt and above · 32.7 m/s +",sea:"The air is filled with foam and spray. Sea completely white with driving spray. Visibility very seriously affected.",hs:14,mx:20,
+  eff:["Recorded twice at this bureau: 1953 and 1987.","No vessel may proceed; the sea is unmanageable.","The anemometer at Hask Island failed at 89 kt in 1987."]}
+];
+var bf=8;
+var bs=document.getElementById("bscale");
+bs.innerHTML=BEAU.map(function(b){
+  return '<button type="button" data-f="'+b.f+'" aria-pressed="'+(b.f===bf)+'">'+b.f+'<small>'+b.n.split(" ")[0]+'</small></button>';
+}).join("");
+bs.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  bf=+b.dataset.f;
+  [].forEach.call(bs.children,function(c){c.setAttribute("aria-pressed",String(+c.dataset.f===bf));});
+  drawBeau();
+});
+function drawBeau(){
+  var b=BEAU[bf];
+  document.getElementById("bName").textContent=b.n;
+  document.getElementById("bKt").textContent=b.kt;
+  document.getElementById("bSea").textContent=b.sea;
+  document.getElementById("bEff").innerHTML=b.eff.map(function(e){return "<li>"+e+"</li>";}).join("");
+  document.getElementById("bF").textContent=b.f;
+  document.getElementById("bH").textContent=b.hs.toFixed(1);
+  document.getElementById("bM").textContent=b.mx.toFixed(1);
+  document.getElementById("bC").textContent=seaCode(b.hs);
+}
+/* animated sea */
+var seaG=document.getElementById("seaG"), phase=0, running=true;
+function seaFrame(){
+  var b=BEAU[bf], f=bf, horizon=132;
+  var amp=Math.min(74,4+f*f*0.62), len=60+f*22, steep=0.18+f*0.055;
+  var d="M0 340 L0 "+(horizon+20)+" ", x, y, pts=[];
+  for(x=0;x<=620;x+=5){
+    var k=2*Math.PI/len;
+    y=horizon+34 + amp*0.5*Math.sin(k*x+phase)
+      + amp*0.28*Math.sin(k*1.87*x-phase*1.4+1.1)
+      + amp*0.16*Math.sin(k*3.1*x+phase*0.7+2.3);
+    y-=amp*steep*Math.pow(Math.abs(Math.sin(k*x*0.5+phase*0.5)),3)*2.2;
+    pts.push([x,y]);
+  }
+  d="M0 340 L"+pts.map(function(p){return p[0]+" "+p[1].toFixed(1);}).join(" L")+" L620 340 Z";
+  var g='<path d="'+d+'" fill="#20496b"/>';
+  // second, nearer wave train
+  var pts2=[];
+  for(x=0;x<=620;x+=5){
+    var k2=2*Math.PI/(len*0.7);
+    var y2=horizon+108 + amp*0.72*Math.sin(k2*x-phase*1.6+0.6)+amp*0.3*Math.sin(k2*2.3*x+phase*1.1);
+    pts2.push([x,y2]);
+  }
+  g+='<path d="M0 340 L'+pts2.map(function(p){return p[0]+" "+p[1].toFixed(1);}).join(" L")+' L620 340 Z" fill="#14314c"/>';
+  // whitecaps
+  if(f>=3){
+    var caps="",i;
+    for(i=0;i<pts.length-1;i++){
+      var slope=pts[i+1][1]-pts[i][1];
+      if(slope<-(0.9-f*0.035) && Math.random()<Math.min(0.55,0.05+f*0.045)){
+        var w=3+f*1.1;
+        caps+='<path d="M'+pts[i][0]+' '+pts[i][1].toFixed(1)+' q'+(w/2)+' -'+(2+f*0.5)+' '+w+' 1" stroke="#e8f1f5" stroke-width="'+(1.2+f*0.16)+'" fill="none" opacity=".9"/>';
+      }
+    }
+    for(i=0;i<pts2.length-1;i++){
+      var sl2=pts2[i+1][1]-pts2[i][1];
+      if(sl2<-(0.9-f*0.035) && Math.random()<Math.min(0.6,0.06+f*0.05)){
+        var w2=5+f*1.8;
+        caps+='<path d="M'+pts2[i][0]+' '+pts2[i][1].toFixed(1)+' q'+(w2/2)+' -'+(3+f*0.8)+' '+w2+' 2" stroke="#f2f8fa" stroke-width="'+(1.6+f*0.2)+'" fill="none"/>';
+      }
+    }
+    g+=caps;
+  }
+  // spindrift
+  if(f>=8){
+    var sp="";
+    for(var s=0;s<(f-7)*16;s++){
+      var sx=(s*53+phase*30)%620, sy=horizon+20+Math.random()*120;
+      sp+='<path d="M'+sx.toFixed(0)+' '+sy.toFixed(0)+' l'+(10+f).toFixed(0)+' '+(2+Math.random()*3).toFixed(1)+'" stroke="#cfe0e8" stroke-width="1" opacity="'+(0.18+f*0.03).toFixed(2)+'"/>';
+    }
+    g+=sp;
+  }
+  // horizon + scale vessel
+  g+='<path d="M0 '+(horizon+20)+' H620" stroke="#8fa6b8" stroke-width="1" opacity=".5"/>';
+  var vx=330, vy=horizon+34+amp*0.5*Math.sin(2*Math.PI/len*vx+phase)+amp*0.28*Math.sin(2*Math.PI/len*1.87*vx-phase*1.4+1.1);
+  var heel=(Math.sin(phase*1.3)*Math.min(26,f*2.6)).toFixed(1);
+  g+='<g transform="translate('+vx+','+(vy-4).toFixed(1)+') rotate('+heel+')">'
+   +'<path d="M-26 0 L26 0 L20 9 L-20 9 Z" fill="#0b1a2c" stroke="#e8f1f5" stroke-width="1.4"/>'
+   +'<path d="M-10 0 L-10 -11 L8 -11 L8 0 Z" fill="#0b1a2c" stroke="#e8f1f5" stroke-width="1.4"/>'
+   +'<path d="M-2 -11 V-26" stroke="#e8f1f5" stroke-width="1.4"/>'
+   +'</g>';
+  g+='<text x="16" y="26" font-family="Archivo, sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#9db3c4">SEA STATE — FORCE '+f+'</text>';
+  g+='<text x="16" y="44" font-family="Roboto Mono, monospace" font-size="10.5" fill="#7f96a8">PROBABLE Hs '+BEAU[bf].hs.toFixed(1)+' m · 9 m VESSEL SHOWN FOR SCALE</text>';
+  seaG.innerHTML=g;
+}
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var seaRaf=0,lastT=0;
+function seaLoop(ts){
+  if(!running){seaRaf=0;return;}
+  if(ts-lastT>62){ lastT=ts; phase+=0.11+bf*0.012; seaFrame(); }
+  seaRaf=requestAnimationFrame(seaLoop);
+}
+var seaBox=document.querySelector(".seabox");
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(en){
+    running=en[0].isIntersecting && !reduce && !document.hidden;
+    if(running && !seaRaf) seaRaf=requestAnimationFrame(seaLoop);
+  },{threshold:0.05}).observe(seaBox);
+}else if(!reduce){ seaRaf=requestAnimationFrame(seaLoop); }
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){ running=false; if(seaRaf)cancelAnimationFrame(seaRaf); seaRaf=0; }
+  else if(!reduce){ running=true; if(!seaRaf) seaRaf=requestAnimationFrame(seaLoop); }
+});
+drawBeau(); seaFrame();
+
+/* ================= tides ================= */
+/* h(t) = Z0 + M2 + S2-ish + diurnal, t in minutes from 0000 UTC 11 Sep */
+var Z0=3.05, A_M2=2.28, T_M2=12.4206*60, PH_M2=-96;
+var A_S2=0.62, T_S2=12*60, PH_S2=-40;
+var A_K1=0.24, T_K1=23.9345*60, PH_K1=180;
+function tideH(m){
+  return Z0
+   + A_M2*Math.cos(2*Math.PI*(m-PH_M2)/T_M2)
+   + A_S2*Math.cos(2*Math.PI*(m-PH_S2)/T_S2)
+   + A_K1*Math.cos(2*Math.PI*(m-PH_K1)/T_K1);
+}
+function tideRate(m){ return (tideH(m+15)-tideH(m-15))/0.5; } // m per hour
+var TW=820, TH=300, PAD_L=44, PAD_R=12, PAD_T=16, PAD_B=46, MINS=4320; // 3 days
+function tx(m){ return PAD_L + m/MINS*(TW-PAD_L-PAD_R); }
+function ty(h){ var lo=0, hi=6.4; return TH-PAD_B - (h-lo)/(hi-lo)*(TH-PAD_T-PAD_B); }
+var extremes=[];
+(function findExtremes(){
+  var prev=tideH(1)-tideH(0), m;
+  for(m=1;m<MINS;m++){
+    var d=tideH(m+1)-tideH(m);
+    if(prev>0&&d<=0) extremes.push({m:m,h:tideH(m),hw:true});
+    if(prev<0&&d>=0) extremes.push({m:m,h:tideH(m),hw:false});
+    prev=d;
+  }
+})();
+var curM=360;
+var tideG=document.getElementById("tideG"), tsvg=document.getElementById("tide");
+function drawTide(){
+  var g='',m,i;
+  // grid
+  for(i=0;i<=7;i++){
+    var h=i*0.8+0.0, yy=ty(i);
+    g+='<path d="M'+PAD_L+' '+ty(i).toFixed(1)+' H'+(TW-PAD_R)+'" stroke="'+(i===0?"#132440":"#dfe1da")+'" stroke-width="'+(i===0?1.4:0.8)+'"/>';
+    g+='<text x="'+(PAD_L-6)+'" y="'+(ty(i)+3.5).toFixed(1)+'" text-anchor="end" font-family="Roboto Mono, monospace" font-size="9.5" fill="#76839a">'+i+'.0</text>';
+  }
+  for(i=0;i<=MINS;i+=360){
+    var hr=(i/60)%24;
+    g+='<path d="M'+tx(i).toFixed(1)+' '+PAD_T+' V'+(TH-PAD_B)+'" stroke="'+(hr===0?"#a9b0a6":"#e8eae4")+'" stroke-width="'+(hr===0?1.2:0.8)+'"/>';
+    g+='<text x="'+tx(i).toFixed(1)+'" y="'+(TH-PAD_B+15)+'" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="9.5" fill="#76839a">'+(hr<10?"0":"")+hr+'</text>';
+  }
+  ["Thu 11","Fri 12","Sat 13"].forEach(function(d,k){
+    g+='<text x="'+tx(k*1440+720).toFixed(1)+'" y="'+(TH-10)+'" text-anchor="middle" font-family="Archivo, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#3d4d68">'+d.toUpperCase()+' SEP</text>';
+  });
+  // curve
+  var d="M";
+  for(m=0;m<=MINS;m+=10){ d+=(m?" L":"")+tx(m).toFixed(1)+" "+ty(tideH(m)).toFixed(1); }
+  g+='<path d="'+d+'" fill="none" stroke="#1358a8" stroke-width="2.4"/>';
+  // filled water body
+  g+='<path d="'+d+' L'+tx(MINS).toFixed(1)+' '+ty(0)+' L'+PAD_L+' '+ty(0)+' Z" fill="#1358a8" fill-opacity=".12"/>';
+  // bar sill line
+  g+='<path d="M'+PAD_L+' '+ty(2.1).toFixed(1)+' H'+(TW-PAD_R)+'" stroke="#c8102e" stroke-width="1.2" stroke-dasharray="6 4"/>';
+  g+='<text x="'+(TW-PAD_R-4)+'" y="'+(ty(2.1)-5).toFixed(1)+'" text-anchor="end" font-family="Archivo, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#c8102e">FERRY LIMIT OVER COLDRAKE BAR 2.10 m</text>';
+  // extremes
+  extremes.forEach(function(e){
+    g+='<circle cx="'+tx(e.m).toFixed(1)+'" cy="'+ty(e.h).toFixed(1)+'" r="3" fill="'+(e.hw?"#c8102e":"#132440")+'"/>';
+  });
+  // cursor
+  g+='<path d="M'+tx(curM).toFixed(1)+' '+PAD_T+' V'+(TH-PAD_B)+'" stroke="#b8761a" stroke-width="2"/>';
+  g+='<circle cx="'+tx(curM).toFixed(1)+'" cy="'+ty(tideH(curM)).toFixed(1)+'" r="6.5" fill="#b8761a" stroke="#f7f7f4" stroke-width="2"/>';
+  var lab=tideH(curM).toFixed(2)+" m";
+  var lx=Math.min(TW-PAD_R-54,Math.max(PAD_L+4,tx(curM)-26));
+  g+='<rect x="'+lx.toFixed(1)+'" y="'+(PAD_T+2)+'" width="54" height="19" fill="#b8761a"/>'
+   +'<text x="'+(lx+27).toFixed(1)+'" y="'+(PAD_T+15.5)+'" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#fff">'+lab+'</text>';
+  tideG.innerHTML=g;
+  readTide();
+}
+function clock(m){
+  var t=Math.round(m)%1440, hh=Math.floor(t/60), mm=t%60;
+  return (hh<10?"0":"")+hh+(mm<10?"0":"")+mm;
+}
+function dayOf(m){ return ["Thu 11","Fri 12","Sat 13"][Math.floor(m/1440)]||"Sat 13"; }
+function readTide(){
+  var h=tideH(curM), r=tideRate(curM);
+  document.getElementById("tH").textContent=h.toFixed(2)+" m";
+  document.getElementById("tC").textContent=clock(curM)+" "+dayOf(curM).split(" ")[0];
+  document.getElementById("tS").textContent=r>0.03?"Flooding":(r<-0.03?"Ebbing":"Slack");
+  document.getElementById("tR").textContent=(r>=0?"+":"")+r.toFixed(2)+" m/h";
+  var dep=h+0.9;
+  document.getElementById("tB").textContent=dep.toFixed(2)+" m";
+  document.getElementById("tB").style.color = h<2.1 ? "#c8102e" : "#132440";
+  var rows=document.querySelectorAll("#ttb tr");
+  [].forEach.call(rows,function(tr){ tr.classList.toggle("cur", Math.abs(+tr.dataset.m-curM)<40); });
+}
+document.getElementById("ttb").innerHTML=extremes.map(function(e){
+  return '<tr class="'+(e.hw?"hw":"")+'" data-m="'+e.m+'"><td class="d">'+dayOf(e.m)+'</td><td>'+clock(e.m)+'</td>'
+   +'<td class="d" style="color:'+(e.hw?"#c8102e":"#132440")+'">'+(e.hw?"HW":"LW")+'</td><td>'+e.h.toFixed(2)+'</td></tr>';
+}).join("");
+document.getElementById("ttb").addEventListener("click",function(e){
+  var tr=e.target.closest("tr"); if(!tr)return;
+  curM=+tr.dataset.m; document.getElementById("tsl").value=curM; drawTide();
+});
+var sl=document.getElementById("tsl");
+sl.addEventListener("input",function(){ curM=+sl.value; drawTide(); });
+document.getElementById("tnow").addEventListener("click",function(){ curM=360; sl.value=360; drawTide(); });
+function scrub(e){
+  var r=tsvg.getBoundingClientRect();
+  var cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  var px=cx/r.width*TW;
+  var m=(px-PAD_L)/(TW-PAD_L-PAD_R)*MINS;
+  curM=Math.max(0,Math.min(MINS,Math.round(m/5)*5));
+  sl.value=curM; drawTide();
+}
+var dragging=false;
+tsvg.addEventListener("pointerdown",function(e){ dragging=true; tsvg.setPointerCapture(e.pointerId); scrub(e); });
+tsvg.addEventListener("pointermove",function(e){ if(dragging){e.preventDefault();scrub(e);} });
+tsvg.addEventListener("pointerup",function(){ dragging=false; });
+tsvg.addEventListener("pointercancel",function(){ dragging=false; });
+tsvg.addEventListener("keydown",function(e){
+  var st=e.shiftKey?60:5;
+  if(e.key==="ArrowLeft"){curM=Math.max(0,curM-st);} else if(e.key==="ArrowRight"){curM=Math.min(MINS,curM+st);} else return;
+  e.preventDefault(); sl.value=curM; drawTide();
+});
+drawTide();
+})();
+</script>
+</body>
+</html>

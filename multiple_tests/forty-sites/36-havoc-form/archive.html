@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAVOC/FORM — ARCHIVE 01–08</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --con:#e7e5e0; --blk:#000; --volt:#d9ff00; --alarm:#ff4a00;
+  --grot:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"Space Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--blk);color:var(--con);font-family:var(--grot);font-size:15px;line-height:1.45;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+
+nav.top{position:sticky;top:0;z-index:60;background:var(--blk);color:var(--con);border-bottom:3px solid var(--volt)}
+nav.top .in{display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:20px;padding:13px 20px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--volt)}
+nav.top ul{list-style:none;display:flex;margin:0;padding:0;flex-wrap:wrap}
+nav.top ul a{display:block;padding:15px 18px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-left:1px solid #242424}
+nav.top ul a:hover{background:#161616;color:var(--volt)}
+nav.top ul a[aria-current="page"]{background:var(--volt);color:#000}
+
+.head{padding:40px 0 26px;border-bottom:1px solid #222}
+.head h1{font-weight:900;letter-spacing:-.055em;line-height:.82;text-transform:uppercase;margin:0;font-size:clamp(46px,13vw,190px)}
+.head h1 span{color:var(--alarm)}
+.head p{max-width:60ch;color:#9a9a97;font-family:var(--mono);font-size:13px;line-height:1.7;margin:16px 0 0}
+
+.filters{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:18px 0;border-bottom:1px solid #222;position:sticky;top:51px;background:#000;z-index:40}
+.fgroup{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.fgroup .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#6f6f6f;margin-right:12px}
+.fgroup button{background:transparent;border:1px solid #333;color:#c9c9c6;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;cursor:pointer;margin:0 -1px 0 0}
+.fgroup button:hover{border-color:var(--volt);color:var(--volt)}
+.fgroup button[aria-pressed="true"]{background:var(--volt);color:#000;border-color:var(--volt);font-weight:700}
+.count{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:#6f6f6f;letter-spacing:.1em}
+
+.split{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:34px;padding:30px 0 70px;align-items:start}
+.heroshoe{position:sticky;top:118px}
+.heroshoe .frame{border:3px solid var(--volt);background:#0b0b0b;padding:10px 6px 0;position:relative;overflow:hidden}
+.heroshoe svg{display:block;width:100%;height:auto}
+.heroshoe .tag{position:absolute;left:0;top:0;background:var(--volt);color:#000;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.18em;padding:5px 10px;text-transform:uppercase;font-weight:700}
+.heroshoe .cw{padding:14px 2px 0}
+.heroshoe .cw h2{font-size:clamp(22px,3.4vw,34px);font-weight:900;letter-spacing:-.04em;text-transform:uppercase;margin:0;line-height:.9}
+.heroshoe .cw p{font-family:var(--mono);font-size:12px;color:#8f8f8c;margin:8px 0 0;line-height:1.7}
+.swatches{display:flex;gap:0;margin-top:12px;border:1px solid #2a2a2a}
+.swatches i{flex:1;height:26px;display:block}
+
+.rows{border-top:1px solid #222}
+.drow{display:grid;grid-template-columns:78px minmax(0,1fr) 132px 150px;gap:16px;align-items:center;
+  border-bottom:1px solid #222;padding:16px 8px;cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;
+  width:100%;text-align:left;color:inherit;font:inherit}
+.drow:hover,.drow[aria-expanded="true"]{background:#0f0f0f}
+.drow:hover .no,.drow[aria-expanded="true"] .no{color:var(--alarm)}
+.drow .no{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.04em;color:#3d3d3a;line-height:1}
+.drow .no small{display:block;font-size:10px;letter-spacing:.18em;color:#6f6f6f;font-weight:400;margin-top:5px}
+.drow h3{margin:0;font-size:clamp(18px,2.6vw,27px);font-weight:900;letter-spacing:-.035em;text-transform:uppercase;line-height:1}
+.drow .sil{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7f7f7c;margin-top:5px;display:block}
+.drow .spark{width:132px;height:40px;display:block}
+.drow .idx{text-align:right;font-family:var(--mono)}
+.drow .idx b{font-size:22px;font-weight:700;letter-spacing:-.02em;display:block}
+.drow .idx b.up{color:var(--volt)}.drow .idx b.dn{color:var(--alarm)}
+.drow .idx span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6f6f6f}
+.detail{border-bottom:1px solid #222;background:#080808;padding:0 8px}
+.detail .in{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px;padding:22px 0 30px}
+.detail h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--volt);margin:0 0 10px}
+.chartbox{border:1px solid #242424;background:#0d0d0d;overflow-x:auto}
+.chartbox svg{display:block;width:100%;min-width:420px;height:auto}
+.facts{font-family:var(--mono);font-size:12px}
+.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #262626;padding:7px 0}
+.facts dt{color:#6f6f6f;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px;padding-top:2px}
+.facts dd{margin:0;color:var(--con)}
+.note{font-family:var(--grot);font-size:14px;color:#a3a3a0;line-height:1.6;margin:14px 0 0}
+.empty{padding:60px 10px;text-align:center;border-bottom:1px solid #222}
+.empty .big{font-size:clamp(28px,6vw,62px);font-weight:900;letter-spacing:-.05em;text-transform:uppercase;color:#222}
+.empty p{font-family:var(--mono);font-size:12px;color:#6f6f6f;letter-spacing:.12em;text-transform:uppercase;margin:10px 0 0}
+
+footer{border-top:3px solid var(--volt);color:#6f6f6f;padding:34px 0 50px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+footer a{color:#b9b9b6;text-decoration:none}footer a:hover{color:var(--volt)}
+
+@media (max-width:1000px){
+  .split{grid-template-columns:1fr}
+  .heroshoe{position:static}
+  .detail .in{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .drow{grid-template-columns:56px minmax(0,1fr) 110px;row-gap:10px}
+  .drow .idx{grid-column:2/4;text-align:left;display:flex;gap:10px;align-items:baseline}
+  .drow .idx b{display:inline}
+  .filters{position:static}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Primary"><div class="wrap"><div class="in">
+  <a class="logo" href="index.html">HAVOC<b>/</b>FORM</a>
+  <ul>
+    <li><a href="index.html">Drop 09</a></li>
+    <li><a href="archive.html" aria-current="page">Archive</a></li>
+    <li><a href="customizer.html">Builder</a></li>
+    <li><a href="raffle.html">Raffle</a></li>
+  </ul>
+</div></div></nav>
+
+<header class="head"><div class="wrap">
+  <h1>ARCHIVE<br><span>01—08</span></h1>
+  <p>Eight drops, five years, 21 400 pairs. Resale index is our own: 100 = retail on the day of release, tracked across the
+     twenty-four months after each drop from public sales data we scrape and publish in full. Hover a drop to throw its
+     colourway onto the shoe.</p>
+</div></header>
+
+<div class="filters"><div class="wrap" style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+  <div class="fgroup" role="group" aria-label="Filter by year">
+    <span class="lbl">Year</span>
+    <button type="button" data-y="all" aria-pressed="true">All</button>
+    <button type="button" data-y="2021" aria-pressed="false">2021</button>
+    <button type="button" data-y="2022" aria-pressed="false">2022</button>
+    <button type="button" data-y="2023" aria-pressed="false">2023</button>
+    <button type="button" data-y="2024" aria-pressed="false">2024</button>
+    <button type="button" data-y="2025" aria-pressed="false">2025</button>
+    <button type="button" data-y="2026" aria-pressed="false">2026</button>
+  </div>
+  <div class="fgroup" role="group" aria-label="Filter by silhouette">
+    <span class="lbl">Silhouette</span>
+    <button type="button" data-s="all" aria-pressed="true">All</button>
+    <button type="button" data-s="Meridian Runner" aria-pressed="false">Meridian</button>
+    <button type="button" data-s="Havoc Low" aria-pressed="false">Havoc Low</button>
+    <button type="button" data-s="Form 90" aria-pressed="false">Form 90</button>
+    <button type="button" data-s="Bracket Trainer" aria-pressed="false">Bracket</button>
+  </div>
+  <span class="count" id="count">8 drops</span>
+</div></div>
+
+<main class="wrap">
+<div class="split">
+  <div class="heroshoe">
+    <div class="frame">
+      <span class="tag" id="heroTag">DROP 09 — STOCK</span>
+      <svg viewBox="0 0 660 300" role="img" aria-label="Side profile of the shoe, recoloured to the hovered drop">
+        <defs>
+          <pattern id="meshp" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3.5" cy="3.5" r="1.25" fill="#000" opacity=".2"/>
+          </pattern>
+          <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g id="shoe" style="transition:none">
+          <path id="p-outsole" d="M48,232 C34,238 36,252 56,254 L548,254 C578,254 596,242 598,222 L572,216 C568,232 556,240 538,240 L68,240 C54,240 46,238 48,232 Z" fill="#111"/>
+          <path d="M76,240 v14M124,240 v14M172,240 v14M220,241 v13M268,241 v13M316,241 v13M364,241 v13M412,241 v13M460,241 v13M508,241 v13" stroke="#3a3a3a" stroke-width="3"/>
+          <path id="p-midsole" d="M44,230 C40,214 52,202 70,198 L180,184 L340,178 L470,184 L560,196 C584,200 598,210 598,222 L572,216 C568,232 556,240 538,240 L68,240 C52,240 44,238 44,230 Z" fill="#f2f0eb" stroke="#000" stroke-width="2"/>
+          <path id="p-quarter" d="M306,145 L412,132 L452,120 L466,186 L312,178 Z" fill="#1b1b1b"/>
+          <path id="p-vamp" d="M166,168 L250,152 L306,145 L312,178 L180,186 Z" fill="#2a2a28"/>
+          <path d="M166,168 L250,152 L306,145 L312,178 L180,186 Z" fill="url(#meshp)"/>
+          <path id="p-toecap" d="M64,199 C58,174 76,156 104,146 L152,134 L176,186 L80,197 Z" fill="#d9ff00"/>
+          <path id="p-flash" d="M212,180 L218,162 C300,154 378,130 450,100 L462,132 C382,168 298,182 216,180 Z" fill="#ff4a00"/>
+          <path id="p-eyestay" d="M152,132 L240,118 L330,109 L410,101 L452,94 L452,120 L412,132 L336,142 L250,152 L166,168 Z" fill="#141414"/>
+          <path id="p-collar" d="M440,112 C452,92 480,74 520,66 L566,66 C582,72 590,84 592,100 L566,92 C520,88 480,98 458,122 Z" fill="#343430"/>
+          <path id="p-heel" d="M452,120 L470,104 L520,90 L570,92 L590,120 L592,170 L584,196 L560,196 L466,186 Z" fill="#0f0f0f"/>
+          <path id="p-lace" d="M176,137 L238,154 M188,163 L227,129 M227,129 L288,145 M238,154 L278,121 M278,121 L338,137 M288,145 L328,113 M328,113 L388,128 M338,137 L379,105 M379,105 L438,119 M388,128 L430,97 M430,97 L452,84 M438,119 L460,104"
+             fill="none" stroke="#f4f2ed" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M44,230 C40,214 52,202 70,198 L180,184 L340,178 L470,184 L560,196 C584,200 598,210 598,222 L572,216 C568,232 556,240 538,240 L68,240 C52,240 44,238 44,230 Z" fill="url(#gl)"/>
+          <text id="heelNo" x="500" y="160" font-family="Archivo, sans-serif" font-weight="900" font-size="19" fill="#d9ff00" letter-spacing="-1">09</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cw">
+      <h2 id="cwName">MERIDIAN RUNNER / STOCK</h2>
+      <p id="cwMeta">Hover any drop in the list to load its colourway. Drop 09 is shown in its stock finish until then.</p>
+      <div class="swatches" id="cwSw"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="rows" id="rows"></div>
+    <p class="mono" style="color:#6f6f6f;font-size:11.5px;letter-spacing:.1em;margin-top:18px;line-height:1.8">
+      INDEX 100 = RETAIL ON RELEASE DAY. SERIES RUNS 24 MONTHS FROM DROP. CLICK A ROW FOR THE FULL CURVE.<br>
+      ALL FIGURES ARE INVENTED FOR THIS FICTIONAL LABEL.</p>
+  </div>
+</div>
+</main>
+
+<footer><div class="wrap">
+  HAVOC/FORM &middot; ARCHIVE &middot; <a href="index.html">DROP 09</a> &middot; <a href="customizer.html">BUILDER</a> &middot; <a href="raffle.html">RAFFLE</a> &middot; A FICTIONAL LABEL
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+
+var DROPS = [
+ {no:"01", year:2021, name:"CONCRETE PSALM", sil:"Form 90", retail:150, pairs:1200,
+  cw:{toecap:"#cfc9bd", vamp:"#b8b1a4", quarter:"#2b2b2b", flash:"#ff4a00", eyestay:"#1a1a1a", collar:"#3a3a38",
+      heel:"#111", midsole:"#e9e6df", outsole:"#1a1a1a", lace:"#ff4a00"},
+  series:[100,104,118,141,160,172,181,186,190,193,196,198],
+  note:"The first drop and the only one that sold slowly. It took eleven days to clear 1200 pairs; it has not been under retail since the spring of 2022."},
+ {no:"02", year:2022, name:"VOLT DUSK", sil:"Havoc Low", retail:165, pairs:1800,
+  cw:{toecap:"#d9ff00", vamp:"#1d1d1b", quarter:"#121212", flash:"#d9ff00", eyestay:"#0a0a0a", collar:"#2a2a26",
+      heel:"#0a0a0a", midsole:"#111111", outsole:"#050505", lace:"#d9ff00"},
+  series:[100,131,168,204,229,241,236,228,221,214,209,206],
+  note:"Peaked at 241 in month six and has bled quietly ever since. Still the colourway people mean when they say they want a HAVOC/FORM."},
+ {no:"03", year:2022, name:"ALARM STATE", sil:"Meridian Runner", retail:175, pairs:2400,
+  cw:{toecap:"#ff4a00", vamp:"#ff4a00", quarter:"#e7e5e0", flash:"#000000", eyestay:"#1a1a1a", collar:"#e7e5e0",
+      heel:"#ff4a00", midsole:"#f4f2ed", outsole:"#111111", lace:"#000000"},
+  series:[100,112,124,131,127,119,113,110,108,109,112,116],
+  note:"Overproduced on purpose, as an experiment in whether we could kill our own resale market. We could. Then it recovered anyway."},
+ {no:"04", year:2023, name:"KILN BLACK", sil:"Form 90", retail:180, pairs:2000,
+  cw:{toecap:"#181613", vamp:"#221f1a", quarter:"#2b271f", flash:"#6b4f23", eyestay:"#111", collar:"#332e25",
+      heel:"#141414", midsole:"#9c8e77", outsole:"#0d0d0d", lace:"#6b4f23"},
+  series:[100,108,116,127,138,151,163,170,176,179,181,184],
+  note:"Suede, gum, and nothing else. The slowest, steadiest climber in the archive and the pair we still wear."},
+ {no:"05", year:2023, name:"WHITE NOISE", sil:"Bracket Trainer", retail:170, pairs:3200,
+  cw:{toecap:"#f4f2ed", vamp:"#e7e5e0", quarter:"#dedbd5", flash:"#c9c6bd", eyestay:"#f4f2ed", collar:"#e7e5e0",
+      heel:"#dedbd5", midsole:"#ffffff", outsole:"#cfccc4", lace:"#ffffff"},
+  series:[100,103,101,96,92,89,87,88,91,94,97,99],
+  note:"An all-white trainer in a year of all-white trainers. It sat under retail for fourteen months. We are not embarrassed; somebody has to make the quiet one."},
+ {no:"06", year:2024, name:"SIGNAL FLARE", sil:"Meridian Runner", retail:185, pairs:2600,
+  cw:{toecap:"#ff2d00", vamp:"#111111", quarter:"#1a1a1a", flash:"#d9ff00", eyestay:"#000000", collar:"#242424",
+      heel:"#ff2d00", midsole:"#101010", outsole:"#000000", lace:"#d9ff00"},
+  series:[100,148,193,226,247,258,262,255,249,244,241,239],
+  note:"Gone in ninety-one seconds. Highest index in the archive and the drop that broke our checkout, which is why everything since has been a raffle."},
+ {no:"07", year:2025, name:"MOSS PROTOCOL", sil:"Havoc Low", retail:190, pairs:2400,
+  cw:{toecap:"#4a5d3a", vamp:"#33422a", quarter:"#232c1d", flash:"#c9d98a", eyestay:"#1a2015", collar:"#3e4d31",
+      heel:"#1a2015", midsole:"#d8d4c4", outsole:"#20261a", lace:"#c9d98a"},
+  series:[100,118,134,146,152,155,153,150,148,147,146,146],
+  note:"Ripstop upper, reflective heel tab. Flattened out at 146 and has not moved in nine months, which is the healthiest thing in this table."},
+ {no:"08", year:2026, name:"BLEACH RIOT", sil:"Bracket Trainer", retail:190, pairs:3800,
+  cw:{toecap:"#e7e5e0", vamp:"#d9ff00", quarter:"#e7e5e0", flash:"#ff4a00", eyestay:"#1a1a1a", collar:"#d9ff00",
+      heel:"#e7e5e0", midsole:"#f4f2ed", outsole:"#1a1a1a", lace:"#ff4a00"},
+  series:[100,121,139,150,157,161,163,164,162,161,160,160],
+  note:"The largest run we have ever put out and it still cleared in under four minutes. Drop 09 is deliberately smaller."}
+];
+
+var MONTHS = [0,2,4,6,8,10,12,14,16,18,20,22];
+var fy = "all", fs = "all", openNo = null, hoverLock = null;
+
+/* ---------- hero shoe ---------- */
+var STOCK = {toecap:"#d9ff00", vamp:"#2a2a28", quarter:"#1b1b1b", flash:"#ff4a00", eyestay:"#141414",
+  collar:"#343430", heel:"#0f0f0f", midsole:"#f2f0eb", outsole:"#111111", lace:"#f4f2ed"};
+function paintShoe(cw, label, meta, no){
+  Object.keys(cw).forEach(function(k){
+    var el = document.getElementById("p-" + k);
+    if (!el) return;
+    if (k === "lace") el.setAttribute("stroke", cw[k]);
+    else el.setAttribute("fill", cw[k]);
+  });
+  document.getElementById("heroTag").textContent = label;
+  document.getElementById("cwName").textContent = meta.name;
+  document.getElementById("cwMeta").textContent = meta.sub;
+  document.getElementById("heelNo").textContent = no;
+  document.getElementById("heelNo").setAttribute("fill", contrastOn(cw.heel));
+  var sw = ["toecap","vamp","quarter","flash","collar","midsole","outsole","lace"];
+  document.getElementById("cwSw").innerHTML = sw.map(function(k){
+    return '<i style="background:'+cw[k]+'" title="'+k+'"></i>';
+  }).join("");
+}
+function contrastOn(hex){
+  var n = parseInt(hex.replace("#",""),16);
+  var l = (0.2126*((n>>16)&255) + 0.7152*((n>>8)&255) + 0.0722*(n&255))/255;
+  return l > 0.5 ? "#000000" : "#d9ff00";
+}
+function resetShoe(){
+  paintShoe(STOCK, "DROP 09 — STOCK",
+    {name:"MERIDIAN RUNNER / STOCK",
+     sub:"Hover any drop in the list to load its colourway. Drop 09 is shown in its stock finish until then."}, "09");
+}
+
+/* ---------- charts ---------- */
+function spark(series){
+  var w = 132, h = 40, mn = Math.min.apply(null, series), mx = Math.max.apply(null, series);
+  var rng = Math.max(12, mx - mn);
+  var pts = series.map(function(v,i){
+    var x = (i/(series.length-1))*(w-4)+2;
+    var y = h-4 - ((v-mn)/rng)*(h-10);
+    return x.toFixed(1)+","+y.toFixed(1);
+  }).join(" ");
+  var up = series[series.length-1] >= series[0];
+  var col = up ? "#d9ff00" : "#ff4a00";
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'
+    + '<line x1="2" y1="'+(h-4-((100-mn)/rng)*(h-10)).toFixed(1)+'" x2="'+(w-2)+'" y2="'+(h-4-((100-mn)/rng)*(h-10)).toFixed(1)+'" stroke="#3a3a3a" stroke-dasharray="3 3" stroke-width="1"/>'
+    + '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2"/></svg>';
+}
+function bigChart(d){
+  var w = 620, h = 260, L = 46, R = 14, Tp = 18, B = 34;
+  var s = d.series;
+  var mn = Math.min.apply(null, s), mx = Math.max.apply(null, s);
+  var lo = Math.floor((Math.min(mn,100)-10)/20)*20, hi = Math.ceil((Math.max(mx,100)+10)/20)*20;
+  function X(i){ return L + (i/(s.length-1))*(w-L-R); }
+  function Y(v){ return Tp + (1-(v-lo)/(hi-lo))*(h-Tp-B); }
+  var out = '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Resale index for drop '+d.no+' over twenty-four months">';
+  out += '<rect width="'+w+'" height="'+h+'" fill="#0d0d0d"/>';
+  for (var g=lo; g<=hi; g+=20){
+    out += '<line x1="'+L+'" y1="'+Y(g).toFixed(1)+'" x2="'+(w-R)+'" y2="'+Y(g).toFixed(1)+'" stroke="'+(g===100?"#4a4a4a":"#1e1e1e")+'" stroke-width="1"'+(g===100?' stroke-dasharray="5 4"':'')+'/>';
+    out += '<text x="'+(L-8)+'" y="'+(Y(g)+4).toFixed(1)+'" text-anchor="end" font-family="Space Mono, monospace" font-size="10" fill="#6f6f6f">'+g+'</text>';
+  }
+  out += '<text x="'+(L-8)+'" y="'+(Y(100)-8).toFixed(1)+'" text-anchor="end" font-family="Space Mono, monospace" font-size="9" fill="#8a8a8a">RETAIL</text>';
+  var pts = s.map(function(v,i){ return X(i).toFixed(1)+","+Y(v).toFixed(1); }).join(" ");
+  var up = s[s.length-1] >= 100;
+  var col = up ? "#d9ff00" : "#ff4a00";
+  out += '<polyline points="'+pts+' '+X(s.length-1).toFixed(1)+','+Y(lo).toFixed(1)+' '+X(0).toFixed(1)+','+Y(lo).toFixed(1)+'" fill="'+col+'" opacity=".10"/>';
+  out += '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.6"/>';
+  s.forEach(function(v,i){
+    out += '<rect x="'+(X(i)-3).toFixed(1)+'" y="'+(Y(v)-3).toFixed(1)+'" width="6" height="6" fill="'+col+'"/>';
+    if (i % 2 === 0)
+      out += '<text x="'+X(i).toFixed(1)+'" y="'+(h-12)+'" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" fill="#6f6f6f">M'+MONTHS[i]+'</text>';
+  });
+  var peak = Math.max.apply(null, s), pi = s.indexOf(peak);
+  out += '<line x1="'+X(pi).toFixed(1)+'" y1="'+Y(peak).toFixed(1)+'" x2="'+X(pi).toFixed(1)+'" y2="'+Tp+'" stroke="#4a4a4a" stroke-width="1"/>';
+  out += '<text x="'+X(pi).toFixed(1)+'" y="'+(Tp-4)+'" text-anchor="middle" font-family="Space Mono, monospace" font-size="10" fill="#c9c9c6">PEAK '+peak+'</text>';
+  out += '</svg>';
+  return out;
+}
+
+/* ---------- rows ---------- */
+var rowsEl = document.getElementById("rows");
+function visible(){
+  return DROPS.filter(function(d){
+    return (fy === "all" || String(d.year) === fy) && (fs === "all" || d.sil === fs);
+  });
+}
+function render(){
+  var list = visible();
+  document.getElementById("count").textContent = list.length + (list.length === 1 ? " drop" : " drops")
+    + (fy === "all" && fs === "all" ? "" : " of " + DROPS.length);
+  if (!list.length){
+    rowsEl.innerHTML = '<div class="empty"><div class="big">NOTHING<br>THAT YEAR</div>'
+      + '<p>No drop matches that combination. We did not make a Form 90 in 2026 and we are not going to pretend we did.</p></div>';
+    return;
+  }
+  var html = "";
+  list.forEach(function(d){
+    var last = d.series[d.series.length-1];
+    var open = openNo === d.no;
+    html += '<button type="button" class="drow" data-no="'+d.no+'" aria-expanded="'+open+'">'
+      + '<span class="no">'+d.no+'<small>'+d.year+'</small></span>'
+      + '<span><h3>'+d.name+'</h3><span class="sil">'+d.sil+' &middot; '+d.pairs.toLocaleString()+' pairs &middot; USD '+d.retail+'</span></span>'
+      + spark(d.series)
+      + '<span class="idx"><b class="'+(last>=100?"up":"dn")+'">'+last+'</b><span>Index &middot; '
+      + (last>=100 ? "+" : "") + (last-100) + ' vs retail</span></span>'
+      + '</button>';
+    if (open){
+      html += '<div class="detail"><div class="in">'
+        + '<div><h4>Resale index, 24 months from release</h4><div class="chartbox">'+bigChart(d)+'</div>'
+        + '<p class="note">'+d.note+'</p></div>'
+        + '<div><h4>The numbers</h4><dl class="facts">'
+        + f("Drop", d.no) + f("Released", d.year) + f("Silhouette", d.sil)
+        + f("Retail", "USD " + d.retail) + f("Production", d.pairs.toLocaleString() + " pairs")
+        + f("Peak index", Math.max.apply(null, d.series))
+        + f("Current index", last)
+        + f("Implied resale", "USD " + Math.round(d.retail * last / 100))
+        + '</dl></div></div></div>';
+    }
+  });
+  rowsEl.innerHTML = html;
+}
+function f(k,v){ return '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>'; }
+
+rowsEl.addEventListener("click", function(e){
+  var b = e.target.closest(".drow"); if (!b) return;
+  var no = b.getAttribute("data-no");
+  openNo = (openNo === no) ? null : no;
+  render();
+  if (openNo){
+    var nb = rowsEl.querySelector('.drow[data-no="'+openNo+'"]');
+    if (nb) nb.focus();
+  }
+});
+function hoverDrop(no){
+  var d = DROPS.filter(function(x){ return x.no === no; })[0];
+  if (!d) return;
+  paintShoe(d.cw, "DROP " + d.no + " — " + d.year,
+    {name: d.name, sub: d.sil + " · USD " + d.retail + " retail · " + d.pairs.toLocaleString()
+      + " pairs · index " + d.series[d.series.length-1] + " today"}, d.no);
+}
+rowsEl.addEventListener("mouseover", function(e){
+  var b = e.target.closest(".drow"); if (!b) return;
+  hoverDrop(b.getAttribute("data-no"));
+});
+rowsEl.addEventListener("focusin", function(e){
+  var b = e.target.closest(".drow"); if (!b) return;
+  hoverDrop(b.getAttribute("data-no"));
+});
+rowsEl.addEventListener("mouseleave", function(){ if (!openNo) resetShoe(); });
+
+Array.prototype.slice.call(document.querySelectorAll(".fgroup button")).forEach(function(b){
+  b.addEventListener("click", function(){
+    var grp = b.parentNode;
+    Array.prototype.slice.call(grp.querySelectorAll("button")).forEach(function(o){
+      o.setAttribute("aria-pressed", o === b ? "true" : "false");
+    });
+    if (b.hasAttribute("data-y")) fy = b.getAttribute("data-y");
+    else fs = b.getAttribute("data-s");
+    openNo = null;
+    render();
+  });
+});
+
+resetShoe();
+render();
+})();
+</script>
+</body>
+</html>

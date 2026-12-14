@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCUDERIA VELLUM — Race Engineering Division</title>
+<meta name="description" content="Scuderia Vellum, Formula Prototype constructor. Race engineering division, VM-11 chassis programme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600;1,800&family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141619; --panel:#191c21; --panel2:#1d2126; --line:#272d34; --line2:#343c45;
+  --orange:#ff4d00; --lime:#c8ff00; --purple:#a855ff; --green:#00d46a; --yellow:#ffcc00;
+  --txt:#d9dee4; --dim:#7a838d; --dimmer:#545c66;
+  --f-disp:"Saira Condensed","Oswald","Arial Narrow",sans-serif;
+  --f-body:"Archivo Narrow","Roboto Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden}
+#carbon{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
+.wrap{position:relative;z-index:1}
+h1,h2,h3,h4{font-family:var(--f-disp);margin:0;text-transform:uppercase;letter-spacing:.01em;font-weight:800}
+.num{font-family:var(--f-disp);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:.01em}
+a{color:inherit}
+button{font-family:var(--f-body);color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+/* ---------- timing strip ---------- */
+.strip{position:sticky;top:0;z-index:60;background:#0c0e10;border-bottom:1px solid var(--line2);
+  display:flex;align-items:stretch;gap:0;font-family:var(--f-disp);font-size:12.5px;letter-spacing:.08em;
+  text-transform:uppercase;height:34px;overflow:hidden}
+.strip .cell{display:flex;align-items:center;gap:7px;padding:0 12px;border-right:1px solid var(--line);white-space:nowrap;color:var(--dim)}
+.strip .cell b{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+.strip .live{color:var(--orange)}
+.strip .dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:blip 1.6s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.15}}
+.sectors{display:flex;gap:3px;align-items:center}
+.sec{width:26px;height:5px;background:#2a3038}
+.sec.p{background:var(--purple)}.sec.g{background:var(--green)}.sec.y{background:var(--yellow)}
+.tick{flex:1;overflow:hidden;position:relative;border-right:1px solid var(--line)}
+.tick .run{position:absolute;white-space:nowrap;top:0;line-height:34px;will-change:transform}
+.tick .run span{margin-right:34px;color:var(--dim)}
+.tick .run b{color:var(--lime);font-variant-numeric:tabular-nums}
+.strip .clk{color:var(--lime);font-variant-numeric:tabular-nums}
+@media(max-width:820px){.strip .hideS{display:none}}
+
+/* ---------- nav ---------- */
+nav.main{position:sticky;top:34px;z-index:55;background:rgba(15,17,20,.94);backdrop-filter:blur(4px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;padding:9px 0}
+.brand svg{display:block}
+.brand .bt{font-family:var(--f-disp);font-weight:800;font-style:italic;font-size:21px;letter-spacing:.03em;line-height:.95}
+.brand .bs{font-family:var(--f-disp);font-size:10px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+.links{display:flex;gap:2px}
+.links a{font-family:var(--f-disp);text-transform:uppercase;font-size:14px;letter-spacing:.13em;text-decoration:none;
+  color:var(--dim);padding:8px 13px;border:1px solid transparent;position:relative}
+.links a:hover{color:var(--txt);border-color:var(--line2)}
+.links a[aria-current="page"]{color:#0c0e10;background:var(--orange);font-weight:700}
+.links a .idx{font-size:9px;vertical-align:super;opacity:.6;margin-right:3px}
+@media(max-width:700px){nav.main{padding:0 12px}.links{width:100%;border-top:1px solid var(--line);overflow-x:auto}.links a{flex:1 0 auto;text-align:center;font-size:13px;padding:9px}}
+
+.shell{max-width:1500px;margin:0 auto;padding:0 16px 80px}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line);margin-top:22px}
+.hero .l{padding:34px 34px 34px 0;border-right:1px solid var(--line)}
+.stencil{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.34em;color:var(--orange);text-transform:uppercase;margin-bottom:14px}
+.stencil .pn{color:var(--dimmer);letter-spacing:.18em;margin-left:10px}
+h1.big{font-style:italic;font-size:clamp(42px,8.2vw,104px);line-height:.84;letter-spacing:-.015em;color:#f2f5f8}
+h1.big em{font-style:italic;color:var(--orange);-webkit-text-stroke:0}
+h1.big .hollow{color:transparent;-webkit-text-stroke:1.4px var(--line2)}
+.lede{margin:22px 0 0;max-width:54ch;color:#aeb6be;font-size:16.5px;line-height:1.65}
+.lede b{color:var(--lime);font-weight:600}
+.hero .r{padding:34px 0 34px 34px;display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+.recgrid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.recgrid div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 10px}
+.recgrid .k{font-family:var(--f-disp);font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.recgrid .v{font-family:var(--f-disp);font-size:34px;font-weight:800;font-style:italic;line-height:1;font-variant-numeric:tabular-nums;color:#eef2f6}
+.recgrid .v.o{color:var(--orange)}.recgrid .v.l{color:var(--lime)}
+@media(max-width:920px){.hero{grid-template-columns:1fr}.hero .l{padding:24px 0;border-right:0;border-bottom:1px solid var(--line)}.hero .r{padding:24px 0}}
+
+/* ---------- generic section ---------- */
+.sect{padding:44px 0;border-bottom:1px solid var(--line)}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.shead h2{font-size:clamp(26px,3.6vw,42px);font-style:italic;line-height:.9}
+.shead p{margin:0;color:var(--dim);max-width:46ch;font-size:14px}
+.rule{height:1px;background:linear-gradient(90deg,var(--orange),transparent);margin:8px 0 0}
+
+/* ---------- drivers ---------- */
+.drv{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:980px){.drv{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,rgba(28,32,38,.9),rgba(20,23,27,.9));border:1px solid var(--line2);position:relative}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--orange)}
+.card.two:before{background:var(--lime)}
+.card .top{display:flex;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.card .top>div{min-width:0}
+.card .no{font-family:var(--f-disp);font-style:italic;font-weight:800;font-size:60px;line-height:.8;color:var(--orange);font-variant-numeric:tabular-nums}
+.card.two .no{color:var(--lime)}
+.card .nm{font-size:26px;font-style:italic;line-height:.95;color:#eef2f6}
+.card .meta{font-family:var(--f-disp);font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin-top:5px}
+.card .body{display:grid;grid-template-columns:132px 1fr;gap:16px;padding:16px 18px}
+@media(max-width:460px){.card .body{grid-template-columns:1fr}}
+.bio .row{display:grid;grid-template-columns:98px 1fr 48px;align-items:center;gap:9px;margin-bottom:9px}
+.bio .lab{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.bar{height:6px;background:#22272d;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--orange);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.card.two .bar i{background:var(--lime)}
+.bio .val{font-family:var(--f-disp);font-size:14px;text-align:right;font-variant-numeric:tabular-nums;color:#e6ebf0}
+.modes{display:flex;gap:0;margin:2px 0 12px;border:1px solid var(--line2);width:max-content}
+.modes button{background:none;border:0;padding:5px 12px;font-family:var(--f-disp);font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--dim);cursor:pointer;border-right:1px solid var(--line2)}
+.modes button:last-child{border-right:0}
+.modes button[aria-pressed="true"]{background:var(--txt);color:#12151a;font-weight:700}
+.quote{padding:14px 18px;border-top:1px solid var(--line);color:#9aa3ac;font-size:13.5px;font-style:italic}
+.quote b{color:var(--txt);font-style:normal;font-family:var(--f-disp);letter-spacing:.1em;font-size:11px}
+
+/* ---------- tyre chart ---------- */
+.tyrewrap{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:20px}
+@media(max-width:940px){.tyrewrap{grid-template-columns:1fr}}
+.chartbox{border:1px solid var(--line2);background:#111417;position:relative}
+.chartbox svg{display:block;width:100%;height:auto}
+.ctrl{border:1px solid var(--line2);background:var(--panel);padding:16px}
+.ctrl h3{font-size:15px;letter-spacing:.12em;color:#eef2f6;margin-bottom:12px}
+.comp{display:flex;align-items:center;gap:9px;width:100%;background:none;border:1px solid var(--line);padding:7px 10px;margin-bottom:6px;cursor:pointer;text-align:left}
+.comp:hover{border-color:var(--line2);background:#1b1f24}
+.comp .sw{width:13px;height:13px;border-radius:50%;flex:none;border:2px solid}
+.comp .cn{font-family:var(--f-disp);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
+.comp .cd{margin-left:auto;font-family:var(--f-disp);font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.comp[aria-pressed="false"]{opacity:.38}
+.slabel{display:flex;justify-content:space-between;font-family:var(--f-disp);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);margin:16px 0 6px}
+.slabel b{color:var(--lime);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#2b6bff,var(--orange))}
+input[type=range]::-moz-range-track{height:3px;background:linear-gradient(90deg,#2b6bff,var(--orange))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;background:var(--lime);margin-top:-9px;border:0}
+input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--lime);border:0;border-radius:0}
+.readout{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--f-disp);font-size:12px;letter-spacing:.1em;color:var(--dim)}
+.readout .big{font-size:28px;color:#eef2f6;font-variant-numeric:tabular-nums;font-style:italic;display:block;line-height:1}
+.hint{font-size:11px;color:var(--dimmer);letter-spacing:.08em;font-family:var(--f-disp);text-transform:uppercase;margin-top:10px}
+
+/* ---------- strip of facts ---------- */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.facts div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 14px 16px}
+.facts .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.26em;color:var(--orange);text-transform:uppercase;margin-bottom:5px}
+.facts .v{font-family:var(--f-disp);font-size:19px;color:#e8edf2;line-height:1.15}
+.facts .s{font-size:12.5px;color:var(--dim);margin-top:4px}
+
+footer{border-top:1px solid var(--line2);padding:26px 16px 50px;color:var(--dimmer);font-size:12.5px}
+footer .in{max-width:1500px;margin:0 auto;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+footer .pn{font-family:var(--f-disp);letter-spacing:.22em;text-transform:uppercase;font-size:10.5px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<svg id="carbon" aria-hidden="true" focusable="false"><defs>
+<pattern id="cf" width="16" height="16" patternUnits="userSpaceOnUse">
+  <rect width="16" height="16" fill="#15181c"/>
+  <g stroke="#1f242a" stroke-width="1.5" stroke-linecap="square">
+    <path d="M0 8 L8 0 M0 3 L3 0 M5 8 L8 5"/>
+    <path d="M8 16 L16 8 M8 11 L11 8 M13 16 L16 13"/>
+  </g>
+  <g stroke="#0d0f12" stroke-width="1.5" stroke-linecap="square">
+    <path d="M8 0 L16 8 M8 5 L11 8 M13 0 L16 3"/>
+    <path d="M0 8 L8 16 M0 13 L3 16 M5 8 L8 11"/>
+  </g>
+  <rect width="8" height="8" fill="url(#sh1)"/><rect x="8" y="8" width="8" height="8" fill="url(#sh1)"/>
+</pattern>
+<linearGradient id="sh1" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#ffffff" stop-opacity=".055"/><stop offset="1" stop-color="#000" stop-opacity=".16"/>
+</linearGradient>
+</defs><rect width="100%" height="100%" fill="url(#cf)"/></svg>
+
+<div class="wrap">
+
+<div class="strip" role="status" aria-label="Live timing strip">
+  <div class="cell"><span class="dot" aria-hidden="true"></span><span class="live">FP2</span></div>
+  <div class="cell hideS">CIRCUIT <b>MONTECALVO</b></div>
+  <div class="cell hideS">AIR <b>27&deg;</b> TRK <b>41&deg;</b></div>
+  <div class="cell">P <b>11</b> <span class="sectors" aria-hidden="true"><i class="sec p" id="s1"></i><i class="sec g" id="s2"></i><i class="sec y" id="s3"></i></span></div>
+  <div class="cell">LAP <b id="lapno">31</b>/40</div>
+  <div class="tick"><div class="run" id="ticker"></div></div>
+  <div class="cell"><span class="clk" id="clk">--:--:--</span></div>
+</div>
+
+<nav class="main" aria-label="Primary">
+  <a class="brand" href="index.html" style="text-decoration:none">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <path d="M2 30 L17 3 L32 30 Z" fill="none" stroke="#ff4d00" stroke-width="2"/>
+      <path d="M9 24 L17 10 L25 24 Z" fill="#c8ff00" opacity=".85"/>
+      <path d="M2 30 H32" stroke="#c8ff00" stroke-width="2"/>
+    </svg>
+    <span><span class="bt">SCUDERIA VELLUM</span><br><span class="bs">Race Engineering Div.</span></span>
+  </a>
+  <div class="links">
+    <a href="index.html" aria-current="page"><span class="idx">01</span>Team</a>
+    <a href="car.html"><span class="idx">02</span>VM-11</a>
+    <a href="telemetry.html"><span class="idx">03</span>Telemetry</a>
+    <a href="season.html"><span class="idx">04</span>Season</a>
+  </div>
+</nav>
+
+<main class="shell">
+
+  <section class="hero">
+    <div class="l">
+      <div class="stencil">Formula Prototype Constructor &mdash; Est. 1974, Grillano<span class="pn">DOC/TEAM/00-A</span></div>
+      <h1 class="big">WE DO NOT<br><em>GUESS.</em><br><span class="hollow">WE MEASURE.</span></h1>
+      <p class="lede">Scuderia Vellum runs two cars in the Formula Prototype World Series. Every part on the VM-11 carries a strain gauge, a thermocouple or both; the car returns <b>1.9 million samples per lap</b> to the pit wall and to the engineering annex at Grillano. This site is the public face of that data — the same traces our race engineers read, minus the bits the stewards would like to see.</p>
+      <p class="lede" style="font-size:14.5px;color:#8f98a2">Season 2026 &mdash; Rounds 1&ndash;18 of 22 complete. Second in the constructors, 36 points adrift. Chassis VM-11 (tub 004, 005). Power unit VE-9 1.6 V6-H, 1000 bhp combined.</p>
+    </div>
+    <div class="r">
+      <div>
+        <div class="stencil" style="color:var(--lime)">Season record &mdash; 2026<span class="pn">REC/26/FULL</span></div>
+        <div class="recgrid">
+          <div><div class="k">Starts</div><div class="v">36</div></div>
+          <div><div class="k">Wins</div><div class="v o">7</div></div>
+          <div><div class="k">Podiums</div><div class="v">16</div></div>
+          <div><div class="k">Poles</div><div class="v">4</div></div>
+          <div><div class="k">Fastest laps</div><div class="v l">6</div></div>
+          <div><div class="k">DNF</div><div class="v">3</div></div>
+          <div><div class="k">Points</div><div class="v o">465</div></div>
+          <div><div class="k">Constructor</div><div class="v">P2</div></div>
+          <div><div class="k">Pit avg</div><div class="v l">2.31</div></div>
+        </div>
+      </div>
+      <div class="facts" style="margin-top:6px">
+        <div><div class="k">Engineering annex</div><div class="v">Grillano, Valtoria</div><div class="s">Wind tunnel 60%, 68 m/s max</div></div>
+        <div><div class="k">Head of vehicle dynamics</div><div class="v">M. Oduya-Brandt</div><div class="s">Since Round 4, 2023</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="shead">
+      <div><div class="stencil">Race drivers<span class="pn">DRV/26/LINEUP</span></div><h2>THE LINE-UP</h2><div class="rule"></div></div>
+      <p>Biometrics are logged by the seat loom at 200&nbsp;Hz. Values below are rolling 2026 medians, normalised against the grid. Toggle the session type to see how each driver's load profile changes between a qualifying run and a full race distance.</p>
+    </div>
+    <div class="drv" id="drvwrap">
+      <article class="card">
+        <div class="top">
+          <div class="no">11</div>
+          <div>
+            <div class="nm">IVO&nbsp;DRAGOMIR-<br>KESTREL</div>
+            <div class="meta">Valtoria &middot; 28 &middot; 74 starts &middot; 1.79&nbsp;m / 68&nbsp;kg</div>
+          </div>
+          <div style="margin-left:auto">
+            <svg width="66" height="66" viewBox="0 0 66 66" aria-label="Helmet livery, car 11">
+              <path d="M8 40c0-16 11-27 25-27s25 10 25 24c0 5-2 9-5 11H33c-13 0-25-2-25-8z" fill="#1d2126" stroke="#ff4d00" stroke-width="1.6"/>
+              <path d="M18 30c5-8 13-11 22-10 4 1 7 3 9 6l-4 8H20z" fill="#0d0f12"/>
+              <path d="M8 40c14 4 34 4 45 0" fill="none" stroke="#c8ff00" stroke-width="1.4"/>
+              <path d="M30 13c3 9 3 20 1 35" fill="none" stroke="#ff4d00" stroke-width="2"/>
+              <path d="M40 14c2 9 2 20 0 34" fill="none" stroke="#c8ff00" stroke-width="1.2" opacity=".7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="body">
+          <svg viewBox="0 0 132 150" width="132" height="150" aria-label="Driver seating position diagram, car 11" style="max-width:100%;height:auto">
+            <rect width="132" height="150" fill="#101317"/>
+            <g stroke="#272d34" stroke-width=".5"><path d="M0 30H132M0 60H132M0 90H132M0 120H132M33 0V150M66 0V150M99 0V150"/></g>
+            <path d="M20 118 L48 118 L72 96 L112 90 L112 78 L70 72 L52 84 L22 88 Z" fill="#1d2126" stroke="#3a434d"/>
+            <circle cx="60" cy="66" r="11" fill="none" stroke="#ff4d00" stroke-width="1.6"/>
+            <path d="M60 77 L58 96 L44 112" fill="none" stroke="#ff4d00" stroke-width="1.6"/>
+            <path d="M58 96 L78 92 L92 84" fill="none" stroke="#ff4d00" stroke-width="1.6"/>
+            <path d="M60 77 L74 81" fill="none" stroke="#c8ff00" stroke-width="1.2"/>
+            <text x="8" y="18" fill="#545c66" font-family="Saira Condensed,sans-serif" font-size="9" letter-spacing="2">SEAT 004-A</text>
+            <text x="8" y="142" fill="#545c66" font-family="Saira Condensed,sans-serif" font-size="9" letter-spacing="2">RAKE 14.2&#176;</text>
+          </svg>
+          <div>
+            <div class="modes" role="group" aria-label="Session type, car 11">
+              <button type="button" data-drv="0" data-mode="race" aria-pressed="true">Race</button>
+              <button type="button" data-drv="0" data-mode="quali" aria-pressed="false">Quali</button>
+            </div>
+            <div class="bio" data-bio="0"></div>
+          </div>
+        </div>
+        <div class="quote"><b>IDK &mdash;</b> &ldquo;The car tells you what it wants in the first third of the corner. After that you are just negotiating.&rdquo;</div>
+      </article>
+
+      <article class="card two">
+        <div class="top">
+          <div class="no">12</div>
+          <div>
+            <div class="nm">NOOR<br>HALVORSEN</div>
+            <div class="meta">Adriamark &middot; 23 &middot; 22 starts &middot; 1.72&nbsp;m / 64&nbsp;kg</div>
+          </div>
+          <div style="margin-left:auto">
+            <svg width="66" height="66" viewBox="0 0 66 66" aria-label="Helmet livery, car 12">
+              <path d="M8 40c0-16 11-27 25-27s25 10 25 24c0 5-2 9-5 11H33c-13 0-25-2-25-8z" fill="#1d2126" stroke="#c8ff00" stroke-width="1.6"/>
+              <path d="M18 30c5-8 13-11 22-10 4 1 7 3 9 6l-4 8H20z" fill="#0d0f12"/>
+              <path d="M8 36c14 5 34 5 46 1" fill="none" stroke="#ff4d00" stroke-width="3"/>
+              <circle cx="44" cy="26" r="5" fill="none" stroke="#c8ff00" stroke-width="1.6"/>
+              <path d="M14 44h38" stroke="#c8ff00" stroke-width="1.2" opacity=".7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="body">
+          <svg viewBox="0 0 132 150" width="132" height="150" aria-label="Driver seating position diagram, car 12" style="max-width:100%;height:auto">
+            <rect width="132" height="150" fill="#101317"/>
+            <g stroke="#272d34" stroke-width=".5"><path d="M0 30H132M0 60H132M0 90H132M0 120H132M33 0V150M66 0V150M99 0V150"/></g>
+            <path d="M20 118 L48 118 L72 96 L112 90 L112 78 L70 72 L52 84 L22 88 Z" fill="#1d2126" stroke="#3a434d"/>
+            <circle cx="58" cy="64" r="11" fill="none" stroke="#c8ff00" stroke-width="1.6"/>
+            <path d="M58 75 L56 96 L42 110" fill="none" stroke="#c8ff00" stroke-width="1.6"/>
+            <path d="M56 96 L78 92 L92 84" fill="none" stroke="#c8ff00" stroke-width="1.6"/>
+            <path d="M58 75 L72 79" fill="none" stroke="#ff4d00" stroke-width="1.2"/>
+            <text x="8" y="18" fill="#545c66" font-family="Saira Condensed,sans-serif" font-size="9" letter-spacing="2">SEAT 005-C</text>
+            <text x="8" y="142" fill="#545c66" font-family="Saira Condensed,sans-serif" font-size="9" letter-spacing="2">RAKE 13.6&#176;</text>
+          </svg>
+          <div>
+            <div class="modes" role="group" aria-label="Session type, car 12">
+              <button type="button" data-drv="1" data-mode="race" aria-pressed="true">Race</button>
+              <button type="button" data-drv="1" data-mode="quali" aria-pressed="false">Quali</button>
+            </div>
+            <div class="bio" data-bio="1"></div>
+          </div>
+        </div>
+        <div class="quote"><b>NH &mdash;</b> &ldquo;I braked ten metres later than the model said and the model was still right. That is the annoying part.&rdquo;</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="shead">
+      <div><div class="stencil">Tyre performance<span class="pn">TYR/26/DEG-04</span></div><h2>DEGRADATION MODEL</h2><div class="rule"></div></div>
+      <p>Lap-time loss against a fresh-tyre reference, modelled over a 30-lap stint at Montecalvo. Track temperature drives the thermal term: soft compounds fall off a cliff above 44&nbsp;&deg;C, hards never switch on below 30&nbsp;&deg;C. Hover the chart for the delta at any lap.</p>
+    </div>
+    <div class="tyrewrap">
+      <div class="chartbox">
+        <svg id="tyre" viewBox="0 0 900 420" role="img" aria-label="Tyre degradation chart: lap time loss versus stint lap for four compounds"></svg>
+      </div>
+      <div class="ctrl">
+        <h3>Compounds</h3>
+        <div id="complist"></div>
+        <div class="slabel"><span>Track temp</span><b id="ttv">41&deg;C</b></div>
+        <input id="tt" type="range" min="24" max="56" value="41" aria-label="Track temperature in degrees Celsius">
+        <div class="slabel"><span>Fuel load</span><b id="flv">Full</b></div>
+        <input id="fl" type="range" min="0" max="110" value="100" aria-label="Fuel load in kilograms">
+        <div class="readout">
+          <span id="rolab">LAP 18 &mdash; C4 SOFT</span>
+          <span class="big" id="roval">+1.94s</span>
+          <span id="rosub" style="color:var(--dim)">vs fresh-tyre reference 1:21.858</span>
+        </div>
+        <div class="hint">Move the pointer across the chart &middot; click a compound to mute it</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect" style="border-bottom:0">
+    <div class="shead">
+      <div><div class="stencil">Operations<span class="pn">OPS/26/BRIEF</span></div><h2>HOW THE DIVISION WORKS</h2><div class="rule"></div></div>
+      <p>Forty-one people travel. Two hundred and nine do not, and they are the reason the forty-one look clever on Sunday.</p>
+    </div>
+    <div class="facts">
+      <div><div class="k">Pit wall</div><div class="v">4 engineers, 2 strategists</div><div class="s">Decision latency target: 3.5&nbsp;s from call to radio.</div></div>
+      <div><div class="k">Simulator</div><div class="v">VS-3 eight-post rig</div><div class="s">Runs 22 h/day during a race week. Driver-in-loop from Thursday 0600.</div></div>
+      <div><div class="k">Telemetry link</div><div class="v">1.9M samples / lap</div><div class="s">384 channels on car, 61 broadcast to the garage at 1 kHz.</div></div>
+      <div><div class="k">Composites</div><div class="v">7 autoclave cycles / week</div><div class="s">Front wing turnaround, damage to grid: 31 hours.</div></div>
+      <div><div class="k">Pit crew</div><div class="v">2.31 s season mean</div><div class="s">Fastest stop 1.98 s, Round 12, Port Aurelian.</div></div>
+      <div><div class="k">Reliability</div><div class="v">3 DNF / 36 starts</div><div class="s">Two hydraulic, one contact. Zero power-unit failures since R2.</div></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="in">
+  <div><span class="pn">SCUDERIA VELLUM &mdash; RACE ENGINEERING DIVISION</span><br>Via dei Telai 11, Grillano, Valtoria. A fictional constructor; every figure on this site is invented.</div>
+  <div style="text-align:right"><span class="pn">DOC 00-A / REV 14 / 2026-09-11</span><br>Data shown is simulated for illustration.</div>
+</div></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- timing strip ---------- */
+  var laps=["DRAGOMIR-KESTREL 1:21.858","HALVORSEN 1:22.291","SECTOR 1 21.675 PURPLE","SECTOR 2 33.172 GREEN",
+    "SECTOR 3 26.975 YELLOW","TRAP 318 km/h","FUEL DELTA -0.31 LAP","BRAKE TEMP FL 612°C",
+    "TYRE C4 SOFT, 14 LAPS","ENG MODE 7 — PUSH","BOX THIS LAP CONFIRM","PIT WINDOW OPEN LAP 24"];
+  var tick=document.getElementById("ticker");
+  if(tick){
+    tick.innerHTML = laps.concat(laps).map(function(t){
+      var p=t.split(" ");var last=p.pop();return "<span>"+p.join(" ")+" <b>"+last+"</b></span>";}).join("");
+    var x=0, w=0, raf=null;
+    function step(){ if(w===0){w=tick.scrollWidth/2;} x-=0.45; if(-x>=w)x=0; tick.style.transform="translateX("+x+"px)"; raf=requestAnimationFrame(step); }
+    function start(){ if(!raf && !reduce) raf=requestAnimationFrame(step); }
+    function stop(){ if(raf){cancelAnimationFrame(raf); raf=null;} }
+    document.addEventListener("visibilitychange",function(){document.hidden?stop():start();});
+    start();
+  }
+  var clk=document.getElementById("clk");
+  var base=0;
+  setInterval(function(){
+    if(document.hidden) return;
+    var d=new Date();
+    clk.textContent = String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
+    base++;
+    if(base%7===0){
+      var cls=["p","g","y"], ids=["s1","s2","s3"];
+      ids.forEach(function(id){ var e=document.getElementById(id); if(e) e.className="sec "+cls[Math.floor(Math.random()*3)]; });
+      var l=document.getElementById("lapno"); if(l){ var n=parseInt(l.textContent,10)+1; l.textContent = n>40?31:n; }
+    }
+  },1000);
+
+  /* ---------- driver biometrics ---------- */
+  var bio={
+    0:{race:[["Heart rate",168,"bpm",210],["Neck load L",41,"kg",60],["Neck load R",44,"kg",60],["Reaction",0.184,"s",0.32],["Peak lat G",5.4,"g",6.5],["Hydration loss",2.8,"kg",4]],
+       quali:[["Heart rate",186,"bpm",210],["Neck load L",52,"kg",60],["Neck load R",56,"kg",60],["Reaction",0.161,"s",0.32],["Peak lat G",6.1,"g",6.5],["Hydration loss",0.6,"kg",4]]},
+    1:{race:[["Heart rate",161,"bpm",210],["Neck load L",37,"kg",60],["Neck load R",39,"kg",60],["Reaction",0.176,"s",0.32],["Peak lat G",5.2,"g",6.5],["Hydration loss",2.4,"kg",4]],
+       quali:[["Heart rate",192,"bpm",210],["Neck load L",49,"kg",60],["Neck load R",51,"kg",60],["Reaction",0.152,"s",0.32],["Peak lat G",6.3,"g",6.5],["Hydration loss",0.5,"kg",4]]}
+  };
+  function renderBio(i,mode){
+    var host=document.querySelector('[data-bio="'+i+'"]'); if(!host) return;
+    var rows=bio[i][mode];
+    host.innerHTML = rows.map(function(r){
+      var pct=Math.min(100,(r[1]/r[3])*100);
+      var v = r[1]<1 ? r[1].toFixed(3) : (r[1]%1?r[1].toFixed(1):r[1]);
+      return '<div class="row"><span class="lab">'+r[0]+'</span><span class="bar"><i style="width:0%"></i></span><span class="val">'+v+'</span></div>';
+    }).join("");
+    var bars=host.querySelectorAll(".bar i");
+    requestAnimationFrame(function(){ rows.forEach(function(r,k){ bars[k].style.width=Math.min(100,(r[1]/r[3])*100).toFixed(1)+"%"; }); });
+  }
+  renderBio(0,"race"); renderBio(1,"race");
+  document.querySelectorAll(".modes button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var d=b.dataset.drv, m=b.dataset.mode;
+      document.querySelectorAll('.modes button[data-drv="'+d+'"]').forEach(function(o){o.setAttribute("aria-pressed", o===b?"true":"false");});
+      renderBio(+d,m);
+    });
+  });
+
+  /* ---------- tyre degradation ---------- */
+  var comps=[
+    {id:"c1",name:"C1 Hard",col:"#e8edf2",peak:32,base:0.62,k:0.028,warm:5,topt:47,on:true},
+    {id:"c3",name:"C3 Medium",col:"#ffcc00",peak:42,base:0.30,k:0.048,warm:3,topt:43,on:true},
+    {id:"c4",name:"C4 Soft",col:"#ff4d00",peak:44,base:0.00,k:0.082,warm:1.5,topt:40,on:true},
+    {id:"int",name:"Intermediate",col:"#00a8ff",peak:28,base:2.90,k:0.035,warm:2,topt:26,on:false}
+  ];
+  var LAPS=30, tt=41, fuel=100;
+  var svg=document.getElementById("tyre");
+  var W=900,H=420,ML=54,MR=18,MT=22,MB=42;
+  function degAt(c,lap,temp){
+    // warm-up penalty decaying, thermal mismatch term, wear term (superlinear near cliff)
+    var warm = c.warm*Math.exp(-lap/2.2);
+    var mism = Math.abs(temp-c.topt);
+    var thermal = Math.pow(mism,1.45)*0.014*(c.id==="c4"?1.5:c.id==="c3"?1.1:c.id==="int"?1.8:0.8);
+    var x = lap/ c.peak;
+    var wear = c.k*lap + Math.pow(Math.max(0,lap-c.peak*0.62),2)*(c.k*0.042);
+    var fuelterm = (fuel/100)*0.33*(1-lap/60);
+    return c.base + warm + thermal + wear + fuelterm;
+  }
+  function ymax(){
+    var m=1;
+    comps.forEach(function(c){ if(!c.on)return; for(var l=0;l<=LAPS;l++) m=Math.max(m,degAt(c,l,tt)); });
+    return Math.ceil(m*1.12*2)/2;
+  }
+  function X(l){ return ML + (l/LAPS)*(W-ML-MR); }
+  function drawChart(){
+    var ym=ymax();
+    function Y(v){ return MT + (1-v/ym)*(H-MT-MB); }
+    var s='';
+    // grid
+    for(var g=0; g<=ym+0.001; g+=(ym>6?1:0.5)){
+      s+='<line x1="'+ML+'" y1="'+Y(g).toFixed(1)+'" x2="'+(W-MR)+'" y2="'+Y(g).toFixed(1)+'" stroke="#22272d" stroke-width="1"/>';
+      s+='<text x="'+(ML-8)+'" y="'+(Y(g)+4).toFixed(1)+'" fill="#6b747e" font-size="11" text-anchor="end" font-family="Saira Condensed,sans-serif">+'+g.toFixed(1)+'</text>';
+    }
+    for(var l=0;l<=LAPS;l+=5){
+      s+='<line x1="'+X(l).toFixed(1)+'" y1="'+MT+'" x2="'+X(l).toFixed(1)+'" y2="'+(H-MB)+'" stroke="#1c2126"/>';
+      s+='<text x="'+X(l).toFixed(1)+'" y="'+(H-MB+18)+'" fill="#6b747e" font-size="11" text-anchor="middle" font-family="Saira Condensed,sans-serif">'+l+'</text>';
+    }
+    s+='<text x="'+(W/2)+'" y="'+(H-8)+'" fill="#545c66" font-size="10.5" text-anchor="middle" letter-spacing="3" font-family="Saira Condensed,sans-serif">STINT LAP</text>';
+    s+='<text x="14" y="16" fill="#545c66" font-size="10.5" letter-spacing="3" font-family="Saira Condensed,sans-serif">LAP TIME LOSS (s)</text>';
+    comps.forEach(function(c){
+      if(!c.on) return;
+      var d='', dz='';
+      for(var l=0;l<=LAPS;l++){
+        var v=degAt(c,l,tt);
+        d += (l?'L':'M')+X(l).toFixed(1)+' '+Y(Math.min(v,ym)).toFixed(1);
+      }
+      s+='<path d="'+d+'" fill="none" stroke="'+c.col+'" stroke-width="2.2" stroke-linejoin="round" opacity=".95"/>';
+      var cliff=Math.round(c.peak*0.78);
+      if(cliff<=LAPS){
+        s+='<circle cx="'+X(cliff).toFixed(1)+'" cy="'+Y(Math.min(degAt(c,cliff,tt),ym)).toFixed(1)+'" r="3.5" fill="#141619" stroke="'+c.col+'" stroke-width="2"/>';
+      }
+      s+='<text x="'+(W-MR-4)+'" y="'+Math.max(MT+10,Math.min(H-MB-2,Y(Math.min(degAt(c,LAPS,tt),ym))-6)).toFixed(1)+'" fill="'+c.col+'" font-size="12" text-anchor="end" letter-spacing="1.5" font-family="Saira Condensed,sans-serif">'+c.name.toUpperCase()+'</text>';
+    });
+    s+='<line id="cross" x1="0" y1="'+MT+'" x2="0" y2="'+(H-MB)+'" stroke="#c8ff00" stroke-width="1" opacity="0"/>';
+    s+='<g id="dots"></g>';
+    svg.innerHTML=s;
+    svg._ym=ym; svg._Y=Y;
+  }
+  function renderComps(){
+    var host=document.getElementById("complist");
+    host.innerHTML = comps.map(function(c,i){
+      return '<button class="comp" type="button" data-i="'+i+'" aria-pressed="'+c.on+'">'+
+        '<span class="sw" style="border-color:'+c.col+';background:'+(c.on?c.col:"transparent")+'"></span>'+
+        '<span class="cn" style="color:'+(c.on?"#e6ebf0":"#7a838d")+'">'+c.name+'</span>'+
+        '<span class="cd">'+degAt(c,LAPS,tt).toFixed(2)+'s @30</span></button>';
+    }).join("");
+    host.querySelectorAll(".comp").forEach(function(b){
+      b.addEventListener("click",function(){ comps[+b.dataset.i].on=!comps[+b.dataset.i].on; drawChart(); renderComps(); });
+    });
+  }
+  var lastLap=18;
+  function readout(lap){
+    lastLap=lap;
+    var act=comps.filter(function(c){return c.on;});
+    if(!act.length){ document.getElementById("rolab").textContent="NO COMPOUND SELECTED"; document.getElementById("roval").textContent="--"; return; }
+    var best=act[0], bv=degAt(act[0],lap,tt);
+    act.forEach(function(c){ var v=degAt(c,lap,tt); if(v<bv){bv=v;best=c;} });
+    document.getElementById("rolab").textContent="LAP "+lap+" — BEST: "+best.name.toUpperCase();
+    document.getElementById("roval").textContent="+"+bv.toFixed(2)+"s";
+    document.getElementById("rosub").textContent = act.map(function(c){return c.name.split(" ")[0]+" +"+degAt(c,lap,tt).toFixed(2);}).join("  ·  ");
+    var Y=svg._Y, ym=svg._ym, dots='';
+    act.forEach(function(c){ var v=Math.min(degAt(c,lap,tt),ym); dots+='<circle cx="'+X(lap).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="4" fill="'+c.col+'" stroke="#141619" stroke-width="1.5"/>'; });
+    var g=svg.querySelector("#dots"); if(g) g.innerHTML=dots;
+    var cr=svg.querySelector("#cross"); if(cr){ cr.setAttribute("x1",X(lap).toFixed(1)); cr.setAttribute("x2",X(lap).toFixed(1)); cr.setAttribute("opacity",".55"); }
+  }
+  function evFromEvt(e){
+    var r=svg.getBoundingClientRect();
+    var px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;
+    var lap=Math.round((px-ML)/(W-ML-MR)*LAPS);
+    readout(Math.max(0,Math.min(LAPS,lap)));
+  }
+  svg.addEventListener("mousemove",evFromEvt);
+  svg.addEventListener("touchmove",function(e){evFromEvt(e);},{passive:true});
+  document.getElementById("tt").addEventListener("input",function(){
+    tt=+this.value; document.getElementById("ttv").textContent=tt+"°C"; drawChart(); renderComps(); readout(lastLap);
+  });
+  document.getElementById("fl").addEventListener("input",function(){
+    fuel=+this.value;
+    document.getElementById("flv").textContent = fuel>85?"Full "+fuel+"kg":fuel>40?"Mid "+fuel+"kg":fuel>5?"Low "+fuel+"kg":"Empty";
+    drawChart(); renderComps(); readout(lastLap);
+  });
+  drawChart(); renderComps(); readout(18);
+})();
+</script>
+</body>
+</html>

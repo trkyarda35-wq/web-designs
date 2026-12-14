@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE WALL — VOLTCADE · ALL-TIME VERIFIED SCORES</title>
+<meta name="description" content="Voltcade's all-time wall: twenty-four verified scores across twelve cabinets, sortable by every column, with a neon podium and a live board simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@300;400;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#05030f;
+  --ink-2:#0b0722;
+  --indigo:#161036;
+  --indigo-2:#241a55;
+  --mag:#ff2d95;
+  --cyan:#22e5ff;
+  --amber:#ffc23d;
+  --paper:#e8e6ff;
+  --dim:#8f8ac4;
+  --disp:"Bungee","Impact","Haettenschweiler",sans-serif;
+  --ui:"Chakra Petch","Trebuchet MS",sans-serif;
+  --term:"VT323","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ink);color:var(--paper);
+  font-family:var(--ui);font-size:16px;line-height:1.65;
+  overflow-x:hidden;
+}
+a{color:inherit}
+::selection{background:var(--mag);color:#fff}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* ---------- CRT overlays ---------- */
+#gridcv{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:90}
+.crt.lines{
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.36) 0 1px, rgba(0,0,0,0) 1px 3px);
+  mix-blend-mode:multiply;opacity:.7;
+}
+.crt.vig{
+  background:radial-gradient(120% 110% at 50% 46%, rgba(0,0,0,0) 42%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.92) 100%);
+  box-shadow:inset 0 0 140px 30px rgba(0,0,0,.75);
+}
+.crt.roll{background:linear-gradient(rgba(255,255,255,0) 0%, rgba(255,255,255,.045) 48%, rgba(255,255,255,0) 100%);
+  height:22vh;top:-22vh;animation:roll 7.5s linear infinite}
+@keyframes roll{to{transform:translateY(122vh)}}
+
+/* ---------- nav ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(180deg,rgba(5,3,15,.96),rgba(5,3,15,.72));
+  border-bottom:1px solid rgba(34,229,255,.28);backdrop-filter:blur(5px)}
+.topbar .in{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:8px 22px;padding:9px clamp(12px,3vw,30px)}
+.brand{font-family:var(--disp);font-size:16px;letter-spacing:.02em;text-decoration:none;color:#fff;
+  display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand svg{width:22px;height:22px;flex:0 0 auto}
+.brand span{background:linear-gradient(180deg,#fff,#a8b6ff 46%,#5b63b8 52%,#fff 78%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.topnav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  text-decoration:none;color:var(--dim);padding:8px 13px;border:1px solid transparent;white-space:nowrap;transition:.2s}
+.topnav a:hover{color:var(--cyan);border-color:rgba(34,229,255,.35);text-shadow:0 0 12px rgba(34,229,255,.8)}
+.topnav a[aria-current="page"]{color:#fff;border-color:var(--mag);background:rgba(255,45,149,.14);
+  text-shadow:0 0 14px rgba(255,45,149,.9)}
+.tokenbtn{font-family:var(--disp);font-size:11px;letter-spacing:.06em;text-decoration:none;color:#0a0212;
+  background:linear-gradient(180deg,var(--cyan),#0aa6c4);padding:8px 12px;white-space:nowrap;
+  box-shadow:0 0 18px rgba(34,229,255,.55);transition:.2s}
+.tokenbtn:hover{background:linear-gradient(180deg,#fff,var(--mag));box-shadow:0 0 24px rgba(255,45,149,.8);color:#170018}
+
+main{position:relative;z-index:2}
+.pad{max-width:1360px;margin:0 auto;padding:0 clamp(16px,4vw,44px)}
+
+/* ---------- head ---------- */
+.wallhead{padding:100px 0 8px;text-align:center}
+.wallhead h1{font-family:var(--disp);font-size:clamp(30px,8vw,88px);line-height:.9;margin:0;
+  background:linear-gradient(180deg,#fff 0%,#c9d3ff 42%,#6570c4 50%,#fff 56%,#ffd7ec 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 30px rgba(34,229,255,.55))}
+.wallhead .kick{font-family:var(--term);font-size:20px;letter-spacing:.3em;color:var(--cyan);margin:0 0 2px}
+.wallhead .sub{color:var(--dim);font-size:14px;max-width:62ch;margin:12px auto 0}
+
+/* ---------- initials marquee ---------- */
+.marquee{border-top:1px solid rgba(255,45,149,.4);border-bottom:1px solid rgba(255,45,149,.4);
+  background:linear-gradient(90deg,rgba(255,45,149,.14),rgba(34,229,255,.1),rgba(255,45,149,.14));
+  overflow:hidden;padding:9px 0;margin:26px 0 0}
+.marquee .track{display:flex;width:max-content;animation:slide 30s linear infinite}
+.marquee p{font-family:var(--disp);font-size:14px;letter-spacing:.12em;margin:0;padding-right:36px;white-space:nowrap;color:#fff}
+.marquee p em{color:var(--cyan);font-style:normal}
+.marquee p b{color:var(--mag);font-weight:400}
+@keyframes slide{to{transform:translateX(-50%)}}
+.marquee:hover .track{animation-play-state:paused}
+
+/* ---------- podium ---------- */
+.podium{padding:clamp(30px,5vw,58px) 0 0}
+.podwrap{overflow-x:auto}
+.podwrap svg{width:100%;min-width:560px;height:auto;display:block}
+.podcaption{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;text-align:center}
+.podcaption div{border-top:2px solid rgba(143,138,196,.3);padding-top:8px}
+.podcaption h3{font-family:var(--disp);font-size:13px;margin:0;color:#fff}
+.podcaption p{font-size:12px;color:var(--dim);margin:2px 0 0}
+.podcaption .s{font-family:var(--term);font-size:24px;letter-spacing:.06em;overflow-wrap:anywhere}
+.podcaption div:nth-child(1){border-color:var(--amber)} .podcaption div:nth-child(1) .s{color:var(--amber)}
+.podcaption div:nth-child(2){border-color:var(--cyan)}  .podcaption div:nth-child(2) .s{color:var(--cyan)}
+.podcaption div:nth-child(3){border-color:var(--mag)}   .podcaption div:nth-child(3) .s{color:var(--mag)}
+
+/* ---------- control strip ---------- */
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;
+  margin:clamp(30px,5vw,54px) 0 0;padding:14px 0;
+  border-top:1px solid rgba(34,229,255,.28);border-bottom:1px solid rgba(34,229,255,.28)}
+.ctrls label{font-family:var(--disp);font-size:9.5px;letter-spacing:.2em;color:var(--cyan)}
+select{font-family:var(--term);font-size:19px;letter-spacing:.06em;background:#0b0722;color:var(--paper);
+  border:1px solid rgba(34,229,255,.4);padding:4px 8px;cursor:pointer;max-width:100%}
+.simbtn{font-family:var(--disp);font-size:11px;letter-spacing:.08em;padding:10px 16px;cursor:pointer;
+  border:2px solid var(--mag);color:#fff;background:rgba(255,45,149,.12);
+  box-shadow:0 0 18px rgba(255,45,149,.3);transition:.16s;margin-left:auto}
+.simbtn:hover{background:var(--mag);color:#12000a;box-shadow:0 0 34px rgba(255,45,149,.85)}
+.simbtn:active{transform:translateY(2px)}
+.resetbtn{font-family:var(--ui);font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  background:transparent;border:1px solid rgba(143,138,196,.45);color:var(--dim);padding:9px 12px;cursor:pointer}
+.resetbtn:hover{color:#fff;border-color:var(--cyan)}
+.livelog{font-family:var(--term);font-size:19px;color:var(--amber);letter-spacing:.08em;margin:12px 0 0;min-height:26px}
+
+/* ---------- table ---------- */
+.tblwrap{overflow-x:auto;margin-top:6px;border:1px solid rgba(143,138,196,.22)}
+table{border-collapse:collapse;width:100%;min-width:660px}
+thead th{background:rgba(11,7,34,.96);border-bottom:1px solid rgba(34,229,255,.3);padding:0;
+  position:sticky;top:47px;z-index:5}
+thead th button{width:100%;text-align:left;background:transparent;border:0;cursor:pointer;
+  font-family:var(--disp);font-size:9.5px;letter-spacing:.2em;color:var(--cyan);padding:12px 14px;
+  display:flex;align-items:center;gap:6px;white-space:nowrap}
+thead th button:hover{color:#fff;background:rgba(34,229,255,.1)}
+thead th button i{font-style:normal;opacity:.35;font-size:11px}
+thead th[aria-sort] button i{opacity:1;color:var(--mag)}
+thead th.num button{justify-content:flex-end;text-align:right}
+tbody td{padding:10px 14px;border-bottom:1px dashed rgba(143,138,196,.18);font-size:14px;background:rgba(5,3,15,.35)}
+tbody tr:hover td{background:rgba(34,229,255,.07)}
+td.rk{font-family:var(--disp);font-size:15px;color:var(--dim);width:1%;white-space:nowrap}
+td.rk b{color:var(--amber)}
+td.ini{font-family:var(--disp);font-size:20px;color:#fff;letter-spacing:.14em;width:1%}
+td.sc{font-family:var(--term);font-size:26px;color:var(--amber);letter-spacing:.04em;text-align:right;white-space:nowrap}
+td.gm{font-size:13.5px;color:var(--paper)}
+td.gm i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+td.dt{font-family:var(--term);font-size:19px;color:var(--dim);letter-spacing:.08em;white-space:nowrap}
+tbody tr.fresh td{background:rgba(255,45,149,.22);animation:freshfade 2.6s ease-out forwards}
+@keyframes freshfade{0%{background:rgba(255,255,255,.55)}100%{background:rgba(255,45,149,.14)}}
+tbody tr.fresh td.ini{color:var(--mag);text-shadow:0 0 18px rgba(255,45,149,.9)}
+tbody tr.moved td.rk{color:var(--cyan);text-shadow:0 0 14px rgba(34,229,255,.8)}
+.emptyrow td{text-align:center;color:var(--dim);font-family:var(--term);font-size:22px;letter-spacing:.14em;padding:44px 12px}
+
+/* ---------- stat strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0;
+  margin-top:clamp(30px,5vw,54px);border:1px solid rgba(143,138,196,.25)}
+.stat{padding:16px 18px;border-right:1px solid rgba(143,138,196,.25);border-bottom:1px solid rgba(143,138,196,.25)}
+.stat span{display:block;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.stat b{font-family:var(--term);font-size:34px;line-height:1.1;color:var(--cyan);display:block;font-weight:400;
+  text-shadow:0 0 14px rgba(34,229,255,.5)}
+.stat p{margin:2px 0 0;font-size:12px;color:var(--dim)}
+
+.notes{margin-top:clamp(30px,5vw,54px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 40px}
+.notes h4{font-family:var(--disp);font-size:11px;letter-spacing:.16em;color:var(--mag);margin:0 0 6px}
+.notes p{font-size:13.5px;color:var(--dim);margin:0}
+.notes b{color:var(--paper)}
+
+footer{border-top:1px solid rgba(255,45,149,.35);margin-top:60px;padding:44px 0 64px;position:relative;z-index:2}
+.footgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:30px}
+footer h5{font-family:var(--disp);font-size:11px;letter-spacing:.16em;color:var(--cyan);margin:0 0 10px}
+footer p,footer li{font-size:13.5px;color:var(--dim);margin:0 0 6px;line-height:1.8}
+footer ul{list-style:none;padding:0;margin:0}
+footer a{text-decoration:none;border-bottom:1px solid rgba(255,45,149,.4)}
+footer a:hover{color:var(--mag)}
+.smallprint{margin-top:34px;font-size:11.5px;color:#5c568f;letter-spacing:.1em}
+
+@media (max-width:620px){
+  .topbar .in{flex-wrap:wrap}
+  .topnav{margin-left:0;width:100%;order:3}
+  .brand{font-size:14px}
+  .tokenbtn{margin-left:auto}
+  .wallhead{padding-top:130px}
+  thead th{top:88px}
+  .simbtn{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .crt.roll{display:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="gridcv" aria-hidden="true"></canvas>
+<div class="crt lines" aria-hidden="true"></div>
+<div class="crt roll" aria-hidden="true"></div>
+<div class="crt vig" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1 L3 14 h7 l-1 9 L21 10 h-7 z" fill="#ff2d95" stroke="#22e5ff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span>VOLTCADE</span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="index.html">Front</a>
+      <a href="cabinets.html">Cabinets</a>
+      <a href="play.html">Play</a>
+      <a href="leaderboard.html" aria-current="page">Scores</a>
+    </nav>
+    <a class="tokenbtn" href="play.html">▸ INSERT TOKEN</a>
+  </div>
+</header>
+
+<main>
+  <section class="pad wallhead">
+    <p class="kick">◆ SHEET 4 OF 4 ◆</p>
+    <h1>THE WALL</h1>
+    <p class="sub">The cabinet boards wipe on the first Saturday. <b>The wall doesn't.</b> Twenty-four scores,
+      twelve cabinets, each one witnessed by at least two people at the desk and written up in the ring binder
+      before the machine was touched again.</p>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <section class="pad podium">
+    <div class="podwrap">
+      <svg viewBox="0 0 720 300" role="img" aria-labelledby="podtitle">
+        <title id="podtitle">Top three all-time scores on the Voltcade wall</title>
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff4c4"/><stop offset="50%" stop-color="#ffc23d"/><stop offset="100%" stop-color="#8a5c00"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d9fbff"/><stop offset="50%" stop-color="#22e5ff"/><stop offset="100%" stop-color="#0a6b80"/>
+          </linearGradient>
+          <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffd4ea"/><stop offset="50%" stop-color="#ff2d95"/><stop offset="100%" stop-color="#7a0c46"/>
+          </linearGradient>
+          <filter id="pn" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/></feMerge>
+          </filter>
+        </defs>
+        <!-- floor -->
+        <g stroke="rgba(34,229,255,.22)" stroke-width="1">
+          <path d="M0 262 H720 M0 278 H720 M0 294 H720"/>
+        </g>
+        <!-- 2nd -->
+        <g>
+          <rect x="60" y="176" width="180" height="88" fill="rgba(34,229,255,.10)" stroke="#22e5ff" stroke-width="2"/>
+          <text x="150" y="228" text-anchor="middle" font-family="Bungee, sans-serif" font-size="42" fill="#22e5ff" filter="url(#pn)" opacity=".75">2</text>
+          <text x="150" y="228" text-anchor="middle" font-family="Bungee, sans-serif" font-size="42" fill="url(#g2)">2</text>
+          <text x="150" y="252" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10" letter-spacing="4" fill="#8f8ac4">SILVER PLAQUE</text>
+          <text id="p2i" x="150" y="152" text-anchor="middle" font-family="Bungee, sans-serif" font-size="46" fill="url(#g2)" stroke="#05030f" stroke-width="4" paint-order="stroke fill">—</text>
+          <text id="p2s" x="150" y="172" text-anchor="middle" font-family="VT323, monospace" font-size="22" fill="#d9fbff">—</text>
+        </g>
+        <!-- 1st -->
+        <g>
+          <rect x="260" y="132" width="200" height="132" fill="rgba(255,194,61,.12)" stroke="#ffc23d" stroke-width="2.5"/>
+          <text x="360" y="204" text-anchor="middle" font-family="Bungee, sans-serif" font-size="56" fill="#ffc23d" filter="url(#pn)" opacity=".8">1</text>
+          <text x="360" y="204" text-anchor="middle" font-family="Bungee, sans-serif" font-size="56" fill="url(#g1)">1</text>
+          <text x="360" y="236" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="11" letter-spacing="5" fill="#ffe9b0">BRASS PLAQUE</text>
+          <text x="360" y="254" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="9" letter-spacing="3" fill="#8f8ac4">BOLTED ABOVE THE CHANGE DESK</text>
+          <text id="p1i" x="360" y="96" text-anchor="middle" font-family="Bungee, sans-serif" font-size="60" fill="url(#g1)" stroke="#05030f" stroke-width="5" paint-order="stroke fill">—</text>
+          <text id="p1s" x="360" y="122" text-anchor="middle" font-family="VT323, monospace" font-size="26" fill="#fff4c4">—</text>
+          <path d="M338 40 l10 20 22 3 -16 16 4 22 -20-11 -20 11 4-22 -16-16 22-3z" fill="url(#g1)" opacity=".9"/>
+        </g>
+        <!-- 3rd -->
+        <g>
+          <rect x="480" y="196" width="180" height="68" fill="rgba(255,45,149,.10)" stroke="#ff2d95" stroke-width="2"/>
+          <text x="570" y="240" text-anchor="middle" font-family="Bungee, sans-serif" font-size="36" fill="#ff2d95" filter="url(#pn)" opacity=".75">3</text>
+          <text x="570" y="240" text-anchor="middle" font-family="Bungee, sans-serif" font-size="36" fill="url(#g3)">3</text>
+          <text x="570" y="256" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10" letter-spacing="4" fill="#8f8ac4">COPPER PLAQUE</text>
+          <text id="p3i" x="570" y="172" text-anchor="middle" font-family="Bungee, sans-serif" font-size="42" fill="url(#g3)" stroke="#05030f" stroke-width="4" paint-order="stroke fill">—</text>
+          <text id="p3s" x="570" y="192" text-anchor="middle" font-family="VT323, monospace" font-size="21" fill="#ffd4ea">—</text>
+        </g>
+      </svg>
+    </div>
+    <div class="podcaption">
+      <div><h3 id="c1n">—</h3><p class="s" id="c1s">—</p><p id="c1d">—</p></div>
+      <div><h3 id="c2n">—</h3><p class="s" id="c2s">—</p><p id="c2d">—</p></div>
+      <div><h3 id="c3n">—</h3><p class="s" id="c3s">—</p><p id="c3d">—</p></div>
+    </div>
+  </section>
+
+  <section class="pad">
+    <div class="ctrls">
+      <label for="gameFilter">CABINET</label>
+      <select id="gameFilter"><option value="all">ALL TWELVE CABINETS</option></select>
+      <label for="pageSort">SORT</label>
+      <select id="pageSort">
+        <option value="rank-asc">RANK — HIGHEST FIRST</option>
+        <option value="score-asc">SCORE — LOWEST FIRST</option>
+        <option value="ini-asc">INITIALS A–Z</option>
+        <option value="game-asc">CABINET A–Z</option>
+        <option value="date-desc">DATE — NEWEST FIRST</option>
+        <option value="date-asc">DATE — OLDEST FIRST</option>
+      </select>
+      <button class="resetbtn" type="button" id="btnReset">RESET WALL</button>
+      <button class="simbtn" type="button" id="btnSim">▸ SIMULATE A NEW SCORE</button>
+    </div>
+    <p class="livelog" id="log" role="status">&gt; WALL LOADED · 24 VERIFIED ENTRIES · LAST AUDIT 01 SEP</p>
+
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" data-key="rank" aria-sort="ascending"><button type="button">RANK <i>▲</i></button></th>
+            <th scope="col" data-key="ini"><button type="button">INITIALS <i>▲</i></button></th>
+            <th scope="col" data-key="score" class="num"><button type="button">SCORE <i>▲</i></button></th>
+            <th scope="col" data-key="game"><button type="button">CABINET <i>▲</i></button></th>
+            <th scope="col" data-key="date"><button type="button">DATED <i>▲</i></button></th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Entries on the wall</span><b id="sCount">24</b><p>Verified, witnessed, written up.</p></div>
+      <div class="stat"><span>Highest single score</span><b id="sTop">—</b><p id="sTopWho">—</p></div>
+      <div class="stat"><span>Most contested cabinet</span><b id="sBusy">—</b><p id="sBusyN">—</p></div>
+      <div class="stat"><span>Longest-standing score</span><b id="sOld">—</b><p id="sOldWho">—</p></div>
+    </div>
+
+    <div class="notes">
+      <div>
+        <h4>◆ HOW A SCORE GETS UP HERE</h4>
+        <p>Two witnesses at the cabinet, the final screen photographed, and the run written into the ring binder
+          before anyone touches the controls again. <b>No photo, no wall.</b> This has cost people six-figure runs
+          and we are not sorry.</p>
+      </div>
+      <div>
+        <h4>◆ WHY THE SCALES DIFFER</h4>
+        <p>Pinball counts in millions and a fighter counts in tens of thousands. Sorting by raw score puts
+          <b>Voltage Baron</b> on top forever, which is why the plaques go by cabinet as well. Filter by cabinet
+          to see the honest ranking.</p>
+      </div>
+      <div>
+        <h4>◆ THE SIMULATOR</h4>
+        <p>The button above drops a plausible run onto the wall and re-ranks everything in front of you. It is
+          the only thing on this page that isn't witnessed, and it evaporates when you close the tab.</p>
+      </div>
+      <div>
+        <h4>◆ DISPUTES</h4>
+        <p>Three have been upheld since 1986. Two were input errors at the desk. One was a fighter score entered
+          against the wrong cabinet, which took <b>eleven months</b> to notice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pad">
+  <div class="footgrid">
+    <div>
+      <h5>VOLTCADE</h5>
+      <p>2211 Ashgrove Blvd, Unit C<br>Sherman Flats</p>
+      <p>The wall is the north face of the change desk. Bring a torch; the strip light went in 2019.</p>
+    </div>
+    <div>
+      <h5>ELSEWHERE</h5>
+      <ul>
+        <li><a href="index.html">Hours, tokens &amp; floor plan</a></li>
+        <li><a href="cabinets.html">The headline twelve</a></li>
+        <li><a href="play.html">Brick Voltage — playable</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>THE BINDER</h5>
+      <p>Chained to the desk since 1991, when it stopped being chained to nothing.</p>
+    </div>
+    <div>
+      <h5>SMALL PRINT</h5>
+      <p>All initials belong to invented people. Any resemblance to your initials is three letters of coincidence.</p>
+    </div>
+  </div>
+  <p class="smallprint">VOLTCADE IS A FICTIONAL ARCADE. EVERY SCORE, DATE AND SET OF INITIALS ON THIS PAGE IS INVENTED.</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============================================================
+   BACKDROP — slow horizon
+   ============================================================ */
+(function(){
+  var cv = document.getElementById("gridcv"), ctx = cv.getContext("2d");
+  var DPR = Math.min(window.devicePixelRatio || 1, 2), rz;
+  function paint(){
+    var W = window.innerWidth, H = window.innerHeight;
+    cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    var hz = H*0.7, cx = W/2, r, p, y, c;
+    var sky = ctx.createLinearGradient(0,0,0,hz);
+    sky.addColorStop(0,"#05030f"); sky.addColorStop(0.7,"#0e0824"); sky.addColorStop(1,"#31114f");
+    ctx.fillStyle = sky; ctx.fillRect(0,0,W,hz);
+    ctx.fillStyle = "#07041a"; ctx.fillRect(0,hz,W,H-hz);
+    ctx.strokeStyle = "rgba(255,45,149,.13)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (r=1;r<=14;r++){ p=r/14; y=hz+(H-hz)*p*p; ctx.moveTo(0,y); ctx.lineTo(W,y); }
+    for (c=-18;c<=18;c++){ ctx.moveTo(cx,hz); ctx.lineTo(cx+(c/18)*W*1.9, H); }
+    ctx.stroke();
+    ctx.fillStyle="rgba(34,229,255,.16)"; ctx.fillRect(0,hz-1,W,2);
+  }
+  paint();
+  window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(paint, 150); });
+})();
+
+/* ============================================================
+   DATA — twenty-four verified scores
+   ============================================================ */
+var GAMES = [
+  {n:"Chrome Meridian", g:"Fighting", lo:600000,  hi:1500000},
+  {n:"Iron Verdict II", g:"Fighting", lo:300000,  hi:720000},
+  {n:"Sable Fist",      g:"Fighting", lo:220000,  hi:530000},
+  {n:"Ion Requiem",     g:"Shooter",  lo:500000,  hi:1600000},
+  {n:"Static Reef",     g:"Shooter",  lo:800000,  hi:2500000},
+  {n:"Grave Hopper",    g:"Maze",     lo:300000,  hi:800000},
+  {n:"Marrow Circuit",  g:"Maze",     lo:400000,  hi:1050000},
+  {n:"Turbo Vesper",    g:"Racing",   lo:150000,  hi:360000},
+  {n:"Lap Zero",        g:"Racing",   lo:120000,  hi:320000},
+  {n:"Nightbend GT",    g:"Racing",   lo:100000,  hi:280000},
+  {n:"Voltage Baron",   g:"Pinball",  lo:1200000, hi:4000000},
+  {n:"Harbour Lights",  g:"Pinball",  lo:700000,  hi:1900000}
+];
+
+var SEED = [
+  ["RVK",1442900,"Chrome Meridian","2017-06-11"],
+  ["MOH",1208450,"Chrome Meridian","2021-02-19"],
+  ["TDV", 984120,"Chrome Meridian","2024-11-02"],
+  ["JJJ",3880240,"Voltage Baron",  "2023-07-30"],
+  ["KAI",2915600,"Voltage Baron",  "2019-09-14"],
+  ["BUZ",1760050,"Harbour Lights", "2018-03-25"],
+  ["ETA",1204880,"Harbour Lights", "2025-05-17"],
+  ["POG",2466310,"Static Reef",    "2022-10-08"],
+  ["WRN",1988740,"Static Reef",    "2026-01-23"],
+  ["NIX",1540020,"Ion Requiem",    "2020-12-05"],
+  ["QED",1102600,"Ion Requiem",    "2026-04-11"],
+  ["HAL", 862300,"Ion Requiem",    "2016-08-29"],
+  ["VEE", 745900,"Grave Hopper",   "2019-04-06"],
+  ["ZED", 612480,"Grave Hopper",   "2026-06-19"],
+  ["LOU", 998150,"Marrow Circuit", "2023-01-14"],
+  ["FIG", 877020,"Marrow Circuit", "2025-08-02"],
+  ["AXL", 690300,"Iron Verdict II","2021-11-27"],
+  ["DOT", 604770,"Iron Verdict II","2026-02-08"],
+  ["GRT", 512640,"Sable Fist",     "2018-06-30"],
+  ["YMA", 488910,"Sable Fist",     "2024-03-16"],
+  ["TOP", 336220,"Turbo Vesper",   "2022-05-21"],
+  ["RIP", 298405,"Lap Zero",       "2026-07-04"],
+  ["SLK", 271880,"Lap Zero",       "2020-02-29"],
+  ["ORB", 244150,"Nightbend GT",   "2025-12-13"]
+];
+
+var uid = 0;
+function makeRows(){
+  return SEED.map(function(s){
+    return {id:"e"+(++uid), ini:s[0], score:s[1], game:s[2], date:s[3], sim:false};
+  });
+}
+var ROWS = makeRows();
+
+var MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function niceDate(iso){
+  var p = iso.split("-");
+  return p[2] + " " + MON[parseInt(p[1],10)-1] + " " + p[0];
+}
+function genreOf(name){
+  for (var i=0;i<GAMES.length;i++) if (GAMES[i].n === name) return GAMES[i].g;
+  return "";
+}
+function fmt(n){ return n.toLocaleString("en-US"); }
+
+/* ============================================================
+   RANKS + SORT
+   ============================================================ */
+var sortKey = "rank", sortDir = 1;   /* 1 = the default direction for that key */
+var filterGame = "all";
+
+function rankMap(){
+  var r = ROWS.slice().sort(function(a,b){ return b.score - a.score; });
+  var m = {};
+  for (var i=0;i<r.length;i++) m[r[i].id] = i+1;
+  return m;
+}
+
+function sorted(ranks){
+  var list = ROWS.filter(function(e){ return filterGame === "all" || e.game === filterGame; });
+  list.sort(function(a,b){
+    var v = 0;
+    if (sortKey === "rank" || sortKey === "score") v = ranks[a.id] - ranks[b.id];
+    else if (sortKey === "ini")  v = a.ini.localeCompare(b.ini);
+    else if (sortKey === "game") v = a.game.localeCompare(b.game) || (ranks[a.id] - ranks[b.id]);
+    else if (sortKey === "date") v = a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    if (v === 0) v = ranks[a.id] - ranks[b.id];
+    return v * sortDir;
+  });
+  return list;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+var tb = document.getElementById("tb");
+var freshId = null;
+
+function rowHTML(e, rank){
+  return '<tr data-id="'+e.id+'"'+(e.id === freshId ? ' class="fresh"' : '')+'>' +
+    '<td class="rk">'+(rank <= 3 ? '<b>'+(rank<10?"0":"")+rank+'</b>' : (rank<10?"0":"")+rank)+'</td>' +
+    '<td class="ini">'+e.ini+'</td>' +
+    '<td class="sc">'+fmt(e.score)+'</td>' +
+    '<td class="gm">'+e.game+'<i>'+genreOf(e.game)+(e.sim ? ' · SIMULATED' : '')+'</i></td>' +
+    '<td class="dt">'+niceDate(e.date)+'</td>' +
+  '</tr>';
+}
+
+function render(animate){
+  var ranks = rankMap();
+  var list = sorted(ranks);
+  var prev = {};
+  if (animate && !reduce){
+    Array.prototype.forEach.call(tb.querySelectorAll("tr[data-id]"), function(tr){
+      prev[tr.getAttribute("data-id")] = tr.getBoundingClientRect().top;
+    });
+  }
+  if (!list.length){
+    tb.innerHTML = '<tr class="emptyrow"><td colspan="5">&gt; NOTHING ON THE WALL FOR THAT CABINET</td></tr>';
+  } else {
+    var html = "", i;
+    for (i=0;i<list.length;i++) html += rowHTML(list[i], ranks[list[i].id]);
+    tb.innerHTML = html;
+  }
+  if (animate && !reduce){
+    Array.prototype.forEach.call(tb.querySelectorAll("tr[data-id]"), function(tr){
+      var id = tr.getAttribute("data-id");
+      if (!(id in prev)) return;
+      var d = prev[id] - tr.getBoundingClientRect().top;
+      if (Math.abs(d) < 1) return;
+      tr.classList.add("moved");
+      tr.style.transition = "none";
+      tr.style.transform = "translateY(" + d + "px)";
+      requestAnimationFrame(function(){
+        tr.style.transition = "transform .6s cubic-bezier(.2,.85,.25,1)";
+        tr.style.transform = "";
+      });
+      setTimeout(function(){
+        tr.classList.remove("moved");
+        tr.style.transition = ""; tr.style.transform = "";
+      }, 1400);
+    });
+  }
+  paintPodium(ranks);
+  paintStats();
+  paintMarquee();
+}
+
+function paintPodium(ranks){
+  var top = ROWS.slice().sort(function(a,b){ return b.score - a.score; }).slice(0,3);
+  var ids = [["p1i","p1s","c1n","c1s","c1d"],["p2i","p2s","c2n","c2s","c2d"],["p3i","p3s","c3n","c3s","c3d"]];
+  for (var i=0;i<3;i++){
+    var e = top[i], k = ids[i];
+    document.getElementById(k[0]).textContent = e ? e.ini : "—";
+    document.getElementById(k[1]).textContent = e ? fmt(e.score) : "—";
+    document.getElementById(k[2]).textContent = e ? e.game : "—";
+    document.getElementById(k[3]).textContent = e ? fmt(e.score) : "—";
+    document.getElementById(k[4]).textContent = e ? (e.ini + " · " + niceDate(e.date)) : "—";
+  }
+}
+
+function paintStats(){
+  document.getElementById("sCount").textContent = ROWS.length;
+  var top = ROWS.slice().sort(function(a,b){ return b.score - a.score; })[0];
+  document.getElementById("sTop").textContent = top ? fmt(top.score) : "—";
+  document.getElementById("sTopWho").textContent = top ? (top.ini + " on " + top.game) : "—";
+  var tally = {}, best = null, i;
+  for (i=0;i<ROWS.length;i++){
+    tally[ROWS[i].game] = (tally[ROWS[i].game] || 0) + 1;
+    if (!best || tally[ROWS[i].game] > tally[best]) best = ROWS[i].game;
+  }
+  document.getElementById("sBusy").textContent = best || "—";
+  document.getElementById("sBusyN").textContent = best ? (tally[best] + " entries on the wall") : "—";
+  var old = ROWS.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; })[0];
+  document.getElementById("sOld").textContent = old ? old.date.slice(0,4) : "—";
+  document.getElementById("sOldWho").textContent = old ? (old.ini + " · " + old.game) : "—";
+}
+
+function paintMarquee(){
+  var recent = ROWS.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).slice(0,10);
+  var line = recent.map(function(e){
+    return "<b>◆</b> " + e.ini + " <em>·</em> " + e.game.toUpperCase() + " <em>·</em> " + fmt(e.score);
+  }).join("&nbsp;&nbsp;&nbsp;");
+  document.getElementById("track").innerHTML =
+    "<p>" + line + "&nbsp;&nbsp;&nbsp;</p><p>" + line + "&nbsp;&nbsp;&nbsp;</p>";
+}
+
+/* ============================================================
+   HEADER SORTING
+   ============================================================ */
+var DEFAULT_DIR = {rank:1, ini:1, game:1, date:-1, score:1};
+var heads = Array.prototype.slice.call(document.querySelectorAll("thead th[data-key]"));
+
+/* rank/score share one ordering: dir 1 puts rank 01 (the biggest score) first,
+   which reads as DESCENDING to a screen reader. Every other column is literal. */
+function ascending(key, dir){
+  /* dir 1 = biggest score first: that is rank 01 upward (ascending rank),
+     but numerically descending score. */
+  if (key === "score") return dir === -1;
+  return dir === 1;
+}
+function setSort(key, dir){
+  sortKey = key;
+  sortDir = dir;
+  heads.forEach(function(th){
+    var k = th.getAttribute("data-key"), arrow = th.querySelector("i");
+    if (k === key){
+      var asc = ascending(key, dir);
+      th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+      arrow.textContent = asc ? "▲" : "▼";
+    } else {
+      th.removeAttribute("aria-sort");
+      arrow.textContent = "▲";
+    }
+  });
+  var box = document.getElementById("pageSort");
+  var want = null;
+  if (key === "rank" || key === "score") want = (dir === 1) ? "rank-asc" : "score-asc";
+  else if (key === "ini")  want = (dir === 1) ? "ini-asc"  : null;
+  else if (key === "game") want = (dir === 1) ? "game-asc" : null;
+  else if (key === "date") want = (dir === -1) ? "date-desc" : "date-asc";
+  var found = false, i;
+  for (i=0;i<box.options.length;i++) if (box.options[i].value === want){ box.selectedIndex = i; found = true; }
+  if (!found) box.selectedIndex = -1;
+  render(true);
+}
+
+heads.forEach(function(th){
+  th.querySelector("button").addEventListener("click", function(){
+    var k = th.getAttribute("data-key");
+    var dir = (sortKey === k) ? -sortDir : DEFAULT_DIR[k];
+    setSort(k, dir);
+  });
+});
+
+document.getElementById("pageSort").addEventListener("change", function(e){
+  var v = e.target.value.split("-");
+  var key = v[0] === "score" ? "score" : v[0];
+  var dir;
+  if (v[0] === "rank")  dir = 1;
+  else if (v[0] === "score") dir = -1;          /* lowest score first = worst rank first */
+  else if (v[0] === "date")  dir = (v[1] === "desc") ? -1 : 1;
+  else dir = 1;
+  setSort(key, dir);
+});
+
+/* ============================================================
+   FILTER
+   ============================================================ */
+var sel = document.getElementById("gameFilter");
+GAMES.slice().sort(function(a,b){ return a.n.localeCompare(b.n); }).forEach(function(g){
+  var o = document.createElement("option");
+  o.value = g.n; o.textContent = g.n.toUpperCase() + " — " + g.g.toUpperCase();
+  sel.appendChild(o);
+});
+sel.addEventListener("change", function(e){
+  filterGame = e.target.value;
+  freshId = null;
+  render(true);
+  log(filterGame === "all"
+    ? "&gt; FILTER CLEARED · SHOWING ALL " + ROWS.length + " ENTRIES"
+    : "&gt; FILTERED TO " + filterGame.toUpperCase());
+});
+
+/* ============================================================
+   SIMULATE
+   ============================================================ */
+var INI_A = ["QRT","ZAP","MRL","HEX","VOX","NDR","KOA","FLX","TSR","BRV","OMN","JDX","WSP","GLM","PYR","ARC","LNX","DUV","SKR","EON"];
+var log_el = document.getElementById("log");
+function log(html){ log_el.innerHTML = html; }
+
+function randIni(){
+  if (Math.random() < 0.62) return INI_A[Math.floor(Math.random()*INI_A.length)];
+  var L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", s = "";
+  for (var i=0;i<3;i++) s += L.charAt(Math.floor(Math.random()*26));
+  return s;
+}
+function todayISO(){
+  var n = new Date(), p = function(v){ return (v<10?"0":"")+v; };
+  return n.getFullYear() + "-" + p(n.getMonth()+1) + "-" + p(n.getDate());
+}
+
+document.getElementById("btnSim").addEventListener("click", function(){
+  var g = GAMES[Math.floor(Math.random()*GAMES.length)];
+  var score = Math.round((g.lo + Math.random()*(g.hi - g.lo)) / 10) * 10;
+  var e = {id:"e"+(++uid), ini:randIni(), score:score, game:g.n, date:todayISO(), sim:true};
+
+  var before = rankMap();
+  ROWS.push(e);
+  var after = rankMap();
+
+  freshId = e.id;
+  if (filterGame !== "all" && filterGame !== e.game){
+    filterGame = "all";
+    sel.value = "all";
+  }
+  render(true);
+
+  var moved = 0, id;
+  for (id in before) if (before[id] !== after[id]) moved++;
+  var place = after[e.id];
+  log("&gt; NEW ENTRY " + e.ini + " · " + e.game.toUpperCase() + " · " + fmt(score) +
+      " — ENTERS AT RANK " + place + (moved ? " · " + moved + " ENTRIES PUSHED DOWN" : " · NOTHING MOVED"));
+  setTimeout(function(){ freshId = null; }, 2800);
+});
+
+document.getElementById("btnReset").addEventListener("click", function(){
+  uid = 0;
+  ROWS = makeRows();
+  freshId = null;
+  filterGame = "all"; sel.value = "all";
+  setSort("rank", 1);
+  log("&gt; WALL RESET TO THE 24 VERIFIED ENTRIES · SIMULATED RUNS DISCARDED");
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+render(false);
+setSort("rank", 1);
+})();
+</script>
+</body>
+</html>

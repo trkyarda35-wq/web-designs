@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timetable — Meridian Clipper Lines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oat:#f0e7d5; --oat-2:#e6d9c0; --teal:#00707a; --teal-dk:#004f56;
+  --orange:#e2622c; --mustard:#d8a326; --aub:#3a2036; --rule:#c9b894;
+  --f-disp:"Jost","Futura","Century Gothic","Trebuchet MS",sans-serif;
+  --f-mono:"Space Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--oat);color:var(--aub);font-family:var(--f-mono);font-size:14px;line-height:1.5;overflow-x:hidden}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.45;mix-blend-mode:multiply}
+.topbar{position:sticky;top:0;z-index:800;background:var(--oat);border-bottom:2px solid var(--aub)}
+.topbar .inner{max-width:1320px;margin:0 auto;padding:0 20px;display:flex;align-items:stretch;gap:18px;min-height:72px}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;padding:12px 0;font-family:var(--f-disp)}
+.mark .globe{width:36px;height:36px;flex:0 0 auto}
+.mark .wm b{display:block;font-weight:600;letter-spacing:.30em;font-size:15px;text-transform:uppercase;line-height:1}
+.mark .wm span{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.24em;color:var(--teal);margin-top:4px}
+nav.main{margin-left:auto;display:flex;align-items:stretch;font-family:var(--f-disp)}
+nav.main a{display:flex;align-items:center;padding:0 18px;text-decoration:none;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;border-left:1px solid var(--rule);color:var(--aub)}
+nav.main a:last-child{border-right:1px solid var(--rule)}
+nav.main a[aria-current="page"]{background:var(--teal);color:var(--oat)}
+nav.main a:not([aria-current]):hover{background:var(--mustard)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.navtoggle{display:none;margin-left:auto;align-self:center;background:none;border:2px solid var(--aub);padding:9px 13px;font-size:11px;letter-spacing:.18em;cursor:pointer;text-transform:uppercase}
+@media(max-width:900px){
+  nav.main{position:absolute;top:100%;left:0;right:0;background:var(--oat);border-bottom:2px solid var(--aub);flex-direction:column;display:none}
+  nav.main.open{display:flex}
+  nav.main a{border-left:none;border-top:1px solid var(--rule);padding:15px 20px}
+  .navtoggle{display:block}
+}
+.page{max-width:1320px;margin:0 auto;padding:0 20px 70px}
+/* cover block */
+.cover{border-bottom:4px double var(--aub);padding:26px 0 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
+.cover h1{font-family:var(--f-disp);margin:0;font-size:clamp(26px,4.2vw,46px);text-transform:uppercase;letter-spacing:.12em;font-weight:600;line-height:1}
+.cover .sub{margin-top:8px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal)}
+.cover .eff{border:2px solid var(--aub);padding:10px 12px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;line-height:1.8;white-space:nowrap;background:var(--mustard)}
+.cover svg{width:66px;height:66px}
+@media(max-width:760px){.cover{grid-template-columns:1fr;gap:14px}.cover .eff{white-space:normal}}
+/* section nav */
+.secnav{display:flex;gap:0;flex-wrap:wrap;border-bottom:2px solid var(--aub);margin-bottom:8px;position:sticky;top:72px;background:var(--oat);z-index:700}
+.secnav a{flex:1 1 auto;text-align:center;padding:11px 12px;text-decoration:none;color:var(--aub);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;border-right:1px solid var(--rule)}
+.secnav a:last-child{border-right:none}
+.secnav a:hover{background:var(--teal);color:var(--oat)}
+h2.sh{font-family:var(--f-disp);font-size:clamp(20px,2.8vw,30px);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin:38px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--aub);display:flex;align-items:baseline;gap:14px}
+h2.sh small{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.18em;color:var(--teal);margin-left:auto;text-transform:uppercase}
+.lead{max-width:78ch;margin:12px 0 18px;font-family:var(--f-disp);font-size:16.5px;line-height:1.6}
+/* day chips */
+.daybar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.daybar .lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-right:6px}
+.chip{background:var(--oat-2);border:2px solid var(--aub);padding:7px 11px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;cursor:pointer;text-transform:uppercase}
+.chip:hover{background:var(--mustard)}
+.chip[aria-pressed="true"]{background:var(--aub);color:var(--mustard)}
+/* table */
+.tblwrap{overflow-x:auto;border:2px solid var(--aub);background:#fff9ec}
+table{border-collapse:collapse;width:100%;min-width:880px;font-size:13px}
+thead th{background:var(--teal);color:var(--oat);font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:10px 9px;text-align:left;border-right:1px solid #00565e;white-space:nowrap}
+thead th:last-child{border-right:none}
+tbody td{padding:8px 9px;border-bottom:1px dotted var(--rule);border-right:1px dotted var(--rule);white-space:nowrap}
+tbody td:last-child{border-right:none}
+tbody tr:nth-child(even){background:#f4ecdd}
+tbody tr:hover{background:var(--mustard)}
+tbody tr.off{display:none}
+td.fn{font-weight:700;color:var(--orange)}
+td.days span{display:inline-block;width:16px;text-align:center;color:var(--rule)}
+td.days span.on{color:var(--aub);font-weight:700;background:var(--oat-2);border-bottom:2px solid var(--teal)}
+.plus{color:var(--orange);font-weight:700}
+.note{font-size:11px;color:var(--teal-dk);margin-top:10px;letter-spacing:.04em}
+/* finder */
+.finder{border:3px solid var(--aub);background:var(--oat-2);margin-top:18px}
+.finder .fh{background:var(--aub);color:var(--mustard);padding:10px 14px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.finder .fb{padding:16px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.fgrid label{display:block;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
+.fgrid select{width:100%;background:var(--oat);border:2px solid var(--aub);padding:9px;font-family:var(--f-mono);font-size:12.5px;color:var(--aub)}
+.gobtn{background:var(--orange);color:var(--oat);border:2px solid var(--aub);padding:11px 16px;font-family:var(--f-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 var(--aub)}
+.gobtn:hover{background:var(--teal)}
+.results{margin-top:16px}
+.itin{background:var(--oat);border:2px solid var(--aub);margin-bottom:12px;box-shadow:5px 5px 0 rgba(58,32,54,.22)}
+.itin .ih{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;background:var(--teal);color:var(--oat);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+.itin .ih b{color:var(--mustard)}
+.itin .legs{padding:6px 12px 12px}
+.leg{display:grid;grid-template-columns:78px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px dotted var(--rule);align-items:center}
+.leg:last-child{border-bottom:none}
+.leg .n{font-weight:700;color:var(--orange)}
+.leg .r{font-family:var(--f-disp);font-size:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.leg .m{font-size:10.5px;color:var(--teal-dk);letter-spacing:.05em}
+.leg .t{text-align:right;font-weight:700;font-size:13px}
+.wait{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7a5b74;padding:5px 0 5px 16px;position:relative;background:repeating-linear-gradient(90deg,transparent 0 6px,var(--oat-2) 6px 12px)}
+.wait::before{content:"";position:absolute;left:2px;top:10px;width:7px;height:7px;background:var(--orange);transform:rotate(45deg)}
+.noresult{border:3px dashed var(--aub);padding:30px 20px;text-align:center;background:var(--oat)}
+.noresult b{display:block;font-family:var(--f-disp);font-size:20px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+/* fares */
+.twocol{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.twocol{grid-template-columns:minmax(0,1fr)}}
+.panel{border:2px solid var(--aub);background:var(--oat-2)}
+.panel h3{margin:0;background:var(--aub);color:var(--mustard);padding:10px 14px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:400}
+.panel .pb{padding:14px 16px 18px}
+.panel dl{display:grid;grid-template-columns:auto 1fr;margin:0}
+.panel dt{padding:7px 0;border-bottom:1px dotted var(--rule);font-size:12px}
+.panel dd{margin:0;padding:7px 0 7px 14px;text-align:right;border-bottom:1px dotted var(--rule);font-weight:700;font-size:12px}
+.panel p{font-family:var(--f-disp);font-size:15.5px;margin:12px 0 0}
+.bagfig{display:block;width:100%;height:auto;margin-top:8px}
+.stampline{margin-top:34px;border-top:4px double var(--aub);padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-dk)}
+footer{background:var(--aub);color:var(--oat);padding:30px 0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;margin-top:40px}
+footer .wrap{max-width:1320px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--mustard)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)" opacity="0.5"/></svg>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="mark" href="index.html">
+      <svg class="globe" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#00707a"/><path d="M20 2a18 18 0 010 36M2 20h36M6 10h28M6 30h28" fill="none" stroke="#f0e7d5" stroke-width="1.4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#3a2036" stroke-width="2"/><path d="M4 26l32-12" stroke="#e2622c" stroke-width="2.4"/></svg>
+      <span class="wm"><b>Meridian Clipper</b><span>Lines &nbsp;·&nbsp; est. mcmlii</span></span>
+    </a>
+    <button class="navtoggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <a href="index.html">The Airline</a>
+      <a href="destinations.html">Destinations</a>
+      <a href="plan.html">Plan a Flight</a>
+      <a href="timetable.html" aria-current="page">Timetable</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="cover">
+    <svg viewBox="0 0 66 66" aria-hidden="true">
+      <rect x="1" y="1" width="64" height="64" fill="none" stroke="#3a2036" stroke-width="2"/>
+      <circle cx="33" cy="30" r="19" fill="#00707a"/>
+      <path d="M33 11a19 19 0 010 38M14 30h38M18 20h30M18 40h30" fill="none" stroke="#f0e7d5" stroke-width="1"/>
+      <path d="M10 40 L56 20" stroke="#e2622c" stroke-width="3"/>
+      <path d="M8 58h50" stroke="#d8a326" stroke-width="3"/>
+    </svg>
+    <div>
+      <h1>Printed Timetable</h1>
+      <div class="sub">Summer &amp; Autumn 1963 · All times G.M.T. · Form MCL-63/T</div>
+    </div>
+    <div class="eff">Effective 2 June 1963<br>Supersedes MCL-62/W<br>Subject to Tariff 9-A</div>
+  </div>
+
+  <nav class="secnav" aria-label="Sections">
+    <a href="#schedule">Schedule</a>
+    <a href="#finder">Connection finder</a>
+    <a href="#fares">Fares by class</a>
+    <a href="#baggage">Baggage &amp; check-in</a>
+  </nav>
+
+  <section id="schedule">
+    <h2 class="sh">I · Scheduled services <small id="deptCount">&nbsp;</small></h2>
+    <p class="lead">Meridian prints one clock. Every time in this book is Greenwich Mean Time, because the company grew tired of passengers adding five hours in the wrong direction at two in the morning. A figure marked <span class="plus">+1</span> arrives the following day. Aircraft may be substituted; the class of service will not be.</p>
+    <div class="daybar">
+      <span class="lbl">Show services operating on</span>
+      <button class="chip" data-day="0" aria-pressed="false">Mon</button>
+      <button class="chip" data-day="1" aria-pressed="false">Tue</button>
+      <button class="chip" data-day="2" aria-pressed="false">Wed</button>
+      <button class="chip" data-day="3" aria-pressed="false">Thu</button>
+      <button class="chip" data-day="4" aria-pressed="false">Fri</button>
+      <button class="chip" data-day="5" aria-pressed="false">Sat</button>
+      <button class="chip" data-day="6" aria-pressed="false">Sun</button>
+      <button class="chip" id="allDays" aria-pressed="true">All</button>
+    </div>
+    <div class="tblwrap">
+      <table id="schedTable">
+        <caption class="sr-only" style="position:absolute;left:-9999px">Scheduled services, summer and autumn 1963</caption>
+        <thead><tr>
+          <th scope="col">Flight</th><th scope="col">From</th><th scope="col">To</th>
+          <th scope="col">Dep.</th><th scope="col">Arr.</th><th scope="col">Elapsed</th>
+          <th scope="col">Equipment</th><th scope="col">Days of operation</th><th scope="col">Service</th>
+        </tr></thead>
+        <tbody id="schedBody"></tbody>
+      </table>
+    </div>
+    <p class="note">Key — Aurora 880: four-engine jet, 132 seats. Skyliner 601: twin jet, 84 seats. Coronado 440: turbo-propeller, 46 seats. F/C/V denotes Meridian First, Clipper Club and Voyager Coach carried.</p>
+  </section>
+
+  <section id="finder">
+    <h2 class="sh">II · Connection finder <small>Built from the schedule above</small></h2>
+    <p class="lead">Choose a city to leave from, a city to reach and a day of the week. The desk will assemble every itinerary of up to five sectors, allowing not less than one hour for a change of aeroplane and not more than twenty hours on the ground. Itineraries are listed shortest elapsed first.</p>
+    <div class="finder">
+      <div class="fh"><span>Form MCL-22 · Connection enquiry</span><span id="finderStamp">Awaiting enquiry</span></div>
+      <div class="fb">
+        <div class="fgrid">
+          <div><label for="fFrom">Leaving from</label><select id="fFrom"></select></div>
+          <div><label for="fTo">Travelling to</label><select id="fTo"></select></div>
+          <div><label for="fDay">On</label><select id="fDay">
+            <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+            <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
+          </select></div>
+          <div><button class="gobtn" id="findBtn">Find connections</button></div>
+        </div>
+        <div class="results" id="fResults"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fares">
+    <h2 class="sh">III · Fares by class <small>One way, U.S. dollars, from New York</small></h2>
+    <div class="twocol">
+      <div>
+        <div class="tblwrap">
+          <table>
+            <thead><tr>
+              <th scope="col">Sector from New York</th><th scope="col">Miles</th>
+              <th scope="col">Meridian First</th><th scope="col">Clipper Club</th><th scope="col">Voyager Coach</th>
+              <th scope="col">Round trip, Club</th>
+            </tr></thead>
+            <tbody id="fareBody"></tbody>
+          </table>
+        </div>
+        <p class="note">Round-trip Clipper Club is quoted at 1.82 times the one-way fare. Children two to eleven, half fare in all classes; infants under two not occupying a seat, one tenth. Excursion fares apply Tuesday and Wednesday between 1 October and 30 November on Atlantic sectors only, at a reduction of 22 per cent, minimum stay seven days.</p>
+      </div>
+      <div class="panel">
+        <h3>What the fare carries</h3>
+        <div class="pb">
+          <dl>
+            <dt>Meridian First</dt><dd>+42% of Club</dd>
+            <dt>Clipper Club</dt><dd>base fare</dd>
+            <dt>Voyager Coach</dt><dd>&minus;31% of Club</dd>
+            <dt>Meals aloft</dt><dd>all classes</dd>
+            <dt>Onward car, 14 cities</dt><dd>First only</dd>
+            <dt>Stopover, 24 h</dt><dd>no charge</dd>
+            <dt>Second stopover</dt><dd>$12.00</dd>
+            <dt>Cancellation, 24 h</dt><dd>no charge</dd>
+          </dl>
+          <p>A ticket on Meridian is a contract of carriage and not a lottery. If the company cannot fly you on the day printed, it will fly you on the next departure in the class you paid for, or return the fare in full at the counter, in cash, without a form.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="baggage">
+    <h2 class="sh">IV · Baggage and check-in <small>Tariff 9-A, sections 4 and 11</small></h2>
+    <div class="twocol">
+      <div class="panel">
+        <h3>Free allowance and check-in times</h3>
+        <div class="pb">
+          <dl>
+            <dt>Meridian First, checked</dt><dd>66 lb</dd>
+            <dt>Clipper Club, checked</dt><dd>55 lb</dd>
+            <dt>Voyager Coach, checked</dt><dd>44 lb</dd>
+            <dt>Cabin baggage, any class</dt><dd>one piece</dd>
+            <dt>Excess, per pound, Atlantic</dt><dd>$1.65</dd>
+            <dt>Excess, per pound, Orient</dt><dd>$2.90</dd>
+            <dt>Check-in, jet services</dt><dd>45 min before</dd>
+            <dt>Check-in, Coronado services</dt><dd>30 min before</dd>
+            <dt>Counter closes</dt><dd>20 min before</dd>
+          </dl>
+          <p>Trunks exceeding 62 inches in total dimension travel as freight and will not be carried on the passenger's aeroplane. Bicycles, sporting rifles, gramophone cabinets and one (1) grand piano have been carried in the Aurora's forward hold; enquire at the counter and allow a day.</p>
+          <svg class="bagfig" viewBox="0 0 420 132" role="img" aria-label="Diagram of the permitted cabin bag dimensions">
+            <rect width="420" height="132" fill="#f0e7d5"/>
+            <g stroke="#3a2036" stroke-width="2.5" fill="#d8a326">
+              <rect x="30" y="42" width="120" height="72"/>
+            </g>
+            <path d="M70 42 v-12 a20 12 0 0140 0 v12" fill="none" stroke="#3a2036" stroke-width="2.5"/>
+            <g stroke="#00707a" stroke-width="1.6" fill="none">
+              <path d="M30 126h120M30 122v8M150 122v8"/>
+              <path d="M160 42v72M156 42h8M156 114h8"/>
+            </g>
+            <text x="90" y="122" text-anchor="middle" font-family="Space Mono, monospace" font-size="10" fill="#00707a" dy="-14">21 in</text>
+            <text x="176" y="82" font-family="Space Mono, monospace" font-size="10" fill="#00707a">13 in</text>
+            <g stroke="#3a2036" stroke-width="2.5" fill="#e2622c"><rect x="240" y="28" width="150" height="86"/></g>
+            <g stroke="#3a2036" stroke-width="2.5"><path d="M240 56h150M240 86h150"/></g>
+            <text x="315" y="20" text-anchor="middle" font-family="Space Mono, monospace" font-size="10" fill="#3a2036" letter-spacing="2">HOLD TRUNK · 62 IN MAX</text>
+            <circle cx="266" cy="42" r="5" fill="#f0e7d5" stroke="#3a2036" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>At the counter</h3>
+        <div class="pb">
+          <p>Clipper House opens at 05:30 for the morning bank and does not close until the last Coronado is away. Tickets may be written by cable; the office will hold a reservation without payment for forty-eight hours, and for a week if you are travelling with a child.</p>
+          <p>Passengers requiring a wheeled chair, a special tray, or a seat beside a travelling companion should say so when booking and not at the gate, where the answer is usually yes but the aeroplane has already been weighed.</p>
+          <dl style="margin-top:14px">
+            <dt>Reservations, New York</dt><dd>MUrray Hill 4-7700</dd>
+            <dt>Cable address</dt><dd>MERIDCLIP NYK</dd>
+            <dt>Group desk</dt><dd>extension 212</dd>
+            <dt>Lost property</dt><dd>extension 340</dd>
+            <dt>Office hours</dt><dd>08:00–19:00</dd>
+            <dt>Sundays</dt><dd>10:00–16:00</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="stampline">
+      <span>Printed by the Gantry Press, New York · 240,000 copies</span>
+      <span>Issued to agents 12 May 1963</span>
+      <span>Meridian Clipper Lines is a fictional carrier</span>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Meridian Clipper Lines · Timetable</span><span><a href="plan.html">Plot the great circle &rarr;</a></span></div></footer>
+
+<script>
+(function(){
+"use strict";
+var tog=document.querySelector(".navtoggle"), nav=document.getElementById("mainnav");
+tog.addEventListener("click",function(){var o=nav.classList.toggle("open");tog.setAttribute("aria-expanded",o?"true":"false");tog.textContent=o?"Close":"Menu";});
+
+var CITY={NYC:"New York",LIS:"Lisbon",ROM:"Rome",IST:"Istanbul",CAS:"Casablanca",NBO:"Nairobi",BKK:"Bangkok",TYO:"Tokyo",RIO:"Rio de Janeiro",SYD:"Sydney"};
+var DAYN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var DAYF=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function t(h,m){return h*60+m;}
+/* days as 0=Mon .. 6=Sun */
+var ALL=[0,1,2,3,4,5,6];
+var F=[
+ {no:"MC 001",f:"NYC",t:"LIS",d:t(0,40),a:t(7,30),ac:"Aurora 880",days:ALL,sv:"F/C/V"},
+ {no:"MC 002",f:"LIS",t:"NYC",d:t(9,30),a:t(17,0),ac:"Aurora 880",days:ALL,sv:"F/C/V"},
+ {no:"MC 010",f:"LIS",t:"NYC",d:t(18,10),a:t(25,40),ac:"Skyliner 601",days:ALL,sv:"C/V"},
+ {no:"MC 003",f:"NYC",t:"ROM",d:t(1,10),a:t(9,45),ac:"Aurora 880",days:[0,2,4,6],sv:"F/C/V"},
+ {no:"MC 004",f:"ROM",t:"NYC",d:t(12,30),a:t(21,45),ac:"Aurora 880",days:[0,2,4,6],sv:"F/C/V"},
+ {no:"MC 011",f:"NYC",t:"CAS",d:t(23,15),a:t(30,40),ac:"Skyliner 601",days:[2,5],sv:"C/V"},
+ {no:"MC 012",f:"CAS",t:"NYC",d:t(10,30),a:t(18,20),ac:"Skyliner 601",days:[3,6],sv:"C/V"},
+ {no:"MC 077",f:"NYC",t:"RIO",d:t(3,5),a:t(12,50),ac:"Aurora 880",days:[1,3,5],sv:"F/C/V"},
+ {no:"MC 078",f:"RIO",t:"NYC",d:t(22,30),a:t(32,30),ac:"Aurora 880",days:[2,4,6],sv:"F/C/V"},
+ {no:"MC 005",f:"NYC",t:"TYO",d:t(16,20),a:t(30,30),ac:"Aurora 880",days:[1,4],sv:"F/C"},
+ {no:"MC 006",f:"TYO",t:"NYC",d:t(8,0),a:t(22,40),ac:"Aurora 880",days:[2,5],sv:"F/C"},
+ {no:"MC 130",f:"LIS",t:"ROM",d:t(11,20),a:t(13,40),ac:"Skyliner 601",days:ALL,sv:"C/V"},
+ {no:"MC 131",f:"ROM",t:"LIS",d:t(13,0),a:t(15,20),ac:"Skyliner 601",days:ALL,sv:"C/V"},
+ {no:"MC 120",f:"LIS",t:"CAS",d:t(8,40),a:t(9,55),ac:"Coronado 440",days:[0,1,2,3,4,5],sv:"C/V"},
+ {no:"MC 121",f:"CAS",t:"LIS",d:t(17,40),a:t(18,55),ac:"Coronado 440",days:[0,1,2,3,4,5],sv:"C/V"},
+ {no:"MC 214",f:"ROM",t:"IST",d:t(7,15),a:t(9,20),ac:"Skyliner 601",days:ALL,sv:"C/V"},
+ {no:"MC 216",f:"ROM",t:"IST",d:t(16,10),a:t(18,15),ac:"Skyliner 601",days:ALL,sv:"C/V"},
+ {no:"MC 215",f:"IST",t:"ROM",d:t(8,40),a:t(10,55),ac:"Skyliner 601",days:ALL,sv:"C/V"},
+ {no:"MC 217",f:"IST",t:"ROM",d:t(15,20),a:t(17,35),ac:"Skyliner 601",days:ALL,sv:"C/V"},
+ {no:"MC 218",f:"ROM",t:"CAS",d:t(14,10),a:t(17,5),ac:"Coronado 440",days:[0,2,4],sv:"C/V"},
+ {no:"MC 219",f:"CAS",t:"ROM",d:t(7,40),a:t(10,35),ac:"Coronado 440",days:[1,3,5],sv:"C/V"},
+ {no:"MC 340",f:"CAS",t:"NBO",d:t(11,30),a:t(20,10),ac:"Skyliner 601",days:[0,2,4],sv:"F/C/V"},
+ {no:"MC 341",f:"NBO",t:"CAS",d:t(7,10),a:t(15,50),ac:"Skyliner 601",days:[1,3,5],sv:"F/C/V"},
+ {no:"MC 402",f:"IST",t:"BKK",d:t(20,30),a:t(29,55),ac:"Aurora 880",days:[0,2,4,5],sv:"F/C/V"},
+ {no:"MC 403",f:"BKK",t:"IST",d:t(8,20),a:t(18,0),ac:"Aurora 880",days:[1,3,6],sv:"F/C/V"},
+ {no:"MC 420",f:"NBO",t:"BKK",d:t(23,20),a:t(33,50),ac:"Skyliner 601",days:[0,2,4],sv:"C/V"},
+ {no:"MC 421",f:"BKK",t:"NBO",d:t(11,40),a:t(22,10),ac:"Skyliner 601",days:[1,5],sv:"C/V"},
+ {no:"MC 500",f:"BKK",t:"TYO",d:t(9,20),a:t(15,10),ac:"Skyliner 601",days:ALL,sv:"F/C/V"},
+ {no:"MC 501",f:"TYO",t:"BKK",d:t(12,0),a:t(18,10),ac:"Skyliner 601",days:ALL,sv:"F/C/V"},
+ {no:"MC 611",f:"BKK",t:"SYD",d:t(7,50),a:t(17,40),ac:"Aurora 880",days:[1,3,6],sv:"F/C"},
+ {no:"MC 612",f:"SYD",t:"BKK",d:t(13,10),a:t(22,40),ac:"Aurora 880",days:[0,2,4],sv:"F/C"},
+ {no:"MC 630",f:"SYD",t:"TYO",d:t(1,20),a:t(11,5),ac:"Aurora 880",days:[0],sv:"F/C"},
+ {no:"MC 631",f:"TYO",t:"SYD",d:t(14,40),a:t(24,25),ac:"Aurora 880",days:[1],sv:"F/C"}
+];
+function clock(m){var d=Math.floor(m/1440), x=m%1440;
+  return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")+(d?'<span class="plus">+'+d+'</span>':"");}
+function clockPlain(m){var x=m%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");}
+function dur(m){return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m";}
+
+/* weekly departure count */
+var weekly=F.reduce(function(n,f){return n+f.days.length;},0);
+document.getElementById("deptCount").textContent=weekly+" departures weekly";
+
+/* schedule table */
+var body=document.getElementById("schedBody");
+body.innerHTML=F.map(function(fl){
+  var dd=DAYN.map(function(n,i){return '<span class="'+(fl.days.indexOf(i)>-1?"on":"")+'">'+n[0]+'</span>';}).join("");
+  return '<tr data-days="'+fl.days.join(",")+'">'+
+   '<td class="fn">'+fl.no+'</td>'+
+   '<td>'+CITY[fl.f]+' <span style="color:#00707a">'+fl.f+'</span></td>'+
+   '<td>'+CITY[fl.t]+' <span style="color:#00707a">'+fl.t+'</span></td>'+
+   '<td>'+clock(fl.d)+'</td><td>'+clock(fl.a)+'</td><td>'+dur(fl.a-fl.d)+'</td>'+
+   '<td>'+fl.ac+'</td><td class="days" aria-label="Operates '+fl.days.map(function(i){return DAYF[i];}).join(", ")+'">'+dd+'</td>'+
+   '<td>'+fl.sv+'</td></tr>';
+}).join("");
+
+var chips=Array.prototype.slice.call(document.querySelectorAll(".chip"));
+function filterDay(day){
+  Array.prototype.forEach.call(body.querySelectorAll("tr"),function(tr){
+    if(day===null){tr.classList.remove("off");return;}
+    var ds=tr.getAttribute("data-days").split(",").map(Number);
+    tr.classList.toggle("off",ds.indexOf(day)<0);
+  });
+  chips.forEach(function(c){
+    var isAll=(c.id==="allDays");
+    var on=isAll?(day===null):(parseInt(c.getAttribute("data-day"),10)===day);
+    c.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+chips.forEach(function(c){
+  c.addEventListener("click",function(){
+    if(c.id==="allDays")filterDay(null);
+    else filterDay(parseInt(c.getAttribute("data-day"),10));
+  });
+});
+
+/* fares */
+var FARE=[["LIS",3363],["CAS",3607],["ROM",4272],["RIO",4801],["IST",5009],["TYO",6737],["NBO",7359],["BKK",8646],["SYD",9930]];
+document.getElementById("fareBody").innerHTML=FARE.map(function(r){
+  var club=Math.max(28,r[1]*0.095), first=club*1.42, coach=club*0.69;
+  return '<tr><td>New York &ndash; '+CITY[r[0]]+'</td><td>'+r[1].toLocaleString()+'</td>'+
+   '<td>$'+first.toFixed(2)+'</td><td>$'+club.toFixed(2)+'</td><td>$'+coach.toFixed(2)+'</td>'+
+   '<td>$'+(club*1.82).toFixed(2)+'</td></tr>';
+}).join("");
+
+/* connection finder */
+var codes=Object.keys(CITY);
+var selF=document.getElementById("fFrom"), selT=document.getElementById("fTo");
+selF.innerHTML=codes.map(function(c){return '<option value="'+c+'">'+CITY[c]+' ('+c+')</option>';}).join("");
+selT.innerHTML=selF.innerHTML;
+selF.value="NYC"; selT.value="SYD";
+
+var WEEK=7*1440, MINC=60, MAXC=20*60;
+function search(from,to,day){
+  var out=[];
+  function walk(cur,curAbs,legs,used){
+    if(legs.length>5)return;
+    for(var i=0;i<F.length;i++){
+      var fl=F[i];
+      if(fl.f!==cur)continue;
+      if(used.indexOf(fl.no)>-1)continue;
+      if(legs.length&&fl.t===from)continue;
+      if(legs.some(function(L){return L.fl.t===fl.t;}))continue;
+      var best=null;
+      for(var k=0;k<fl.days.length;k++){
+        var depAbs=fl.days[k]*1440+fl.d;
+        var wait;
+        if(legs.length===0){
+          if(fl.days[k]!==day)continue;
+          wait=0;
+        } else {
+          wait=((depAbs-curAbs)%WEEK+WEEK)%WEEK;
+          if(wait<MINC||wait>MAXC)continue;
+        }
+        var absolute=(legs.length===0)?depAbs:(curAbs+wait);
+        if(best===null||wait<best.wait)best={wait:wait,depAbs:absolute};
+      }
+      if(!best)continue;
+      var arrAbs=best.depAbs+(fl.a-fl.d);
+      var nl=legs.concat([{fl:fl,wait:best.wait,depAbs:best.depAbs,arrAbs:arrAbs}]);
+      if(fl.t===to){
+        out.push({legs:nl,elapsed:arrAbs-(nl[0].depAbs)});
+      } else if(nl.length<5){
+        walk(fl.t,arrAbs,nl,used.concat([fl.no]));
+      }
+    }
+  }
+  walk(from,0,[],[]);
+  out.sort(function(a,b){return a.elapsed-b.elapsed||a.legs.length-b.legs.length;});
+  /* de-duplicate identical flight-number chains */
+  var seen={}, uniq=[];
+  out.forEach(function(o){
+    var key=o.legs.map(function(L){return L.fl.no;}).join(">");
+    if(!seen[key]){seen[key]=1;uniq.push(o);}
+  });
+  return uniq.slice(0,6);
+}
+function dayOf(abs){return DAYF[Math.floor(abs/1440)%7];}
+function render(from,to,day){
+  var res=search(from,to,day), box=document.getElementById("fResults");
+  document.getElementById("finderStamp").textContent=res.length?(res.length+" itinerar"+(res.length===1?"y":"ies")+" found"):"No itinerary";
+  if(from===to){
+    box.innerHTML='<div class="noresult"><b>You are already there</b>Choose two different cities. The company will not sell a ticket from a place to itself, however much the agent might enjoy writing it.</div>';
+    return;
+  }
+  if(!res.length){
+    var alt=[];
+    for(var q=1;q<7;q++){ var dd=(day+q)%7; if(search(from,to,dd).length)alt.push(DAYF[dd]); }
+    var advice=alt.length
+      ? "The desk can build it if you leave on "+(alt.length>1?alt.slice(0,-1).join(", ")+" or "+alt[alt.length-1]:alt[0])+"."
+      : "Meridian does not connect these two cities within five sectors in any week of the summer pattern. Write to the Route Development office at Clipper House; they read everything, eventually.";
+    box.innerHTML='<div class="noresult"><b>Nothing connects on a '+DAYF[day]+'</b>'+advice+'</div>';
+    return;
+  }
+  box.innerHTML=res.map(function(o,n){
+    var legs=o.legs.map(function(L,i){
+      var h="";
+      if(i>0&&L.wait>0){
+        h+='<div class="wait">Change at '+CITY[L.fl.f]+' &mdash; '+dur(L.wait)+' on the ground</div>';
+      }
+      h+='<div class="leg"><span class="n">'+L.fl.no+'</span>'+
+        '<span><span class="r">'+L.fl.f+' &rarr; '+L.fl.t+'</span><br>'+
+        '<span class="m">'+L.fl.ac+' &middot; '+L.fl.sv+' &middot; dep '+dayOf(L.depAbs)+' '+clockPlain(L.depAbs)+' &middot; arr '+dayOf(L.arrAbs)+' '+clockPlain(L.arrAbs)+'</span></span>'+
+        '<span class="t">'+dur(L.fl.a-L.fl.d)+'</span></div>';
+      return h;
+    }).join("");
+    var stops=o.legs.length-1;
+    return '<div class="itin"><div class="ih">'+
+      '<span>Itinerary '+String(n+1).padStart(2,"0")+' &middot; '+(stops===0?"Non-stop":(stops+" change"+(stops>1?"s":"")))+'</span>'+
+      '<span>Depart <b>'+dayOf(o.legs[0].depAbs)+' '+clockPlain(o.legs[0].depAbs)+'</b> &nbsp; Arrive <b>'+dayOf(o.legs[o.legs.length-1].arrAbs)+' '+clockPlain(o.legs[o.legs.length-1].arrAbs)+'</b> &nbsp; Elapsed <b>'+dur(o.elapsed)+'</b></span>'+
+      '</div><div class="legs">'+legs+'</div></div>';
+  }).join("");
+}
+document.getElementById("findBtn").addEventListener("click",function(){
+  render(selF.value,selT.value,parseInt(document.getElementById("fDay").value,10));
+});
+[selF,selT,document.getElementById("fDay")].forEach(function(s){
+  s.addEventListener("change",function(){
+    render(selF.value,selT.value,parseInt(document.getElementById("fDay").value,10));
+  });
+});
+render("NYC","SYD",1);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Almanac of Hours</title>
+<meta name="description" content="THE ALMANAC OF HOURS — a printer's almanac of moons, tides and cards, published yearly since 1719.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1020; --ink2:#16182e; --gold:#c9a227; --gold-dim:#8a6f1c;
+  --bone:#e8e2d0; --bone-dim:#a8a291; --copper:#5c9c86;
+  --rule:rgba(201,162,39,.42);
+  --serif:"IM Fell English","EB Garamond",Georgia,"Times New Roman",serif;
+  --sc:"IM Fell English SC","IM Fell English",Georgia,serif;
+  --gar:"EB Garamond",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--serif);font-size:17px;line-height:1.62;
+  background-image:radial-gradient(ellipse at 50% -10%,#1b1d38 0%,#0f1020 62%);}
+svg.grain{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:200;opacity:.07;mix-blend-mode:overlay}
+a{color:var(--gold);text-decoration:none}
+a:hover{color:#e6c65a}
+:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ---- nav ---- */
+header.masthead{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:100;
+  background:linear-gradient(180deg,#0f1020 70%,rgba(15,16,32,.86));backdrop-filter:blur(2px)}
+.mast-in{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding:10px 20px;max-width:1180px;margin:0 auto}
+.sigil{font-family:var(--sc);letter-spacing:.13em;font-size:15px;color:var(--gold);white-space:nowrap}
+nav.primary{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+nav.primary a{font-family:var(--sc);font-size:13.5px;letter-spacing:.1em;padding:6px 12px;color:var(--bone-dim);
+  border:1px solid transparent;border-radius:1px}
+nav.primary a:hover{color:var(--bone);border-color:var(--rule)}
+nav.primary a[aria-current="page"]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+
+/* ---- title page ---- */
+.sheet{border:1px solid var(--rule);margin:26px 0 40px;padding:0;position:relative;
+  box-shadow:0 0 0 5px rgba(201,162,39,.09), 0 26px 70px rgba(0,0,0,.6);background:
+  linear-gradient(180deg,rgba(201,162,39,.035),rgba(0,0,0,0) 40%)}
+.sheet:before{content:"";position:absolute;inset:7px;border:1px solid rgba(201,162,39,.2);pointer-events:none}
+.sheet-in{padding:clamp(20px,4vw,52px)}
+.broad{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(22px,4vw,54px);align-items:start}
+@media(max-width:860px){.broad{grid-template-columns:1fr}}
+
+.eyebrow{font-family:var(--sc);letter-spacing:.26em;font-size:12px;color:var(--gold-dim);text-align:center;margin:0 0 4px}
+h1.title{font-family:var(--sc);font-size:clamp(30px,6.4vw,60px);line-height:.98;letter-spacing:.04em;
+  margin:6px 0 2px;text-align:center;color:var(--bone);text-shadow:0 1px 0 rgba(0,0,0,.8)}
+h1.title em{display:block;font-family:var(--gar);font-style:italic;font-size:.34em;letter-spacing:.02em;
+  color:var(--gold);margin-top:10px;text-transform:none}
+.rule-orn{display:flex;align-items:center;gap:12px;margin:18px 0}
+.rule-orn hr{flex:1;border:0;border-top:1px solid var(--rule);margin:0}
+.rule-orn .dia{width:13px;height:13px;background:var(--gold);transform:rotate(45deg);flex:none;
+  box-shadow:0 0 0 3px rgba(201,162,39,.15)}
+.lead{font-family:var(--gar);font-style:italic;font-size:19px;line-height:1.66;color:#d9d2bd;margin:0 0 14px}
+.lead .drop{float:left;font-family:var(--sc);font-style:normal;font-size:58px;line-height:.8;color:var(--gold);
+  padding:6px 10px 0 0}
+p{margin:0 0 13px}
+.sm{font-size:15px;color:var(--bone-dim)}
+.gold{color:var(--gold)}
+.cop{color:var(--copper)}
+
+/* sun */
+.sunwrap{display:block;margin:0 auto;max-width:440px}
+.sunwrap svg{display:block;width:100%;height:auto}
+.sunwrap .rayring{transform-origin:200px 200px;animation:turn 220s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.sunfig figcaption{font-family:var(--sc);font-size:12.5px;letter-spacing:.15em;text-align:center;
+  color:var(--gold-dim);margin-top:10px}
+.motto{text-align:center;font-family:var(--gar);font-style:italic;color:var(--copper);height:1.6em;
+  transition:opacity .4s;font-size:16px}
+
+/* contents */
+h2.sect{font-family:var(--sc);font-size:15px;letter-spacing:.2em;color:var(--gold);margin:0 0 10px;
+  border-bottom:1px solid var(--rule);padding-bottom:6px}
+ol.contents{list-style:none;margin:0 0 24px;padding:0;counter-reset:c}
+ol.contents li{counter-increment:c;border-bottom:1px dotted rgba(201,162,39,.25)}
+ol.contents a{display:flex;align-items:baseline;gap:10px;padding:11px 2px}
+ol.contents a:hover{background:rgba(201,162,39,.06)}
+ol.contents .num{font-family:var(--sc);font-size:12px;color:var(--gold-dim);width:34px;flex:none}
+ol.contents .nm{font-family:var(--sc);letter-spacing:.08em;font-size:16px;color:var(--bone)}
+ol.contents a:hover .nm{color:var(--gold)}
+ol.contents .dsc{font-family:var(--gar);font-style:italic;font-size:14.5px;color:var(--bone-dim);
+  margin-left:auto;text-align:right;max-width:52%}
+
+/* hours table */
+.hours{border:1px solid var(--rule);padding:14px 16px 10px;margin:0 0 24px;position:relative}
+.hours h3{font-family:var(--sc);font-size:13px;letter-spacing:.18em;margin:0 0 2px;color:var(--gold)}
+.hours .sub{font-size:13.5px;color:var(--bone-dim);margin:0 0 10px;font-family:var(--gar);font-style:italic}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}
+table.tb th{font-family:var(--sc);font-weight:400;letter-spacing:.1em;font-size:11.5px;color:var(--gold-dim);
+  text-align:left;border-bottom:1px solid var(--rule);padding:4px 6px}
+table.tb td{padding:3px 6px;border-bottom:1px solid rgba(201,162,39,.13);font-variant-numeric:tabular-nums}
+table.tb tr.now td{background:rgba(201,162,39,.14);color:#f2ead2}
+table.tb tr.now td:first-child{box-shadow:inset 3px 0 0 var(--copper)}
+.scrollx{overflow-x:auto}
+.glyphcell{font-size:17px;color:var(--gold)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+button.pb{font-family:var(--sc);letter-spacing:.1em;font-size:12.5px;background:transparent;color:var(--bone);
+  border:1px solid var(--rule);padding:7px 13px;cursor:pointer;border-radius:1px}
+button.pb:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+button.pb[aria-pressed="true"]{background:rgba(201,162,39,.2);border-color:var(--gold);color:var(--gold)}
+
+/* colophon */
+.colophon{border-top:1px solid var(--rule);margin-top:34px;padding-top:22px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:26px}
+.colophon h4{font-family:var(--sc);font-size:12px;letter-spacing:.18em;color:var(--gold);margin:0 0 7px}
+.colophon p{font-size:14.5px;color:var(--bone-dim);margin:0 0 8px}
+.pnote{border:1px solid rgba(92,156,134,.45);padding:13px 15px;margin-top:18px;background:rgba(92,156,134,.05)}
+.pnote h4{color:var(--copper)}
+.pnote p{color:#bcc9c1}
+footer.foot{border-top:1px solid var(--rule);padding:20px 0 46px;font-size:13.5px;color:var(--bone-dim);
+  display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+footer.foot .dia{width:9px;height:9px;background:var(--gold-dim);transform:rotate(45deg)}
+.marg{font-family:var(--gar);font-style:italic;font-size:14px;color:var(--gold-dim);
+  border-left:1px solid var(--rule);padding:2px 0 2px 13px;margin:16px 0}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
+
+<header class="masthead">
+  <div class="mast-in">
+    <span class="sigil">&#9670; THE ALMANAC OF HOURS &middot; MMXXVI</span>
+    <nav class="primary" aria-label="Primary">
+      <a href="index.html" aria-current="page">Title Page</a>
+      <a href="arcana.html">The Arcana</a>
+      <a href="spread.html">Reading Table</a>
+      <a href="moon.html">Lunar Calendar</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="sheet">
+<div class="sheet-in">
+
+  <p class="eyebrow">Printed at the Sign of the Brazen Hour &middot; Established MDCCXIX</p>
+  <h1 class="title">The Almanac<br>of Hours<em>of moons, tides and cards &mdash; the three hundred and seventh year</em></h1>
+
+  <div class="rule-orn"><hr><span class="dia"></span><hr></div>
+
+  <div class="broad">
+    <section>
+      <figure class="sunfig" style="margin:0">
+        <div class="sunwrap">
+        <svg viewBox="0 0 400 400" role="img" aria-labelledby="suntitle">
+          <title id="suntitle">A crowned sun with a human face, its rays alternating straight and flame-like</title>
+          <defs>
+            <g id="hatchset"></g>
+          </defs>
+          <circle cx="200" cy="200" r="196" fill="none" stroke="#c9a227" stroke-width="1" opacity=".35"/>
+          <circle cx="200" cy="200" r="190" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".55"/>
+          <g class="rayring" id="rayring" fill="#c9a227"></g>
+          <circle cx="200" cy="200" r="98" fill="#0f1020" stroke="#c9a227" stroke-width="1.6"/>
+          <circle cx="200" cy="200" r="92" fill="none" stroke="#c9a227" stroke-width=".6" opacity=".6"/>
+          <g id="facehatch" stroke="#c9a227" stroke-width=".55" opacity=".4"></g>
+          <!-- face -->
+          <g stroke="#c9a227" fill="none" stroke-width="1.5" stroke-linecap="round">
+            <path d="M164 178 q12 -11 25 -2" />
+            <path d="M211 176 q13 -9 25 2" />
+            <path d="M200 172 q-6 24 -3 36 q1 6 8 5"/>
+            <path d="M168 244 q32 18 64 0" />
+            <path d="M172 240 q28 -8 56 0" opacity=".7"/>
+            <path d="M150 208 q8 -7 16 0" opacity=".5"/>
+            <path d="M234 208 q8 -7 16 0" opacity=".5"/>
+          </g>
+          <ellipse cx="176" cy="192" rx="9" ry="6.5" fill="#e8e2d0"/>
+          <ellipse cx="224" cy="192" rx="9" ry="6.5" fill="#e8e2d0"/>
+          <circle cx="177" cy="192" r="3.2" fill="#0f1020"/>
+          <circle cx="223" cy="192" r="3.2" fill="#0f1020"/>
+          <!-- crown -->
+          <g fill="none" stroke="#c9a227" stroke-width="1.6">
+            <path d="M146 128 l14 -30 l12 22 l14 -34 l14 34 l12 -22 l14 30"/>
+            <path d="M146 128 h94" stroke-width="2.4"/>
+          </g>
+          <circle cx="160" cy="95" r="3" fill="#5c9c86"/>
+          <circle cx="200" cy="90" r="3.6" fill="#5c9c86"/>
+          <circle cx="240" cy="95" r="3" fill="#5c9c86"/>
+        </svg>
+        </div>
+        <figcaption>SOL INVICTUS &mdash; cut for this house by A. Verrey, 1804</figcaption>
+      </figure>
+      <p class="motto" id="motto">&nbsp;</p>
+
+      <div class="rule-orn"><hr><span class="dia"></span><hr></div>
+
+      <p class="lead"><span class="drop">T</span>o the Reader, greeting. This is the three hundred and seventh
+      issue of the Almanac, set in the same Fell types the house has used since the second Hanoverian year,
+      and printed &mdash; as the shop insists, over the objection of every accountant it has employed &mdash;
+      upon a hand press in the back room at Cripplegate.</p>
+      <p>Within you will find the phases of the moon for the coming twelve lunations, the spring and neap
+      tides that follow them, the two-and-twenty figures of the great arcana with the meanings our
+      forerunners set against them, and a table of the unequal hours reckoned from sunrise for the latitude
+      of the press. We print what tradition hands us. We have added nothing, and we have corrected only
+      the arithmetic.</p>
+      <p class="marg">&ldquo;An almanac is a calendar with opinions. Keep the calendar; weigh the opinions.&rdquo;
+      &mdash; Jonas Verrey, preface to the 1802 issue</p>
+    </section>
+
+    <section>
+      <h2 class="sect">The Contents of This Issue</h2>
+      <ol class="contents">
+        <li><a href="arcana.html"><span class="num">II.</span><span class="nm">The Two-and-Twenty Arcana</span>
+          <span class="dsc">every figure cut afresh, with its symbols named</span></a></li>
+        <li><a href="spread.html"><span class="num">III.</span><span class="nm">The Reading Table</span>
+          <span class="dsc">the deck shuffled, cut and dealt into three traditional spreads</span></a></li>
+        <li><a href="moon.html"><span class="num">IV.</span><span class="nm">The Lunar Calendar &amp; Tides</span>
+          <span class="dsc">thirteen discs, the eclipse marks, and the tide diagram</span></a></li>
+      </ol>
+
+      <div class="hours">
+        <h3>THE TABLE OF UNEQUAL HOURS</h3>
+        <p class="sub" id="hoursSub">Reckoned from sunrise for 51&deg; 30&prime; N, after the Chaldean order.</p>
+        <div class="btnrow" role="group" aria-label="Choose which half of the day to show">
+          <button class="pb" id="btnDay" aria-pressed="true">Hours of the Day</button>
+          <button class="pb" id="btnNight" aria-pressed="false">Hours of the Night</button>
+        </div>
+        <div class="scrollx">
+          <table class="tb"><caption class="sm" style="text-align:left;padding:6px 6px 8px;font-family:var(--gar);font-style:italic">The ruling hour is marked with a copper bar.</caption>
+            <thead><tr><th>No.</th><th>Begins</th><th>Ruler</th><th>Glyph</th><th>Traditional Office</th></tr></thead>
+            <tbody id="hoursBody"></tbody>
+          </table>
+        </div>
+        <p class="sm" style="margin:10px 0 4px;font-family:var(--gar);font-style:italic">
+          Sunrise <span class="gold" id="srOut">&mdash;</span>, sunset <span class="gold" id="ssOut">&mdash;</span>;
+          each hour of the day therefore <span class="cop" id="lenOut">&mdash;</span> long.</p>
+      </div>
+
+      <h2 class="sect">The Standing Almanac Marks</h2>
+      <p class="sm">Every page of this issue carries the old shop marks in the margin. They mean what they have
+      always meant here: <span class="gold">&#9670;</span> a note set by the printer, not by tradition;
+      <span class="gold">&#8258;</span> a figure whose meaning the sources disagree upon;
+      <span class="cop">&#10021;</span> an entry corrected since the 1974 issue.</p>
+      <p class="sm">Prices as ever: the bound issue, three shillings and sixpence, or free to any compositor who
+      can name all two-and-twenty figures in order without looking.</p>
+    </section>
+  </div>
+
+  <div class="colophon">
+    <div>
+      <h4>THE COLOPHON</h4>
+      <p>Set in Fell English and Garamond. Composed by hand in the case, imposed in formes of eight,
+      and pulled on the Albion press &ldquo;Patience&rdquo; (Hopkinson &amp; Cope, 1861), which the shop
+      bought second-hand and has never once had serviced.</p>
+      <p>Edition of 1,900 copies on 120gsm mould-made, of which 40 on Cripplegate laid, numbered and
+      signed in the forme.</p>
+    </div>
+    <div>
+      <h4>THE HOUSE</h4>
+      <p>The Brazen Hour has printed the Almanac without interruption since 1719 &mdash; excepting 1941,
+      when the roof was elsewhere. Seven Verreys, two Ashbys and one extremely patient cat have had
+      their names in this colophon.</p>
+      <p>Master printer: <span class="gold">Hester Verrey-Ashby</span>. Compositor: <span class="gold">D. Okonkwo</span>.
+      Engraver of the new cuts: <span class="gold">M. Reidl</span>.</p>
+    </div>
+    <div>
+      <h4>THE SOURCES</h4>
+      <p>Meanings are drawn from the shop's own manuscript commonplace book (begun 1731), from the
+      Cripplegate broadsides, and from the marginalia of subscribers who were never asked to stop writing in
+      their copies. Where the sources quarrel, we print both and mark the entry &#8258;.</p>
+      <p>Lunar arithmetic recomputed 1974 and again this year from the mean synodic month, 29d 12h 44m 2.9s.</p>
+    </div>
+  </div>
+
+  <div class="pnote">
+    <h4>A PRINTER'S NOTE</h4>
+    <p>The Almanac is offered as tradition and as entertainment. The figures, the verses and the old
+    meanings are printed because they are part of the trade's inheritance and are pleasant to read &mdash;
+    not as counsel. Nothing in these pages foretells any reader's health, money or future, and nothing here
+    should be used in place of a physician, a solicitor or plain arithmetic. The moon and the tides are
+    calculated; everything else is literature.</p>
+  </div>
+
+</div>
+</article>
+
+<footer class="foot">
+  <span class="dia" aria-hidden="true"></span>
+  <span>THE BRAZEN HOUR, CRIPPLEGATE &middot; No. 307 &middot; Price 3s 6d</span>
+  <span style="margin-left:auto"><a href="arcana.html">Turn to the Arcana &rarr;</a></span>
+</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- engraved sun rays ---------- */
+  var ring=document.getElementById('rayring'), parts=[];
+  for(var i=0;i<48;i++){
+    var a=i*(Math.PI*2/48), long=(i%2===0);
+    var r0=100, r1=long?182:150, w=long?0.030:0.018;
+    var p1=[200+Math.cos(a-w)*r0,200+Math.sin(a-w)*r0];
+    var p2=[200+Math.cos(a)*r1,200+Math.sin(a)*r1];
+    var p3=[200+Math.cos(a+w)*r0,200+Math.sin(a+w)*r0];
+    if(long){
+      var m1=[200+Math.cos(a-w*0.5)*(r0+42),200+Math.sin(a-w*0.5)*(r0+42)];
+      parts.push('<path d="M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' Q'+m1[0].toFixed(1)+' '+m1[1].toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' L'+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+' Z" opacity="'+(0.55+(i%4)*0.12).toFixed(2)+'"/>');
+    } else {
+      parts.push('<path d="M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' L'+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' L'+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+' Z" opacity="0.42"/>');
+    }
+  }
+  ring.innerHTML=parts.join('');
+  var fh=document.getElementById('facehatch'), hh=[];
+  for(var y=-90;y<=90;y+=7){
+    var half=Math.sqrt(Math.max(0,92*92-y*y));
+    hh.push('<line x1="'+(200-half)+'" y1="'+(200+y)+'" x2="'+(200+half)+'" y2="'+(200+y)+'"/>');
+  }
+  fh.innerHTML=hh.join('');
+
+  /* motto on hover/focus of the sun */
+  var mottos=["Hora fugit, stat opus. — the hour flees, the work stands.",
+    "Nothing under this face is new, least of all the reader.",
+    "The press keeps no secrets it can set in type.",
+    "Sol omnia videt, et tacet."];
+  var mEl=document.getElementById('motto'), mi=0, wrapEl=document.querySelector('.sunwrap');
+  function showMotto(){mEl.textContent=mottos[mi%mottos.length];mi++;}
+  wrapEl.addEventListener('mouseenter',showMotto);
+  wrapEl.addEventListener('mouseleave',function(){mEl.innerHTML='&nbsp;';});
+  wrapEl.setAttribute('tabindex','0');
+  wrapEl.setAttribute('aria-label','The engraved sun. Focus to read the house motto.');
+  wrapEl.addEventListener('focus',showMotto);
+  wrapEl.addEventListener('blur',function(){mEl.innerHTML='&nbsp;';});
+
+  /* ---------- unequal (planetary) hours ---------- */
+  var PL=[{n:'Saturn',g:'♄',o:'binding, accounts, stone'},
+          {n:'Jupiter',g:'♃',o:'petitions, feasts, oaths'},
+          {n:'Mars',g:'♂',o:'iron, edges, quarrels'},
+          {n:'Sun',g:'☉',o:'proclamation, gilding'},
+          {n:'Venus',g:'♀',o:'music, dyeing, courtship'},
+          {n:'Mercury',g:'☿',o:'letters, ledgers, the press'},
+          {n:'Moon',g:'☽',o:'water, travel, dreaming'}];
+  /* day rulers: Sun Mon Tue Wed Thu Fri Sat -> index into PL */
+  var DAYRULER=[3,6,2,5,1,4,0];
+  var LAT=51.5*Math.PI/180;
+
+  function sunTimes(d){
+    var start=new Date(d.getFullYear(),0,0);
+    var N=Math.floor((d-start)/86400000);
+    var decl=Math.asin(0.39795*Math.cos(0.98563*(N-173)*Math.PI/180));
+    var cosH=(Math.sin(-0.0145)-Math.sin(LAT)*Math.sin(decl))/(Math.cos(LAT)*Math.cos(decl));
+    cosH=Math.max(-1,Math.min(1,cosH));
+    var H=Math.acos(cosH)*180/Math.PI/15; /* hours */
+    /* equation of time, minutes */
+    var B=2*Math.PI*(N-81)/364;
+    var eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+    var noon=12-eot/60; /* local solar noon in local clock hours, longitude ~0 */
+    return {rise:noon-H, set:noon+H};
+  }
+  function hhmm(h){
+    while(h<0)h+=24; while(h>=24)h-=24;
+    var m=Math.round(h*60), H=Math.floor(m/60), M=m%60;
+    return (H<10?'0':'')+H+'h '+(M<10?'0':'')+M+'m';
+  }
+  var showDay=true;
+  function render(){
+    var now=new Date();
+    var st=sunTimes(now);
+    var dayLen=st.set-st.rise, nightLen=24-dayLen;
+    document.getElementById('srOut').textContent=hhmm(st.rise);
+    document.getElementById('ssOut').textContent=hhmm(st.set);
+    var unit=(showDay?dayLen:nightLen)/12;
+    document.getElementById('lenOut').textContent=Math.floor(unit*60)+' minutes '+Math.round((unit*60%1)*60)+' seconds';
+    var dow=now.getDay();
+    var startIdx=DAYRULER[dow];
+    var rows=[], nowH=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+    for(var i=0;i<12;i++){
+      var idx=(startIdx+(showDay?i:i+12))%7;
+      var begin=(showDay?st.rise:st.set)+i*unit;
+      var end=begin+unit;
+      var isNow=(nowH>=begin&&nowH<end);
+      var p=PL[idx];
+      rows.push('<tr class="'+(isNow?'now':'')+'"><td>'+(i+1)+'</td><td>'+hhmm(begin)+'</td><td>'+p.n+'</td>'+
+        '<td class="glyphcell">'+p.g+'</td><td>'+p.o+'</td></tr>');
+    }
+    document.getElementById('hoursBody').innerHTML=rows.join('');
+    var dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dow];
+    document.getElementById('hoursSub').textContent='Reckoned from sunrise for 51° 30′ N. This is '+dn+
+      ', whose first hour after sunrise belongs to '+PL[startIdx].n+'.';
+  }
+  document.getElementById('btnDay').addEventListener('click',function(){
+    showDay=true;this.setAttribute('aria-pressed','true');
+    document.getElementById('btnNight').setAttribute('aria-pressed','false');render();});
+  document.getElementById('btnNight').addEventListener('click',function(){
+    showDay=false;this.setAttribute('aria-pressed','true');
+    document.getElementById('btnDay').setAttribute('aria-pressed','false');render();});
+  render();
+  setInterval(render,20000);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio — Tangerine Cassette</title>
+<meta name="description" content="Tangerine Cassette Radio: two hours every Thursday from a shed in Margate, plus the weekly schedule, archived episodes and a request line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tang:#ff5c1f; --cer:#1f4dff; --mint:#00d9a3; --gum:#ff7ae0; --lemon:#ffd93d;
+  --cream:#fdf6e8; --ink:#0a0a0a; --paper:#fffdf6;
+  --sh:8px 8px 0 var(--ink); --sh-sm:4px 4px 0 var(--ink); --sh-lg:14px 14px 0 var(--ink);
+  --spring:cubic-bezier(.34,1.6,.5,1);
+  --bd:3px solid var(--ink); --bd-fat:5px solid var(--ink);
+  --display:'Bricolage Grotesque','Arial Black','Helvetica Neue',sans-serif;
+  --body:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;overflow-x:hidden;
+  background-image:radial-gradient(circle at 1px 1px, rgba(0,0,0,.08) 1px, transparent 0);background-size:22px 22px}
+::selection{background:var(--cer);color:var(--cream)}
+svg{display:block;max-width:100%}
+h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:.92;letter-spacing:-.03em;margin:0}
+p{margin:0 0 1em}
+:focus-visible{outline:4px solid var(--cer);outline-offset:3px}
+.skip{position:absolute;left:-9999px;background:var(--lemon);border:var(--bd);padding:.7rem 1.2rem;font-weight:700;z-index:999}
+.skip:focus{left:12px;top:12px}
+::-webkit-scrollbar{width:14px;height:14px}
+::-webkit-scrollbar-track{background:var(--cream);border:2px solid var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--cer);border:2px solid var(--ink)}
+.wrap{width:min(1280px,93vw);margin-inline:auto}
+
+/* NAV (shared) */
+.nav-wrap{position:sticky;top:0;z-index:200;padding:14px 0 0;background:linear-gradient(var(--cream) 62%,transparent)}
+.nav{width:min(1280px,95vw);margin-inline:auto;background:var(--paper);border:var(--bd-fat);box-shadow:var(--sh);
+  display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:.55rem .7rem;border-radius:60px}
+.brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;font-family:var(--display);font-weight:800;
+  font-size:.95rem;line-height:.9;letter-spacing:-.02em;text-transform:uppercase;flex-shrink:0;padding-left:.35rem}
+.brand svg{transition:transform .5s var(--spring)}
+.brand:hover svg{transform:rotate(-12deg) scale(1.08)}
+.nav-links{list-style:none;display:flex;gap:.3rem;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{display:block;text-decoration:none;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;
+  padding:.5rem .85rem;border:2px solid transparent;border-radius:40px;white-space:nowrap;transition:all .25s var(--spring)}
+.nav-links a:hover{background:var(--lemon);border-color:var(--ink);transform:translateY(-2px) rotate(-2deg)}
+.nav-links a.is-active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.nav-links a.is-active:hover{background:var(--cer);color:var(--cream);transform:translateY(-2px) rotate(2deg)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes eq{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,31,.9)}70%{box-shadow:0 0 0 18px rgba(255,92,31,0)}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.spin{animation:spin 20s linear infinite}
+.deco{position:absolute;pointer-events:none;z-index:0}
+
+/* ---- ON AIR STRIP ---- */
+.onair{background:var(--ink);color:var(--cream);border-bottom:var(--bd-fat);margin-top:14px;position:relative;overflow:hidden}
+.onair-in{width:min(1280px,93vw);margin-inline:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:clamp(1rem,3vw,2rem);align-items:center;padding:clamp(1rem,2.5vw,1.6rem) 0}
+.lamp{display:flex;align-items:center;gap:.6rem;background:var(--tang);color:var(--ink);border:3px solid var(--cream);
+  border-radius:40px;padding:.45rem 1rem;font-family:var(--display);font-weight:800;text-transform:uppercase;
+  letter-spacing:.08em;font-size:.85rem;white-space:nowrap}
+.lamp i{width:12px;height:12px;border-radius:50%;background:var(--ink);animation:pulse 2s infinite}
+.np-label{font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mint)}
+.np-title{font-family:var(--display);font-weight:800;font-size:clamp(1.05rem,2.6vw,1.7rem);text-transform:uppercase;line-height:1}
+.np-sub{font-size:.82rem;opacity:.82}
+.eqbars{display:flex;gap:3px;align-items:flex-end;height:38px;width:70px}
+.eqbars i{flex:1;background:var(--lemon);transform-origin:bottom;height:100%;animation:eq .8s ease-in-out infinite}
+.eqbars i:nth-child(2){animation-duration:1.1s;background:var(--gum)}
+.eqbars i:nth-child(3){animation-duration:.62s;background:var(--mint)}
+.eqbars i:nth-child(4){animation-duration:.95s;background:var(--tang)}
+.eqbars i:nth-child(5){animation-duration:.74s;background:var(--cream)}
+.ticker{border-bottom:var(--bd-fat);background:var(--lemon);overflow:hidden;padding:.35rem 0}
+.ticker-track{display:flex;width:max-content;animation:ticker 40s linear infinite}
+.ticker-track span{padding:0 1.4rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;white-space:nowrap}
+
+/* ---- HEAD ---- */
+.rhead{padding:clamp(2.2rem,5vw,4rem) 0 clamp(1.4rem,3vw,2.4rem);position:relative}
+.rhead h1{font-size:clamp(3rem,13vw,11rem);text-transform:uppercase;line-height:.76}
+.rhead h1 .a{color:var(--cer);-webkit-text-stroke:2px var(--ink)}
+.rhead h1 .b{color:var(--tang);-webkit-text-stroke:2px var(--ink)}
+.rhead-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.6fr);gap:2rem;align-items:end}
+.rhead p{max-width:44ch;font-size:1.02rem}
+.freq{background:var(--gum);border:var(--bd-fat);box-shadow:var(--sh);padding:1rem 1.2rem;transform:rotate(1.6deg)}
+.freq b{display:block;font-family:'Bungee',var(--display);font-size:clamp(1.4rem,3vw,2.1rem);line-height:1}
+.freq span{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+
+/* ---- SCHEDULE ---- */
+.sched{padding:clamp(1.5rem,3vw,2.5rem) 0 clamp(3rem,6vw,5rem)}
+.sched-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.sched-head h2{font-size:clamp(1.9rem,5.5vw,3.6rem);text-transform:uppercase}
+.key{display:flex;flex-wrap:wrap;gap:.4rem}
+.key span{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;border:2px solid var(--ink);
+  padding:.2rem .6rem;border-radius:30px}
+.scroller{overflow-x:auto;border:var(--bd-fat);box-shadow:var(--sh);background:var(--paper)}
+.grid{min-width:900px;display:grid;grid-template-columns:96px repeat(7,minmax(112px,1fr))}
+.cell{border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:.55rem .5rem;min-height:74px;
+  font-size:.78rem;line-height:1.25;position:relative}
+.grid > .cell:nth-child(8n){border-right:none}
+.hd{background:var(--ink);color:var(--cream);font-family:var(--display);font-weight:800;text-transform:uppercase;
+  letter-spacing:.06em;font-size:.8rem;min-height:auto;padding:.6rem .5rem;position:sticky;top:0;z-index:2}
+.tm{background:var(--cream);font-family:'Bungee',var(--display);font-size:.72rem;display:grid;place-items:center;
+  letter-spacing:.02em;position:sticky;left:0;z-index:1;border-right:3px solid var(--ink)}
+.hd.tm{z-index:3;background:var(--ink);color:var(--lemon)}
+.slot{cursor:default;transition:transform .25s var(--spring),box-shadow .25s var(--spring)}
+.slot b{display:block;font-family:var(--display);font-weight:800;font-size:.86rem;text-transform:uppercase;line-height:1}
+.slot em{font-style:normal;font-size:.68rem;opacity:.78;display:block;margin-top:.15rem}
+.slot:hover{transform:scale(1.06);box-shadow:0 0 0 3px var(--ink);z-index:4}
+.s-tang{background:var(--tang)} .s-cer{background:var(--cer);color:var(--cream)}
+.s-mint{background:var(--mint)} .s-gum{background:var(--gum)} .s-lemon{background:var(--lemon)}
+.s-off{background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 8px,#e9e0cf 8px,#e9e0cf 16px);color:#6a6a6a}
+.s-live{background:var(--ink);color:var(--lemon);outline:4px solid var(--tang);outline-offset:-4px}
+.scroll-note{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700;opacity:.6;margin-top:.6rem}
+
+/* ---- ARCHIVE ---- */
+.archive{border-top:var(--bd-fat);background:var(--cer);color:var(--cream);padding:clamp(2.5rem,5vw,4.5rem) 0}
+.archive h2{font-size:clamp(2rem,6vw,4.2rem);text-transform:uppercase;color:var(--lemon);margin-bottom:.3rem}
+.archive .lede{max-width:52ch;opacity:.92;margin-bottom:2rem}
+.eps{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.3rem}
+.ep{background:var(--paper);color:var(--ink);border:var(--bd-fat);box-shadow:var(--sh-sm);overflow:hidden;
+  transition:transform .3s var(--spring),box-shadow .3s var(--spring)}
+.ep:hover{transform:translate(-4px,-5px);box-shadow:11px 12px 0 rgba(0,0,0,.55)}
+.ep-top{padding:1rem 1.1rem;border-bottom:var(--bd)}
+.ep-no{font-family:'Bungee',var(--display);font-size:.72rem;color:var(--cer);letter-spacing:.06em}
+.ep h3{font-size:1.3rem;text-transform:uppercase;margin:.2rem 0 .25rem}
+.ep-meta{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;opacity:.72}
+.ep p.blurb{font-size:.9rem;margin:.6rem 0 0}
+.ep-toggle{width:100%;background:var(--lemon);border:none;border-top:var(--bd);font-family:var(--display);font-weight:800;
+  text-transform:uppercase;font-size:.85rem;letter-spacing:.03em;padding:.7rem 1.1rem;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;transition:background .2s}
+.ep-toggle:hover{background:var(--tang)}
+.ep-toggle .chev{display:inline-block;transition:transform .3s var(--spring);font-size:1.1rem}
+.ep-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.ep-panel{max-height:0;overflow:hidden;transition:max-height .45s var(--spring)}
+.ep-panel ol{list-style:none;margin:0;padding:.6rem 1.1rem 1.1rem}
+.ep-panel li{display:flex;gap:.7rem;align-items:baseline;padding:.4rem 0;border-bottom:2px solid rgba(10,10,10,.12);font-size:.88rem}
+.ep-panel li:last-child{border-bottom:none}
+.ep-panel .n{font-family:var(--display);font-weight:800;color:var(--tang);min-width:2.2ch;font-variant-numeric:tabular-nums}
+.ep-panel .who{font-weight:700}
+.ep-panel .lbl{margin-left:auto;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.6;white-space:nowrap}
+
+/* ---- REQUEST FORM ---- */
+.req{padding:clamp(3rem,6vw,5rem) 0;position:relative;overflow:hidden}
+.req-card{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0;border:var(--bd-fat);box-shadow:var(--sh-lg)}
+.req-left{background:var(--mint);padding:clamp(1.4rem,3.5vw,2.6rem);position:relative}
+.req-left h2{font-size:clamp(1.9rem,5vw,3.4rem);text-transform:uppercase;margin-bottom:.6rem}
+.req-left p{font-size:.95rem;max-width:34ch}
+.req-right{background:var(--paper);padding:clamp(1.4rem,3.5vw,2.6rem)}
+.field{margin-bottom:1rem}
+.field label{display:block;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:.82rem;
+  letter-spacing:.04em;margin-bottom:.3rem}
+.field input,.field select,.field textarea{width:100%;padding:.7rem .8rem;border:var(--bd);background:var(--cream);
+  font-family:var(--body);font-size:.95rem;color:var(--ink);box-shadow:var(--sh-sm);transition:transform .2s var(--spring)}
+.field input:focus,.field select:focus,.field textarea:focus{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.field textarea{min-height:96px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.submit{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.05rem;padding:.8rem 1.6rem;
+  border:var(--bd);background:var(--tang);box-shadow:var(--sh-sm);cursor:pointer;transition:.2s var(--spring)}
+.submit:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--ink);background:var(--lemon)}
+.submit:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.receipt{margin-top:1rem;border:3px dashed var(--ink);padding:.9rem 1rem;background:var(--lemon);display:none}
+.receipt.show{display:block;animation:none}
+.receipt b{font-family:var(--display);text-transform:uppercase;display:block;font-size:1rem}
+.receipt small{display:block;margin-top:.3rem;font-size:.82rem}
+
+/* FOOTER (shared) */
+.foot{border-top:var(--bd-fat);background:var(--ink);color:var(--cream);padding:clamp(2.5rem,5vw,4rem) 0 1.5rem;position:relative;overflow:hidden}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2rem;position:relative;z-index:2}
+.foot h4{font-size:1.1rem;text-transform:uppercase;color:var(--lemon);margin-bottom:.7rem}
+.foot ul{list-style:none;margin:0;padding:0}.foot li{margin-bottom:.35rem}
+.foot a{text-decoration:none;font-weight:500;font-size:.95rem;color:inherit;border-bottom:2px solid transparent;transition:.2s}
+.foot a:hover{color:var(--tang);border-bottom-color:var(--tang)}
+.foot-brand{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,7vw,4.4rem);line-height:.85;text-transform:uppercase;margin:0}
+.foot-brand em{font-style:normal;color:var(--tang)}
+.foot-bottom{margin-top:2.5rem;padding-top:1.2rem;border-top:2px solid rgba(253,246,232,.25);display:flex;flex-wrap:wrap;
+  gap:.8rem;justify-content:space-between;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;position:relative;z-index:2}
+
+.rv{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s var(--spring)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .rhead-row{grid-template-columns:1fr}
+  .req-card{grid-template-columns:1fr}
+  .onair-in{grid-template-columns:auto minmax(0,1fr)}
+  .eqbars{display:none}
+}
+@media (max-width:620px){
+  .nav{border-radius:26px;flex-direction:column;align-items:stretch;gap:.5rem}
+  .row2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="./index.html" aria-label="Tangerine Cassette home">
+      <svg width="42" height="30" viewBox="0 0 42 30" role="img" aria-label="Cassette tape logo">
+        <rect x="1.5" y="1.5" width="39" height="27" rx="4" fill="#ff5c1f" stroke="#0a0a0a" stroke-width="3"/>
+        <rect x="7" y="8" width="28" height="11" rx="2" fill="#fdf6e8" stroke="#0a0a0a" stroke-width="2.5"/>
+        <circle cx="14" cy="13.5" r="2.6" fill="#0a0a0a"/><circle cx="28" cy="13.5" r="2.6" fill="#0a0a0a"/>
+        <path d="M9 25h24" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>Tangerine<br>Cassette</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="./index.html">Label</a></li>
+      <li><a href="./artists.html">Artists</a></li>
+      <li><a href="./releases.html">Releases</a></li>
+      <li><a class="is-active" aria-current="page" href="./radio.html">Radio</a></li>
+      <li><a href="./shop.html">Shop</a></li>
+    </ul>
+  </nav>
+</div>
+
+<!-- ============ NOW PLAYING STRIP ============ -->
+<section class="onair" aria-label="Now playing on Tangerine Cassette Radio">
+  <div class="onair-in">
+    <span class="lamp"><i aria-hidden="true"></i> On air</span>
+    <div>
+      <p class="np-label" style="margin:0">Now playing — Thursday Transmission, hour two</p>
+      <p class="np-title" style="margin:.1rem 0">Coin Slot Romance — Cuvée Mondial</p>
+      <p class="np-sub" style="margin:0">Up next: <span id="next-up">Fretless — Bo Ferrantine</span> · Requests close at 21:40</p>
+    </div>
+    <div class="eqbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+<div class="ticker" aria-hidden="true"><div class="ticker-track" id="tick"></div></div>
+
+<main id="main">
+<div class="wrap">
+  <header class="rhead">
+    <div class="rhead-row">
+      <div>
+        <h1><span class="a">Tangerine</span><br><span class="b">Radio</span></h1>
+        <p>Two hours every Thursday from a shed at the back of the Bathing Pavilion, plus five other shows run by people who should probably be asleep. Broadcast live, archived badly, loved regardless.</p>
+      </div>
+      <div class="freq">
+        <span>Listen live</span>
+        <b>104.6 FM<br>Kent &amp; online</b>
+        <span style="display:block;margin-top:.4rem">Thu 20:00–22:00 GMT</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section class="sched" aria-labelledby="sched-h">
+    <div class="sched-head">
+      <h2 id="sched-h">Weekly schedule</h2>
+      <div class="key">
+        <span style="background:#ff5c1f">Label show</span>
+        <span style="background:#1f4dff;color:#fdf6e8">Guest mix</span>
+        <span style="background:#00d9a3">Talk</span>
+        <span style="background:#ff7ae0">Archive</span>
+        <span style="background:#ffd93d">Workshop</span>
+        <span style="background:#0a0a0a;color:#ffd93d">Live now</span>
+      </div>
+    </div>
+    <div class="scroller" tabindex="0" role="region" aria-label="Weekly schedule grid, scrollable horizontally">
+      <div class="grid">
+        <div class="cell hd tm">Time</div>
+        <div class="cell hd">Mon</div><div class="cell hd">Tue</div><div class="cell hd">Wed</div>
+        <div class="cell hd">Thu</div><div class="cell hd">Fri</div><div class="cell hd">Sat</div><div class="cell hd">Sun</div>
+
+        <div class="cell tm">08:00</div>
+        <div class="cell slot s-mint"><b>Kettle On</b><em>Nell Ardley</em></div>
+        <div class="cell slot s-off"><b>Off air</b><em>Tape maintenance</em></div>
+        <div class="cell slot s-mint"><b>Kettle On</b><em>Nell Ardley</em></div>
+        <div class="cell slot s-off"><b>Off air</b><em>—</em></div>
+        <div class="cell slot s-mint"><b>Kettle On</b><em>Nell Ardley</em></div>
+        <div class="cell slot s-lemon"><b>Sleeve Club</b><em>Drawing workshop</em></div>
+        <div class="cell slot s-off"><b>Off air</b><em>—</em></div>
+
+        <div class="cell tm">11:00</div>
+        <div class="cell slot s-gum"><b>Deep Racks</b><em>Archive picks</em></div>
+        <div class="cell slot s-gum"><b>Deep Racks</b><em>Archive picks</em></div>
+        <div class="cell slot s-cer"><b>Wednesday Import</b><em>Guest: Ruth Okonjo</em></div>
+        <div class="cell slot s-gum"><b>Deep Racks</b><em>Archive picks</em></div>
+        <div class="cell slot s-cer"><b>Friday Import</b><em>Rotating guest</em></div>
+        <div class="cell slot s-tang"><b>Shop Floor</b><em>Live from the counter</em></div>
+        <div class="cell slot s-mint"><b>Slow Sunday</b><em>Ambient, mostly</em></div>
+
+        <div class="cell tm">14:00</div>
+        <div class="cell slot s-off"><b>Off air</b><em>—</em></div>
+        <div class="cell slot s-mint"><b>Demo Desk</b><em>We read the inbox</em></div>
+        <div class="cell slot s-off"><b>Off air</b><em>—</em></div>
+        <div class="cell slot s-lemon"><b>Cutting Room</b><em>Mastering clinic</em></div>
+        <div class="cell slot s-gum"><b>Deep Racks</b><em>Long versions</em></div>
+        <div class="cell slot s-cer"><b>Saturday Import</b><em>Guest: Kofi Barr</em></div>
+        <div class="cell slot s-mint"><b>Slow Sunday</b><em>Cont.</em></div>
+
+        <div class="cell tm">17:00</div>
+        <div class="cell slot s-cer"><b>Monday Import</b><em>Guest mix</em></div>
+        <div class="cell slot s-tang"><b>Pressing News</b><em>Label update</em></div>
+        <div class="cell slot s-gum"><b>Deep Racks</b><em>B-sides only</em></div>
+        <div class="cell slot s-tang"><b>Soundcheck</b><em>Pre-show chaos</em></div>
+        <div class="cell slot s-tang"><b>Friday Fitting</b><em>New pressings</em></div>
+        <div class="cell slot s-lemon"><b>Sleeve Club</b><em>Riso session</em></div>
+        <div class="cell slot s-off"><b>Off air</b><em>—</em></div>
+
+        <div class="cell tm">20:00</div>
+        <div class="cell slot s-mint"><b>The Long Talk</b><em>Interviews</em></div>
+        <div class="cell slot s-cer"><b>Tuesday Import</b><em>Guest mix</em></div>
+        <div class="cell slot s-tang"><b>Midweek Disco</b><em>Ivy Bandolier</em></div>
+        <div class="cell slot s-live"><b>Thursday Transmission</b><em>LIVE · 2 hrs</em></div>
+        <div class="cell slot s-tang"><b>Friday Disco</b><em>Motorcade Sunday</em></div>
+        <div class="cell slot s-cer"><b>Saturday Night Import</b><em>Guest: Lulu Kastanet</em></div>
+        <div class="cell slot s-gum"><b>Last Orders</b><em>Requests only</em></div>
+
+        <div class="cell tm">23:00</div>
+        <div class="cell slot s-off"><b>Off air</b><em>—</em></div>
+        <div class="cell slot s-off"><b>Off air</b><em>—</em></div>
+        <div class="cell slot s-gum"><b>Night Racks</b><em>Unattended tape</em></div>
+        <div class="cell slot s-gum"><b>Night Racks</b><em>Unattended tape</em></div>
+        <div class="cell slot s-cer"><b>After Hours</b><em>Guest: The Wet Signal</em></div>
+        <div class="cell slot s-cer"><b>After Hours</b><em>Guest: Snack Machine</em></div>
+        <div class="cell slot s-off"><b>Off air</b><em>Back Monday</em></div>
+      </div>
+    </div>
+    <p class="scroll-note">Scroll the grid sideways · all times GMT · schedule accurate until somebody oversleeps</p>
+  </section>
+</div>
+
+<!-- ============ ARCHIVE ============ -->
+<section class="archive" aria-labelledby="arch-h">
+  <div class="wrap">
+    <h2 id="arch-h">Episode archive</h2>
+    <p class="lede">Six recent Thursday Transmissions. Open one for the full tracklist — including the bits where the tape jammed, which we've left in because that's the show.</p>
+    <div class="eps">
+
+      <article class="ep rv">
+        <div class="ep-top">
+          <span class="ep-no">Episode 164</span>
+          <h3>Steam &amp; Delicates</h3>
+          <p class="ep-meta">28 August 2026 · 118 min · Host: Nell Ardley</p>
+          <p class="blurb">The TC-022 launch show, broadcast from inside the actual launderette. You can hear a dryer for most of hour one and we have decided that is fine.</p>
+        </div>
+        <button class="ep-toggle" aria-expanded="false" aria-controls="p164">Tracklist (7) <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="ep-panel" id="p164">
+          <ol>
+            <li><span class="n">1</span><span class="who">Cuvée Mondial</span> — Delicates <span class="lbl">TC-022</span></li>
+            <li><span class="n">2</span><span class="who">Peach Automatic</span> — Ticket Hall <span class="lbl">TC-019</span></li>
+            <li><span class="n">3</span><span class="who">Ivy Bandolier</span> — Trapdoor <span class="lbl">TC-013</span></li>
+            <li><span class="n">4</span><span class="who">Snack Machine</span> — Fourth Song <span class="lbl">TC-015</span></li>
+            <li><span class="n">5</span><span class="who">Lulu Kastanet</span> — Arpeggio (Lisboa) <span class="lbl">TC-009</span></li>
+            <li><span class="n">6</span><span class="who">Cuvée Mondial</span> — Spin Cycle Theme <span class="lbl">TC-022</span></li>
+            <li><span class="n">7</span><span class="who">The Wet Signal</span> — Slack Water <span class="lbl">TC-005</span></li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="ep rv">
+        <div class="ep-top">
+          <span class="ep-no">Episode 163</span>
+          <h3>Everything at 126</h3>
+          <p class="ep-meta">21 August 2026 · 121 min · Host: Ivy Bandolier</p>
+          <p class="blurb">Ivy took the desk and refused to play anything outside 124–128 BPM for two solid hours. Beat-matched throughout. Not one gap.</p>
+        </div>
+        <button class="ep-toggle" aria-expanded="false" aria-controls="p163">Tracklist (6) <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="ep-panel" id="p163">
+          <ol>
+            <li><span class="n">1</span><span class="who">Ivy Bandolier</span> — One Two Six <span class="lbl">TC-013</span></li>
+            <li><span class="n">2</span><span class="who">Motorcade Sunday</span> — Congas at the Deep End <span class="lbl">TC-011</span></li>
+            <li><span class="n">3</span><span class="who">Cuvée Mondial</span> — Line Three <span class="lbl">TC-004</span></li>
+            <li><span class="n">4</span><span class="who">Lulu Kastanet</span> — Arpeggio (Forever) <span class="lbl">TC-009</span></li>
+            <li><span class="n">5</span><span class="who">Snack Machine</span> — Clocking Off <span class="lbl">TC-015</span></li>
+            <li><span class="n">6</span><span class="who">Ivy Bandolier</span> — Organ Loft <span class="lbl">TC-013</span></li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="ep rv">
+        <div class="ep-top">
+          <span class="ep-no">Episode 162</span>
+          <h3>The Demo Desk Special</h3>
+          <p class="ep-meta">14 August 2026 · 116 min · Hosts: Nell Ardley &amp; Kofi Barr</p>
+          <p class="blurb">Two hours of unsigned demos played cold, with honest reactions. Three of these artists have since been offered singles. One told us to get lost.</p>
+        </div>
+        <button class="ep-toggle" aria-expanded="false" aria-controls="p162">Tracklist (6) <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="ep-panel" id="p162">
+          <ol>
+            <li><span class="n">1</span><span class="who">Postal Orange</span> — Ferry Engine <span class="lbl">Demo</span></li>
+            <li><span class="n">2</span><span class="who">Hi-Vis Choir</span> — Nine Voices <span class="lbl">Demo</span></li>
+            <li><span class="n">3</span><span class="who">Ottoline Frame</span> — Fuzz Harp <span class="lbl">Demo</span></li>
+            <li><span class="n">4</span><span class="who">Bracknell Tram</span> — Park &amp; Ride <span class="lbl">Demo</span></li>
+            <li><span class="n">5</span><span class="who">Delphine &amp; The Wire</span> — Deadpan <span class="lbl">TC-008</span></li>
+            <li><span class="n">6</span><span class="who">Peach Automatic</span> — Lift Music <span class="lbl">TC-002</span></li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="ep rv">
+        <div class="ep-top">
+          <span class="ep-no">Episode 161</span>
+          <h3>Low Tide, High Volume</h3>
+          <p class="ep-meta">7 August 2026 · 124 min · Host: The Wet Signal</p>
+          <p class="blurb">Recorded on the beach at 20:00 with a portable desk and a very long extension lead. Tide came in at 21:14. We kept going until 21:31.</p>
+        </div>
+        <button class="ep-toggle" aria-expanded="false" aria-controls="p161">Tracklist (5) <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="ep-panel" id="p161">
+          <ol>
+            <li><span class="n">1</span><span class="who">The Wet Signal</span> — Harbour Arm <span class="lbl">TC-005</span></li>
+            <li><span class="n">2</span><span class="who">The Wet Signal</span> — Low Tide Broadcast <span class="lbl">TC-005</span></li>
+            <li><span class="n">3</span><span class="who">Cuvée Mondial</span> — Home on the 4:10 <span class="lbl">TC-004</span></li>
+            <li><span class="n">4</span><span class="who">Bo Ferrantine</span> — Rehearsal Room 2 <span class="lbl">TC-007</span></li>
+            <li><span class="n">5</span><span class="who">The Wet Signal</span> — Return Signal <span class="lbl">TC-005</span></li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="ep rv">
+        <div class="ep-top">
+          <span class="ep-no">Episode 160</span>
+          <h3>Two Vans, One Pool</h3>
+          <p class="ep-meta">31 July 2026 · 119 min · Host: Motorcade Sunday</p>
+          <p class="blurb">All seven of them turned up. Only four microphones. The resulting scrum is the most listened-to episode we've ever put out.</p>
+        </div>
+        <button class="ep-toggle" aria-expanded="false" aria-controls="p160">Tracklist (6) <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="ep-panel" id="p160">
+          <ol>
+            <li><span class="n">1</span><span class="who">Motorcade Sunday</span> — Van One <span class="lbl">TC-011</span></li>
+            <li><span class="n">2</span><span class="who">Motorcade Sunday</span> — M74 (Count-In) <span class="lbl">TC-011</span></li>
+            <li><span class="n">3</span><span class="who">Bo Ferrantine</span> — Treble Up <span class="lbl">TC-007</span></li>
+            <li><span class="n">4</span><span class="who">Delphine &amp; The Wire</span> — The Function Room <span class="lbl">TC-008</span></li>
+            <li><span class="n">5</span><span class="who">Snack Machine</span> — Aisle Six <span class="lbl">TC-001</span></li>
+            <li><span class="n">6</span><span class="who">Motorcade Sunday</span> — Load Out <span class="lbl">TC-011</span></li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="ep rv">
+        <div class="ep-top">
+          <span class="ep-no">Episode 159</span>
+          <h3>Ten Years of TC-001</h3>
+          <p class="ep-meta">24 July 2026 · 127 min · Host: Kofi Barr</p>
+          <p class="blurb">An anniversary show for the very first record. Includes the original A&amp;R voicemail, which is nine seconds long and mostly swearing.</p>
+        </div>
+        <button class="ep-toggle" aria-expanded="false" aria-controls="p159">Tracklist (6) <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="ep-panel" id="p159">
+          <ol>
+            <li><span class="n">1</span><span class="who">Snack Machine</span> — Coin Return <span class="lbl">TC-001</span></li>
+            <li><span class="n">2</span><span class="who">Snack Machine</span> — Vending <span class="lbl">TC-001</span></li>
+            <li><span class="n">3</span><span class="who">Peach Automatic</span> — Ninth Floor <span class="lbl">TC-002</span></li>
+            <li><span class="n">4</span><span class="who">Cuvée Mondial</span> — Break Room <span class="lbl">TC-004</span></li>
+            <li><span class="n">5</span><span class="who">Snack Machine</span> — Personnel <span class="lbl">TC-015</span></li>
+            <li><span class="n">6</span><span class="who">Snack Machine</span> — Crisps at Midnight <span class="lbl">TC-001</span></li>
+          </ol>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ REQUEST FORM ============ -->
+<section class="req" aria-labelledby="req-h">
+  <svg class="deco spin" style="top:6%;right:-40px;width:180px;opacity:.6" viewBox="0 0 120 120" aria-hidden="true">
+    <polygon points="60,4 74,44 116,44 82,70 95,112 60,86 25,112 38,70 4,44 46,44" fill="#ffd93d" stroke="#0a0a0a" stroke-width="5"/>
+  </svg>
+  <div class="wrap">
+    <div class="req-card rv">
+      <div class="req-left">
+        <h2 id="req-h">Request<br>line</h2>
+        <p>Tell us what to play and, more importantly, why. The best reason wins the slot at 21:15. We read every one out, including the bad ones, especially the bad ones.</p>
+        <svg viewBox="0 0 200 120" style="margin-top:1.4rem;max-width:220px" aria-hidden="true">
+          <path d="M10 90Q40 20 70 90T130 90T190 60" fill="none" stroke="#0a0a0a" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="190" cy="60" r="13" fill="#ff5c1f" stroke="#0a0a0a" stroke-width="5"/>
+        </svg>
+        <p style="margin-top:1rem;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em">Line opens Thursdays at 19:30</p>
+      </div>
+      <div class="req-right">
+        <form id="reqform" novalidate>
+          <div class="row2">
+            <div class="field">
+              <label for="rq-name">Your name</label>
+              <input id="rq-name" name="name" type="text" placeholder="Or a decent alias" required>
+            </div>
+            <div class="field">
+              <label for="rq-town">Listening from</label>
+              <input id="rq-town" name="town" type="text" placeholder="Town, roughly" required>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="rq-track">Track you want</label>
+              <input id="rq-track" name="track" type="text" placeholder="Artist — Title" required>
+            </div>
+            <div class="field">
+              <label for="rq-show">Which show</label>
+              <select id="rq-show" name="show">
+                <option>Thursday Transmission</option>
+                <option>Midweek Disco</option>
+                <option>Deep Racks</option>
+                <option>Last Orders</option>
+                <option>Slow Sunday</option>
+                <option>Whichever is on, honestly</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rq-why">Why does it need playing?</label>
+            <textarea id="rq-why" name="why" placeholder="A sentence. A story. A grievance. All accepted." required></textarea>
+          </div>
+          <button class="submit" type="submit">Send it to the shed</button>
+          <div class="receipt" id="receipt" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-brand">Tange<em>rine</em><br>Cassette</p>
+        <p style="max-width:26ch;font-size:.9rem;margin-top:.8rem;opacity:.85">Unit 4, The Old Bathing Pavilion, Margate CT9. Correspondence answered on Tuesdays.</p>
+      </div>
+      <div><h4>Explore</h4><ul>
+        <li><a href="./index.html">The label</a></li><li><a href="./artists.html">Artists</a></li>
+        <li><a href="./releases.html">Releases</a></li><li><a href="./radio.html">Radio</a></li><li><a href="./shop.html">Shop</a></li>
+      </ul></div>
+      <div><h4>The studio</h4><p style="font-size:.9rem;opacity:.85;max-width:28ch">One shed, two desks, a kettle that trips the fuse box. Visitors welcome if you bring biscuits.</p></div>
+      <div><h4>Get on air</h4><p style="font-size:.9rem;opacity:.85;max-width:28ch">Guest mixes: <strong style="color:var(--mint)">radio@tangerinecassette.example</strong>. 90 minutes, no talking over the intros.</p></div>
+    </div>
+    <div class="foot-bottom"><span>© 2016–2026 Tangerine Cassette Ltd.</span><span>All artwork drawn in-house</span><span>Made loud in Kent</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---- ticker ---- */
+  var bits=['Thursday Transmission · 20:00 GMT','Requests close 21:40','Guest mix: Lulu Kastanet, Saturday',
+            'TC-022 out now on translucent tangerine','Demo Desk returns Tuesday 14:00','104.6 FM across east Kent',
+            'The kettle has been fixed'];
+  var t=document.getElementById('tick');
+  var html=bits.map(function(b){return '<span>'+b+' ◆</span>';}).join('');
+  t.innerHTML=html+html;
+
+  /* ---- next-up rotator ---- */
+  var upNext=['Fretless — Bo Ferrantine','Arpeggio (Lisboa) — Lulu Kastanet','Two Vans — Motorcade Sunday',
+              'Aisle Six — Snack Machine','Slack Water — The Wet Signal'];
+  var nu=document.getElementById('next-up'), ni=0;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce){
+    setInterval(function(){ ni=(ni+1)%upNext.length; nu.textContent=upNext[ni]; },4200);
+  }
+
+  /* ---- expandable episode panels ---- */
+  document.querySelectorAll('.ep-toggle').forEach(function(btn){
+    var panel=document.getElementById(btn.getAttribute('aria-controls'));
+    btn.addEventListener('click',function(){
+      var open=btn.getAttribute('aria-expanded')==='true';
+      btn.setAttribute('aria-expanded', open?'false':'true');
+      panel.style.maxHeight = open ? '0px' : panel.scrollHeight+'px';
+    });
+  });
+  window.addEventListener('resize',function(){
+    document.querySelectorAll('.ep-toggle[aria-expanded="true"]').forEach(function(btn){
+      var p=document.getElementById(btn.getAttribute('aria-controls'));
+      p.style.maxHeight=p.scrollHeight+'px';
+    });
+  });
+
+  /* ---- request form ---- */
+  var form=document.getElementById('reqform'), receipt=document.getElementById('receipt');
+  var queuePos=7;
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById('rq-name').value.trim();
+    var town=document.getElementById('rq-town').value.trim();
+    var track=document.getElementById('rq-track').value.trim();
+    var show=document.getElementById('rq-show').value;
+    if(!name||!town||!track){
+      receipt.className='receipt show';
+      receipt.style.background='#ff7ae0';
+      receipt.innerHTML='<b>Hang on</b><small>We need a name, a town and a track. The rest is optional but the rest is the fun bit.</small>';
+      return;
+    }
+    receipt.style.background='#ffd93d';
+    receipt.className='receipt show';
+    receipt.innerHTML='<b>Request logged — number '+(queuePos++)+' in the pile</b>'+
+      '<small>'+name+' of '+town+' has asked for “'+track+'” on '+show+'. '+
+      'If it survives the shortlist you\'ll hear your name read out badly at approximately 21:15.</small>';
+    form.reset();
+  });
+
+  /* ---- reveal ---- */
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el,i){ el.style.transitionDelay=(i%3*80)+'ms'; io.observe(el); });
+})();
+</script>
+</body>
+</html>

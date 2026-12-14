@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terrain — Piste Map &amp; 14 Named Runs | Col de Fer</title>
+<meta name="description" content="The Col de Fer piste map: 14 named runs, six lifts, the Fer glacier and two off-piste zones, with vertical drop, gradient and elevation profile for every run.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --glacier:#fbfcfd; --snow:#dbe4ec; --navy:#101d2e; --granite:#5b6672;
+  --rescue:#ff5f1f; --ice:#7fc4e8;
+  --line:#c6d3e0; --line-soft:#e7edf4; --paper:#ffffff;
+  --grn:#2f8f5b; --blu:#2f6fbf; --red:#c9352c; --blk:#1a1a1a;
+  --cond:'Barlow Condensed','Arial Narrow',Helvetica,sans-serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  --pad:clamp(18px,5vw,68px);
+  --ease:cubic-bezier(.16,.84,.28,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--glacier);color:var(--navy);font-family:var(--sans);
+  font-size:15px;line-height:1.62;font-variant-numeric:tabular-nums lining-nums;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{display:block}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--rescue);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--snow)}
+::-webkit-scrollbar-thumb{background:var(--navy);border:3px solid var(--snow)}
+::-webkit-scrollbar-thumb:hover{background:var(--rescue)}
+:focus-visible{outline:2px solid var(--rescue);outline-offset:3px}
+.lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--granite);font-weight:500}
+.lbl.o{color:var(--rescue)}
+
+.nav{position:fixed;inset:0 0 auto 0;z-index:120;height:58px;display:flex;align-items:center;
+  gap:clamp(10px,2.4vw,34px);padding:0 var(--pad);background:rgba(251,252,253,.88);
+  backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand svg{width:26px;height:26px}
+.brand b{font-family:var(--cond);font-weight:500;font-size:20px;letter-spacing:.13em;text-transform:uppercase}
+.brand span{font-size:9px;letter-spacing:.16em;color:var(--granite);border-left:1px solid var(--line);padding-left:9px}
+@media(max-width:640px){.brand span{display:none}}
+.navlinks{display:flex;gap:clamp(10px,2vw,26px);margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--granite);
+  white-space:nowrap;padding:5px 0;position:relative;transition:color .3s}
+.navlinks a::after{content:'';position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--rescue);transition:right .35s var(--ease)}
+.navlinks a:hover{color:var(--navy)}.navlinks a:hover::after{right:0}
+.navlinks a[aria-current]{color:var(--navy);font-weight:500}
+.navlinks a[aria-current]::after{right:0;height:2px}
+.navstat{display:none;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--granite);border-left:1px solid var(--line);padding-left:clamp(10px,2vw,26px);margin-left:clamp(10px,2vw,26px)}
+.dotlive{width:6px;height:6px;background:var(--rescue);border-radius:50%}
+@media(min-width:1120px){.navstat{display:flex}}
+@media(prefers-reduced-motion:no-preference){.dotlive{animation:pulse 2.4s infinite}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+
+/* page head */
+.phead{padding:calc(58px + clamp(34px,6vw,74px)) var(--pad) clamp(26px,4vw,44px);
+  border-bottom:1px solid var(--line);display:grid;gap:22px}
+@media(min-width:1000px){.phead{grid-template-columns:1.05fr .95fr;align-items:end}}
+.phead h1{margin:12px 0 0;font-family:var(--cond);font-weight:200;font-size:clamp(3.4rem,11vw,8.6rem);
+  line-height:.82;letter-spacing:-.02em}
+.phead h1 em{font-style:normal;color:var(--rescue)}
+.phead p{margin:0;max-width:52ch;color:#33445a}
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:20px}
+.pstats div{background:var(--glacier);padding:10px 12px}
+.pstats b{display:block;font-family:var(--cond);font-weight:400;font-size:21px;margin-top:1px}
+
+/* toolbar */
+.toolbar{position:sticky;top:58px;z-index:60;background:rgba(251,252,253,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:11px var(--pad);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);
+  padding:6px 12px 6px 9px;font:500 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--granite);cursor:pointer;transition:all .25s var(--ease)}
+.chip i{width:11px;height:11px;border:1px solid currentColor;display:block;flex:0 0 auto}
+.chip[data-on="1"]{color:var(--navy);border-color:var(--navy)}
+.chip[data-on="1"] i{background:var(--c);border-color:var(--c)}
+.chip[data-on="0"]{opacity:.5}
+.chip:hover{border-color:var(--rescue);color:var(--navy)}
+.tgl{display:inline-flex;align-items:center;gap:9px;font:500 10px/1 var(--sans);letter-spacing:.16em;
+  text-transform:uppercase;color:var(--granite);cursor:pointer;user-select:none}
+.tgl .sw{width:34px;height:16px;border:1px solid var(--line);background:var(--paper);position:relative;flex:0 0 auto}
+.tgl .sw::after{content:'';position:absolute;top:1px;left:1px;width:12px;height:12px;background:var(--granite);transition:transform .3s var(--ease),background .3s}
+.tgl[data-on="1"] .sw::after{transform:translateX(18px);background:var(--rescue)}
+.tgl[data-on="1"]{color:var(--navy)}
+.counter{margin-left:auto;font:500 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--granite)}
+.counter b{font-family:var(--cond);font-size:16px;color:var(--navy);font-weight:500}
+
+/* map */
+.mapwrap{position:relative;background:linear-gradient(180deg,#f4f8fb 0%,#e6eef5 100%);
+  border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.mapinner{min-width:940px}
+#map{width:100%;height:auto;display:block}
+.run-hit{stroke:transparent;stroke-width:20;fill:none;cursor:pointer;stroke-linecap:round}
+.run-line{fill:none;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;
+  transition:stroke-width .3s var(--ease),opacity .3s var(--ease)}
+.run-case{fill:none;stroke:#fff;stroke-width:7.4;stroke-linecap:round;opacity:.85;transition:stroke-width .3s var(--ease),opacity .3s}
+.run-g.hid{opacity:0;pointer-events:none}
+.run-g{transition:opacity .35s var(--ease)}
+.run-g.dimmed{opacity:.16}
+.run-g.closed .run-line{stroke-dasharray:9 7}
+.run-g.closed.dim-closed{opacity:.22}
+.run-g.act .run-line{stroke-width:6.6}
+.run-g.act .run-case{stroke-width:10.4}
+.run-g:focus{outline:none}
+.run-g:focus-visible .run-case{stroke:#ff5f1f;opacity:1}
+.badge circle{fill:#fff;stroke-width:1.2}
+.badge text{font-family:var(--cond);font-size:12.5px;font-weight:500;text-anchor:middle;dominant-baseline:central}
+.lift-line{stroke:#101d2e;stroke-width:1.5;fill:none}
+.lift-off{stroke-dasharray:5 5;opacity:.45}
+.maplabel{font-family:var(--sans);font-size:8.4px;letter-spacing:1.9px;fill:#5b6672;text-transform:uppercase}
+.maplabel.dark{fill:#101d2e;font-weight:500}
+.mapname{font-family:var(--cond);font-size:15px;fill:#101d2e;letter-spacing:.06em}
+.sector{font-family:var(--sans);font-size:9px;letter-spacing:4px;fill:#9dafc1;text-transform:uppercase}
+
+#tip{position:fixed;z-index:200;pointer-events:none;background:var(--navy);color:var(--glacier);
+  padding:9px 12px;border-left:2px solid var(--rescue);min-width:170px;opacity:0;transform:translateY(6px);
+  transition:opacity .18s,transform .18s;font-size:12px;line-height:1.45}
+#tip.on{opacity:1;transform:none}
+#tip .t-n{font-family:var(--cond);font-size:19px;letter-spacing:.03em;display:block;line-height:1.1}
+#tip .t-m{color:#8fa3b8;font-size:10px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-top:5px}
+#tip .t-c{color:var(--rescue);font-size:10px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-top:5px}
+
+/* legend strip */
+.legend{display:flex;flex-wrap:wrap;gap:14px 30px;padding:14px var(--pad);border-bottom:1px solid var(--line);
+  font-size:11px;color:var(--granite);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend .sw2{width:22px;height:3px;display:block}
+
+/* index table */
+.tablewrap{overflow-x:auto;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px}
+thead th{text-align:left;font:500 9.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--granite);padding:12px var(--pad);border-bottom:1px solid var(--navy);white-space:nowrap;background:var(--glacier)}
+thead th:not(:first-child){padding-left:14px;padding-right:14px}
+tbody td{padding:11px var(--pad);border-bottom:1px solid var(--line-soft);white-space:nowrap}
+tbody td:not(:first-child){padding-left:14px;padding-right:14px}
+tbody tr{cursor:pointer;transition:background .22s}
+tbody tr:hover,tbody tr.act{background:#eef4f9}
+tbody tr.is-closed{color:#93a3b4}
+.dchip{display:inline-flex;align-items:center;gap:8px;font-family:var(--cond);font-size:16px}
+.dchip i{width:10px;height:10px;display:block;border-radius:50%}
+.rname{font-family:var(--cond);font-size:18px;letter-spacing:.02em}
+.tnum{font-family:var(--cond);font-size:16px;color:var(--granite)}
+.statepill{font:500 9px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;border:1px solid currentColor}
+.st-open{color:var(--grn)}.st-closed{color:var(--rescue)}
+
+/* detail panel */
+.panel{position:fixed;z-index:180;background:var(--paper);border-left:1px solid var(--navy);
+  display:flex;flex-direction:column;transition:transform .5s var(--ease);box-shadow:-24px 0 60px rgba(16,29,46,.1)}
+@media(min-width:900px){.panel{top:0;right:0;bottom:0;width:min(430px,42vw);transform:translateX(102%)}
+  .panel.open{transform:none}}
+@media(max-width:899px){.panel{left:0;right:0;bottom:0;max-height:88svh;border-left:0;border-top:2px solid var(--navy);transform:translateY(103%)}
+  .panel.open{transform:none}}
+.panel-head{padding:20px 22px 16px;border-bottom:1px solid var(--line);position:relative;flex:0 0 auto}
+.panel-head .close{position:absolute;top:16px;right:16px;width:30px;height:30px;border:1px solid var(--line);
+  background:none;cursor:pointer;display:grid;place-items:center;color:var(--navy)}
+.panel-head .close:hover{border-color:var(--rescue);color:var(--rescue)}
+.panel-head h2{margin:8px 0 0;font-family:var(--cond);font-weight:300;font-size:clamp(2rem,4vw,2.9rem);line-height:.98;padding-right:40px}
+.panel-body{overflow-y:auto;padding:20px 22px 34px;flex:1 1 auto}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.pgrid div{background:var(--paper);padding:11px 13px}
+.pgrid b{display:block;font-family:var(--cond);font-weight:400;font-size:26px;line-height:1.05;margin-top:2px}
+.pgrid b em{font-style:normal;font-size:.5em;color:var(--granite);margin-left:2px}
+.psec{margin-top:26px}
+.psec > .lbl{display:block;margin-bottom:10px}
+.gradbar{height:8px;background:var(--line-soft);position:relative;margin-top:6px}
+.gradbar i{position:absolute;inset:0 auto 0 0;background:var(--navy)}
+.gradbar.mx i{background:var(--rescue)}
+.pnote{font-size:13px;color:#33445a;margin:14px 0 0}
+.kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kit span{border:1px solid var(--line);padding:5px 9px;font:500 9.5px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--granite)}
+.scrim{position:fixed;inset:0;background:rgba(16,29,46,.36);opacity:0;pointer-events:none;transition:opacity .45s;z-index:170;backdrop-filter:blur(2px)}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* prose sections */
+.sec{padding:clamp(56px,8vw,110px) var(--pad);max-width:1560px;margin:0 auto}
+.two{display:grid;gap:clamp(26px,4vw,58px)}
+@media(min-width:940px){.two{grid-template-columns:1fr 1fr}}
+.two h2{margin:10px 0 0;font-family:var(--cond);font-weight:300;font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.03}
+.two p{color:#33445a;max-width:54ch}
+.rules{border-top:1px solid var(--navy);margin-top:16px}
+.rules div{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.rules b{font-family:var(--cond);font-size:17px;color:var(--rescue);font-weight:500}
+.rules p{margin:4px 0 0;font-size:13.5px}
+.rules strong{display:block;font-weight:500;font-size:14px}
+
+footer{border-top:1px solid var(--navy);background:var(--glacier);position:relative;overflow:hidden}
+.foot-contours{position:absolute;inset:0;opacity:.3;pointer-events:none}
+.foot-in{position:relative;max-width:1560px;margin:0 auto;padding:clamp(46px,7vw,84px) var(--pad) 30px;display:grid;gap:34px}
+@media(min-width:860px){.foot-in{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+.foot-in h4{margin:0 0 14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--granite);font-weight:500}
+.foot-in ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px}
+.foot-in ul a:hover{color:var(--rescue)}
+.foot-mark{font-family:var(--cond);font-weight:300;font-size:clamp(2.4rem,6vw,4.4rem);line-height:.9}
+.foot-mark small{display:block;font-family:var(--sans);font-size:12px;color:var(--granite);margin-top:14px;max-width:32ch;line-height:1.6}
+.foot-base{position:relative;border-top:1px solid var(--line);padding:16px var(--pad);display:flex;flex-wrap:wrap;
+  gap:8px 26px;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--granite);max-width:1560px;margin-inline:auto}
+
+.rv{opacity:0;transform:translateY(16px)}
+@media(prefers-reduced-motion:no-preference){.rv{transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0ms)}}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}
+  .panel{transition:none}.run-g,.run-line,.run-case{transition:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="./index.html" aria-label="Col de Fer, home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#101d2e" stroke-width="1.2">
+      <path d="M20 4 L36 34 H4 Z"/><path d="M20 13 L28.5 29 H11.5 Z"/><path d="M20 21.5 L24 29 H16 Z"/></g>
+      <circle cx="20" cy="26" r="1.9" fill="#ff5f1f"/></svg>
+    <b>Col de Fer</b><span>HAUTE-SAVOIE &middot; 2340&nbsp;M</span>
+  </a>
+  <div class="navlinks">
+    <a href="./index.html">Station</a>
+    <a href="./terrain.html" aria-current="page">Terrain</a>
+    <a href="./lodge.html">Lodge</a>
+    <a href="./guiding.html">Guiding</a>
+    <a href="./conditions.html">Conditions</a>
+  </div>
+  <div class="navstat"><span class="dotlive"></span> 8/11 lifts &middot; risk 3</div>
+</nav>
+
+<main>
+<header class="phead">
+  <div>
+    <span class="lbl o">Sheet 3630 ET &middot; 1:25&thinsp;000</span>
+    <h1>Terr<em>ai</em>n</h1>
+  </div>
+  <div>
+    <p>Fourteen named runs on three faces, six lifts, one glacier and two marked off-piste zones.
+      The map below is the working document: hover a run to read it, click it to open the numbers.
+      Everything is surveyed from the 2019 LIDAR flight and re-checked each November.</p>
+    <div class="pstats">
+      <div><span class="lbl">Runs</span><b>14</b></div>
+      <div><span class="lbl">Pisted</span><b>64 km</b></div>
+      <div><span class="lbl">Vertical</span><b>1900 m</b></div>
+      <div><span class="lbl">Lifts</span><b>6 major</b></div>
+      <div><span class="lbl">Steepest</span><b>72 %</b></div>
+      <div><span class="lbl">Snowmaking</span><b>21 %</b></div>
+    </div>
+  </div>
+</header>
+
+<section class="toolbar" aria-label="Piste map filters">
+  <div class="chips" role="group" aria-label="Filter runs by difficulty">
+    <button class="chip" data-diff="green" data-on="1" style="--c:#2f8f5b" aria-pressed="true"><i></i>Green &middot; 3</button>
+    <button class="chip" data-diff="blue"  data-on="1" style="--c:#2f6fbf" aria-pressed="true"><i></i>Blue &middot; 5</button>
+    <button class="chip" data-diff="red"   data-on="1" style="--c:#c9352c" aria-pressed="true"><i></i>Red &middot; 4</button>
+    <button class="chip" data-diff="black" data-on="1" style="--c:#1a1a1a" aria-pressed="true"><i></i>Black &middot; 2</button>
+  </div>
+  <button class="tgl" id="closedTgl" data-on="1" aria-pressed="true"><span class="sw"></span>Dim closed runs</button>
+  <span class="counter"><b id="cnt">14</b> / 14 runs shown &middot; <b id="cntOpen">11</b> open</span>
+</section>
+
+<div class="mapwrap">
+  <div class="mapinner">
+  <svg id="map" viewBox="0 0 1200 800" role="img"
+    aria-label="Piste map of Col de Fer showing 14 named runs, six lifts, the Fer glacier and two off-piste zones">
+    <defs>
+      <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7fc4e8" stop-opacity=".42"/><stop offset="1" stop-color="#7fc4e8" stop-opacity=".16"/></linearGradient>
+      <pattern id="hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#5b6672" stroke-width="1" opacity=".3"/></pattern>
+      <clipPath id="mapclip"><rect x="0" y="0" width="1200" height="800"/></clipPath>
+    </defs>
+
+    <rect width="1200" height="800" fill="none"/>
+    <g id="contourLayer" clip-path="url(#mapclip)" opacity=".55"></g>
+
+    <!-- glacier -->
+    <g>
+      <path d="M430 152 C 476 140, 528 158, 546 194 C 566 232, 556 280, 530 318 C 502 358, 450 366, 422 336 C 394 306, 392 234, 408 192 Z"
+        fill="url(#gl)" stroke="#7fc4e8" stroke-width="1.2"/>
+      <g stroke="#7fc4e8" stroke-width="1" fill="none" opacity=".85">
+        <path d="M418 214 C 448 206, 478 216, 500 234"/>
+        <path d="M412 252 C 446 244, 484 254, 512 272"/>
+        <path d="M420 292 C 452 286, 486 296, 512 310"/></g>
+      <text class="maplabel" x="470" y="256" text-anchor="middle" letter-spacing="3">GLACIER DU FER</text>
+    </g>
+
+    <!-- off-piste zones -->
+    <g>
+      <path d="M104 274 C 148 244, 188 266, 194 324 C 202 396, 186 474, 156 524 C 128 570, 82 560, 74 496 C 66 422, 74 320, 104 274 Z"
+        fill="url(#hatch)" stroke="#5b6672" stroke-width="1" stroke-dasharray="6 5" opacity=".75"/>
+      <text class="maplabel" x="134" y="392" text-anchor="middle">OFF-PISTE</text>
+      <text class="maplabel" x="134" y="406" text-anchor="middle">COMBE DU LOUP</text>
+
+      <path d="M1004 282 C 1052 250, 1102 272, 1112 336 C 1124 412, 1104 492, 1072 540 C 1042 586, 992 574, 984 508 C 974 430, 976 322, 1004 282 Z"
+        fill="url(#hatch)" stroke="#5b6672" stroke-width="1" stroke-dasharray="6 5" opacity=".75"/>
+      <text class="maplabel" x="1048" y="400" text-anchor="middle">OFF-PISTE</text>
+      <text class="maplabel" x="1048" y="414" text-anchor="middle">VALLON DES S&Eacute;RACS</text>
+    </g>
+
+    <!-- ridges -->
+    <g fill="none" stroke="#8fa0b2" stroke-width="1.1" opacity=".6">
+      <path d="M600 112 L520 178 L432 206 L340 200 L262 236"/>
+      <path d="M600 112 L688 172 L790 196 L890 208 L968 246"/>
+      <path d="M600 112 L604 96"/>
+    </g>
+
+    <!-- valley floor -->
+    <g opacity=".7">
+      <path d="M300 754 C 420 728, 560 720, 700 726 C 830 732, 940 748, 1010 766"
+        fill="none" stroke="#b6c6d6" stroke-width="1.2" stroke-dasharray="2 4"/>
+      <g fill="#3f7d5e" opacity=".55">
+        <path d="M356 742 l5 -13 5 13 z"/><path d="M394 750 l4.5 -12 4.5 12 z"/><path d="M432 738 l5 -13 5 13 z"/>
+        <path d="M760 744 l5 -13 5 13 z"/><path d="M800 752 l4.5 -12 4.5 12 z"/><path d="M840 740 l5 -13 5 13 z"/>
+        <path d="M470 764 l4.5 -12 4.5 12 z"/><path d="M876 762 l4.5 -12 4.5 12 z"/></g>
+    </g>
+
+    <!-- sector labels -->
+    <text class="sector" x="600" y="70" text-anchor="middle">UPPER MOUNTAIN</text>
+    <text class="sector" x="600" y="600" text-anchor="middle">LOWER MOUNTAIN</text>
+
+    <!-- lifts -->
+    <g id="lifts">
+      <g><path class="lift-line" d="M600 742 L600 466"/>
+        <g fill="#101d2e"><rect x="597" y="500" width="6" height="6"/><rect x="597" y="546" width="6" height="6"/>
+          <rect x="597" y="592" width="6" height="6"/><rect x="597" y="638" width="6" height="6"/><rect x="597" y="684" width="6" height="6"/></g>
+        <text class="maplabel dark" x="612" y="606" transform="rotate(-90 612 606)" text-anchor="middle">T&Eacute;L&Eacute;CABINE FER</text></g>
+      <g><path class="lift-line" d="M604 458 L600 124"/>
+        <g fill="#101d2e"><rect x="598" y="180" width="6" height="6"/><rect x="598" y="240" width="6" height="6"/>
+          <rect x="598" y="300" width="6" height="6"/><rect x="598" y="360" width="6" height="6"/><rect x="598" y="416" width="6" height="6"/></g>
+        <text class="maplabel dark" x="590" y="290" transform="rotate(-90 590 290)" text-anchor="middle">S&Eacute;RAC EXPRESS</text></g>
+      <g><path class="lift-line" d="M352 562 L306 222"/>
+        <g fill="#101d2e"><rect x="341" y="480" width="6" height="6"/><rect x="333" y="400" width="6" height="6"/>
+          <rect x="325" y="320" width="6" height="6"/><rect x="317" y="266" width="6" height="6"/></g>
+        <text class="maplabel dark" x="322" y="400" transform="rotate(-82 322 400)" text-anchor="middle">COMBE CHAIR</text></g>
+      <g><path class="lift-line" d="M876 556 L900 230"/>
+        <g fill="#101d2e"><rect x="879" y="480" width="6" height="6"/><rect x="884" y="400" width="6" height="6"/>
+          <rect x="890" y="320" width="6" height="6"/><rect x="894" y="266" width="6" height="6"/></g>
+        <text class="maplabel dark" x="908" y="400" transform="rotate(86 908 400)" text-anchor="middle">GRISE CHAIR</text></g>
+      <g><path class="lift-line lift-off" d="M516 318 L476 192"/>
+        <text class="maplabel" x="466" y="256" transform="rotate(-72 466 256)" text-anchor="middle">GLACIER DRAG &middot; HOLD</text></g>
+      <g><path class="lift-line lift-off" d="M872 522 L940 470"/>
+        <text class="maplabel" x="908" y="510" text-anchor="middle">COULOIR CHAIR &middot; HOLD</text></g>
+    </g>
+
+    <!-- runs injected here -->
+    <g id="runs"></g>
+    <g id="badges"></g>
+
+    <!-- markers -->
+    <g>
+      <g transform="translate(600,112)">
+        <path d="M0 -13 L11 7 H-11 Z" fill="#101d2e"/>
+        <text class="mapname" x="16" y="0" dominant-baseline="middle">Aiguille de Fer</text>
+        <text class="maplabel dark" x="16" y="14">3100 M</text></g>
+      <g transform="translate(300,204)">
+        <path d="M0 -9 L8 6 H-8 Z" fill="#5b6672"/>
+        <text class="maplabel dark" x="-12" y="-4" text-anchor="end">CR&Ecirc;TE DU LOUP 2870</text></g>
+      <g transform="translate(900,212)">
+        <path d="M0 -9 L8 6 H-8 Z" fill="#5b6672"/>
+        <text class="maplabel dark" x="13" y="-4">POINTE GRISE 2810</text></g>
+
+      <g transform="translate(600,455)">
+        <rect x="-13" y="-8" width="26" height="16" fill="#ff5f1f"/>
+        <path d="M-16 -8 L0 -19 L16 -8 Z" fill="#101d2e"/>
+        <circle cx="0" cy="0" r="24" fill="none" stroke="#ff5f1f" stroke-width="1" opacity=".55"/>
+        <text class="mapname" x="30" y="-2" dominant-baseline="middle">Col de Fer Lodge</text>
+        <text class="maplabel dark" x="30" y="13">2340 M &middot; MID STATION</text></g>
+
+      <g transform="translate(600,742)">
+        <rect x="-11" y="-7" width="22" height="14" fill="#101d2e"/>
+        <text class="mapname" x="-18" y="0" dominant-baseline="middle" text-anchor="end">Le Praz</text>
+        <text class="maplabel dark" x="-18" y="14" text-anchor="end">1200 M &middot; VALLEY</text></g>
+
+      <g transform="translate(352,562)"><circle r="5" fill="#fff" stroke="#101d2e" stroke-width="1.6"/>
+        <text class="maplabel dark" x="-10" y="16" text-anchor="middle">COMBE BASE</text></g>
+      <g transform="translate(876,556)"><circle r="5" fill="#fff" stroke="#101d2e" stroke-width="1.6"/>
+        <text class="maplabel dark" x="14" y="16" text-anchor="middle">GRISE BASE</text></g>
+    </g>
+
+    <!-- north arrow + scale -->
+    <g transform="translate(1108,80)">
+      <circle r="26" fill="rgba(251,252,253,.82)" stroke="#c6d3e0"/>
+      <path d="M0 -19 L6 4 L0 -1 L-6 4 Z" fill="#ff5f1f"/>
+      <text class="maplabel dark" x="0" y="18" text-anchor="middle">N</text></g>
+    <g transform="translate(1030,742)">
+      <path d="M0 0 h56 M0 -5 v10 M28 -3 v6 M56 -5 v10" stroke="#101d2e" stroke-width="1.1" fill="none"/>
+      <text class="maplabel dark" x="28" y="-11" text-anchor="middle">1 KM</text></g>
+  </svg>
+  </div>
+</div>
+
+<div class="legend">
+  <span><i class="sw2" style="background:#2f8f5b"></i> Green &mdash; easy</span>
+  <span><i class="sw2" style="background:#2f6fbf"></i> Blue &mdash; intermediate</span>
+  <span><i class="sw2" style="background:#c9352c"></i> Red &mdash; advanced</span>
+  <span><i class="sw2" style="background:#1a1a1a"></i> Black &mdash; expert</span>
+  <span><svg width="24" height="8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" stroke="#5b6672" stroke-width="3" stroke-dasharray="6 5"/></svg> Closed today</span>
+  <span><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#101d2e" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" fill="#101d2e"/></svg> Lift</span>
+  <span><svg width="18" height="12" aria-hidden="true"><rect width="18" height="12" fill="none" stroke="#5b6672" stroke-dasharray="4 3"/></svg> Off-piste, unpatrolled</span>
+</div>
+
+<div class="tablewrap">
+  <table id="runTable">
+    <caption class="lbl" style="text-align:left;padding:16px var(--pad) 6px">Run index &mdash; select a row to open its profile</caption>
+    <thead><tr>
+      <th scope="col">No.</th><th scope="col">Run</th><th scope="col">Grade</th><th scope="col">Drop</th>
+      <th scope="col">Length</th><th scope="col">Avg</th><th scope="col">Max</th><th scope="col">Aspect</th><th scope="col">Status</th>
+    </tr></thead>
+    <tbody id="runRows"></tbody>
+  </table>
+</div>
+
+<section class="sec">
+  <div class="two">
+    <div class="rv">
+      <span class="lbl o">Patrol</span>
+      <h2>How we decide what opens</h2>
+      <p>Two pisteurs leave the lodge at 06:20 and take the S&eacute;rac Express to the ridge. They dig one
+        full profile on a north aspect at 2760 m and one on an east aspect at 2480 m, shoot the Couloir Nord
+        start zone with the Gazex if the bulletin sits at 3 or above, and radio the office at 07:40.
+        The map above reflects that call. It is redrawn at 08:00, 12:30 and 15:00.</p>
+      <p style="margin-top:16px">Off-piste zones are marked, not patrolled and not avalanche-controlled. The hatched
+        boundary is a courtesy, not a promise.</p>
+    </div>
+    <div class="rv" style="--d:110ms">
+      <span class="lbl">Reading the sheet</span>
+      <div class="rules">
+        <div><b>01</b><div><strong>Gradient is measured, not felt</strong>
+          <p>Average gradient is vertical drop over slope distance across the whole run. Maximum is the steepest
+            continuous 50 m section. A 40 % pitch is 22 degrees.</p></div></div>
+        <div><b>02</b><div><strong>Aspect drives the snow</strong>
+          <p>North faces hold cold powder into March and hold instability with it. South and west go heavy by 11:00
+            from late February. Plan the day around the compass, not the clock.</p></div></div>
+        <div><b>03</b><div><strong>Colours are local</strong>
+          <p>A Col de Fer red would be a black in most of the Northern Alps. We have never regraded a run to
+            flatter anybody and we are not going to start.</p></div></div>
+        <div><b>04</b><div><strong>Last lift is 16:15</strong>
+          <p>The T&eacute;l&eacute;cabine Fer runs to 17:40 for the lodge, but the upper mountain closes at 16:15.
+            After that the only way down is Le N&eacute;v&eacute; or a phone call.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="pName" aria-hidden="true">
+  <div class="panel-head">
+    <button class="close" id="pClose" aria-label="Close run detail">
+      <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M1 1l11 11M12 1L1 12" stroke="currentColor" stroke-width="1.4"/></svg></button>
+    <span class="lbl" id="pMeta">Run</span>
+    <h2 id="pName">&mdash;</h2>
+  </div>
+  <div class="panel-body">
+    <div class="pgrid" id="pGrid"></div>
+    <div class="psec">
+      <span class="lbl">Elevation profile</span>
+      <div id="pProfile"></div>
+    </div>
+    <div class="psec">
+      <span class="lbl">Gradient</span>
+      <div style="display:grid;gap:12px;margin-top:4px">
+        <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--granite)">
+          <span>Average</span><span id="pAvgT">&mdash;</span></div><div class="gradbar"><i id="pAvgB"></i></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--granite)">
+          <span>Maximum, steepest 50 m</span><span id="pMaxT">&mdash;</span></div><div class="gradbar mx"><i id="pMaxB"></i></div></div>
+      </div>
+    </div>
+    <div class="psec">
+      <span class="lbl">Aspect</span>
+      <div style="display:flex;gap:18px;align-items:center;margin-top:8px">
+        <div id="pRose"></div>
+        <p class="pnote" id="pAspectNote" style="margin:0"></p>
+      </div>
+    </div>
+    <div class="psec">
+      <span class="lbl">Notes</span>
+      <p class="pnote" id="pNote"></p>
+      <div class="kit" id="pKit"></div>
+    </div>
+  </div>
+</aside>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="foot-contours" id="footContours" aria-hidden="true"></div>
+  <div class="foot-in">
+    <div><div class="foot-mark">Col de&nbsp;Fer
+      <small>Route du Fer, 74400 Vall&eacute;e du Fer, Haute-Savoie, France. Piste map surveyed from the 2019 LIDAR flight.</small></div></div>
+    <div><h4>Pages</h4><ul>
+      <li><a href="./index.html">Station</a></li><li><a href="./terrain.html">Terrain</a></li>
+      <li><a href="./lodge.html">Lodge</a></li><li><a href="./guiding.html">Guiding</a></li>
+      <li><a href="./conditions.html">Conditions</a></li></ul></div>
+    <div><h4>Office</h4><ul>
+      <li>+33 4 50 21 88 40</li><li>bureau@coldefer.fr</li><li>Open 07:30 &mdash; 19:00</li>
+      <li>Rescue: 112 / PGHM 04 50 53 16 89</li></ul></div>
+    <div><h4>Season</h4><ul>
+      <li>Winter: 14 Dec &mdash; 26 Apr</li><li>Ski touring: 1 Mar &mdash; 18 May</li>
+      <li>Summer alpinism: 20 Jun &mdash; 14 Sep</li><li>Closed: 15 Sep &mdash; 13 Dec</li></ul></div>
+  </div>
+  <div class="foot-base">
+    <span>&copy; 2026 Soci&eacute;t&eacute; du Col de Fer SAS</span>
+    <span>Bureau des Guides &mdash; Carte pro. 074.03.1188</span>
+    <span>Snow data: M&eacute;t&eacute;o-France / Fer II AWS</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var NS='http://www.w3.org/2000/svg';
+
+/* ---------- contour generator ---------- */
+function field(pk){return function(x,y){var v=0,i,p,dx,dy;
+  for(i=0;i<pk.length;i++){p=pk[i];dx=(x-p.x)/p.rx;dy=(y-p.y)/p.ry;v+=p.a*Math.exp(-(dx*dx+dy*dy));}return v;};}
+function march(f,w,h,nx,ny,level){
+  var segs=[],gw=w/nx,gh=h/ny,vals=new Float64Array((nx+1)*(ny+1)),i,j;
+  for(j=0;j<=ny;j++)for(i=0;i<=nx;i++)vals[j*(nx+1)+i]=f(i*gw,j*gh);
+  function V(a,b){return vals[b*(nx+1)+a];}
+  function t(a,b){var d=b-a;return d===0?.5:(level-a)/d;}
+  for(j=0;j<ny;j++){for(i=0;i<nx;i++){
+    var tl=V(i,j),tr=V(i+1,j),br=V(i+1,j+1),bl=V(i,j+1),idx=0;
+    if(tl>level)idx|=8; if(tr>level)idx|=4; if(br>level)idx|=2; if(bl>level)idx|=1;
+    if(idx===0||idx===15)continue;
+    var X=i*gw,Y=j*gh,T=[X+gw*t(tl,tr),Y],R=[X+gw,Y+gh*t(tr,br)],B=[X+gw*t(bl,br),Y+gh],L=[X,Y+gh*t(tl,bl)];
+    switch(idx){case 1:case 14:segs.push([L,B]);break;case 2:case 13:segs.push([B,R]);break;
+      case 3:case 12:segs.push([L,R]);break;case 4:case 11:segs.push([T,R]);break;
+      case 5:segs.push([L,T]);segs.push([B,R]);break;case 6:case 9:segs.push([T,B]);break;
+      case 7:case 8:segs.push([L,T]);break;case 10:segs.push([T,R]);segs.push([L,B]);break;}
+  }}return segs;}
+function chain(segs){var tol=.35,map={},used=[],i,e,k;
+  function key(p){return Math.round(p[0]/tol)+':'+Math.round(p[1]/tol);}
+  for(i=0;i<segs.length;i++)for(e=0;e<2;e++){k=key(segs[i][e]);(map[k]||(map[k]=[])).push(i);}
+  var lines=[];
+  for(i=0;i<segs.length;i++){if(used[i])continue;used[i]=true;var line=[segs[i][0],segs[i][1]];
+    for(var dir=0;dir<2;dir++){var g=0;
+      while(g++<4000){var end=dir===0?line[line.length-1]:line[0],c=map[key(end)]||[],nx=-1,z;
+        for(z=0;z<c.length;z++)if(!used[c[z]]){nx=c[z];break;}
+        if(nx<0)break;used[nx]=true;var s=segs[nx],o=(key(s[0])===key(end))?s[1]:s[0];
+        if(dir===0)line.push(o);else line.unshift(o);}}
+    if(line.length>2)lines.push(line);}
+  return lines;}
+function pathD(l){var d='M'+l[0][0].toFixed(1)+' '+l[0][1].toFixed(1);
+  for(var i=1;i<l.length;i++)d+='L'+l[i][0].toFixed(1)+' '+l[i][1].toFixed(1);return d;}
+function contours(o){var w=o.w,h=o.h,nx=o.nx,ny=Math.round(nx*h/w),f=field(o.peaks),out=[],k;
+  for(k=0;k<o.levels.length;k++){var ls=chain(march(f,w,h,nx,ny,o.levels[k])),mj=(k%4===0),d='';
+    for(var i=0;i<ls.length;i++)d+=pathD(ls[i])+' ';
+    if(d)out.push('<path d="'+d.trim()+'" fill="none" stroke="'+(mj?o.major:o.stroke)+'" stroke-width="'+(mj?o.wMajor:o.width)+'" stroke-linejoin="round"/>');}
+  return out.join('');}
+
+document.getElementById('contourLayer').innerHTML=contours({
+  w:1200,h:800,nx:120,
+  peaks:[{x:600,y:112,rx:300,ry:260,a:1.35},{x:300,y:204,rx:250,ry:230,a:1.02},
+         {x:900,y:212,rx:250,ry:230,a:.98},{x:600,y:470,rx:520,ry:230,a:.52},
+         {x:150,y:520,rx:220,ry:230,a:.42},{x:1060,y:520,rx:220,ry:230,a:.42}],
+  levels:[.10,.16,.22,.28,.34,.40,.46,.52,.58,.64,.70,.76,.84,.92,1.02,1.14,1.26],
+  stroke:'#9db0c3',major:'#7e93a9',width:.55,wMajor:.95
+});
+
+var footEl=document.getElementById('footContours');
+footEl.innerHTML='<svg viewBox="0 0 1400 520" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">'+
+  contours({w:1400,h:520,nx:88,peaks:[{x:300,y:420,rx:400,ry:300,a:1.1},{x:1050,y:180,rx:380,ry:260,a:.95}],
+  levels:[.14,.24,.34,.44,.54,.64,.74,.86,.98],stroke:'#b3c2d1',major:'#93a6ba',width:.55,wMajor:.9})+'</svg>';
+
+/* ---------- run data ---------- */
+var COL={green:'#2f8f5b',blue:'#2f6fbf',red:'#c9352c',black:'#1a1a1a'};
+var DNAME={green:'Green',blue:'Blue',red:'Red',black:'Black'};
+var RUNS=[
+ {n:1,name:'Le Névé',diff:'green',top:2340,bot:1200,len:6.8,avg:17,max:26,asp:'W',aspDeg:270,open:true,
+  d:'M596 472 C 570 530, 546 580, 536 628 C 528 670, 534 706, 548 730',
+  alt:[2340,2250,2140,2020,1900,1760,1620,1420,1200],
+  note:'The motorway home. Wide, groomed nightly from the mid station to the valley, and the only run kept open after 16:15. Snowmaking on the lower 2.1 km.',
+  kit:['Groomed 06:00','Snowmaking','Night access'],sector:'Lower mountain'},
+ {n:2,name:'Praz Bas',diff:'green',top:2340,bot:1200,len:7.4,avg:15,max:22,asp:'SW',aspDeg:225,open:true,
+  d:'M626 476 C 668 528, 694 576, 702 624 C 708 666, 692 706, 666 732',
+  alt:[2340,2270,2180,2080,1970,1840,1690,1470,1200],
+  note:'The longest run on the mountain at 7.4 km and the gentlest. Goes heavy from 11:00 in March. Two mid-run cafes, both closed on Tuesdays.',
+  kit:['Groomed 06:00','Snowmaking','Longest run'],sector:'Lower mountain'},
+ {n:3,name:'Vire des Chamois',diff:'green',top:2340,bot:1210,len:6.1,avg:19,max:28,asp:'NW',aspDeg:315,open:true,
+  d:'M566 468 C 512 510, 464 554, 440 602 C 418 646, 424 692, 452 726',
+  alt:[2340,2230,2110,1990,1860,1720,1570,1390,1210],
+  note:'A traversing green that hangs on the shoulder before dropping into the larch. Holds cold snow later than the other two. Narrow at the 1700 m ledge.',
+  kit:['Groomed 06:00','Narrow section'],sector:'Lower mountain'},
+ {n:4,name:'Ligne Bleue',diff:'blue',top:3100,bot:2340,len:3.1,avg:25,max:38,asp:'N',aspDeg:0,open:true,
+  d:'M600 134 C 568 212, 550 292, 568 352 C 584 408, 596 436, 600 462',
+  alt:[3100,3030,2950,2870,2780,2690,2590,2470,2340],
+  note:'Straight off the Sérac Express and down the fall line of the north face. Cold, chalky, and the first thing to fill in after a storm.',
+  kit:['Groomed alternate days','North face'],sector:'Upper mountain'},
+ {n:5,name:'Plan du Fer',diff:'blue',top:3100,bot:2360,len:2.9,avg:26,max:41,asp:'NE',aspDeg:45,open:true,
+  d:'M610 140 C 666 202, 708 270, 732 332 C 750 382, 736 432, 704 468',
+  alt:[3100,3020,2940,2870,2790,2700,2600,2480,2360],
+  note:'A rolling shoulder run with three genuine pitches and two flat recoveries. The 41 % section at 2790 m catches people out on ice mornings.',
+  kit:['Groomed alternate days','Wind exposed'],sector:'Upper mountain'},
+ {n:6,name:'Grand Traverse',diff:'blue',top:2810,bot:2380,len:4.6,avg:9,max:19,asp:'E',aspDeg:90,open:true,
+  d:'M892 242 C 838 302, 778 350, 734 398 C 698 438, 664 476, 644 506',
+  alt:[2810,2760,2720,2680,2640,2580,2520,2450,2380],
+  note:'The link from Pointe Grise back to the lodge. Barely a descent — more a long balcony with the whole Fer basin on the right. Skate the last 300 m.',
+  kit:['Link run','Scenic','Flat finish'],sector:'Upper mountain'},
+ {n:7,name:'Combe Nord',diff:'blue',top:2870,bot:2330,len:2.7,avg:20,max:33,asp:'N',aspDeg:0,open:true,
+  d:'M306 226 C 290 290, 278 346, 290 402 C 302 454, 332 498, 358 532',
+  alt:[2870,2800,2730,2660,2600,2540,2470,2400,2330],
+  note:'Down the spine of the Combe du Loup with the off-piste zone on your right the whole way. Shaded until 13:00 in January.',
+  kit:['Groomed daily','Shaded'],sector:'West face'},
+ {n:8,name:'Épaule du Loup',diff:'blue',top:2870,bot:2300,len:3.3,avg:17,max:29,asp:'NW',aspDeg:315,open:false,
+  d:'M294 226 C 254 284, 226 338, 220 398 C 214 454, 228 504, 248 542',
+  alt:[2870,2810,2740,2670,2600,2530,2460,2380,2300],
+  note:'Closed today for grooming after Tuesday’s wind event — the western third scoured to rock at 2600 m. Expected to reopen Saturday 16 January.',
+  kit:['Closed — grooming','Wind scoured'],sector:'West face'},
+ {n:9,name:'Mur des Guides',diff:'red',top:3100,bot:2340,len:2.2,avg:35,max:58,asp:'NE',aspDeg:45,open:true,
+  d:'M614 130 C 660 192, 690 252, 694 318 C 698 378, 664 428, 638 458',
+  alt:[3100,2990,2880,2790,2700,2620,2530,2430,2340],
+  note:'The measuring stick. 58 % through the rock band at 2870 m, no run-out until the shoulder. Groomed on Thursdays only — otherwise it bumps up by 11:00.',
+  kit:['Moguls','Rock band','Thursday groom'],sector:'Upper mountain'},
+ {n:10,name:'Rouge du Sérac',diff:'red',top:3100,bot:2350,len:2.4,avg:32,max:54,asp:'N',aspDeg:0,open:true,
+  d:'M586 130 C 538 188, 498 252, 484 320 C 472 380, 508 428, 548 460',
+  alt:[3100,3000,2900,2810,2720,2640,2550,2450,2350],
+  note:'Runs the true left edge of the glacier past the sérac band. Roped on the glacier side; do not duck it. Best light between 09:00 and 11:00.',
+  kit:['Glacier margin','Roped edge','North face'],sector:'Upper mountain'},
+ {n:11,name:'Combe Rouge',diff:'red',top:2870,bot:2340,len:1.7,avg:32,max:49,asp:'NE',aspDeg:45,open:true,
+  d:'M314 222 C 352 282, 386 332, 392 388 C 398 440, 380 488, 358 522',
+  alt:[2870,2790,2710,2650,2590,2520,2450,2390,2340],
+  note:'Short, steep and consistently the best snow on the west side because nothing hits it until the afternoon. Convex roll at 2650 m — look before you commit.',
+  kit:['Convex roll','Holds powder'],sector:'West face'},
+ {n:12,name:'Face de Fer',diff:'red',top:2810,bot:2400,len:1.4,avg:30,max:47,asp:'SE',aspDeg:135,open:false,
+  d:'M910 238 C 946 302, 962 358, 950 416 C 940 466, 912 510, 886 542',
+  alt:[2810,2740,2680,2630,2580,2530,2480,2440,2400],
+  note:'Closed — the Couloir chair that serves the lower half is on wind hold and the top pitch is loaded from the north-west. Reassessed at 12:30.',
+  kit:['Closed — wind','Loaded slab','Sun affected'],sector:'East face'},
+ {n:13,name:'Couloir Nord',diff:'black',top:3100,bot:2620,len:0.9,avg:53,max:72,asp:'N',aspDeg:0,open:false,
+  d:'M596 122 C 578 170, 562 216, 556 264 C 552 302, 566 332, 580 356',
+  alt:[3100,3020,2940,2870,2800,2750,2710,2660,2620],
+  note:'Closed on avalanche grounds — Gazex fired at 06:35 with a 40 cm crown at 2960 m. The narrowest point is 7 m between rock walls at 72 %. Never groomed.',
+  kit:['Closed — avalanche','7 m choke','No grooming','Transceiver'],sector:'Upper mountain'},
+ {n:14,name:'Le Fer Noir',diff:'black',top:2810,bot:2380,len:1.1,avg:41,max:63,asp:'E',aspDeg:90,open:true,
+  d:'M900 234 C 872 294, 846 344, 838 398 C 832 444, 848 488, 872 522',
+  alt:[2810,2740,2670,2610,2560,2510,2460,2420,2380],
+  note:'A wide black off the Pointe Grise ridge that turns into a bump field by mid-morning. Rocky on the skier’s left below 2500 m until the base is over 90 cm.',
+  kit:['Moguls','Rocky sections','No grooming'],sector:'East face'}
+];
+
+/* ---------- build runs ---------- */
+var runsG=document.getElementById('runs'), badgeG=document.getElementById('badges');
+var nodes={};
+RUNS.forEach(function(r){
+  var g=document.createElementNS(NS,'g');
+  g.setAttribute('class','run-g'+(r.open?'':' closed'));
+  g.setAttribute('data-diff',r.diff);
+  g.setAttribute('data-n',r.n);
+  g.setAttribute('tabindex','0');
+  g.setAttribute('role','button');
+  g.setAttribute('aria-label',r.name+', '+DNAME[r.diff]+' run, '+(r.top-r.bot)+' metre drop, '+r.len+' kilometres, '+(r.open?'open':'closed'));
+  var c=document.createElementNS(NS,'path');
+  c.setAttribute('class','run-case'); c.setAttribute('d',r.d);
+  var l=document.createElementNS(NS,'path');
+  l.setAttribute('class','run-line'); l.setAttribute('d',r.d); l.setAttribute('stroke',COL[r.diff]);
+  var hit=document.createElementNS(NS,'path');
+  hit.setAttribute('class','run-hit'); hit.setAttribute('d',r.d);
+  g.appendChild(c); g.appendChild(l); g.appendChild(hit);
+  runsG.appendChild(g);
+
+  var pt;
+  try{ pt=l.getPointAtLength(l.getTotalLength()*0.52); }catch(e){ pt={x:0,y:0}; }
+  var bg=document.createElementNS(NS,'g');
+  bg.setAttribute('class','badge'); bg.setAttribute('data-n',r.n); bg.setAttribute('pointer-events','none');
+  bg.setAttribute('transform','translate('+pt.x.toFixed(1)+','+pt.y.toFixed(1)+')');
+  var ci=document.createElementNS(NS,'circle');
+  ci.setAttribute('r','10'); ci.setAttribute('stroke',COL[r.diff]);
+  var tx=document.createElementNS(NS,'text');
+  tx.setAttribute('fill',COL[r.diff]); tx.setAttribute('y','0.5'); tx.textContent=r.n;
+  bg.appendChild(ci); bg.appendChild(tx); badgeG.appendChild(bg);
+
+  nodes[r.n]={g:g,badge:bg,line:l,run:r};
+
+  if(!RM){
+    var L=0; try{L=l.getTotalLength();}catch(e){L=0;}
+    if(L){ l.style.strokeDasharray=L; l.style.strokeDashoffset=L;
+      c.style.strokeDasharray=L; c.style.strokeDashoffset=L; }
+    bg.style.opacity=0; bg.style.transition='opacity .5s ease '+(700+r.n*70)+'ms';
+  }
+});
+if(!RM){
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    RUNS.forEach(function(r,i){
+      var nd=nodes[r.n], pl=nd.line, pc=nd.g.querySelector('.run-case');
+      pl.style.transition='stroke-dashoffset 1.5s cubic-bezier(.2,.7,.2,1) '+(180+i*55)+'ms, stroke-width .3s';
+      pc.style.transition='stroke-dashoffset 1.5s cubic-bezier(.2,.7,.2,1) '+(150+i*55)+'ms, stroke-width .3s';
+      pl.style.strokeDashoffset=0; pc.style.strokeDashoffset=0;
+      nd.badge.style.opacity=1;
+    });
+  });});
+}
+
+/* ---------- table ---------- */
+var rows=document.getElementById('runRows');
+RUNS.forEach(function(r){
+  var tr=document.createElement('tr');
+  tr.setAttribute('data-n',r.n); tr.setAttribute('data-diff',r.diff); tr.tabIndex=0;
+  if(!r.open) tr.className='is-closed';
+  tr.innerHTML='<td class="tnum">'+(r.n<10?'0':'')+r.n+'</td>'+
+    '<td><span class="rname">'+r.name+'</span></td>'+
+    '<td><span class="dchip"><i style="background:'+COL[r.diff]+'"></i>'+DNAME[r.diff]+'</span></td>'+
+    '<td>'+(r.top-r.bot)+' m</td><td>'+r.len.toFixed(1)+' km</td>'+
+    '<td>'+r.avg+' %</td><td>'+r.max+' %</td><td>'+r.asp+'</td>'+
+    '<td><span class="statepill '+(r.open?'st-open':'st-closed')+'">'+(r.open?'Open':'Closed')+'</span></td>';
+  rows.appendChild(tr);
+});
+
+/* ---------- filters ---------- */
+var state={green:true,blue:true,red:true,black:true,dimClosed:true};
+function apply(){
+  var shown=0, openShown=0;
+  RUNS.forEach(function(r){
+    var on=state[r.diff], nd=nodes[r.n];
+    nd.g.classList.toggle('hid',!on);
+    nd.badge.style.display=on?'':'none';
+    nd.g.classList.toggle('dim-closed',state.dimClosed && !r.open);
+    var tr=rows.querySelector('tr[data-n="'+r.n+'"]');
+    if(tr) tr.style.display=on?'':'none';
+    if(on){shown++; if(r.open) openShown++;}
+  });
+  document.getElementById('cnt').textContent=shown;
+  document.getElementById('cntOpen').textContent=openShown;
+}
+Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(b){
+  b.addEventListener('click',function(){
+    var d=b.getAttribute('data-diff'), on=b.getAttribute('data-on')==='1';
+    state[d]=!on; b.setAttribute('data-on',on?'0':'1'); b.setAttribute('aria-pressed',String(!on));
+    apply();
+  });
+});
+var ct=document.getElementById('closedTgl');
+ct.addEventListener('click',function(){
+  state.dimClosed=!state.dimClosed;
+  ct.setAttribute('data-on',state.dimClosed?'1':'0');
+  ct.setAttribute('aria-pressed',String(state.dimClosed));
+  apply();
+});
+apply();
+
+/* ---------- hover + tooltip ---------- */
+var tip=document.getElementById('tip'), hovering=null;
+function setHover(n){
+  hovering=n;
+  RUNS.forEach(function(r){
+    var nd=nodes[r.n];
+    nd.g.classList.toggle('act',n===r.n);
+    nd.g.classList.toggle('dimmed',n!==null && n!==r.n && state[r.diff]);
+  });
+}
+function showTip(r,x,y){
+  tip.innerHTML='<span class="t-n">'+r.name+'</span>'+
+    '<span class="t-m">'+DNAME[r.diff]+' &middot; '+(r.top-r.bot)+' m drop &middot; '+r.len.toFixed(1)+' km</span>'+
+    '<span class="t-m">Avg '+r.avg+' % &middot; max '+r.max+' % &middot; '+r.asp+'</span>'+
+    (r.open?'':'<span class="t-c">Closed today</span>');
+  tip.classList.add('on');
+  var w=tip.offsetWidth||190, h=tip.offsetHeight||80;
+  var lx=Math.min(x+18,window.innerWidth-w-12), ly=Math.min(y+16,window.innerHeight-h-12);
+  tip.style.left=Math.max(8,lx)+'px'; tip.style.top=Math.max(8,ly)+'px';
+}
+function hideTip(){tip.classList.remove('on');}
+
+RUNS.forEach(function(r){
+  var nd=nodes[r.n], g=nd.g;
+  g.addEventListener('mouseenter',function(){setHover(r.n);});
+  g.addEventListener('mousemove',function(e){showTip(r,e.clientX,e.clientY);});
+  g.addEventListener('mouseleave',function(){setHover(null);hideTip();});
+  g.addEventListener('click',function(){open(r.n);});
+  g.addEventListener('focus',function(){setHover(r.n);});
+  g.addEventListener('blur',function(){setHover(null);hideTip();});
+  g.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();open(r.n);}
+  });
+});
+Array.prototype.forEach.call(rows.querySelectorAll('tr'),function(tr){
+  var n=+tr.getAttribute('data-n');
+  tr.addEventListener('mouseenter',function(){setHover(n);});
+  tr.addEventListener('mouseleave',function(){setHover(null);});
+  tr.addEventListener('click',function(){open(n);});
+  tr.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();open(n);}});
+});
+
+/* ---------- detail panel ---------- */
+var panel=document.getElementById('panel'), scrim=document.getElementById('scrim'), current=null;
+function profileSVG(r){
+  var W=384,H=190,mL=38,mR=10,mT=14,mB=26;
+  var a=r.alt, n=a.length, hi=Math.max.apply(null,a), lo=Math.min.apply(null,a);
+  var pad=(hi-lo)*0.16||40, top=hi+pad, bot=Math.max(0,lo-pad);
+  var px=function(i){return mL+(W-mL-mR)*i/(n-1);};
+  var py=function(v){return mT+(H-mT-mB)*(1-(v-bot)/(top-bot));};
+  var line='',area='',i;
+  for(i=0;i<n;i++){ line+=(i?'L':'M')+px(i).toFixed(1)+' '+py(a[i]).toFixed(1); }
+  area='M'+px(0).toFixed(1)+' '+py(bot).toFixed(1)+line.slice(1)+'L'+px(n-1).toFixed(1)+' '+py(bot).toFixed(1)+'Z';
+  /* gradient-coloured segments */
+  var segs='';
+  var stepKm=r.len/(n-1);
+  for(i=0;i<n-1;i++){
+    var dv=a[i]-a[i+1], gpct=dv/(stepKm*1000)*100;
+    var col = gpct>45?'#c9352c' : gpct>30?'#ff5f1f' : gpct>18?'#2f6fbf' : '#2f8f5b';
+    segs+='<rect x="'+px(i).toFixed(1)+'" y="'+(H-mB+6)+'" width="'+(px(i+1)-px(i)-1).toFixed(1)+
+      '" height="5" fill="'+col+'" opacity=".85"><title>'+Math.round(gpct)+' % over this section</title></rect>';
+  }
+  var ticks='';
+  for(i=0;i<=3;i++){
+    var v=bot+(top-bot)*i/3;
+    ticks+='<line x1="'+mL+'" y1="'+py(v).toFixed(1)+'" x2="'+(W-mR)+'" y2="'+py(v).toFixed(1)+'" stroke="#e7edf4"/>'+
+      '<text x="'+(mL-6)+'" y="'+(py(v)+4).toFixed(1)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="11" fill="#5b6672">'+Math.round(v/10)*10+'</text>';
+  }
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Elevation profile of '+
+    r.name+' from '+r.top+' to '+r.bot+' metres over '+r.len+' kilometres">'+
+    '<defs><linearGradient id="pgr" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0" stop-color="'+COL[r.diff]+'" stop-opacity=".28"/>'+
+    '<stop offset="1" stop-color="'+COL[r.diff]+'" stop-opacity="0"/></linearGradient></defs>'+
+    ticks+'<path d="'+area+'" fill="url(#pgr)"/>'+
+    '<path d="'+line+'" fill="none" stroke="'+COL[r.diff]+'" stroke-width="2" stroke-linejoin="round"/>'+
+    '<circle cx="'+px(0).toFixed(1)+'" cy="'+py(a[0]).toFixed(1)+'" r="3.4" fill="'+COL[r.diff]+'"/>'+
+    '<circle cx="'+px(n-1).toFixed(1)+'" cy="'+py(a[n-1]).toFixed(1)+'" r="3.4" fill="#ff5f1f"/>'+
+    segs+
+    '<text x="'+mL+'" y="'+(H-2)+'" font-family="Inter,sans-serif" font-size="8.5" letter-spacing="1.4" fill="#5b6672">0 KM</text>'+
+    '<text x="'+(W-mR)+'" y="'+(H-2)+'" text-anchor="end" font-family="Inter,sans-serif" font-size="8.5" letter-spacing="1.4" fill="#5b6672">'+r.len.toFixed(1)+' KM</text>'+
+    '</svg>';
+}
+function roseSVG(deg){
+  var r=30,cx=38,cy=38;
+  var a0=(deg-26)*Math.PI/180-Math.PI/2, a1=(deg+26)*Math.PI/180-Math.PI/2;
+  var x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+  return '<svg width="76" height="76" viewBox="0 0 76 76" role="img" aria-label="Aspect indicator">'+
+    '<circle cx="38" cy="38" r="30" fill="none" stroke="#e7edf4"/>'+
+    '<circle cx="38" cy="38" r="18" fill="none" stroke="#e7edf4"/>'+
+    '<path d="M38 38 L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A30 30 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z" fill="#ff5f1f" opacity=".8"/>'+
+    '<g font-family="Inter,sans-serif" font-size="8" letter-spacing="1" fill="#5b6672" text-anchor="middle">'+
+    '<text x="38" y="9">N</text><text x="70" y="41">E</text><text x="38" y="74">S</text><text x="6" y="41">W</text></g>'+
+    '<circle cx="38" cy="38" r="2" fill="#101d2e"/></svg>';
+}
+var ASPNOTE={0:'North. Cold, shaded, holds soft snow the longest and holds instability with it.',
+  45:'North-east. Shaded until mid-morning, then good light. First aspect to load in a west wind.',
+  90:'East. Sun from first light, refreezes hard overnight. Ski it early.',
+  135:'South-east. Warms fast. Good at 09:30, heavy by noon from late February.',
+  225:'South-west. The warm side. Spring corn from March, breakable crust in January.',
+  270:'West. Late afternoon sun, so it stays skiable longest into the day.',
+  315:'North-west. Shaded and wind-exposed — the aspect most often scoured at Col de Fer.'};
+function open(n){
+  var r=nodes[n].run;
+  current=n;
+  document.getElementById('pMeta').textContent=r.sector+' · Run '+(r.n<10?'0':'')+r.n;
+  document.getElementById('pName').textContent=r.name;
+  document.getElementById('pGrid').innerHTML=
+    '<div><span class="lbl">Grade</span><b style="color:'+COL[r.diff]+'">'+DNAME[r.diff]+'</b></div>'+
+    '<div><span class="lbl">Status</span><b style="color:'+(r.open?'#2f8f5b':'#ff5f1f')+'">'+(r.open?'Open':'Closed')+'</b></div>'+
+    '<div><span class="lbl">Vertical drop</span><b>'+(r.top-r.bot)+'<em>m</em></b></div>'+
+    '<div><span class="lbl">Length</span><b>'+r.len.toFixed(1)+'<em>km</em></b></div>'+
+    '<div><span class="lbl">Top</span><b>'+r.top+'<em>m</em></b></div>'+
+    '<div><span class="lbl">Bottom</span><b>'+r.bot+'<em>m</em></b></div>';
+  document.getElementById('pProfile').innerHTML=profileSVG(r);
+  document.getElementById('pAvgT').textContent=r.avg+' %';
+  document.getElementById('pMaxT').textContent=r.max+' %';
+  document.getElementById('pAvgB').style.width=Math.min(100,r.avg/75*100)+'%';
+  document.getElementById('pMaxB').style.width=Math.min(100,r.max/75*100)+'%';
+  document.getElementById('pRose').innerHTML=roseSVG(r.aspDeg);
+  document.getElementById('pAspectNote').textContent=r.asp+' — '+(ASPNOTE[r.aspDeg]||'');
+  document.getElementById('pNote').textContent=r.note;
+  document.getElementById('pKit').innerHTML=r.kit.map(function(k){return '<span>'+k+'</span>';}).join('');
+  panel.classList.add('open'); panel.setAttribute('aria-hidden','false');
+  if(window.innerWidth<900) scrim.classList.add('on');
+  Array.prototype.forEach.call(rows.querySelectorAll('tr'),function(tr){
+    tr.classList.toggle('act',+tr.getAttribute('data-n')===n);
+  });
+  document.getElementById('pClose').focus();
+}
+function close(){
+  panel.classList.remove('open'); panel.setAttribute('aria-hidden','true');
+  scrim.classList.remove('on'); current=null;
+  Array.prototype.forEach.call(rows.querySelectorAll('tr'),function(tr){tr.classList.remove('act');});
+}
+document.getElementById('pClose').addEventListener('click',close);
+scrim.addEventListener('click',close);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&current!==null) close(); });
+
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.14});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>

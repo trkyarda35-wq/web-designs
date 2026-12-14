@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Models — Halberd Frameworks</title>
+<meta name="description" content="Ascham, Pellet and Cathall: full geometry across six sizes, tubing, weights and intended use, with a true-scale comparison overlay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+ --paper:#eceae4; --paper2:#e3e0d8; --graph:#23262b; --mid:#5d6873; --faint:#9aa3ac;
+ --blue:#7b8792; --orange:#ef5b0c; --line:#c2beb4;
+ --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+ --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--graph);font-family:var(--sans);font-size:16px;line-height:1.55;
+ background-image:linear-gradient(rgba(120,130,140,.055) 1px,transparent 1px),
+                  linear-gradient(90deg,rgba(120,130,140,.055) 1px,transparent 1px);
+ background-size:24px 24px}
+a{color:var(--graph)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 18px}
+
+/* --- nav --- */
+header.top{border-bottom:1.5px solid var(--graph);background:var(--paper);position:sticky;top:0;z-index:60}
+.top-in{max-width:1320px;margin:0 auto;padding:0 18px;display:flex;align-items:stretch;gap:0;flex-wrap:wrap;min-height:52px}
+.brand{display:flex;flex-direction:column;justify-content:center;padding:6px 16px 6px 0;border-right:1px solid var(--line)}
+.brand b{font-family:var(--sans);font-weight:700;letter-spacing:.14em;font-size:15px;line-height:1}
+.brand span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mid);margin-top:3px}
+nav.main{display:flex;margin-left:auto;flex-wrap:wrap}
+nav.main a{display:flex;align-items:center;padding:0 15px;font-family:var(--mono);font-size:11.5px;
+ letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--mid);border-left:1px solid var(--line)}
+nav.main a:hover{background:var(--paper2);color:var(--graph)}
+nav.main a[aria-current="page"]{background:var(--graph);color:var(--paper)}
+nav.main a[aria-current="page"]:after{content:"";}
+
+/* --- drawing sheet --- */
+.sheet{border:1.5px solid var(--graph);background:var(--paper);margin:22px 0 0;position:relative;
+ box-shadow:2px 2px 0 rgba(35,38,43,.12)}
+.sheet .zones{position:absolute;inset:0;pointer-events:none}
+.sheet .zt{position:absolute;font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.1em}
+.sheet-body{padding:16px 16px 0}
+.dwgframe{border:1px solid var(--mid);padding:8px;position:relative;background:
+  repeating-linear-gradient(0deg,transparent 0 23px,rgba(120,130,140,.05) 23px 24px),
+  repeating-linear-gradient(90deg,transparent 0 23px,rgba(120,130,140,.05) 23px 24px)}
+.dwgframe svg{display:block;width:100%;height:auto}
+
+/* title block */
+.tblock{display:grid;grid-template-columns:repeat(6,1fr);border-top:1.5px solid var(--graph);
+ border-left:0;margin-top:14px;font-family:var(--mono)}
+.tblock .c{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 9px;min-width:0}
+.tblock .c:last-child{border-right:0}
+.tblock .k{font-size:8.5px;letter-spacing:.16em;color:var(--mid);text-transform:uppercase}
+.tblock .v{font-size:12.5px;font-weight:500;letter-spacing:.03em;overflow-wrap:anywhere}
+.tblock .wide{grid-column:span 3}
+@media(max-width:760px){.tblock{grid-template-columns:repeat(2,1fr)}.tblock .wide{grid-column:span 2}}
+
+/* headings & rules */
+h1{font-family:var(--sans);font-weight:700;letter-spacing:-.015em;font-size:clamp(30px,5.4vw,54px);
+ line-height:.98;margin:0 0 6px;text-transform:uppercase}
+h1 em{font-style:normal;display:block;font-size:.33em;letter-spacing:.2em;font-weight:500;color:var(--mid);margin-top:10px}
+h2.sec{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--graph);
+ margin:0 0 14px;padding-bottom:6px;border-bottom:1.5px solid var(--graph);display:flex;gap:10px;align-items:baseline}
+h2.sec span{color:var(--orange)}
+h3{font-family:var(--sans);font-weight:600;font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lede{font-size:19px;line-height:1.5;max-width:62ch}
+.mono{font-family:var(--mono)}
+.sm{font-size:14px;color:var(--mid)}
+.sec{margin:46px 0 0}
+
+/* two-col editorial */
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:38px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:24px}}
+dl.specs{margin:0;font-family:var(--mono);font-size:13px;border-top:1px solid var(--line)}
+dl.specs div{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+dl.specs dt{color:var(--mid);letter-spacing:.1em;font-size:10.5px;text-transform:uppercase;width:132px;flex:none;padding-top:2px}
+dl.specs dd{margin:0;flex:1;min-width:0}
+
+/* portrait */
+.port{border:1px solid var(--mid);padding:10px;background:var(--paper2)}
+.port svg{display:block;width:100%;height:auto}
+.port figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mid);margin-top:8px;text-transform:uppercase}
+
+/* queue table */
+.scrollx{overflow-x:auto;border:1px solid var(--line)}
+table.q{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;min-width:640px}
+table.q th{text-align:left;font-weight:500;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+ color:var(--mid);border-bottom:1.5px solid var(--graph);padding:8px 10px;background:var(--paper2)}
+table.q td{padding:7px 10px;border-bottom:1px solid var(--line)}
+table.q tr:hover td{background:rgba(239,91,12,.07)}
+table.q td.st{letter-spacing:.08em;font-size:11px}
+.badge{display:inline-block;border:1px solid var(--mid);padding:1px 6px;font-size:10px;letter-spacing:.1em}
+.badge.cut{border-color:var(--orange);color:var(--orange)}
+.badge.braze{background:var(--graph);color:var(--paper);border-color:var(--graph)}
+
+/* queue calculator */
+.calc{border:1px solid var(--graph);padding:14px 16px;background:var(--paper2);margin-top:16px}
+.calcrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label.fl{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);margin-bottom:4px}
+select,input[type=number],input[type=text],input[type=email]{font-family:var(--mono);font-size:13px;padding:7px 9px;
+ border:1px solid var(--mid);background:var(--paper);color:var(--graph);border-radius:0}
+button.b{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;
+ border:1.5px solid var(--graph);background:var(--paper);color:var(--graph);cursor:pointer}
+button.b:hover{background:var(--graph);color:var(--paper)}
+button.b.acc{border-color:var(--orange);color:var(--orange)}
+button.b.acc:hover{background:var(--orange);color:var(--paper)}
+.out{margin-top:12px;font-family:var(--mono);font-size:13px;border-top:1px dashed var(--mid);padding-top:10px}
+.out b{color:var(--orange);font-size:17px}
+
+/* model rows */
+.mrow{display:grid;grid-template-columns:230px minmax(0,1fr) 190px;gap:24px;align-items:center;
+ border-top:1px solid var(--line);padding:20px 0}
+.mrow:last-of-type{border-bottom:1px solid var(--line)}
+@media(max-width:840px){.mrow{grid-template-columns:1fr;gap:12px}}
+.mrow .mini{border:1px solid var(--line);background:var(--paper2);padding:6px}
+.mrow .mini svg{display:block;width:100%;height:auto}
+.mrow h3{margin:0 0 2px;letter-spacing:.06em}
+.mrow .type{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--orange);text-transform:uppercase}
+.mrow .nums{font-family:var(--mono);font-size:12px;color:var(--mid);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+.mrow .nums b{color:var(--graph);font-weight:500}
+.mrow .go{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+ border:1px solid var(--graph);padding:8px 12px;text-decoration:none;display:inline-block}
+.mrow .go:hover{background:var(--graph);color:var(--paper)}
+
+/* svg drawing styles */
+.tw{stroke:var(--graph);fill:none;stroke-linecap:butt}
+.ti{stroke:var(--paper);fill:none;stroke-linecap:butt}
+.ctr{stroke:var(--blue);stroke-width:1.6;fill:none;stroke-dasharray:26 7 4 7}
+.tyre{fill:none;stroke:var(--graph);stroke-width:3}
+.rim{fill:none;stroke:var(--mid);stroke-width:2}
+.spoke{stroke:var(--faint);stroke-width:1.1}
+.hub{fill:var(--paper);stroke:var(--graph);stroke-width:2.4}
+.shell{fill:var(--paper);stroke:var(--graph);stroke-width:3}
+.shellc{fill:var(--graph)}
+.gnd line{stroke:var(--graph);stroke-width:2}
+.hatchline{stroke:var(--faint);stroke-width:12;stroke-dasharray:2 9;opacity:.7}
+.dim{color:var(--mid);stroke:var(--mid);fill:var(--mid)}
+.dim .dl{stroke-width:1.8;fill:none}
+.dim .ext{stroke-width:1.2;stroke-dasharray:0}
+.dim text.dt{font-family:var(--mono);font-size:25px;fill:var(--mid);stroke:none;text-anchor:middle;letter-spacing:.04em}
+.dim.hot{color:var(--orange);stroke:var(--orange);fill:var(--orange)}
+.dim.hot text.dt{fill:var(--orange)}
+.lead{stroke:var(--mid);fill:var(--mid)}
+.lead .ll{stroke-width:1.2;fill:none}
+.lead text.lt{font-family:var(--mono);font-size:23px;fill:var(--graph);stroke:none;letter-spacing:.06em}
+.lead.hot{stroke:var(--orange);fill:var(--orange)}
+.lead.hot text.lt{fill:var(--orange)}
+.frame .hot{stroke:var(--orange)}
+.sectionmark{stroke:var(--graph);stroke-width:2.4;fill:none}
+.sectionmark text{font-family:var(--mono);font-size:26px;fill:var(--graph);stroke:none}
+
+footer.bot{border-top:1.5px solid var(--graph);margin-top:56px;padding:22px 0 46px}
+.botgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px;font-family:var(--mono);font-size:12px}
+.botgrid h4{font-size:9.5px;letter-spacing:.16em;color:var(--mid);margin:0 0 7px;text-transform:uppercase;font-weight:500}
+.revbar{display:flex;gap:0;border:1px solid var(--line);margin-top:20px;font-family:var(--mono);font-size:10.5px;flex-wrap:wrap}
+.revbar div{padding:5px 10px;border-right:1px solid var(--line)}
+.revbar div:last-child{border-right:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- models page: a register of drawings with a sheet index down the side ---- */
+.reg{display:grid;grid-template-columns:190px minmax(0,1fr);gap:30px;align-items:start;margin-top:22px}
+@media(max-width:900px){.reg{grid-template-columns:minmax(0,1fr);gap:14px}}
+.idx{position:sticky;top:70px;border:1.5px solid var(--graph);font-family:var(--mono);background:var(--paper)}
+.idx .ih{font-size:9px;letter-spacing:.18em;padding:8px 10px;background:var(--graph);color:var(--paper);text-transform:uppercase}
+.idx a{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:9px 10px;border-top:1px solid var(--line);text-decoration:none;font-size:12px;letter-spacing:.08em;color:var(--mid)}
+.idx a b{font-weight:500;color:var(--graph)}
+.idx a:hover{background:var(--paper2)}
+.idx a.on{background:rgba(239,91,12,.1);color:var(--orange)}
+.idx a.on b{color:var(--orange)}
+.idx .note{font-size:10px;color:var(--mid);padding:9px 10px;border-top:1px solid var(--line);letter-spacing:.04em;line-height:1.5}
+@media(max-width:900px){.idx{position:static;display:flex;flex-wrap:wrap}.idx .ih{width:100%}.idx a{flex:1 1 45%;border-right:1px solid var(--line)}.idx .note{display:none}}
+
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:28px;align-items:end;border-bottom:1.5px solid var(--graph);padding-bottom:16px}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro .kbd{font-family:var(--mono);font-size:11px;color:var(--mid);border:1px dashed var(--mid);padding:8px 10px;line-height:1.6}
+kbd{font-family:var(--mono);border:1px solid var(--mid);padding:0 4px;font-size:10.5px;background:var(--paper2)}
+
+.msheet{margin-top:34px;scroll-margin-top:70px}
+.mhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:baseline;border-bottom:1.5px solid var(--graph);padding-bottom:8px}
+@media(max-width:640px){.mhead{grid-template-columns:minmax(0,1fr)}}
+.mhead .no{font-family:var(--mono);font-size:11px;color:var(--orange);letter-spacing:.14em}
+.mhead h2{font-family:var(--sans);font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:.06em;margin:0;line-height:1}
+.mhead .pr{font-family:var(--mono);font-size:13px;text-align:right}
+.mhead .pr b{display:block;font-size:20px;font-weight:500}
+.mbody{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;margin-top:16px}
+@media(max-width:1100px){.mbody{grid-template-columns:minmax(0,1fr)}}
+.dw{border:1px solid var(--mid);background:var(--paper2);padding:6px}
+.dw svg{display:block;width:100%;height:auto}
+.dw .cap{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mid);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px 0;text-transform:uppercase}
+.sz .ctr{stroke:#a9b0b6;stroke-width:1.5;stroke-dasharray:none}
+.sz.act .ctr{stroke:var(--orange);stroke-width:4.5}
+.szw .tyre{stroke:var(--orange);stroke-width:2.2}
+.szw .rim,.szw .spoke{display:none}
+.szw .hub{stroke:var(--orange);fill:var(--paper)}
+.szw .ctr{stroke:var(--faint);stroke-width:1}
+
+/* geometry table */
+table.geo{border-collapse:collapse;width:100%;min-width:560px;font-family:var(--mono);font-size:12.5px}
+table.geo caption{text-align:left;font-size:9.5px;letter-spacing:.16em;color:var(--mid);padding:0 0 6px;text-transform:uppercase}
+table.geo th,table.geo td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+table.geo th[scope=row]{text-align:left;font-weight:400;font-size:10px;letter-spacing:.1em;color:var(--mid);text-transform:uppercase}
+table.geo th[scope=row] i{font-style:normal;color:var(--faint);margin-left:4px}
+table.geo thead th{border-bottom:1.5px solid var(--graph);padding:0}
+table.geo thead th button{width:100%;font-family:var(--mono);font-size:13px;font-weight:600;padding:7px 8px;border:0;background:transparent;cursor:pointer;color:var(--graph);text-align:right}
+table.geo thead th button:hover{background:var(--paper2)}
+table.geo thead th.corner{text-align:left;font-size:9px;letter-spacing:.16em;color:var(--mid);font-weight:400;padding:7px 8px}
+table.geo .col{background:rgba(239,91,12,.09)}
+table.geo thead th.col button{color:var(--orange)}
+table.geo tr.der th[scope=row]{color:var(--graph)}
+table.geo tr.sep td,table.geo tr.sep th{border-top:1.5px solid var(--graph)}
+table.geo td.neg{color:var(--orange)}
+table.geo tbody tr:hover td,table.geo tbody tr:hover th{background:rgba(35,38,43,.05)}
+
+.facts{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+@media(max-width:640px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts p{font-size:14.5px}
+.mspec{margin-top:4px}
+.mspec div:hover{background:rgba(239,91,12,.06)}
+
+/* comparison */
+.cmp{border:1.5px solid var(--graph);background:var(--paper);margin-top:14px;box-shadow:2px 2px 0 rgba(35,38,43,.12)}
+.cmpbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--paper2)}
+.cmpbar .grp{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
+.cmpbar .tag{font-family:var(--mono);font-size:11px;font-weight:600;padding:7px 9px;border:1.5px solid var(--graph)}
+.cmpbar .tag.b{border-style:dashed;color:var(--mid)}
+.cmpdw{padding:10px}
+.cmpdw svg{display:block;width:100%;height:auto}
+.fa .ctr{stroke:var(--graph);stroke-width:3;stroke-dasharray:none}
+.fb .ctr{stroke:var(--blue);stroke-width:3;stroke-dasharray:18 9}
+.wa .tyre{stroke:var(--graph);stroke-width:2}
+.wb .tyre{stroke:var(--blue);stroke-width:2;stroke-dasharray:18 9}
+.wa .rim,.wa .spoke,.wb .rim,.wb .spoke,.wa .hub,.wb .hub{display:none}
+.wa .ctr,.wb .ctr{stroke:var(--faint);stroke-width:1}
+.gb line{stroke:var(--blue);stroke-dasharray:18 9}
+.cmpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:0;border-top:1px solid var(--line)}
+@media(max-width:980px){.cmpgrid{grid-template-columns:minmax(0,1fr)}}
+table.dt{border-collapse:collapse;width:100%;min-width:520px;font-family:var(--mono);font-size:12.5px}
+table.dt th,table.dt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt thead th{font-size:9.5px;letter-spacing:.14em;font-weight:500;color:var(--mid);border-bottom:1.5px solid var(--graph);text-transform:uppercase}
+table.dt tbody tr{cursor:pointer}
+table.dt tbody tr:hover td,table.dt tbody tr:focus td{background:rgba(239,91,12,.08)}
+table.dt tbody tr:focus{outline:2px solid var(--orange);outline-offset:-2px}
+table.dt tbody tr.hot td{color:var(--orange)}
+table.dt td.d{font-weight:600}
+.reading{padding:14px 16px;border-left:1px solid var(--line);font-size:14.5px}
+@media(max-width:980px){.reading{border-left:0;border-top:1px solid var(--line)}}
+.reading h3{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);font-weight:500}
+.reading ul{margin:0;padding:0;list-style:none}
+.reading li{padding:7px 0 7px 18px;border-bottom:1px dashed var(--line);position:relative}
+.reading li:before{content:"";position:absolute;left:0;top:14px;width:9px;height:1.5px;background:var(--orange)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--mid);padding:0 14px 10px}
+.legend span:before{content:"";display:inline-block;width:28px;height:0;border-top:3px solid var(--graph);vertical-align:middle;margin-right:7px}
+.legend span.lb:before{border-top:3px dashed var(--blue)}
+.legend span.lo:before{border-top:2px solid var(--orange)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><b>HALBERD FRAMEWORKS</b><span>EST. 2009 &middot; LOT 4, GREEN WHARF</span></div>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html">Workshop</a>
+      <a href="models.html" aria-current="page">Models</a>
+      <a href="geometry.html">Geometry Calculator</a>
+      <a href="build.html">Build Sheet</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="reg">
+    <aside class="idx" aria-label="Drawing register">
+      <div class="ih">Drawing register</div>
+      <a href="#m-ascham"><span>HF&ndash;A</span><b>ASCHAM</b></a>
+      <a href="#m-pellet"><span>HF&ndash;P</span><b>PELLET</b></a>
+      <a href="#m-cathall"><span>HF&ndash;C</span><b>CATHALL</b></a>
+      <a href="#compare"><span>HF&ndash;X</span><b>COMPARE</b></a>
+      <div class="note">Six sizes each, drawn at true scale and aligned on the bottom bracket. Nominal size = seat tube, centre to top.</div>
+    </aside>
+
+    <div>
+      <section class="intro" aria-labelledby="mt">
+        <div>
+          <h1 id="mt">Three frames,<br>six sizes each<em>the numbers the shop will defend</em></h1>
+          <p class="lede" style="margin-top:14px">Every Halberd starts life as one of these tables. The shop
+          draws your frame by moving from the nearest column, never from a blank sheet, because a column is
+          a set of numbers that have already been ridden.</p>
+        </div>
+        <div class="kbd">Click a size in any table header to pick it out of that model&rsquo;s drawing.
+          Keys <kbd>1</kbd>&ndash;<kbd>6</kbd> select a size on every model at once. Hover a table row to
+          find the figure; derived rows are computed from the rows above them, not typed in.</div>
+      </section>
+
+      <div id="sheets"></div>
+
+      <section class="msheet" id="compare" aria-labelledby="ct">
+        <div class="mhead">
+          <span class="no">HF&ndash;X&ndash;001</span>
+          <h2 id="ct">Compare</h2>
+          <div class="pr">Two outlines<b>true scale</b></div>
+        </div>
+        <p style="max-width:70ch;margin-top:14px">Lay one frame on top of another, bottom brackets on the same
+        point, and every difference between them becomes a line you can measure. Solid is frame A; dashed is
+        frame B. The dimensions on the drawing are the <em>differences</em>, not the figures &mdash; pick a row
+        in the table to light its dimension up.</p>
+        <div class="cmp">
+          <div class="cmpbar">
+            <div class="grp"><span class="tag">A</span>
+              <div><label class="fl" for="ca">Model</label><select id="ca"></select></div>
+              <div><label class="fl" for="cas">Size</label><select id="cas"></select></div></div>
+            <button class="b" id="swap" aria-label="Swap frame A and frame B">A &#8646; B</button>
+            <div class="grp"><span class="tag b">B</span>
+              <div><label class="fl" for="cb">Model</label><select id="cb"></select></div>
+              <div><label class="fl" for="cbs">Size</label><select id="cbs"></select></div></div>
+          </div>
+          <div class="cmpdw"><svg id="cmpsvg" viewBox="40 20 1880 1210" role="img" aria-label="Two frame outlines overlaid at true scale with their differences dimensioned"></svg></div>
+          <div class="legend"><span>Frame A centrelines</span><span class="lb">Frame B centrelines</span><span class="lo">Selected difference</span></div>
+          <div class="cmpgrid">
+            <div class="scrollx" style="border:0"><table class="dt" id="dtab"><thead><tr><th>Figure</th><th>A</th><th>B</th><th>B &minus; A</th></tr></thead><tbody></tbody></table></div>
+            <div class="reading" aria-live="polite"><h3>What changes on the road</h3><ul id="readlist"></ul></div>
+          </div>
+          <div class="tblock" style="margin-top:0">
+            <div class="c wide"><div class="k">Title</div><div class="v" id="ctitle">&mdash;</div></div>
+            <div class="c"><div class="k">Drawing no.</div><div class="v">HF&ndash;X&ndash;001</div></div>
+            <div class="c"><div class="k">Datum</div><div class="v">BB CENTRE</div></div>
+            <div class="c"><div class="k">Scale</div><div class="v">1 : 5 @ A3</div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="bot">
+  <div class="wrap">
+    <div class="botgrid">
+      <div><h4>Reading the tables</h4>Nominal size is the seat tube, centre of BB to top of tube.<br>ETT measured level from the head tube top.</div>
+      <div><h4>Derived rows</h4>Stack, reach, trail, front centre, wheelbase and standover are computed from the input rows on this page.</div>
+      <div><h4>Next</h4><a href="geometry.html">Move the numbers yourself &rarr;</a><br><a href="build.html">Specify a build &rarr;</a></div>
+      <div><h4>Workshop</h4><a href="index.html">Lot 4, Green Wharf Arches &rarr;</a><br>Sheffield S3 8QT</div>
+    </div>
+    <div class="revbar">
+      <div>SHEET 2 OF 4</div><div>MODEL REGISTER REV D</div><div>DRAWN R.H.</div><div>CHK T.A.</div>
+      <div style="margin-left:auto;color:var(--orange)">ALL DIMENSIONS IN MILLIMETRES</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ===== HALBERD FRAMEWORKS — geometry engine & drawing primitives =====
+   World units are millimetres. Origin at the bottom bracket centre.
+   +x forward (toward the front axle), +y up. SVG space: X(x)=x+900, Y(y)=700-y. */
+var VB='0 0 1950 1240';
+function X(x){return (x+900);}
+function Y(y){return (700-y);}
+var D=Math.PI/180;
+function n1(v){return Math.round(v*10)/10;}
+
+function calc(g){
+  var st=g.sta*D, ht=g.hta*D;
+  var atc=g.atc||(g.wheel+38);                       /* axle-to-crown of the matched fork */
+  var stack=g.bbd+(g.htl+atc)*Math.sin(ht)-g.rake*Math.cos(ht);
+  var reach=g.ett-stack/Math.tan(st);
+  var rearX=-Math.sqrt(Math.max(1,g.cs*g.cs-g.bbd*g.bbd));
+  var o={};
+  o.g=g; o.atc=atc; o.stack=stack; o.reach=reach;
+  o.bb={x:0,y:0};
+  o.rear={x:rearX,y:g.bbd};
+  o.htTop={x:reach,y:stack};
+  o.htBot={x:reach+g.htl*Math.cos(ht),y:stack-g.htl*Math.sin(ht)};
+  o.front={x:o.htBot.x+atc*Math.cos(ht)+g.rake*Math.sin(ht),y:g.bbd};
+  o.stTop={x:-g.stl*Math.cos(st),y:g.stl*Math.sin(st)};
+  o.ettBack={x:-stack/Math.tan(st),y:stack};
+  /* top tube meets the seat tube axis at stack minus the slope */
+  var yTT=stack-(g.slope||0);
+  o.ttJoin={x:-yTT/Math.tan(st),y:yTT};
+  o.ground=g.bbd-g.wheel;
+  o.bbHeight=g.wheel-g.bbd;
+  o.trail=(g.wheel*Math.cos(ht)-g.rake)/Math.sin(ht);
+  o.mechTrail=o.trail*Math.sin(ht);
+  o.frontCentre=Math.sqrt(o.front.x*o.front.x+g.bbd*g.bbd);
+  o.wheelbase=o.front.x-rearX;
+  /* standover at the midpoint of the actual top tube, over a 28.6 mm tube */
+  var mx=(o.htTop.x+o.ttJoin.x)/2, my=(o.htTop.y+o.ttJoin.y)/2;
+  o.standoverAt=mx; o.standover=my-o.ground+14.3;
+  /* toe overlap: the circle swept by the shoe tip (crank + shoe overhang) about the BB,
+     tested against the front tyre circle. Negative clearance means they intersect. */
+  o.toeR=g.crank+g.toe;
+  o.toeClear=o.frontCentre-g.wheel-o.toeR;
+  o.overlap=Math.max(0,-o.toeClear);
+  return o;
+}
+
+/* ---------- drawing primitives (all coordinates SVG-space) ---------- */
+function arrow(x,y,ang,s){
+  s=s||13; var a=2.85;
+  return '<path d="M'+n1(x)+' '+n1(y)+' L'+n1(x+Math.cos(ang+a)*s)+' '+n1(y+Math.sin(ang+a)*s)+
+    ' L'+n1(x+Math.cos(ang-a)*s)+' '+n1(y+Math.sin(ang-a)*s)+' Z"/>';
+}
+/* horizontal dimension between world x1,x2 measured at svg y=ys; extension lines rise from wy1,wy2 */
+function dimH(x1,x2,ys,wy1,wy2,label,cls){
+  var a=X(x1),b=X(x2), s='<g class="dim '+(cls||'')+'">';
+  s+='<line class="ext" x1="'+n1(a)+'" y1="'+n1(Y(wy1))+'" x2="'+n1(a)+'" y2="'+n1(ys+(ys>Y(wy1)?10:-10))+'"/>';
+  s+='<line class="ext" x1="'+n1(b)+'" y1="'+n1(Y(wy2))+'" x2="'+n1(b)+'" y2="'+n1(ys+(ys>Y(wy2)?10:-10))+'"/>';
+  s+='<line class="dl" x1="'+n1(a)+'" y1="'+n1(ys)+'" x2="'+n1(b)+'" y2="'+n1(ys)+'"/>';
+  s+=arrow(a,ys,b>a?0:Math.PI)+arrow(b,ys,b>a?Math.PI:0);
+  s+='<text class="dt" x="'+n1((a+b)/2)+'" y="'+n1(ys-11)+'">'+label+'</text></g>';
+  return s;
+}
+function dimV(y1,y2,xs,wx1,wx2,label,cls){
+  var a=Y(y1),b=Y(y2), s='<g class="dim '+(cls||'')+'">';
+  s+='<line class="ext" x1="'+n1(X(wx1))+'" y1="'+n1(a)+'" x2="'+n1(xs+(xs>X(wx1)?10:-10))+'" y2="'+n1(a)+'"/>';
+  s+='<line class="ext" x1="'+n1(X(wx2))+'" y1="'+n1(b)+'" x2="'+n1(xs+(xs>X(wx2)?10:-10))+'" y2="'+n1(b)+'"/>';
+  s+='<line class="dl" x1="'+n1(xs)+'" y1="'+n1(a)+'" x2="'+n1(xs)+'" y2="'+n1(b)+'"/>';
+  s+=arrow(xs,a,b>a?Math.PI/2:-Math.PI/2)+arrow(xs,b,b>a?-Math.PI/2:Math.PI/2);
+  s+='<text class="dt vt" x="'+n1(xs-9)+'" y="'+n1((a+b)/2)+'" transform="rotate(-90 '+n1(xs-9)+' '+n1((a+b)/2)+')">'+label+'</text></g>';
+  return s;
+}
+/* angle arc: world centre, radius in mm, from a1 to a2 (degrees measured from +x, CCW in world) */
+function dimA(cx,cy,r,a1,a2,label,cls){
+  var p1={x:X(cx+Math.cos(a1*D)*r),y:Y(cy+Math.sin(a1*D)*r)};
+  var p2={x:X(cx+Math.cos(a2*D)*r),y:Y(cy+Math.sin(a2*D)*r)};
+  var large=Math.abs(a2-a1)>180?1:0, dir=(a2>a1)?1:-1, sweep=(a2>a1)?1:0;
+  function tang(th){return Math.atan2(-dir*Math.cos(th*D),-dir*Math.sin(th*D));}
+  var mid=(a1+a2)/2;
+  var s='<g class="dim '+(cls||'')+'">';
+  s+='<path class="dl" d="M'+n1(p1.x)+' '+n1(p1.y)+' A'+r+' '+r+' 0 '+large+' '+sweep+' '+n1(p2.x)+' '+n1(p2.y)+'" fill="none"/>';
+  s+=arrow(p1.x,p1.y,tang(a1))+arrow(p2.x,p2.y,tang(a2)+Math.PI);
+  s+='<text class="dt" x="'+n1(X(cx+Math.cos(mid*D)*(r+40)))+'" y="'+n1(Y(cy+Math.sin(mid*D)*(r+40))+8)+'">'+label+'</text></g>';
+  return s;
+}
+/* leader line with a shelf and a dot on the part */
+function leader(wx,wy,dx,dy,label,cls){
+  var a=X(wx),b=Y(wy), ex=a+dx, ey=b+dy, sh=dx>0?54:-54;
+  return '<g class="lead '+(cls||'')+'"><circle cx="'+n1(a)+'" cy="'+n1(b)+'" r="4.5"/>'+
+    '<path class="ll" d="M'+n1(a)+' '+n1(b)+' L'+n1(ex)+' '+n1(ey)+' l'+sh+' 0" fill="none"/>'+
+    '<text class="lt" x="'+n1(ex+(dx>0?sh+8:sh-8))+'" y="'+n1(ey-7)+'" text-anchor="'+(dx>0?'start':'end')+'">'+label+'</text></g>';
+}
+function wheelSVG(cx,cy,r,cls){
+  var s='<g class="wh '+(cls||'')+'">';
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="'+n1(r)+'" class="tyre"/>';
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="'+n1(r-26)+'" class="rim"/>';
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="'+n1(r-34)+'" class="rim"/>';
+  for(var i=0;i<16;i++){
+    var a=i*Math.PI/8+0.2;
+    s+='<line class="spoke" x1="'+n1(X(cx)+Math.cos(a)*24)+'" y1="'+n1(Y(cy)+Math.sin(a)*24)+
+      '" x2="'+n1(X(cx)+Math.cos(a)*(r-30))+'" y2="'+n1(Y(cy)+Math.sin(a)*(r-30))+'"/>';
+  }
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="22" class="hub"/>';
+  s+='<path class="ctr" d="M'+n1(X(cx)-r-22)+' '+n1(Y(cy))+' h'+n1(2*r+44)+
+     ' M'+n1(X(cx))+' '+n1(Y(cy)-r-22)+' v'+n1(2*r+44)+'"/>';
+  s+='</g>';
+  return s;
+}
+function tube(p1,p2,w,cls){
+  return {o:'<line class="tw" x1="'+n1(X(p1.x))+'" y1="'+n1(Y(p1.y))+'" x2="'+n1(X(p2.x))+'" y2="'+n1(Y(p2.y))+'" stroke-width="'+w+'"/>',
+          i:'<line class="ti" x1="'+n1(X(p1.x))+'" y1="'+n1(Y(p1.y))+'" x2="'+n1(X(p2.x))+'" y2="'+n1(Y(p2.y))+'" stroke-width="'+(w-3.4)+'"/>',
+          c:'<line class="ctr '+(cls||'')+'" x1="'+n1(X(p1.x))+'" y1="'+n1(Y(p1.y))+'" x2="'+n1(X(p2.x))+'" y2="'+n1(Y(p2.y))+'"/>'};
+}
+/* the frame itself. mode: 'solid' outlines, 'line' centrelines only (for overlays) */
+function frameSVG(o,mode,cls){
+  var g=o.g, ht=g.hta*D;
+  var crownPt={x:o.htBot.x+(o.atc*0.42)*Math.cos(ht),y:o.htBot.y-(o.atc*0.42)*Math.sin(ht)};
+  var ts=[
+    tube(o.bb,o.stTop,g.dST||31,'t-st'),
+    tube(o.bb,o.htBot,g.dDT||34,'t-dt'),
+    tube(o.htTop,o.ttJoin,g.dTT||28,'t-tt'),
+    tube(o.htTop,o.htBot,g.dHT||38,'t-ht'),
+    tube(o.bb,o.rear,g.dCS||22,'t-cs'),
+    tube(o.ttJoin,o.rear,g.dSS||16,'t-ss')
+  ];
+  var s='<g class="frame '+(cls||'')+'">';
+  if(mode==='line'){
+    ts.forEach(function(t){s+=t.c;});
+    s+='<path class="ctr" d="M'+n1(X(o.htBot.x))+' '+n1(Y(o.htBot.y))+' Q'+n1(X(crownPt.x))+' '+n1(Y(crownPt.y))+
+       ' '+n1(X(o.front.x))+' '+n1(Y(o.front.y))+'" fill="none"/>';
+  } else {
+    /* fork blade, drawn as an outline with a rake bend */
+    var bl={x:(crownPt.x+o.front.x)/2+8,y:(crownPt.y+o.front.y)/2};
+    s+='<path class="tw" stroke-width="30" fill="none" d="M'+n1(X(o.htBot.x))+' '+n1(Y(o.htBot.y))+
+      ' Q'+n1(X(bl.x))+' '+n1(Y(bl.y))+' '+n1(X(o.front.x))+' '+n1(Y(o.front.y))+'"/>';
+    ts.forEach(function(t){s+=t.o;});
+    s+='<path class="ti" stroke-width="26.6" fill="none" d="M'+n1(X(o.htBot.x))+' '+n1(Y(o.htBot.y))+
+      ' Q'+n1(X(bl.x))+' '+n1(Y(bl.y))+' '+n1(X(o.front.x))+' '+n1(Y(o.front.y))+'"/>';
+    ts.forEach(function(t){s+=t.i;});
+    ts.forEach(function(t){s+=t.c;});
+    /* bottom bracket shell, dropouts, crank */
+    s+='<circle class="shell" cx="'+n1(X(0))+'" cy="'+n1(Y(0))+'" r="21"/>';
+    s+='<circle class="shellc" cx="'+n1(X(0))+'" cy="'+n1(Y(0))+'" r="3"/>';
+    s+='<path class="ctr" d="M'+n1(X(-60))+' '+n1(Y(0))+' h120 M'+n1(X(0))+' '+n1(Y(-60))+' v120"/>';
+  }
+  s+='</g>';
+  return s;
+}
+function groundSVG(o){
+  return '<g class="gnd"><line x1="60" y1="'+n1(Y(o.ground))+'" x2="1890" y2="'+n1(Y(o.ground))+'"/>'+
+    '<path d="M60 '+n1(Y(o.ground))+' l1830 0" class="hatchline"/></g>';
+}
+
+/* ---------- handling interpretation ---------- */
+function handling(o){
+  var out=[], g=o.g;
+  var t=o.trail;
+  if(t<52)out.push(['STEERING','Quick — trail '+n1(t)+' mm',
+    'Below about 52 mm the front wheel self-centres weakly. The bike will change line with very little input and will feel busy at speed and in a crosswind. Trail is set by head angle, fork rake and wheel radius together: slacken the head angle or cut the rake to raise it.']);
+  else if(t<58)out.push(['STEERING','Lively — trail '+n1(t)+' mm',
+    'A short, alert trail. Responds to a lean rather than a push, holds a line at speed but will not hold it for you. This is where most criterium and track geometry sits.']);
+  else if(t<66)out.push(['STEERING','Neutral — trail '+n1(t)+' mm',
+    'The middle of the road literally: the fork returns to centre firmly without fighting the rider. Nearly every production road frame lands between 56 and 62 mm, and there is a good reason for that.']);
+  else if(t<76)out.push(['STEERING','Stable — trail '+n1(t)+' mm',
+    'Strong self-centring. The bike tracks well loaded and on rough surfaces, and needs a deliberate input to turn. Long trail with a heavy bar bag can wheel-flop at low speed.']);
+  else out.push(['STEERING','Very stable — trail '+n1(t)+' mm',
+    'Above 76 mm the wheel wants the straight line hard. Good under load, slow to turn, and prone to flopping into the corner when the bike is leaned at walking pace.']);
+  var fc=o.frontCentre;
+  if(fc<575)out.push(['FRONT CENTRE','Short — '+n1(fc)+' mm',
+    'The front axle is close to the bottom bracket. Weight sits forward, the bike turns tightly, and toe overlap becomes likely. Fine on a track frame; awkward on anything with mudguards.']);
+  else if(fc<615)out.push(['FRONT CENTRE','Conventional — '+n1(fc)+' mm',
+    'Normal road proportions. Weight distribution close to 45/55 front to rear on the drops.']);
+  else out.push(['FRONT CENTRE','Long — '+n1(fc)+' mm',
+    'The front wheel is well out in front. Calm on descents and over rough ground, slower to change direction, and it clears the rider&rsquo;s foot comfortably.']);
+  var bbh=o.bbHeight;
+  if(bbh<262)out.push(['BOTTOM BRACKET','Low — '+n1(bbh)+' mm high, '+n1(g.bbd)+' mm drop',
+    'A low centre of mass settles the bike in a corner and makes it feel planted. The cost is pedal strike: with 172.5 mm cranks you will clip the inside pedal if you pedal through a tight bend.']);
+  else if(bbh<278)out.push(['BOTTOM BRACKET','Road-normal — '+n1(bbh)+' mm high, '+n1(g.bbd)+' mm drop',
+    'Enough drop to feel stable, enough height to pedal through most corners at road lean angles.']);
+  else out.push(['BOTTOM BRACKET','High — '+n1(bbh)+' mm high, '+n1(g.bbd)+' mm drop',
+    'Plenty of pedal clearance, as a track frame needs. The bike sits on top of its wheels rather than between them and feels tippier at low speed.']);
+  if(o.overlap>0)out.push(['TOE OVERLAP','Present — '+n1(o.overlap)+' mm',
+    'Front centre '+n1(o.frontCentre)+' mm is less than tyre radius '+n1(g.wheel)+' + crank '+g.crank+' + shoe '+g.toe+' = '+n1(g.wheel+o.toeR)+' mm, so the tyre and the shoe can occupy the same space. It matters only below walking pace — turning out of a driveway, a track stand — but it is a fact of the drawing and we will not hide it. Lengthen the front centre, slacken the head angle, add rake, or fit a shorter crank.']);
+  else out.push(['TOE OVERLAP','Clear — '+n1(o.toeClear)+' mm',
+    'The circle the shoe tip sweeps ('+g.crank+' mm crank + '+g.toe+' mm of shoe = '+n1(o.toeR)+' mm) stops '+n1(o.toeClear)+' mm short of the front tyre, even with the crank pointed straight at the front axle. Nothing touches at any steering angle or pedal position.']);
+  var wb=o.wheelbase;
+  out.push(['WHEELBASE',n1(wb)+' mm',
+    (wb<985?'Short. Reacts quickly and picks up its front wheel easily.':wb<1030?'Conventional. A compromise nobody argues with.':'Long. Settles over rough ground and resists being unsettled by load.')]);
+  return out;
+}
+
+/* ---------- the three models ---------- */
+var MODELS=[
+{id:'ascham',name:'ASCHAM',sub:'Road',wheel:340,tyre:'700 × 28C',crank:172.5,toe:95,slope:22,
+ blurb:'The frame the shop was started to build. Fast-road geometry with enough trail to be left alone on a descent, brazed lugless with a fillet at every joint.',
+ use:'Long road days, fast club runs, the occasional race the rider will deny entering.',
+ tubing:'Reynolds 853 main triangle, 0.8/0.5/0.8 butted; 725 chainstays and seatstays; Halberd-cut stainless dropouts.',
+ weight:1685,price:3150,
+ sizes:[
+ {s:48,ett:510,htl:95,hta:71.0,sta:75.0,cs:410,bbd:72,rake:52,stl:450},
+ {s:51,ett:528,htl:110,hta:71.8,sta:74.5,cs:410,bbd:72,rake:50,stl:480},
+ {s:54,ett:545,htl:130,hta:72.5,sta:74.0,cs:412,bbd:71,rake:47,stl:510},
+ {s:57,ett:563,htl:155,hta:73.0,sta:73.5,cs:412,bbd:70,rake:45,stl:540},
+ {s:60,ett:580,htl:180,hta:73.3,sta:73.0,cs:415,bbd:70,rake:45,stl:570},
+ {s:63,ett:598,htl:205,hta:73.5,sta:72.7,cs:415,bbd:69,rake:45,stl:600}]},
+{id:'pellet',name:'PELLET',sub:'All-road',wheel:352,tyre:'700 × 42C',crank:170,toe:100,slope:38,
+ blurb:'Longer, slacker, lower-geared and cleared for a 45 mm tyre with a mudguard over it. Built for surfaces that were never resurfaced.',
+ use:'Unsealed lanes, loaded weekends, commuting in weather that makes a case for mudguards.',
+ tubing:'Columbus Zona main triangle with a Life down tube; Zona stays; 3-point rack mounts; 142 mm thru-axle dropouts.',
+ weight:1910,price:3400,
+ sizes:[
+ {s:48,ett:515,htl:105,hta:70.0,sta:75.0,cs:430,bbd:76,rake:58,stl:445},
+ {s:51,ett:532,htl:120,hta:70.8,sta:74.4,cs:430,bbd:76,rake:55,stl:475},
+ {s:54,ett:550,htl:142,hta:71.5,sta:73.8,cs:432,bbd:75,rake:52,stl:505},
+ {s:57,ett:568,htl:168,hta:72.0,sta:73.3,cs:432,bbd:74,rake:50,stl:535},
+ {s:60,ett:586,htl:194,hta:72.3,sta:72.9,cs:435,bbd:74,rake:50,stl:565},
+ {s:63,ett:604,htl:220,hta:72.5,sta:72.6,cs:435,bbd:73,rake:50,stl:595}]},
+{id:'cathall',name:'CATHALL',sub:'Track',wheel:336,tyre:'700 × 25C',crank:165,toe:88,slope:0,
+ blurb:'Level top tube, no braze-ons at all, and a bottom bracket high enough to pedal through the banking. One gear, one job.',
+ use:'Boards and fixed-gear road use. Not supplied with brake bosses; the shop will braze one on if asked twice.',
+ tubing:'Columbus Spirit main triangle, 0.7/0.4/0.7; Spirit stays; Halberd track ends with 8 mm adjusters.',
+ weight:1560,price:3025,
+ sizes:[
+ {s:48,ett:508,htl:90,hta:73.0,sta:75.5,cs:395,bbd:60,rake:40,stl:450},
+ {s:51,ett:525,htl:102,hta:73.5,sta:75.0,cs:395,bbd:60,rake:38,stl:480},
+ {s:54,ett:542,htl:120,hta:74.0,sta:74.5,cs:397,bbd:59,rake:36,stl:510},
+ {s:57,ett:559,htl:142,hta:74.5,sta:74.2,cs:397,bbd:58,rake:34,stl:540},
+ {s:60,ett:576,htl:165,hta:74.8,sta:74.0,cs:400,bbd:58,rake:34,stl:570},
+ {s:63,ett:593,htl:188,hta:75.0,sta:73.8,cs:400,bbd:57,rake:34,stl:600}]}
+];
+function modelGeom(m,sizeIdx){
+  var z=m.sizes[sizeIdx];
+  return {ett:z.ett,htl:z.htl,hta:z.hta,sta:z.sta,cs:z.cs,bbd:z.bbd,rake:z.rake,stl:z.stl,
+    wheel:m.wheel,crank:m.crank,toe:m.toe,slope:m.slope,size:z.s,model:m.name};
+}
+
+
+
+
+var EXTRA={
+ ascham:{no:'HF–A–002',clear:'32 mm, or 28 mm under a mudguard',fork:'Halberd unicrown, 1&#8540;&Prime; steerer, 47 mm rake at size 54',
+   bb:'68 mm BSA threaded',brake:'Long-drop rim or 140 flat-mount, customer&rsquo;s call',fork_g:640,
+   ride:'Ascham has the most ordinary numbers in the book, on purpose. The trail sits in the high fifties at every size, so a 48 and a 63 steer the same way; the shop gets there by walking the head angle and the rake together rather than holding one fixed.',
+   ride2:'The seat angle slackens half a degree per size, which keeps the saddle over the same point behind the bottom bracket for a rider whose femur grows with them.'},
+ pellet:{no:'HF–P–002',clear:'45 mm with a 55 mm mudguard, or 50 mm bare',fork:'Segmented crown, 12 mm thru-axle, 3-pack mounts, 52 mm rake at 54',
+   bb:'68 mm BSA threaded, 5 mm extra drop over Ascham',brake:'Flat-mount disc, 160 front / 140 rear',fork_g:760,
+   ride:'Pellet trades a little quickness for a lot of patience: more trail, longer chainstays, a longer front centre and the lowest bottom bracket in the book. It will carry a saddlebag and a bar bag without the steering noticing either of them.',
+   ride2:'The long front centre is also why Pellet is the only model that clears a size 44 shoe at every size with a mudguard fitted. That is not an accident; it is the thing the frame was drawn around.'},
+ cathall:{no:'HF–C–002',clear:'25 mm, no mudguard, no argument',fork:'Round-bladed, fully crowned, 36 mm rake at 54, no brake hole unless asked twice',
+   bb:'68 mm BSA threaded, 59 mm drop',brake:'None. The track is the brake.',fork_g:590,
+   ride:'Cathall steers quickly and sits high. The bottom bracket is 12 mm higher than Ascham&rsquo;s so a 165 mm crank clears the banking at the bottom of a velodrome turn, and the short chainstays tuck the rear wheel right in under the rider.',
+   ride2:'Short front centres mean toe overlap at the small sizes. On a fixed wheel that matters less than it sounds, because nobody turns the bars at walking pace on the boards.'}
+};
+function mg(m,i){var g=modelGeom(m,i);g.atc=g.wheel+38;return g;}
+function sizeWeight(m,i){return Math.round(m.weight*(1+(m.sizes[i].s-54)*0.011));}
+var ROWS=[
+ ['Seat tube c&ndash;t','stl',0],['Top tube, effective','ett',0],['Head tube','htl',0],
+ ['Head angle','hta',1,'&deg;'],['Seat angle','sta',1,'&deg;'],['Chainstay','cs',0],['BB drop','bbd',0],
+ ['Fork rake','rake',0],['Fork axle&ndash;crown','atc',0],
+ ['Stack','@stack',0,'',1],['Reach','@reach',0,'',1],['Trail','@trail',1,'',1],['Mechanical trail','@mechTrail',1,'',1],
+ ['BB height','@bbHeight',0,'',1],['Front centre','@frontCentre',0,'',1],['Wheelbase','@wheelbase',0,'',1],
+ ['Standover','@standover',0,'',1],['Toe clearance','@toeClear',0,'',1],['Frame weight','#w',0,' g',1]
+];
+var sel={ascham:2,pellet:2,cathall:2};
+
+function fmt(v,d){return d?v.toFixed(1):String(Math.round(v));}
+function sheetHTML(m,mi){
+  var x=EXTRA[m.id];
+  var h='<section class="msheet" id="m-'+m.id+'" aria-labelledby="h-'+m.id+'">'+
+   '<div class="mhead"><span class="no">'+x.no+'</span><h2 id="h-'+m.id+'">'+m.name+' <span class="mono" style="font-size:12px;letter-spacing:.2em;color:var(--orange);vertical-align:middle">'+m.sub.toUpperCase()+'</span></h2>'+
+   '<div class="pr">Frame &amp; fork<b>&pound;'+m.price.toLocaleString()+'</b></div></div>'+
+   '<div class="mbody"><div>'+
+   '<div class="dw"><svg viewBox="40 20 1880 1000" role="img" aria-label="'+m.name+', six sizes overlaid at true scale" id="sv-'+m.id+'"></svg>'+
+   '<div class="cap"><span>Six sizes, centrelines, BB datum</span><span id="cap-'+m.id+'"></span></div></div>'+
+   '<div class="facts"><div><p>'+m.blurb+'</p><p class="sm">'+x.ride+'</p></div><div><p class="sm">'+x.ride2+'</p></div></div>'+
+   '<dl class="specs mspec"><div><dt>Intended use</dt><dd>'+m.use+'</dd></div>'+
+   '<div><dt>Tubing</dt><dd>'+m.tubing+'</dd></div>'+
+   '<div><dt>Fork</dt><dd>'+x.fork+'</dd></div>'+
+   '<div><dt>Tyre clearance</dt><dd>'+x.clear+'</dd></div>'+
+   '<div><dt>Brakes</dt><dd>'+x.brake+'</dd></div>'+
+   '<div><dt>Bottom bracket</dt><dd>'+x.bb+'</dd></div>'+
+   '<div><dt>Weight, 54</dt><dd>'+m.weight+' g frame, '+x.fork_g+' g fork, painted</dd></div>'+
+   '<div><dt>Stock tyre</dt><dd>'+m.tyre+', '+m.crank+' mm crank assumed</dd></div></dl>'+
+   '</div><div class="scrollx" style="border:0">'+tableHTML(m)+'</div></div></section>';
+  return h;
+}
+function tableHTML(m){
+  var os=m.sizes.map(function(z,i){return calc(mg(m,i));});
+  var h='<table class="geo" id="t-'+m.id+'"><caption>'+m.name+' geometry &mdash; millimetres and degrees</caption><thead><tr><th class="corner" scope="col">Size</th>';
+  m.sizes.forEach(function(z,i){h+='<th scope="col" data-i="'+i+'"><button type="button" data-m="'+m.id+'" data-i="'+i+'" aria-pressed="false" aria-label="Show size '+z.s+' in the drawing">'+z.s+'</button></th>';});
+  h+='</tr></thead><tbody>';
+  ROWS.forEach(function(r,ri){
+    var cls=(r[4]?'der':'')+(r[1]==='@stack'?' sep':'');
+    h+='<tr class="'+cls+'"><th scope="row">'+r[0]+(r[4]?'<i>calc</i>':'')+'</th>';
+    m.sizes.forEach(function(z,i){
+      var v, o=os[i], g=o.g;
+      if(r[1]==='#w')v=sizeWeight(m,i);
+      else if(r[1].charAt(0)==='@')v=o[r[1].slice(1)];
+      else v=g[r[1]];
+      var neg=(r[1]==='@toeClear'&&v<0);
+      h+='<td data-i="'+i+'"'+(neg?' class="neg"':'')+'>'+(r[1]==='@toeClear'&&v>=0?'+':'')+fmt(v,r[2])+(r[3]||'')+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  return h;
+}
+function drawModel(m){
+  var s='', i=sel[m.id], go=calc(mg(m,i));
+  s+=groundSVG(go);
+  s+='<g class="szw">'+wheelSVG(go.rear.x,go.rear.y,m.wheel)+wheelSVG(go.front.x,go.front.y,m.wheel)+'</g>';
+  m.sizes.forEach(function(z,k){ if(k!==i)s+='<g class="sz">'+frameSVG(calc(mg(m,k)),'line')+'</g>'; });
+  s+='<g class="sz act">'+frameSVG(go,'line')+'</g>';
+  s+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="14" fill="#eceae4" stroke="#23262b" stroke-width="3"/>';
+  s+=dimH(0,go.reach,Y(go.stack)-60,0,go.stack,'REACH '+n1(go.reach),'hot');
+  s+=dimV(0,go.stack,X(go.htTop.x)+120,0,go.htTop.x,'STACK '+n1(go.stack),'hot');
+  s+=dimH(go.rear.x,go.front.x,Y(go.ground)-26,go.rear.y,go.front.y,'WB '+n1(go.wheelbase),'');
+  document.getElementById('sv-'+m.id).innerHTML=s;
+  document.getElementById('cap-'+m.id).textContent='Size '+m.sizes[i].s+' picked out · '+sizeWeight(m,i)+' g';
+  var t=document.getElementById('t-'+m.id);
+  [].forEach.call(t.querySelectorAll('[data-i]'),function(c){
+    var on=+c.getAttribute('data-i')===i;
+    if(c.tagName==='BUTTON')c.setAttribute('aria-pressed',on?'true':'false');
+    else c.classList.toggle('col',on);
+  });
+}
+var sheets=document.getElementById('sheets');
+sheets.innerHTML=MODELS.map(sheetHTML).join('');
+MODELS.forEach(drawModel);
+sheets.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-m]'); if(!b)return;
+  var id=b.getAttribute('data-m'); sel[id]=+b.getAttribute('data-i');
+  drawModel(MODELS.filter(function(m){return m.id===id;})[0]);
+});
+document.addEventListener('keydown',function(e){
+  if(e.target.closest('input,select,textarea'))return;
+  var k=parseInt(e.key,10); if(!(k>=1&&k<=6))return;
+  MODELS.forEach(function(m){sel[m.id]=k-1;drawModel(m);});
+});
+/* sheet index follows the scroll */
+var links=[].slice.call(document.querySelectorAll('.idx a'));
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){
+      links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id);}); }});
+  },{rootMargin:'-40% 0px -55% 0px'});
+  [].forEach.call(document.querySelectorAll('.msheet'),function(s){io.observe(s);});
+}
+
+/* ---------- comparison ---------- */
+var ca=document.getElementById('ca'),cb=document.getElementById('cb'),cas=document.getElementById('cas'),cbs=document.getElementById('cbs');
+[ca,cb].forEach(function(s){s.innerHTML=MODELS.map(function(m,i){return '<option value="'+i+'">'+m.name+' &mdash; '+m.sub+'</option>';}).join('');});
+[cas,cbs].forEach(function(s){s.innerHTML=MODELS[0].sizes.map(function(z,i){return '<option value="'+i+'">'+z.s+'</option>';}).join('');});
+ca.value='0';cas.value='2';cb.value='1';cbs.value='2';
+var hotKey='wb';
+var CMP=[
+ ['stack','Stack','@stack',0],['reach','Reach','@reach',0],['ett','Top tube, effective','ett',0],
+ ['hta','Head angle','hta',1],['sta','Seat angle','sta',1],['trail','Trail','@trail',1],
+ ['cs','Chainstay','cs',0],['bbh','BB height','@bbHeight',0],['fc','Front centre','@frontCentre',0],
+ ['wb','Wheelbase','@wheelbase',0],['so','Standover','@standover',0],['toe','Toe clearance','@toeClear',0]
+];
+function val(o,k){return k.charAt(0)==='@'?o[k.slice(1)]:o.g[k];}
+function sgn(v,d){var t=d?v.toFixed(1):String(Math.round(v));return (v>0?'+':v<0?'':'±')+t;}
+function drawCmp(){
+  var ma=MODELS[+ca.value], mb=MODELS[+cb.value];
+  var A=calc(mg(ma,+cas.value)), B=calc(mg(mb,+cbs.value));
+  var s='';
+  s+=groundSVG(A);
+  if(Math.abs(A.ground-B.ground)>0.4)s+='<g class="gb gnd"><line x1="60" y1="'+n1(Y(B.ground))+'" x2="1890" y2="'+n1(Y(B.ground))+'"/></g>';
+  s+='<g class="wa">'+wheelSVG(A.rear.x,A.rear.y,ma.wheel)+wheelSVG(A.front.x,A.front.y,ma.wheel)+'</g>';
+  s+='<g class="wb">'+wheelSVG(B.rear.x,B.rear.y,mb.wheel)+wheelSVG(B.front.x,B.front.y,mb.wheel)+'</g>';
+  s+='<g class="fa">'+frameSVG(A,'line')+'</g><g class="fb">'+frameSVG(B,'line')+'</g>';
+  s+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="14" fill="#eceae4" stroke="#23262b" stroke-width="3"/>';
+  function H(k){return k===hotKey?'hot':'';}
+  var top=Math.max(A.stack,B.stack), gl=Math.max(Y(A.ground),Y(B.ground));
+  /* differences, each dimensioned between the matching points */
+  s+=dimH(A.reach,B.reach,Y(top)-70,A.stack,B.stack,'Δ REACH '+sgn(B.reach-A.reach),H('reach'));
+  s+=dimV(A.stack,B.stack,X(Math.max(A.htTop.x,B.htTop.x))+110,A.htTop.x,B.htTop.x,'Δ STACK '+sgn(B.stack-A.stack),H('stack'));
+  s+=dimH(A.rear.x,B.rear.x,gl+60,A.rear.y,B.rear.y,'Δ REAR '+sgn(A.rear.x-B.rear.x),H('cs'));
+  s+=dimH(A.front.x,B.front.x,gl+60,A.front.y,B.front.y,'Δ FRONT '+sgn(B.front.x-A.front.x),H('fc'));
+  s+=dimH(A.rear.x,A.front.x,gl+140,A.rear.y,A.front.y,'A WB '+n1(A.wheelbase),H('wb'));
+  s+=dimH(B.rear.x,B.front.x,gl+205,B.rear.y,B.front.y,'B WB '+n1(B.wheelbase)+'  (Δ '+sgn(B.wheelbase-A.wheelbase)+')',H('wb'));
+  s+=dimV(A.ground,0,X(Math.min(A.rear.x,B.rear.x))-160,0,0,'A BB '+n1(A.bbHeight),H('bbh'));
+  s+=dimV(B.ground,0,X(Math.min(A.rear.x,B.rear.x))-230,0,0,'B BB '+n1(B.bbHeight),H('bbh'));
+  s+=dimA(A.htBot.x,A.htBot.y,150,-A.g.hta,0,'A '+n1(A.g.hta)+'°',H('hta'));
+  s+=dimA(0,0,230,180,180-B.g.sta,'B SA '+n1(B.g.sta)+'°',H('sta'));
+  s+=leader(A.front.x+A.trail,A.ground,110,-120,'TRAIL A '+n1(A.trail)+' / B '+n1(B.trail),H('trail'));
+  document.getElementById('cmpsvg').innerHTML=s;
+  document.getElementById('ctitle').textContent=ma.name+' '+ma.sizes[+cas.value].s+' (A)  vs  '+mb.name+' '+mb.sizes[+cbs.value].s+' (B)';
+  var h='';
+  CMP.forEach(function(r){
+    var va=val(A,r[2]), vb=val(B,r[2]), d=vb-va;
+    h+='<tr tabindex="0" data-k="'+r[0]+'"'+(r[0]===hotKey?' class="hot"':'')+'><td>'+r[1]+'</td><td>'+fmt(va,r[3])+'</td><td>'+fmt(vb,r[3])+'</td><td class="d">'+sgn(d,r[3])+'</td></tr>';
+  });
+  document.querySelector('#dtab tbody').innerHTML=h;
+  var L=[], dt=B.trail-A.trail, dfc=B.frontCentre-A.frontCentre, dcs=B.g.cs-A.g.cs, dst=B.stack-A.stack, dre=B.reach-A.reach, dbb=B.bbHeight-A.bbHeight;
+  if(Math.abs(dt)>=1.5)L.push('B has '+Math.abs(dt).toFixed(1)+' mm '+(dt>0?'more':'less')+' trail: it will '+(dt>0?'hold a line harder and need a firmer push to turn.':'turn in more eagerly and wander more with a loaded bar bag.'));
+  if(Math.abs(dst)>=5||Math.abs(dre)>=5)L.push('The bars sit '+Math.abs(Math.round(dst))+' mm '+(dst>=0?'higher':'lower')+' and '+Math.abs(Math.round(dre))+' mm '+(dre>=0?'further away':'closer')+' on B, before any stem change. A 10 mm stem swap covers roughly the reach difference; spacers cover the stack.');
+  if(Math.abs(dfc)>=5)L.push('B&rsquo;s front wheel is '+Math.abs(Math.round(dfc))+' mm '+(dfc>0?'further out':'closer in')+'. '+(dfc>0?'Calmer on a descent, and more room for a shoe.':'Quicker to change direction, and closer to the toe.'));
+  if(Math.abs(dcs)>=5)L.push('Chainstays differ by '+Math.abs(dcs)+' mm: '+(dcs>0?'B carries a rear load better and climbs out of the saddle with less wheel slip.':'B puts the rider more over the rear wheel and feels livelier under power.'));
+  if(Math.abs(dbb)>=4)L.push('B&rsquo;s bottom bracket is '+Math.abs(Math.round(dbb))+' mm '+(dbb>0?'higher: more pedal clearance, a slightly perched feel.':'lower: more settled in corners, earlier pedal strike.'));
+  if(B.overlap>0&&A.overlap<=0)L.push('B has toe overlap ('+n1(B.overlap)+' mm) where A is clear.');
+  if(A.overlap>0&&B.overlap<=0)L.push('A has toe overlap ('+n1(A.overlap)+' mm) where B is clear.');
+  if(!L.length)L.push('These two frames are within a few millimetres everywhere that matters. Choose on tyre clearance and fittings, not geometry.');
+  document.getElementById('readlist').innerHTML=L.map(function(t){return '<li>'+t+'</li>';}).join('');
+}
+[ca,cb,cas,cbs].forEach(function(s){s.addEventListener('change',drawCmp);});
+document.getElementById('swap').addEventListener('click',function(){
+  var a=ca.value,as=cas.value; ca.value=cb.value;cas.value=cbs.value;cb.value=a;cbs.value=as;drawCmp();
+});
+var dtab=document.getElementById('dtab');
+function pick(tr){if(!tr)return;hotKey=tr.getAttribute('data-k');drawCmp();
+  var n=dtab.querySelector('tr[data-k="'+hotKey+'"]');if(n)n.focus();}
+dtab.addEventListener('click',function(e){pick(e.target.closest('tr[data-k]'));});
+dtab.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target.closest('tr[data-k]'));}});
+drawCmp();
+})();
+</script>
+</body>
+</html>

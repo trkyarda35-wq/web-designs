@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAHN 74 — Gestaltungshandbuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e2001a; --blk:#000; --wht:#fff;
+  --g10:#f2f2f2; --g20:#d9d9d9; --g40:#a8a8a8; --g60:#6e6e6e; --g80:#3a3a3a;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{max-width:100%}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--wht); color:var(--blk); font-family:var(--sans);
+  font-size:15px; line-height:1.4; letter-spacing:-.011em;
+  font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol,figure,table,dl,dd{margin:0}
+ul{list-style:none; padding:0}
+a{color:inherit; text-decoration:none}
+button,input,select{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--red); outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.frame{max-width:1680px; margin:0 auto; padding:0 24px; position:relative}
+.g12{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px}
+#raster{position:fixed; inset:0; z-index:60; pointer-events:none; display:none}
+#raster.on{display:block}
+#raster .fr{max-width:1680px; margin:0 auto; padding:0 24px; height:100%}
+#raster .cols{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; height:100%}
+#raster .cols i{background:rgba(226,0,26,.07); border-left:1px solid rgba(226,0,26,.35); border-right:1px solid rgba(226,0,26,.35)}
+#raster .base{position:absolute; inset:0; background:repeating-linear-gradient(180deg, rgba(226,0,26,.16) 0 1px, transparent 1px 8px)}
+
+/* masthead */
+.top{border-bottom:1px solid var(--blk)}
+.topbar{max-width:1680px; margin:0 auto; padding:0 24px; display:flex; flex-wrap:wrap; align-items:stretch;
+  justify-content:space-between; gap:0 24px; min-height:56px}
+.brand{display:flex; align-items:center; gap:12px; padding:12px 0}
+.brand .mark{width:34px; height:34px; flex:none}
+.brand b{font-weight:700; font-size:19px; letter-spacing:-.03em; line-height:1}
+.brand span{display:block; font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--g60); margin-top:3px}
+.mainnav{display:flex; align-items:stretch; flex-wrap:wrap}
+.mainnav a{display:flex; align-items:center; padding:0 16px; font-size:12px; letter-spacing:.1em;
+  text-transform:uppercase; font-weight:500; color:var(--g60); border-left:1px solid var(--g20)}
+.mainnav a:hover{color:var(--blk); background:var(--g10)}
+.mainnav a[aria-current="page"]{color:var(--wht); background:var(--blk)}
+.mainnav a[aria-current="page"]::before{content:""; width:6px; height:6px; background:var(--red); margin-right:8px}
+.rasterbtn{border:0; border-left:1px solid var(--g20); background:none; padding:0 16px; cursor:pointer;
+  font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--g60)}
+.rasterbtn:hover,.rasterbtn[aria-pressed="true"]{color:var(--red)}
+
+/* title block */
+.manualhead{border-bottom:1px solid var(--blk); padding:32px 0}
+.manualhead .g12{row-gap:16px; align-items:end}
+.manualhead .t{grid-column:1/span 8}
+.manualhead .kick{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--g60)}
+.manualhead h1{font-size:clamp(38px,7vw,84px); line-height:.9; letter-spacing:-.05em; font-weight:700; margin-top:8px}
+.manualhead p.sub{grid-column:9/span 4; font-size:13px; color:var(--g80); max-width:40ch}
+
+/* two-column shell: sticky index rail + content */
+.shell{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; align-items:start}
+.rail{grid-column:1/span 2; position:sticky; top:16px; padding:24px 0}
+.rail ol{list-style:none; padding:0; counter-reset:r}
+.rail li{counter-increment:r; border-top:1px solid var(--g20)}
+.rail li:first-child{border-top:1px solid var(--blk)}
+.rail a{display:block; padding:8px 0; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--g60)}
+.rail a::before{content:"0" counter(r) "  "; color:var(--g40)}
+.rail a:hover{color:var(--blk)}
+.rail a[aria-current="true"]{color:var(--red)}
+.rail a[aria-current="true"]::before{color:var(--red)}
+.content{grid-column:3/span 10; min-width:0}
+
+.blk{border-top:1px solid var(--blk); padding:32px 0 40px}
+.blkhead{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:6px}
+.blkhead h2{font-size:26px; letter-spacing:-.035em; font-weight:700}
+.blkhead .no{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--red)}
+.lede{font-size:15px; color:var(--g80); max-width:72ch; margin-bottom:24px}
+.rule-red{height:3px; background:var(--red); margin:12px 0 20px}
+
+.ctlrow{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px}
+.btn{border:1px solid var(--blk); background:var(--wht); cursor:pointer; padding:9px 14px; font-size:11px;
+  letter-spacing:.12em; text-transform:uppercase; font-weight:500}
+.btn:hover{background:var(--blk); color:var(--wht)}
+.btn[aria-pressed="true"]{background:var(--blk); color:var(--wht)}
+.btn[aria-pressed="true"]::before{content:""; display:inline-block; width:6px; height:6px; background:var(--red); margin-right:8px}
+
+/* 01 grid */
+.demogrid{border:1px solid var(--blk); position:relative; padding:16px; overflow:hidden}
+.dg{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; position:relative}
+.dg .col{background:var(--g10); border:1px solid var(--g20); min-height:180px; cursor:pointer; position:relative;
+  padding:0; font:inherit; border-radius:0; -webkit-appearance:none; appearance:none}
+.dg .col:hover{background:var(--red); border-color:var(--red)}
+.dg .col.on{background:var(--blk); border-color:var(--blk)}
+.dg .col span{position:absolute; left:0; right:0; bottom:6px; text-align:center; font-size:10px; color:var(--g60)}
+.dg .col:hover span,.dg .col.on span{color:#fff}
+.dg .band{position:absolute; top:0; height:100%; background:rgba(226,0,26,.14); pointer-events:none; display:none}
+.gridreadout{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 24px; margin-top:20px}
+.gridreadout div{border-top:3px solid var(--blk); padding-top:8px}
+.gridreadout b{display:block; font-size:24px; font-weight:600; letter-spacing:-.04em}
+.gridreadout span{display:block; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--g60); margin-top:6px}
+
+/* 02 type */
+.typerow{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; align-items:start}
+.scalelist{grid-column:1/span 5; border-top:1px solid var(--blk)}
+.sbtn{display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:baseline; width:100%; text-align:left;
+  border:0; border-bottom:1px solid var(--g20); background:none; cursor:pointer; padding:10px 0}
+.sbtn:hover{background:var(--g10)}
+.sbtn[aria-pressed="true"]{background:var(--blk); color:#fff; padding-left:8px; padding-right:8px}
+.sbtn .px{font-size:15px; font-weight:600; font-variant-numeric:tabular-nums}
+.sbtn .nm{font-size:13px}
+.sbtn .use{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--g60)}
+.sbtn[aria-pressed="true"] .use{color:var(--g40)}
+.specimen{grid-column:6/span 7; border:1px solid var(--blk); padding:20px; min-width:0}
+.specimen .big{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-bottom:1px solid var(--g20); padding-bottom:14px}
+.specimen .alpha{font-size:13px; color:var(--g60); margin-top:14px; word-break:break-word}
+.metrics{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 20px; margin-top:16px}
+.metrics div{border-top:1px solid var(--g20); padding-top:6px}
+.metrics dt{font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--g60)}
+.metrics dd{font-size:15px; font-weight:500; font-variant-numeric:tabular-nums}
+
+/* 03 colour */
+.swatches{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:16px 24px}
+.sw{grid-column:span 3; border:1px solid var(--g20)}
+.sw .chipbox{height:96px; display:flex; align-items:flex-end; padding:8px; position:relative}
+.sw .chipbox b{font-size:11px; letter-spacing:.1em; text-transform:uppercase}
+.sw .body{padding:10px}
+.sw h4{font-size:14px; font-weight:600}
+.sw .hex{font-size:12px; letter-spacing:.06em; color:var(--g60); font-variant-numeric:tabular-nums}
+.sw .rule{font-size:12px; color:var(--g80); margin-top:8px}
+.sw .cr{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap}
+.crv{font-size:10px; letter-spacing:.06em; border:1px solid var(--g20); padding:2px 6px; font-variant-numeric:tabular-nums}
+.crv.pass{border-color:var(--blk); font-weight:600}
+.crv.fail{color:var(--g40)}
+
+/* 04 pictograms */
+.pikto{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:16px}
+.pk{border:1px solid var(--g20); background:var(--wht); cursor:pointer; padding:12px 8px; text-align:center;
+  color:var(--blk); --pkbg:#fff}
+.pk:hover{border-color:var(--blk)}
+.pk[aria-pressed="true"]{background:var(--blk); border-color:var(--blk); color:#fff; --pkbg:#000}
+.pk svg{width:100%; height:auto; max-width:64px; display:block; margin:0 auto}
+.pk span{display:block; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--g60); margin-top:8px}
+.pk[aria-pressed="true"] span{color:var(--g40)}
+.pkdetail{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; margin-top:24px; align-items:start}
+.pkdetail .cons{grid-column:1/span 5; border:1px solid var(--blk)}
+.pkdetail .cons svg{width:100%; height:auto; display:block}
+.pkdetail .txt{grid-column:6/span 7}
+.pkdetail .txt h3{font-size:24px; letter-spacing:-.03em; font-weight:700}
+.pkdetail .txt p{font-size:14px; color:var(--g80); margin-top:10px; max-width:60ch}
+.pkdetail .txt dl{display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin-top:16px; font-size:13px}
+.pkdetail .txt dt{font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--g60); padding-top:3px}
+
+/* 05 flaps */
+.flapdemo{background:var(--blk); padding:20px; overflow-x:auto}
+.flapline{display:flex; gap:3px; min-width:min-content}
+.fl{display:inline-block; width:22px; height:32px; line-height:32px; text-align:center; background:#1a1a1a; color:#fff;
+  font-size:20px; font-weight:600; position:relative; transform-origin:center; backface-visibility:hidden;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.06); flex:none}
+.fl::after{content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(0,0,0,.85)}
+.fl.flip{animation:flap .085s linear}
+@keyframes flap{0%{transform:rotateX(0)}45%{transform:rotateX(-84deg)}55%{transform:rotateX(84deg)}100%{transform:rotateX(0)}}
+.alphabet{display:flex; flex-wrap:wrap; gap:3px; background:var(--blk); padding:16px; margin-top:16px}
+.ab{width:22px; height:32px; line-height:32px; text-align:center; background:#1a1a1a; color:#fff; font-size:20px;
+  font-weight:600; border:0; cursor:pointer; padding:0; position:relative}
+.ab:hover{background:var(--red)}
+.ab.hi{background:var(--red)}
+.flapinp{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap}
+.flapinp input{flex:1; min-width:200px; border:1px solid var(--blk); padding:9px 10px; font-size:16px; border-radius:0}
+
+/* 06 signage */
+.signrow{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 24px; align-items:start}
+.signctl{grid-column:1/span 4}
+.signout{grid-column:5/span 8; min-width:0}
+.signctl .f{border-top:1px solid var(--blk); padding-top:8px; margin-bottom:16px}
+.signctl label{display:block; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--g60); margin-bottom:6px}
+.signctl input,.signctl select{width:100%; border:1px solid var(--blk); padding:9px 10px; font-size:16px; border-radius:0;
+  background:var(--wht); -webkit-appearance:none; appearance:none}
+.signstage{border:1px solid var(--g20); background:
+  repeating-conic-gradient(#f7f7f7 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+  padding:32px 24px; display:flex; justify-content:center; align-items:center; min-height:220px; overflow-x:auto}
+.signstage svg{max-width:100%; height:auto}
+.signspec{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 20px; margin-top:16px}
+.signspec div{border-top:1px solid var(--g20); padding-top:6px}
+.signspec dt{font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--g60)}
+.signspec dd{font-size:15px; font-weight:500; font-variant-numeric:tabular-nums}
+.rules{margin-top:24px; border-top:1px solid var(--blk)}
+.rules li{display:grid; grid-template-columns:34px 1fr; gap:14px; border-bottom:1px solid var(--g20); padding:12px 0; font-size:14px; color:var(--g80)}
+.rules li b{color:var(--blk); font-weight:600}
+.rules li em{font-style:normal; font-size:11px; letter-spacing:.1em; color:var(--red); font-weight:600}
+
+footer{padding:32px 0 56px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--g60)}
+footer .g12>div{grid-column:span 3}
+footer b{display:block; color:var(--blk); font-weight:500; margin-bottom:6px}
+footer a:hover{color:var(--red)}
+
+@media (max-width:1180px){
+  .rail{grid-column:1/span 12; position:static; padding:16px 0 0}
+  .rail ol{display:flex; flex-wrap:wrap; gap:0 16px}
+  .rail li{border-top:0; border-bottom:2px solid var(--g20)}
+  .rail li:first-child{border-top:0}
+  .content{grid-column:1/span 12}
+  .manualhead .t,.manualhead p.sub{grid-column:1/span 12}
+  .scalelist,.specimen{grid-column:1/span 12}
+  .specimen{margin-top:16px}
+  .sw{grid-column:span 6}
+  .pikto{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pkdetail .cons,.pkdetail .txt{grid-column:1/span 12}
+  .pkdetail .txt{margin-top:16px}
+  .signctl,.signout{grid-column:1/span 12}
+  .signout{margin-top:16px}
+}
+@media (max-width:640px){
+  .frame{padding:0 16px}
+  .topbar{padding:0 16px}
+  .mainnav a{padding:10px 12px; font-size:11px}
+  .gridreadout,.metrics,.signspec{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sw{grid-column:span 12}
+  .pikto{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dg{gap:0 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .fl.flip{animation:none}
+}
+
+/* --- Seitenrand: die Abschnittsregeln oben setzen die Kurzform padding und
+   loeschen dabei den Rand von .frame. Hier wird er verbindlich zurueckgeholt. --- */
+.frame{padding-left:24px; padding-right:24px}
+@media (max-width:640px){ .frame{padding-left:16px; padding-right:16px} }
+</style>
+</head>
+<body>
+<div id="raster" aria-hidden="true"><div class="fr"><div class="cols">
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="base"></div></div>
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" fill="#000"/>
+        <rect x="5" y="9" width="24" height="4" fill="#fff"/>
+        <rect x="5" y="16" width="24" height="4" fill="#e2001a"/>
+        <rect x="5" y="23" width="15" height="4" fill="#fff"/>
+      </svg>
+      <span><b>BAHN 74</b><span>Fahrplan &amp; Gestaltungssystem</span></span>
+    </div>
+    <nav class="mainnav" aria-label="Hauptnavigation">
+      <a href="index.html">Abfahrt</a>
+      <a href="network.html">Netz</a>
+      <a href="planner.html">Reiseplaner</a>
+      <a href="standards.html" aria-current="page">Handbuch</a>
+      <button class="rasterbtn" type="button" id="rasterBtn" aria-pressed="false" aria-label="Rasterlinien ein- und ausblenden">Raster</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="manualhead frame">
+    <div class="g12">
+      <div class="t">
+        <p class="kick">Blatt 04 · Gestaltungshandbuch · 4. Auflage · Referat 74/3</p>
+        <h1>Handbuch</h1>
+      </div>
+      <p class="sub">Verbindlich für Aushänge, Anzeigen, Fahrzeugbeschriftung und Drucksachen des Betriebs.
+        Wer davon abweicht, begründet es schriftlich. Sechs Kapitel, alle nachrechenbar.</p>
+    </div>
+  </section>
+
+  <div class="frame shell">
+    <nav class="rail" aria-label="Kapitel">
+      <ol>
+        <li><a href="#k1" data-rail="k1">Raster</a></li>
+        <li><a href="#k2" data-rail="k2">Schriftgrade</a></li>
+        <li><a href="#k3" data-rail="k3">Farbe</a></li>
+        <li><a href="#k4" data-rail="k4">Piktogramme</a></li>
+        <li><a href="#k5" data-rail="k5">Fallblatt</a></li>
+        <li><a href="#k6" data-rail="k6">Beschilderung</a></li>
+      </ol>
+    </nav>
+
+    <div class="content">
+
+      <!-- 01 RASTER -->
+      <section class="blk" id="k1" aria-labelledby="k1h">
+        <div class="blkhead"><h2 id="k1h">Der Zwölferraster</h2><span class="no">Kapitel 01</span></div>
+        <div class="rule-red"></div>
+        <p class="lede">Zwölf Spalten, 24 Pixel Steg, 8-Pixel-Grundlinie. Zwölf teilt sich durch 2, 3, 4 und 6 —
+          jede sinnvolle Satzbreite lässt sich daraus bauen, ohne dass eine Spalte gebrochen wird.
+          Das Overlay liegt auf jeder Seite dieses Auftritts und lässt sich mit der Taste <b>G</b> schalten.</p>
+        <div class="ctlrow">
+          <button class="btn" type="button" id="ovBtn" aria-pressed="false">Overlay einblenden</button>
+          <button class="btn" type="button" id="spanBtn" aria-pressed="false">Satzspiegel 4 / 8 zeigen</button>
+        </div>
+        <div class="demogrid">
+          <div class="dg" id="dg"><div class="band" id="band"></div></div>
+        </div>
+        <div class="gridreadout">
+          <div><b class="num" id="gr-col">—</b><span>Spaltenbreite</span></div>
+          <div><b class="num">24 px</b><span>Steg</span></div>
+          <div><b class="num" id="gr-tot">—</b><span>Satzbreite</span></div>
+          <div><b class="num">8 px</b><span>Grundlinie</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--g60);margin-top:16px">Spalte anklicken misst sie aus.
+          Alle Werte werden aus dem tatsächlich gerenderten Raster gelesen, nicht aus der Tabelle abgeschrieben.</p>
+      </section>
+
+      <!-- 02 TYPE -->
+      <section class="blk" id="k2" aria-labelledby="k2h">
+        <div class="blkhead"><h2 id="k2h">Schriftgrade</h2><span class="no">Kapitel 02</span></div>
+        <div class="rule-red"></div>
+        <p class="lede">Eine Familie, eine Achse: eng laufende Grotesk, immer linksbündig, immer im Flattersatz.
+          Ziffern stehen in Tabellenbreite, damit Zeiten und Gleisnummern untereinander bündig bleiben.
+          Elf Grade, mehr braucht der Betrieb nicht. Grad anklicken.</p>
+        <div class="typerow">
+          <div class="scalelist" id="scaleList"></div>
+          <div class="specimen">
+            <p class="big" id="specBig">Hauptbahnhof</p>
+            <p class="alpha" id="specAlpha">ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ · abcdefghijklmnopqrstuvwxyz · 0123456789 · +4 min</p>
+            <div class="metrics" id="specMetrics"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 COLOUR -->
+      <section class="blk" id="k3" aria-labelledby="k3h">
+        <div class="blkhead"><h2 id="k3h">Farbsystem</h2><span class="no">Kapitel 03</span></div>
+        <div class="rule-red"></div>
+        <p class="lede">Weiss ist der Grund, Schwarz ist die Schrift, Signalrot ist das Ausrufezeichen.
+          Fünf Linienfarben treten hinzu, aber ausschliesslich als Code auf Plänen und Linienschildern —
+          nie als Flächenfarbe im Satz. Die Kontrastwerte unten sind nach WCAG 2.1 gerechnet, live im Browser.</p>
+        <div class="swatches" id="swatches"></div>
+      </section>
+
+      <!-- 04 PICTOGRAMS -->
+      <section class="blk" id="k4" aria-labelledby="k4h">
+        <div class="blkhead"><h2 id="k4h">Piktogramme</h2><span class="no">Kapitel 04</span></div>
+        <div class="rule-red"></div>
+        <p class="lede">Acht Zeichen, alle im Quadrat von 24 Einheiten konstruiert, Strichstärke 2,
+          Eckenradius 1, keine Schrägen ausser 45°. Ein Zeichen anklicken zeigt sein Konstruktionsraster.</p>
+        <div class="pikto" id="pikto"></div>
+        <div class="pkdetail">
+          <div class="cons"><svg id="consSvg" viewBox="0 0 24 24" role="img" aria-label="Konstruktionsraster"></svg></div>
+          <div class="txt" id="consTxt"></div>
+        </div>
+      </section>
+
+      <!-- 05 FLAPS -->
+      <section class="blk" id="k5" aria-labelledby="k5h">
+        <div class="blkhead"><h2 id="k5h">Fallblatt-Alphabet</h2><span class="no">Kapitel 05</span></div>
+        <div class="rule-red"></div>
+        <p class="lede">Die Walze der Anzeige Typ 74 trägt 44 Blätter: Leerzeichen, 26 Grundbuchstaben,
+          drei Umlaute, zehn Ziffern und vier Sonderzeichen. Die Walze läuft nur vorwärts —
+          von Z nach A sind 27 Schritte. Deshalb stehen häufige Ziele früh im Alphabet.</p>
+        <div class="flapdemo"><div class="flapline" id="flapDemo"></div></div>
+        <div class="flapinp">
+          <label for="flapInp" style="position:absolute;left:-9999px">Text für die Fallblattanzeige</label>
+          <input type="text" id="flapInp" maxlength="14" value="HAUPTBAHNHOF" placeholder="Text eingeben">
+          <button class="btn" type="button" id="flapGo">Auf die Walze</button>
+          <button class="btn" type="button" id="flapClr">Leeren</button>
+        </div>
+        <p style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--g60);margin-top:16px">Die Walze · Zeichen anklicken schreibt es an</p>
+        <div class="alphabet" id="alphabet"></div>
+      </section>
+
+      <!-- 06 SIGNAGE -->
+      <section class="blk" id="k6" aria-labelledby="k6h">
+        <div class="blkhead"><h2 id="k6h">Beschilderung</h2><span class="no">Kapitel 06</span></div>
+        <div class="rule-red"></div>
+        <p class="lede">Jedes Schild ist ein Rechteck mit einem Rand von genau einer Versalhöhe.
+          Der Pfeil steht auf der Seite, in die er zeigt, und ist so hoch wie die Versalhöhe mal 1,4.
+          Der Musterbau unten rechnet das Schild in Echtzeit aus dem eingegebenen Text.</p>
+        <div class="signrow">
+          <div class="signctl">
+            <div class="f">
+              <label for="signText">Beschriftung</label>
+              <input type="text" id="signText" value="Gleis 1–8 · Halle Nord" maxlength="34">
+            </div>
+            <div class="f">
+              <label for="signType">Schildart</label>
+              <select id="signType">
+                <option value="weg">Wegweiser · schwarz</option>
+                <option value="ausgang">Ausgang · signalrot</option>
+                <option value="gleis">Bahnsteignummer · weiss</option>
+                <option value="linie">Linienschild · Linienfarbe</option>
+                <option value="verbot">Verbotszeichen · Ring</option>
+              </select>
+            </div>
+            <div class="f">
+              <label for="signArrow">Pfeilrichtung</label>
+              <select id="signArrow">
+                <option value="none">ohne Pfeil</option>
+                <option value="left" selected>nach links</option>
+                <option value="right">nach rechts</option>
+                <option value="up">geradeaus</option>
+                <option value="down">abwärts</option>
+              </select>
+            </div>
+            <div class="f">
+              <label for="signSize">Versalhöhe · Sehweite</label>
+              <select id="signSize">
+                <option value="28">28 mm · 7 m · Nahbereich</option>
+                <option value="42" selected>42 mm · 12 m · Halle</option>
+                <option value="60">60 mm · 18 m · Vorplatz</option>
+                <option value="90">90 mm · 25 m · Fernwirkung</option>
+              </select>
+            </div>
+          </div>
+          <div class="signout">
+            <div class="signstage"><svg id="signSvg" role="img" aria-label="Musterschild"></svg></div>
+            <div class="signspec" id="signSpec"></div>
+            <ul class="rules">
+              <li><b>01</b><span><b>Rand.</b> Umlaufender Rand = eine Versalhöhe. Er wird nie unterschritten, auch nicht bei langen Zielen. <em>verbindlich</em></span></li>
+              <li><b>02</b><span><b>Pfeil vor Wort.</b> Zeigt der Pfeil nach links, steht er links; zeigt er nach rechts, steht er rechts. Nie umgekehrt. <em>verbindlich</em></span></li>
+              <li><b>03</b><span><b>Ein Ziel je Zeile.</b> Mehrere Ziele mit gleichem Pfeil werden untereinander gesetzt, nie mit Komma gereiht.</span></li>
+              <li><b>04</b><span><b>Rot nur für Ausgang, Störung und Verbot.</b> Ein rotes Schild, das etwas Erfreuliches ankündigt, ist ein Fehler. <em>verbindlich</em></span></li>
+              <li><b>05</b><span><b>Keine Schatten, keine Verläufe, kein Rahmen um den Rahmen.</b> Die Fläche trägt, nicht der Effekt.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="frame">
+  <div class="g12">
+    <div><b>BAHN 74</b>Fahrplan &amp; Gestaltungssystem<br>Ausgabe 4 · Blatt 04</div>
+    <div><b>Navigation</b><a href="index.html">Abfahrt</a> · <a href="network.html">Netzplan</a> · <a href="planner.html">Reiseplaner</a></div>
+    <div><b>Herausgeber</b>Referat 74/3 Gestaltung<br>4. Auflage</div>
+    <div><b>Raster</b>12 Spalten · 24 px Steg<br>Grundlinie 8 px · Taste G</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- Raster overlay ---------------- */
+var raster = document.getElementById('raster'), rBtn = document.getElementById('rasterBtn'),
+    ovBtn = document.getElementById('ovBtn');
+function syncRaster(){
+  var on = raster.classList.contains('on');
+  rBtn.setAttribute('aria-pressed', on ? 'true':'false');
+  ovBtn.setAttribute('aria-pressed', on ? 'true':'false');
+  ovBtn.textContent = on ? 'Overlay ausblenden' : 'Overlay einblenden';
+}
+function toggleRaster(){ raster.classList.toggle('on'); syncRaster(); }
+rBtn.addEventListener('click', toggleRaster);
+ovBtn.addEventListener('click', toggleRaster);
+document.addEventListener('keydown', function(e){
+  if(e.target.matches('input,select,textarea')) return;
+  if(e.key === 'g' || e.key === 'G') toggleRaster();
+});
+syncRaster();
+
+/* ---------------- Kapitelrail ---------------- */
+var railLinks = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+var sections = railLinks.map(function(a){ return document.getElementById(a.dataset.rail); });
+if('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      railLinks.forEach(function(a){
+        a.setAttribute('aria-current', a.dataset.rail === en.target.id ? 'true' : 'false');
+      });
+    });
+  }, {rootMargin:'-20% 0px -70% 0px'});
+  sections.forEach(function(s){ if(s) io.observe(s); });
+}
+
+/* ================================================================
+   01 — Raster
+   ================================================================ */
+var dg = document.getElementById('dg'), band = document.getElementById('band');
+var cols = [];
+for(var i=0;i<12;i++){
+  var c = document.createElement('button');
+  c.type = 'button'; c.className = 'col';
+  c.innerHTML = '<span>' + (i+1) + '</span>';
+  c.setAttribute('aria-label','Spalte ' + (i+1) + ' ausmessen');
+  dg.appendChild(c);
+  cols.push(c);
+}
+var selCol = -1;
+function measureGrid(){
+  var w = cols[0].getBoundingClientRect().width;
+  var tot = dg.getBoundingClientRect().width;
+  document.getElementById('gr-col').textContent = w.toFixed(1) + ' px';
+  document.getElementById('gr-tot').textContent = Math.round(tot) + ' px';
+}
+cols.forEach(function(c, idx){
+  c.addEventListener('click', function(){
+    selCol = (selCol === idx) ? -1 : idx;
+    cols.forEach(function(o, j){ o.classList.toggle('on', j === selCol); });
+    var w = c.getBoundingClientRect().width;
+    document.getElementById('gr-col').textContent = selCol < 0
+      ? w.toFixed(1) + ' px'
+      : 'Sp. ' + (idx+1) + ' · ' + w.toFixed(1);
+  });
+});
+var spanBtn = document.getElementById('spanBtn'), spanOn = false;
+function paintBand(){
+  if(!spanOn){ band.style.display = 'none'; return; }
+  var a = cols[3].getBoundingClientRect(), b = cols[7].getBoundingClientRect();
+  var host = dg.getBoundingClientRect();
+  band.style.display = 'block';
+  band.style.left = (a.left - host.left) + 'px';
+  band.style.width = (b.right - a.left) + 'px';
+}
+spanBtn.addEventListener('click', function(){
+  spanOn = !spanOn;
+  spanBtn.setAttribute('aria-pressed', spanOn ? 'true':'false');
+  spanBtn.textContent = spanOn ? 'Satzspiegel ausblenden' : 'Satzspiegel 4 / 8 zeigen';
+  paintBand();
+});
+measureGrid(); paintBand();
+var rz;
+window.addEventListener('resize', function(){
+  clearTimeout(rz);
+  rz = setTimeout(function(){ measureGrid(); paintBand(); }, 120);
+});
+
+/* ================================================================
+   02 — Schriftgrade
+   ================================================================ */
+var SCALE = [
+  {px:88, lh:0.92, ls:-0.045, w:700, nm:'Schlagzeile',  use:'Stationsname, ganze Seite'},
+  {px:60, lh:0.90, ls:-0.050, w:600, nm:'Grosszahl',    use:'Uhrzeit, Kennziffer'},
+  {px:38, lh:1.00, ls:-0.040, w:700, nm:'Titel',        use:'Kapitel, Blattkopf'},
+  {px:26, lh:1.05, ls:-0.035, w:700, nm:'Untertitel',   use:'Abschnitt, Panelkopf'},
+  {px:19, lh:1.25, ls:-0.025, w:600, nm:'Vorspann',     use:'Abfahrtsziel im Verlauf'},
+  {px:15, lh:1.40, ls:-0.011, w:400, nm:'Grundtext',    use:'Fliesstext, Formularwert'},
+  {px:14, lh:1.40, ls:-0.010, w:600, nm:'Auszeichnung', use:'Meldungskopf'},
+  {px:13, lh:1.35, ls:-0.005, w:400, nm:'Tabelle',      use:'Verzeichnis, Zellwert'},
+  {px:12, lh:1.30, ls:0.100,  w:500, nm:'Navigation',   use:'Versalzeile, Reiter'},
+  {px:11, lh:1.30, ls:0.100,  w:400, nm:'Fussnote',     use:'Zeitstempel, Legende'},
+  {px:10, lh:1.20, ls:0.140,  w:500, nm:'Signatur',     use:'Rubrik, Tabellenkopf'}
+];
+var scaleList = document.getElementById('scaleList'),
+    specBig = document.getElementById('specBig'),
+    specAlpha = document.getElementById('specAlpha'),
+    specMetrics = document.getElementById('specMetrics');
+var selScale = 5;
+function showScale(k){
+  selScale = k;
+  var s = SCALE[k];
+  Array.prototype.forEach.call(scaleList.children, function(b, j){
+    b.setAttribute('aria-pressed', j === k ? 'true':'false');
+  });
+  specBig.style.fontSize = s.px + 'px';
+  specBig.style.lineHeight = s.lh;
+  specBig.style.letterSpacing = s.ls + 'em';
+  specBig.style.fontWeight = s.w;
+  specBig.style.textTransform = (s.ls >= 0.1) ? 'uppercase' : 'none';
+  specAlpha.style.fontSize = Math.max(11, Math.round(s.px * 0.34)) + 'px';
+  var lhPx = s.px * s.lh;
+  var baselines = lhPx / 8;
+  var w = specBig.getBoundingClientRect().width;
+  specMetrics.innerHTML = [
+    ['Grad', s.px + ' px'],
+    ['Zeilenabstand', lhPx.toFixed(1) + ' px'],
+    ['Grundlinien', baselines.toFixed(2) + ' × 8'],
+    ['Laufweite', (s.ls > 0 ? '+' : '') + (s.ls * 1000).toFixed(0) + '/1000'],
+    ['Schnitt', s.w === 700 ? 'Bold 700' : s.w === 600 ? 'Semibold 600' : s.w === 500 ? 'Medium 500' : 'Regular 400'],
+    ['Versalhöhe', (s.px * 0.727).toFixed(1) + ' px'],
+    ['x-Höhe', (s.px * 0.523).toFixed(1) + ' px'],
+    ['Musterbreite', Math.round(w) + ' px'],
+    ['Einsatz', s.use]
+  ].map(function(p){
+    return '<div><dt>' + p[0] + '</dt><dd>' + p[1] + '</dd></div>';
+  }).join('');
+}
+SCALE.forEach(function(s, k){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'sbtn'; b.setAttribute('aria-pressed','false');
+  b.innerHTML = '<span class="px">' + s.px + '</span><span class="nm">' + s.nm + '</span><span class="use">' + s.use + '</span>';
+  b.addEventListener('click', function(){ showScale(k); });
+  scaleList.appendChild(b);
+});
+showScale(selScale);
+
+/* ================================================================
+   03 — Farbsystem, Kontrast nach WCAG 2.1
+   ================================================================ */
+function srgb(c){ c = c/255; return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); }
+function lum(hex){
+  var n = parseInt(hex.slice(1), 16);
+  return 0.2126*srgb((n>>16)&255) + 0.7152*srgb((n>>8)&255) + 0.0722*(srgb(n&255));
+}
+function ratio(a, b){
+  var la = lum(a), lb = lum(b);
+  return (Math.max(la,lb) + 0.05) / (Math.min(la,lb) + 0.05);
+}
+var COLOURS = [
+  {hex:'#ffffff', nm:'Papierweiss', role:'Grundfläche',
+   rule:'Trägt alles. Nie eingefärbt, nie getönt, nie mit Verlauf hinterlegt.'},
+  {hex:'#000000', nm:'Tiefschwarz', role:'Schrift und Linie',
+   rule:'Sämtliche Lesetexte, Rahmen und Trennlinien. Auf Anzeigetafeln umgekehrt als Grund.'},
+  {hex:'#e2001a', nm:'Signalrot', role:'Warnung und Marke',
+   rule:'Höchstens fünf Prozent der Fläche. Nur Störung, Verspätung, Ausgang, Verbot — und die Sekundenscheibe.'},
+  {hex:'#3a3a3a', nm:'Grau 80', role:'Nebentext',
+   rule:'Fliesstext zweiter Ordnung. Nie für Zahlen, die abgelesen werden müssen.'},
+  {hex:'#6e6e6e', nm:'Grau 60', role:'Rubriken',
+   rule:'Versalzeilen, Zeitstempel, Tabellenköpfe. Ab 11 px aufwärts zulässig.'},
+  {hex:'#a8a8a8', nm:'Grau 40', role:'Hilfslinien',
+   rule:'Zonengrenzen, ausgeschaltete Zustände. Niemals Text unter 15 px.'},
+  {hex:'#d9d9d9', nm:'Grau 20', role:'Trennlinien',
+   rule:'Zellrahmen, Gewässer im Plan. Nur Fläche, nie Schrift.'},
+  {hex:'#f2f2f2', nm:'Grau 10', role:'Füllung',
+   rule:'Ruhende Flächen, Zebrastreifen in Tabellen. Kein Text darauf ausser Schwarz.'},
+  {hex:'#1a1a1a', nm:'Linie S1', role:'Liniencode', line:true,
+   rule:'Nord-Süd-Achse. Nur im Plan, auf Linienschildern und im Fahrtverlauf.'},
+  {hex:'#e2001a', nm:'Linie S2', role:'Liniencode', line:true,
+   rule:'Ostspange. Die einzige Linie, die die Hausfarbe führen darf.'},
+  {hex:'#0057a3', nm:'Linie S3', role:'Liniencode', line:true,
+   rule:'Ringbahn. Auf Weiss kontraststark, auf Schwarz nur mit weisser Kontur.'},
+  {hex:'#007c4d', nm:'Linie S4', role:'Liniencode', line:true,
+   rule:'Flughafenlinie. Nicht neben Signalrot setzen, der Abstand wird zu klein.'},
+  {hex:'#c8890a', nm:'Linie S5', role:'Liniencode', line:true,
+   rule:'Werksbahn. Trägt nie weisse Schrift — der Kontrast reicht nicht.'}
+];
+var swBox = document.getElementById('swatches');
+COLOURS.forEach(function(c){
+  var onWhite = ratio(c.hex, '#ffffff'), onBlack = ratio(c.hex, '#000000');
+  function tag(label, v){
+    var pass = v >= 4.5, big = v >= 3;
+    return '<span class="crv ' + (pass ? 'pass' : (big ? '' : 'fail')) + '">' + label + ' ' +
+      v.toFixed(2) + ':1 ' + (pass ? 'AA' : big ? 'AA gross' : 'zu wenig') + '</span>';
+  }
+  var textCol = onWhite > onBlack ? '#fff' : '#000';
+  var d = document.createElement('div');
+  d.className = 'sw';
+  d.innerHTML =
+    '<div class="chipbox" style="background:' + c.hex + ';' +
+      (c.hex === '#ffffff' ? 'box-shadow:inset 0 0 0 1px #d9d9d9;' : '') + '">' +
+      '<b style="color:' + textCol + '">' + c.role + '</b></div>' +
+    '<div class="body"><h4>' + c.nm + '</h4>' +
+    '<p class="hex">' + c.hex.toUpperCase() + '</p>' +
+    '<p class="rule">' + c.rule + '</p>' +
+    '<div class="cr">' + tag('auf Weiss', onWhite) + tag('auf Schwarz', onBlack) + '</div></div>';
+  swBox.appendChild(d);
+});
+
+/* ================================================================
+   04 — Piktogramme
+   ================================================================ */
+var PIK = [
+  {id:'zug', nm:'Zug', desc:'Der Wagenkasten sitzt auf 14 Einheiten Breite, das Fenster auf der oberen Hälfte, die zwei Leuchten auf der unteren Drittellinie. Die Schrägen der Beine laufen exakt 45°.',
+   d:'<rect class="s" x="5" y="3" width="14" height="15" rx="1.5"/><rect class="s" x="7.5" y="5.5" width="9" height="5"/>' +
+     '<circle class="fillp" cx="8.6" cy="14" r="1.2"/><circle class="fillp" cx="15.4" cy="14" r="1.2"/>' +
+     '<path class="s" d="M8 18 L5.5 22"/><path class="s" d="M16 18 L18.5 22"/><path class="s" d="M4 21.5 H8"/><path class="s" d="M16 21.5 H20"/>'},
+  {id:'bus', nm:'Ersatzbus', desc:'Gleicher Kasten wie beim Zug, aber die Räder stehen ausserhalb der Grundlinie. So sind Schiene und Strasse auf einen Blick zu trennen.',
+   d:'<rect class="s" x="3" y="4" width="18" height="12" rx="1.5"/><path class="s" d="M3 9.5 H21"/><path class="s" d="M12 4 V9.5"/>' +
+     '<circle class="s" cx="7.5" cy="18.5" r="2.2"/><circle class="s" cx="16.5" cy="18.5" r="2.2"/><path class="s" d="M9.7 18.5 H14.3"/>'},
+  {id:'aufzug', nm:'Aufzug', desc:'Der Schacht ist ein stehendes Rechteck von 16 zu 20 Einheiten. Beide Pfeile sind gleich gross und stehen symmetrisch zur Mitte, damit kein Vorrang entsteht.',
+   d:'<rect class="s" x="4" y="2" width="16" height="20" rx="1"/><path class="s" d="M12 4.5 V19.5"/>' +
+     '<path class="fillp" d="M8.4 11 L6 7.5 L3.6 11 Z" transform="translate(2.4,0)"/>' +
+     '<path class="fillp" d="M13.6 13 L16 16.5 L18.4 13 Z"/>'},
+  {id:'rolltreppe', nm:'Rolltreppe', desc:'Die Fahrbahn läuft im festen Winkel von 45°, der Handlauf zwei Einheiten darüber und parallel. Der Pfeil sitzt am oberen Ende, nie in der Mitte.',
+   d:'<path class="s" d="M3 20.5 L11.5 12 H21"/><path class="s" d="M3.2 16.6 L9.6 10.2 H18.6" stroke-width="1"/>' +
+     '<path class="fillp" d="M18.6 6.4 L22 9.8 L18.6 9.8 Z"/><path class="s" d="M18.6 9.8 H21.8"/><path class="s" d="M4.5 22 H9"/>'},
+  {id:'fahrrad', nm:'Fahrrad', desc:'Zwei Kreise mit Radius 4,2 auf der Grundlinie 15, der Rahmen als Dreieck dazwischen. Der Lenker endet auf der Höhe des Sattels.',
+   d:'<circle class="s" cx="6" cy="15.5" r="4.2"/><circle class="s" cx="18" cy="15.5" r="4.2"/>' +
+     '<path class="s" d="M6 15.5 L10 8.5 H15 L18 15.5"/><path class="s" d="M10 8.5 L13.5 15.5"/><path class="s" d="M8.5 8.5 H12"/>'},
+  {id:'fahrkarte', nm:'Fahrkarte', desc:'Das Rechteck trägt zwei Halbkreise als Perforation an den Schmalseiten. Die Trennlinie sitzt bei 15 von 24 Einheiten, im Verhältnis der kleinen Terz.',
+   d:'<rect class="s" x="2.5" y="6" width="19" height="12" rx="1"/><path class="s" d="M15.5 6 V18" stroke-dasharray="1.8 1.8"/>' +
+     '<path class="s" d="M6 10 H12"/><path class="s" d="M6 14 H12"/><circle class="cut" cx="2.5" cy="12" r="2"/><circle class="cut" cx="21.5" cy="12" r="2"/>'},
+  {id:'info', nm:'Information', desc:'Der Kreis hat Radius 9,5. Der Balken des i steht auf der optischen Mitte, der Punkt darüber im Abstand einer Strichstärke.',
+   d:'<circle class="s" cx="12" cy="12" r="9.5"/><path class="s" d="M12 11 V17.5"/><circle class="fillp" cx="12" cy="7.4" r="1.3"/>'},
+  {id:'schliessfach', nm:'Schliessfach', desc:'Vier gleiche Fächer im Quadrat von 18 Einheiten. Die Griffe sitzen jeweils auf der Innenkante, damit die Öffnungsrichtung ablesbar bleibt.',
+   d:'<rect class="s" x="3" y="3" width="18" height="18" rx="1"/><path class="s" d="M12 3 V21"/><path class="s" d="M3 12 H21"/>' +
+     '<path class="s" d="M9.5 7 V9"/><path class="s" d="M14.5 7 V9"/><path class="s" d="M9.5 16 V18"/><path class="s" d="M14.5 16 V18"/>'}
+];
+function pikBody(p){
+  return p.d
+    .replace(/class="fillp"/g, 'fill="currentColor" stroke="none"')
+    .replace(/class="cut"/g, 'fill="var(--pkbg,#fff)" stroke="currentColor"')
+    .replace(/class="s"/g, '');
+}
+function pikSvg(p, size){
+  return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+    '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    pikBody(p) + '</g></svg>';
+}
+var piktoBox = document.getElementById('pikto');
+var consSvg = document.getElementById('consSvg'), consTxt = document.getElementById('consTxt');
+var selPik = 0;
+function showPik(k){
+  selPik = k;
+  var p = PIK[k];
+  Array.prototype.forEach.call(piktoBox.children, function(b, j){ b.setAttribute('aria-pressed', j === k ? 'true':'false'); });
+  var grid = '';
+  for(var i=0;i<=24;i+=1){
+    var maj = i % 6 === 0;
+    grid += '<line x1="' + i + '" y1="0" x2="' + i + '" y2="24" stroke="' + (maj ? '#d9d9d9' : '#f2f2f2') + '" stroke-width="' + (maj ? 0.2 : 0.12) + '"/>';
+    grid += '<line x1="0" y1="' + i + '" x2="24" y2="' + i + '" stroke="' + (maj ? '#d9d9d9' : '#f2f2f2') + '" stroke-width="' + (maj ? 0.2 : 0.12) + '"/>';
+  }
+  consSvg.innerHTML = grid +
+    '<circle cx="12" cy="12" r="11" fill="none" stroke="#e2001a" stroke-width="0.16" stroke-dasharray="1 1"/>' +
+    '<circle cx="12" cy="12" r="9" fill="none" stroke="#e2001a" stroke-width="0.16" stroke-dasharray="1 1"/>' +
+    '<line x1="0" y1="0" x2="24" y2="24" stroke="#e2001a" stroke-width="0.14" stroke-dasharray="1 1"/>' +
+    '<line x1="24" y1="0" x2="0" y2="24" stroke="#e2001a" stroke-width="0.14" stroke-dasharray="1 1"/>' +
+    '<line x1="12" y1="0" x2="12" y2="24" stroke="#e2001a" stroke-width="0.2"/>' +
+    '<line x1="0" y1="12" x2="24" y2="12" stroke="#e2001a" stroke-width="0.2"/>' +
+    '<g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" color="#000">' +
+    pikBody(p) + '</g>';
+  consTxt.innerHTML =
+    '<h3>' + p.nm + '</h3>' +
+    '<p>' + p.desc + '</p>' +
+    '<dl><dt>Raster</dt><dd>24 × 24 Einheiten, Hilfskreise 9 und 11</dd>' +
+    '<dt>Strichstärke</dt><dd>1,8 Einheiten, Kappen und Ecken rund</dd>' +
+    '<dt>Winkel</dt><dd>nur 0°, 45° und 90°</dd>' +
+    '<dt>Kleinstmass</dt><dd>15 mm Kantenlänge im Aushang, 9 mm auf Fahrzeugen</dd>' +
+    '<dt>Freiraum</dt><dd>ringsum 4 Einheiten, kein Text, keine Linie</dd>' +
+    '<dt>Kennzeichen</dt><dd>PK-' + ('0' + (k+1)).slice(-2) + ' / 74</dd></dl>';
+}
+PIK.forEach(function(p, k){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'pk'; b.setAttribute('aria-pressed','false');
+  b.innerHTML = pikSvg(p, 64) + '<span>' + p.nm + '</span>';
+  b.addEventListener('click', function(){ showPik(k); });
+  piktoBox.appendChild(b);
+});
+showPik(0);
+
+/* ================================================================
+   05 — Fallblatt
+   ================================================================ */
+var DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789.:-/';
+var cells = [], activeCells = [], flapTimer = 0;
+var flapDemo = document.getElementById('flapDemo');
+for(var fi=0; fi<14; fi++){
+  var s = document.createElement('span');
+  s.className = 'fl'; s.textContent = ' ';
+  flapDemo.appendChild(s);
+  cells.push({el:s, cur:' ', target:' '});
+}
+function setFlaps(text){
+  var t = (text || '').toUpperCase();
+  for(var i=0;i<cells.length;i++){
+    var ch = t.charAt(i) || ' ';
+    if(DRUM.indexOf(ch) < 0) ch = ' ';
+    if(cells[i].target !== ch){
+      cells[i].target = ch;
+      if(activeCells.indexOf(i) < 0) activeCells.push(i);
+    }
+  }
+  ensureTimer();
+  paintAlphabet();
+}
+function ensureTimer(){
+  if(flapTimer || !activeCells.length) return;
+  if(reduce){
+    activeCells.forEach(function(i){ cells[i].cur = cells[i].target; cells[i].el.textContent = cells[i].cur; });
+    activeCells.length = 0;
+    return;
+  }
+  flapTimer = setInterval(stepFlap, 58);
+}
+function stepFlap(){
+  if(document.hidden) return;
+  var still = [];
+  for(var k=0;k<activeCells.length;k++){
+    var idx = activeCells[k], c = cells[idx];
+    if(c.cur === c.target) continue;
+    var p = DRUM.indexOf(c.cur); if(p < 0) p = 0;
+    c.cur = DRUM.charAt((p+1) % DRUM.length);
+    c.el.textContent = c.cur;
+    c.el.classList.remove('flip'); void c.el.offsetWidth; c.el.classList.add('flip');
+    if(c.cur !== c.target) still.push(idx);
+  }
+  activeCells = still;
+  if(!activeCells.length){ clearInterval(flapTimer); flapTimer = 0; }
+  paintAlphabet();
+}
+var alphabet = document.getElementById('alphabet');
+var abBtns = [];
+for(var ai=0; ai<DRUM.length; ai++){
+  (function(ch){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ab';
+    b.textContent = ch === ' ' ? '' : ch;
+    b.setAttribute('aria-label', ch === ' ' ? 'Leerblatt, Position 1' : 'Zeichen ' + ch + ' anfügen');
+    b.title = 'Blatt ' + (DRUM.indexOf(ch) + 1) + ' von 44';
+    b.addEventListener('click', function(){
+      var inp = document.getElementById('flapInp');
+      if(inp.value.length < 14){ inp.value = (inp.value + ch).toUpperCase(); setFlaps(inp.value); }
+    });
+    alphabet.appendChild(b);
+    abBtns.push(b);
+  })(DRUM.charAt(ai));
+}
+function paintAlphabet(){
+  var live = {};
+  cells.forEach(function(c){ live[c.cur] = 1; });
+  abBtns.forEach(function(b, i){ b.classList.toggle('hi', !!live[DRUM.charAt(i)] && DRUM.charAt(i) !== ' '); });
+}
+var flapInp = document.getElementById('flapInp');
+document.getElementById('flapGo').addEventListener('click', function(){ setFlaps(flapInp.value); });
+document.getElementById('flapClr').addEventListener('click', function(){ flapInp.value = ''; setFlaps(''); });
+flapInp.addEventListener('input', function(){ setFlaps(flapInp.value); });
+setFlaps(flapInp.value);
+
+/* ================================================================
+   06 — Musterschild
+   ================================================================ */
+var SVGNS = 'http://www.w3.org/2000/svg';
+var TYPES = {
+  weg:     {bg:'#000000', fg:'#ffffff', nm:'Wegweiser', rule:'Richtungshinweis in Halle und Tunnel'},
+  ausgang: {bg:'#e2001a', fg:'#ffffff', nm:'Ausgang',   rule:'Nur Ausgang, Notausgang, Störungshinweis'},
+  gleis:   {bg:'#ffffff', fg:'#000000', nm:'Bahnsteig', rule:'Weiss mit schwarzem Rahmen und roter Fusslinie'},
+  linie:   {bg:'#0057a3', fg:'#ffffff', nm:'Linienschild', rule:'Trägt die Linienfarbe, sonst nichts'},
+  verbot:  {bg:'#ffffff', fg:'#000000', nm:'Verbot',    rule:'Roter Ring, roter Balken, schwarze Schrift'}
+};
+var signSvg = document.getElementById('signSvg'),
+    signSpec = document.getElementById('signSpec'),
+    signText = document.getElementById('signText'),
+    signType = document.getElementById('signType'),
+    signArrow = document.getElementById('signArrow'),
+    signSize = document.getElementById('signSize');
+
+function arrowPath(dir, cx, cy, h){
+  /* geometrischer Pfeil: Schaft plus gleichschenkliges Dreieck, alles auf 45° und 90° */
+  var a = h * 0.5, t = h * 0.22;
+  var pts;
+  if(dir === 'left')  pts = [[-a,0],[-a+a*0.75,-a*0.75],[-a+a*0.75,-t],[a,-t],[a,t],[-a+a*0.75,t],[-a+a*0.75,a*0.75]];
+  else if(dir === 'right') pts = [[a,0],[a-a*0.75,-a*0.75],[a-a*0.75,-t],[-a,-t],[-a,t],[a-a*0.75,t],[a-a*0.75,a*0.75]];
+  else if(dir === 'up') pts = [[0,-a],[-a*0.75,-a+a*0.75],[-t,-a+a*0.75],[-t,a],[t,a],[t,-a+a*0.75],[a*0.75,-a+a*0.75]];
+  else pts = [[0,a],[-a*0.75,a-a*0.75],[-t,a-a*0.75],[-t,-a],[t,-a],[t,a-a*0.75],[a*0.75,a-a*0.75]];
+  return pts.map(function(p, i){ return (i ? 'L' : 'M') + (cx+p[0]).toFixed(2) + ' ' + (cy+p[1]).toFixed(2); }).join(' ') + ' Z';
+}
+function el(n, a){ var e = document.createElementNS(SVGNS, n); for(var k in a) e.setAttribute(k, a[k]); return e; }
+
+function buildSign(){
+  var txt = signText.value.trim() || 'Ausgang';
+  var type = TYPES[signType.value] || TYPES.weg;
+  var dir = signArrow.value;
+  var cap = +signSize.value;              /* Versalhöhe in mm */
+  var fontSize = cap / 0.727;             /* Schriftgrad aus der Versalhöhe */
+  var margin = cap;                       /* Rand = eine Versalhöhe, Regel 01 */
+  var arrowW = dir === 'none' ? 0 : cap * 1.4;
+  var gap = dir === 'none' ? 0 : cap * 0.8;
+  var isVerbot = signType.value === 'verbot';
+  var ringW = isVerbot ? cap * 1.9 : 0;
+  var ringGap = isVerbot ? cap * 0.7 : 0;
+
+  while(signSvg.firstChild) signSvg.removeChild(signSvg.firstChild);
+  signSvg.setAttribute('viewBox', '0 0 100 100');   /* vorläufig, wird gleich korrigiert */
+
+  var t = el('text', {x:0, y:0, 'font-family':'Inter, Helvetica Neue, Helvetica, Arial, sans-serif',
+    'font-size':fontSize, 'font-weight':600, 'letter-spacing':(-0.02 * fontSize).toFixed(2), fill:type.fg});
+  t.textContent = txt;
+  signSvg.appendChild(t);
+  var tw = 0;
+  try{ tw = t.getComputedTextLength(); }catch(e){ tw = txt.length * fontSize * 0.54; }
+  if(!tw) tw = txt.length * fontSize * 0.54;
+
+  var h = cap + margin * 2;
+  var w = margin * 2 + tw + arrowW + gap + ringW + ringGap;
+  signSvg.setAttribute('viewBox', '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1));
+  signSvg.setAttribute('width', Math.min(920, Math.round(w * 1.6)));
+
+  var plate = el('rect', {x:0, y:0, width:w, height:h, fill:type.bg});
+  signSvg.insertBefore(plate, t);
+  if(signType.value === 'gleis' || isVerbot){
+    signSvg.insertBefore(el('rect', {x:cap*0.12, y:cap*0.12, width:w - cap*0.24, height:h - cap*0.24,
+      fill:'none', stroke:'#000', 'stroke-width':cap*0.14}), t);
+  }
+  if(signType.value === 'gleis'){
+    signSvg.insertBefore(el('rect', {x:0, y:h - cap*0.28, width:w, height:cap*0.28, fill:'#e2001a'}), t);
+  }
+
+  var x = margin;
+  if(isVerbot){
+    var r = ringW / 2;
+    signSvg.insertBefore(el('circle', {cx:x + r, cy:h/2, r:r, fill:'none', stroke:'#e2001a', 'stroke-width':cap*0.3}), t);
+    signSvg.insertBefore(el('line', {x1:x + r - r*0.72, y1:h/2 + r*0.72, x2:x + r + r*0.72, y2:h/2 - r*0.72,
+      stroke:'#e2001a', 'stroke-width':cap*0.3, 'stroke-linecap':'butt'}), t);
+    x += ringW + ringGap;
+  }
+  if(dir === 'left' || dir === 'up' || dir === 'down'){
+    signSvg.insertBefore(el('path', {d:arrowPath(dir, x + arrowW/2, h/2, cap*1.4), fill:type.fg}), t);
+    x += arrowW + gap;
+  }
+  t.setAttribute('x', x.toFixed(2));
+  t.setAttribute('y', (h/2 + cap*0.5).toFixed(2));
+  if(dir === 'right'){
+    signSvg.appendChild(el('path', {d:arrowPath('right', x + tw + gap + arrowW/2, h/2, cap*1.4), fill:type.fg}));
+  }
+
+  signSpec.innerHTML = [
+    ['Schildart', type.nm],
+    ['Versalhöhe', cap + ' mm'],
+    ['Schriftgrad', fontSize.toFixed(1) + ' mm'],
+    ['Rand', margin + ' mm'],
+    ['Schriftbreite', tw.toFixed(1) + ' mm'],
+    ['Schildmass', Math.round(w) + ' × ' + Math.round(h) + ' mm'],
+    ['Zeichen', txt.length],
+    ['Sehweite', Math.round(cap * 0.29) + ' m']
+  ].map(function(p){ return '<div><dt>' + p[0] + '</dt><dd>' + p[1] + '</dd></div>'; }).join('');
+  signSvg.setAttribute('aria-label', 'Musterschild ' + type.nm + ': ' + txt);
+}
+[signText, signType, signArrow, signSize].forEach(function(c){
+  c.addEventListener('input', buildSign);
+  c.addEventListener('change', buildSign);
+});
+buildSign();
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ buildSign(); showScale(selScale); }); }
+
+})();
+</script>
+</body>
+</html>

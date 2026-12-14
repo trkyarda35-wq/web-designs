@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Bowl — Jalan Petir Night Market</title>
+<meta name="description" content="Pick a base, a broth, a protein, six toppings and a heat level. The chef will have opinions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0620;--pink:#ff2e88;--cyan:#00ffff;--gold:#ffc93c;--lime:#9dff3c;--paper:#fdf3e0;
+  --disp:'Bungee','Arial Black',sans-serif;--shade:'Bungee Shade','Bungee',sans-serif;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Space Grotesk',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:
+  radial-gradient(900px 600px at 20% -8%, #4a1078 0%, transparent 58%),
+  radial-gradient(800px 620px at 92% 30%, #063a52 0%, transparent 60%),
+  var(--ink);color:var(--paper);font-family:var(--body);overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;mix-blend-mode:overlay;opacity:.26;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>")}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.skip{position:absolute;left:-999px;background:var(--gold);color:#170a2c;padding:10px 16px;font-family:var(--disp);z-index:200}
+.skip:focus{left:8px;top:8px}
+.topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,rgba(10,6,32,.97),rgba(10,6,32,.72) 70%,transparent);
+  border-bottom:1px dashed rgba(0,255,255,.35);backdrop-filter:blur(4px)}
+.topbar__in{display:flex;align-items:center;gap:14px;padding:10px clamp(12px,3vw,34px);flex-wrap:wrap}
+.brandmark{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brandmark b{font-family:var(--disp);font-size:15px;color:var(--gold);line-height:1;display:block}
+.brandmark span span{display:block;font-family:var(--cond);font-size:11px;letter-spacing:.34em;color:var(--cyan);text-transform:uppercase}
+nav.lanes{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav.lanes a{font-family:var(--cond);text-transform:uppercase;letter-spacing:.18em;font-size:13px;font-weight:600;
+  text-decoration:none;padding:8px 13px 7px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.03);color:#f4e9ff}
+nav.lanes a:nth-child(odd){transform:rotate(-1.2deg)}nav.lanes a:nth-child(even){transform:rotate(1deg)}
+nav.lanes a:hover{border-color:var(--cyan);color:var(--cyan)}
+nav.lanes a[aria-current="page"]{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 0 20px rgba(255,46,136,.7)}
+
+.hdr{padding:clamp(20px,4vw,44px) clamp(12px,3vw,34px) 10px;max-width:1600px;margin:0 auto}
+.hdr h1{font-family:var(--disp);font-size:clamp(30px,7vw,72px);margin:0;line-height:.88;color:#fff;
+  text-shadow:3px 3px 0 var(--cyan),6px 6px 0 rgba(255,46,136,.7)}
+.hdr h1 em{display:block;font-style:normal;font-family:var(--cond);font-size:.28em;letter-spacing:.4em;color:var(--gold);
+  text-shadow:none;margin-top:12px}
+.hdr p{font-family:var(--cond);font-size:16.5px;max-width:60ch;color:#e6d7ff;line-height:1.5;margin:14px 0 0}
+
+/* layout */
+.studio{max-width:1600px;margin:0 auto;padding:18px clamp(12px,3vw,34px) 70px;
+  display:grid;gap:20px;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,320px);align-items:start}
+@media(max-width:1280px){.studio{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+  .col-pick{grid-column:1/-1;order:2}.col-bowl{order:1;grid-column:1/-1}.col-order{order:3;grid-column:1/-1}}
+@media(max-width:760px){.studio{grid-template-columns:1fr}}
+
+.panel{border:2px solid rgba(255,255,255,.22);background:rgba(8,4,26,.72);padding:16px}
+.panel h2{font-family:var(--disp);font-size:15px;margin:0 0 4px;color:var(--gold);line-height:1.2}
+.panel .hint{font-family:var(--cond);text-transform:uppercase;letter-spacing:.2em;font-size:11px;color:rgba(255,255,255,.55);margin:0 0 12px}
+.grp{margin-bottom:22px}
+.grp:last-child{margin-bottom:0}
+.grp>legend,.grp>.lbl{font-family:var(--disp);font-size:12.5px;color:var(--cyan);letter-spacing:.02em;
+  display:flex;align-items:baseline;gap:8px;margin-bottom:9px;padding:0}
+.grp .cnt{font-family:var(--cond);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
+fieldset{border:0;margin:0;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font-family:var(--cond);font-weight:600;text-transform:uppercase;letter-spacing:.09em;font-size:12.5px;
+  border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.02);color:#eee2ff;padding:7px 10px;cursor:pointer;
+  transition:.13s;text-align:left;line-height:1.15;position:relative}
+.opt small{display:block;font-size:10.5px;letter-spacing:.14em;color:rgba(255,255,255,.5);margin-top:2px;font-weight:400}
+.opt:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+.opt[aria-pressed="true"]{background:var(--cyan);color:#04222e;border-color:var(--cyan);box-shadow:0 0 16px rgba(0,255,255,.5)}
+.opt[aria-pressed="true"] small{color:rgba(4,34,46,.72)}
+.opt.top[aria-pressed="true"]{background:var(--gold);color:#2a1802;border-color:var(--gold);box-shadow:0 0 16px rgba(255,201,60,.5)}
+.opt.top[aria-pressed="true"] small{color:rgba(42,24,2,.72)}
+.opt[disabled]{opacity:.3;cursor:not-allowed}
+.heatrow{display:flex;gap:6px;flex-wrap:wrap}
+.heatbtn{width:44px;height:44px;border:1.5px solid rgba(255,255,255,.28);background:transparent;cursor:pointer;
+  display:grid;place-items:center;transition:.13s}
+.heatbtn svg{width:20px;height:20px}
+.heatbtn:hover{border-color:var(--pink)}
+.heatbtn[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);box-shadow:0 0 16px rgba(255,46,136,.6)}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.act{font-family:var(--disp);font-size:12px;padding:10px 13px;cursor:pointer;border:2px solid var(--gold);
+  background:var(--gold);color:#22120a;transition:.14s}
+.act:hover{background:transparent;color:var(--gold)}
+.act.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.act.ghost:hover{border-color:var(--pink);color:var(--pink)}
+
+/* bowl stage */
+.stage{border:2px solid var(--pink);background:
+  radial-gradient(520px 320px at 50% 40%, rgba(255,46,136,.14), transparent 70%),rgba(6,3,22,.7);padding:10px 10px 18px;position:relative;overflow:hidden}
+.stage__lights{position:absolute;inset:0;pointer-events:none;opacity:.5}
+#bowlsvg{display:block;width:100%;height:auto;max-height:min(56vh,470px);margin:0 auto;position:relative;z-index:2}
+.bowlname{text-align:center;font-family:var(--disp);font-size:clamp(15px,2.6vw,22px);color:#fff;margin:2px 12px 0;
+  text-shadow:0 0 18px rgba(0,255,255,.6);min-height:1.2em;position:relative;z-index:3}
+.bowlname em{display:block;font-style:normal;font-family:var(--cond);font-size:.62em;letter-spacing:.28em;color:var(--gold);margin-top:6px}
+
+/* readouts */
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.ro{border:1.5px solid rgba(0,255,255,.4);padding:11px 12px;background:rgba(0,255,255,.05)}
+.ro span{font-family:var(--cond);text-transform:uppercase;letter-spacing:.24em;font-size:10.5px;color:var(--cyan);display:block}
+.ro b{font-family:var(--disp);font-size:clamp(19px,3.4vw,28px);color:#fff;display:block;margin-top:5px;line-height:1}
+.ro.gold{border-color:rgba(255,201,60,.5);background:rgba(255,201,60,.06)}
+.ro.gold span{color:var(--gold)}
+.spicebar{height:12px;border:1px solid rgba(255,255,255,.3);margin-top:9px;position:relative;overflow:hidden;background:rgba(255,255,255,.06)}
+.spicebar i{position:absolute;inset:0 auto 0 0;width:0;transition:width .45s cubic-bezier(.3,1.4,.5,1);
+  background:linear-gradient(90deg,#9dff3c,#ffc93c 45%,#ff2e88 78%,#ff0033)}
+.spicetxt{font-family:var(--cond);text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:#ffd3e7;margin-top:6px;display:block}
+
+/* verdict */
+.verdict{margin-top:14px;border:2px dashed var(--gold);background:rgba(255,201,60,.07);padding:14px;display:flex;gap:14px;align-items:flex-start}
+.verdict svg{flex:0 0 62px;width:62px;height:auto}
+.verdict__t{font-family:var(--cond);text-transform:uppercase;letter-spacing:.24em;font-size:11px;color:var(--gold);margin:0 0 5px}
+.verdict__b{font-family:var(--cond);font-size:clamp(16px,2.3vw,21px);line-height:1.35;color:#fff;margin:0;letter-spacing:.01em}
+.verdict.good{border-color:var(--lime);background:rgba(157,255,60,.08)}
+.verdict.good .verdict__t{color:var(--lime)}
+.verdict.bad{border-color:var(--pink);background:rgba(255,46,136,.1)}
+.verdict.bad .verdict__t{color:var(--pink)}
+.verdict.secret{border-color:var(--cyan);background:rgba(0,255,255,.1);animation:buzz .5s 2}
+@keyframes buzz{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.flash{animation:flashy .5s}
+@keyframes flashy{0%{opacity:.2}100%{opacity:1}}
+
+/* order list */
+.order{position:sticky;top:64px}
+.olist{list-style:none;margin:12px 0 0;padding:0;max-height:44vh;overflow:auto}
+.olist li{border-top:1px dashed rgba(255,255,255,.22);padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.olist li:first-child{border-top:0}
+.oname{font-family:var(--cond);font-size:14.5px;line-height:1.25;color:#fff;letter-spacing:.02em}
+.odesc{font-size:11px;color:rgba(255,255,255,.55);line-height:1.5;margin-top:3px;display:block}
+.oqty{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.oqty button{width:24px;height:24px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;
+  cursor:pointer;font-family:var(--disp);font-size:11px;line-height:1;display:grid;place-items:center}
+.oqty button:hover{background:var(--cyan);color:#042;border-color:var(--cyan)}
+.oqty b{font-family:var(--disp);font-size:13px;min-width:18px;text-align:center}
+.oprice{font-family:var(--disp);font-size:13px;color:var(--gold);text-align:right;margin-top:5px}
+.orm{background:none;border:0;color:rgba(255,255,255,.45);font-family:var(--cond);text-transform:uppercase;
+  letter-spacing:.14em;font-size:10.5px;cursor:pointer;padding:2px 0;margin-top:4px}
+.orm:hover{color:var(--pink)}
+.ototal{border-top:2px solid var(--gold);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:baseline}
+.ototal span{font-family:var(--cond);text-transform:uppercase;letter-spacing:.24em;font-size:11px;color:var(--gold)}
+.ototal b{font-family:var(--disp);font-size:26px;color:#fff}
+.oempty{font-family:var(--cond);font-size:14px;color:rgba(255,255,255,.5);line-height:1.5;border:1px dashed rgba(255,255,255,.25);padding:16px;margin-top:12px}
+.chit{margin-top:12px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--cyan)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--lime);color:#132600;
+  font-family:var(--disp);font-size:13px;padding:12px 18px;z-index:120;transition:transform .32s cubic-bezier(.2,1.3,.4,1);
+  box-shadow:5px 5px 0 rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+.unlocked{margin-top:12px;border:1.5px solid rgba(0,255,255,.4);padding:12px}
+.unlocked h3{font-family:var(--cond);text-transform:uppercase;letter-spacing:.24em;font-size:11px;color:var(--cyan);margin:0 0 8px}
+.unlocked ol{margin:0;padding-left:18px;font-family:var(--cond);font-size:13.5px;color:rgba(255,255,255,.55);line-height:1.6}
+.unlocked li.got{color:var(--lime)}
+.unlocked li.got b{color:#fff}
+
+/* svg content animation */
+.drop{animation:dropin .42s cubic-bezier(.25,1.5,.45,1) both}
+@keyframes dropin{from{transform:translateY(-46px) scale(.65);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.stamped{animation:stamp .5s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-24deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-13deg);opacity:.92}}
+#g-base,#g-protein,#g-tops g,#g-broth,#g-stamp{transform-box:fill-box;transform-origin:center}
+footer{border-top:2px solid rgba(0,255,255,.4);padding:26px clamp(12px,3vw,34px) 54px}
+.foot{max-width:1600px;margin:0 auto;font-family:var(--cond);letter-spacing:.16em;text-transform:uppercase;
+  font-size:12px;color:rgba(255,255,255,.55);line-height:1.9}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the configurator</a>
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brandmark" href="index.html">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2 L23 14 L18 14 L24 32 L9 16 L15 16 L11 2 Z" fill="#ffc93c" stroke="#ff2e88" stroke-width="1.6"/></svg>
+      <span><b>JALAN PETIR</b><span>Night Market</span></span>
+    </a>
+    <nav class="lanes" aria-label="Market sections">
+      <a href="index.html">Entrance</a>
+      <a href="stalls.html">Stalls</a>
+      <a href="build-a-bowl.html" aria-current="page">Build a Bowl</a>
+      <a href="map.html">Map</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="hdr">
+  <h1>BUILD A BOWL<em>Bikin Mangkuk Sendiri · Stall 03 window</em></h1>
+  <p>Auntie Rasmi will let you assemble your own — base, broth, protein, up to six toppings, and a heat level you will have to live with. She watches the whole time. She will say something.</p>
+</div>
+
+<div class="studio">
+
+  <!-- PICKERS -->
+  <div class="panel col-pick">
+    <h2>THE ORDER WINDOW</h2>
+    <p class="hint">Point at what you want · chit comes after</p>
+
+    <fieldset class="grp">
+      <legend class="lbl">1 · BASE <span class="cnt" id="c-base">choose one</span></legend>
+      <div class="opts" id="opts-base"></div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend class="lbl">2 · BROTH <span class="cnt" id="c-broth">choose one</span></legend>
+      <div class="opts" id="opts-broth"></div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend class="lbl">3 · PROTEIN <span class="cnt" id="c-protein">choose one</span></legend>
+      <div class="opts" id="opts-protein"></div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend class="lbl">4 · TOPPINGS <span class="cnt" id="c-tops">0 / 6</span></legend>
+      <div class="opts" id="opts-tops"></div>
+    </fieldset>
+
+    <fieldset class="grp">
+      <legend class="lbl">5 · HEAT <span class="cnt" id="c-heat">level 0</span></legend>
+      <div class="heatrow" id="opts-heat"></div>
+    </fieldset>
+
+    <div class="actionrow">
+      <button class="act" type="button" id="randomise">Surprise me</button>
+      <button class="act ghost" type="button" id="clearbowl">Clear the bowl</button>
+    </div>
+  </div>
+
+  <!-- BOWL -->
+  <div class="col-bowl">
+    <div class="stage">
+      <svg class="stage__lights" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 18 Q100 52 200 20 T400 26" fill="none" stroke="#3a2a63" stroke-width="2"/>
+        <g id="stagebulbs"></g>
+      </svg>
+      <svg id="bowlsvg" viewBox="0 0 420 360" role="img" aria-labelledby="bowldesc">
+        <title id="bowldesc">Live drawing of the bowl you are building</title>
+        <defs>
+          <clipPath id="bowlclip">
+            <ellipse cx="210" cy="146" rx="146" ry="33"/>
+            <path d="M64 146 C64 246 128 298 210 298 C292 298 356 246 356 146 Z"/>
+          </clipPath>
+          <linearGradient id="ceramic" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdf3e0"/><stop offset="1" stop-color="#cbb6a4"/>
+          </linearGradient>
+          <linearGradient id="ceramic2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#6f5f8f"/><stop offset=".5" stop-color="#efe2d4"/><stop offset="1" stop-color="#8a6f96"/>
+          </linearGradient>
+          <filter id="softglow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- table shadow -->
+        <ellipse cx="210" cy="308" rx="160" ry="20" fill="#000" opacity=".45"/>
+        <!-- steam -->
+        <g id="g-steam" opacity="0" filter="url(#softglow)"></g>
+        <!-- bowl body -->
+        <path d="M64 146 C64 246 128 300 210 300 C292 300 356 246 356 146 Z" fill="url(#ceramic2)"/>
+        <path d="M64 146 C64 246 128 300 210 300 C292 300 356 246 356 146 Z" fill="none" stroke="#2a1a45" stroke-width="3"/>
+        <!-- painted band -->
+        <path d="M78 200 C110 226 160 240 210 240 C260 240 310 226 342 200" fill="none" stroke="#ff2e88" stroke-width="5" opacity=".8"/>
+        <path d="M84 216 C114 240 162 252 210 252 C258 252 306 240 336 216" fill="none" stroke="#00ffff" stroke-width="2.4" opacity=".7" stroke-dasharray="7 7"/>
+        <!-- contents -->
+        <g clip-path="url(#bowlclip)">
+          <ellipse cx="210" cy="150" rx="144" ry="31" fill="#241338" id="emptyfloor"/>
+          <g id="g-broth"></g>
+          <g id="g-base"></g>
+          <g id="g-protein"></g>
+          <g id="g-tops"></g>
+          <g id="g-heatflecks"></g>
+        </g>
+        <!-- rim -->
+        <ellipse cx="210" cy="146" rx="146" ry="33" fill="none" stroke="#2a1a45" stroke-width="6"/>
+        <ellipse cx="210" cy="146" rx="146" ry="33" fill="none" stroke="url(#ceramic)" stroke-width="2.6"/>
+        <!-- chopsticks -->
+        <g transform="rotate(-16 300 140)">
+          <rect x="286" y="52" width="7" height="200" rx="3" fill="#c9945a" stroke="#2a1a45" stroke-width="2"/>
+          <rect x="300" y="46" width="7" height="204" rx="3" fill="#c9945a" stroke="#2a1a45" stroke-width="2"/>
+          <rect x="286" y="52" width="7" height="34" fill="#ff2e88"/>
+          <rect x="300" y="46" width="7" height="34" fill="#ff2e88"/>
+        </g>
+        <!-- stamp -->
+        <g id="g-stamp" opacity="0"></g>
+      </svg>
+      <div class="bowlname" id="bowlname">AN EMPTY BOWL<em>Mangkuk Kosong</em></div>
+    </div>
+
+    <div class="readouts">
+      <div class="ro gold"><span>Price</span><b id="ro-price">$0.00</b></div>
+      <div class="ro"><span>Estimate</span><b id="ro-cal">0 kcal</b></div>
+      <div class="ro" style="grid-column:span 2;min-width:0">
+        <span>Spice meter</span>
+        <div class="spicebar"><i id="ro-spice"></i></div>
+        <span class="spicetxt" id="ro-spicetxt">Nothing in it yet</span>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdict">
+      <svg viewBox="0 0 70 80" aria-hidden="true">
+        <path d="M12 78 C12 58 22 50 35 50 C48 50 58 58 58 78 Z" fill="#1c1038" stroke="#ffc93c" stroke-width="2"/>
+        <path d="M20 34 C20 18 27 10 35 10 C43 10 50 18 50 34 C50 46 44 52 35 52 C26 52 20 46 20 34 Z" fill="#f0d9c2" stroke="#2a1a45" stroke-width="2"/>
+        <path d="M17 26 C22 12 48 12 53 26 L53 20 C50 6 20 6 17 20 Z" fill="#2a1a45"/>
+        <path d="M14 22 H56 L58 14 H12 Z" fill="#ff2e88" stroke="#2a1a45" stroke-width="1.6"/>
+        <circle cx="28" cy="33" r="2.4" fill="#2a1a45"/><circle cx="43" cy="33" r="2.4" fill="#2a1a45"/>
+        <path id="chefmouth" d="M28 43 q7 4 14 0" fill="none" stroke="#2a1a45" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M23 60 h24" stroke="#00ffff" stroke-width="2"/>
+      </svg>
+      <div>
+        <p class="verdict__t" id="verdict-t">AUNTIE RASMI SAYS</p>
+        <p class="verdict__b" id="verdict-b">An empty bowl is still a bowl. Start with a base — nobody eats broth alone, not at my window.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER -->
+  <div class="panel col-order order">
+    <h2>YOUR ORDER</h2>
+    <p class="hint">Orange chit · pay at the end</p>
+    <button class="act" type="button" id="addbowl" style="width:100%">Add this bowl to the order</button>
+    <ul class="olist" id="olist"></ul>
+    <div class="oempty" id="oempty">Nothing on the chit yet. Build something and add it — you can order the same bowl twice, Rasmi will not judge you for that specifically.</div>
+    <div class="ototal"><span>Total to pay</span><b id="ototal">$0.00</b></div>
+    <button class="orm" type="button" id="clearorder" style="margin-top:8px">Tear up the chit</button>
+    <div class="chit" id="chitno">Chit &numero; PT-0000</div>
+
+    <div class="unlocked">
+      <h3>Combinations found</h3>
+      <ol id="secrets">
+        <li data-k="supper">???????? — <b>locked</b></li>
+        <li data-k="five">???????? — <b>locked</b></li>
+        <li data-k="storm">???????? — <b>locked</b></li>
+        <li data-k="marshal">???????? — <b>locked</b></li>
+      </ol>
+      <p style="font-family:var(--cond);font-size:12.5px;color:rgba(255,255,255,.5);margin:10px 0 0;line-height:1.5">
+        Four combinations get a stamp on the bowl. Nobody at the stall will tell you what they are.</p>
+    </div>
+  </div>
+</div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="foot">Stall 03 · Rasmi's Wok Corner · Lane 1 · The wok is not turned off, only turned down<br>
+  Build-your-own window opens 20:00 · last bowl when the noodle tray is bare</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var NS='http://www.w3.org/2000/svg';
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- DATA ---------------- */
+var BASES=[
+ {id:'kuey',n:'Rice noodle',sub:'Kuey Petir',price:4.5,cal:280,color:'#f6ecdc'},
+ {id:'mi',n:'Egg noodle',sub:'Mi Guntur',price:4.5,cal:320,color:'#f2c94c'},
+ {id:'rice',n:'Jasmine rice',sub:'Nasi Wangi',price:3.5,cal:250,color:'#fbf6ea'},
+ {id:'glass',n:'Glass noodle',sub:'Sohun Kaca',price:5.0,cal:190,color:'#dff6ff'},
+ {id:'congee',n:'Rice porridge',sub:'Bubur Lewat',price:3.0,cal:170,color:'#eee6d4'}
+];
+var BROTHS=[
+ {id:'anchovy',n:'Clear anchovy',sub:'Kuah Bening',price:2.5,cal:70,color:'#cfa74a',heat:0},
+ {id:'beef',n:'Nineteen-hour beef',sub:'Kuah Lembu',price:4.5,cal:180,color:'#7b3a1e',heat:1},
+ {id:'laksa',n:'Coconut laksa',sub:'Kuah Lemak',price:4.0,cal:340,color:'#e08a3c',heat:2},
+ {id:'tamarind',n:'Sour tamarind',sub:'Kuah Asam',price:3.0,cal:90,color:'#a8562f',heat:1},
+ {id:'dry',n:'Dry, chilli oil',sub:'Kering Pedas',price:2.0,cal:150,color:'#b71b3c',heat:3}
+];
+var PROTEINS=[
+ {id:'chicken',n:'Charcoal chicken',sub:'Ayam Bakar',price:5.0,cal:290},
+ {id:'ray',n:'Grilled stingray',sub:'Ikan Pari',price:7.5,cal:240},
+ {id:'tofu',n:'Thunderclap tofu',sub:'Tauhu Halilintar',price:3.5,cal:160},
+ {id:'beef',n:'Braised beef shin',sub:'Daging Reneh',price:7.0,cal:340},
+ {id:'prawn',n:'Husk-grilled prawn',sub:'Udang Bakar',price:8.0,cal:150},
+ {id:'century',n:'Century egg',sub:'Telur Hitam',price:2.5,cal:90}
+];
+var TOPS=[
+ {id:'shallot',n:'Crispy shallot',price:.75,cal:60,heat:0},
+ {id:'greenchilli',n:'Pickled green chilli',price:.75,cal:10,heat:2},
+ {id:'peanut',n:'Peanut crush',price:1.0,cal:110,heat:0},
+ {id:'egg',n:'Boiled egg',price:1.25,cal:78,heat:0},
+ {id:'fishcake',n:'Fish cake slices',price:1.5,cal:90,heat:0},
+ {id:'sprouts',n:'Bean sprouts',price:.5,cal:15,heat:0},
+ {id:'lime',n:'Lime wedge',price:.25,cal:5,heat:0},
+ {id:'anchovies',n:'Fried anchovies',price:1.25,cal:95,heat:0},
+ {id:'coriander',n:'Coriander',price:.5,cal:3,heat:0},
+ {id:'sambal',n:'Extra sambal',price:.75,cal:45,heat:3},
+ {id:'condensed',n:'Condensed milk',price:.5,cal:130,heat:0},
+ {id:'jelly',n:'Blue jelly cube',price:.5,cal:35,heat:0}
+];
+var TOPCOL={shallot:'#d99a3f',greenchilli:'#7ed957',peanut:'#c98f4e',egg:'#fdf6e3',fishcake:'#f3e2d0',
+ sprouts:'#e9f7d4',lime:'#b7e34a',anchovies:'#b0783f',coriander:'#3fbf5a',sambal:'#ff2e88',
+ condensed:'#fffdf5',jelly:'#3fd8ff'};
+
+/* ---------------- STATE ---------------- */
+var S={base:null,broth:null,protein:null,tops:[],heat:0};
+var order=[], chitCounter=1247, found={supper:false,five:false,storm:false,marshal:false};
+var lastSecret=null;
+
+/* ---------------- BUILD PICKERS ---------------- */
+function mkOpt(o,cls){
+  var b=document.createElement('button');
+  b.type='button'; b.className='opt'+(cls?' '+cls:''); b.setAttribute('aria-pressed','false');
+  b.dataset.id=o.id;
+  b.innerHTML=o.n+'<small>'+(o.sub?o.sub+' · ':'')+'$'+o.price.toFixed(2)+'</small>';
+  return b;
+}
+var elBase=document.getElementById('opts-base'), elBroth=document.getElementById('opts-broth'),
+    elProt=document.getElementById('opts-protein'), elTops=document.getElementById('opts-tops'),
+    elHeat=document.getElementById('opts-heat');
+BASES.forEach(function(o){elBase.appendChild(mkOpt(o));});
+BROTHS.forEach(function(o){elBroth.appendChild(mkOpt(o));});
+PROTEINS.forEach(function(o){elProt.appendChild(mkOpt(o));});
+TOPS.forEach(function(o){elTops.appendChild(mkOpt(o,'top'));});
+
+function chilliSVG(filled){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 c3 0 4 2 6 2 c-1 3 -4 3 -5 3 c1 6 -2 13 -8 13 c4 -3 6 -8 5 -13 c-2 0 -4 -2 -3 -5 c1 1 3 0 5 0 z" fill="'+(filled?'#fff':'none')+'" stroke="'+(filled?'#fff':'rgba(255,255,255,.55)')+'" stroke-width="1.6"/></svg>';
+}
+for(var h=0;h<=5;h++){
+  var hb=document.createElement('button');
+  hb.type='button'; hb.className='heatbtn'; hb.dataset.h=String(h);
+  hb.setAttribute('aria-pressed', h===0?'true':'false');
+  hb.setAttribute('aria-label','Heat level '+h);
+  hb.innerHTML = h===0 ? '<span style="font-family:var(--disp);font-size:12px">0</span>' : chilliSVG(false);
+  elHeat.appendChild(hb);
+}
+
+/* stage bulbs */
+(function(){
+  var g=document.getElementById('stagebulbs'), cols=['#ffc93c','#ff2e88','#00ffff','#9dff3c'];
+  for(var i=0;i<16;i++){
+    var x=12+i*25, y=18+Math.sin(i*.8)*13;
+    var c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','3.4');
+    c.setAttribute('fill',cols[i%4]);
+    if(!reduce){
+      var a=document.createElementNS(NS,'animate');
+      a.setAttribute('attributeName','opacity');a.setAttribute('values','.3;1;.4');
+      a.setAttribute('dur',(1.8+(i%4)*.5)+'s');a.setAttribute('repeatCount','indefinite');
+      c.appendChild(a);
+    }
+    g.appendChild(c);
+  }
+})();
+
+/* ---------------- DRAWING ---------------- */
+function el(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function clear(node){while(node.firstChild)node.removeChild(node.firstChild);}
+function animate(node){ if(reduce)return; node.classList.remove('drop'); void node.offsetWidth; node.classList.add('drop'); }
+
+function drawBroth(){
+  var g=document.getElementById('g-broth'); clear(g);
+  if(!S.broth) return;
+  var b=BROTHS.find(function(x){return x.id===S.broth;});
+  if(b.id==='dry'){
+    g.appendChild(el('ellipse',{cx:210,cy:168,rx:132,ry:28,fill:b.color,opacity:'.55'}));
+    for(var i=0;i<10;i++){
+      g.appendChild(el('circle',{cx:110+i*22+(i%3)*6,cy:160+(i%4)*8,r:3+(i%3),fill:'#ff2e88',opacity:'.8'}));
+    }
+  }else{
+    g.appendChild(el('ellipse',{cx:210,cy:160,rx:140,ry:30,fill:b.color,opacity:'.92'}));
+    g.appendChild(el('ellipse',{cx:210,cy:158,rx:120,ry:22,fill:'#fff',opacity:'.09'}));
+    g.appendChild(el('path',{d:'M100 168 q40 -12 82 0 t88 -4',fill:'none',stroke:'#fff',opacity:'.18','stroke-width':'3'}));
+    g.appendChild(el('rect',{x:'64',y:'166',width:'292',height:'140',fill:b.color,opacity:'.85'}));
+  }
+  animate(g);
+}
+function drawBase(){
+  var g=document.getElementById('g-base'); clear(g);
+  if(!S.base) return;
+  var b=BASES.find(function(x){return x.id===S.base;});
+  var i;
+  if(b.id==='rice'){
+    for(i=0;i<46;i++){
+      var rx=118+ (i*37)%180, ry=140+ ((i*23)%36);
+      g.appendChild(el('ellipse',{cx:rx,cy:ry,rx:'6.5',ry:'4',fill:b.color,stroke:'#c9bda3','stroke-width':'.8',
+        transform:'rotate('+((i*37)%180-90)+' '+rx+' '+ry+')'}));
+    }
+  }else if(b.id==='congee'){
+    g.appendChild(el('path',{d:'M92 156 q28 -18 62 -8 q30 -14 62 -2 q34 -12 64 4 q22 10 14 26 q-100 24 -204 0 q-8 -12 2 -20 z',fill:b.color,stroke:'#d6c9ae','stroke-width':'2'}));
+    g.appendChild(el('path',{d:'M130 158 q20 6 44 2 M200 166 q26 -6 48 2',fill:'none',stroke:'#d9ceb4','stroke-width':'2'}));
+  }else{
+    var strands = b.id==='glass' ? 12 : 14;
+    for(i=0;i<strands;i++){
+      var yy=132+i*3.4, off=(i%3)*10;
+      g.appendChild(el('path',{
+        d:'M'+(96+off)+' '+yy+' q26 '+(i%2?14:-12)+' 54 2 q28 14 56 -3 q26 -14 52 4',
+        fill:'none',stroke:b.color,'stroke-width':b.id==='glass'?'3':'5','stroke-linecap':'round',
+        opacity: b.id==='glass' ? '.62':'1'
+      }));
+    }
+  }
+  animate(g);
+}
+function drawProtein(){
+  var g=document.getElementById('g-protein'); clear(g);
+  if(!S.protein) return;
+  var p=S.protein, i;
+  if(p==='chicken'){
+    for(i=0;i<3;i++){
+      var x=150+i*46,y=134+(i%2)*10;
+      g.appendChild(el('rect',{x:x,y:y,width:'44',height:'26',rx:'9',fill:'#c47a33',stroke:'#6d3d12','stroke-width':'2',
+        transform:'rotate('+(i*13-13)+' '+(x+22)+' '+(y+13)+')'}));
+      g.appendChild(el('path',{d:'M'+(x+6)+' '+(y+7)+' h32 M'+(x+6)+' '+(y+16)+' h32',stroke:'#5b2f0c','stroke-width':'2.6',
+        transform:'rotate('+(i*13-13)+' '+(x+22)+' '+(y+13)+')'}));
+    }
+  }else if(p==='ray'){
+    g.appendChild(el('path',{d:'M120 156 L214 122 L300 158 L212 178 Z',fill:'#8e8b93',stroke:'#3b3a44','stroke-width':'2.4'}));
+    g.appendChild(el('path',{d:'M146 152 L268 146 M156 162 L262 158',stroke:'#4a4854','stroke-width':'2.6'}));
+    g.appendChild(el('path',{d:'M214 122 L226 108',stroke:'#3b3a44','stroke-width':'3'}));
+  }else if(p==='tofu'){
+    for(i=0;i<4;i++){
+      var tx=142+i*42, ty=132+(i%2)*16;
+      g.appendChild(el('rect',{x:tx,y:ty,width:'32',height:'30',rx:'3',fill:'#fbf3e2',stroke:'#c9b48c','stroke-width':'2',
+        transform:'rotate('+(i*11-16)+' '+(tx+16)+' '+(ty+15)+')'}));
+      g.appendChild(el('rect',{x:tx+5,y:ty+5,width:'22',height:'8',rx:'2',fill:'#e6d3ab',opacity:'.8',
+        transform:'rotate('+(i*11-16)+' '+(tx+16)+' '+(ty+15)+')'}));
+    }
+  }else if(p==='beef'){
+    for(i=0;i<3;i++){
+      var bx=152+i*44,by=136+(i%2)*12;
+      g.appendChild(el('ellipse',{cx:bx,cy:by,rx:'26',ry:'15',fill:'#6b2e1c',stroke:'#3b1608','stroke-width':'2'}));
+      g.appendChild(el('path',{d:'M'+(bx-16)+' '+by+' q16 -7 32 0',fill:'none',stroke:'#c9a08d','stroke-width':'2.4'}));
+    }
+  }else if(p==='prawn'){
+    for(i=0;i<3;i++){
+      var px=156+i*48, py=132+(i%2)*14;
+      g.appendChild(el('path',{d:'M'+px+' '+py+' q22 -14 34 4 q10 16 -8 22 q-16 5 -18 -8 q-2 -10 10 -12',
+        fill:'#ff8a7a',stroke:'#c04a3a','stroke-width':'2'}));
+      g.appendChild(el('path',{d:'M'+(px+30)+' '+(py+6)+' l12 -8',stroke:'#c04a3a','stroke-width':'2'}));
+    }
+  }else if(p==='century'){
+    for(i=0;i<4;i++){
+      var cx=148+i*40, cy=142+(i%2)*12;
+      g.appendChild(el('ellipse',{cx:cx,cy:cy,rx:'19',ry:'14',fill:'#2f3b2a',stroke:'#12180f','stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:cx,cy:cy,rx:'9',ry:'7',fill:'#5f6b40'}));
+    }
+  }
+  animate(g);
+}
+var SLOTS=[[112,140],[168,128],[228,126],[288,136],[142,168],[262,170]];
+function drawTops(){
+  var g=document.getElementById('g-tops');
+  clear(g);
+  S.tops.forEach(function(t,i){
+    var pos=SLOTS[i]||SLOTS[i%6], x=pos[0],y=pos[1],col=TOPCOL[t],k;
+    var grp=el('g',{});
+    if(t==='shallot'){ for(k=0;k<7;k++) grp.appendChild(el('path',{d:'M'+(x+k*5-14)+' '+(y+(k%3)*4)+' q6 -6 12 0 q-6 5 -12 0 z',fill:col,stroke:'#8a5a1c','stroke-width':'1'})); }
+    else if(t==='greenchilli'){ for(k=0;k<4;k++) grp.appendChild(el('ellipse',{cx:x+k*9-13,cy:y+(k%2)*7,rx:'7',ry:'4',fill:col,stroke:'#3d7a2a','stroke-width':'1.2'})); }
+    else if(t==='peanut'){ for(k=0;k<9;k++) grp.appendChild(el('circle',{cx:x+(k*7)%30-14,cy:y+((k*5)%14)-6,r:'3',fill:col})); }
+    else if(t==='egg'){ grp.appendChild(el('ellipse',{cx:x,cy:y,rx:'17',ry:'14',fill:col,stroke:'#d8c9a8','stroke-width':'1.6'}));
+      grp.appendChild(el('ellipse',{cx:x,cy:y,rx:'8',ry:'7',fill:'#f5b93c'})); }
+    else if(t==='fishcake'){ for(k=0;k<3;k++){ grp.appendChild(el('circle',{cx:x+k*11-11,cy:y+(k%2)*6,r:'8',fill:col,stroke:'#d8a5a5','stroke-width':'1.4'}));
+      grp.appendChild(el('path',{d:'M'+(x+k*11-16)+' '+(y+(k%2)*6)+' a5 5 0 0 1 10 0',fill:'none',stroke:'#e46a6a','stroke-width':'2'})); } }
+    else if(t==='sprouts'){ for(k=0;k<6;k++) grp.appendChild(el('path',{d:'M'+(x+k*6-16)+' '+(y+8)+' q4 -12 10 -14',fill:'none',stroke:col,'stroke-width':'2.6','stroke-linecap':'round'})); }
+    else if(t==='lime'){ grp.appendChild(el('path',{d:'M'+(x-14)+' '+y+' a14 14 0 0 1 28 0 z',fill:col,stroke:'#6f9c1c','stroke-width':'1.6'}));
+      grp.appendChild(el('path',{d:'M'+x+' '+y+' l0 -12 M'+x+' '+y+' l-10 -8 M'+x+' '+y+' l10 -8',stroke:'#e9ffb0','stroke-width':'1.4'})); }
+    else if(t==='anchovies'){ for(k=0;k<5;k++) grp.appendChild(el('path',{d:'M'+(x+k*8-16)+' '+(y+(k%2)*8)+' q8 -5 14 0 q-6 5 -14 0 z',fill:col,stroke:'#7a4c1c','stroke-width':'1'})); }
+    else if(t==='coriander'){ for(k=0;k<5;k++){ grp.appendChild(el('circle',{cx:x+(k*9)%26-13,cy:y+((k*7)%12)-6,r:'4.4',fill:col,opacity:'.92'})); } }
+    else if(t==='sambal'){ grp.appendChild(el('path',{d:'M'+(x-16)+' '+y+' q10 -14 20 -4 q12 -8 14 6 q-16 12 -34 -2 z',fill:col,stroke:'#a1114f','stroke-width':'1.6'})); }
+    else if(t==='condensed'){ grp.appendChild(el('path',{d:'M'+(x-20)+' '+(y+4)+' q14 -14 24 -2 q10 10 18 -2 q4 14 -10 18 q-20 6 -32 -6 z',fill:col,opacity:'.95',stroke:'#e3d9bd','stroke-width':'1.2'})); }
+    else if(t==='jelly'){ grp.appendChild(el('rect',{x:x-9,y:y-9,width:'18',height:'18',rx:'3',fill:col,opacity:'.85',stroke:'#0aa6cc','stroke-width':'1.6'}));
+      grp.appendChild(el('path',{d:'M'+(x-5)+' '+(y-5)+' h6',stroke:'#eaffff','stroke-width':'2'})); }
+    g.appendChild(grp);
+    if(!reduce && i===S.tops.length-1){ grp.classList.add('drop'); }
+  });
+}
+function drawHeat(){
+  var g=document.getElementById('g-heatflecks'); clear(g);
+  var n=S.heat*7;
+  for(var i=0;i<n;i++){
+    var x=90+((i*53)%240), y=126+((i*37)%56);
+    g.appendChild(el('circle',{cx:x,cy:y,r:(1.6+(i%3)*.9).toFixed(1),fill:i%3?'#ff2e88':'#ff5a1f',opacity:'.9'}));
+  }
+  if(S.heat>=4){
+    for(var j=0;j<4;j++) g.appendChild(el('path',{d:'M'+(120+j*56)+' 140 q8 -10 16 0 q-8 8 -16 0 z',fill:'#ff2033',opacity:'.8'}));
+  }
+  if(n && !reduce){ g.classList.remove('drop'); void g.offsetWidth; g.classList.add('drop'); }
+}
+function drawSteam(){
+  var g=document.getElementById('g-steam'); clear(g);
+  var hot = S.broth && S.broth!=='dry';
+  var strength = (hot?1:0.35) + S.heat*0.16;
+  if(!S.base && !S.broth && !S.protein){ g.setAttribute('opacity','0'); return; }
+  g.setAttribute('opacity', String(Math.min(.85,.28+strength*.4)));
+  for(var i=0;i<4;i++){
+    var x=140+i*46;
+    var p=el('path',{d:'M'+x+' 128 q-14 -26 2 -44 q16 -18 0 -40',fill:'none',
+      stroke:(S.heat>=4?'#ff8fb8':'#dff6ff'),'stroke-width':'3.4','stroke-linecap':'round',opacity:'.6'});
+    if(!reduce){
+      var a=el('animateTransform',{attributeName:'transform',type:'translate',
+        values:'0 6; 0 -8; 0 6',dur:(3+i*.6)+'s',repeatCount:'indefinite'});
+      p.appendChild(a);
+      var o=el('animate',{attributeName:'opacity',values:'.15;.65;.15',dur:(3+i*.6)+'s',repeatCount:'indefinite'});
+      p.appendChild(o);
+    }
+    g.appendChild(p);
+  }
+}
+function drawStamp(txt){
+  var g=document.getElementById('g-stamp'); clear(g);
+  if(!txt){ g.setAttribute('opacity','0'); return; }
+  g.setAttribute('opacity','.92');
+  g.setAttribute('transform','translate(322,262) rotate(-13)');
+  g.appendChild(el('circle',{cx:0,cy:0,r:'52',fill:'none',stroke:'#ff2e88','stroke-width':'4'}));
+  g.appendChild(el('circle',{cx:0,cy:0,r:'43',fill:'none',stroke:'#ff2e88','stroke-width':'1.6','stroke-dasharray':'4 4'}));
+  var lines=txt.split('|');
+  lines.forEach(function(l,i){
+    var t=el('text',{x:0,y:(-6+i*15),'text-anchor':'middle','font-family':'Bungee, sans-serif',
+      'font-size': l.length>10?'9':'11', fill:'#ff2e88'});
+    t.textContent=l; g.appendChild(t);
+  });
+  var t2=el('text',{x:0,y:34,'text-anchor':'middle','font-family':'Barlow Condensed, sans-serif','font-size':'9',
+    'letter-spacing':'2',fill:'#ff2e88'}); t2.textContent='JALAN PETIR'; g.appendChild(t2);
+  if(!reduce){ g.classList.remove('stamped'); void g.offsetWidth; g.classList.add('stamped'); }
+}
+
+/* ---------------- VERDICT LOGIC ---------------- */
+function has(t){ return S.tops.indexOf(t)>-1; }
+function secretCheck(){
+  if(S.base==='congee' && S.broth==='beef' && S.protein==='century' && S.heat<=1 && has('coriander') && has('shallot'))
+    return {k:'supper',name:'THE 03:00',stamp:'SUPPER|WINDOW',line:'You built the Supper Window bowl. That is what the taxi drivers order at three in the morning and they did not tell you either. Half price after 01:00. Sit anywhere.'};
+  if(S.base==='mi' && S.broth==='dry' && S.heat===5 && has('greenchilli') && has('sambal'))
+    return {k:'five',name:'THE FIVE FINGERS',stamp:'LEVEL 5|NO REFUND',line:'Five fingers. You held up five fingers. Behind the Shed does this and they make you sign nothing, which is the frightening part. Water is two dollars and I am not sorry.'};
+  if(S.broth==='laksa' && S.protein==='prawn' && has('lime') && has('jelly'))
+    return {k:'storm',name:'STORM BOWL',stamp:'ICE HOUSE|CO-SIGN',line:'Lemak, prawn, lime, and the blue cube from the ice house. Wei walked over, looked in the bowl, and nodded once. In thirty-eight years I have seen that twice.'};
+  if(S.base==='rice' && S.broth==='anchovy' && S.protein==='chicken' && has('shallot') && has('egg') && S.heat===2)
+    return {k:'marshal',name:"THE MARSHAL'S RATION",stamp:'GATE|MARSHAL',line:'That is exactly what the gate marshals eat before the lights go on. Rice, clear broth, charcoal chicken, shallot, one egg, heat two. Never varies. Never has.'};
+  return null;
+}
+function verdictFor(){
+  var v={mood:'',t:'AUNTIE RASMI SAYS',b:''};
+  var sec=secretCheck();
+  if(sec){
+    v.mood='secret'; v.t='SHE STOPS WIPING THE COUNTER'; v.b=sec.line; v.secret=sec; return v;
+  }
+  if(!S.base && !S.broth && !S.protein && !S.tops.length){
+    v.b='An empty bowl is still a bowl. Start with a base — nobody eats broth alone, not at my window.'; return v;
+  }
+  if(!S.base){ v.b='No base. You want me to hand you a cup of soup and call it dinner? Pick a base first.'; return v; }
+  /* clashes */
+  if(has('condensed') && S.broth && S.broth!=='dry' && S.broth!=='anchovy'){
+    v.mood='bad'; v.t='SHE PUTS THE LADLE DOWN'; v.b='Condensed milk. In beef broth. In front of me. Lane 3 is forty steps that way and they will take your money for that with a smile.'; return v;
+  }
+  if(has('jelly') && (S.broth==='beef'||S.broth==='anchovy') && !has('lime')){
+    v.mood='bad'; v.t='SHE SQUINTS'; v.b='A blue jelly cube bobbing in nineteen-hour beef broth. Bo simmered that pot overnight. Bo is standing right there. Look at Bo.'; return v;
+  }
+  if(has('condensed') && has('sambal')){
+    v.mood='bad'; v.t='SHE ASKS A QUESTION'; v.b='Sweet milk and extra sambal in one bowl. Are you eating this, or are you settling something with someone?'; return v;
+  }
+  if(S.heat>=4 && (has('condensed')||has('jelly'))){
+    v.mood='bad'; v.t='SHE SHAKES HER HEAD'; v.b='Heat '+S.heat+' and then something sweet on top to fix it. That is not a fix, that is two problems sharing a bowl.'; return v;
+  }
+  if(S.protein==='ray' && S.broth==='laksa'){
+    v.mood='bad'; v.t='SHE DISAGREES'; v.b='Stingray in coconut laksa. The char is the whole point of that fish and you have just drowned it in cream. Mei would have words.'; return v;
+  }
+  if(S.protein==='century' && S.broth==='laksa'){
+    v.mood='bad'; v.t='SHE WINCES'; v.b='Century egg in lemak. Two strong opinions in one bowl, neither of them backing down. Try it with the porridge instead.'; return v;
+  }
+  if(S.tops.length===6 && S.heat>=4){
+    v.mood='bad'; v.t='SHE COUNTS THE TOPPINGS'; v.b='Six toppings and heat '+S.heat+'. You will taste chilli, chilli, and the memory of a lime. Take two things off.'; return v;
+  }
+  /* classics */
+  if(S.base==='kuey' && S.broth==='anchovy' && has('anchovies') && has('sprouts')){
+    v.mood='good'; v.t='SHE APPROVES'; v.b='Rice noodle, clear anchovy, fried anchovy on top, sprouts. That is the bowl the market was built on. Eat it before the noodle goes soft.'; return v;
+  }
+  if(S.broth==='laksa' && S.protein==='prawn' && has('sprouts')){
+    v.mood='good'; v.t='SHE APPROVES'; v.b='Lemak, prawn, sprouts. Correct. Squeeze something sour over it and do not let anyone talk to you while you eat.'; return v;
+  }
+  if(S.broth==='dry' && S.base==='mi' && S.heat>=3 && has('shallot')){
+    v.mood='good'; v.t='SHE NODS ONCE'; v.b='Dry egg noodle, chilli oil, heat '+S.heat+', shallot on top. That is Lane 1 food. You have been here before, I think.'; return v;
+  }
+  if(S.base==='congee' && S.protein==='century' && has('coriander')){
+    v.mood='good'; v.t='SHE SOFTENS'; v.b='Porridge and century egg with coriander. Somebody taught you that. Whoever it was, tell them the pot at Stall 15 is still going.'; return v;
+  }
+  if(S.broth==='tamarind' && has('lime') && S.protein==='ray'){
+    v.mood='good'; v.t='SHE APPROVES'; v.b='Asam and grilled ray with lime. Sour on char. That is the Lane 5 way and Mei will pretend not to notice you ordered it.'; return v;
+  }
+  /* generic states */
+  if(!S.broth){ v.b='Base but no broth. Dry is a broth too, technically — pick something or it will just sit there being noodles.'; return v; }
+  if(!S.protein){ v.b='Broth and base and nothing to chew. Tofu is three fifty and it will make a noise. Live a little.'; return v; }
+  if(S.tops.length===0){ v.b='No toppings at all. Very pure. Very boring. At least take the shallot, it costs seventy-five cents and it does most of the work.'; return v; }
+  if(S.heat===0 && S.tops.length>=3){ v.b='All that on top and no chilli anywhere. Fine. It is your mouth. The sambal is right here if you change your mind.'; return v; }
+  if(S.heat===5){ v.mood='bad'; v.t='SHE WARNS YOU'; v.b='Heat five. I will make it. I will also put a jug of barley water next to it without being asked, and you will thank me by 21:15.'; return v; }
+  v.b='Reasonable bowl. Not a story, but reasonable. '+(S.tops.length<3?'Room for another topping if you want one.':'Balanced enough that I have nothing rude to say.');
+  return v;
+}
+
+/* ---------------- COMPUTE + RENDER ---------------- */
+function priceOf(){
+  var p=0;
+  if(S.base) p+=BASES.find(function(x){return x.id===S.base;}).price;
+  if(S.broth) p+=BROTHS.find(function(x){return x.id===S.broth;}).price;
+  if(S.protein) p+=PROTEINS.find(function(x){return x.id===S.protein;}).price;
+  S.tops.forEach(function(t){ p+=TOPS.find(function(x){return x.id===t;}).price; });
+  if(S.heat>=4) p+=0.5;
+  return p;
+}
+function calOf(){
+  var c=0;
+  if(S.base) c+=BASES.find(function(x){return x.id===S.base;}).cal;
+  if(S.broth) c+=BROTHS.find(function(x){return x.id===S.broth;}).cal;
+  if(S.protein) c+=PROTEINS.find(function(x){return x.id===S.protein;}).cal;
+  S.tops.forEach(function(t){ c+=TOPS.find(function(x){return x.id===t;}).cal; });
+  return c;
+}
+function spiceOf(){
+  var s=S.heat*13;
+  if(S.broth) s+=BROTHS.find(function(x){return x.id===S.broth;}).heat*8;
+  S.tops.forEach(function(t){ s+=TOPS.find(function(x){return x.id===t;}).heat*7; });
+  return Math.min(100,s);
+}
+var SPICEWORDS=[[0,'Nothing in it yet'],[1,'Gentle. Nobody sweats.'],[20,'A warm hum at the back'],[40,'Now we are talking'],
+  [58,'You will notice this tomorrow'],[74,'Barley water advised'],[88,'Rasmi is watching you'],[97,'Signed for. No refunds.']];
+function spiceWord(v){
+  var w=SPICEWORDS[0][1];
+  for(var i=0;i<SPICEWORDS.length;i++){ if(v>=SPICEWORDS[i][0]) w=SPICEWORDS[i][1]; }
+  if(v===0 && (S.base||S.broth)) return 'No chilli at all. Brave.';
+  return w;
+}
+function bowlName(){
+  if(!S.base && !S.broth && !S.protein) return ['AN EMPTY BOWL','Mangkuk Kosong'];
+  var sec=secretCheck();
+  if(sec) return [sec.name,'Rahsia · unlocked'];
+  var b=S.base?BASES.find(function(x){return x.id===S.base;}):null;
+  var br=S.broth?BROTHS.find(function(x){return x.id===S.broth;}):null;
+  var pr=S.protein?PROTEINS.find(function(x){return x.id===S.protein;}):null;
+  var parts=[];
+  if(pr) parts.push(pr.n.toUpperCase());
+  if(b) parts.push(b.n.toUpperCase());
+  var head = parts.join(' · ') || 'HALF A BOWL';
+  var sub = [br?br.sub:'', S.heat?('Heat '+S.heat):'No heat', S.tops.length+' top'+(S.tops.length===1?'':'s')].filter(Boolean).join(' · ');
+  return [head, sub];
+}
+function shortDesc(){
+  var bits=[];
+  if(S.base) bits.push(BASES.find(function(x){return x.id===S.base;}).n);
+  if(S.broth) bits.push(BROTHS.find(function(x){return x.id===S.broth;}).n);
+  if(S.protein) bits.push(PROTEINS.find(function(x){return x.id===S.protein;}).n);
+  if(S.tops.length) bits.push(S.tops.map(function(t){return TOPS.find(function(x){return x.id===t;}).n;}).join(', '));
+  bits.push('heat '+S.heat);
+  return bits.join(' · ');
+}
+function num(el,to,fmt){
+  var cur=parseFloat(el.dataset.v||'0');
+  if(reduce||cur===to){ el.dataset.v=to; el.textContent=fmt(to); return; }
+  var steps=10,i=0;
+  clearInterval(el._t);
+  el._t=setInterval(function(){ i++; var v=cur+(to-cur)*(i/steps); el.textContent=fmt(v); if(i>=steps){clearInterval(el._t);el.dataset.v=to;el.textContent=fmt(to);} },28);
+}
+function render(){
+  document.getElementById('c-tops').textContent=S.tops.length+' / 6';
+  document.getElementById('c-heat').textContent='level '+S.heat;
+  document.getElementById('c-base').textContent = S.base? BASES.find(function(x){return x.id===S.base;}).sub : 'choose one';
+  document.getElementById('c-broth').textContent = S.broth? BROTHS.find(function(x){return x.id===S.broth;}).sub : 'choose one';
+  document.getElementById('c-protein').textContent = S.protein? PROTEINS.find(function(x){return x.id===S.protein;}).sub : 'choose one';
+
+  var p=priceOf(), c=calOf(), sp=spiceOf();
+  num(document.getElementById('ro-price'),p,function(v){return '$'+v.toFixed(2);});
+  num(document.getElementById('ro-cal'),c,function(v){return Math.round(v)+' kcal';});
+  document.getElementById('ro-spice').style.width=sp+'%';
+  document.getElementById('ro-spicetxt').textContent=spiceWord(sp);
+
+  var nm=bowlName();
+  document.getElementById('bowlname').innerHTML=nm[0]+'<em>'+nm[1]+'</em>';
+
+  var v=verdictFor();
+  var vd=document.getElementById('verdict');
+  vd.className='verdict'+(v.mood?' '+v.mood:'');
+  document.getElementById('verdict-t').textContent=v.t;
+  var vb=document.getElementById('verdict-b');
+  vb.textContent=v.b; vb.classList.remove('flash'); void vb.offsetWidth; if(!reduce) vb.classList.add('flash');
+  var mouth=document.getElementById('chefmouth');
+  mouth.setAttribute('d', v.mood==='good'||v.mood==='secret' ? 'M27 41 q8 8 16 0' : (v.mood==='bad'?'M27 46 q8 -7 16 0':'M28 43 q7 4 14 0'));
+
+  /* secret unlock */
+  if(v.secret){
+    drawStamp(v.secret.stamp);
+    if(!found[v.secret.k]){
+      found[v.secret.k]=true;
+      var li=document.querySelector('#secrets li[data-k="'+v.secret.k+'"]');
+      li.className='got'; li.innerHTML=v.secret.name+' — <b>found</b>';
+      toast('COMBINATION FOUND · '+v.secret.name);
+    }
+    lastSecret=v.secret.k;
+  }else{
+    drawStamp(null); lastSecret=null;
+  }
+  drawHeat(); drawSteam();
+}
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },2600);
+}
+
+/* ---------------- INTERACTION ---------------- */
+function single(container,key,drawFn){
+  container.addEventListener('click',function(e){
+    var b=e.target.closest('.opt'); if(!b) return;
+    var id=b.dataset.id;
+    if(S[key]===id){ S[key]=null; b.setAttribute('aria-pressed','false'); }
+    else{
+      S[key]=id;
+      Array.prototype.forEach.call(container.querySelectorAll('.opt'),function(o){o.setAttribute('aria-pressed', o===b?'true':'false');});
+    }
+    drawFn(); render();
+  });
+}
+single(elBase,'base',drawBase);
+single(elBroth,'broth',drawBroth);
+single(elProt,'protein',drawProtein);
+
+elTops.addEventListener('click',function(e){
+  var b=e.target.closest('.opt'); if(!b) return;
+  var id=b.dataset.id, i=S.tops.indexOf(id);
+  if(i>-1){ S.tops.splice(i,1); b.setAttribute('aria-pressed','false'); }
+  else{
+    if(S.tops.length>=6){ toast('SIX TOPPINGS IS THE LIMIT · TAKE ONE OFF'); return; }
+    S.tops.push(id); b.setAttribute('aria-pressed','true');
+  }
+  syncTopDisabled(); drawTops(); render();
+});
+function syncTopDisabled(){
+  Array.prototype.forEach.call(elTops.querySelectorAll('.opt'),function(o){
+    var on=o.getAttribute('aria-pressed')==='true';
+    o.disabled = (!on && S.tops.length>=6);
+  });
+}
+elHeat.addEventListener('click',function(e){
+  var b=e.target.closest('.heatbtn'); if(!b) return;
+  S.heat=parseInt(b.dataset.h,10);
+  Array.prototype.forEach.call(elHeat.querySelectorAll('.heatbtn'),function(o,i){
+    o.setAttribute('aria-pressed', parseInt(o.dataset.h,10)===S.heat ? 'true':'false');
+    if(i>0) o.innerHTML=chilliSVG(i<=S.heat);
+  });
+  render();
+});
+
+document.getElementById('randomise').addEventListener('click',function(){
+  var pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+  S.base=pick(BASES).id; S.broth=pick(BROTHS).id; S.protein=pick(PROTEINS).id;
+  S.heat=Math.floor(Math.random()*6);
+  var pool=TOPS.slice(); S.tops=[];
+  var n=2+Math.floor(Math.random()*4);
+  for(var i=0;i<n;i++){ S.tops.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id); }
+  syncUI(); drawBroth(); drawBase(); drawProtein(); drawTops(); render();
+  toast('RASMI PICKED FOR YOU · GOOD LUCK');
+});
+document.getElementById('clearbowl').addEventListener('click',function(){
+  S={base:null,broth:null,protein:null,tops:[],heat:0};
+  syncUI(); drawBroth(); drawBase(); drawProtein(); drawTops(); render();
+});
+function syncUI(){
+  Array.prototype.forEach.call(elBase.querySelectorAll('.opt'),function(o){o.setAttribute('aria-pressed',o.dataset.id===S.base?'true':'false');});
+  Array.prototype.forEach.call(elBroth.querySelectorAll('.opt'),function(o){o.setAttribute('aria-pressed',o.dataset.id===S.broth?'true':'false');});
+  Array.prototype.forEach.call(elProt.querySelectorAll('.opt'),function(o){o.setAttribute('aria-pressed',o.dataset.id===S.protein?'true':'false');});
+  Array.prototype.forEach.call(elTops.querySelectorAll('.opt'),function(o){o.setAttribute('aria-pressed',S.tops.indexOf(o.dataset.id)>-1?'true':'false');});
+  syncTopDisabled();
+  Array.prototype.forEach.call(elHeat.querySelectorAll('.heatbtn'),function(o,i){
+    o.setAttribute('aria-pressed', parseInt(o.dataset.h,10)===S.heat?'true':'false');
+    if(i>0) o.innerHTML=chilliSVG(i<=S.heat);
+  });
+}
+
+/* ---------------- ORDER LIST ---------------- */
+function renderOrder(){
+  var ul=document.getElementById('olist'); clear(ul);
+  var total=0;
+  order.forEach(function(o,idx){
+    total+=o.price*o.qty;
+    var li=document.createElement('li');
+    li.innerHTML='<div><div class="oname">'+o.name+'</div><span class="odesc">'+o.desc+'</span>'+
+      '<button class="orm" type="button" data-rm="'+idx+'">Remove</button></div>'+
+      '<div><div class="oqty"><button type="button" data-dec="'+idx+'" aria-label="One fewer '+o.name+'">−</button>'+
+      '<b>'+o.qty+'</b><button type="button" data-inc="'+idx+'" aria-label="One more '+o.name+'">+</button></div>'+
+      '<div class="oprice">$'+(o.price*o.qty).toFixed(2)+'</div></div>';
+    ul.appendChild(li);
+  });
+  document.getElementById('oempty').style.display = order.length ? 'none':'block';
+  document.getElementById('ototal').textContent='$'+total.toFixed(2);
+  document.getElementById('chitno').textContent='Chit № PT-'+String(chitCounter).padStart(4,'0')+
+    (order.length? ' · '+order.reduce(function(a,b){return a+b.qty;},0)+' bowls':'');
+}
+document.getElementById('addbowl').addEventListener('click',function(){
+  if(!S.base){ toast('NO BASE, NO BOWL · PICK ONE FIRST'); return; }
+  var nm=bowlName()[0], desc=shortDesc(), price=priceOf();
+  var same=order.find(function(o){return o.desc===desc;});
+  if(same){ same.qty++; toast('ANOTHER ONE ON THE CHIT · ×'+same.qty); }
+  else{ order.push({name:nm,desc:desc,price:price,qty:1}); chitCounter++; toast('ON THE CHIT · '+nm); }
+  renderOrder();
+});
+document.getElementById('olist').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.inc!==undefined){ order[+b.dataset.inc].qty++; }
+  else if(b.dataset.dec!==undefined){ var i=+b.dataset.dec; order[i].qty--; if(order[i].qty<=0) order.splice(i,1); }
+  else if(b.dataset.rm!==undefined){ order.splice(+b.dataset.rm,1); }
+  renderOrder();
+});
+document.getElementById('clearorder').addEventListener('click',function(){
+  if(!order.length){ toast('THE CHIT IS ALREADY EMPTY'); return; }
+  order=[]; renderOrder(); toast('CHIT TORN UP · START AGAIN');
+});
+
+/* keyboard: R randomise, X clear */
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+  if(e.key==='r'||e.key==='R') document.getElementById('randomise').click();
+  if(e.key==='x'||e.key==='X') document.getElementById('clearbowl').click();
+});
+
+renderOrder(); render(); drawSteam();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rolls — The Serapeum Project</title>
+<meta name="description" content="A catalogue of twenty works of antiquity, extant and lost, with a papyrus reader that unrolls horizontally in narrow columns.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papyrus:#ded1b4; --papyrus-deep:#cdbb95; --papyrus-pale:#e8dec6;
+  --limestone:#efe9dc; --limestone-2:#e4ddcc;
+  --ink:#241d15; --ink-soft:#584a38; --ink-faint:#8a7c66;
+  --egypt:#1f4e79; --tyrian:#5d2e46; --ochre:#a3402c;
+  --bronze:#9c7a44; --bronze-lt:#c4a26b;
+  --rule:rgba(36,29,21,.20); --rule-hard:rgba(36,29,21,.45);
+  --disp:'Cinzel',Georgia,'Times New Roman',serif;
+  --text:'Gentium Book Plus','Cormorant Garamond',Georgia,serif;
+  --alt:'Cormorant Garamond',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --gut:clamp(16px,3.4vw,54px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--limestone);color:var(--ink);font-family:var(--text);
+  font-size:17px;line-height:1.62;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:400;opacity:.28;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E")}
+::selection{background:var(--tyrian);color:#f4efe4}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--limestone-2)}
+::-webkit-scrollbar-thumb{background:var(--bronze);border:3px solid var(--limestone-2)}
+::-webkit-scrollbar-thumb:hover{background:var(--ochre)}
+:focus-visible{outline:2px solid var(--egypt);outline-offset:3px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:500;background:var(--ink);color:var(--limestone);padding:10px 16px;font-family:var(--disp)}
+.gr{font-family:var(--text)}
+
+/* chrome */
+.masthead{position:sticky;top:0;z-index:120;background:rgba(239,233,220,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.masthead-in{max-width:1560px;margin:0 auto;padding:11px var(--gut) 9px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.sigil{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;flex:0 0 auto}
+.sigil b{font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.30em;text-transform:uppercase}
+.sigil i{font-style:normal;font-size:12px;color:var(--ink-faint);letter-spacing:.12em}
+.nav{margin-left:auto;display:flex;gap:clamp(10px,2vw,30px);flex-wrap:wrap}
+.nav a{font-family:var(--disp);font-size:11px;letter-spacing:.24em;text-transform:uppercase;text-decoration:none;color:var(--ink-soft);padding:6px 0;position:relative;transition:color .3s}
+.nav a::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:var(--ochre);transition:right .45s cubic-bezier(.16,.84,.44,1)}
+.nav a:hover{color:var(--ink)} .nav a:hover::after{right:0}
+.nav a[aria-current="page"]{color:var(--ochre)} .nav a[aria-current="page"]::after{right:0}
+
+.foot{background:var(--ink);color:#cfc3ab;padding:clamp(40px,6vw,74px) var(--gut) 34px}
+.foot-in{max-width:1560px;margin:0 auto;display:grid;gap:34px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.foot h4{font-family:var(--disp);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--bronze-lt);margin:0 0 12px}
+.foot p{margin:0 0 10px;font-size:14.5px;line-height:1.7;color:#b6a98f}
+.foot a{color:#cfc3ab;text-decoration:none;border-bottom:1px solid rgba(196,162,107,.35)}
+.foot a:hover{color:#f0e7d4}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14.5px}
+.colophon{max-width:1560px;margin:38px auto 0;padding-top:20px;border-top:1px solid rgba(196,162,107,.24);
+  display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#8d8067}
+
+/* ══ PAGE HEAD: ledger strip ═════════════════════════════════════════ */
+.ledger{
+  border-bottom:1px solid var(--rule-hard);
+  background:var(--papyrus);
+  background-image:repeating-linear-gradient(90deg,rgba(120,95,55,.055) 0 1px,transparent 1px 4px),
+                   repeating-linear-gradient(0deg,rgba(120,95,55,.04) 0 1px,transparent 1px 7px);
+}
+.ledger-in{max-width:1560px;margin:0 auto;padding:clamp(26px,4vw,54px) var(--gut) clamp(20px,3vw,36px);
+  display:grid;gap:clamp(16px,3vw,44px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end}
+.ledger h1{font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.10em;
+  font-size:clamp(2rem,6.6vw,5rem);line-height:.96;margin:0}
+.ledger .sub{font-family:var(--text);color:var(--egypt);letter-spacing:.2em;font-size:clamp(15px,2.2vw,23px);margin:14px 0 0}
+.ledger p.lede{margin:0;color:var(--ink-soft);font-size:16px;line-height:1.7;max-width:52ch}
+.ledger .statline{margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);display:flex;gap:18px;flex-wrap:wrap}
+
+/* ══ TOOLBAR ═════════════════════════════════════════════════════════ */
+.toolbar{position:sticky;top:48px;z-index:110;background:rgba(239,233,220,.97);
+  border-bottom:1px solid var(--rule);backdrop-filter:blur(6px)}
+.toolbar-in{max-width:1560px;margin:0 auto;padding:12px var(--gut);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.search{position:relative;flex:1 1 240px;min-width:200px}
+.search input{width:100%;font-family:var(--text);font-size:15px;padding:9px 12px 9px 34px;
+  background:transparent;border:1px solid var(--rule-hard);color:var(--ink);border-radius:0}
+.search input::placeholder{color:var(--ink-faint);font-style:italic}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink-faint)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--disp);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  padding:8px 12px;border:1px solid var(--rule-hard);background:transparent;color:var(--ink-soft);cursor:pointer;transition:.28s}
+.chip:hover{background:var(--papyrus-pale)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--limestone);border-color:var(--ink)}
+select.subj{font-family:var(--disp);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  padding:8px 10px;border:1px solid var(--rule-hard);background:transparent;color:var(--ink-soft);cursor:pointer}
+.count{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-faint);white-space:nowrap}
+
+/* ══ INDEX ═══════════════════════════════════════════════════════════ */
+.indexwrap{max-width:1560px;margin:0 auto;padding:0 var(--gut) clamp(50px,7vw,110px)}
+.scrollx{overflow-x:auto}
+.idxhead,.row{
+  display:grid;
+  grid-template-columns:118px minmax(210px,2.1fr) minmax(140px,1.1fr) 84px minmax(104px,.9fr) 66px 118px 78px;
+  gap:14px;align-items:baseline;min-width:1020px;
+}
+.idxhead{padding:16px 10px 10px;border-bottom:1px solid var(--rule-hard);position:sticky;top:105px;background:var(--limestone);z-index:60}
+.idxhead span{font-family:var(--disp);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint)}
+.row{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rule);
+  padding:15px 10px;cursor:pointer;font:inherit;color:inherit;position:relative;transition:background .3s}
+.row:hover,.row:focus-visible{background:var(--papyrus-pale)}
+.row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ochre);transform:scaleY(0);transform-origin:top;transition:transform .4s cubic-bezier(.16,.84,.44,1)}
+.row:hover::before,.row:focus-visible::before{transform:scaleY(1)}
+.row .mk{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ochre)}
+.row .ti{font-family:var(--alt);font-size:20px;font-weight:500;line-height:1.2;display:block}
+.row .tg{font-size:13.5px;color:var(--egypt);letter-spacing:.05em;display:block;margin-top:2px}
+.row .au{font-size:15px;color:var(--ink-soft)}
+.row .dt,.row .ln{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.row .sj,.row .lg{font-size:13px;color:var(--ink-soft);letter-spacing:.03em}
+.pill{font-family:var(--disp);font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;border:1px solid currentColor;white-space:nowrap;display:inline-block}
+.st-Extant{color:#1f5c3a}.st-Fragmentary{color:var(--bronze)}
+.st-Lost{color:var(--ochre)}.st-Attested{color:var(--tyrian)}
+.row.hidden{display:none}
+.empty{padding:60px 10px;text-align:center;color:var(--ink-faint);font-style:italic;display:none}
+.empty.on{display:block}
+
+/* fade-up rows */
+.row{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,.84,.44,1),background .3s}
+.row.in{opacity:1;transform:none}
+
+/* ══ THE READER ══════════════════════════════════════════════════════ */
+.reader{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;
+  background:var(--papyrus);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(116,90,50,.075) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(0deg,rgba(116,90,50,.05) 0 1px,transparent 1px 6px),
+    radial-gradient(140% 80% at 20% 0%,rgba(255,251,240,.55),transparent 60%);
+  transform:translateY(100%);visibility:hidden;
+  transition:transform .85s cubic-bezier(.16,.84,.44,1),visibility 0s linear .85s}
+.reader.open{transform:none;visibility:visible;transition:transform .85s cubic-bezier(.16,.84,.44,1),visibility 0s}
+.rhead{display:flex;gap:18px;align-items:flex-start;padding:16px var(--gut) 13px;
+  border-bottom:1px solid var(--rule-hard);flex-wrap:wrap}
+.rhead .ttl{min-width:0;flex:1 1 300px}
+.rhead h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.09em;
+  font-size:clamp(1.05rem,2.6vw,1.85rem);margin:0;line-height:1.1}
+.rhead .gk{color:var(--egypt);font-size:15px;letter-spacing:.1em;margin-top:4px}
+.rhead .meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-top:7px;display:flex;gap:14px;flex-wrap:wrap}
+.rctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbtn{font-family:var(--disp);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;padding:8px 11px;
+  border:1px solid var(--rule-hard);background:transparent;color:var(--ink-soft);cursor:pointer;transition:.28s}
+.tbtn:hover{background:rgba(255,250,238,.6)}
+.tbtn[aria-pressed="true"]{background:var(--egypt);color:#f0e7d4;border-color:var(--egypt)}
+.tbtn.close{border-color:var(--ochre);color:var(--ochre)}
+.tbtn.close:hover{background:var(--ochre);color:#f4efe4}
+
+.stage{flex:1;overflow-x:auto;overflow-y:hidden;cursor:grab;position:relative;scrollbar-width:thin}
+.stage.dragging{cursor:grabbing}
+.stage::-webkit-scrollbar{height:9px}
+.roll{display:flex;align-items:stretch;height:100%;padding:0 0}
+.spindle{flex:0 0 auto;width:96px;display:flex;align-items:center;justify-content:center;position:sticky}
+.spindle svg{overflow:visible}
+.pcol{
+  flex:0 0 auto;width:clamp(200px,25vw,258px);padding:26px 20px 92px;position:relative;
+  border-right:1px dashed rgba(116,90,50,.28);
+}
+.pcol .cn{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ochre);margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:baseline}
+.pcol .cn em{font-family:var(--text);font-style:normal;color:var(--egypt);font-size:13px;letter-spacing:.1em}
+.pcol .body{font-family:var(--text);font-size:15.2px;line-height:1.68;text-align:justify;hyphens:auto;color:#2c231a;
+  max-height:calc(100% - 40px);overflow:hidden}
+.pcol.continua .body{text-transform:uppercase;letter-spacing:.02em;word-spacing:-.06em;text-align:left;
+  font-size:14px;line-height:1.9;hyphens:none;word-break:break-word}
+.lac{color:var(--ochre);font-family:var(--mono);font-size:.82em;letter-spacing:.04em;white-space:nowrap}
+.lac.big{display:block;text-align:center;margin:.7em 0;font-size:.76em;color:var(--tyrian)}
+.scholion{
+  position:absolute;left:16px;right:16px;bottom:14px;border-top:1px solid rgba(116,90,50,.4);padding-top:8px;
+  font-size:12.4px;line-height:1.5;color:var(--ink-soft);opacity:0;transform:translateY(6px);
+  transition:opacity .45s,transform .45s;pointer-events:none}
+.scholion .sg{color:var(--egypt);display:block;font-size:12.8px}
+.scholion::before{content:"schol.";font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ochre);display:block;margin-bottom:3px}
+.roll.scholia .scholion{opacity:1;transform:none}
+.roll.scholia .pcol .body{max-height:calc(100% - 150px)}
+.agraphon{flex:0 0 auto;width:clamp(150px,20vw,210px);display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:20px;color:var(--tyrian);font-style:italic;font-size:14px;line-height:1.5;
+  background:repeating-linear-gradient(135deg,rgba(93,46,70,.06) 0 6px,transparent 6px 13px)}
+
+.rfoot{border-top:1px solid var(--rule-hard);padding:11px var(--gut);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gauge{flex:1 1 240px;height:8px;background:rgba(116,90,50,.22);position:relative;min-width:160px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--egypt);width:0%;transition:width .12s linear}
+.rfoot .read{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+.hint{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+
+/* essay strip below index */
+.note{background:var(--limestone-2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.note-in{max-width:1560px;margin:0 auto;padding:clamp(36px,5vw,74px) var(--gut);
+  display:grid;gap:clamp(22px,4vw,56px);grid-template-columns:minmax(0,210px) minmax(0,1fr)}
+.note h2{font-family:var(--disp);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--ochre);margin:0}
+.note .cols2{column-count:2;column-gap:clamp(24px,3.4vw,48px);column-rule:1px solid var(--rule)}
+.note p{margin:0 0 1.05em;font-size:16px;line-height:1.74;text-align:justify;hyphens:auto}
+.note p .hang{display:block;color:var(--egypt);font-size:13.5px;letter-spacing:.08em}
+@media(max-width:900px){.note-in{grid-template-columns:1fr}.note .cols2{column-count:1}}
+@media(max-width:820px){
+  .ledger-in{grid-template-columns:1fr}
+  .toolbar{top:0}
+  .idxhead{top:0}
+  .nav{width:100%;margin-left:0;gap:14px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .row{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <a class="sigil" href="./index.html" aria-label="The Serapeum Project, home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="14" fill="none" stroke="#9c7a44" stroke-width="1"/>
+        <circle cx="15" cy="15" r="11" fill="none" stroke="#9c7a44" stroke-width=".5" opacity=".6"/>
+        <path d="M9 8h12M9 22h12" stroke="#a3402c" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M11.5 8v14M15 8v14M18.5 8v14" stroke="#1f4e79" stroke-width=".9"/>
+      </svg>
+      <span><b>Serapeum</b><br><i class="gr">τὸ Σεραπεῖον</i></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html">Propylaeum</a>
+      <a href="./scrolls.html" aria-current="page">The Rolls</a>
+      <a href="./scholars.html">Scholars</a>
+      <a href="./halls.html">The Fabric</a>
+      <a href="./catalogue.html">Pinakes</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="ledger">
+  <div class="ledger-in">
+    <div>
+      <h1>The Rolls</h1>
+      <p class="sub gr">τὰ βιβλία τῆς μεγάλης βιβλιοθήκης</p>
+    </div>
+    <div>
+      <p class="lede">Twenty works held, lost, or merely reported. Select any entry to open the
+        roll: the text unrolls to the right in narrow columns, as it was written. Drag it open with
+        the pointer, or use the arrow keys.</p>
+      <div class="statline">
+        <span>20 entries</span><span>4 conditions</span><span>13 subjects</span><span>est. 41 900 lines</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toolbar">
+  <div class="toolbar-in">
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+        <circle cx="6.5" cy="6.5" r="4.6" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M10 10l4 4" stroke="currentColor" stroke-width="1.2"/></svg>
+      <span class="skip">Search the catalogue</span>
+      <input id="q" type="search" placeholder="Search titles, authors, subjects, shelf marks…" autocomplete="off">
+    </label>
+    <div class="chips" role="group" aria-label="Filter by condition">
+      <button class="chip" data-st="all" aria-pressed="true">All</button>
+      <button class="chip" data-st="Extant" aria-pressed="false">Extant</button>
+      <button class="chip" data-st="Fragmentary" aria-pressed="false">Fragmentary</button>
+      <button class="chip" data-st="Lost" aria-pressed="false">Lost</button>
+      <button class="chip" data-st="Attested" aria-pressed="false">Attested only</button>
+    </div>
+    <label class="skip" for="subj">Filter by subject</label>
+    <select class="subj" id="subj"><option value="all">All subjects</option></select>
+    <span class="count" id="count">20 of 20 rolls</span>
+  </div>
+</div>
+
+<section class="indexwrap" aria-label="Catalogue of works">
+  <div class="scrollx">
+    <div class="idxhead" role="row" aria-hidden="true">
+      <span>Shelf mark</span><span>Title</span><span>Author</span><span>Date</span>
+      <span>Subject</span><span>Lang.</span><span>Condition</span><span>Lines</span>
+    </div>
+    <div id="rows"></div>
+  </div>
+  <p class="empty" id="empty">No roll answers to that description. The shelf is bare.</p>
+</section>
+
+<section class="note" aria-labelledby="noteh">
+  <div class="note-in">
+    <h2 id="noteh">On Reading a Roll</h2>
+    <div class="cols2">
+      <p>A book roll is not a book. It is a strip of glued papyrus sheets, seven to ten metres long
+        and about twenty-five centimetres high, written on one side only in columns some six
+        centimetres wide with a finger's width between them. You hold it in both hands, unrolling
+        with the right and rolling up with the left, and you read a column at a time.</p>
+      <p><span class="hang gr">σελίδες — the columns</span>
+        The narrow column is not decoration. It is the width the eye can take without the hands
+        moving, and it is why ancient prose has the rhythm it has: sentences built to land inside a
+        column, paragraphs marked by a stroke in the margin rather than by indentation.</p>
+      <p>Word division was not used. Text ran as an unbroken chain of capitals — scriptio continua —
+        and the reader supplied the gaps aloud. Reading was a performance before it was a private
+        act. The toggle in the reader restores this: it is startling how much slower you become.</p>
+      <p><span class="hang gr">σχόλια — the marginal notes</span>
+        Scholia are the accumulated marginal commentary of the Alexandrian critics: a variant
+        reading, a note that Zenodotus athetised a line, a gloss on a rare word. They are frequently
+        the only surviving trace of a lost commentary, and occasionally the only surviving trace of
+        a lost poem.</p>
+      <p>Where the papyrus has failed, the reader shows a bracketed gap. Short losses are marked
+        <span class="lac">[ … ]</span> inline; longer ones are given as an estimate of the missing
+        lines. These estimates come from column geometry: if a column carried thirty-eight lines and
+        two columns are gone, seventy-six lines are gone with them.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═════ THE PAPYRUS READER ═════ -->
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle" aria-hidden="true">
+  <div class="rhead">
+    <div class="ttl">
+      <h2 id="rTitle">—</h2>
+      <div class="gk gr" id="rGreek">—</div>
+      <div class="meta" id="rMeta"></div>
+    </div>
+    <div class="rctl">
+      <button class="tbtn" id="btnSch" aria-pressed="false">Scholia</button>
+      <button class="tbtn" id="btnCon" aria-pressed="false">Scriptio continua</button>
+      <button class="tbtn" id="btnRw">⟲ Rewind</button>
+      <button class="tbtn close" id="btnX">Close ✕</button>
+    </div>
+  </div>
+  <div class="stage" id="stage" tabindex="0" aria-label="Papyrus roll. Drag or use arrow keys to unroll.">
+    <div class="roll" id="roll"></div>
+  </div>
+  <div class="rfoot">
+    <svg width="46" height="30" viewBox="0 0 46 30" aria-hidden="true">
+      <circle id="spL" cx="14" cy="15" r="12" fill="none" stroke="#5d2e46" stroke-width="1.4"/>
+      <circle cx="14" cy="15" r="2.2" fill="#5d2e46"/>
+      <circle id="spR" cx="34" cy="15" r="4" fill="none" stroke="#1f4e79" stroke-width="1.4"/>
+      <circle cx="34" cy="15" r="2.2" fill="#1f4e79"/>
+    </svg>
+    <div class="gauge" aria-hidden="true"><i id="gfill"></i></div>
+    <span class="read" id="rRead">col. Α / Α</span>
+    <span class="hint">Drag to unroll · ← → keys · Esc closes</span>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <h4>The Serapeum Project</h4>
+      <p>A digital reconstruction of the Alexandrian library and its catalogue, maintained as a
+        working reference apparatus rather than a monument.</p>
+      <p class="gr" style="color:#c4a26b">ψυχῆς ἰατρεῖον — the healing place of the soul</p>
+    </div>
+    <div>
+      <h4>Wings</h4>
+      <ul>
+        <li><a href="./index.html">Propylaeum</a></li>
+        <li><a href="./scrolls.html">The Rolls — catalogue &amp; reader</a></li>
+        <li><a href="./scholars.html">Scholars — tenure &amp; lineage</a></li>
+        <li><a href="./halls.html">The Fabric — plan &amp; section</a></li>
+        <li><a href="./catalogue.html">Pinakes — the tables</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Conventions</h4>
+      <p>Shelf marks follow the form <span style="font-family:var(--mono)">CLASS · ROLL · NIDUS</span>.
+        Bracketed gaps <span style="font-family:var(--mono)">[ … ]</span> mark lacunae. Dates BC
+        unless marked AD. Line counts marked <span style="font-family:var(--mono)">†</span> are reconstructed.</p>
+    </div>
+  </div>
+  <div class="colophon"><span>WING I · THE ROLLS</span><span>20 ENTRIES · REVISED MMXXVI</span></div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═══════════ THE CATALOGUE ═══════════ */
+var W = [
+{mk:"POE·02·N14",t:"Poetics, Book II",g:"Περὶ ποιητικῆς β",a:"Aristotle",d:"c. 335",sj:"Poetics",lg:"Greek",st:"Lost",ln:"1 240†",
+ cols:[
+ "On comedy, as promised in the first book. Comedy is an imitation of persons worse than the average — worse not in every vice, but in that species of the ugly which is the ridiculous.",
+ "The ridiculous is a fault and a deformity which is neither painful nor destructive. The comic mask, for instance, is distorted and ugly, [ … ] but it does not cause pain.",
+ "[ 24 lines wanting ]The parts of comedy are six, as of tragedy: plot, character, thought, [ … ], song, and spectacle. Its plots are made of two kinds of the laughable, that of speech and that of action.",
+ "[ 38 lines wanting ]Comedy purges the soul through pleasure and laughter as tragedy purges it through pity and fear, and this is the proportion [ … ]",
+ "[ column wholly lost ]"],
+ sch:[{c:0,gr:"τὸ γελοῖον· ἁμάρτημά τι καὶ αἶσχος ἀνώδυνον",en:"The ridiculous: a fault and an ugliness that does not hurt. The definition survives in the Tractatus Coislinianus, which may descend from this book."},
+      {c:3,gr:"κάθαρσις",en:"Whether Aristotle extended catharsis to comedy is the whole quarrel. This clause, if it stood here, would settle it."}],
+ note:"Known from the promise at Poetics 1449b and from the Tractatus Coislinianus, a tenth-century AD Greek summary that appears to preserve its scheme."},
+
+{mk:"LYR·01·N03",t:"Book 1 of the Odes",g:"Μελῶν α",a:"Sappho of Eresos",d:"c. 600",sj:"Lyric",lg:"Aeolic Greek",st:"Fragmentary",ln:"1 320",
+ cols:[
+ "Deathless Aphrodite of the spangled throne, daughter of Zeus, weaver of wiles, I beg you: do not with sorrows and with griefs break down my spirit, lady —",
+ "but come here, if ever before you heard my voice from afar and, leaving your father's golden house, you came, having yoked your chariot.",
+ "Some say a host of horsemen is the fairest thing on the black earth, and some say foot-soldiers, and some say ships; but I say it is [ … ] whatever one loves.",
+ "[ 14 lines wanting ]He seems to me equal to the gods, that man who sits opposite you and hears you close by speaking sweetly [ … ] and laughing desire —",
+ "that, I swear, sets the heart in my breast fluttering. For when I look at you a moment, then to speak is beyond me [ … ] my tongue has snapped,",
+ "a thin fire has run beneath my skin, my eyes see nothing, my ears drum, sweat pours down me, and trembling seizes me whole. I am greener than grass; I seem to myself little short of dying.",
+ "[ 41 lines wanting ]The moon has set, and the Pleiades. It is the middle of the night. The hour passes. And I lie down alone."],
+ sch:[{c:2,gr:"ὄττω τις ἔραται",en:"'Whatever one loves.' The priamel turns here: the poem rejects the epic catalogue of splendours for the private judgement of the lover."},
+      {c:5,gr:"χλωροτέρα δὲ ποίας",en:"'Greener than grass.' χλωρός is the green of new growth and of terror alike; the ancients did not separate the two."}],
+ note:"Alexandrian edition in nine books arranged by metre. Book 1 held the Sapphic stanzas — some 1 320 lines. About 5 per cent survives, chiefly on papyrus."},
+
+{mk:"GEO·13·N22",t:"Elements",g:"Στοιχεῖα",a:"Euclid of Alexandria",d:"c. 300",sj:"Geometry",lg:"Greek",st:"Extant",ln:"12 640",
+ cols:[
+ "Definitions. A point is that which has no part. A line is breadth-less length. The extremities of a line are points. A straight line is a line which lies evenly with the points on itself.",
+ "A surface is that which has length and breadth only. A plane surface is a surface which lies evenly with the straight lines on itself. A plane angle is the inclination to one another of two lines in a plane which meet.",
+ "Postulates. Let it be granted: to draw a straight line from any point to any point; to produce a finite straight line continuously in a straight line; to describe a circle with any centre and distance.",
+ "That all right angles are equal to one another. And that, if a straight line falling on two straight lines makes the interior angles on the same side less than two right angles, the two straight lines, if produced indefinitely, meet on that side.",
+ "Common notions. Things which are equal to the same thing are also equal to one another. If equals be added to equals, the wholes are equal. The whole is greater than the part.",
+ "Proposition I. On a given finite straight line to construct an equilateral triangle. Let AB be the given straight line. With centre A and distance AB let the circle BCD be described.",
+ "Again, with centre B and distance BA let the circle ACE be described; and from the point C, in which the circles cut one another, let the straight lines CA, CB be joined. Being what it was required to do."],
+ sch:[{c:3,gr:"τὸ πέμπτον αἴτημα",en:"The fifth postulate. Ptolemy, Proclus and a thousand years of geometers tried to prove it from the other four. It cannot be done, and that failure is a whole geometry."},
+      {c:6,gr:"ὅπερ ἔδει ποιῆσαι",en:"'Which was to be done.' The formula that closes a construction, as ὅπερ ἔδει δεῖξαι closes a proof."}],
+ note:"Transmitted complete through Theon of Alexandria's recension and, independently, through Vatican gr. 190. The most copied secular text in history."},
+
+{mk:"HIS·07·N11",t:"Geography, in three books",g:"Γεωγραφικά",a:"Eratosthenes of Cyrene",d:"c. 220",sj:"Geography",lg:"Greek",st:"Lost",ln:"2 900†",
+ cols:[
+ "The earth is a sphere, and its circumference may be measured. At Syene, on the day of the summer solstice, the gnomon casts no shadow at noon and the sun is seen in the bottom of a well.",
+ "At Alexandria, on that same day and hour, the gnomon casts a shadow subtending one fiftieth part of a circle. The distance between the cities is five thousand stades. [ … ]",
+ "Therefore the whole circuit is fifty times five thousand, that is two hundred and fifty thousand stades; which for the convenience of division into sixty parts I set at two hundred and fifty-two thousand.",
+ "[ 55 lines wanting ]Against Homer as a geographer. One must not seek the places of Odysseus' wandering; you will find them when you find the cobbler who stitched the bag of the winds.",
+ "[ 30 lines wanting ]The inhabited world is longer than it is broad, and shaped like a chlamys. I divide it by a line drawn through the Pillars, Rhodes, and the Taurus, [ … ] and by a second at right angles.",
+ "[ column wholly lost ]"],
+ sch:[{c:2,gr:"σταδίων μυριάδες κε",en:"250 000 stades. At 157.5 m to the stade this is 39 375 km — within 2 per cent of the true polar circumference. The agreement may be partly luck; the method is not."},
+      {c:3,gr:"τὸν σκυτέα",en:"'The cobbler.' Strabo preserves the jibe and is scandalised by it. Eratosthenes is the first man on record to say that Homer is not a map."}],
+ note:"Known almost entirely through Strabo, who quotes to disagree. Eratosthenes' figure for the earth's circumference is the single most famous measurement of antiquity."},
+
+{mk:"HIS·02·N09",t:"Babyloniaca, in three books",g:"Βαβυλωνιακά",a:"Berossus of Babylon",d:"c. 281",sj:"History",lg:"Greek, from Akkadian",st:"Attested",ln:"3 400†",
+ cols:[
+ "In the first year there appeared from the Erythraean Sea, at the place bordering on Babylonia, a creature named Oannes, having the whole body of a fish, and beneath the fish's head another head, and feet like a man's.",
+ "This creature passed the day among men taking no food, and gave them insight into letters and sciences and every kind of art; and from that time nothing further has been discovered. [ … ]",
+ "[ 62 lines wanting ]There were ten kings before the flood, and the sum of their reigns was one hundred and twenty saroi, that is four hundred and thirty-two thousand years.",
+ "[ 90 lines wanting ]Nabopolassar, hearing that the satrap set over Egypt and the regions of Coele-Syria had revolted, sent his son Nebuchadnezzar with an army against him.",
+ "[ column wholly lost ]"],
+ sch:[{c:0,gr:"Ὠάννης",en:"Oannes: the apkallu of Mesopotamian tradition, a sage sent from the waters. Berossus is our only Greek witness, and he wrote to explain his country to its conquerors."},
+      {c:2,gr:"σάροι ρκ",en:"120 saroi. The sar is 3 600 years. The antediluvian king-list is genuinely Sumerian; Berossus transmitted it faithfully into a language that could not believe it."}],
+ note:"A priest of Bel writing for Antiochus I. Survives only through Alexander Polyhistor, quoted by Josephus, quoted by Eusebius, surviving in Armenian."},
+
+{mk:"HIS·03·N09",t:"Aegyptiaca, in three books",g:"Αἰγυπτιακά",a:"Manetho of Sebennytus",d:"c. 280",sj:"History",lg:"Greek, from Egyptian",st:"Fragmentary",ln:"3 100†",
+ cols:[
+ "The first dynasty, of eight kings. Menes of This reigned sixty-two years. He led the army across the frontier and won great glory. He was carried off by a hippopotamus.",
+ "Athothis his son, fifty-seven years. He built the palace at Memphis, and being a physician he composed anatomical books. [ … ]",
+ "[ 48 lines wanting ]The third dynasty, of nine kings of Memphis. Tosorthros, twenty-nine years. In his reign lived Imouthes, who because of his medical skill has the reputation of Asclepius among the Egyptians, and who invented building with hewn stone.",
+ "[ 71 lines wanting ]The fifteenth dynasty were shepherd kings. There were six foreign kings from Phoenicia, who seized Memphis. [ … ] their race was called Hyksos, that is, shepherd-kings.",
+ "The eighteenth dynasty. Amosis, twenty-five years four months. [ … ] Amenophis, thirty-one years. This is the king who was reputed to be Memnon and the speaking stone.",
+ "[ column wholly lost ]"],
+ sch:[{c:2,gr:"Ἰμούθης",en:"Imhotep, architect of the Step Pyramid, deified as a healer. Manetho's note is the earliest surviving statement that he invented ashlar masonry."},
+      {c:3,gr:"Ὑκσώς",en:"Manetho's etymology (hyk 'king', sos 'shepherd') is wrong but consequential: it gave Josephus his argument and Europe its idea of the Hyksos."}],
+ note:"The skeleton of Egyptian chronology. Every dynasty number in every museum label descends from this lost book, through the epitomes of Africanus and Eusebius."},
+
+{mk:"HIS·05·N10",t:"Persica, in twenty-three books",g:"Περσικά",a:"Ctesias of Cnidus",d:"c. 390",sj:"History",lg:"Greek",st:"Attested",ln:"11 800†",
+ cols:[
+ "Ctesias says that he himself was present at these events, being physician to Artaxerxes, and that he wrote from the royal parchments, in which the Persians keep their ancient history according to a law.",
+ "[ 44 lines wanting ]Concerning Ninus and Semiramis, and how she built Babylon; and of the manner of her death, that she was changed into a dove and flew away.",
+ "[ 120 lines wanting ]Of the battle at Cunaxa, and how Cyrus was struck, and the king wounded; and Ctesias says that he tended the wound himself, and this is not what Xenophon says. [ … ]",
+ "[ 60 lines wanting ]In India there is a beast called the martichora, having a man's face, three rows of teeth, and a tail that shoots stings; and Ctesias says he saw it.",
+ "[ column wholly lost ]"],
+ sch:[{c:0,gr:"βασιλικαὶ διφθέραι",en:"'Royal parchments.' Ctesias claims archival access. Modern scholarship has moved from calling this a lie to calling it an oral court tradition heard and half-understood."},
+      {c:3,gr:"μαρτιχόρας",en:"The manticore. Photius reports it deadpan; Aristotle repeats it; Pliny copies Aristotle; it survives into every mediaeval bestiary in Europe."}],
+ note:"Read in the ninth century AD by the patriarch Photius, who summarised it in his Bibliotheca and judged the author a fabulist. That summary is now the work."},
+
+{mk:"AST·04·N19",t:"On the Displacement of the Solsticial and Equinoctial Points",g:"Περὶ τῆς μεταπτώσεως τῶν τροπικῶν καὶ ἰσημερινῶν σημείων",a:"Hipparchus of Nicaea",d:"c. 130",sj:"Astronomy",lg:"Greek",st:"Lost",ln:"1 550†",
+ cols:[
+ "Comparing my own observation of the autumn equinox with that recorded by Timocharis at Alexandria one hundred and sixty-two years before, I find the star Spica to stand at eight degrees before the equinoctial point, where he found it at six.",
+ "[ 18 lines wanting ]Whence it follows that the equinoctial points move backward along the ecliptic, and that the movement is not less than one degree in a hundred years. [ … ]",
+ "The length of the tropical year is therefore less than three hundred and sixty-five and a quarter days by about one three-hundredth part of a day, and the sidereal year is longer than the tropical.",
+ "[ 88 lines wanting ]I have set down the positions of eight hundred and fifty fixed stars in longitude and latitude, that those who come after may test whether the whole sphere shifts together or only the zodiac.",
+ "[ column wholly lost ]"],
+ sch:[{c:1,gr:"προήγησις τῶν ἰσημεριῶν",en:"The precession of the equinoxes. The true rate is one degree in about 72 years; Hipparchus gives a lower bound, correctly hedged."},
+      {c:3,gr:"ωνʹ ἀστέρες",en:"850 stars. Ptolemy's catalogue in Almagest VII–VIII gives 1 022 and is widely suspected of resting on this lost list."}],
+ note:"Cited at length by Ptolemy, who calls Hipparchus a lover of truth. Only the Commentary on Aratus survives of Hipparchus' whole output."},
+
+{mk:"MIS·01·N01",t:"Tables of Those Eminent in Every Branch of Learning",g:"Πίνακες τῶν ἐν πάσῃ παιδείᾳ διαλαμψάντων καὶ ὧν συνέγραψαν",a:"Callimachus of Cyrene",d:"c. 245",sj:"Bibliography",lg:"Greek",st:"Lost",ln:"14 000†",
+ cols:[
+ "Of the writers of tragedy. Aeschylus son of Euphorion, of Eleusis; taught first in the seventieth Olympiad; wrote plays to the number of seventy-three, of which the titles follow in order of the alphabet.",
+ "[ 32 lines wanting ]Agamemnon, beginning: 'I ask the gods release from these my labours' — three thousand seven hundred and ninety-six lines. [ … ] Amymone, a satyr play, lines not counted.",
+ "[ 140 lines wanting ]Of the writers on medicine. Herophilus of Chalcedon; of On Anatomy, four books; of On the Eyes, one book; the beginnings and the number of lines as given below.",
+ "[ 96 lines wanting ]Of miscellaneous writings, which are not to be assigned to any of the foregoing classes: on cookery, on the flooding of the Nile, on the making of cheeses, on the names of fishes month by month.",
+ "[ column wholly lost ]"],
+ sch:[{c:1,gr:"στίχοι ͵γψϞϚ",en:"3 796 lines. The stichometric total is a control against theft and abridgement — a copyist was paid by the line, and a buyer could check."},
+      {c:3,gr:"παντοδαπά",en:"Miscellany. Every classification scheme ends in a drawer marked 'other'. Callimachus' drawer contained the cheese book."}],
+ note:"One hundred and twenty rolls: the first library catalogue, the first bibliography, and the ancestor of every shelf list since. Not one roll survives."},
+
+{mk:"EPI·02·N06",t:"Argonautica, in four books",g:"Ἀργοναυτικά",a:"Apollonius of Rhodes",d:"c. 250",sj:"Epic",lg:"Greek",st:"Extant",ln:"5 835",
+ cols:[
+ "Beginning with you, Phoebus, I shall recall the famous deeds of men born long ago, who through the mouth of Pontus and between the Cyanean rocks drove the well-benched Argo after the golden fleece.",
+ "For Pelias heard an oracle, that a bitter fate awaited him — to be slain at the prompting of the man whom he should see coming from the people with but one sandal.",
+ "And not long after, in accordance with that true report, Jason crossed the streams of wintry Anaurus on foot, and saved one sandal from the mud, but the other he left in the depths, held back by the flood.",
+ "Now Medea's heart fell back within her breast; and as a sunbeam quivers upon the walls of a house, flung up from water freshly poured in a cauldron, and darts here and there with the swift eddy —",
+ "so the girl's heart quivered in her breast. And the tears of pity flowed from her eyes, and inwardly her pain wore her away, smouldering through her frame and about the fine nerves and up to the lowest nape of the neck,",
+ "where the ache sinks deepest, whenever the tireless Loves send down their shafts of anguish. And now she thought she would give him the drugs; and now she would not, but would die herself; and now she would neither die nor give them,",
+ "but would bear her woe in quiet as she was. Then sitting down she wavered, and said: 'Poor wretch, must I be tossed this way and that in misery? On every side my heart is helpless.'"],
+ sch:[{c:3,gr:"ἠελίου ὥς τις",en:"The simile of light reflected from water onto a ceiling. Virgil takes it for Aeneid VIII; it is the most imitated four lines Apollonius wrote."},
+      {c:6,gr:"δειλὴ ἐγώ",en:"'Poor wretch.' The interior monologue of a young woman in love is Apollonius' invention as a device, and the direct ancestor of Dido."}],
+ note:"Complete in some fifty manuscripts. Its author quarrelled with Callimachus over whether long poems were permissible, and then wrote one."},
+
+{mk:"AST·01·N19",t:"On the Sizes and Distances of the Sun and Moon",g:"Περὶ μεγεθῶν καὶ ἀποστημάτων ἡλίου καὶ σελήνης",a:"Aristarchus of Samos",d:"c. 280",sj:"Astronomy",lg:"Greek",st:"Extant",ln:"1 190",
+ cols:[
+ "Hypotheses. That the moon receives its light from the sun. That the earth is in the relation of a point and centre to the sphere of the moon. That, when the moon appears to us halved, the great circle dividing dark from bright is in the direction of our eye.",
+ "That when the moon appears halved, its distance from the sun is less than a quadrant by one thirtieth of a quadrant. That the breadth of the earth's shadow is that of two moons.",
+ "Proposition 7. The distance of the sun from the earth is greater than eighteen times, but less than twenty times, the distance of the moon from the earth. For let A be the centre of the sun, B the centre of the earth.",
+ "[ 12 lines wanting ]Whence also the sun has to the earth a ratio greater than that which 19 has to 3, but less than that which 43 has to 6.",
+ "Proposition 18. The earth is to the moon in a ratio greater than that which 1 259 has to 79, but less than that which 216 has to 13.",
+ "The conclusion stands whatever the observations; the method is a geometry of ratios and does not require a number to be correct. This is why the work survives and the hypothesis does not."],
+ sch:[{c:1,gr:"τριακοστὸν τεταρτημορίου",en:"One thirtieth of a quadrant — that is, 87°. The true elongation at half moon is 89° 50′, and the error propagates enormously: the sun is in fact some 390 lunar distances away."},
+      {c:5,gr:"ἡ ὑπόθεσις",en:"Archimedes reports in the Sand-Reckoner that Aristarchus also proposed that the earth revolves about the sun. That book is lost; this one, the safe one, is complete."}],
+ note:"The only surviving work of the man who put the sun at the centre. The heliocentric treatise is known from a single paragraph of Archimedes."},
+
+{mk:"MED·01·N26",t:"On Anatomy, in four books",g:"Ἀνατομικά",a:"Herophilus of Chalcedon",d:"c. 290",sj:"Medicine",lg:"Greek",st:"Lost",ln:"2 700†",
+ cols:[
+ "The brain is the seat of the ruling part of the soul, and not the heart. This is shown by the nerves, which I have traced from the membranes of the brain and from the spinal marrow, and which are of two kinds:",
+ "those that convey sensation and those that produce voluntary motion. [ … ] At the base of the skull the veins meet in a wine-press, which I so name from its shape.",
+ "[ 66 lines wanting ]The pulse is not a faculty of the artery itself but is transmitted from the heart, and it has magnitude, speed, vigour and rhythm; and I have measured it with a water-clock made for the purpose.",
+ "[ 84 lines wanting ]The nerve of the eye is hollow, and passes to the crystalline humour, which is the instrument of sight. The retiform coat resembles a cast net.",
+ "[ 40 lines wanting ]Of the small intestine, the first twelve fingerbreadths I call the twelve-fingered, [ … ] and the ovaries of women are testes, and have vessels like the male, but turned inward.",
+ "[ column wholly lost ]"],
+ sch:[{c:1,gr:"ληνός",en:"The torcular Herophili — 'the wine-press of Herophilus' — is still the anatomical name of the confluence of the dural sinuses. His metaphor outlived his books."},
+      {c:4,gr:"δωδεκαδάκτυλον",en:"'Twelve-fingered': the duodenum, named by Herophilus for its length and still so called in every European language."}],
+ note:"Herophilus and Erasistratus dissected human bodies at Alexandria, apparently with royal sanction — the only such window in ancient medicine. It closed within a generation."},
+
+{mk:"MAT·03·N21",t:"Commentary on the Arithmetica of Diophantus",g:"Ὑπόμνημα εἰς τὸν Διόφαντον",a:"Hypatia of Alexandria",d:"c. 400 AD",sj:"Mathematics",lg:"Greek",st:"Lost",ln:"4 200†",
+ cols:[
+ "On the first problem of the second book. To divide a given square number into two squares. Let it be required to divide sixteen into two squares; and let the first be one square-unit.",
+ "[ 20 lines wanting ]The other will then be sixteen minus one square-unit, and this must be a square. I form the square from any number of units diminished by as many units as there are in the side of sixteen. [ … ]",
+ "The student should observe that the method is general, and that the choice of two units in the side is arbitrary; any number may be taken, and each choice yields a different pair.",
+ "[ 130 lines wanting ]Here the manuscript of Diophantus which I follow has an error in the sign, which I have corrected; and I have added the enunciation, which was wanting.",
+ "[ column wholly lost ]"],
+ sch:[{c:0,gr:"τὸν τετράγωνον διελεῖν",en:"Diophantus II.8, the problem in whose margin Fermat wrote that he had a marvellous proof. The margin was in Bachet's edition of a text Hypatia had edited."},
+      {c:3,gr:"διώρθωσα",en:"'I have corrected.' The surviving Greek Diophantus descends from a recension that supplies exactly such additions. It may simply be hers."}],
+ note:"Recorded in the Suda. The six Greek books of Diophantus that survive may transmit her edition; four further books survive only in Arabic."},
+
+{mk:"AST·07·N20",t:"Mathematical Syntaxis, in thirteen books",g:"Μαθηματικὴ σύνταξις",a:"Claudius Ptolemy",d:"c. 150 AD",sj:"Astronomy",lg:"Greek",st:"Extant",ln:"18 400",
+ cols:[
+ "Those who have been true philosophers, Syrus, seem to me to have very wisely separated the theoretical part of philosophy from the practical. For even if the practical proves to be theoretical before it is practical,",
+ "nevertheless a great difference will be found: many of the moral virtues can belong to men without their having learned them, but it is impossible to obtain theoretical understanding without teaching.",
+ "That the heaven moves as a sphere. That the earth also, taken as a whole, is sensibly spherical. That the earth is in the middle of the heaven. That the earth has the ratio of a point to the heavens.",
+ "That the earth does not perform any motion from place to place. Certain people, granting nothing of this, suppose that the heaven remains still and the earth revolves about the same axis from west to east, one revolution each day.",
+ "But it has escaped their notice that, in the light of what happens around us in the air, such a notion would seem altogether ridiculous. Clouds and things thrown would always appear to travel westward.",
+ "A table of chords in a circle, in half-degree steps, computed to three sexagesimal places. For an arc of one degree the chord is one part, two minutes, fifty seconds, obtained by a method of bounds.",
+ "The eccentric and the epicycle are found to be equivalent hypotheses for the sun; for the moon neither alone suffices, and I use both, with an equant point about which the motion is uniform."],
+ sch:[{c:4,gr:"γελοιότατον",en:"'Altogether ridiculous.' Ptolemy states the rotating-earth hypothesis fairly and refutes it with physics that were wrong. The refutation held for fourteen hundred years."},
+      {c:6,gr:"τὸ ἰσομοίρου κέντρον",en:"The equant. Copernicus' stated objection was not that Ptolemy put the earth in the middle, but that the equant broke uniform circular motion."}],
+ note:"Called al-majisti, 'the greatest', by its Arabic translators, whence Almagest. Complete in Greek, Arabic and Latin; the most durable scientific text ever written."},
+
+{mk:"LEX·01·N31",t:"Homeric Glosses",g:"Γλῶσσαι",a:"Zenodotus of Ephesus",d:"c. 280",sj:"Lexicography",lg:"Greek",st:"Fragmentary",ln:"2 200†",
+ cols:[
+ "ἄαπτος: not to be touched, from the alpha of negation and ἅπτομαι. Of hands, in the phrase 'hands not to be touched', and not, as some say, from ἄπτω, to fasten.",
+ "ἀγκυλομήτης: of crooked counsel, an epithet of Cronus. [ … ] Some derive it from the sickle, ἀγκύλη, with which he acted, but this is a story told to fit the word.",
+ "[ 34 lines wanting ]ἀμφικύπελλον: a two-handled cup, not, as Aristarchus will have it, a cup with a hollow at either end; for the poet says 'he set it in the hands', which requires handles.",
+ "[ 52 lines wanting ]ὄπα: voice, in the accusative only; the nominative is not found. Zenodotus obelised the line at Iliad B 484 on the ground that the Muses are not said elsewhere to have a voice.",
+ "[ column wholly lost ]"],
+ sch:[{c:2,gr:"ἀμφικύπελλον",en:"The quarrel over this one word runs from Zenodotus to Aristarchus to the excavation of Troy, where Schliemann named a two-handled gold vessel after it."},
+      {c:3,gr:"ὀβελός",en:"The obelos — a horizontal stroke in the margin — marks a line the editor judged spurious but would not delete. It is the ancestor of every editorial sign in use."}],
+ note:"First librarian, first editor of Homer. He invented the critical sign and the practice of leaving in what you disbelieve, which is why we still have the lines he doubted."},
+
+{mk:"TRA·04·N07",t:"Tereus",g:"Τηρεύς",a:"Sophocles",d:"c. 430",sj:"Tragedy",lg:"Greek",st:"Fragmentary",ln:"1 380†",
+ cols:[
+ "Now I am nothing, apart. But often I have looked upon the nature of women in this way — that we are nothing. In childhood in our father's house we live the sweetest life of all mankind;",
+ "for want of understanding brings up children delightfully. But when we have come to the point of understanding, we are thrust out and sold, away from our paternal gods and from our parents,",
+ "some to strangers, some to barbarians, some to joyless houses, some to houses full of reproach. And all this, once a single night has yoked us, we must praise, and think that we do well.",
+ "[ 46 lines wanting ]I have suffered terrible things, terrible, [ … ] and my tongue is cut out, and I weave the tale into a robe, for the shuttle's voice is left to me.",
+ "[ 100 lines wanting ]All the race of mortals is one day. [ … ] Time in its passing wipes out one thing and brings another to light.",
+ "[ column wholly lost ]"],
+ sch:[{c:3,gr:"κερκίδος φωνή",en:"'The voice of the shuttle.' Aristotle cites the phrase in the Poetics as an example of recognition through a token. The play is gone; the phrase is a critical term."},
+      {c:4,gr:"μία ἡμέρα",en:"Fragment 591 Radt. Quoted by Stobaeus among consolations, which is how most of Sophocles' 113 lost plays reach us: as moral extracts."}],
+ note:"One of some 113 plays by Sophocles; seven survive whole. A papyrus from Oxyrhynchus published in 1974 added forty lines and a plot summary."},
+
+{mk:"COM·03·N05",t:"The Bad-Tempered Man",g:"Δύσκολος",a:"Menander",d:"316",sj:"Comedy",lg:"Greek",st:"Extant",ln:"969",
+ cols:[
+ "Imagine the scene as Phyle in Attica; the shrine from which I come is that of the Nymphs, and belongs to the people of Phyle and to those who can farm the rocks here — a very distinguished spot.",
+ "The farm here on my right is lived in by Knemon, a man who is a hermit, bad-tempered towards everybody, and does not like crowds. Crowds, do I say? He has lived a good while now,",
+ "and has never spoken willingly to a soul, nor been the first to greet anyone, except that he says 'Good day' to me, Pan, in passing, because he lives beside me — and he regrets it at once, I know.",
+ "KNEMON: Even Perseus was a lucky man on two counts: he grew wings and never had to meet a soul on foot, and he owned a thing that turned everyone who annoyed him to stone.",
+ "If only I had that now! Nothing would be commoner than stone statues everywhere. [ … ] As it is, life is not worth living. People trespass on my land and talk to me.",
+ "SOSTRATOS: You would not believe it. She is beautiful. — GORGIAS: How much beauty? — SOSTRATOS: A moderate amount. — GORGIAS: You are a fool, and I am going to prove it to you civilly.",
+ "KNEMON, at the end: I was wrong perhaps in one thing only, in thinking that I alone of all men was self-sufficient and would need nobody. Now that I have seen the swift and unforeseen end of life,"],
+ sch:[{c:0,gr:"Φυλή",en:"Pan speaks the prologue standing at the shrine. New Comedy keeps the god only to explain the plot and then sends him off."},
+      {c:6,gr:"αὐτάρκης",en:"'Self-sufficient.' Knemon's recantation of autarkeia is the ethical hinge of the play, and reads as a direct reply to the Cynics."}],
+ note:"Lost for sixteen centuries; recovered nearly complete on the Bodmer papyrus and published in 1958. The only whole play of Menander that we have."},
+
+{mk:"MIS·04·N33",t:"On Stones",g:"Περὶ λίθων",a:"Theophrastus of Eresos",d:"c. 315",sj:"Natural History",lg:"Greek",st:"Extant",ln:"740",
+ cols:[
+ "Of the things formed in the earth, some are made of water and some of earth. The metals got by mining are of water; of earth are stones, including the more precious kinds, and the earths that are unusual in colour or smoothness or density.",
+ "Stones differ in colour, hardness, softness, smoothness, and other such qualities; and again in the effects they produce, and in their behaviour in fire, which is a very great mark of difference.",
+ "The stone of Lipara, when burnt, becomes pumice; and the touchstone which tests gold is found in the river Tmolus. In former times it needed sunlight and a long inspection, but now the assay is quick.",
+ "The stone that draws iron, and the one at Miletus which when rubbed attracts straws and small pieces of wood, are of the same kind of wonder; and amber does the same.",
+ "Emerald is good for the eyes, and men wear seal-rings of it in order to look at it. It is rare and small. There was one in Cyprus in which half was emerald and half jasper, the watery part not yet wholly changed.",
+ "Coal is earthy, but it catches fire and burns like charcoal; it is found in Liguria and in Elis, and smiths use it. [ … ]"],
+ sch:[{c:3,gr:"τὸ ἤλεκτρον",en:"Amber — elektron — attracting straws when rubbed. The word became 'electricity' by way of Gilbert in 1600, who read this passage."},
+      {c:5,gr:"ἄνθραξ",en:"Anthrax: the earliest description of mineral coal in any literature, and an accurate note on who was burning it."}],
+ note:"A working mineralogy, complete in about 740 lines. Theophrastus succeeded Aristotle and inherited the library that became the model for Alexandria's."},
+
+{mk:"HIS·11·N12",t:"On the Erythraean Sea, in five books",g:"Περὶ τῆς Ἐρυθρᾶς θαλάσσης",a:"Agatharchides of Cnidus",d:"c. 145",sj:"Geography",lg:"Greek",st:"Fragmentary",ln:"3 600†",
+ cols:[
+ "Concerning the gold mines on the borders of Egypt. The kings condemn to the mines those convicted of crime, and prisoners of war, and sometimes their whole families; and there is no relief, nor any indulgence for sickness.",
+ "The hardest rock is first burnt with fire, and then worked with iron. Boys go down through the galleries and gather what is broken; men of thirty pound it in stone mortars to the size of a vetch.",
+ "Women and old men grind it in mills, three to a handle, [ … ] and no one washes, and no one has clothing enough to cover the body, and there is no pity for anyone.",
+ "[ 58 lines wanting ]The eaters of fish, who live on the shore, have no need of fire; they lay the catch on rocks facing the noon sun, and turn it, and when the flesh is warmed through they eat it.",
+ "[ 74 lines wanting ]Concerning the elephant hunters, and the manner in which the Ptolemies established stations along the coast for taking elephants alive; and of the cost of these, which was very great.",
+ "[ column wholly lost ]"],
+ sch:[{c:2,gr:"οὐδὲ ἔλεός ἐστιν",en:"'There is no pity.' Diodorus copies the passage almost verbatim and Photius excerpts it again — the most sustained ancient description of industrial forced labour."}],
+ note:"A Mouseion scholar writing on the Ptolemaic frontier. Survives through Diodorus, Strabo and Photius, who preserves books I and V in extract."},
+
+{mk:"LEX·02·N31",t:"Disorderly Words",g:"Ἄτακτοι γλῶσσαι",a:"Philitas of Cos",d:"c. 290",sj:"Lexicography",lg:"Greek",st:"Attested",ln:"1 900†",
+ cols:[
+ "The book is called disorderly because the words are not set down in order of the alphabet, but as they were gathered: rare words of the poets, dialect words, and the terms of craftsmen.",
+ "[ 40 lines wanting ]κυλλήστις: an Egyptian loaf of barley. [ … ] ἀβλαβές: among the Cretans, a cup. καῦκος: a drinking vessel, among the Cypriots.",
+ "[ 88 lines wanting ]Philitas was so wasted by his studies and so thin that he wore lead in his shoes, that the wind might not carry him off. So says the epigram; and he is the first man called at once poet and scholar.",
+ "[ column wholly lost ]"],
+ sch:[{c:0,gr:"ἄτακτοι",en:"'Disorderly.' Alphabetical order was not yet the default; Philitas' title concedes that arranging words is itself a problem, which the Pinakes would solve."},
+      {c:2,gr:"μολυβδίνας κρηπῖδας",en:"The lead shoes are a joke from Athenaeus, repeated so often it became biography. Philitas taught Ptolemy II and Zenodotus."}],
+ note:"Teacher of the first librarian and of a king. The glossary is quoted by Athenaeus and the Homeric scholia; not a continuous sentence survives."}
+];
+
+/* ═══════════ INDEX RENDER ═══════════ */
+var rowsEl=document.getElementById('rows'), qEl=document.getElementById('q'),
+    subjEl=document.getElementById('subj'), countEl=document.getElementById('count'),
+    emptyEl=document.getElementById('empty');
+var state={q:'',st:'all',sj:'all'};
+
+var subjects=[];
+W.forEach(function(w){ if(subjects.indexOf(w.sj)<0) subjects.push(w.sj); });
+subjects.sort().forEach(function(s){
+  var o=document.createElement('option'); o.value=s; o.textContent=s; subjEl.appendChild(o);
+});
+
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+
+W.forEach(function(w,i){
+  var b=document.createElement('button');
+  b.className='row'; b.type='button'; b.setAttribute('data-i',i);
+  b.setAttribute('aria-label','Open the roll: '+w.t+' by '+w.a);
+  b.innerHTML =
+    '<span class="mk">'+esc(w.mk)+'</span>'+
+    '<span><span class="ti">'+esc(w.t)+'</span><span class="tg gr">'+esc(w.g)+'</span></span>'+
+    '<span class="au">'+esc(w.a)+'</span>'+
+    '<span class="dt">'+esc(w.d)+'</span>'+
+    '<span class="sj">'+esc(w.sj)+'</span>'+
+    '<span class="lg">'+esc(w.lg.split(',')[0])+'</span>'+
+    '<span><span class="pill st-'+w.st+'">'+(w.st==='Attested'?'Attested only':w.st)+'</span></span>'+
+    '<span class="ln">'+esc(w.ln)+'</span>';
+  rowsEl.appendChild(b);
+});
+
+var rowEls=[].slice.call(rowsEl.children);
+
+function applyFilters(){
+  var n=0, q=state.q.toLowerCase().trim();
+  W.forEach(function(w,i){
+    var hay=(w.t+' '+w.g+' '+w.a+' '+w.sj+' '+w.mk+' '+w.lg+' '+w.st+' '+w.note).toLowerCase();
+    var ok = (state.st==='all'||w.st===state.st) &&
+             (state.sj==='all'||w.sj===state.sj) &&
+             (!q||hay.indexOf(q)>-1);
+    rowEls[i].classList.toggle('hidden',!ok);
+    if(ok) n++;
+  });
+  countEl.textContent=n+' of '+W.length+' rolls';
+  emptyEl.classList.toggle('on',n===0);
+}
+qEl.addEventListener('input',function(){state.q=qEl.value;applyFilters();});
+subjEl.addEventListener('change',function(){state.sj=subjEl.value;applyFilters();});
+[].slice.call(document.querySelectorAll('.chip')).forEach(function(c){
+  c.addEventListener('click',function(){
+    document.querySelectorAll('.chip').forEach(function(o){o.setAttribute('aria-pressed','false');});
+    c.setAttribute('aria-pressed','true'); state.st=c.getAttribute('data-st'); applyFilters();
+  });
+});
+
+/* reveal rows */
+if(reduce||!('IntersectionObserver' in window)){ rowEls.forEach(function(r){r.classList.add('in');}); }
+else{
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e,k){ if(e.isIntersecting){ e.target.style.transitionDelay=(k*38)+'ms';
+      e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.06,rootMargin:'0px 0px -4% 0px'});
+  rowEls.forEach(function(r){io.observe(r);});
+}
+
+/* ═══════════ GREEK NUMERALS ═══════════ */
+var GU=['','Α','Β','Γ','Δ','Ε','Ϛ','Ζ','Η','Θ'], GT=['','Ι','Κ','Λ','Μ','Ν','Ξ','Ο','Π','Ϙ'];
+function gnum(n){ if(n<10)return GU[n]; return GT[Math.floor(n/10)]+GU[n%10]; }
+
+/* ═══════════ READER ═══════════ */
+var reader=document.getElementById('reader'), stage=document.getElementById('stage'),
+    roll=document.getElementById('roll'), gfill=document.getElementById('gfill'),
+    rRead=document.getElementById('rRead'), spL=document.getElementById('spL'), spR=document.getElementById('spR');
+var btnSch=document.getElementById('btnSch'), btnCon=document.getElementById('btnCon'),
+    btnRw=document.getElementById('btnRw'), btnX=document.getElementById('btnX');
+var cur=-1, continua=false, lastFocus=null;
+
+function marked(txt){
+  return esc(txt)
+    .replace(/\[ (\d+) lines wanting \]/g,'<span class="lac big">[ $1 lines wanting ]</span>')
+    .replace(/\[ column wholly lost \]/g,'<span class="lac big">[ column wholly lost ]</span>')
+    .replace(/\[ … \]/g,'<span class="lac">[ … ]</span>');
+}
+function contify(txt){
+  return esc(txt.replace(/\[ ?(\d+) lines wanting ?\]/g,'')
+                .replace(/\[ ?column wholly lost ?\]/g,'')
+                .replace(/[^A-Za-zΑ-Ωα-ω…\[\]]/g,'')).toUpperCase();
+}
+
+function openWork(i){
+  cur=i; var w=W[i];
+  document.getElementById('rTitle').textContent=w.t;
+  document.getElementById('rGreek').textContent=w.g;
+  document.getElementById('rMeta').innerHTML =
+    '<span>'+esc(w.mk)+'</span><span>'+esc(w.a)+'</span><span>'+esc(w.d)+(/AD/.test(w.d)?'':' BC')+'</span>'+
+    '<span>'+esc(w.lg)+'</span><span>'+esc(w.st==='Attested'?'Attested only':w.st)+'</span><span>'+esc(w.ln)+' lines</span>';
+
+  var html='<div class="spindle"><svg width="60" height="220" viewBox="0 0 60 220" aria-hidden="true">'+
+    '<rect x="18" y="10" width="24" height="200" rx="12" fill="#cdbb95" stroke="#7d6a4c"/>'+
+    '<path d="M30 10v200" stroke="#a2906e" stroke-width=".8"/>'+
+    '<path d="M42 22c8 0 10 6 10 12M42 198c8 0 10-6 10-12" stroke="#7d6a4c" fill="none"/>'+
+    '</svg></div>';
+
+  w.cols.forEach(function(c,k){
+    var sc=w.sch.filter(function(s){return s.c===k;});
+    html+='<div class="pcol" data-col="'+k+'">'+
+      '<div class="cn"><span>COL. '+String(k+1).padStart(2,'0')+'</span><em>'+gnum(k+1)+'</em></div>'+
+      '<div class="body" data-raw="'+esc(c).replace(/"/g,'&quot;')+'">'+marked(c)+'</div>'+
+      sc.map(function(s){return '<div class="scholion"><span class="sg gr">'+esc(s.gr)+'</span>'+esc(s.en)+'</div>';}).join('')+
+      '</div>';
+  });
+
+  html+='<div class="agraphon"><div><strong style="font-family:Cinzel,serif;letter-spacing:.14em;font-size:11px;text-transform:uppercase;display:block;margin-bottom:10px">End of roll</strong>'+
+    esc(w.note)+'</div></div>'+
+    '<div class="spindle"><svg width="60" height="220" viewBox="0 0 60 220" aria-hidden="true">'+
+    '<rect x="18" y="10" width="24" height="200" rx="12" fill="#cdbb95" stroke="#7d6a4c"/>'+
+    '<circle cx="30" cy="110" r="9" fill="none" stroke="#a3402c" stroke-width="1.2"/>'+
+    '<text x="30" y="114" text-anchor="middle" font-size="9" fill="#a3402c" font-family="IBM Plex Mono,monospace">Ω</text>'+
+    '</svg></div>';
+
+  roll.innerHTML=html;
+  stage.scrollLeft=0;
+  applyContinua();
+  lastFocus=document.activeElement;
+  reader.classList.add('open'); reader.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  setTimeout(function(){stage.focus();},120);
+  updateGauge();
+}
+function closeReader(){
+  reader.classList.remove('open'); reader.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+  if(lastFocus&&lastFocus.focus) lastFocus.focus();
+}
+function applyContinua(){
+  [].slice.call(roll.querySelectorAll('.pcol')).forEach(function(p){
+    var b=p.querySelector('.body'); if(!b)return;
+    var raw=b.getAttribute('data-raw');
+    if(continua){ p.classList.add('continua'); b.textContent=contify(raw); }
+    else{ p.classList.remove('continua'); b.innerHTML=marked(raw); }
+  });
+}
+
+rowsEl.addEventListener('click',function(e){
+  var b=e.target.closest('.row'); if(!b)return;
+  openWork(parseInt(b.getAttribute('data-i'),10));
+});
+btnX.addEventListener('click',closeReader);
+btnSch.addEventListener('click',function(){
+  var on=roll.classList.toggle('scholia');
+  btnSch.setAttribute('aria-pressed',on?'true':'false');
+});
+btnCon.addEventListener('click',function(){
+  continua=!continua; btnCon.setAttribute('aria-pressed',continua?'true':'false'); applyContinua();
+});
+btnRw.addEventListener('click',function(){
+  stage.scrollTo({left:0,behavior:reduce?'auto':'smooth'});
+});
+document.addEventListener('keydown',function(e){
+  if(!reader.classList.contains('open'))return;
+  if(e.key==='Escape'){closeReader();}
+  else if(e.key==='ArrowRight'){e.preventDefault();stage.scrollBy({left:260,behavior:reduce?'auto':'smooth'});}
+  else if(e.key==='ArrowLeft'){e.preventDefault();stage.scrollBy({left:-260,behavior:reduce?'auto':'smooth'});}
+  else if(e.key==='Home'){e.preventDefault();stage.scrollTo({left:0,behavior:'auto'});}
+  else if(e.key==='End'){e.preventDefault();stage.scrollTo({left:stage.scrollWidth,behavior:'auto'});}
+});
+
+/* gauge + spindles */
+function updateGauge(){
+  var max=stage.scrollWidth-stage.clientWidth;
+  var p= max>0 ? stage.scrollLeft/max : 0;
+  gfill.style.width=(p*100).toFixed(2)+'%';
+  spL.setAttribute('r',(4+p*8).toFixed(2));
+  spR.setAttribute('r',(12-p*8).toFixed(2));
+  if(cur>-1){
+    var cols=W[cur].cols.length;
+    var n=Math.min(cols,Math.max(1,Math.round(p*(cols-1))+1));
+    rRead.textContent='col. '+gnum(n)+' / '+gnum(cols);
+  }
+}
+stage.addEventListener('scroll',updateGauge,{passive:true});
+
+/* wheel → horizontal */
+stage.addEventListener('wheel',function(e){
+  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ stage.scrollLeft+=e.deltaY; e.preventDefault(); }
+},{passive:false});
+
+/* drag to unroll, with momentum */
+var down=false,sx=0,sl=0,vel=0,lastX=0,raf=null;
+stage.addEventListener('pointerdown',function(e){
+  if(e.target.closest('a,button'))return;
+  down=true;sx=e.clientX;lastX=e.clientX;sl=stage.scrollLeft;vel=0;
+  stage.classList.add('dragging');
+  if(raf){cancelAnimationFrame(raf);raf=null;}
+  try{stage.setPointerCapture(e.pointerId);}catch(err){}
+});
+stage.addEventListener('pointermove',function(e){
+  if(!down)return;
+  var dx=e.clientX-sx;
+  stage.scrollLeft=sl-dx;
+  vel=0.72*vel+0.28*(lastX-e.clientX);
+  lastX=e.clientX;
+});
+function release(){
+  if(!down)return; down=false; stage.classList.remove('dragging');
+  if(reduce||Math.abs(vel)<1.2)return;
+  var v=vel*13;
+  (function glide(){
+    stage.scrollLeft+=v; v*=0.94;
+    if(Math.abs(v)>0.4) raf=requestAnimationFrame(glide); else raf=null;
+  })();
+}
+stage.addEventListener('pointerup',release);
+stage.addEventListener('pointercancel',release);
+stage.addEventListener('pointerleave',release);
+window.addEventListener('resize',updateGauge);
+applyFilters();
+})();
+</script>
+</body>
+</html>

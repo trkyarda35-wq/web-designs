@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelves &amp; Dewey — Holloway Lending Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --manila:#e6ddc8; --manila-dk:#d8cdb2; --card:#f1ead9;
+  --buckram:#2f4b3f; --buckram-lt:#476a5b;
+  --violet:#5b3a8e; --stamp:#b0352c;
+  --ink:#2b2620; --pencil:#6b6455;
+  --rule:#c3b79a; --redrule:#c58f86; --brass:#c39a3e;
+  --f-type:"Courier Prime","Courier New",monospace;
+  --f-serif:"EB Garamond",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--manila);color:var(--ink);font-family:var(--f-serif);font-size:18px;line-height:1.6;overflow-x:hidden}
+.paper{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.45;mix-blend-mode:multiply}
+a{color:var(--buckram)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.top{background:var(--buckram);color:#efe8d8;border-bottom:6px solid var(--ink)}
+.top .inner{max-width:1280px;margin:0 auto;padding:16px 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.crest{width:52px;height:52px;flex:0 0 auto}
+.title h1{margin:0;font-weight:600;font-size:clamp(21px,3.1vw,30px);letter-spacing:.04em;line-height:1.05}
+.title .sub{font-family:var(--f-type);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#a9c4b6;margin-top:4px}
+nav.cat{display:flex;flex-wrap:wrap;background:#263d33;border-top:1px solid var(--buckram-lt)}
+nav.cat a{flex:1 1 auto;text-align:center;padding:12px 16px;text-decoration:none;color:#d6e0d9;font-family:var(--f-type);font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-right:1px solid var(--buckram-lt);position:relative}
+nav.cat a:last-child{border-right:none}
+nav.cat a:hover{background:var(--buckram-lt);color:#fff}
+nav.cat a[aria-current="page"]{background:var(--manila);color:var(--ink);font-weight:700}
+nav.cat a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:6px;width:7px;height:7px;margin-left:-3.5px;background:var(--violet);border-radius:50%}
+.sheet{max-width:1280px;margin:0 auto;padding:26px 22px 70px}
+.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:28px;align-items:start;border-bottom:3px double var(--ink);padding-bottom:24px}
+@media(max-width:860px){.intro{grid-template-columns:1fr}}
+.intro h2{margin:0 0 10px;font-size:clamp(25px,3.6vw,38px);font-weight:600;line-height:1.1}
+.intro p{margin:0 0 14px;max-width:66ch}
+.endpaper{height:150px;border:1px solid #b0a488;position:relative;overflow:hidden;box-shadow:2px 3px 0 rgba(43,38,32,.14)}
+.endpaper svg{position:absolute;inset:0;width:100%;height:100%}
+.endpaper figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(47,75,63,.9);color:#eef2ee;font-family:var(--f-type);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;padding:5px 8px}
+/* ---- cabinet ---- */
+.cols{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:26px;margin-top:30px;align-items:start}
+@media(max-width:940px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cabinet{background:#4a3320;border:3px solid #2e1f11;padding:10px;box-shadow:inset 0 0 34px rgba(0,0,0,.5)}
+.cab-h{font-family:var(--f-type);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#e5d3ac;padding:4px 4px 9px;border-bottom:1px solid #5c4127;margin-bottom:8px}
+.dw{display:block;width:100%;border:none;background:none;padding:0;cursor:pointer;margin-bottom:6px;transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
+.dw svg{display:block;width:100%;height:auto}
+.dw:hover{transform:translateX(4px)}
+.dw[aria-expanded="true"]{transform:translateX(14px)}
+.divlist{display:none;background:var(--card);border:1px solid #b0a488;margin:0 0 10px;padding:8px 10px}
+.divlist.on{display:block;animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.divlist button{display:flex;width:100%;gap:8px;justify-content:space-between;align-items:baseline;background:none;border:none;border-bottom:1px dotted var(--rule);padding:7px 2px;font-family:var(--f-type);font-size:11.5px;text-align:left;cursor:pointer;color:var(--ink)}
+.divlist button:last-child{border-bottom:none}
+.divlist button:hover{background:var(--violet);color:#fff}
+.divlist button .num{font-weight:700;color:var(--stamp)}
+.divlist button:hover .num{color:#f3d7d3}
+.divlist button[aria-pressed="true"]{background:var(--buckram);color:#eef2ee}
+.divlist button[aria-pressed="true"] .num{color:var(--brass)}
+/* ---- shelf ---- */
+.shelfpane{background:var(--card);border:1px solid #b0a488;box-shadow:2px 3px 0 rgba(43,38,32,.14)}
+.shelfpane h3{margin:0;font-family:var(--f-type);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;background:var(--buckram);color:#e9efe9;padding:9px 13px;font-weight:400;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shelfpane h3 b{color:var(--brass)}
+.shelfbody{padding:14px}
+.bay{background:#cbbf9f;border:1px solid #ad9f7d;padding:16px 14px 0;overflow-x:auto}
+.row{display:flex;align-items:flex-end;min-height:250px;gap:0;min-width:320px;padding-left:6px}
+.vol{position:relative;flex:0 0 auto;border:1px solid rgba(20,16,12,.5);border-radius:2px 2px 0 0;cursor:pointer;margin-right:2px;transform-origin:bottom left;transition:transform .2s ease;display:flex;align-items:flex-end;justify-content:center;padding-bottom:30px}
+.vol:hover,.vol:focus-visible{transform:translateY(-14px)}
+.vol.lean{transform:rotate(11deg)}
+.vol.lean:hover,.vol.lean:focus-visible{transform:rotate(11deg) translateY(-14px)}
+.vol .sp{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-serif);font-size:12px;color:rgba(255,250,240,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(0,0,0,.4);max-height:calc(100% - 44px)}
+.vol .sl{position:absolute;bottom:5px;left:2px;right:2px;background:#f4eedd;color:#211d17;font-family:var(--f-type);font-size:7.5px;line-height:1.2;text-align:center;padding:2px 1px;border:1px solid rgba(20,16,12,.35)}
+.vol.wrong{box-shadow:0 0 0 3px var(--stamp)}
+.vol.right{box-shadow:0 0 0 3px var(--buckram)}
+.gap{flex:0 0 auto;width:34px;align-self:flex-end;height:200px;border:1px dashed #8e8267;background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(43,38,32,.09) 5px 10px);margin-right:2px;position:relative}
+.gap span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-family:var(--f-type);font-size:8.5px;letter-spacing:.1em;color:var(--stamp);text-transform:uppercase}
+.board{height:16px;background:linear-gradient(to bottom,#8a6a42,#6d5231 60%,#4e3a22);border-top:2px solid #3a2a17;margin:0 -14px}
+.shelfmeta{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-type);font-size:11px;letter-spacing:.08em;color:var(--pencil);padding:12px 2px 0}
+.shelfmeta b{color:var(--buckram)}
+#volInfo{margin-top:14px;border:1px solid #b0a488;background:var(--manila);padding:13px 15px;font-family:var(--f-type);font-size:12px;line-height:1.65;min-height:96px}
+#volInfo .t{font-family:var(--f-serif);font-size:20px;display:block;line-height:1.25;margin-bottom:4px}
+#volInfo .n{background:var(--buckram);color:#eef2ee;padding:2px 7px;letter-spacing:.08em;margin-right:8px}
+/* ---- game ---- */
+.game{margin-top:44px;border:3px solid var(--ink);background:var(--card);box-shadow:5px 5px 0 rgba(43,38,32,.22)}
+.game h2{margin:0;background:var(--stamp);color:#f6efe2;font-family:var(--f-type);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:11px 15px;font-weight:400;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gb{padding:16px 16px 20px}
+.gb p{margin:0 0 14px;max-width:76ch}
+.gamebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bt{background:var(--card);border:2px solid var(--ink);color:var(--ink);font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.bt:hover{background:var(--violet);color:#fff;border-color:var(--violet)}
+.bt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.strikes{font-family:var(--f-type);font-size:12px;letter-spacing:.14em;color:var(--stamp)}
+.strikes .x{opacity:.25}
+#gameMsg{font-family:var(--f-type);font-size:12.5px;line-height:1.7;border-left:3px solid var(--buckram);padding:6px 0 6px 12px;margin-top:14px;min-height:58px}
+#gameMsg.bad{border-left-color:var(--stamp);color:var(--stamp)}
+#gameMsg.good{border-left-color:var(--violet);color:var(--violet)}
+.wonstamp{display:inline-block;border:3px solid var(--violet);color:var(--violet);font-family:var(--f-type);font-size:11px;letter-spacing:.18em;padding:8px 12px;transform:rotate(-4deg);margin-top:10px;text-transform:uppercase}
+footer{background:var(--buckram);color:#cfdcd4;margin-top:56px;border-top:6px solid var(--ink)}
+footer .fw{max-width:1280px;margin:0 auto;padding:24px 22px;font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#e9efe9}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<svg class="paper" aria-hidden="true"><filter id="pp"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#pp)" opacity="0.4"/></svg>
+
+<header class="top">
+  <div class="inner">
+    <svg class="crest" viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="2" width="48" height="48" fill="none" stroke="#a9c4b6" stroke-width="1.5"/><path d="M8 40 L26 10 L44 40 Z" fill="none" stroke="#e9efe9" stroke-width="1.5"/><path d="M14 40h24M18 34h16" stroke="#e9efe9" stroke-width="1.5"/><rect x="20" y="22" width="12" height="14" fill="#b0352c"/><path d="M26 22v14" stroke="#e9efe9" stroke-width="1"/><circle cx="26" cy="15" r="2.5" fill="#5b3a8e"/></svg>
+    <div class="title"><h1>Holloway Lending Library</h1><div class="sub">Established 1902 · Closed Wednesdays · Borough of Ashcombe</div></div>
+  </div>
+  <nav class="cat" aria-label="Main">
+    <a href="index.html">The Library</a>
+    <a href="catalogue.html">Card Catalogue</a>
+    <a href="shelves.html" aria-current="page">Shelves &amp; Dewey</a>
+    <a href="reading-room.html">Reading Room</a>
+  </nav>
+</header>
+
+<main class="sheet">
+  <div class="intro">
+    <div>
+      <h2>Ten classes, one hundred divisions, and a shelf that tells the truth</h2>
+      <p>The open shelves run clockwise from the door: 000 by the coat pegs, 900 under the window, and the fiction — which has no number and never has — along the whole of the south wall. Every spine carries a label typed in this building and gummed on at a height of 38 millimetres from the foot, which is why our shelves photograph so well and why Mr Whelan has opinions about gum.</p>
+      <p>Pull a drawer to see its divisions. Choose a division and the bay below shows what is actually on the shelf this morning, drawn to the size of the books themselves. Where a volume is out on loan there is a gap, and its neighbour leans into it, as neighbours do.</p>
+    </div>
+    <figure class="endpaper" style="margin:0">
+      <svg viewBox="0 0 400 150" aria-hidden="true" preserveAspectRatio="none">
+        <defs>
+          <filter id="marb"><feTurbulence type="turbulence" baseFrequency="0.011 0.05" numOctaves="4" seed="7" result="t"/>
+          <feDisplacementMap in="SourceGraphic" in2="t" scale="42" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <g filter="url(#marb)">
+          <rect width="400" height="150" fill="#e2d6b6"/>
+          <g>
+            <rect y="0" width="400" height="12" fill="#2f4b3f"/><rect y="12" width="400" height="9" fill="#b0352c"/>
+            <rect y="24" width="400" height="14" fill="#5b3a8e"/><rect y="40" width="400" height="8" fill="#c39a3e"/>
+            <rect y="52" width="400" height="13" fill="#2f4b3f"/><rect y="68" width="400" height="10" fill="#b0352c"/>
+            <rect y="82" width="400" height="15" fill="#5b3a8e"/><rect y="100" width="400" height="9" fill="#c39a3e"/>
+            <rect y="112" width="400" height="13" fill="#2f4b3f"/><rect y="128" width="400" height="11" fill="#b0352c"/>
+            <rect y="142" width="400" height="12" fill="#5b3a8e"/>
+          </g>
+        </g>
+      </svg>
+      <figcaption>Marbled endpaper, bindery pattern no. 4</figcaption>
+    </figure>
+  </div>
+
+  <div class="cols">
+    <aside class="cabinet" aria-label="Dewey main classes">
+      <div class="cab-h">Main classes · pull a drawer</div>
+      <div id="cabinet"></div>
+    </aside>
+
+    <div>
+      <section class="shelfpane">
+        <h3><span id="bayLabel">Bay &mdash;</span><span id="bayCount">&nbsp;</span></h3>
+        <div class="shelfbody">
+          <div class="bay">
+            <div class="row" id="row"></div>
+            <div class="board"></div>
+          </div>
+          <div class="shelfmeta" id="shelfMeta"></div>
+          <div id="volInfo" role="status"><span class="t">Choose a division</span>Open a drawer at the left and pick a division; the bay will fill with the volumes standing on that run of shelf.</div>
+        </div>
+      </section>
+
+      <section class="game">
+        <h2><span>The misshelved volume</span><span class="strikes" id="strikes">&#9632; &#9632; &#9632;</span></h2>
+        <div class="gb">
+          <p>Every Thursday the juniors shelf-read this bay, and every Thursday they find one book in the wrong place — usually because somebody took it down, thought better of it, and put it back where their hand happened to be. One volume below is out of Dewey order. Find it and click it. Three wrong guesses and Miss Kettleby does it herself, which nobody enjoys.</p>
+          <div class="gamebar">
+            <button class="bt" id="newGame">Reshelve and hide a new one</button>
+            <button class="bt" id="giveUp">I give up — show me</button>
+          </div>
+          <div class="bay">
+            <div class="row" id="gameRow"></div>
+            <div class="board"></div>
+          </div>
+          <div id="gameMsg" role="status">The bay is shelf-read and one volume is wrong. Take your time; the numbers run left to right and never go backwards.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><div class="fw"><span>Holloway Lending Library · Open shelves, floors 1 and 2</span><span><a href="reading-room.html">Reading room &amp; services &rarr;</a></span></div></footer>
+
+<script>
+(function(){
+"use strict";
+/* =================== data =================== */
+var CLASSES=[
+ {n:"000",t:"Generalities",b:"Bibliography, libraries, encyclopaedias and the newspapers, which are kept on rods by the door.",
+  divs:[["010","Bibliography"],["020","Library &amp; information science"],["030","General encyclopaedias"],["070","Journalism &amp; publishing"]]},
+ {n:"100",t:"Philosophy &amp; psychology",b:"Two bays only. The psychology end moves faster than the metaphysics end, which moves not at all.",
+  divs:[["110","Metaphysics"],["150","Psychology"],["160","Logic"],["170","Ethics"]]},
+ {n:"200",t:"Religion",b:"Includes the parish histories, which readers look for in 900 and find here, and say so.",
+  divs:[["220","Bible"],["230","Christian theology"],["260","Christian social theology"],["290","Other religions"]]},
+ {n:"300",t:"Social sciences",b:"Law, education, folklore and the borough by-laws, which are consulted more often than anything else on this floor.",
+  divs:[["330","Economics"],["340","Law"],["370","Education"],["390","Customs &amp; folklore"]]},
+ {n:"400",t:"Language",b:"Grammars and dictionaries. The Cornish grammar is here and has been borrowed once.",
+  divs:[["420","English"],["440","French"],["480","Classical Greek"],["490","Other languages"]]},
+ {n:"500",t:"Natural sciences",b:"Botany and meteorology are strong; the astronomy is thirty years old and the Borough knows it.",
+  divs:[["510","Mathematics"],["550","Earth sciences"],["580","Botany"],["590","Zoology"]]},
+ {n:"600",t:"Technology",b:"The busiest run in the building. Home repairs, bee-keeping, cookery, wireless.",
+  divs:[["610","Medicine"],["620","Engineering"],["630","Agriculture"],["640","Home economics"],["680","Manufacture for specific uses"],["690","Buildings"]]},
+ {n:"700",t:"The arts",b:"Includes the music, the chess, and the endpaper book that never goes out and never should.",
+  divs:[["720","Architecture"],["740","Drawing &amp; decorative arts"],["780","Music"],["790","Recreation"]]},
+ {n:"800",t:"Literature",b:"Criticism and letters. The novels have no number; they are alphabetical along the south wall.",
+  divs:[["808","Rhetoric &amp; collections"],["820","English literature"],["821","English poetry"],["823","English fiction"],["826","English letters"]]},
+ {n:"900",t:"History &amp; geography",b:"Local history is not shelved here. It is in the glass case, and it does not leave the building.",
+  divs:[["910","Geography &amp; travel"],["912","Maps &amp; atlases"],["930","Ancient history"],["940","European history"],["942","British history"]]}
+];
+var BOOKS=[
+ {d:"010.7",a:"Prinn, H.",t:"Bibliographies of the English county",p:280,h:24,out:null,c:"#3b5c4a"},
+ {d:"020.9",a:"Kettleby, D.",t:"Notes towards a history of this library",p:48,h:21,out:null,c:"#5b3a8e"},
+ {d:"027.442",a:"Sneyd, B.",t:"Public libraries of the eastern counties",p:196,h:23,out:"18 APR",c:"#2f4b3f"},
+ {d:"070.44",a:"Ransome, V.",t:"The provincial newspaper 1850–1950",p:312,h:24,out:null,c:"#7a4a2c"},
+ {d:"150.19",a:"Aldcroft, J.",t:"Habit and the ordinary mind",p:244,h:22,out:null,c:"#41504f"},
+ {d:"152.4",a:"Bree, M.",t:"On being frightened of small things",p:180,h:20,out:null,c:"#b0352c"},
+ {d:"170.42",a:"Cawdor, S.",t:"Duty in a small town",p:210,h:21,out:"02 MAY",c:"#334a66"},
+ {d:"220.52",a:"Fothergill, A.",t:"The parish lectern Bible: a study",p:266,h:26,out:null,c:"#5d4a2a"},
+ {d:"262.3",a:"Hind, W.",t:"Churchwardens and their accounts",p:198,h:23,out:null,c:"#2f4b3f"},
+ {d:"291.13",a:"Okeke, N.",t:"Flood stories of three continents",p:288,h:22,out:null,c:"#6b4278"},
+ {d:"331.88",a:"Marlin, R.",t:"The brickfield unions, 1889–1926",p:322,h:24,out:null,c:"#7a4a2c"},
+ {d:"340.09",a:"Pye, E.",t:"By-laws of the Borough of Ashcombe",p:154,h:25,out:null,c:"#b0352c"},
+ {d:"370.92",a:"Yarrow, C.",t:"The parish schoolmistress",p:246,h:20,out:null,c:"#3b5c4a"},
+ {d:"372.72",a:"Ejiofor, B.",t:"Teaching arithmetic without apparatus",p:188,h:22,out:"11 APR",c:"#334a66"},
+ {d:"398.2",a:"Trewin, G.",t:"Fen tales and marsh sayings",p:214,h:21,out:null,c:"#5d7a3a"},
+ {d:"421.5",a:"Hollins, P.",t:"Spelling and the printing house",p:170,h:20,out:null,c:"#41504f"},
+ {d:"448.2",a:"Reverdy, C.",t:"French for the evening class",p:132,h:19,out:null,c:"#5b3a8e"},
+ {d:"491.67",a:"Treloar, E. J.",t:"A grammar of the Cornish language",p:228,h:22,out:null,c:"#2f4b3f"},
+ {d:"510.28",a:"Gallimore, D.",t:"Slide rules and the working engineer",p:142,h:20,out:null,c:"#7a4a2c"},
+ {d:"551.577",a:"Aldous, P.",t:"The rain gauge: a life in meteorology",p:284,h:22,out:null,c:"#334a66"},
+ {d:"553.6",a:"Quiller, F.",t:"Gravel, sand and the river terraces",p:206,h:24,out:"25 APR",c:"#5d4a2a"},
+ {d:"581.94",a:"Ivanova, M. P.",t:"Flora of chalk downland",p:318,h:25,out:null,c:"#5d7a3a"},
+ {d:"595.79",a:"Pardoe, W.",t:"The solitary bees of the hedgerow",p:164,h:21,out:null,c:"#a8862f"},
+ {d:"598.2",a:"Netherby, L.",t:"Winter birds of the estuary",p:240,h:23,out:null,c:"#41504f"},
+ {d:"613.7",a:"Sandys, O.",t:"Exercise for the sedentary clerk",p:120,h:19,out:null,c:"#b0352c"},
+ {d:"621.384",a:"Nkemelu, G.",t:"Wireless: a domestic history",p:264,h:23,out:null,c:"#2f4b3f"},
+ {d:"629.13",a:"Vasey, D.",t:"Gliding from the downland sites",p:188,h:22,out:"08 MAY",c:"#334a66"},
+ {d:"635.9",a:"Dunnock, I.",t:"The shaded town garden",p:176,h:21,out:null,c:"#5d7a3a"},
+ {d:"638.1",a:"Pardoe, W.",t:"Bee-keeping for the allotment",p:140,h:19,out:null,c:"#a8862f"},
+ {d:"641.5",a:"Mallory, I.",t:"Cookery without a cooker",p:176,h:20,out:"17 APR",c:"#b0352c"},
+ {d:"646.2",a:"Fenn, A.",t:"Turning a collar, and other mendings",p:112,h:19,out:null,c:"#6b4278"},
+ {d:"681.113",a:"Rossiter, E.",t:"Church clocks and their maintenance",p:186,h:22,out:null,c:"#5d4a2a"},
+ {d:"686.36",a:"Quennell, S.",t:"The art of the printed endpaper",p:132,h:27,out:null,c:"#5b3a8e"},
+ {d:"690.1",a:"Sowerby, K.",t:"Repairing the sash window",p:98,h:20,out:null,c:"#7a4a2c"},
+ {d:"725.34",a:"Brakespeare, T. H.",t:"Canal architecture of the north midlands",p:241,h:26,out:null,c:"#7a4a2c"},
+ {d:"746.432",a:"Burrage, N.",t:"Knitting from the Shetland pattern books",p:118,h:19,out:"22 APR",c:"#3b5c4a"},
+ {d:"782.27",a:"Saltmarsh, D.",t:"Welsh hymn tunes and their makers",p:254,h:23,out:null,c:"#2f4b3f"},
+ {d:"794.124",a:"Moresby, A.",t:"Chess endings for the club player",p:210,h:21,out:null,c:"#334a66"},
+ {d:"808.543",a:"Oyelaran, M.",t:"Stories told at the junior library",p:96,h:22,out:null,c:"#a8862f"},
+ {d:"820.9",a:"Vane, H.",t:"The English essay after 1900",p:268,h:22,out:null,c:"#41504f"},
+ {d:"821.914",a:"Zennor, H.",t:"Sea-glass and other trifles",p:64,h:18,out:null,c:"#5b3a8e"},
+ {d:"823.914",a:"Ferrers, K.",t:"The drowned meadows",p:238,h:21,out:null,c:"#3b5c4a"},
+ {d:"826.912",a:"Wetherall, I.",t:"Letters from the sanatorium",p:208,h:21,out:null,c:"#6b4278"},
+ {d:"910.4",a:"Amberley, J.",t:"Six weeks in the fen country",p:196,h:20,out:"03 MAY",c:"#5d7a3a"},
+ {d:"912.42",a:"Vance, G.",t:"Ordnance survey: reading the one-inch sheet",p:156,h:21,out:null,c:"#334a66"},
+ {d:"936.2",a:"Larkspur, A.",t:"The stone circles of the western moors",p:276,h:24,out:null,c:"#5d4a2a"},
+ {d:"942.68",a:"Ashcombe, Borough of",t:"The Ashcombe poor law records",p:412,h:30,out:null,c:"#5b3a8e"},
+ {d:"942.9",a:"Probert, H.",t:"A short history of the Welsh marches",p:298,h:23,out:null,c:"#2f4b3f"}
+];
+
+/* =================== cabinet =================== */
+function drawerFront(cl){
+  return '<svg viewBox="0 0 280 62" role="img" aria-label="Drawer '+cl.n+' '+cl.t.replace(/&amp;/g,"and")+'">'+
+   '<rect width="280" height="62" fill="#7a5432"/>'+
+   '<g stroke="#6a4729" stroke-width="1" opacity=".75"><path d="M18 0v62M52 0v62M96 0v62M140 0v62M186 0v62M228 0v62M264 0v62"/></g>'+
+   '<g stroke="#8d653e" stroke-width="1" opacity=".5"><path d="M34 0v62M118 0v62M206 0v62"/></g>'+
+   '<rect x="0" y="0" width="280" height="4" fill="#9a7148"/><rect x="0" y="58" width="280" height="4" fill="#4a3120"/>'+
+   '<rect x="10" y="14" width="74" height="34" rx="3" fill="#c39a3e" stroke="#8a6a1e" stroke-width="2"/>'+
+   '<rect x="15" y="18" width="64" height="26" fill="#f2ecd8"/>'+
+   '<text x="47" y="37" text-anchor="middle" font-family="Courier Prime, Courier New, monospace" font-size="16" letter-spacing="2" fill="#2b2620">'+cl.n+'</text>'+
+   '<text x="96" y="30" font-family="EB Garamond, Georgia, serif" font-size="15" fill="#f3e6c8">'+cl.t+'</text>'+
+   '<text x="96" y="46" font-family="Courier Prime, Courier New, monospace" font-size="9" fill="#d9c49a" letter-spacing="1">'+cl.divs.length+' DIVISIONS</text>'+
+   '<rect x="240" y="24" width="28" height="12" rx="6" fill="#c39a3e" stroke="#8a6a1e" stroke-width="2"/>'+
+   '</svg>';
+}
+var cab=document.getElementById("cabinet");
+cab.innerHTML=CLASSES.map(function(cl,i){
+  return '<button class="dw" data-i="'+i+'" aria-expanded="false" aria-controls="divs'+i+'">'+drawerFront(cl)+'</button>'+
+   '<div class="divlist" id="divs'+i+'">'+
+   '<p style="font-family:var(--f-type);font-size:10.5px;line-height:1.6;margin:2px 0 8px;color:var(--pencil)">'+cl.b+'</p>'+
+   cl.divs.map(function(dv){
+     var n=BOOKS.filter(function(b){return b.d.slice(0,2)===dv[0].slice(0,2);}).length;
+     return '<button type="button" data-div="'+dv[0]+'" data-name="'+dv[1]+'" aria-pressed="false"><span><span class="num">'+dv[0]+'</span> &nbsp;'+dv[1]+'</span><span>'+n+'</span></button>';
+   }).join("")+'</div>';
+}).join("");
+
+cab.addEventListener("click",function(e){
+  var dw=e.target.closest(".dw");
+  if(dw){
+    var i=+dw.getAttribute("data-i");
+    var list=document.getElementById("divs"+i);
+    var open=list.classList.toggle("on");
+    dw.setAttribute("aria-expanded",open?"true":"false");
+    return;
+  }
+  var db=e.target.closest(".divlist button");
+  if(db){
+    Array.prototype.forEach.call(cab.querySelectorAll(".divlist button"),function(x){x.setAttribute("aria-pressed","false");});
+    db.setAttribute("aria-pressed","true");
+    showDivision(db.getAttribute("data-div"),db.getAttribute("data-name"));
+  }
+});
+
+/* =================== shelf =================== */
+function volHTML(b,i,extra){
+  var w=Math.max(11,Math.min(46,Math.round(b.p/7.2)));
+  var h=Math.round(b.h*8.2);
+  return '<button class="vol'+(extra||"")+'" data-i="'+i+'" style="height:'+h+'px;width:'+w+'px;background:'+b.c+'" aria-label="'+b.d+' '+b.a+', '+b.t+'">'+
+    '<span class="sp">'+b.t+'</span><span class="sl">'+b.d.replace(".","<br>")+'<br>'+b.a.slice(0,3).toUpperCase()+'</span></button>';
+}
+var shelfBooks=[];
+function showDivision(num,name){
+  var pre=num.slice(0,2);
+  var set=BOOKS.filter(function(b){return b.d.slice(0,2)===pre;}).sort(function(x,y){return parseFloat(x.d)-parseFloat(y.d);});
+  shelfBooks=set;
+  var row=document.getElementById("row");
+  var html="", onLoan=0, cm=0;
+  set.forEach(function(b,i){
+    if(b.out){
+      onLoan++;
+      html+='<div class="gap"><span>On loan · due '+b.out+'</span></div>';
+    } else {
+      var nextOut=set[i+1]&&set[i+1].out;
+      cm+=b.p/7.2/10;
+      html+=volHTML(b,i,nextOut?" lean":"");
+    }
+  });
+  row.innerHTML=html|| '<div style="font-family:var(--f-type);font-size:12px;padding:40px 8px;color:var(--pencil)">Nothing on the open shelf under this division. The stack may hold more; ask at Counter 2.</div>';
+  document.getElementById("bayLabel").innerHTML="Bay <b>"+num+"</b> &nbsp;"+name;
+  document.getElementById("bayCount").textContent=set.length+" volumes · "+onLoan+" on loan";
+  document.getElementById("shelfMeta").innerHTML=
+    "<span><b>Run:</b> "+(set.length?set[0].d+" – "+set[set.length-1].d:"—")+"</span>"+
+    "<span><b>Standing:</b> "+(set.length-onLoan)+"</span>"+
+    "<span><b>Gaps:</b> "+onLoan+"</span>"+
+    "<span><b>Shelf occupied:</b> "+(cm*10).toFixed(0)+" mm</span>";
+  document.getElementById("volInfo").innerHTML='<span class="t">'+name+'</span>Hover or tab along the spines. Labels are drawn at the size they are typed: class number over author letters, 38&nbsp;mm from the foot.';
+}
+document.getElementById("row").addEventListener("click",function(e){
+  var v=e.target.closest(".vol"); if(!v)return; showVol(+v.getAttribute("data-i"));
+});
+document.getElementById("row").addEventListener("focusin",function(e){
+  var v=e.target.closest(".vol"); if(!v)return; showVol(+v.getAttribute("data-i"));
+});
+function showVol(i){
+  var b=shelfBooks[i]; if(!b)return;
+  document.getElementById("volInfo").innerHTML='<span class="t">'+b.t+'</span>'+
+   '<span class="n">'+b.d+'</span>'+b.a+' &nbsp;·&nbsp; '+b.p+' p. &nbsp;·&nbsp; '+b.h+' cm'+
+   '<br>Spine label typed '+b.d+' over '+b.a.slice(0,3).toUpperCase()+'. '+
+   (b.out?'<span style="color:var(--stamp)">Charged out, due '+b.out+'.</span>':'On the shelf at time of reading.');
+}
+showDivision("640","Home economics");
+document.getElementById("divs6").classList.add("on");
+cab.querySelector('.dw[data-i="6"]').setAttribute("aria-expanded","true");
+cab.querySelector('.divlist button[data-div="640"]').setAttribute("aria-pressed","true");
+
+/* =================== misshelved game =================== */
+var gameBooks=[], badIndex=-1, strikes=0, over=false;
+function newGame(){
+  strikes=0; over=false;
+  var pool=BOOKS.filter(function(b){return !b.out;}).sort(function(x,y){return parseFloat(x.d)-parseFloat(y.d);});
+  var start=Math.floor(Math.random()*(pool.length-13));
+  var run=pool.slice(start,start+13);
+  /* remove one and reinsert it somewhere wrong */
+  var take=1+Math.floor(Math.random()*(run.length-2));
+  var moved=run.splice(take,1)[0];
+  var drop;
+  do{ drop=Math.floor(Math.random()*(run.length+1)); }
+  while(Math.abs(drop-take)<2);
+  run.splice(drop,0,moved);
+  gameBooks=run; badIndex=drop;
+  renderGame();
+  setMsg("Thirteen volumes, one of them wrong. The numbers should climb from left to right without a single step backwards.","");
+  document.getElementById("strikes").innerHTML="&#9632; &#9632; &#9632;";
+}
+function renderGame(){
+  document.getElementById("gameRow").innerHTML=gameBooks.map(function(b,i){return volHTML(b,i,"");}).join("");
+}
+function setMsg(t,cls){
+  var m=document.getElementById("gameMsg");
+  m.innerHTML=t; m.className=cls;
+}
+document.getElementById("gameRow").addEventListener("click",function(e){
+  var v=e.target.closest(".vol"); if(!v||over)return;
+  var i=+v.getAttribute("data-i");
+  if(i===badIndex){
+    over=true;
+    Array.prototype.forEach.call(document.querySelectorAll("#gameRow .vol"),function(x,k){ if(k===badIndex)x.classList.add("right"); });
+    var b=gameBooks[i];
+    var left=gameBooks[i-1], right=gameBooks[i+1];
+    setMsg("Found it. <b>"+b.d+" "+b.a+"</b> — <i>"+b.t+"</i> — sits between "+
+      (left?left.d:"the end of the bay")+" and "+(right?right.d:"the end of the bay")+", which is nonsense. It belongs further "+
+      (left&&parseFloat(b.d)<parseFloat(left.d)?"left":"right")+". Miss Kettleby will pretend not to have noticed."+
+      '<br><span class="wonstamp">Shelf-read · correct · '+(3-strikes)+' of 3 lives left</span>',"good");
+  } else {
+    strikes++;
+    v.classList.add("wrong");
+    setTimeout(function(){v.classList.remove("wrong");},700);
+    document.getElementById("strikes").innerHTML=["&#9632; &#9632; &#9632;","<span class='x'>&#9632;</span> &#9632; &#9632;","<span class='x'>&#9632; &#9632;</span> &#9632;","<span class='x'>&#9632; &#9632; &#9632;</span>"][Math.min(3,strikes)];
+    if(strikes>=3){
+      over=true;
+      document.querySelectorAll("#gameRow .vol")[badIndex].classList.add("right");
+      setMsg("Three strikes. It was <b>"+gameBooks[badIndex].d+" "+gameBooks[badIndex].a+"</b>, marked in green. Miss Kettleby has reshelved it and has said nothing, which is worse.","bad");
+    } else {
+      var g=gameBooks[i];
+      setMsg("No — "+g.d+" is in its proper place between its neighbours. "+(3-strikes)+" guess"+(3-strikes===1?"":"es")+" left. Read the numbers as decimals: 641.5 comes before 646.2, and 690.1 comes after both.","bad");
+    }
+  }
+});
+document.getElementById("newGame").addEventListener("click",newGame);
+document.getElementById("giveUp").addEventListener("click",function(){
+  if(over)return;
+  over=true;
+  document.querySelectorAll("#gameRow .vol")[badIndex].classList.add("right");
+  setMsg("It was <b>"+gameBooks[badIndex].d+" "+gameBooks[badIndex].a+"</b> — <i>"+gameBooks[badIndex].t+"</i>. Marked in green. Press reshelve for another.","bad");
+});
+newGame();
+})();
+</script>
+</body>
+</html>

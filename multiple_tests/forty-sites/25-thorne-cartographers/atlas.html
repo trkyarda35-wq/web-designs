@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Atlas — Stock of Charts · Thorne &amp; Daughter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eee0c4; --paper-2:#e5d4b1; --paper-3:#dbc79f;
+  --ink:#3d2b18; --ink-2:#5d452a; --sepia:#8a6a42;
+  --verd:#5c7f70; --verd-d:#3f5e52; --madder:#a6432f;
+  --rule:rgba(61,43,24,.42);
+  --ff-d:"IM Fell English SC","Cormorant Garamond",Georgia,serif;
+  --ff-b:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --ff-i:"IM Fell English","Cormorant Garamond",Georgia,serif;
+  --s1:.62rem; --s2:.78rem; --s3:.95rem; --s4:1.12rem; --s5:1.5rem;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ff-b);font-size:18px;line-height:1.5;overflow-x:hidden}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix-blend-mode:multiply;
+  background:
+    radial-gradient(46% 40% at 86% 14%, rgba(128,92,44,.18), transparent 66%),
+    radial-gradient(58% 46% at 8% 76%, rgba(140,102,52,.16), transparent 64%),
+    radial-gradient(130% 100% at 50% 50%, transparent 56%, rgba(90,51,18,.26) 100%);
+}
+.grain{position:fixed;inset:0;z-index:61;pointer-events:none;opacity:.42;mix-blend-mode:multiply}
+.scorch{position:fixed;inset:0;z-index:59;pointer-events:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--madder);outline-offset:3px}
+
+.masthead{
+  position:relative;z-index:10;padding:1.1rem clamp(1rem,4vw,2.4rem) .5rem;
+  display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end;justify-content:space-between;
+  border-bottom:1px solid var(--rule);box-shadow:0 3px 0 -2px var(--rule);
+}
+.mark{text-decoration:none;display:block;line-height:1}
+.mark b{display:block;font-family:var(--ff-d);font-size:clamp(1.1rem,3vw,1.5rem);letter-spacing:.1em;font-weight:400}
+.mark span{display:block;font-family:var(--ff-i);font-style:italic;font-size:var(--s2);letter-spacing:.22em;text-transform:uppercase;color:var(--sepia);margin-top:.3rem}
+nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.15rem 1.3rem}
+nav a{font-family:var(--ff-d);font-size:var(--s2);letter-spacing:.19em;text-transform:uppercase;text-decoration:none;color:var(--ink-2);padding:.34rem .1rem;display:inline-block;position:relative}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:.1rem;height:1px;background:repeating-linear-gradient(90deg,var(--sepia) 0 2px,transparent 2px 5px);opacity:0;transform:scaleX(.4);transform-origin:left;transition:.28s}
+nav a:hover::after{opacity:1;transform:scaleX(1)}
+nav a[aria-current="page"]{color:var(--madder)}
+nav a[aria-current="page"]::after{opacity:1;transform:scaleX(1);background:var(--madder)}
+
+.pagehead{padding:1.6rem clamp(1rem,4vw,2.4rem) 0;position:relative;z-index:5}
+.pagehead h1{font-family:var(--ff-d);font-weight:400;font-size:clamp(1.7rem,5vw,3rem);letter-spacing:.09em;margin:0}
+.pagehead p{font-family:var(--ff-i);font-style:italic;color:var(--sepia);margin:.3rem 0 0;font-size:var(--s5)}
+
+.layout{
+  position:relative;z-index:5;display:grid;
+  grid-template-columns:minmax(0,262px) minmax(0,1fr);
+  gap:clamp(1rem,3vw,2.2rem);
+  padding:1.6rem clamp(1rem,4vw,2.4rem) 3rem;
+  align-items:start;
+}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* ── filter rail ─────────────────────────────────────── */
+.rail{position:sticky;top:1rem;border:1px solid var(--rule);background:rgba(229,212,177,.45);padding:1rem .95rem 1.2rem}
+@media(max-width:900px){.rail{position:static}}
+.rail h2{font-family:var(--ff-d);font-weight:400;font-size:var(--s2);letter-spacing:.26em;text-transform:uppercase;color:var(--madder);margin:0 0 .2rem}
+.rail .hint{font-family:var(--ff-i);font-style:italic;font-size:var(--s2);color:var(--sepia);margin:0 0 1rem}
+fieldset{border:0;border-top:1px solid var(--rule);margin:0 0 .9rem;padding:.7rem 0 0}
+legend{font-family:var(--ff-d);font-size:var(--s1);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2);padding:0 .4rem 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{
+  font-family:var(--ff-b);font-size:var(--s2);letter-spacing:.04em;
+  background:rgba(238,224,196,.7);border:1px solid var(--rule);color:var(--ink);
+  padding:.26rem .55rem;cursor:pointer;transition:.18s;
+}
+.chip:hover{background:rgba(92,127,112,.22)}
+.chip[aria-pressed="true"]{background:var(--verd-d);color:#f2e7cd;border-color:var(--verd-d)}
+.searchrow{display:flex;gap:.4rem;margin-bottom:.9rem}
+.searchrow input{
+  flex:1;min-width:0;font-family:var(--ff-b);font-size:var(--s3);padding:.4rem .5rem;
+  background:rgba(238,224,196,.85);border:1px solid var(--rule);color:var(--ink);
+}
+.btn{font-family:var(--ff-d);font-size:var(--s2);letter-spacing:.16em;text-transform:uppercase;background:rgba(238,224,196,.7);border:1px solid var(--rule);color:var(--ink);padding:.42rem .75rem;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--madder);color:#f5ead2;border-color:var(--madder)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tally{font-family:var(--ff-i);font-style:italic;color:var(--ink-2);font-size:var(--s3);border-top:1px solid var(--rule);padding-top:.7rem;margin:.6rem 0 0}
+.tally b{color:var(--madder);font-style:normal;font-family:var(--ff-d);letter-spacing:.08em}
+
+/* ── toolbar ─────────────────────────────────────────── */
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);box-shadow:0 3px 0 -2px var(--rule);padding-bottom:.7rem;margin-bottom:1.4rem}
+.toolbar .grp{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.toolbar label{font-family:var(--ff-d);font-size:var(--s1);letter-spacing:.22em;text-transform:uppercase;color:var(--sepia)}
+select{font-family:var(--ff-b);font-size:var(--s3);background:rgba(238,224,196,.85);border:1px solid var(--rule);color:var(--ink);padding:.34rem .4rem}
+
+/* ── plates grid ─────────────────────────────────────── */
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:clamp(.9rem,2.2vw,1.6rem)}
+.plate{
+  border:1px solid var(--rule);background:linear-gradient(175deg,rgba(238,224,196,.9),rgba(219,199,159,.5));
+  padding:.55rem .55rem .9rem;position:relative;transition:transform .3s, box-shadow .3s;
+}
+.plate:hover{transform:translateY(-3px);box-shadow:0 10px 22px -14px rgba(61,43,24,.7)}
+.plate .frame{border:1px solid rgba(61,43,24,.55);padding:3px;background:#e9dbbd;position:relative;overflow:hidden}
+.plate .frame svg{display:block;width:100%;height:auto}
+.plate .tag{
+  position:absolute;top:.55rem;right:.55rem;background:var(--madder);color:#f7edd6;
+  font-family:var(--ff-d);font-size:var(--s1);letter-spacing:.14em;padding:.1rem .38rem;z-index:2;
+}
+.plate h3{font-family:var(--ff-i);font-style:italic;font-weight:400;font-size:var(--s4);line-height:1.22;margin:.7rem 0 .12rem}
+.plate .by{font-size:var(--s2);color:var(--sepia);letter-spacing:.05em;margin:0 0 .5rem}
+.leaders{list-style:none;margin:0;padding:0;font-size:var(--s2)}
+.leaders li{display:flex;gap:.3rem;align-items:baseline;padding:.13rem 0}
+.leaders .k{font-family:var(--ff-d);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.leaders .dots{flex:1;border-bottom:1px dotted rgba(61,43,24,.5);transform:translateY(-.22em)}
+.leaders .v{white-space:nowrap;font-family:var(--ff-b);font-size:var(--s3)}
+.price{display:flex;justify-content:space-between;align-items:baseline;margin-top:.6rem;border-top:1px solid var(--rule);padding-top:.45rem}
+.price b{font-family:var(--ff-d);font-size:var(--s4);letter-spacing:.07em;font-weight:400}
+.cond{font-family:var(--ff-i);font-style:italic;font-size:var(--s2);color:var(--verd-d)}
+.cond.warn{color:var(--madder)}
+
+/* ── ledger view ─────────────────────────────────────── */
+.ledgerwrap{overflow-x:auto;border:1px solid var(--rule)}
+table.stock{border-collapse:collapse;width:100%;min-width:840px;font-size:var(--s3);background:rgba(238,224,196,.5)}
+table.stock th{
+  font-family:var(--ff-d);font-weight:400;font-size:var(--s1);letter-spacing:.2em;text-transform:uppercase;
+  text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--rule);color:var(--ink-2);white-space:nowrap;
+}
+table.stock td{padding:.45rem .6rem;border-bottom:1px dotted rgba(61,43,24,.34);vertical-align:top}
+table.stock tr:hover td{background:rgba(92,127,112,.13)}
+table.stock .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hidden{display:none !important}
+
+.empty{border:1px dashed var(--rule);padding:2.4rem 1.2rem;text-align:center;background:rgba(219,199,159,.3)}
+.empty svg{width:130px;height:auto;display:block;margin:0 auto 1rem}
+.empty h3{font-family:var(--ff-d);font-weight:400;letter-spacing:.14em;margin:0 0 .3rem;font-size:var(--s5)}
+.empty p{font-family:var(--ff-i);font-style:italic;color:var(--sepia);margin:0}
+
+footer{padding:2rem clamp(1rem,4vw,2.4rem) 3rem;border-top:1px solid var(--rule);box-shadow:0 -3px 0 -2px var(--rule);position:relative;z-index:5;font-size:var(--s3)}
+footer .colophon{font-family:var(--ff-i);font-style:italic;color:var(--sepia);font-size:var(--s2);margin-top:.8rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:.6rem;top:.6rem;z-index:99;background:var(--madder);color:#f7edd6;padding:.5rem .9rem;font-family:var(--ff-d);letter-spacing:.16em}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#stock">Skip to the stock list</a>
+<svg class="grain" aria-hidden="true"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)" opacity=".3"/></svg>
+<svg class="scorch" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  <defs><filter id="bl2"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <path filter="url(#bl2)" fill="#5a3312" opacity=".45" d="M0 0 L128 0 Q96 34 100 66 Q64 56 54 92 Q28 76 14 114 Q0 96 0 60 Z"/>
+  <path filter="url(#bl2)" fill="#3b1e08" opacity=".35" d="M1000 1000 L1000 880 Q962 914 944 900 Q932 942 900 934 Q886 972 852 966 Q838 994 806 1000 Z"/>
+</svg>
+
+<header class="masthead">
+  <a class="mark" href="index.html"><b>Thorne &amp; Daughter</b><span>Cartographers &middot; est. mdcccxxxiv</span></a>
+  <nav aria-label="Primary"><ul>
+    <li><a href="index.html">The Shop</a></li>
+    <li><a href="atlas.html" aria-current="page">The Atlas</a></li>
+    <li><a href="chart.html">Reading Table</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul></nav>
+</header>
+
+<div class="pagehead">
+  <h1>The Atlas</h1>
+  <p>Fourteen sheets presently in the plan chests, collated and priced. Prices include the collation note.</p>
+</div>
+
+<div class="layout">
+  <aside class="rail" aria-label="Filters">
+    <h2>Sort the Chest</h2>
+    <p class="hint">Filters combine. Everything is on, to begin with.</p>
+    <div class="searchrow">
+      <label for="q" class="skip">Search titles and engravers</label>
+      <input id="q" type="search" placeholder="Title, engraver, place…" autocomplete="off">
+    </div>
+    <fieldset><legend>Century</legend><div class="chips" id="fCentury"></div></fieldset>
+    <fieldset><legend>Region</legend><div class="chips" id="fRegion"></div></fieldset>
+    <fieldset><legend>Projection</legend><div class="chips" id="fProj"></div></fieldset>
+    <button class="btn" id="reset" style="width:100%">Clear all filters</button>
+    <p class="tally" id="tally">Showing <b>14</b> of 14 sheets — <b>£0</b> on the table.</p>
+  </aside>
+
+  <main id="stock">
+    <div class="toolbar">
+      <div class="grp">
+        <label for="sort">Order by</label>
+        <select id="sort">
+          <option value="date">Date, earliest first</option>
+          <option value="date-desc">Date, latest first</option>
+          <option value="price-desc">Price, high to low</option>
+          <option value="price">Price, low to high</option>
+          <option value="cat">Catalogue number</option>
+          <option value="size">Plate size, largest first</option>
+        </select>
+      </div>
+      <div class="grp">
+        <label>View</label>
+        <button class="btn" id="vPlates" aria-pressed="true">Plates</button>
+        <button class="btn" id="vLedger" aria-pressed="false">Ledger</button>
+      </div>
+    </div>
+
+    <div class="plates" id="plates"></div>
+
+    <div class="ledgerwrap hidden" id="ledgerwrap">
+      <table class="stock">
+        <caption class="skip">Stock of charts</caption>
+        <thead><tr>
+          <th>Cat.</th><th>Title</th><th>Engraver</th><th>Date</th><th>Region</th>
+          <th>Projection</th><th>Plate (mm)</th><th>Condition</th><th class="num">Price</th>
+        </tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+
+    <div class="empty hidden" id="empty">
+      <svg viewBox="0 0 200 140" role="img" aria-label="An empty plan-chest drawer, drawn in engraved line">
+        <rect x="10" y="30" width="180" height="86" fill="none" stroke="#3d2b18" stroke-width="1.6"/>
+        <rect x="18" y="38" width="164" height="70" fill="#e0cda5" stroke="#8a6a42" stroke-width=".6"/>
+        <circle cx="100" cy="24" r="7" fill="none" stroke="#3d2b18" stroke-width="1.6"/>
+        <path d="M86 24 h-16 M114 24 h16" stroke="#3d2b18" stroke-width="1.6"/>
+        <g stroke="#8a6a42" stroke-width=".5" opacity=".7">
+          <path d="M26 50 h148 M26 62 h148 M26 74 h148 M26 86 h148 M26 98 h148"/>
+        </g>
+        <text x="100" y="78" text-anchor="middle" font-family="serif" font-style="italic" font-size="11" fill="#a6432f">nihil</text>
+      </svg>
+      <h3>The drawer is empty</h3>
+      <p>No sheet answers to all of those at once. Try letting go of the projection.</p>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <strong style="font-family:var(--ff-d);letter-spacing:.2em;text-transform:uppercase;font-size:var(--s2);color:var(--sepia)">Also within</strong>
+  <p style="margin:.4rem 0"><a href="index.html">The Shop</a> &middot; <a href="chart.html">The Reading Table</a> &middot; <a href="glossary.html">Glossary &amp; Projections</a></p>
+  <p class="colophon">Every thumbnail on this page is engraved on the fly in SVG from a deterministic seed —
+  no two sheets are drawn alike. An invented stock for an invented shop.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── the stock ────────────────────────────────────────── */
+  var STOCK = [
+    {cat:"014", title:"Insulae Ventosae, or the Windward Group", eng:"Cornelis de Bruyn", date:1587, region:"Northern Seas", proj:"Plane chart", cond:"Good", note:"Trimmed close at right; two small margin repairs", w:410, h:530, price:9400, kind:"archipelago", seed:11},
+    {cat:"044", title:"Celestial Globe Gores, Northern Hemisphere", eng:"Hermann Vosz", date:1698, region:"Celestial", proj:"Gore", cond:"Very good", note:"Closed tear at gore 7, repaired verso", w:398, h:540, price:6200, kind:"celestial", seed:23},
+    {cat:"061", title:"A Draught of the Ossuary Roads", eng:"Jonas Prile", date:1662, region:"Meridian Coast", proj:"Plane chart", cond:"Fair", note:"Damp stain lower left touching the scale", w:445, h:562, price:2750, kind:"coastal", seed:37},
+    {cat:"097", title:"The Polar Sea, with the Track of the Wren", eng:"Margarethe Ullen", date:1741, region:"Polar", proj:"Stereographic", cond:"Fine", note:"Full margins, plate tone brilliant", w:520, h:520, price:5400, kind:"polar", seed:51},
+    {cat:"118", title:"Estuary of the Marl, Survey'd at Low Water", eng:"Ellis Thorne", date:1839, region:"Meridian Coast", proj:"Plane chart", cond:"Fine", note:"Original blue paper wrapper retained", w:330, h:498, price:1150, kind:"estuary", seed:67},
+    {cat:"146", title:"Orbis Terrarum in Duobus Hemisphaeriis", eng:"Pieter van Haast", date:1651, region:"World", proj:"Globular", cond:"Good", note:"Centrefold split, closed; later wash", w:480, h:610, price:11800, kind:"world", seed:83},
+    {cat:"177", title:"The Cinder Passage &amp; its Approaches", eng:"Anonymous, Genoese", date:1591, region:"Cinder Passage", proj:"Portolan (none)", cond:"Good", note:"Three worm holes lower left", w:352, h:448, price:3950, kind:"portolan", seed:97},
+    {cat:"211", title:"A New Chart of the Verdigris Shoals", eng:"Ellis &amp; Verity Thorne", date:1864, region:"Northern Seas", proj:"Plane chart", cond:"Fine", note:"Light foxing upper margin only", w:486, h:612, price:1480, kind:"archipelago", seed:113},
+    {cat:"243", title:"Carte Réduite des Îles Antipodes", eng:"Jean-Baptiste Ollier", date:1774, region:"Antipodean", proj:"Mercator", cond:"Very good", note:"Two pin-holes at corners from wall use", w:560, h:880, price:4300, kind:"archipelago", seed:131},
+    {cat:"288", title:"Sinusoidal Chart of the Southern Whale Fishery", eng:"Abel Kirkwood", date:1822, region:"Antipodean", proj:"Sinusoidal", cond:"Fair", note:"Backed with linen c.1900; heavy foxing", w:610, h:940, price:2200, kind:"world", seed:149},
+    {cat:"312", title:"Uranographia: the Serpent-Bearer", eng:"Hermann Vosz", date:1702, region:"Celestial", proj:"Orthographic", cond:"Fine", note:"Strong early impression, uncoloured", w:430, h:520, price:3100, kind:"celestial", seed:167},
+    {cat:"356", title:"Chart of the Narrows, with Soundings in Fathoms", eng:"Verity Thorne", date:1871, region:"Cinder Passage", proj:"Mercator", cond:"Very good", note:"Fire-marked at right edge — from the Cobb Lane fire", w:502, h:640, price:1980, kind:"coastal", seed:181},
+    {cat:"401", title:"Plate Carrée of the Kettle Rock Grounds", eng:"Constance Amberley", date:1906, region:"Meridian Coast", proj:"Plate carrée", cond:"Fine", note:"As issued, in the original folder", w:398, h:620, price:520, kind:"estuary", seed:199},
+    {cat:"508", title:"Coastal Profiles, Ossuary Head to Marl Bight", eng:"Constance Amberley", date:1912, region:"Meridian Coast", proj:"Not applicable", cond:"Fine", note:"Horizontal portfolio crease at centre", w:228, h:706, price:680, kind:"profiles", seed:211}
+  ];
+  STOCK.forEach(function(s){ s.century = Math.floor((s.date-1)/100)+1; s.area = s.w*s.h; });
+
+  var CENTS = [16,17,18,19,20];
+  var REGIONS = ["Northern Seas","Meridian Coast","Cinder Passage","Antipodean","Polar","Celestial","World"];
+  var PROJS = ["Plane chart","Mercator","Stereographic","Globular","Sinusoidal","Orthographic","Plate carrée","Gore","Portolan (none)","Not applicable"];
+
+  var state = {cent:new Set(), region:new Set(), proj:new Set(), q:"", sort:"date", view:"plates"};
+
+  /* ── seeded engraver ──────────────────────────────────── */
+  function rng(seed){ var a=seed>>>0; return function(){ a|=0;a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function blob(r,cx,cy,rad,lob,squash){
+    var pts=[],n=22;
+    for(var i=0;i<n;i++){
+      var a=i/n*Math.PI*2;
+      var k=rad*(1+0.30*Math.sin(a*lob+r()*0.7)+0.16*Math.sin(a*7+r()*2)-0.06);
+      pts.push([cx+Math.cos(a)*k, cy+Math.sin(a)*k*(squash||1)]);
+    }
+    var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+    for(var j=1;j<=n;j++){
+      var p=pts[j%n], q=pts[(j+1)%n];
+      d+=' Q'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '+((p[0]+q[0])/2).toFixed(1)+' '+((p[1]+q[1])/2).toFixed(1);
+    }
+    return d+'Z';
+  }
+  function stipple(r,cx,cy,rad,count){
+    var s='';
+    for(var i=0;i<count;i++){
+      var a=r()*Math.PI*2, d=rad*(1.02+r()*0.16);
+      s+='<circle cx="'+(cx+Math.cos(a)*d).toFixed(1)+'" cy="'+(cy+Math.sin(a)*d*0.92).toFixed(1)+'" r="'+(0.5+r()*0.6).toFixed(2)+'"/>';
+    }
+    return '<g fill="#8a6a42" opacity=".75">'+s+'</g>';
+  }
+  function soundings(r,n,W,H){
+    var s='';
+    for(var i=0;i<n;i++){
+      var x=6+r()*(W-14), y=10+r()*(H-14), v=(1+Math.floor(r()*22));
+      s+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'">'+v+(r()>0.65?'¼':(r()>0.6?'½':''))+'</text>';
+    }
+    return '<g fill="#5c7f70" font-family="Georgia,serif" font-size="4.6">'+s+'</g>';
+  }
+  function hachure(r,x,y,n){
+    var s='';
+    for(var i=0;i<n;i++){
+      var px=x+(r()-0.5)*40, py=y+(r()-0.5)*18, L=3+r()*7;
+      s+='<path d="M'+px.toFixed(1)+' '+py.toFixed(1)+' l'+((r()-0.5)*2).toFixed(1)+' '+L.toFixed(1)+'"/>';
+    }
+    return '<g stroke="#3d2b18" stroke-width=".45" fill="none">'+s+'</g>';
+  }
+  function fan(cx,cy,n,R){
+    var d='';
+    for(var i=0;i<n;i++){var a=i*Math.PI*2/n; d+='M'+cx+' '+cy+'L'+(cx+Math.cos(a)*R).toFixed(1)+' '+(cy+Math.sin(a)*R).toFixed(1);}
+    return d;
+  }
+  var W=280,H=206;
+  function engrave(item){
+    var r=rng(item.seed*2654435761%4294967291), k=item.kind, g='';
+    g+='<rect width="'+W+'" height="'+H+'" fill="#e9dbbd"/>';
+    /* graticule */
+    var grat='';
+    for(var gx=0;gx<=W;gx+=W/7) grat+='M'+gx.toFixed(1)+' 0V'+H;
+    for(var gy=0;gy<=H;gy+=H/5) grat+='M0 '+gy.toFixed(1)+'H'+W;
+    g+='<g stroke="#8a6a42" stroke-width=".28" opacity=".55" fill="none"><path d="'+grat+'"/></g>';
+
+    if(k==='archipelago'){
+      g+='<g stroke="#8a6a42" stroke-width=".3" opacity=".6" fill="none"><path d="'+fan(W*0.62,H*0.42,16,330)+'"/></g>';
+      var isles=3+Math.floor(r()*3);
+      for(var i=0;i<isles;i++){
+        var cx=30+r()*(W-60), cy=26+r()*(H-52), rad=12+r()*26;
+        g+=stipple(r,cx,cy,rad,26);
+        g+='<path d="'+blob(r,cx,cy,rad,2+Math.floor(r()*3),0.82)+'" fill="#d9c69c" stroke="#3d2b18" stroke-width="1"/>';
+        g+=hachure(r,cx,cy,14);
+      }
+      g+=soundings(r,16,W,H);
+    } else if(k==='coastal'){
+      var base=H-14, d='M0 '+base;
+      for(var x=0;x<=W;x+=14) d+=' L'+x+' '+(base-18-Math.sin(x/26+r())*16-r()*14).toFixed(1);
+      d+=' L'+W+' '+H+' L0 '+H+'Z';
+      g+='<path d="'+d+'" fill="#d9c69c" stroke="#3d2b18" stroke-width="1.1"/>';
+      for(var m=0;m<5;m++) g+=hachure(r,30+m*52,H-42,18);
+      g+=soundings(r,20,W,H*0.66);
+      g+='<g stroke="#a6432f" stroke-width=".5" stroke-dasharray="3 3" fill="none"><path d="M8 '+(H*0.3).toFixed(0)+' Q'+(W/2)+' '+(H*0.16).toFixed(0)+' '+(W-8)+' '+(H*0.34).toFixed(0)+'"/></g>';
+    } else if(k==='estuary'){
+      function branch(x,y,ang,len,wid,depth){
+        if(depth>4||len<8) return '';
+        var x2=x+Math.cos(ang)*len, y2=y+Math.sin(ang)*len;
+        var s='<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' Q'+((x+x2)/2+(r()-0.5)*12).toFixed(1)+' '+((y+y2)/2+(r()-0.5)*12).toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke-width="'+wid.toFixed(2)+'"/>';
+        s+=branch(x2,y2,ang-0.45-r()*0.35,len*0.72,wid*0.68,depth+1);
+        s+=branch(x2,y2,ang+0.45+r()*0.35,len*0.7,wid*0.66,depth+1);
+        return s;
+      }
+      g+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#ded0ab"/>';
+      g+='<path d="M0 '+(H*0.2).toFixed(0)+' Q'+(W*0.4)+' '+(H*0.4).toFixed(0)+' '+W+' '+(H*0.16).toFixed(0)+' L'+W+' 0 L0 0Z" fill="#e9dbbd" stroke="#3d2b18" stroke-width="1"/>';
+      g+='<g stroke="#5c7f70" fill="none" stroke-linecap="round">'+branch(W*0.5,H,-Math.PI/2,42,4.2,0)+'</g>';
+      g+=hachure(r,W*0.22,H*0.3,26)+hachure(r,W*0.78,H*0.26,26);
+      g+=soundings(r,12,W,H*0.3);
+    } else if(k==='celestial'){
+      g+='<circle cx="'+(W/2)+'" cy="'+(H/2)+'" r="'+(H/2-8)+'" fill="#e4d4ae" stroke="#3d2b18" stroke-width="1.2"/>';
+      var stars='';
+      for(var s2=0;s2<64;s2++){
+        var aa=r()*Math.PI*2, rr=r()*(H/2-12);
+        stars+='<circle cx="'+(W/2+Math.cos(aa)*rr).toFixed(1)+'" cy="'+(H/2+Math.sin(aa)*rr).toFixed(1)+'" r="'+(0.5+r()*1.9).toFixed(2)+'"/>';
+      }
+      g+='<g fill="#3d2b18">'+stars+'</g>';
+      var con='M'+(W/2-40)+' '+(H/2-30);
+      for(var c=0;c<6;c++) con+=' L'+(W/2-40+r()*90).toFixed(1)+' '+(H/2-30+r()*70).toFixed(1);
+      g+='<path d="'+con+'" fill="none" stroke="#a6432f" stroke-width=".7" opacity=".9"/>';
+      g+='<ellipse cx="'+(W/2)+'" cy="'+(H/2)+'" rx="'+(H/2-8)+'" ry="'+(H/2-38)+'" fill="none" stroke="#5c7f70" stroke-width=".8" stroke-dasharray="4 3"/>';
+    } else if(k==='polar'){
+      var C=[W/2,H/2];
+      for(var ring=1;ring<=5;ring++) g+='<circle cx="'+C[0]+'" cy="'+C[1]+'" r="'+(ring*(H/2-8)/5).toFixed(1)+'" fill="none" stroke="#8a6a42" stroke-width=".4"/>';
+      g+='<g stroke="#8a6a42" stroke-width=".35" fill="none"><path d="'+fan(C[0],C[1],24,H/2-8)+'"/></g>';
+      for(var p=0;p<4;p++){
+        var ang=r()*Math.PI*2, dd=30+r()*50;
+        g+='<path d="'+blob(r,C[0]+Math.cos(ang)*dd,C[1]+Math.sin(ang)*dd,10+r()*16,3,0.9)+'" fill="#d9c69c" stroke="#3d2b18" stroke-width=".9"/>';
+      }
+      g+='<circle cx="'+C[0]+'" cy="'+C[1]+'" r="2.4" fill="#a6432f"/>';
+      g+='<path d="M'+C[0]+' '+C[1]+' Q'+(C[0]+40)+' '+(C[1]-40)+' '+(C[0]+72)+' '+(C[1]+18)+'" fill="none" stroke="#a6432f" stroke-width="1" stroke-dasharray="5 3"/>';
+    } else if(k==='portolan'){
+      g+='<g stroke="#8a6a42" stroke-width=".35" opacity=".8" fill="none"><path d="'+fan(W*0.5,H*0.5,32,320)+'"/></g>';
+      g+='<circle cx="'+(W*0.5)+'" cy="'+(H*0.5)+'" r="46" fill="none" stroke="#3d2b18" stroke-width=".7"/>';
+      var pd='M-6 '+(H*0.26).toFixed(0);
+      for(var px=0;px<=W+6;px+=18) pd+=' Q'+(px+9)+' '+(H*0.26+ (r()-0.5)*26).toFixed(1)+' '+(px+18)+' '+(H*0.26+(r()-0.5)*18).toFixed(1);
+      pd+=' L'+(W+6)+' -6 L-6 -6 Z';
+      g+='<path d="'+pd+'" fill="#d9c69c" stroke="#3d2b18" stroke-width="1"/>';
+      g+=stipple(r,W*0.3,H*0.26,30,22);
+      g+='<circle cx="'+(W*0.5)+'" cy="'+(H*0.5)+'" r="3" fill="#5c7f70"/>';
+    } else if(k==='world'){
+      var R2=H/2-10;
+      [[W*0.28,H/2],[W*0.72,H/2]].forEach(function(c){
+        g+='<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1]+'" r="'+R2.toFixed(1)+'" fill="#e4d4ae" stroke="#3d2b18" stroke-width="1.2"/>';
+        for(var la=-60;la<=60;la+=30){
+          var yy=c[1]+la/90*R2, hw=Math.sqrt(Math.max(0,R2*R2-(yy-c[1])*(yy-c[1])));
+          g+='<path d="M'+(c[0]-hw).toFixed(1)+' '+yy.toFixed(1)+'H'+(c[0]+hw).toFixed(1)+'" stroke="#8a6a42" stroke-width=".32" fill="none"/>';
+        }
+        for(var lo=-60;lo<=60;lo+=30){
+          g+='<path d="M'+c[0].toFixed(1)+' '+(c[1]-R2).toFixed(1)+' Q'+(c[0]+lo/90*R2*1.35).toFixed(1)+' '+c[1]+' '+c[0].toFixed(1)+' '+(c[1]+R2).toFixed(1)+'" stroke="#8a6a42" stroke-width=".32" fill="none"/>';
+        }
+        for(var q2=0;q2<3;q2++){
+          var an=r()*Math.PI*2, ds=r()*R2*0.55;
+          g+='<path d="'+blob(r,c[0]+Math.cos(an)*ds,c[1]+Math.sin(an)*ds,9+r()*14,3,0.85)+'" fill="#d9c69c" stroke="#3d2b18" stroke-width=".8"/>';
+        }
+      });
+    } else { /* profiles */
+      for(var row=0;row<3;row++){
+        var yb=42+row*56, pd2='M10 '+yb;
+        for(var xx=10;xx<=W-10;xx+=16) pd2+=' L'+xx+' '+(yb-8-r()*26).toFixed(1);
+        g+='<path d="'+pd2+'" fill="none" stroke="#3d2b18" stroke-width=".9"/>';
+        g+='<path d="M10 '+yb+' H'+(W-10)+'" stroke="#3d2b18" stroke-width=".6"/>';
+        g+=hachure(r,60+row*40,yb-12,16);
+        g+='<text x="10" y="'+(yb+9)+'" font-family="Georgia,serif" font-style="italic" font-size="5" fill="#5d452a">bearing '+(Math.floor(r()*359))+'° &#183; '+(1+Math.floor(r()*7))+' miles</text>';
+      }
+    }
+    /* border + scale bar */
+    g+='<rect x="2" y="2" width="'+(W-4)+'" height="'+(H-4)+'" fill="none" stroke="#3d2b18" stroke-width=".8"/>';
+    g+='<g stroke="#3d2b18" stroke-width=".7" fill="none"><path d="M'+(W-76)+' '+(H-12)+' h60 M'+(W-76)+' '+(H-16)+' v8 M'+(W-46)+' '+(H-16)+' v8 M'+(W-16)+' '+(H-16)+' v8"/></g>';
+    g+='<rect x="'+(W-76)+'" y="'+(H-16)+'" width="30" height="4" fill="#3d2b18"/>';
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Engraved miniature of '+item.title.replace(/&amp;/g,'and')+'">'+g+'</svg>';
+  }
+
+  /* ── filter chips ─────────────────────────────────────── */
+  function buildChips(host, values, key, label){
+    host.innerHTML = values.map(function(v){
+      return '<button class="chip" type="button" aria-pressed="false" data-key="'+key+'" data-val="'+String(v).replace(/"/g,'&quot;')+'">'+(label?label(v):v)+'</button>';
+    }).join('');
+  }
+  buildChips(document.getElementById('fCentury'),CENTS,'cent',function(c){
+    var suf=c===16?'th':c===17?'th':c===18?'th':c===19?'th':'th'; return c+suf+' c.';
+  });
+  buildChips(document.getElementById('fRegion'),REGIONS,'region');
+  buildChips(document.getElementById('fProj'),PROJS,'proj');
+
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click',function(){
+      var set=state[c.dataset.key], val=c.dataset.key==='cent'?Number(c.dataset.val):c.dataset.val;
+      if(set.has(val)){set.delete(val);c.setAttribute('aria-pressed','false');}
+      else{set.add(val);c.setAttribute('aria-pressed','true');}
+      render();
+    });
+  });
+  document.getElementById('q').addEventListener('input',function(e){ state.q=e.target.value.toLowerCase().trim(); render(); });
+  document.getElementById('sort').addEventListener('change',function(e){ state.sort=e.target.value; render(); });
+  document.getElementById('reset').addEventListener('click',function(){
+    state.cent.clear(); state.region.clear(); state.proj.clear(); state.q='';
+    document.getElementById('q').value='';
+    document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false');});
+    render();
+  });
+  var vP=document.getElementById('vPlates'), vL=document.getElementById('vLedger');
+  vP.addEventListener('click',function(){state.view='plates';vP.setAttribute('aria-pressed','true');vL.setAttribute('aria-pressed','false');render();});
+  vL.addEventListener('click',function(){state.view='ledger';vL.setAttribute('aria-pressed','true');vP.setAttribute('aria-pressed','false');render();});
+
+  var cache={};
+  function mini(item){ if(!cache[item.cat]) cache[item.cat]=engrave(item); return cache[item.cat]; }
+  function money(n){ return '£'+n.toLocaleString('en-GB'); }
+  function strip(s){ return s.replace(/&amp;/g,'&'); }
+
+  function render(){
+    var list = STOCK.filter(function(s){
+      if(state.cent.size && !state.cent.has(s.century)) return false;
+      if(state.region.size && !state.region.has(s.region)) return false;
+      if(state.proj.size && !state.proj.has(s.proj)) return false;
+      if(state.q){
+        var hay=(strip(s.title)+' '+strip(s.eng)+' '+s.region+' '+s.proj+' '+s.note+' '+s.date).toLowerCase();
+        if(hay.indexOf(state.q)===-1) return false;
+      }
+      return true;
+    });
+    var cmp={
+      'date':function(a,b){return a.date-b.date},
+      'date-desc':function(a,b){return b.date-a.date},
+      'price':function(a,b){return a.price-b.price},
+      'price-desc':function(a,b){return b.price-a.price},
+      'cat':function(a,b){return a.cat.localeCompare(b.cat)},
+      'size':function(a,b){return b.area-a.area}
+    }[state.sort];
+    list.sort(cmp);
+
+    var total=list.reduce(function(t,s){return t+s.price;},0);
+    document.getElementById('tally').innerHTML='Showing <b>'+list.length+'</b> of '+STOCK.length+
+      ' sheets — <b>'+money(total)+'</b> on the table.';
+
+    var platesEl=document.getElementById('plates'), ledgerEl=document.getElementById('ledgerwrap'), emptyEl=document.getElementById('empty');
+    emptyEl.classList.toggle('hidden', list.length>0);
+    platesEl.classList.toggle('hidden', state.view!=='plates' || list.length===0);
+    ledgerEl.classList.toggle('hidden', state.view!=='ledger' || list.length===0);
+
+    if(state.view==='plates'){
+      platesEl.innerHTML=list.map(function(s){
+        var bad=/Fair|worm|Damp|heavy/i.test(s.cond+' '+s.note);
+        return '<article class="plate">'+
+          '<span class="tag">CAT. '+s.cat+'</span>'+
+          '<div class="frame">'+mini(s)+'</div>'+
+          '<h3>'+s.title+'</h3>'+
+          '<p class="by">'+s.eng+', '+s.date+'</p>'+
+          '<ul class="leaders">'+
+            '<li><span class="k">Region</span><span class="dots"></span><span class="v">'+s.region+'</span></li>'+
+            '<li><span class="k">Projection</span><span class="dots"></span><span class="v">'+s.proj+'</span></li>'+
+            '<li><span class="k">Plate</span><span class="dots"></span><span class="v">'+s.w+' × '+s.h+' mm</span></li>'+
+          '</ul>'+
+          '<p style="font-size:var(--s2);color:var(--ink-2);margin:.5rem 0 0">'+s.note+'.</p>'+
+          '<div class="price"><span class="cond'+(bad?' warn':'')+'">'+s.cond+'</span><b>'+money(s.price)+'</b></div>'+
+        '</article>';
+      }).join('');
+    } else {
+      document.getElementById('ledgerBody').innerHTML=list.map(function(s){
+        return '<tr><td>'+s.cat+'</td><td>'+s.title+'</td><td>'+s.eng+'</td><td>'+s.date+'</td>'+
+          '<td>'+s.region+'</td><td>'+s.proj+'</td><td class="num">'+s.w+'×'+s.h+'</td>'+
+          '<td>'+s.cond+' — '+s.note+'</td><td class="num">'+money(s.price)+'</td></tr>';
+      }).join('');
+    }
+  }
+  render();
+
+  /* keyboard: press "/" to jump to the search box */
+  document.addEventListener('keydown',function(e){
+    if(e.key==='/' && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); document.getElementById('q').focus(); }
+  });
+})();
+</script>
+</body>
+</html>

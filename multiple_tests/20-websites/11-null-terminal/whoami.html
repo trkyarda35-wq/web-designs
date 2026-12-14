@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whoami — VANTERPOOL(1)</title>
+<meta name="description" content="The curriculum vitae of Iris Vanterpool, systems programmer, rendered as a manual page: NAME, SYNOPSIS, OPTIONS, HISTORY, BUGS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════ null.terminal — shared identity ══════════════════ */
+:root{
+  --bg:#12100e;   --bg1:#1a1714;  --bg2:#241f1a;  --bg3:#332c25;
+  --dim:#6b6055;  --fg:#e8dcc8;   --fg1:#f5efe4;  --white:#fffaf0;
+  --red:#f14c4c;  --orange:#ce9178;--yellow:#dcdcaa;--green:#6a9955;
+  --cyan:#4ec9b0; --blue:#569cd6; --magenta:#c586c0;--brown:#8a6f4e;
+  --mono:'JetBrains Mono','IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace;
+  --glow:0 0 6px rgba(232,220,200,.13);
+  --tab:34px; --status:24px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13.5px;
+  line-height:1.55;font-variant-ligatures:none;font-variant-numeric:tabular-nums;
+  text-shadow:var(--glow);overflow:hidden}
+::selection{background:var(--fg);color:var(--bg);text-shadow:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:1px solid var(--cyan);outline-offset:1px}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:900}
+.crt::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 1px,rgba(0,0,0,0) 1px 3px);
+  opacity:.55;mix-blend-mode:multiply}
+.crt::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(120% 100% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:var(--bg1)}
+*::-webkit-scrollbar-thumb{background:var(--bg3)}
+*{scrollbar-width:thin;scrollbar-color:var(--bg3) var(--bg1)}
+.shell{display:grid;grid-template-rows:var(--tab) auto minmax(0,1fr) auto var(--status);height:100dvh}
+.tabbar{display:flex;align-items:stretch;background:var(--bg1);border-bottom:1px solid var(--bg3);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:.5ch;padding:0 1.2ch;color:var(--magenta);font-weight:700;
+  white-space:nowrap;border-right:1px solid var(--bg3)}
+.brand i{font-style:normal;color:var(--bg);background:var(--magenta);padding:0 .5ch}
+.tabs{display:flex;align-items:stretch}
+.tab{display:flex;align-items:center;gap:.7ch;padding:0 1.4ch;color:var(--dim);
+  border-right:1px solid var(--bg3);white-space:nowrap;transition:color .12s,background .12s}
+.tab span.k{color:var(--bg3)}
+.tab:hover{color:var(--fg);background:var(--bg2)}
+.tab[aria-current="page"]{background:var(--bg2);color:var(--fg1);box-shadow:inset 0 2px 0 var(--cyan)}
+.tab[aria-current="page"] span.k{color:var(--cyan)}
+.tabfill{flex:1}
+.tabmeta{display:flex;align-items:center;gap:1.2ch;padding:0 1.2ch;color:var(--dim);
+  border-left:1px solid var(--bg3);white-space:nowrap}
+.statusbar{display:flex;align-items:center;background:var(--bg2);border-top:1px solid var(--bg3);
+  font-size:12.5px;white-space:nowrap;overflow:hidden}
+.seg{display:flex;align-items:center;gap:.6ch;padding:0 1.2ch;height:100%}
+.seg.mode{background:var(--yellow);color:var(--bg);font-weight:700;text-shadow:none;letter-spacing:.06em}
+.seg.file{background:var(--bg3);color:var(--fg1)}
+.seg.br{color:var(--magenta)}
+.seg.grow{flex:1;color:var(--dim);min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;
+  line-height:var(--status)}
+.seg.pos{background:var(--bg3);color:var(--fg1)}
+.seg.clock{background:var(--yellow);color:var(--bg);font-weight:700;text-shadow:none}
+.cur{display:inline-block;width:1ch;height:1.05em;background:var(--fg);vertical-align:-.17em;
+  animation:blink 1.06s steps(1) infinite}
+@keyframes blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+pre{margin:0;font:inherit;white-space:pre}
+.c-cy{color:var(--cyan)}.c-ma{color:var(--magenta)}.c-ye{color:var(--yellow)}
+.c-rd{color:var(--red)}.c-bl{color:var(--blue)}.c-gr{color:var(--green)}
+.c-or{color:var(--orange)}.c-dm{color:var(--dim)}.c-br{color:var(--brown)}.c-w{color:var(--fg1)}
+
+/* ══════════════════ page: manual page ══════════════════ */
+.runhead,.runfoot{display:grid;grid-template-columns:1fr auto 1fr;gap:2ch;padding:.15em 2ch;
+  background:var(--bg1);color:var(--yellow);font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.runhead{border-bottom:1px solid var(--bg3)}
+.runfoot{border-top:1px solid var(--bg3);color:var(--dim)}
+.runhead span:nth-child(2),.runfoot span:nth-child(2){color:var(--dim);letter-spacing:.1em}
+.runhead span:last-child,.runfoot span:last-child{text-align:right}
+.runfoot span:first-child{color:var(--dim)}
+
+main.man{display:grid;grid-template-columns:minmax(0,26ch) 1px minmax(0,1fr);min-height:0}
+.vrule{background:var(--bg3)}
+
+/* ── left: outline / less index ── */
+.toc{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.toc-hd{padding:.35em 1.6ch;color:var(--dim);font-size:11.5px;letter-spacing:.12em;
+  text-transform:uppercase;border-bottom:1px solid var(--bg3)}
+.toc-bd{flex:1;overflow:auto;padding:.6em 0}
+.toc a{display:flex;gap:1ch;padding:.03em 1.6ch;color:var(--dim);white-space:nowrap;
+  transition:color .12s,background .12s}
+.toc a .n{color:var(--bg3);width:3ch;text-align:right}
+.toc a:hover{color:var(--fg1);background:var(--bg1)}
+.toc a.on{background:var(--bg2);color:var(--cyan);box-shadow:inset 2px 0 0 var(--cyan)}
+.toc a.on .n{color:var(--cyan)}
+.toc-foot{border-top:1px solid var(--bg3);padding:.5em 1.6ch;color:var(--dim);font-size:11.5px}
+.toc-foot .k{color:var(--magenta)}
+.minimap{padding:.7em 1.6ch;color:var(--bg3);white-space:pre;line-height:1.1;font-size:10px;
+  border-top:1px solid var(--bg3);overflow:hidden}
+.minimap i{font-style:normal;color:var(--cyan)}
+
+/* ── right: the page itself ── */
+.page{position:relative;overflow:auto;padding:2em 4ch 6em 0;min-height:0}
+.manbody{max-width:104ch;margin:0 auto;counter-reset:ln}
+.manbody>*{position:relative;padding-left:9ch}
+.manbody>*::before{counter-increment:ln;content:counter(ln,decimal-leading-zero);
+  position:absolute;left:0;width:6ch;text-align:right;color:var(--bg3);font-size:12px;
+  user-select:none;pointer-events:none}
+h1.sec{font-size:13.5px;font-weight:700;color:var(--yellow);letter-spacing:.18em;
+  margin:2.2em 0 .5em;text-transform:uppercase;scroll-margin-top:1em}
+h1.sec:first-child{margin-top:0}
+h1.sec .bar{color:var(--bg3);letter-spacing:0;font-weight:400}
+.manbody p{margin:0 0 .85em;max-width:86ch}
+.manbody .ind{padding-left:15ch!important}
+.manbody .ind::before{left:0}
+.opt{margin:1.1em 0 .2em}
+.opt .flag{color:var(--cyan)}
+.opt .val{color:var(--orange)}
+.opt .yr{color:var(--dim)}
+.role{color:var(--fg1)}
+.co{color:var(--magenta);font-weight:700}
+dl.deflist{margin:0}
+.tt{color:var(--bg3)}
+.hl{color:var(--fg1)}
+.sm{color:var(--dim)}
+code{color:var(--orange)}
+.cmd{color:var(--green)}
+.manbody ul{list-style:none;margin:0 0 .9em;padding-left:9ch}
+.manbody ul li{position:relative;padding-left:2.4ch;max-width:84ch}
+.manbody ul li::before{content:"•";position:absolute;left:0;color:var(--cyan)}
+.manbody ul{padding-left:15ch}
+.manbody ul::before{content:"" !important;counter-increment:none}
+
+table.skills{border-collapse:collapse;margin:.2em 0 1em;font-size:12.8px;width:100%;max-width:88ch}
+table.skills th{text-align:left;font-weight:400;color:var(--dim);font-size:11.5px;letter-spacing:.1em;
+  text-transform:uppercase;border-bottom:1px solid var(--bg3);padding:0 1.5ch .2em 0}
+table.skills td{padding:.05em 1.5ch .05em 0;white-space:nowrap;vertical-align:baseline}
+table.skills td.nm{color:var(--fg1)}
+table.skills td.mtr{color:var(--bg3);letter-spacing:-.03em}
+table.skills td.mtr i{font-style:normal}
+table.skills td.yrs{color:var(--dim);text-align:right}
+table.skills td.note{color:var(--dim);white-space:normal;width:99%;font-size:12.2px}
+table.skills tr:hover td{background:var(--bg1)}
+
+.exbox{border:1px solid var(--bg3);background:var(--bg1);margin:.2em 0 1.1em;max-width:88ch}
+.exbox .ex-hd{background:var(--bg2);color:var(--dim);font-size:11.5px;padding:0 1ch;
+  border-bottom:1px solid var(--bg3)}
+.exbox pre{padding:.5em 1ch;overflow-x:auto;font-size:12.6px;line-height:1.45}
+.exbox .pr{color:var(--magenta)}
+.exbox .o{color:var(--dim)}
+.exbox .g{color:var(--green)}
+.exbox .r{color:var(--red)}
+.exbox .y{color:var(--yellow)}
+.exbox .c{color:var(--cyan)}
+
+.bug{margin:0 0 .9em;max-width:86ch}
+.bug .id{color:var(--red)}
+.bug .wont{color:var(--yellow)}
+.seealso{color:var(--cyan)}
+.seealso .n{color:var(--dim)}
+
+.rev{opacity:0;transform:translateY(7px)}
+.rev.in{opacity:1;transform:none;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.3,1)}
+
+@media (max-width:860px){
+  main.man{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1px minmax(0,1fr)}
+  .vrule{height:1px}
+  .toc{max-height:8.5rem}
+  .minimap{display:none}
+  .page{padding:1.2em 2ch 4em 0}
+  .manbody>*{padding-left:6.5ch}
+  .manbody>*::before{width:4.5ch;font-size:11px}
+  .manbody .ind{padding-left:9ch!important}
+  .manbody ul{padding-left:9ch}
+}
+@media (max-width:620px){body{font-size:12.5px}.seg.br,.seg.grow{display:none}
+  .runhead span:nth-child(2),.runfoot span:nth-child(2){display:none}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}
+  .rev{opacity:1;transform:none;transition:none}.page{scroll-behavior:auto}}
+.page{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<div class="shell">
+  <nav class="tabbar" aria-label="Primary">
+    <div class="brand"><i>◈</i> null.terminal</div>
+    <div class="tabs">
+      <a class="tab" href="./index.html"><span class="k">1</span> shell</a>
+      <a class="tab" href="./projects.html"><span class="k">2</span> projects</a>
+      <a class="tab" href="./whoami.html" aria-current="page"><span class="k">3</span> whoami</a>
+      <a class="tab" href="./logs.html"><span class="k">4</span> logs</a>
+      <a class="tab" href="./contact.html"><span class="k">5</span> contact</a>
+    </div>
+    <div class="tab tabfill" aria-hidden="true"></div>
+    <div class="tabmeta">man 1 vanterpool</div>
+  </nav>
+
+  <div class="runhead"><span>VANTERPOOL(1)</span><span>General Commands Manual</span><span>VANTERPOOL(1)</span></div>
+
+  <main class="man">
+    <!-- ─────────── outline ─────────── -->
+    <nav class="toc" aria-label="Manual sections">
+      <div class="toc-hd">sections</div>
+      <div class="toc-bd" id="toc"></div>
+      <div class="minimap" id="minimap" aria-hidden="true"></div>
+      <div class="toc-foot"><span class="k">j</span>/<span class="k">k</span> scroll · <span class="k">n</span>/<span class="k">N</span> section · <span class="k">g</span>/<span class="k">G</span> ends</div>
+    </nav>
+
+    <div class="vrule" aria-hidden="true"></div>
+
+    <!-- ─────────── the page ─────────── -->
+    <div class="page" id="page" tabindex="0">
+      <article class="manbody" id="manbody">
+
+        <h1 class="sec" id="s-name">NAME <span class="bar">──────────────────────────────────────────</span></h1>
+        <p class="ind"><span class="hl">vanterpool</span>, <span class="hl">iris</span> — systems programmer, reverse engineer,
+        writer of the eight hundred lines between a socket and a screen</p>
+
+        <h1 class="sec" id="s-synopsis">SYNOPSIS <span class="bar">──────────────────────────────────────</span></h1>
+        <p class="ind"><span class="cmd">iris</span> [<span class="c-cy">-e</span> <span class="c-or">employer</span>] [<span class="c-cy">-l</span> <span class="c-or">language</span>]… [<span class="c-cy">--remote</span>|<span class="c-cy">--hybrid</span>]
+        [<span class="c-cy">-t</span> <span class="c-or">tz</span>] [<span class="c-cy">--no-standups</span>] [<span class="c-cy">--coffee</span>=<span class="c-or">black</span>] <span class="c-ye">problem</span>…</p>
+        <p class="ind"><span class="cmd">iris</span> <span class="c-cy">--profile</span> <span class="c-or">binary</span> [<span class="c-cy">--flamegraph</span>] [<span class="c-cy">--until</span> <span class="c-or">it-is-fast</span>]</p>
+        <p class="ind"><span class="cmd">iris</span> <span class="c-cy">--reverse</span> <span class="c-or">firmware.bin</span> [<span class="c-cy">--legally</span>]</p>
+
+        <h1 class="sec" id="s-description">DESCRIPTION <span class="bar">───────────────────────────────────</span></h1>
+        <p><span class="hl">iris</span> takes a system that is slow, wrong, or opaque, and returns a system that is
+        two of those things less. Eleven years in the layers most people are grateful they never
+        have to open: allocators, unwinders, ring buffers, escape-sequence parsers, and the
+        firmware of a coffee machine that had it coming.</p>
+        <p>Operates primarily in C, Rust and Zig, reads x86-64 and ARM64 fluently, and writes
+        Python only under duress or for build tooling. Comfortable with a disassembler open on one
+        monitor and a datasheet on the other. Prefers a small correct thing to a large clever one,
+        and will happily delete four thousand lines to prove it.</p>
+        <p>Currently on the runtime team at <span class="co">Halide Compute</span> in Rotterdam, where
+        the job is making other people&rsquo;s code start faster than it has any right to.
+        <span class="sm">Open to interesting work; see</span> <a href="./contact.html" class="c-cy">contact(5)</a>.</p>
+
+        <h1 class="sec" id="s-options">OPTIONS <span class="bar">───────────────────────────────────────</span></h1>
+        <p class="sm">Employment history is expressed as options because that is what it is: a set
+        of flags I was passed, and the behaviour that resulted.</p>
+
+        <div class="opt"><span class="flag">-e</span>, <span class="flag">--employer</span>=<span class="val">halide-compute</span> <span class="yr">(2022-03 → present)</span></div>
+        <p class="ind"><span class="role">Staff Systems Engineer, Runtime.</span> Own the container start path:
+        image pull, snapshot restore, and the first 40 ms of a customer&rsquo;s process. Cut cold start
+        from 940 ms to 71 ms by replacing three layers of tar extraction with a lazily-faulted
+        overlay and a restore image that is memcpy-shaped. Wrote the userspace fault handler.
+        Now maintain it, which is the part they do not warn you about.</p>
+
+        <div class="opt"><span class="flag">-e</span>, <span class="flag">--employer</span>=<span class="val">ombra-networks</span> <span class="yr">(2019-06 → 2022-02)</span></div>
+        <p class="ind"><span class="role">Senior Engineer, Data Plane.</span> Packet processing for a
+        10/40 GbE appliance. Moved the classifier off the kernel path onto AF_XDP, then off AF_XDP
+        onto a poll-mode driver when the kernel folks were not looking. Sustained 14.2 Mpps per core
+        at 64 bytes. Also wrote the postmortem for the outage where I proved that a 90-second
+        watchdog and an 89-second GC pause are the same number.</p>
+
+        <div class="opt"><span class="flag">-e</span>, <span class="flag">--employer</span>=<span class="val">kernkast-embedded</span> <span class="yr">(2016-09 → 2019-05)</span></div>
+        <p class="ind"><span class="role">Firmware Engineer.</span> Cortex-M4 firmware for industrial
+        sensor gateways: 128 KB of flash, no heap, a watchdog with opinions. Built the OTA update
+        path with an A/B partition scheme and a rollback that has never once been needed in the
+        field, which I choose to read as a compliment. Reverse-engineered a supplier&rsquo;s undocumented
+        RS-485 protocol from a logic-analyser capture, over one long weekend, entirely out of spite.</p>
+
+        <div class="opt"><span class="flag">-e</span>, <span class="flag">--employer</span>=<span class="val">de-vries-instrumenten</span> <span class="yr">(2014-08 → 2016-08)</span></div>
+        <p class="ind"><span class="role">Junior Engineer, Test Automation.</span> First job. Inherited
+        a 40,000-line Tcl test harness and a laboratory of instruments that spoke six dialects of
+        SCPI. Replaced it over eighteen months with 6,000 lines of Python and a state machine.
+        Learned that the test harness is the product, and that nobody will thank you for this.</p>
+
+        <div class="opt"><span class="flag">-l</span>, <span class="flag">--language</span>=<span class="val">c</span>|<span class="val">rust</span>|<span class="val">zig</span>|<span class="val">asm</span>|<span class="val">go</span>|<span class="val">python</span></div>
+        <p class="ind">Selects the implementation language. Defaults to <span class="c-or">c</span> when the
+        problem involves a page table, <span class="c-or">rust</span> when it involves other people, and
+        <span class="c-or">zig</span> when it involves a build system I want to be able to read.</p>
+
+        <div class="opt"><span class="flag">-t</span>, <span class="flag">--timezone</span>=<span class="val">Europe/Amsterdam</span></div>
+        <p class="ind">UTC+01:00, UTC+02:00 in summer. Overlaps four hours with US Eastern and will
+        do so cheerfully. Will not do so at 23:00.</p>
+
+        <div class="opt"><span class="flag">--no-standups</span></div>
+        <p class="ind">Not literally. But if the standup could have been a three-line message in a
+        channel, it is going to become one eventually, and we may as well save the fourteen minutes now.</p>
+
+        <h1 class="sec" id="s-skills">SKILLS <span class="bar">────────────────────────────────────────</span></h1>
+        <p class="sm">Proficiency is self-assessed and therefore, like all self-assessment, subtly wrong.</p>
+        <table class="skills" id="skilltab">
+          <thead><tr><th scope="col">domain</th><th scope="col">proficiency</th><th scope="col">yrs</th><th scope="col">evidence</th></tr></thead>
+          <tbody></tbody>
+        </table>
+
+        <h1 class="sec" id="s-examples">EXAMPLES <span class="bar">──────────────────────────────────────</span></h1>
+        <p class="ind">Find out why a service is slow when nobody believes it is slow:</p>
+        <div class="exbox"><div class="ex-hd">$ example 1 — the p99 is a lie</div><pre><span class="pr">$</span> iris --profile ./gateway --until it-is-fast
+<span class="o">[iris]</span> attaching perf, 99 Hz, 30 s ······················ <span class="g">ok</span>
+<span class="o">[iris]</span> p50  <span class="c">0.9 ms</span>   p99 <span class="y">41.0 ms</span>   p99.9 <span class="r">612.0 ms</span>
+<span class="o">[iris]</span> 61% of p99.9 in <span class="y">tcmalloc::CentralFreeList::Populate</span>
+<span class="o">[iris]</span> hypothesis: size class 128 thrashing, allocation is 112 B
+<span class="o">[iris]</span> patch: one struct reorder, 3 lines
+<span class="o">[iris]</span> p99.9 <span class="g">7.4 ms</span>  <span class="o">(82× )</span> — please stop paging me about this
+</pre></div>
+        <p class="ind">Read a peripheral nobody documented:</p>
+        <div class="exbox"><div class="ex-hd">$ example 2 — the vendor said it was impossible</div><pre><span class="pr">$</span> iris --reverse sensor_gw_2.1.4.bin --legally
+<span class="o">[iris]</span> entropy scan ▁▁▁▂▇▇▇▇▂▁▁▁ ······· <span class="y">encrypted blob at 0x8400</span>
+<span class="o">[iris]</span> key derived from <span class="r">MAC address</span>. yes. really.
+<span class="o">[iris]</span> decrypted, ARM Cortex-M4, thumb2, 96 KB
+<span class="o">[iris]</span> found protocol table at 0x1c40, 14 opcodes
+<span class="o">[iris]</span> wrote open driver: <span class="c">rs485-kernkast</span>, 411 lines, MIT
+<span class="o">[iris]</span> vendor notified 2018-11-04. no reply. driver shipped anyway.
+</pre></div>
+        <p class="ind">Ask for a code review and receive one:</p>
+        <div class="exbox"><div class="ex-hd">$ example 3 — review(1)</div><pre><span class="pr">$</span> iris --review PR-4471
+<span class="o">[iris]</span> 3 blocking, 6 non-blocking, 1 compliment
+<span class="o">[iris]</span> blocking: this lock is held across an await. it will
+<span class="o">[iris]</span>   deadlock on tuesday, at scale, in front of the customer.
+<span class="o">[iris]</span> blocking: the retry has no jitter. you have built a metronome.
+<span class="o">[iris]</span> nit: <span class="g">i genuinely like the error type. keep it.</span>
+</pre></div>
+
+        <h1 class="sec" id="s-environment">ENVIRONMENT <span class="bar">───────────────────────────────────</span></h1>
+        <div class="opt"><span class="flag">NULL_COFFEE</span></div>
+        <p class="ind">Black, no sugar, before 14:00. After 14:00 the value is ignored and
+        <code>tea</code> is substituted silently. This is not configurable.</p>
+        <div class="opt"><span class="flag">NULL_MUSIC</span></div>
+        <p class="ind">Set to <code>dub-techno</code> while writing, <code>silence</code> while debugging.
+        Any other value produces undefined behaviour and one badly-named variable.</p>
+        <div class="opt"><span class="flag">NULL_DEADLINE</span></div>
+        <p class="ind">Respected. Communicated early when it is not going to be. The second half of
+        that sentence is the important one.</p>
+
+        <h1 class="sec" id="s-files">FILES <span class="bar">─────────────────────────────────────────</span></h1>
+        <p class="ind"><code>~/.vimrc</code> <span class="sm">— 62 lines, unchanged since 2019</span></p>
+        <p class="ind"><code>~/.config/nullos/dwm-patches/</code> <span class="sm">— 11 patches, all load-bearing</span></p>
+        <p class="ind"><code>~/src/</code> <span class="sm">— 8 repositories, 412k lines, 2 with uncommitted work</span></p>
+        <p class="ind"><code>~/notes/postmortems.md</code> <span class="sm">— 31 entries, sorted by embarrassment</span></p>
+        <p class="ind"><code>/etc/motd</code> <span class="sm">— edited more often than is dignified</span></p>
+
+        <h1 class="sec" id="s-history">HISTORY <span class="bar">───────────────────────────────────────</span></h1>
+        <p class="ind"><span class="c-ye">1997</span> — Born in Willemstad, moved to Rotterdam at four. Grew up between
+        two languages and one very patient library card.</p>
+        <p class="ind"><span class="c-ye">2009</span> — First program: a QBASIC guessing game that could not lose,
+        because the comparison was backwards and I did not know how to check.</p>
+        <p class="ind"><span class="c-ye">2011</span> — Took apart a satellite receiver to find out what a serial header
+        was for. Found a shell. Did not find the way to put the case back on correctly.</p>
+        <p class="ind"><span class="c-ye">2014</span> — BSc Computer Engineering, TU Delft. Thesis on cache-oblivious
+        layouts for B-trees; the benchmark was flawed, the conclusion held anyway.</p>
+        <p class="ind"><span class="c-ye">2018</span> — First conference talk, 14 minutes, mostly about a bug that was
+        my fault. Best-received thing I have ever done.</p>
+        <p class="ind"><span class="c-ye">2021</span> — <span class="hl">slabcake</span> hits the front page of a site I do not read.
+        Inbox becomes a place I visit rather than live.</p>
+        <p class="ind"><span class="c-ye">2026</span> — Still here. Still convinced the allocator is the problem.
+        Still right about 40% of the time, which is a career.</p>
+
+        <h1 class="sec" id="s-seealso">SEE ALSO <span class="bar">──────────────────────────────────────</span></h1>
+        <p class="ind"><a href="./projects.html" class="seealso">projects<span class="n">(2)</span></a>,
+          <a href="./logs.html" class="seealso">logs<span class="n">(4)</span></a>,
+          <a href="./contact.html" class="seealso">contact<span class="n">(5)</span></a>,
+          <a href="./index.html" class="seealso">motd<span class="n">(1)</span></a>,
+          <span class="seealso">malloc<span class="n">(3)</span></span>,
+          <span class="seealso">perf<span class="n">(1)</span></span>,
+          <span class="seealso">strace<span class="n">(1)</span></span>,
+          <span class="seealso">regret<span class="n">(8)</span></span></p>
+
+        <h1 class="sec" id="s-bugs">BUGS <span class="bar">──────────────────────────────────────────</span></h1>
+        <p class="bug"><span class="id">#001</span> Cannot leave a benchmark alone. A colleague once asked me
+        to &ldquo;just check&rdquo; whether a JSON parser was slow. Four days later they had a new parser,
+        a flamegraph, and a slide deck nobody requested. The parser was not the bottleneck.
+        <span class="wont">WONTFIX</span></p>
+        <p class="bug"><span class="id">#002</span> Estimates are given in units of &ldquo;an afternoon&rdquo;.
+        An afternoon is a distribution, not a number. Its p50 is four hours and its p99 is a fortnight,
+        and I quote you the p50 every single time. <span class="wont">KNOWN — mitigations in progress</span></p>
+        <p class="bug"><span class="id">#003</span> Will begin a sentence with &ldquo;well, technically&rdquo; in
+        meetings where technical correctness has no owner and no budget. Patch submitted by my
+        manager in 2023 has not landed cleanly. <span class="wont">NEEDS REBASE</span></p>
+        <p class="bug"><span class="id">#004</span> Reads the disassembly before reading the documentation.
+        This is faster nine times out of ten and catastrophically slower the tenth,
+        which is exactly the ratio required to never learn from it. <span class="wont">WONTFIX</span></p>
+        <p class="bug"><span class="id">#005</span> Has strong opinions about tab width in a codebase that
+        has an automatic formatter. The formatter always wins. I always argue first.
+        <span class="wont">CLOSED — INVALID</span></p>
+        <p class="bug"><span class="id">#006</span> The 62-line vimrc is a lie of omission. There is a
+        second file. It is 400 lines. We do not discuss the second file. <span class="wont">CANNOT REPRODUCE</span></p>
+
+        <h1 class="sec" id="s-author">AUTHOR <span class="bar">────────────────────────────────────────</span></h1>
+        <p class="ind">Written by Iris Vanterpool. Typos are load-bearing.
+        Corrections to <span class="c-cy">iris@null.terminal</span>, signed if you are feeling formal.</p>
+        <p class="ind sm">This manual page was hand-set in a browser, which is the wrong tool,
+        which is on brand. <span class="cur"></span></p>
+      </article>
+    </div>
+  </main>
+
+  <div class="runfoot"><span>NullOS 6.9.1</span><span>2026-09-04</span><span>VANTERPOOL(1)</span></div>
+
+  <footer class="statusbar">
+    <span class="seg mode">MANPAGE</span>
+    <span class="seg file">vanterpool.1</span>
+    <span class="seg br">section 1</span>
+    <span class="seg grow" id="sbmsg">Manual page vanterpool(1) line 1 (press h for help, q to quit — neither works here)</span>
+    <span class="seg pos" id="sbpct">TOP</span>
+    <span class="seg clock" id="sbclock">00:00:00</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clk=document.getElementById('sbclock');
+  function p2(n){return String(n).padStart(2,'0')}
+  function tick(){var d=new Date();clk.textContent=p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+  tick();setInterval(tick,1000);
+  var ROUTES=['index.html','projects.html','whoami.html','logs.html','contact.html'];
+
+  /* ── skills table with ▓░ meters ── */
+  var SK=[
+    ['C',           9.5,'11','slabcake, tapwire, gridiron — 30k lines shipped'],
+    ['Rust',        8.5,'6', 'cinder-vm, hexpanse; unsafe blocks audited, twice'],
+    ['Zig',         7.0,'3', 'ttyforge; comptime is a drug, I am using responsibly'],
+    ['x86-64 asm',  8.0,'9', 'read fluently, write when the compiler is being coy'],
+    ['ARM/Thumb-2', 7.5,'8', 'Cortex-M firmware, and other people&rsquo;s firmware'],
+    ['Allocators',  9.5,'8', 'size classes, arenas, reclaim policy, RSS honesty'],
+    ['Profiling',   9.0,'10','perf, eBPF, flamegraphs, and the patience to read them'],
+    ['Reverse eng.',8.5,'9', 'Ghidra, radare2, a logic analyser, a long weekend'],
+    ['Kernel / eBPF',7.5,'5','AF_XDP, AF_PACKET v3, verifier arguments lost and won'],
+    ['Networking',  8.0,'7', 'TCP internals, QUIC handshakes, 10 GbE data planes'],
+    ['Go',          6.0,'4', 'nullfs; write it, ship it, do not fall in love'],
+    ['Python',      6.5,'11','build tooling and analysis. never on a hot path.'],
+    ['Distributed', 5.5,'5', 'enough to be suspicious of anyone who claims 10'],
+    ['Frontend',    3.0,'2', 'this page exists, which is both evidence and warning']
+  ];
+  var tb=document.querySelector('#skilltab tbody');
+  SK.forEach(function(r){
+    var full=Math.round(r[1]/10*24), tr=document.createElement('tr');
+    var col = r[1]>=9?'var(--cyan)':r[1]>=7.5?'var(--green)':r[1]>=6?'var(--yellow)':'var(--orange)';
+    tr.innerHTML='<td class="nm">'+r[0]+'</td>'+
+      '<td class="mtr"><i style="color:'+col+'">'+'▓'.repeat(full)+'</i>'+'░'.repeat(24-full)+
+      ' <span class="sm">'+r[1].toFixed(1)+'</span></td>'+
+      '<td class="yrs">'+r[2]+'y</td><td class="note">'+r[3]+'</td>';
+    tb.appendChild(tr);
+  });
+
+  /* ── build the section outline ── */
+  var secs=[].slice.call(document.querySelectorAll('h1.sec')),
+      toc=document.getElementById('toc'), links=[];
+  secs.forEach(function(s,i){
+    var a=document.createElement('a');
+    a.href='#'+s.id;
+    var label=(s.firstChild&&s.firstChild.nodeValue||s.textContent).trim();
+    a.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span>'+label+'</span>';
+    a.addEventListener('click',function(e){ e.preventDefault(); jump(i); });
+    toc.appendChild(a); links.push(a);
+  });
+
+  var page=document.getElementById('page'), cur=0;
+  function jump(i){
+    i=Math.max(0,Math.min(secs.length-1,i)); cur=i;
+    page.scrollTop = secs[i].offsetTop - 8;
+    mark(i);
+  }
+  function mark(i){
+    links.forEach(function(a,k){ a.classList.toggle('on',k===i); });
+  }
+
+  /* ── scroll spy + percentage + minimap ── */
+  var mm=document.getElementById('minimap'), pct=document.getElementById('sbpct'),
+      msg=document.getElementById('sbmsg');
+  function onScroll(){
+    var st=page.scrollTop, h=page.clientHeight, sh=page.scrollHeight;
+    var i=0;
+    for(var k=0;k<secs.length;k++){ if(secs[k].offsetTop-24<=st+40) i=k; }
+    if(i!==cur){ cur=i; mark(i); msg.textContent='vanterpool(1) — '+
+      (secs[i].firstChild.nodeValue||'').trim()+
+      ' — line '+(Math.round(st/20)+1)+' of '+Math.round(sh/20); }
+    pct.textContent = sh<=h?'ALL':(st<4?'TOP':(st+h>=sh-4?'END':Math.round(st/(sh-h)*100)+'%'));
+    // minimap: 22 rows, block per section, filled to reading position
+    var rows=22, fill=sh<=h?rows:Math.round(st/(sh-h)*(rows-1));
+    var s='';
+    for(var r=0;r<rows;r++){
+      var isSec = secs.some(function(x){ return Math.round(x.offsetTop/sh*(rows-1))===r; });
+      s += (r===fill? '<i>████</i>' : isSec? '▓▓▓▓' : '░░░░')+'\n';
+    }
+    mm.innerHTML=s;
+  }
+  page.addEventListener('scroll',onScroll,{passive:true});
+  addEventListener('resize',onScroll);
+  mark(0); onScroll();
+
+  /* ── reveal on scroll ── */
+  if(!RM && 'IntersectionObserver' in window){
+    var blocks=[].slice.call(document.querySelectorAll('.manbody > *'));
+    blocks.forEach(function(b,i){ if(i>3) b.classList.add('rev'); });
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    },{root:page,rootMargin:'0px 0px -6% 0px',threshold:.06});
+    blocks.forEach(function(b){ if(b.classList.contains('rev')) io.observe(b); });
+  }
+
+  /* ── keyboard: less(1) muscle memory ── */
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var t=e.target;
+    if(t && (t.isContentEditable||/^(INPUT|TEXTAREA)$/.test(t.tagName))) return;
+    var k=e.key;
+    if(k>='1'&&k<='5'){ location.href='./'+ROUTES[+k-1]; return; }
+    if(k==='j'||k==='ArrowDown'){ e.preventDefault(); page.scrollTop+=48; }
+    else if(k==='k'||k==='ArrowUp'){ e.preventDefault(); page.scrollTop-=48; }
+    else if(k===' '||k==='PageDown'){ e.preventDefault(); page.scrollTop+=page.clientHeight*.9; }
+    else if(k==='b'||k==='PageUp'){ e.preventDefault(); page.scrollTop-=page.clientHeight*.9; }
+    else if(k==='g'||k==='Home'){ e.preventDefault(); page.scrollTop=0; }
+    else if(k==='G'||k==='End'){ e.preventDefault(); page.scrollTop=page.scrollHeight; }
+    else if(k==='n'){ e.preventDefault(); jump(cur+1); }
+    else if(k==='N'){ e.preventDefault(); jump(cur-1); }
+    else if(k==='q'){ e.preventDefault();
+      document.getElementById('sbmsg').textContent='there is no quitting a man page. there is only ' +
+        'scrolling to the end and pretending you read the middle.'; }
+  });
+})();
+</script>
+</body>
+</html>

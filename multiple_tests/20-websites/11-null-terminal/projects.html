@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>projects — null.terminal</title>
+<meta name="description" content="Eight systems projects by Iris Vanterpool, browsed in a two-pane file manager: bytecode VM, packet sniffer, font rasteriser, slab allocator and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════ null.terminal — shared identity ══════════════════ */
+:root{
+  --bg:#12100e;   --bg1:#1a1714;  --bg2:#241f1a;  --bg3:#332c25;
+  --dim:#6b6055;  --fg:#e8dcc8;   --fg1:#f5efe4;  --white:#fffaf0;
+  --red:#f14c4c;  --orange:#ce9178;--yellow:#dcdcaa;--green:#6a9955;
+  --cyan:#4ec9b0; --blue:#569cd6; --magenta:#c586c0;--brown:#8a6f4e;
+  --mono:'JetBrains Mono','IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace;
+  --glow:0 0 6px rgba(232,220,200,.13);
+  --tab:34px; --status:24px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13.5px;
+  line-height:1.5;font-variant-ligatures:none;font-variant-numeric:tabular-nums;
+  text-shadow:var(--glow);overflow:hidden}
+::selection{background:var(--fg);color:var(--bg);text-shadow:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:1px solid var(--cyan);outline-offset:1px}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:900}
+.crt::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 1px,rgba(0,0,0,0) 1px 3px);
+  opacity:.55;mix-blend-mode:multiply}
+.crt::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(120% 100% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+*::-webkit-scrollbar{width:0;height:8px}
+*::-webkit-scrollbar-track{background:var(--bg1)}
+*::-webkit-scrollbar-thumb{background:var(--bg3)}
+*{scrollbar-width:none}
+.shell{display:grid;grid-template-rows:var(--tab) minmax(0,1fr) auto var(--status);height:100dvh}
+.tabbar{display:flex;align-items:stretch;background:var(--bg1);border-bottom:1px solid var(--bg3);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:.5ch;padding:0 1.2ch;color:var(--magenta);font-weight:700;
+  white-space:nowrap;border-right:1px solid var(--bg3)}
+.brand i{font-style:normal;color:var(--bg);background:var(--magenta);padding:0 .5ch}
+.tabs{display:flex;align-items:stretch}
+.tab{display:flex;align-items:center;gap:.7ch;padding:0 1.4ch;color:var(--dim);
+  border-right:1px solid var(--bg3);white-space:nowrap;transition:color .12s,background .12s}
+.tab span.k{color:var(--bg3)}
+.tab:hover{color:var(--fg);background:var(--bg2)}
+.tab[aria-current="page"]{background:var(--bg2);color:var(--fg1);box-shadow:inset 0 2px 0 var(--cyan)}
+.tab[aria-current="page"] span.k{color:var(--cyan)}
+.tabfill{flex:1}
+.tabmeta{display:flex;align-items:center;gap:1.2ch;padding:0 1.2ch;color:var(--dim);
+  border-left:1px solid var(--bg3);white-space:nowrap}
+.statusbar{display:flex;align-items:center;background:var(--bg2);border-top:1px solid var(--bg3);
+  font-size:12.5px;white-space:nowrap;overflow:hidden}
+.seg{display:flex;align-items:center;gap:.6ch;padding:0 1.2ch;height:100%}
+.seg.mode{background:var(--magenta);color:var(--bg);font-weight:700;text-shadow:none;letter-spacing:.06em}
+.seg.file{background:var(--bg3);color:var(--fg1)}
+.seg.br{color:var(--magenta)}
+.seg.grow{flex:1;color:var(--dim);min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;
+  line-height:var(--status)}
+.seg.pos{background:var(--bg3);color:var(--fg1)}
+.seg.clock{background:var(--magenta);color:var(--bg);font-weight:700;text-shadow:none}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg)}
+.pane-hd{display:flex;align-items:center;gap:.8ch;padding:.15em 1ch;background:var(--bg1);
+  border-bottom:1px solid var(--bg3);color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden}
+.pane-hd .tt{color:var(--bg3)}
+.pane-hd .nm{color:var(--yellow);letter-spacing:.08em;text-transform:uppercase}
+.pane-hd .fill{flex:1}
+.pane-hd .hint{color:var(--bg3);overflow:hidden;text-overflow:ellipsis}
+pre{margin:0;font:inherit;white-space:pre}
+.cur{display:inline-block;width:1ch;height:1.05em;background:var(--fg);vertical-align:-.17em;
+  animation:blink 1.06s steps(1) infinite}
+@keyframes blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+.c-cy{color:var(--cyan)}.c-ma{color:var(--magenta)}.c-ye{color:var(--yellow)}
+.c-rd{color:var(--red)}.c-bl{color:var(--blue)}.c-gr{color:var(--green)}
+.c-or{color:var(--orange)}.c-dm{color:var(--dim)}.c-br{color:var(--brown)}.c-w{color:var(--fg1)}
+
+/* ══════════════════ page: two-pane file manager ══════════════════ */
+main.mc{display:grid;grid-template-columns:minmax(0,34ch) 1px minmax(0,1fr);min-height:0}
+.vrule{background:var(--bg3)}
+
+/* ── left: tree ── */
+.tree{outline:0}
+.tree-bd{flex:1;min-height:0;overflow:auto;padding:.4em 0 1em}
+.crumb{padding:.3em 1.2ch .5em;color:var(--dim)}
+.crumb b{color:var(--fg1);font-weight:400}
+.row{display:flex;align-items:baseline;gap:0;padding:.02em 1.2ch;cursor:default;white-space:nowrap;
+  overflow:hidden}
+.row .g{color:var(--bg3);white-space:pre}
+.row .car{color:var(--cyan);width:2ch;display:inline-block}
+.row .ic{width:2ch;display:inline-block}
+.row.dir .nm{color:var(--blue);font-weight:500}
+.row.dir .ic{color:var(--blue)}
+.row.file .nm{color:var(--fg)}
+.row.file .ic{color:var(--dim)}
+.row .meta{margin-left:auto;padding-left:2ch;color:var(--dim);font-size:11.5px}
+.row:hover{background:var(--bg1)}
+.row.sel{background:var(--cyan);color:var(--bg);text-shadow:none}
+.row.sel .nm,.row.sel .ic,.row.sel .car,.row.sel .g,.row.sel .meta{color:var(--bg)}
+.row.sel .dot{color:var(--bg)}
+.dot{color:var(--yellow)}
+.row.dirty .nm::after{content:" ●";color:var(--yellow);font-size:10px;vertical-align:.2em}
+.row.sel.dirty .nm::after{color:var(--bg)}
+.tree-foot{border-top:1px solid var(--bg3);padding:.35em 1.2ch;color:var(--dim);font-size:11.8px;
+  display:flex;gap:1.5ch;flex-wrap:wrap}
+.tree-foot b{color:var(--cyan);font-weight:400}
+
+/* ── right: preview ── */
+.prev{position:relative}
+.prev-bd{flex:1;min-height:0;overflow:auto;padding:1.2em 3ch 3em 2.4ch;scroll-behavior:smooth}
+.fakebar{position:absolute;top:0;right:0;width:2ch;height:100%;pointer-events:none;
+  color:var(--bg3);white-space:pre;line-height:1.5;font-size:12px;text-align:center;overflow:hidden;
+  padding-top:1.9em}
+.fakebar i{font-style:normal;color:var(--dim)}
+.p-title{display:flex;align-items:baseline;gap:1.4ch;flex-wrap:wrap;margin-bottom:.15em}
+.p-title h1{margin:0;font-size:20px;font-weight:700;color:var(--fg1);letter-spacing:.01em}
+.p-title .tagn{color:var(--magenta);border:1px solid var(--bg3);padding:0 .7ch;font-size:11.5px}
+.p-sub{color:var(--dim);margin:0 0 .9em;max-width:76ch}
+.p-facts{display:flex;flex-wrap:wrap;gap:0 2.4ch;color:var(--dim);font-size:12.5px;
+  border-top:1px solid var(--bg3);border-bottom:1px solid var(--bg3);padding:.25em 0;margin-bottom:1.2em}
+.p-facts b{font-weight:400}
+.readme{max-width:82ch}
+.readme h2{font-size:13.5px;font-weight:700;color:var(--yellow);margin:1.7em 0 .5em;
+  letter-spacing:.1em;text-transform:uppercase}
+.readme h2::before{content:"## ";color:var(--bg3)}
+.readme h3{font-size:13.5px;font-weight:400;color:var(--cyan);margin:1.3em 0 .35em}
+.readme h3::before{content:"### ";color:var(--bg3)}
+.readme p{margin:0 0 .85em}
+.readme ul{margin:0 0 .9em;padding-left:2.4ch;list-style:none}
+.readme li{position:relative;margin-bottom:.15em}
+.readme li::before{content:"·";position:absolute;left:-1.8ch;color:var(--cyan)}
+.readme code{color:var(--orange)}
+.readme .quote{border-left:1px solid var(--bg3);padding-left:1.6ch;color:var(--dim);margin:0 0 .9em}
+.fence{border:1px solid var(--bg3);background:var(--bg1);margin:0 0 1em;overflow:hidden}
+.fence-hd{display:flex;gap:1ch;padding:0 1ch;background:var(--bg2);color:var(--dim);font-size:11.5px;
+  border-bottom:1px solid var(--bg3)}
+.fence-hd .lang{color:var(--magenta)}
+.fence pre{padding:.6em 1ch;overflow-x:auto;line-height:1.45;font-size:12.6px}
+.fence .k{color:var(--blue)}.fence .kc{color:var(--magenta)}.fence .s{color:var(--orange)}
+.fence .n{color:var(--green)}.fence .c{color:var(--dim);font-style:italic}
+.fence .t{color:var(--cyan)}.fence .f{color:var(--yellow)}.fence .p{color:var(--fg)}
+.diagram{color:var(--dim);border:1px solid var(--bg3);padding:.7em 1ch;margin:0 0 1em;overflow-x:auto;
+  font-size:12.4px;line-height:1.35}
+.diagram b{color:var(--cyan);font-weight:400}
+.diagram i{font-style:normal;color:var(--magenta)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26ch);gap:0 3ch;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.langbar{margin:.2em 0 .8em;font-size:14px;line-height:1;white-space:nowrap;overflow:hidden}
+.langtab{width:100%;border-collapse:collapse;font-size:12.6px}
+.langtab td{padding:0 1ch 0 0;white-space:nowrap}
+.langtab td.b{color:var(--bg3);width:99%}
+.langtab td.pc{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.deps{list-style:none;margin:0;padding:0;font-size:12.6px}
+.deps li{display:flex;gap:1ch;border-bottom:1px dotted var(--bg2);padding:.1em 0}
+.deps li::before{display:none}
+.deps .dn{color:var(--fg)}
+.deps .dv{margin-left:auto;color:var(--green)}
+.deps .note{color:var(--dim);width:100%;font-size:11.5px;padding-bottom:.3em}
+.sidecard{border:1px solid var(--bg3);padding:.6em 1.2ch;margin-bottom:1em}
+.sidecard h4{margin:0 0 .4em;font-size:11.5px;font-weight:400;color:var(--yellow);
+  letter-spacing:.1em;text-transform:uppercase}
+.sidecard dl{display:grid;grid-template-columns:auto 1fr;gap:0 1ch;margin:0;font-size:12.4px}
+.sidecard dt{color:var(--dim)}
+.sidecard dd{margin:0;text-align:right;color:var(--fg)}
+
+/* ── mc function key bar ── */
+.keybar{display:flex;background:var(--bg1);border-top:1px solid var(--bg3);font-size:11.8px;
+  overflow-x:auto;scrollbar-width:none}
+.keybar button{font:inherit;background:none;border:0;border-right:1px solid var(--bg3);color:var(--dim);
+  padding:.25em 1.2ch;white-space:nowrap;cursor:pointer;text-shadow:var(--glow)}
+.keybar button b{color:var(--bg);background:var(--dim);font-weight:400;padding:0 .5ch;
+  margin-right:.7ch;text-shadow:none}
+.keybar button:hover{background:var(--bg2);color:var(--fg1)}
+.keybar button:hover b{background:var(--cyan)}
+.keybar .kfill{flex:1;border-right:0}
+
+@media (max-width:820px){
+  main.mc{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(9.5rem,auto) 1px minmax(0,1fr)}
+  .vrule{height:1px;width:auto}
+  .prev-bd{padding:1em 2ch 3em}
+  .fakebar{display:none}
+}
+@media (max-width:620px){body{font-size:12.5px}.seg.br,.seg.grow{display:none}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}.prev-bd{scroll-behavior:auto}
+  .fade{opacity:1!important;transform:none!important;transition:none!important}}
+.fade{opacity:0;transform:translateY(5px)}
+.fade.in{opacity:1;transform:none;transition:opacity .32s ease,transform .32s cubic-bezier(.2,.7,.3,1)}
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<div class="shell">
+  <nav class="tabbar" aria-label="Primary">
+    <div class="brand"><i>◈</i> null.terminal</div>
+    <div class="tabs">
+      <a class="tab" href="./index.html"><span class="k">1</span> shell</a>
+      <a class="tab" href="./projects.html" aria-current="page"><span class="k">2</span> projects</a>
+      <a class="tab" href="./whoami.html"><span class="k">3</span> whoami</a>
+      <a class="tab" href="./logs.html"><span class="k">4</span> logs</a>
+      <a class="tab" href="./contact.html"><span class="k">5</span> contact</a>
+    </div>
+    <div class="tab tabfill" aria-hidden="true"></div>
+    <div class="tabmeta"><span class="c-cy">8</span> repos <span class="c-dm">·</span> <span class="c-ye">2</span> dirty</div>
+  </nav>
+
+  <main class="mc">
+    <!-- ─────────── left pane: directory tree ─────────── -->
+    <section class="pane tree" aria-labelledby="h-tree">
+      <header class="pane-hd"><span class="tt">┤</span><span class="nm" id="h-tree">~/src</span><span class="tt">├</span><span class="fill"></span><span class="hint">↑↓ ←→ ⏎</span></header>
+      <div class="crumb">/home/iris/<b>src</b></div>
+      <div class="tree-bd" id="treebd" tabindex="0" role="tree" aria-label="Project directory tree"></div>
+      <div class="tree-foot">
+        <span><b>8</b> repos</span><span><b>412k</b> LOC</span><span><b>2</b> dirty</span><span class="c-dm">git 2.45</span>
+      </div>
+    </section>
+
+    <div class="vrule" aria-hidden="true"></div>
+
+    <!-- ─────────── right pane: README preview ─────────── -->
+    <section class="pane prev" aria-labelledby="h-prev">
+      <header class="pane-hd"><span class="tt">┤</span><span class="nm" id="h-prev">preview</span><span class="tt">├</span>
+        <span class="hint" id="prevpath">~/src/runtime/cinder-vm/README.md</span><span class="fill"></span>
+        <span class="hint" id="prevpct">TOP</span></header>
+      <div class="fakebar" id="fakebar" aria-hidden="true"></div>
+      <div class="prev-bd" id="prevbd" tabindex="0"></div>
+    </section>
+  </main>
+
+  <div class="keybar" role="toolbar" aria-label="Function keys">
+    <button type="button" data-act="help"><b>F1</b>Help</button>
+    <button type="button" data-act="expand"><b>F2</b>Expand all</button>
+    <button type="button" data-act="collapse"><b>F3</b>Collapse</button>
+    <button type="button" data-act="next"><b>F4</b>Next repo</button>
+    <button type="button" data-act="top"><b>F5</b>Top</button>
+    <button type="button" data-act="sort"><b>F6</b>Sort: stars</button>
+    <span class="kfill" style="border-right:0;flex:1"></span>
+  </div>
+
+  <footer class="statusbar">
+    <span class="seg mode">BROWSE</span>
+    <span class="seg file" id="sbfile">cinder-vm</span>
+    <span class="seg br">⑂ main</span>
+    <span class="seg grow" id="sbmsg">8 repositories · use ↑ ↓ to walk the tree, → to expand, ⏎ to open</span>
+    <span class="seg pos" id="sbpos">1:1</span>
+    <span class="seg clock" id="sbclock">00:00:00</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clk=document.getElementById('sbclock');
+  function p2(n){return String(n).padStart(2,'0')}
+  function tick(){var d=new Date();clk.textContent=p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+  tick();setInterval(tick,1000);
+  var ROUTES=['index.html','projects.html','whoami.html','logs.html','contact.html'];
+
+  /* ════════ data ════════ */
+  var P = {
+  'cinder-vm':{
+    dir:'runtime', lang:'Rust', tag:'v0.9.3', stars:1412, forks:96, lic:'MIT', upd:'2 hours ago',
+    loc:'18,204', tests:'941', dirty:true,
+    sub:'A register-based bytecode VM with a threaded interpreter loop, inline caches and a baseline JIT that only exists on the branch I am afraid of.',
+    langs:[['Rust',72.4,'ma'],['C',14.1,'bl'],['x86-64 asm',9.2,'ye'],['Python',4.3,'gr']],
+    deps:[['cranelift-jit','0.108','only on the jit feature flag'],['bumpalo','3.16','arena for the parser AST'],['rustc-hash','2.0','FxHash for the string interner'],['criterion','0.5','dev — benchmark harness']],
+    body:[
+      '<h2>What it is</h2>',
+      '<p>Cinder executes a small dynamically typed language on a <b>register machine</b> with 256 virtual registers per frame. Registers beat a stack here for the same boring reason they always do: fewer instructions dispatched, and dispatch is the whole cost.</p>',
+      '<p>The interpreter loop is a computed-goto threaded dispatch on GCC and Clang, and a plain match on everything else. Superinstructions are generated at build time from a profile of the benchmark suite; the top eleven pairs cover 63% of dispatches.</p>',
+      '<h2>Instruction encoding</h2>',
+      '<div class="diagram"><pre> 31            24 23        16 15         8 7          0\n ┌───────────────┬────────────┬────────────┬───────────┐\n │ <i>opcode</i>        │ <b>A</b> (dst)    │ <b>B</b> (src1)   │ <b>C</b> (src2)  │\n └───────────────┴────────────┴────────────┴───────────┘\n                 └── or a 16-bit <b>Bx</b> operand for constants ──┘</pre></div>',
+      '<h2>The hot loop</h2>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">rust</span><span>src/interp.rs</span><span class="c-dm">L212–L232</span></div><pre>' +
+        '<span class="c">// dispatch: one indirect jump, no bounds check, no mercy</span>\n' +
+        '<span class="k">macro_rules!</span> <span class="f">vm_next</span> {\n' +
+        '    () =&gt; {{\n' +
+        '        <span class="kc">let</span> ins = <span class="k">unsafe</span> { *pc };\n' +
+        '        pc = <span class="k">unsafe</span> { pc.<span class="f">add</span>(<span class="n">1</span>) };\n' +
+        '        <span class="kc">continue</span> <span class="s">\'dispatch</span> ins.<span class="f">op</span>();\n' +
+        '    }};\n}\n\n' +
+        '<span class="t">Op</span>::<span class="t">AddRR</span> =&gt; {\n' +
+        '    <span class="kc">let</span> (a, b, c) = ins.<span class="f">abc</span>();\n' +
+        '    <span class="kc">let</span> lhs = regs[b <span class="k">as</span> <span class="t">usize</span>];\n' +
+        '    <span class="kc">let</span> rhs = regs[c <span class="k">as</span> <span class="t">usize</span>];\n' +
+        '    <span class="c">// fast path: both small ints, tagged in the low 3 bits</span>\n' +
+        '    <span class="kc">if</span> lhs.<span class="f">is_int</span>() &amp; rhs.<span class="f">is_int</span>() {\n' +
+        '        regs[a <span class="k">as</span> <span class="t">usize</span>] = <span class="t">Value</span>::<span class="f">int</span>(lhs.<span class="f">as_int</span>() + rhs.<span class="f">as_int</span>());\n' +
+        '        <span class="f">vm_next</span>!();\n    }\n' +
+        '    <span class="f">slow_add</span>(&amp;<span class="k">mut</span> regs, a, lhs, rhs)?;\n    <span class="f">vm_next</span>!();\n}</pre></div>',
+      '<h2>Numbers</h2>',
+      '<ul><li>fib(32), naive recursion: <b>1.84×</b> CPython 3.12</li><li>binary-trees, depth 18: <b>2.31×</b></li><li>startup to first bytecode: <b>0.9 ms</b> cold</li><li>peak RSS on the suite: <b>11.2 MB</b></li></ul>',
+      '<p class="quote">Known unsound: the JIT branch assumes the frame pointer survives a deopt. It does, until it does not. Do not ship the jit feature.</p>'
+    ]},
+  'unwind-dw':{
+    dir:'runtime', lang:'C++', tag:'v0.4.0', stars:604, forks:41, lic:'Apache-2.0', upd:'2 days ago',
+    loc:'9,118', tests:'388', dirty:false,
+    sub:'A DWARF call-frame-information unwinder that produces a backtrace from a signal handler without allocating, locking, or asking libc for permission.',
+    langs:[['C++',68.0,'bl'],['C',21.5,'cy'],['CMake',6.2,'ye'],['Shell',4.3,'gr']],
+    deps:[['libelf','0.191','section lookup only, no ELF writing'],['zstd','1.5.6','for .debug_frame compressed sections'],['catch2','3.6','dev — unit tests'],['libc++','—','no exceptions, no RTTI']],
+    body:[
+      '<h2>Why</h2>',
+      '<p>Crash handlers run in the worst possible context: a signal, on an alternate stack, with the heap potentially corrupt. Most unwinders call <code>malloc</code>. This one parses the CFI tables in place, evaluates the DWARF expression VM into a fixed 64-slot stack, and writes the frame list into a caller-supplied buffer.</p>',
+      '<h2>Walking a frame</h2>',
+      '<div class="diagram"><pre> higher addresses\n ┌──────────────────────────┐\n │ caller frame             │\n ├──────────────────────────┤ ← <b>CFA</b>  (canonical frame address)\n │ return address           │ ← <i>CFA-8</i>  DW_CFA_offset(ra)\n │ saved rbp                │ ← <i>CFA-16</i>\n │ locals …                 │\n └──────────────────────────┘ ← rsp\n lower addresses</pre></div>',
+      '<h2>Opcode coverage</h2>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">c++</span><span>src/cfi_eval.cc</span><span class="c-dm">L88–L104</span></div><pre>' +
+        '<span class="c">/* every opcode we refuse to guess about returns Err, loudly */</span>\n' +
+        '<span class="t">Result</span>&lt;<span class="t">Rule</span>&gt; <span class="f">eval_cfa</span>(<span class="t">Cursor</span>&amp; cs, <span class="t">Frame</span>&amp; f) <span class="k">noexcept</span> {\n' +
+        '  <span class="kc">switch</span> (cs.<span class="f">u8</span>()) {\n' +
+        '  <span class="kc">case</span> <span class="t">DW_CFA_def_cfa_register</span>:\n' +
+        '    f.cfa_reg = cs.<span class="f">uleb</span>();      <span class="kc">return</span> <span class="t">Rule</span>::<span class="f">Reg</span>(f.cfa_reg);\n' +
+        '  <span class="kc">case</span> <span class="t">DW_CFA_val_expression</span>:\n' +
+        '    <span class="c">// the value IS the expression result, not a memory slot</span>\n' +
+        '    <span class="kc">return</span> <span class="f">run_expr</span>(cs.<span class="f">block</span>(), f, <span class="t">Deref</span>::<span class="f">No</span>);\n' +
+        '  <span class="kc">default</span>:\n' +
+        '    <span class="kc">return</span> <span class="t">Err</span>(<span class="s">"unsupported CFA opcode"</span>);\n  }\n}</pre></div>',
+      '<h2>Guarantees</h2>',
+      '<ul><li>zero allocation after <code>unw_init()</code></li><li>bounded: 4,096 CFI instructions per frame, then bail</li><li>async-signal-safe — verified by a seccomp filter in CI</li><li>tested against 1,140 binaries scraped from a Debian mirror</li></ul>'
+    ]},
+  'slabcake':{
+    dir:'mem', lang:'C', tag:'v2.1.0', stars:2308, forks:171, lic:'BSD-2-Clause', upd:'4 minutes ago',
+    loc:'6,402', tests:'1,204', dirty:true,
+    sub:'A size-class slab allocator with per-thread arenas, deferred remote frees and a page reclaimer that does not lie to the RSS graph.',
+    langs:[['C',81.7,'cy'],['x86-64 asm',8.8,'ye'],['Python',5.9,'gr'],['Makefile',3.6,'ma']],
+    deps:[['—','—','no runtime dependencies. that is the point.'],['libc','any','malloc/free symbols interposed at link time'],['AFL++','4.21','dev — fuzz corpus of 88k allocation traces'],['hdrhistogram','0.11','dev — latency percentiles']],
+    body:[
+      '<h2>Size classes</h2>',
+      '<p>Twenty-eight classes below 16 KiB, spaced so no class wastes more than 12.5%. The third class is <b>112 bytes</b>, not 128, because 112 is the median allocation in every real workload I have profiled and 128 rounds four of them into the next page far too eagerly.</p>',
+      '<div class="diagram"><pre> arena[tid]\n   │\n   ├─ class 0 (16B)  ▸ ▓▓▓▓▓▓░░░░░░░░░░  slab 4 KiB, 256 objs\n   ├─ class 1 (32B)  ▸ ▓▓▓▓▓▓▓▓▓▓▓░░░░░  slab 4 KiB, 128 objs\n   ├─ class 2 (48B)  ▸ ▓▓▓░░░░░░░░░░░░░\n   ├─ class 3 (<b>112B</b>) ▸ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░  ← the load-bearing one\n   ⋮\n   └─ &gt;16 KiB        ▸ straight to mmap, no games</pre></div>',
+      '<h2>Remote frees</h2>',
+      '<p>Freeing a pointer owned by another thread pushes it onto that arena&rsquo;s MPSC stack instead of taking a lock. The owner drains the stack on its next slow path. Before v2.1 the drain forgot partially-empty slabs, which is a polite way of saying it leaked 40 MB an hour under a producer/consumer load.</p>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">c</span><span>src/free.c</span><span class="c-dm">L61–L78</span></div><pre>' +
+        '<span class="k">static</span> <span class="k">inline</span> <span class="t">void</span> <span class="f">sc_free</span>(<span class="t">void</span> *p) {\n' +
+        '    <span class="t">slab_t</span> *s = <span class="f">SLAB_OF</span>(p);            <span class="c">/* mask off 4 KiB */</span>\n' +
+        '    <span class="kc">if</span> (<span class="f">likely</span>(s-&gt;owner == <span class="f">tls_arena</span>())) {\n' +
+        '        *(<span class="t">void</span> **)p = s-&gt;free_list;\n' +
+        '        s-&gt;free_list = p;\n' +
+        '        <span class="kc">if</span> (<span class="f">unlikely</span>(++s-&gt;nfree == s-&gt;ncap))\n' +
+        '            <span class="f">slab_retire</span>(s);        <span class="c">/* madvise(MADV_FREE) */</span>\n' +
+        '        <span class="kc">return</span>;\n    }\n' +
+        '    <span class="c">/* remote: one CAS, owner drains it later */</span>\n' +
+        '    <span class="f">mpsc_push</span>(&amp;s-&gt;owner-&gt;remote, p);\n}</pre></div>',
+      '<h2>Measured</h2>',
+      '<ul><li>malloc p50 <b>14 ns</b> / p99 <b>41 ns</b> (single thread, warm)</li><li>16-thread mixed churn: <b>1.31×</b> jemalloc, <b>0.94×</b> mimalloc</li><li>RSS after a 4 GB spike drops back within <b>2.1 s</b></li><li>88,412 fuzz executions, 0 crashes, 2 timeouts (both in the reclaimer, both mine)</li></ul>'
+    ]},
+  'tapwire':{
+    dir:'wire', lang:'C', tag:'v1.6.2', stars:3120, forks:284, lic:'GPL-3.0', upd:'yesterday',
+    loc:'14,880', tests:'612', dirty:false,
+    sub:'A zero-copy packet sniffer on AF_PACKET v3 ring buffers with a BPF compiler that refuses to emit a filter it cannot prove terminates.',
+    langs:[['C',74.2,'cy'],['Rust',11.4,'ma'],['BPF asm',7.9,'ye'],['Shell',6.5,'gr']],
+    deps:[['libbpf','1.4.5','program load + map management'],['libpcap','1.10','only for reading pcap files'],['ncurses','6.5','the live TUI view'],['libnl-3','3.9','netlink for interface stats']],
+    body:[
+      '<h2>Capture path</h2>',
+      '<p>The kernel writes frames into an mmap&rsquo;d ring; userspace never copies them. Dissectors return slices into the ring, and the display layer is forbidden from holding one past the frame&rsquo;s release. This is enforced by a lifetime annotation in the Rust half and by hope in the C half.</p>',
+      '<div class="diagram"><pre>  NIC ──▶ <b>AF_PACKET v3 ring</b> (mmap, 8 MiB, 2048 blocks)\n            │  no copy\n            ▼\n        <i>dissect</i> ──▶ eth ▸ ip4/ip6 ▸ tcp/udp ▸ tls/dns/http\n            │\n            ├──▶ tui view      (ncurses, 60 fps, back-pressure aware)\n            └──▶ pcapng writer (O_DIRECT, 1 MiB aligned)</pre></div>',
+      '<h2>Filter compiler</h2>',
+      '<p>Filters are compiled to classic BPF, then verified locally before the kernel gets a chance to be rude about it. Backward jumps are rejected outright; the language has no loops and I would like to keep it that way.</p>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">c</span><span>src/bpf/verify.c</span><span class="c-dm">L140–L156</span></div><pre>' +
+        '<span class="c">/* a filter is a DAG or it is not a filter */</span>\n' +
+        '<span class="k">static</span> <span class="t">int</span> <span class="f">check_acyclic</span>(<span class="k">const</span> <span class="t">insn_t</span> *code, <span class="t">size_t</span> n) {\n' +
+        '    <span class="kc">for</span> (<span class="t">size_t</span> i = <span class="n">0</span>; i &lt; n; i++) {\n' +
+        '        <span class="kc">if</span> (!<span class="f">IS_JMP</span>(code[i].op)) <span class="kc">continue</span>;\n' +
+        '        <span class="t">size_t</span> jt = i + <span class="n">1</span> + code[i].jt;\n' +
+        '        <span class="t">size_t</span> jf = i + <span class="n">1</span> + code[i].jf;\n' +
+        '        <span class="kc">if</span> (jt &lt;= i || jf &lt;= i)\n' +
+        '            <span class="kc">return</span> <span class="f">err</span>(<span class="s">"backward jump at insn %zu"</span>, i);\n' +
+        '        <span class="kc">if</span> (jt &gt; n || jf &gt; n)\n' +
+        '            <span class="kc">return</span> <span class="f">err</span>(<span class="s">"jump past end at insn %zu"</span>, i);\n' +
+        '    }\n    <span class="kc">return</span> <span class="n">0</span>;\n}</pre></div>',
+      '<h2>Throughput</h2>',
+      '<ul><li>line rate on 10 GbE with a 4-term filter, <b>0.02%</b> drop</li><li>14.2 Mpps at 64 B frames on one core</li><li>pcapng writer sustains <b>1.1 GB/s</b> to NVMe</li><li>fuzz corpus seeded from 340 real captures, all anonymised</li></ul>',
+      '<p class="quote">If you point this at a network you do not own, that is between you and your local statutes. The README will not help you.</p>'
+    ]},
+  'nullfs':{
+    dir:'wire', lang:'Go', tag:'v0.7.1', stars:889, forks:63, lic:'MPL-2.0', upd:'4 days ago',
+    loc:'11,340', tests:'505', dirty:false,
+    sub:'A content-addressed FUSE filesystem with content-defined chunking, so that thirty-one copies of the same 4 GB VM image cost 4 GB and change.',
+    langs:[['Go',79.9,'cy'],['C',10.2,'bl'],['Rust',6.1,'ma'],['Shell',3.8,'gr']],
+    deps:[['go-fuse/v2','2.5.1','the FUSE bindings'],['blake3','1.5.1','chunk hashing, 3.2 GB/s per core'],['badger/v4','4.2','chunk index, LSM on NVMe'],['zstd','1.5.6','per-chunk compression, level 3']],
+    body:[
+      '<h2>Chunking</h2>',
+      '<p>Fixed-size blocks fall apart the moment someone inserts a byte at the front of a file. nullfs uses a 48-byte rolling gear hash and cuts a boundary when the low 13 bits of the hash are zero — average chunk 8 KiB, hard minimum 2 KiB, hard maximum 64 KiB.</p>',
+      '<div class="diagram"><pre> file ▸ ░░░░░│░░░░░░░░│░░░░│░░░░░░░░░░░│░░░░░░\n         c1  │   c2    │ c3 │    c4     │  c5\n              ▼\n        blake3(chunk) ─▶ <b>0x9f21…</b> ─▶ index ─▶ store/9f/21/…\n                                        │\n            already present? ───────────┘  (deduped, refcount++)</pre></div>',
+      '<h2>Dedup ratios observed</h2>',
+      '<ul><li>31 Ubuntu VM images, same base: <b>4.31 GB</b> for 132 GB logical</li><li>a decade of nightly Postgres dumps: <b>11.4×</b></li><li>a photo library: <b>1.02×</b> — do not use this for photos</li></ul>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">go</span><span>chunk/gear.go</span><span class="c-dm">L40–L58</span></div><pre>' +
+        '<span class="c">// Next returns the offset of the next content-defined boundary.</span>\n' +
+        '<span class="k">func</span> (c *<span class="t">Chunker</span>) <span class="f">Next</span>(b []<span class="t">byte</span>) <span class="t">int</span> {\n' +
+        '    <span class="kc">var</span> h <span class="t">uint64</span>\n' +
+        '    <span class="kc">if</span> <span class="f">len</span>(b) &lt;= minChunk {\n        <span class="kc">return</span> <span class="f">len</span>(b)\n    }\n' +
+        '    <span class="kc">for</span> i := minChunk; i &lt; <span class="f">len</span>(b); i++ {\n' +
+        '        h = (h &lt;&lt; <span class="n">1</span>) + gearTable[b[i]]\n' +
+        '        <span class="kc">if</span> h&amp;mask == <span class="n">0</span> {          <span class="c">// 13 zero bits =&gt; ~8 KiB avg</span>\n' +
+        '            <span class="kc">return</span> i + <span class="n">1</span>\n        }\n' +
+        '        <span class="kc">if</span> i &gt;= maxChunk {\n            <span class="kc">return</span> maxChunk\n        }\n    }\n' +
+        '    <span class="kc">return</span> <span class="f">len</span>(b)\n}</pre></div>',
+      '<p class="quote">Mount it read-write if you enjoy adventure. I mount it read-only and write through a staging directory like a coward.</p>'
+    ]},
+  'ttyforge':{
+    dir:'tty', lang:'Zig', tag:'v0.3.4', stars:1076, forks:74, lic:'MIT', upd:'3 days ago',
+    loc:'13,922', tests:'1,880', dirty:false,
+    sub:'A terminal emulator core — parser, grid, scrollback, no window. Feed it bytes, ask it what the screen looks like. Passes 1,880 of vttest&rsquo;s cases and argues about the rest.',
+    langs:[['Zig',77.3,'ye'],['C',12.0,'cy'],['Rust',6.4,'ma'],['Python',4.3,'gr']],
+    deps:[['—','—','no dependencies; zig build and go'],['libutf8proc','2.9','optional — wcwidth for grapheme clusters'],['vttest','2.7','dev — conformance suite'],['esctest2','—','dev — iTerm2 escape-sequence tests']],
+    body:[
+      '<h2>Design</h2>',
+      '<p>The core is a state machine over bytes and a grid of cells. It owns no file descriptors, spawns no processes and draws nothing. Embedders provide the pty and the pixels. This makes it trivially testable: every conformance case is a byte string in, a grid snapshot out.</p>',
+      '<div class="diagram"><pre>   bytes ─▶ ┌─────────┐ ─▶ ┌────────┐ ─▶ ┌───────────┐\n            │ vt <b>parse</b> │    │ <b>screen</b> │    │ <b>scrollback</b> │\n            └─────────┘    └────────┘    └───────────┘\n              ground          80×24        ring, 100k rows\n              escape          cells         cold rows RLE-packed\n              csi / osc       + dirty\n              dcs / sos       rects</pre></div>',
+      '<h2>Grapheme width</h2>',
+      '<p>The hard part of a terminal is not ANSI colours, it is deciding how many columns a family-of-four emoji occupies while a Vietnamese combining mark waits its turn. ttyforge segments by extended grapheme cluster first, then applies width, then breaks ties toward whatever xterm does.</p>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">zig</span><span>src/screen.zig</span><span class="c-dm">L301–L318</span></div><pre>' +
+        '<span class="c">// a wide cell claims its neighbour; the neighbour is a tombstone</span>\n' +
+        '<span class="k">pub</span> <span class="k">fn</span> <span class="f">writeCluster</span>(self: *<span class="t">Screen</span>, cl: <span class="t">Cluster</span>) <span class="t">!</span><span class="t">void</span> {\n' +
+        '    <span class="kc">const</span> w = <span class="f">clusterWidth</span>(cl);\n' +
+        '    <span class="kc">if</span> (self.cx + w &gt; self.cols) <span class="k">try</span> self.<span class="f">wrapLine</span>();\n' +
+        '    self.cells[self.<span class="f">idx</span>()] = .{ .cluster = cl, .width = w };\n' +
+        '    <span class="kc">if</span> (w == <span class="n">2</span>) {\n' +
+        '        self.cells[self.<span class="f">idx</span>() + <span class="n">1</span>] = <span class="t">Cell</span>.spacer;\n' +
+        '    }\n' +
+        '    self.<span class="f">markDirty</span>(self.cy);\n' +
+        '    self.cx += w;\n}</pre></div>',
+      '<h2>Conformance</h2>',
+      '<ul><li>vttest: <b>1,880 / 1,912</b> — the 32 failures are all DECDHL double-height rows</li><li>esctest2: <b>96.1%</b></li><li>parse throughput: <b>2.4 GB/s</b> on a cat of the Linux kernel source</li><li>scrollback: 100,000 rows in <b>18 MB</b> RLE-packed</li></ul>'
+    ]},
+  'gridiron':{
+    dir:'tty', lang:'C', tag:'v1.2.0', stars:1744, forks:112, lic:'zlib', upd:'9 hours ago',
+    loc:'8,760', tests:'440', dirty:false,
+    sub:'A subpixel font rasteriser: TrueType outlines to gamma-correct coverage, with hinting I wrote myself because the alternative was reading the patents.',
+    langs:[['C',85.1,'cy'],['x86-64 asm',7.7,'ye'],['Python',4.4,'gr'],['Makefile',2.8,'ma']],
+    deps:[['—','—','no dependencies; single translation unit'],['harfbuzz','9.0','optional — shaping, if you want ligatures'],['freetype','2.13','dev — reference images for the diff suite'],['stb_image_write','—','dev — dumping test atlases']],
+    body:[
+      '<h2>Coverage, correctly</h2>',
+      '<p>Antialiasing is an integral, and most rasterisers compute it in the wrong space. Blending coverage in sRGB makes stems look thin and anaemic at small sizes; gridiron converts to linear light, accumulates the signed-area coverage, and converts back. Text stopped looking grey the day I fixed this.</p>',
+      '<div class="diagram"><pre>  outline ▸ quadratic + cubic béziers\n     │ flatten (adaptive, error &lt; 0.05 px)\n     ▼\n  <b>signed area accumulation</b> per scanline cell\n     │  cell = (cover, area) — one pass, no sorting\n     ▼\n  linear-light blend ▸ <i>γ 2.2</i> ▸ 8-bit alpha ▸ atlas\n\n   ░░▒▒▓▓██▓▓▒▒░░   ← stem, subpixel positioned at 1/3 px</pre></div>',
+      '<h2>The accumulator</h2>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">c</span><span>src/raster.c</span><span class="c-dm">L188–L206</span></div><pre>' +
+        '<span class="c">/* one cell per (x,y) touched; cover is the winding delta */</span>\n' +
+        '<span class="k">static</span> <span class="t">void</span> <span class="f">accumulate</span>(<span class="t">cell_t</span> *row, <span class="t">int</span> n, <span class="t">uint8_t</span> *dst) {\n' +
+        '    <span class="t">int</span> cover = <span class="n">0</span>;\n' +
+        '    <span class="kc">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) {\n' +
+        '        <span class="t">int</span> a = cover * <span class="n">512</span> - row[i].area;\n' +
+        '        cover += row[i].cover;\n' +
+        '        <span class="kc">if</span> (a &lt; <span class="n">0</span>) a = -a;\n' +
+        '        <span class="kc">if</span> (a &gt; <span class="n">65536</span>) a = <span class="n">65536</span>;      <span class="c">/* nonzero fill rule */</span>\n' +
+        '        dst[row[i].x] = <span class="f">lin_to_srgb8</span>(a);\n    }\n}</pre></div>',
+      '<h2>Speed</h2>',
+      '<ul><li>Inter Regular, 14 px, full ASCII atlas: <b>2.4 ms</b> cold</li><li>cached by (glyph, subpixel offset): <b>4×</b> faster scrolling than FreeType in the same harness</li><li>SSE2 path for the accumulator; scalar fallback is 1.9× slower and still fine</li><li>perceptual diff vs FreeType reference: mean ΔE <b>0.61</b></li></ul>'
+    ]},
+  'hexpanse':{
+    dir:'tty', lang:'Rust', tag:'v0.8.0', stars:2044, forks:139, lic:'MIT', upd:'yesterday',
+    loc:'16,510', tests:'720', dirty:true,
+    sub:'A hex editor and binary diff tool for the terminal, with structure overlays, an entropy ribbon and infinite undo that survives a 40 GB file.',
+    langs:[['Rust',88.6,'ma'],['C',5.1,'cy'],['Kaitai/YAML',3.9,'ye'],['Shell',2.4,'gr']],
+    deps:[['ratatui','0.28','the TUI layer'],['memmap2','0.9','mmap the file, page in on demand'],['rope-rs','0.4','piece table for edits over mmap'],['serde_yaml','0.9','the .ksy structure subset']],
+    body:[
+      '<h2>Structure overlays</h2>',
+      '<p>Point hexpanse at a file with a structure definition and the bytes stop being bytes. A subset of Kaitai Struct is parsed at load: seq, types, enums, sized substreams. No expressions with side effects, no imports, no scripting — a structure file should not be able to read your mail.</p>',
+      '<div class="diagram"><pre> 00000000  <b>7f 45 4c 46</b>  02 01 01 00  00 00 00 00 00 00 00 00  |<b>.ELF</b>............|\n           └── e_ident.magic                       ▐ entropy ░▒▓█\n 00000010  <i>02 00</i> <i>3e 00</i>  01 00 00 00  40 12 40 00 00 00 00 00  |..&gt;.....@.@.....|\n           └ e_type=ET_EXEC\n                 └ e_machine=EM_X86_64\n 00000020  40 00 00 00  00 00 00 00  a8 c4 02 00 00 00 00 00  |@...............|</pre></div>',
+      '<h2>Diffing large files</h2>',
+      '<p>The diff is a Myers walk over 4 KiB block hashes first, then a byte-level refinement inside changed blocks only. A 40 GB disk image against its snapshot resolves in eleven seconds and never exceeds 200 MB resident.</p>',
+      '<div class="fence"><div class="fence-hd"><span class="lang">rust</span><span>src/diff/blocks.rs</span><span class="c-dm">L72–L90</span></div><pre>' +
+        '<span class="c">// coarse pass: hash 4 KiB blocks, diff the hashes, not the bytes</span>\n' +
+        '<span class="k">pub fn</span> <span class="f">coarse</span>(a: &amp;<span class="t">Mmap</span>, b: &amp;<span class="t">Mmap</span>) -&gt; <span class="t">Vec</span>&lt;<span class="t">Span</span>&gt; {\n' +
+        '    <span class="kc">let</span> ha: <span class="t">Vec</span>&lt;<span class="t">u64</span>&gt; = a.<span class="f">chunks</span>(BLOCK).<span class="f">map</span>(<span class="f">xxh3</span>).<span class="f">collect</span>();\n' +
+        '    <span class="kc">let</span> hb: <span class="t">Vec</span>&lt;<span class="t">u64</span>&gt; = b.<span class="f">chunks</span>(BLOCK).<span class="f">map</span>(<span class="f">xxh3</span>).<span class="f">collect</span>();\n' +
+        '    <span class="f">myers</span>(&amp;ha, &amp;hb)\n' +
+        '        .<span class="f">into_iter</span>()\n' +
+        '        .<span class="f">filter</span>(|s| s.kind != <span class="t">Kind</span>::<span class="t">Equal</span>)\n' +
+        '        .<span class="f">flat_map</span>(|s| <span class="f">refine_bytes</span>(a, b, s))   <span class="c">// only here</span>\n' +
+        '        .<span class="f">collect</span>()\n}</pre></div>',
+      '<h2>Keybindings, briefly</h2>',
+      '<ul><li><code>g</code> / <code>G</code> — top, bottom. Of course.</li><li><code>/</code> — search bytes, text, or a regex over the hex column</li><li><code>s</code> — attach a structure; <code>S</code> — detach and see raw bytes again</li><li><code>u</code> — undo, all the way back to the mmap</li></ul>'
+    ]}
+  };
+
+  var TREE = [
+    {t:'dir', n:'runtime', open:true, kids:['cinder-vm','unwind-dw']},
+    {t:'dir', n:'mem', open:true, kids:['slabcake']},
+    {t:'dir', n:'wire', open:true, kids:['tapwire','nullfs']},
+    {t:'dir', n:'tty', open:true, kids:['ttyforge','gridiron','hexpanse']}
+  ];
+
+  /* ════════ tree rendering ════════ */
+  var treebd=document.getElementById('treebd'), flat=[], sel=0, sortMode=0;
+  var SORTS=['stars','name','updated'];
+
+  function order(kids){
+    var k = kids.slice();
+    if(SORTS[sortMode]==='stars') k.sort(function(a,b){return P[b].stars-P[a].stars});
+    else if(SORTS[sortMode]==='name') k.sort();
+    return k;
+  }
+  function build(){
+    flat=[];
+    flat.push({kind:'root', n:'~/src', depth:0});
+    TREE.forEach(function(d,di){
+      flat.push({kind:'dir', n:d.n, ref:d, depth:1, last:di===TREE.length-1});
+      if(d.open){
+        var k=order(d.kids);
+        k.forEach(function(name,i){
+          flat.push({kind:'file', n:name, depth:2, last:i===k.length-1, parentLast:di===TREE.length-1});
+        });
+      }
+    });
+  }
+  function render(){
+    build();
+    treebd.innerHTML='';
+    flat.forEach(function(item,i){
+      var el=document.createElement('div');
+      el.className='row '+(item.kind==='file'?'file':'dir')+(i===sel?' sel':'');
+      el.setAttribute('role','treeitem');
+      el.setAttribute('aria-level',item.depth+1);
+      el.tabIndex=-1;
+      var d=P[item.n];
+      if(item.kind==='file' && d && d.dirty) el.className+=' dirty';
+      var g='', car='', ic='', meta='';
+      if(item.kind==='root'){ car='▾'; ic='▚'; }
+      else if(item.kind==='dir'){
+        g = item.last?'└─':'├─'; car = item.ref.open?'▾':'▸'; ic='▚';
+        meta = item.ref.kids.length+' ';
+      } else {
+        g = (item.parentLast?'  ':'│ ') + (item.last?'└─':'├─'); ic='▪';
+        el.setAttribute('aria-selected', i===sel?'true':'false');
+        meta = (d.stars/1000).toFixed(1)+'k ★';
+      }
+      el.innerHTML = '<span class="g">'+g+'</span><span class="car">'+car+'</span>'+
+        '<span class="ic">'+ic+'</span><span class="nm">'+item.n+(item.kind!=='file'&&item.kind!=='root'?'/':'')+'</span>'+
+        (meta?'<span class="meta">'+meta+'</span>':'');
+      el.addEventListener('click', function(){ sel=i; onSelect(true); });
+      el.addEventListener('dblclick', function(){ if(item.kind==='dir'){item.ref.open=!item.ref.open; render();} });
+      treebd.appendChild(el);
+    });
+  }
+  function currentRepo(){
+    for(var i=sel;i>=0;i--){ if(flat[i].kind==='file') return flat[i].n; }
+    return 'cinder-vm';
+  }
+  function onSelect(scroll){
+    render();
+    var item=flat[sel];
+    var node=treebd.children[sel];
+    if(node && scroll!==false) node.scrollIntoView({block:'nearest'});
+    document.getElementById('sbpos').textContent=(sel+1)+':'+flat.length;
+    if(item.kind==='file'){ show(item.n); }
+    else {
+      document.getElementById('sbfile').textContent = item.n==='~/src' ? 'src' : item.n+'/';
+      document.getElementById('sbmsg').textContent = item.kind==='dir'
+        ? 'directory · '+item.ref.kids.length+' repositories · → to expand, ← to collapse'
+        : '/home/iris/src · 4 directories, 8 repositories';
+    }
+  }
+
+  /* ════════ preview rendering ════════ */
+  var prevbd=document.getElementById('prevbd'),
+      prevpath=document.getElementById('prevpath'),
+      prevpct=document.getElementById('prevpct'),
+      fakebar=document.getElementById('fakebar');
+  var shown=null;
+
+  function show(name){
+    if(shown===name) return; shown=name;
+    var d=P[name];
+    var langbar='', tabrows='';
+    d.langs.forEach(function(l){
+      var w=Math.max(1,Math.round(l[1]/100*46));
+      langbar+='<span class="c-'+l[2]+'">'+'█'.repeat(w)+'</span>';
+      var bw=Math.max(1,Math.round(l[1]/100*22));
+      tabrows+='<tr><td class="c-'+l[2]+'">'+l[0]+'</td><td class="b"><span class="c-'+l[2]+'">'+
+        '█'.repeat(bw)+'</span>'+'░'.repeat(22-bw)+'</td><td class="pc">'+l[1].toFixed(1)+'%</td></tr>';
+    });
+    var deps='';
+    d.deps.forEach(function(x){
+      deps+='<li><span class="dn">'+x[0]+'</span><span class="dv">'+x[1]+'</span></li>'+
+            '<li class="note">'+x[2]+'</li>';
+    });
+    prevbd.innerHTML =
+      '<div class="fade"><div class="p-title"><h1>'+name+'</h1><span class="tagn">'+d.tag+'</span>'+
+      (d.dirty?'<span class="tagn c-ye" style="color:var(--yellow)">● uncommitted</span>':'')+'</div>'+
+      '<p class="p-sub">'+d.sub+'</p>'+
+      '<div class="p-facts"><span class="c-ye">★ <b>'+d.stars.toLocaleString('en-US')+'</b></span>'+
+        '<span>⑂ <b>'+d.forks+'</b></span><span class="c-cy">'+d.lang+'</span>'+
+        '<span>⚖ '+d.lic+'</span><span>◷ updated '+d.upd+'</span>'+
+        '<span>'+d.loc+' LOC</span><span class="c-gr">'+d.tests+' tests pass</span></div>'+
+      '<div class="langbar">'+langbar+'</div>'+
+      '<div class="grid2"><div class="readme">'+d.body.join('')+'</div>'+
+      '<aside>'+
+        '<div class="sidecard"><h4>languages</h4><table class="langtab">'+tabrows+'</table></div>'+
+        '<div class="sidecard"><h4>dependencies</h4><ul class="deps">'+deps+'</ul></div>'+
+        '<div class="sidecard"><h4>repo</h4><dl>'+
+          '<dt>path</dt><dd>~/src/'+d.dir+'</dd>'+
+          '<dt>branch</dt><dd>main</dd>'+
+          '<dt>license</dt><dd>'+d.lic+'</dd>'+
+          '<dt>ci</dt><dd class="c-gr" style="color:var(--green)">passing</dd>'+
+        '</dl></div>'+
+      '</aside></div></div>';
+    prevbd.scrollTop=0;
+    prevpath.textContent='~/src/'+d.dir+'/'+name+'/README.md';
+    document.getElementById('sbfile').textContent=name;
+    document.getElementById('sbmsg').textContent=name+' — '+d.lang+' · '+d.loc+' LOC · '+d.sub.slice(0,64)+'…';
+    requestAnimationFrame(function(){ var f=prevbd.querySelector('.fade'); if(f) f.classList.add('in'); });
+    updateBar();
+  }
+  function updateBar(){
+    var h=prevbd.clientHeight, sh=prevbd.scrollHeight, st=prevbd.scrollTop;
+    var rows=Math.max(6,Math.floor((h-34)/18));
+    var frac = sh<=h ? 1 : h/sh;
+    var thumb=Math.max(1,Math.round(rows*frac));
+    var maxTop=rows-thumb;
+    var top= sh<=h ? 0 : Math.round((st/(sh-h))*maxTop);
+    var s='▲\n';
+    for(var i=0;i<rows;i++) s += (i>=top && i<top+thumb) ? '<i>▓</i>\n' : '░\n';
+    s+='▼';
+    fakebar.innerHTML=s;
+    prevpct.textContent = sh<=h ? 'ALL' : (st<4?'TOP':(st+h>=sh-4?'BOT':Math.round(st/(sh-h)*100)+'%'));
+  }
+  prevbd.addEventListener('scroll',updateBar,{passive:true});
+  addEventListener('resize',updateBar);
+
+  /* ════════ keyboard ════════ */
+  function move(delta){
+    var n=flat.length;
+    sel=Math.min(n-1,Math.max(0,sel+delta));
+    onSelect();
+  }
+  function nextRepo(dir){
+    var i=sel;
+    for(var step=0;step<flat.length;step++){
+      i=(i+dir+flat.length)%flat.length;
+      if(flat[i].kind==='file'){ sel=i; onSelect(); return; }
+    }
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var t=e.target;
+    if(t && (t.isContentEditable||/^(INPUT|TEXTAREA)$/.test(t.tagName))) return;
+    var k=e.key;
+    if(k>='1'&&k<='5'){ location.href='./'+ROUTES[+k-1]; return; }
+    if(k==='ArrowDown'||k==='j'){ e.preventDefault(); move(1); }
+    else if(k==='ArrowUp'||k==='k'){ e.preventDefault(); move(-1); }
+    else if(k==='ArrowRight'||k==='l'){ e.preventDefault();
+      var it=flat[sel]; if(it.kind==='dir'&&!it.ref.open){ it.ref.open=true; render(); }
+      else move(1); }
+    else if(k==='ArrowLeft'||k==='h'){ e.preventDefault();
+      var it2=flat[sel];
+      if(it2.kind==='dir'&&it2.ref.open){ it2.ref.open=false; render(); }
+      else if(it2.kind==='file'){ for(var i=sel;i>=0;i--){ if(flat[i].kind==='dir'){ sel=i; onSelect(); break; } } } }
+    else if(k==='Enter'||k===' '){ e.preventDefault();
+      var it3=flat[sel];
+      if(it3.kind==='dir'){ it3.ref.open=!it3.ref.open; render(); } else { prevbd.focus(); } }
+    else if(k==='Tab'){ /* let it through */ }
+    else if(k==='G'){ e.preventDefault(); prevbd.scrollTop=prevbd.scrollHeight; }
+    else if(k==='g'){ e.preventDefault(); prevbd.scrollTop=0; }
+    else if(k==='n'){ e.preventDefault(); nextRepo(1); }
+    else if(k==='p'){ e.preventDefault(); nextRepo(-1); }
+  });
+
+  /* ════════ function key bar ════════ */
+  document.querySelector('.keybar').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var a=b.dataset.act, msg=document.getElementById('sbmsg');
+    if(a==='help'){ msg.textContent='keys: ↑↓/jk move · ←→/hl fold · ⏎ open · n/p next repo · g/G top/bottom · 1–5 tabs'; }
+    else if(a==='expand'){ TREE.forEach(function(d){d.open=true}); render(); msg.textContent='expanded 4 directories'; }
+    else if(a==='collapse'){ TREE.forEach(function(d){d.open=false}); sel=Math.min(sel,4); render(); onSelect(); msg.textContent='collapsed all directories'; }
+    else if(a==='next'){ nextRepo(1); }
+    else if(a==='top'){ prevbd.scrollTop=0; }
+    else if(a==='sort'){ sortMode=(sortMode+1)%SORTS.length; b.innerHTML='<b>F6</b>Sort: '+SORTS[sortMode];
+      render(); msg.textContent='sorted by '+SORTS[sortMode]; }
+  });
+
+  /* ════════ boot ════════ */
+  sel = 1; render();
+  sel = 2; onSelect(false);
+  show('cinder-vm');
+  setTimeout(updateBar, 60);
+})();
+</script>
+</body>
+</html>

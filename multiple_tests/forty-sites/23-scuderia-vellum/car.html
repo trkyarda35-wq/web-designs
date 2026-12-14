@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VM-11 Chassis — SCUDERIA VELLUM</title>
+<meta name="description" content="The VM-11 Formula Prototype: exploded assembly view, full specification and aerodynamic configuration tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600;1,800&family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141619; --panel:#191c21; --panel2:#1d2126; --line:#272d34; --line2:#343c45;
+  --orange:#ff4d00; --lime:#c8ff00; --purple:#a855ff; --green:#00d46a; --yellow:#ffcc00;
+  --txt:#d9dee4; --dim:#7a838d; --dimmer:#545c66;
+  --f-disp:"Saira Condensed","Oswald","Arial Narrow",sans-serif;
+  --f-body:"Archivo Narrow","Roboto Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden}
+#carbon{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
+.wrap{position:relative;z-index:1}
+h1,h2,h3,h4{font-family:var(--f-disp);margin:0;text-transform:uppercase;font-weight:800}
+a{color:inherit}
+button{font-family:var(--f-body);color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.strip{position:sticky;top:0;z-index:60;background:#0c0e10;border-bottom:1px solid var(--line2);display:flex;height:34px;overflow:hidden;
+  font-family:var(--f-disp);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.strip .cell{display:flex;align-items:center;gap:7px;padding:0 12px;border-right:1px solid var(--line);white-space:nowrap;color:var(--dim)}
+.strip .cell b{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+.strip .live{color:var(--orange)}
+.strip .dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:blip 1.6s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.15}}
+.sectors{display:flex;gap:3px}.sec{width:26px;height:5px;background:#2a3038}
+.sec.p{background:var(--purple)}.sec.g{background:var(--green)}.sec.y{background:var(--yellow)}
+.tick{flex:1;overflow:hidden;position:relative;border-right:1px solid var(--line)}
+.tick .run{position:absolute;white-space:nowrap;line-height:34px;will-change:transform}
+.tick .run span{margin-right:34px;color:var(--dim)}.tick .run b{color:var(--lime);font-variant-numeric:tabular-nums}
+.strip .clk{color:var(--lime);font-variant-numeric:tabular-nums}
+@media(max-width:820px){.strip .hideS{display:none}}
+nav.main{position:sticky;top:34px;z-index:55;background:rgba(15,17,20,.94);backdrop-filter:blur(4px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;padding:9px 0;text-decoration:none}
+.brand .bt{font-family:var(--f-disp);font-weight:800;font-style:italic;font-size:21px;letter-spacing:.03em;line-height:.95}
+.brand .bs{font-family:var(--f-disp);font-size:10px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+.links{display:flex;gap:2px}
+.links a{font-family:var(--f-disp);text-transform:uppercase;font-size:14px;letter-spacing:.13em;text-decoration:none;color:var(--dim);padding:8px 13px;border:1px solid transparent}
+.links a:hover{color:var(--txt);border-color:var(--line2)}
+.links a[aria-current="page"]{color:#0c0e10;background:var(--orange);font-weight:700}
+.links a .idx{font-size:9px;vertical-align:super;opacity:.6;margin-right:3px}
+@media(max-width:700px){nav.main{padding:0 12px}.links{width:100%;border-top:1px solid var(--line);overflow-x:auto}.links a{flex:1 0 auto;text-align:center;font-size:13px;padding:9px}}
+
+.pagehead{max-width:1600px;margin:0 auto;padding:26px 16px 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.stencil{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.34em;color:var(--orange);text-transform:uppercase}
+.pagehead h1{font-style:italic;font-size:clamp(34px,6.4vw,74px);line-height:.85;color:#f2f5f8;margin-top:8px}
+.pagehead h1 span{color:transparent;-webkit-text-stroke:1.3px var(--line2)}
+.pagehead p{margin:0;max-width:44ch;color:var(--dim);font-size:14px}
+
+/* split layout */
+.split{max-width:1600px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0;align-items:start}
+@media(max-width:1080px){.split{grid-template-columns:1fr}}
+.stage{padding:14px 16px 24px;position:sticky;top:100px}
+@media(max-width:1080px){.stage{position:static}}
+.stagebox{border:1px solid var(--line2);background:radial-gradient(120% 90% at 50% 20%,#1b1f24,#101216 70%);position:relative}
+.stagebox svg{display:block;width:100%;height:auto}
+.stagetools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:#14171b}
+.tbtn{background:none;border:1px solid var(--line2);color:var(--dim);font-family:var(--f-disp);font-size:11.5px;letter-spacing:.16em;
+  text-transform:uppercase;padding:6px 11px;cursor:pointer}
+.tbtn:hover{color:var(--txt);border-color:var(--dim)}
+.tbtn[aria-pressed="true"]{background:var(--lime);color:#12151a;border-color:var(--lime);font-weight:700}
+.stagetools .sp{margin-left:auto;font-family:var(--f-disp);font-size:11px;letter-spacing:.18em;color:var(--dimmer);text-transform:uppercase}
+.partsrail{border-left:1px solid var(--line);padding:14px 16px 30px}
+@media(max-width:1080px){.partsrail{border-left:0;border-top:1px solid var(--line)}}
+.prow{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 6px 10px 12px;cursor:pointer;position:relative}
+.prow:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:transparent}
+.prow:hover{background:#1a1e23}
+.prow[aria-pressed="true"]{background:#1c2126}
+.prow[aria-pressed="true"]:before{background:var(--orange)}
+.prow .pn{font-family:var(--f-disp);font-size:10px;letter-spacing:.2em;color:var(--dimmer)}
+.prow .nm{font-family:var(--f-disp);font-size:16.5px;letter-spacing:.06em;color:#e6ebf0;text-transform:uppercase;line-height:1.1}
+.prow[aria-pressed="true"] .nm{color:var(--orange)}
+.prow .ds{font-size:13px;color:var(--dim);margin-top:3px;display:none}
+.prow[aria-pressed="true"] .ds{display:block}
+.prow .mm{font-family:var(--f-disp);font-size:11px;color:var(--lime);letter-spacing:.1em;margin-top:4px;font-variant-numeric:tabular-nums}
+
+.sect{max-width:1600px;margin:0 auto;padding:40px 16px;border-top:1px solid var(--line)}
+.sect h2{font-style:italic;font-size:clamp(24px,3.4vw,38px);line-height:.9;margin-bottom:4px}
+.sect .sub{color:var(--dim);font-size:14px;max-width:62ch;margin-bottom:22px}
+.tblwrap{overflow-x:auto;border:1px solid var(--line2)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);background:#121519;position:sticky;top:0}
+tbody tr:hover{background:#1a1e23}
+td.k{font-family:var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:#b9c1c9;font-size:13px;width:26%}
+td.v{font-family:var(--f-disp);font-variant-numeric:tabular-nums;color:#eef2f6;font-size:15px;width:30%}
+td.n{color:var(--dim);font-size:13px}
+tr.grp td{background:#101317;font-family:var(--f-disp);letter-spacing:.26em;font-size:10.5px;color:var(--orange);text-transform:uppercase}
+
+/* aero */
+.aero{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.aero{grid-template-columns:minmax(0,1fr)}}
+.aeroctrl{border:1px solid var(--line2);background:var(--panel);padding:18px}
+.slabel{display:flex;justify-content:space-between;font-family:var(--f-disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:16px 0 4px}
+.slabel b{color:var(--lime);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#2b6bff,var(--orange))}
+input[type=range]::-moz-range-track{height:3px;background:linear-gradient(90deg,#2b6bff,var(--orange))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:22px;background:var(--lime);margin-top:-10px;border:0}
+input[type=range]::-moz-range-thumb{width:12px;height:22px;background:var(--lime);border:0;border-radius:0}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.presets button{flex:1 0 auto;background:none;border:1px solid var(--line2);color:var(--dim);font-family:var(--f-disp);font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;padding:7px 8px;cursor:pointer}
+.presets button:hover{color:var(--txt);border-color:var(--dim)}
+.presets button[aria-pressed="true"]{background:var(--orange);color:#12151a;border-color:var(--orange);font-weight:700}
+.aeroout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.aeroout div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 12px 14px;background:#16191d}
+.aeroout .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase}
+.aeroout .v{font-family:var(--f-disp);font-style:italic;font-weight:800;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums;color:#eef2f6}
+.aeroout .v.o{color:var(--orange)}.aeroout .v.l{color:var(--lime)}
+.aeroout .s{font-size:12px;color:var(--dimmer)}
+.balbar{height:20px;border:1px solid var(--line2);position:relative;margin-top:14px;background:#101317}
+.balbar i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(255,77,0,.75),rgba(255,77,0,.25));transition:width .4s}
+.balbar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--lime);transition:left .4s}
+.balbar span{position:absolute;font-family:var(--f-disp);font-size:10px;letter-spacing:.2em;color:#c7ced6;top:3px}
+footer{border-top:1px solid var(--line2);padding:26px 16px 50px;color:var(--dimmer);font-size:12.5px}
+footer .in{max-width:1600px;margin:0 auto;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+footer .pn{font-family:var(--f-disp);letter-spacing:.22em;text-transform:uppercase;font-size:10.5px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<svg id="carbon" aria-hidden="true" focusable="false"><defs>
+<pattern id="cf" width="16" height="16" patternUnits="userSpaceOnUse">
+  <rect width="16" height="16" fill="#15181c"/>
+  <g stroke="#1f242a" stroke-width="1.5"><path d="M0 8 L8 0 M0 3 L3 0 M5 8 L8 5"/><path d="M8 16 L16 8 M8 11 L11 8 M13 16 L16 13"/></g>
+  <g stroke="#0d0f12" stroke-width="1.5"><path d="M8 0 L16 8 M8 5 L11 8 M13 0 L16 3"/><path d="M0 8 L8 16 M0 13 L3 16 M5 8 L8 11"/></g>
+  <rect width="8" height="8" fill="url(#sh1)"/><rect x="8" y="8" width="8" height="8" fill="url(#sh1)"/>
+</pattern>
+<linearGradient id="sh1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".055"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+</defs><rect width="100%" height="100%" fill="url(#cf)"/></svg>
+
+<div class="wrap">
+<div class="strip" role="status" aria-label="Live timing strip">
+  <div class="cell"><span class="dot" aria-hidden="true"></span><span class="live">GARAGE</span></div>
+  <div class="cell hideS">CHASSIS <b>VM-11/004</b></div>
+  <div class="cell hideS">RIG <b>8-POST</b></div>
+  <div class="cell">RUN <b>K-22</b> <span class="sectors" aria-hidden="true"><i class="sec g" id="s1"></i><i class="sec p" id="s2"></i><i class="sec g" id="s3"></i></span></div>
+  <div class="cell">CYCLE <b id="lapno">07</b>/12</div>
+  <div class="tick"><div class="run" id="ticker"></div></div>
+  <div class="cell"><span class="clk" id="clk">--:--:--</span></div>
+</div>
+
+<nav class="main" aria-label="Primary">
+  <a class="brand" href="index.html">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <path d="M2 30 L17 3 L32 30 Z" fill="none" stroke="#ff4d00" stroke-width="2"/>
+      <path d="M9 24 L17 10 L25 24 Z" fill="#c8ff00" opacity=".85"/><path d="M2 30 H32" stroke="#c8ff00" stroke-width="2"/>
+    </svg>
+    <span><span class="bt">SCUDERIA VELLUM</span><br><span class="bs">Race Engineering Div.</span></span>
+  </a>
+  <div class="links">
+    <a href="index.html"><span class="idx">01</span>Team</a>
+    <a href="car.html" aria-current="page"><span class="idx">02</span>VM-11</a>
+    <a href="telemetry.html"><span class="idx">03</span>Telemetry</a>
+    <a href="season.html"><span class="idx">04</span>Season</a>
+  </div>
+</nav>
+
+<header class="pagehead">
+  <div>
+    <div class="stencil">Chassis programme 2026 &mdash; homologation VM11/H/26</div>
+    <h1>VM&#8209;11 <span>EXPLODED</span></h1>
+  </div>
+  <p>Twelve major assemblies, 11,400 individual parts, 3,190 of them fasteners. Select an assembly to isolate it. The front and rear wing elements below are driven by the aerodynamic configuration tool and move as you change the setting.</p>
+</header>
+
+<main>
+<div class="split">
+  <div class="stage">
+    <div class="stagebox">
+      <div class="stagetools">
+        <button class="tbtn" id="explodeBtn" type="button" aria-pressed="true">Exploded</button>
+        <button class="tbtn" id="annBtn" type="button" aria-pressed="true">Callouts</button>
+        <button class="tbtn" id="ghostBtn" type="button" aria-pressed="false">Airflow</button>
+        <button class="tbtn" id="resetBtn" type="button">Show all</button>
+        <span class="sp" id="stageLabel">12 assemblies &middot; click to isolate</span>
+      </div>
+      <svg id="car" viewBox="0 0 1180 460" role="img" aria-label="VM-11 side view, exploded assembly diagram. Use the assembly list to isolate a component.">
+        <defs>
+          <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a3038"/><stop offset="1" stop-color="#14171b"/>
+          </linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff4d00" stop-opacity=".55"/><stop offset="1" stop-color="#ff4d00" stop-opacity=".08"/>
+          </linearGradient>
+          <marker id="arw" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <path d="M0 0 L7 3.5 L0 7 z" fill="#c8ff00"/>
+          </marker>
+        </defs>
+        <g id="grid" opacity=".5"></g>
+        <g id="flow" opacity="0"></g>
+        <g id="parts"></g>
+        <g id="anno"></g>
+      </svg>
+    </div>
+    <p style="color:var(--dimmer);font-size:12.5px;margin:10px 2px 0">Drawing is schematic. Dimensions to homologation drawing VM11/GA/03 &mdash; wheelbase 3,610&nbsp;mm, overall length 5,502&nbsp;mm.</p>
+  </div>
+
+  <div class="partsrail" id="rail" role="group" aria-label="Assembly list"></div>
+</div>
+
+<section class="sect">
+  <h2>AERO CONFIGURATION</h2>
+  <p class="sub">The rig runs a three-point sweep for every wing level. Moving the downforce slider rotates the real flap geometry in the drawing above and recomputes the balance. Aero balance is quoted as percentage of total downforce carried by the front axle at 250&nbsp;km/h, 20&nbsp;mm ride height, zero yaw.</p>
+  <div class="aero">
+    <div class="aeroctrl">
+      <div class="slabel"><span>Downforce level</span><b id="wlv">L7</b></div>
+      <input id="wl" type="range" min="1" max="11" value="7" aria-label="Downforce level, 1 low to 11 high">
+      <div class="slabel"><span>Front flap trim</span><b id="ftv">+2.0&deg;</b></div>
+      <input id="ft" type="range" min="-40" max="40" value="20" aria-label="Front flap trim in tenths of a degree">
+      <div class="slabel"><span>Ride height (rear)</span><b id="rhv">62 mm</b></div>
+      <input id="rh" type="range" min="40" max="90" value="62" aria-label="Rear ride height in millimetres">
+      <div class="presets" role="group" aria-label="Circuit presets">
+        <button type="button" data-p="0" aria-pressed="false">Montecalvo</button>
+        <button type="button" data-p="1" aria-pressed="false">Port Aurelian</button>
+        <button type="button" data-p="2" aria-pressed="false">Vellaross</button>
+      </div>
+      <div class="balbar" aria-hidden="true"><i id="balfill"></i><u id="baltgt"></u><span style="left:8px">FRONT</span><span style="right:8px">REAR</span></div>
+      <p style="font-size:12.5px;color:var(--dim);margin:10px 0 0" id="aeroNote">Lime marker is the target window for the selected circuit.</p>
+    </div>
+    <div>
+      <div class="aeroout">
+        <div><div class="k">Downforce @250</div><div class="v o" id="oDF">1123</div><div class="s">kg, total both axles</div></div>
+        <div><div class="k">Drag</div><div class="v" id="oDR">185</div><div class="s">counts, CdA 1.42 m&sup2;</div></div>
+        <div><div class="k">Efficiency L/D</div><div class="v l" id="oLD">6.07</div><div class="s">higher is cheaper downforce</div></div>
+        <div><div class="k">Aero balance</div><div class="v" id="oBAL">43.6</div><div class="s">% front at 250 km/h</div></div>
+        <div><div class="k">Top speed</div><div class="v" id="oVMAX">306</div><div class="s">km/h, slipstream off</div></div>
+        <div><div class="k">Est. lap</div><div class="v o" id="oLAP">1:21.86</div><div class="s" id="oCIRC">Montecalvo &mdash; 4.31 km</div></div>
+      </div>
+      <div class="tblwrap" style="margin-top:18px">
+        <table>
+          <caption class="stencil" style="text-align:left;padding:10px 12px;letter-spacing:.26em">Wing level sweep &mdash; rig data</caption>
+          <thead><tr><th>Level</th><th>Rear angle</th><th>Downforce</th><th>Drag</th><th>Balance</th><th>Vmax</th><th>Lap delta</th></tr></thead>
+          <tbody id="sweep"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sect">
+  <h2>SPECIFICATION &mdash; VM-11</h2>
+  <p class="sub">Homologated 14 January 2026. Two tubs built (004, 005) plus a spare monocoque held at Grillano. Figures are as-raced at Round 18.</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="3">Chassis &amp; structure</td></tr>
+        <tr><td class="k">Monocoque</td><td class="v">Carbon / Nomex</td><td class="n">Pre-preg autoclave, 6 plies at cockpit sides, integral fuel cell bay.</td></tr>
+        <tr><td class="k">Survival cell mass</td><td class="v">61.4 kg</td><td class="n">Including anti-intrusion panels and headrest mounts.</td></tr>
+        <tr><td class="k">Wheelbase</td><td class="v">3,610 mm</td><td class="n">Fixed. Front track 1,660 mm, rear 1,590 mm.</td></tr>
+        <tr><td class="k">Total mass</td><td class="v">798.0 kg</td><td class="n">With driver, without fuel. Ballast 41 kg, 82% forward.</td></tr>
+        <tr><td class="k">Weight distribution</td><td class="v">45.1 / 54.9</td><td class="n">Front / rear, regulation window 44.6&ndash;46.1.</td></tr>
+        <tr class="grp"><td colspan="3">Power unit VE-9</td></tr>
+        <tr><td class="k">Internal combustion</td><td class="v">1.6 L V6 turbo</td><td class="n">90&deg; bank, single turbo, 15,000 rpm limit, direct injection 500 bar.</td></tr>
+        <tr><td class="k">Combined output</td><td class="v">1,004 bhp</td><td class="n">ICE 786 bhp + MGU-K 218 bhp deployment.</td></tr>
+        <tr><td class="k">Energy store</td><td class="v">4.1 MJ / lap</td><td class="n">Cell block 24.8 kg, 780 V nominal.</td></tr>
+        <tr><td class="k">Fuel flow</td><td class="v">100 kg/h</td><td class="n">Above 10,500 rpm. Race fuel 102 kg, E30 blend.</td></tr>
+        <tr><td class="k">Thermal efficiency</td><td class="v">52.4 %</td><td class="n">Dyno, race map 7, at 12,800 rpm.</td></tr>
+        <tr class="grp"><td colspan="3">Transmission &amp; running gear</td></tr>
+        <tr><td class="k">Gearbox</td><td class="v">8-speed + reverse</td><td class="n">Carbon-cased, longitudinal, seamless shift 21 ms.</td></tr>
+        <tr><td class="k">Differential</td><td class="v">Hydraulic multi-plate</td><td class="n">Three-map driver control on the wheel, entry / mid / exit.</td></tr>
+        <tr><td class="k">Suspension front</td><td class="v">Push-rod, inboard</td><td class="n">Torsion bars, third element, heave damper. Anti-dive 38%.</td></tr>
+        <tr><td class="k">Suspension rear</td><td class="v">Pull-rod, inboard</td><td class="n">Anti-squat 24%, roll centre 96 mm.</td></tr>
+        <tr><td class="k">Brakes</td><td class="v">Carbon-carbon</td><td class="n">278 mm front, 268 mm rear. Brake-by-wire on rear axle only.</td></tr>
+        <tr class="grp"><td colspan="3">Aerodynamics</td></tr>
+        <tr><td class="k">Floor concept</td><td class="v">Twin venturi</td><td class="n">Tunnel throat 71 mm at reference setting, sealed by edge wing vortex.</td></tr>
+        <tr><td class="k">Front wing</td><td class="v">4 elements</td><td class="n">Adjustable flap 0&ndash;9&deg;, endplate outwash spec B since Round 9.</td></tr>
+        <tr><td class="k">Rear wing</td><td class="v">2 elements + DRS</td><td class="n">DRS opens 82 mm, drag reduction 52 counts.</td></tr>
+        <tr><td class="k">Peak downforce</td><td class="v">1,392 kg</td><td class="n">Level 11, 250 km/h, minimum ride height.</td></tr>
+        <tr><td class="k">Cooling</td><td class="v">Twin side + one top</td><td class="n">Inlet area 0.081 m&sup2;, six louvre panel options per event.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer><div class="in">
+  <div><span class="pn">SCUDERIA VELLUM &mdash; VM-11 PROGRAMME</span><br>All drawings schematic. Fictional constructor, fictional regulations.</div>
+  <div style="text-align:right"><span class="pn">DOC 02-C / REV 09 / 2026-09-11</span><br>Rig data simulated for illustration.</div>
+</div></footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- timing strip ---- */
+var msgs=["RIG RUN K-22 COMPLETE","HEAVE DAMPER 4.1 Hz","FLOOR EDGE LOAD 212 kg","TUNNEL THROAT 71 mm",
+ "FW FLAP 6.4°","RW MAINPLANE 18.2°","CFD CORRELATION 98.1 %","TUB 004 CYCLES 41","BRAKE DUCT SPEC C","DRS DELTA -52 counts"];
+var tick=document.getElementById("ticker");
+tick.innerHTML=msgs.concat(msgs).map(function(t){var p=t.split(" ");var l=p.pop();return "<span>"+p.join(" ")+" <b>"+l+"</b></span>";}).join("");
+var x=0,w=0,raf=null;
+function step(){if(!w)w=tick.scrollWidth/2;x-=0.45;if(-x>=w)x=0;tick.style.transform="translateX("+x+"px)";raf=requestAnimationFrame(step);}
+function start(){if(!raf&&!reduce)raf=requestAnimationFrame(step);} function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+document.addEventListener("visibilitychange",function(){document.hidden?stop():start();});start();
+var clk=document.getElementById("clk"),t0=0;
+setInterval(function(){if(document.hidden)return;var d=new Date();
+  clk.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
+  if(++t0%8===0){var c=["p","g","y"];["s1","s2","s3"].forEach(function(id){var e=document.getElementById(id);if(e)e.className="sec "+c[Math.floor(Math.random()*3)];});
+    var l=document.getElementById("lapno");var n=parseInt(l.textContent,10)+1;l.textContent=(n>12?7:n).toString().padStart(2,"0");}
+},1000);
+
+/* ---------------- exploded car ---------------- */
+var SVG="http://www.w3.org/2000/svg";
+var PARTS=[
+ {id:"fw", n:"Front wing assembly", pn:"FW-11/04-B", mass:"8.9 kg", mat:"Carbon pre-preg, Ti brackets",
+  ex:[-92,26], anno:[120,392], d:"Four elements plus a two-piece endplate. The outboard flap is trimmed between sessions in 0.25&deg; steps; the inboard span is frozen by homologation. Carries the front nose crash load path through two Ti pylons."},
+ {id:"nose", n:"Nose &amp; impact structure", pn:"NS-11/02", mass:"11.2 kg", mat:"Carbon / aluminium honeycomb",
+  ex:[-52,-30], anno:[250,120], d:"Absorbs 68 kJ at 12 m/s without exceeding 40 g mean deceleration. Camera pods are structural on this car and stiffen the tip by 14%."},
+ {id:"susf", n:"Front suspension", pn:"SU-F/11-07", mass:"14.6 kg", mat:"Carbon wishbones, steel uprights",
+  ex:[-10,62], anno:[300,410], d:"Push-rod to inboard torsion bars with a third spring for heave. Wishbone aerofoil sections are legal-minimum thickness and do real aerodynamic work ahead of the sidepod inlet."},
+ {id:"tub", n:"Monocoque / survival cell", pn:"MC-11/004", mass:"61.4 kg", mat:"Carbon / Nomex, Zylon panels",
+  ex:[0,0], anno:[470,96], d:"Tub 004 has completed 41 event cycles. Torsional stiffness 39,800 Nm/deg. Fuel cell bay holds 110 kg; the seat is bonded, not bolted, to save 900 g."},
+ {id:"halo", n:"Cockpit protection", pn:"HL-11/01", mass:"7.1 kg", mat:"Grade 5 titanium, carbon fairing",
+  ex:[8,-86], anno:[520,52], d:"Single-piece Ti hoop, 116 kN static load. The fairing on top is ours and is worth 11 points of rear wing efficiency by cleaning the flow to the airbox."},
+ {id:"pod", n:"Sidepod &amp; cooling", pn:"SP-11/09-C", mass:"19.3 kg", mat:"Carbon skins, alu radiator cores",
+  ex:[30,-12], anno:[650,150], d:"Undercut inlet feeding two radiators and the charge cooler. Spec C added a 38 mm gully that pulls the tunnel flow outboard; worth 0.09 s at Montecalvo."},
+ {id:"floor", n:"Floor &amp; venturi tunnels", pn:"FL-11/12-D", mass:"23.8 kg", mat:"Carbon, Ti skid plank",
+  ex:[6,92], anno:[560,430], d:"The single biggest downforce generator on the car: 61% of total at reference ride height. Throat 71 mm. Edge stiffness is deliberately tuned, not maximised, to stop the porpoising mode at 4.1 Hz."},
+ {id:"pu", n:"Power unit VE-9", pn:"PU-VE9/26", mass:"151.0 kg", mat:"Alu block, Inconel exhaust",
+  ex:[48,-44], anno:[760,110], d:"1.6 V6 turbo, 15,000 rpm, plus MGU-H and MGU-K. Fourth unit of the season, installed at Round 14, 1,940 km of the 3,000 km life used."},
+ {id:"es", n:"Energy store &amp; control", pn:"ES-11/03", mass:"24.8 kg", mat:"Li-ion pouch, carbon casing",
+  ex:[10,74], anno:[600,300], d:"Mounted under the fuel cell, low and central. 4.1 MJ deployed per lap; cell temperature is held to a 6&deg;C band by its own cooling circuit."},
+ {id:"gbx", n:"Gearbox &amp; rear structure", pn:"GB-11/05", mass:"38.4 kg", mat:"Carbon case, steel internals",
+  ex:[74,10], anno:[880,240], d:"Eight forward ratios, seamless shift in 21 ms. The case is a structural member: the rear suspension and rear wing pylons both load into it."},
+ {id:"susr", n:"Rear suspension", pn:"SU-R/11-04", mass:"12.9 kg", mat:"Carbon wishbones, Ti uprights",
+  ex:[86,68], anno:[930,420], d:"Pull-rod layout with the rockers high in the case. Anti-squat 24%. The upper wishbone is deliberately raised 18 mm to feed the beam wing."},
+ {id:"rw", n:"Rear wing &amp; DRS", pn:"RW-11/08", mass:"9.7 kg", mat:"Carbon, alu actuator",
+  ex:[118,-58], anno:[1080,70], d:"Two elements on twin pylons with a beam wing below. DRS opens the slot 82 mm and removes 52 counts of drag; the actuator is fail-safe closed."}
+];
+var partsG=document.getElementById("parts"), annoG=document.getElementById("anno"), rail=document.getElementById("rail");
+var selected=null, exploded=true, showAnn=true, showFlow=false;
+var wingLevel=7, flapTrim=20, rideH=62;
+
+/* grid */
+(function(){
+  var g=document.getElementById("grid"),s="";
+  for(var x=0;x<=1180;x+=40) s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="460" stroke="#1c2127" stroke-width="'+(x%200?0.5:1)+'"/>';
+  for(var y=0;y<=460;y+=40) s+='<line x1="0" y1="'+y+'" x2="1180" y2="'+y+'" stroke="#1c2127" stroke-width="'+(y%200?0.5:1)+'"/>';
+  s+='<line x1="0" y1="378" x2="1180" y2="378" stroke="#343c45" stroke-width="1.5" stroke-dasharray="12 6"/>';
+  s+='<text x="10" y="372" fill="#545c66" font-size="10" letter-spacing="3" font-family="Saira Condensed,sans-serif">REFERENCE PLANE</text>';
+  g.innerHTML=s;
+})();
+
+/* shapes, drawn in home coordinates */
+function shape(id){
+  var L=wingLevel, fwA=(3.2+L*0.62)+flapTrim/10, rwA=(9+L*1.55);
+  switch(id){
+  case "fw": return '<g>'+
+      '<path d="M60 352 L196 344 L206 352 L196 360 L58 366 Z" fill="url(#body)" stroke="#4a545f" stroke-width="1.4"/>'+
+      '<g transform="rotate('+(-fwA)+' 150 340)">'+
+        '<path d="M78 340 L190 332 L196 338 L186 343 L76 348 Z" fill="#232930" stroke="#ff4d00" stroke-width="1.6"/>'+
+      '</g>'+
+      '<g transform="rotate('+(-fwA*1.5)+' 140 328)">'+
+        '<path d="M92 328 L182 320 L188 326 L178 331 L90 336 Z" fill="#1e242a" stroke="#ff4d00" stroke-width="1.3" opacity=".9"/>'+
+      '</g>'+
+      '<path d="M52 300 L64 372 L72 372 L60 300 Z" fill="#20262c" stroke="#4a545f" stroke-width="1.2"/>'+
+      '<text x="56" y="292" fill="#545c66" font-size="10" font-family="Saira Condensed,sans-serif" letter-spacing="2">FW-11/04-B</text></g>';
+  case "nose": return '<g><path d="M150 306 C210 292 268 288 322 296 L392 302 L396 330 L330 336 L214 330 L150 320 Z" fill="url(#body)" stroke="#5a656f" stroke-width="1.5"/>'+
+      '<path d="M214 302 L330 300" stroke="#ff4d00" stroke-width="2.2"/>'+
+      '<circle cx="176" cy="312" r="4" fill="#c8ff00"/><text x="230" y="322" fill="#6b747e" font-size="11" font-family="Saira Condensed,sans-serif" letter-spacing="3">NS-11/02</text></g>';
+  case "susf": return '<g stroke="#6d7883" stroke-width="3" fill="none" stroke-linecap="round">'+
+      '<path d="M300 318 L246 340"/><path d="M300 344 L248 352"/><path d="M298 320 L262 344"/>'+
+      '<path d="M246 336 L246 358" stroke="#8c96a1" stroke-width="5"/>'+
+      '<circle cx="300" cy="318" r="4" fill="#c8ff00" stroke="none"/><circle cx="300" cy="344" r="4" fill="#c8ff00" stroke="none"/>'+
+      '<path d="M304 322 L316 314" stroke="#ff4d00" stroke-width="2.4"/></g>';
+  case "tub": return '<g><path d="M392 300 L432 264 L520 258 L560 270 L624 274 L636 300 L640 336 L400 340 Z" fill="url(#body)" stroke="#5a656f" stroke-width="1.6"/>'+
+      '<path d="M452 272 C470 258 520 256 548 268 L548 284 L452 288 Z" fill="#0e1013" stroke="#3a434d"/>'+
+      '<path d="M404 326 L632 322" stroke="#ff4d00" stroke-width="2.4"/>'+
+      '<text x="424" y="316" fill="#7a838d" font-size="13" font-family="Saira Condensed,sans-serif" font-style="italic" font-weight="800" letter-spacing="2">VELLUM</text>'+
+      '<text x="560" y="316" fill="#545c66" font-size="10" font-family="Saira Condensed,sans-serif" letter-spacing="2">MC-11/004</text></g>';
+  case "halo": return '<g fill="none" stroke="#9aa3ac" stroke-width="6" stroke-linecap="round">'+
+      '<path d="M430 268 C446 224 540 216 576 252"/><path d="M452 244 L452 266"/>'+
+      '<path d="M576 252 L584 272" stroke-width="5"/></g>';
+  case "pod": return '<g><path d="M560 272 C620 268 690 272 740 286 L748 322 L636 328 L620 292 Z" fill="url(#body)" stroke="#5a656f" stroke-width="1.5"/>'+
+      '<path d="M566 280 L586 276 L590 300 L570 302 Z" fill="#0e1013" stroke="#c8ff00" stroke-width="1.4"/>'+
+      '<g stroke="#3f4851" stroke-width="1.2"><path d="M660 282 L672 300M676 282 L688 300M692 284 L704 302M708 286 L720 304"/></g>'+
+      '<text x="640" y="320" fill="#545c66" font-size="10" font-family="Saira Condensed,sans-serif" letter-spacing="2">SP-11/09-C</text></g>';
+  case "floor": return '<g><path d="M300 356 L860 350 L884 362 L876 372 L300 372 Z" fill="#1a1f25" stroke="#5a656f" stroke-width="1.4"/>'+
+      '<path d="M330 358 C420 344 560 340 700 346 L760 352" fill="none" stroke="#c8ff00" stroke-width="1.6" opacity=".85"/>'+
+      '<path d="M300 372 L876 372" stroke="#ff4d00" stroke-width="3"/>'+
+      '<text x="360" y="368" fill="#6b747e" font-size="10" font-family="Saira Condensed,sans-serif" letter-spacing="3">VENTURI TUNNEL — THROAT 71 mm</text></g>';
+  case "pu": return '<g><rect x="700" y="262" width="132" height="70" rx="3" fill="#20262c" stroke="#6d7883" stroke-width="1.5"/>'+
+      '<g stroke="#8c96a1" stroke-width="2"><path d="M712 268 L712 326M730 268 L730 326M748 268 L748 326M766 268 L766 326"/></g>'+
+      '<circle cx="800" cy="284" r="17" fill="#14171b" stroke="#ff4d00" stroke-width="2.4"/>'+
+      '<path d="M800 267 L800 301 M783 284 L817 284" stroke="#ff4d00" stroke-width="1.6"/>'+
+      '<path d="M760 262 C772 240 796 236 818 244" fill="none" stroke="#ff4d00" stroke-width="3"/>'+
+      '<text x="704" y="344" fill="#545c66" font-size="10" font-family="Saira Condensed,sans-serif" letter-spacing="2">VE-9 / 1.6 V6-H</text></g>';
+  case "es": return '<g><rect x="560" y="326" width="120" height="24" rx="2" fill="#171b20" stroke="#6d7883" stroke-width="1.4"/>'+
+      '<g stroke="#c8ff00" stroke-width="1.4" opacity=".8"><path d="M576 330 L576 346M596 330 L596 346M616 330 L616 346M636 330 L636 346M656 330 L656 346"/></g>'+
+      '<text x="562" y="322" fill="#545c66" font-size="9.5" font-family="Saira Condensed,sans-serif" letter-spacing="2">ES 4.1 MJ</text></g>';
+  case "gbx": return '<g><path d="M836 274 L906 280 L916 316 L866 330 L836 326 Z" fill="url(#body)" stroke="#6d7883" stroke-width="1.5"/>'+
+      '<g stroke="#4a545f"><path d="M852 280 L852 326M868 282 L868 328M884 284 L884 328"/></g>'+
+      '<text x="840" y="344" fill="#545c66" font-size="10" font-family="Saira Condensed,sans-serif" letter-spacing="2">GB-11/05</text></g>';
+  case "susr": return '<g stroke="#6d7883" stroke-width="3" fill="none" stroke-linecap="round">'+
+      '<path d="M900 292 L952 318"/><path d="M902 322 L952 340"/><path d="M906 296 L944 322"/>'+
+      '<path d="M952 314 L952 344" stroke="#8c96a1" stroke-width="5"/>'+
+      '<circle cx="900" cy="292" r="4" fill="#c8ff00" stroke="none"/><circle cx="902" cy="322" r="4" fill="#c8ff00" stroke="none"/></g>';
+  case "rw": return '<g>'+
+      '<g transform="rotate('+(-rwA)+' 980 214)">'+
+        '<path d="M930 208 L1032 202 L1040 214 L1028 222 L928 224 Z" fill="#232930" stroke="#ff4d00" stroke-width="1.8"/>'+
+      '</g>'+
+      '<g transform="rotate('+(-rwA*1.35)+' 990 190)">'+
+        '<path d="M946 186 L1026 180 L1032 190 L1022 196 L944 199 Z" fill="#1e242a" stroke="#ff4d00" stroke-width="1.4"/>'+
+      '</g>'+
+      '<path d="M952 224 L946 300 L962 300 L968 224 Z" fill="#20262c" stroke="#5a656f" stroke-width="1.2"/>'+
+      '<path d="M1008 224 L1002 300 L1016 300 L1022 224 Z" fill="#20262c" stroke="#5a656f" stroke-width="1.2"/>'+
+      '<path d="M930 306 L1040 300 L1042 312 L930 318 Z" fill="#1a1f25" stroke="#5a656f" stroke-width="1.2"/>'+
+      '<text x="930" y="176" fill="#545c66" font-size="10" font-family="Saira Condensed,sans-serif" letter-spacing="2">RW-11/08 · DRS</text></g>';
+  }
+  return "";
+}
+function wheels(){
+  return '<g id="wheels">'+
+   ['253','952'].map(function(cx){return '<g><circle cx="'+cx+'" cy="346" r="56" fill="#0f1114" stroke="#2e353d" stroke-width="12"/>'+
+     '<circle cx="'+cx+'" cy="346" r="34" fill="#191d22" stroke="#4a545f" stroke-width="2"/>'+
+     '<circle cx="'+cx+'" cy="346" r="8" fill="#ff4d00"/>'+
+     '<path d="M'+cx+' 290 A56 56 0 0 1 '+(+cx+40)+' 306" fill="none" stroke="#c8ff00" stroke-width="4"/></g>';}).join('')+
+   '</g>';
+}
+function render(){
+  var s=wheels();
+  PARTS.forEach(function(p){
+    var off = exploded ? p.ex : [0,0];
+    var dim = selected && selected!==p.id ? '.13' : '1';
+    s+='<g class="pg" data-id="'+p.id+'" transform="translate('+off[0]+','+off[1]+')" opacity="'+dim+'" style="cursor:pointer;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .3s">'+shape(p.id)+'</g>';
+  });
+  partsG.innerHTML=s;
+  partsG.querySelectorAll(".pg").forEach(function(g){
+    g.addEventListener("click",function(){ select(g.dataset.id); });
+  });
+  drawAnno();
+  drawFlow();
+}
+function drawAnno(){
+  if(!showAnn){annoG.innerHTML="";return;}
+  var list = selected ? PARTS.filter(function(p){return p.id===selected;}) : PARTS;
+  var s="";
+  list.forEach(function(p){
+    var off = exploded ? p.ex : [0,0];
+    var ax=p.anno[0], ay=p.anno[1];
+    var cx=ax+off[0]*0.3, cy=ay+off[1]*0.3;
+    var big = selected===p.id;
+    s+='<line x1="'+(ax+off[0])+'" y1="'+(ay+off[1])+'" x2="'+cx+'" y2="'+cy+'" stroke="'+(big?"#ff4d00":"#3f4851")+'" stroke-width="1"/>';
+    s+='<circle cx="'+(ax+off[0])+'" cy="'+(ay+off[1])+'" r="'+(big?4:2.5)+'" fill="'+(big?"#ff4d00":"#5a656f")+'"/>';
+    s+='<text x="'+(cx+6)+'" y="'+(cy+4)+'" fill="'+(big?"#c8ff00":"#7a838d")+'" font-size="'+(big?13:11)+'" letter-spacing="2" font-family="Saira Condensed,sans-serif">'+p.pn+(big?'  —  '+p.mass:'')+'</text>';
+  });
+  annoG.innerHTML=s;
+}
+function drawFlow(){
+  var f=document.getElementById("flow");
+  if(!showFlow){f.setAttribute("opacity","0");return;}
+  f.setAttribute("opacity","1");
+  var s="",L=wingLevel;
+  for(var i=0;i<7;i++){
+    var y=196+i*26;
+    var lift=(L-6)*2.2;
+    s+='<path d="M20 '+y+' C260 '+(y-6-lift*0.3)+' 520 '+(y+(i>3?14:-10)-lift*0.2)+' 760 '+(y+(i>3?22:-16)-lift*0.5)+' S1020 '+(y-lift)+' 1160 '+(y-4-lift)+'" fill="none" stroke="#00a8ff" stroke-width="1.1" opacity="'+(0.18+i*0.06)+'" marker-end="url(#arw)"/>';
+  }
+  s+='<path d="M300 368 C420 374 640 376 880 368" fill="none" stroke="#c8ff00" stroke-width="1.6" opacity=".7" marker-end="url(#arw)"/>';
+  s+='<text x="24" y="188" fill="#00a8ff" font-size="10" letter-spacing="3" font-family="Saira Condensed,sans-serif">FREESTREAM 250 km/h</text>';
+  f.innerHTML=s;
+}
+function select(id){
+  selected = (selected===id)?null:id;
+  render(); renderRail();
+  document.getElementById("stageLabel").textContent = selected
+    ? PARTS.filter(function(p){return p.id===selected;})[0].n.replace(/&amp;/g,"&")+" isolated"
+    : "12 assemblies · click to isolate";
+}
+function renderRail(){
+  rail.innerHTML = '<div class="stencil" style="margin-bottom:10px">Assembly index &mdash; VM11/GA/03</div>'+
+   PARTS.map(function(p){
+    return '<button class="prow" type="button" data-id="'+p.id+'" aria-pressed="'+(selected===p.id)+'">'+
+      '<span class="pn">'+p.pn+'</span><div class="nm">'+p.n+'</div>'+
+      '<div class="mm">'+p.mass+' &middot; '+p.mat+'</div>'+
+      '<div class="ds">'+p.d+'</div></button>';
+   }).join("")+
+   '<p style="color:var(--dimmer);font-size:12px;margin-top:14px">Masses are as-weighed at Round 18 scrutineering, excluding fluids and fasteners below M5.</p>';
+  rail.querySelectorAll(".prow").forEach(function(b){ b.addEventListener("click",function(){select(b.dataset.id);}); });
+}
+document.getElementById("explodeBtn").addEventListener("click",function(){
+  exploded=!exploded; this.setAttribute("aria-pressed",exploded); this.textContent=exploded?"Exploded":"Assembled"; render();
+});
+document.getElementById("annBtn").addEventListener("click",function(){
+  showAnn=!showAnn; this.setAttribute("aria-pressed",showAnn); drawAnno();
+});
+document.getElementById("ghostBtn").addEventListener("click",function(){
+  showFlow=!showFlow; this.setAttribute("aria-pressed",showFlow); drawFlow();
+});
+document.getElementById("resetBtn").addEventListener("click",function(){ selected=null; render(); renderRail();
+  document.getElementById("stageLabel").textContent="12 assemblies · click to isolate"; });
+
+/* ---------------- aero model ---------------- */
+var CIRC=[
+ {n:"Montecalvo", len:4.31, base:90.70, dfGain:0.0128, dragCost:0.0295, tgt:44.8, note:"Medium downforce. Sector 2 is four linked corners; the car wants front end."},
+ {n:"Port Aurelian", len:5.02, base:97.40, dfGain:0.0068, dragCost:0.0510, tgt:43.2, note:"Street circuit with two 1.1 km straights. Drag is expensive; run the car light on wing."},
+ {n:"Vellaross", len:3.86, base:93.70, dfGain:0.0201, dragCost:0.0162, tgt:46.1, note:"Nine corners under 120 km/h. Maximum downforce, and the floor does the heavy lifting."}
+];
+var circ=0;
+function aero(L,trim,rh){
+  var df = 690 + L*74 - Math.pow(L-1,2.1)*2.6 + (70-rh)*3.4;
+  var dr = 96 + L*8.6 + L*L*0.55 + (70-rh)*0.22;
+  var bal = 43.1 + trim*0.075 - L*0.14 + (rh-62)*0.035;
+  var vmax = 342 - Math.pow(dr,0.92)*0.30;
+  var ld = df/dr;
+  return {df:df, dr:dr, bal:bal, vmax:vmax, ld:ld};
+}
+function lapTime(L,trim,rh){
+  var a=aero(L,trim,rh), c=CIRC[circ];
+  var t = c.base - a.df*c.dfGain + a.dr*c.dragCost;
+  t += Math.abs(a.bal-c.tgt)*0.115;       // balance away from window costs time
+  t += Math.max(0,(52-rh))*0.010;          // too low: plank wear + porpoising
+  t += Math.max(0,(rh-74))*0.016;          // too high: floor stalls
+  return t;
+}
+function fmt(t){ var m=Math.floor(t/60), s=t-m*60; return m+":"+(s<10?"0":"")+s.toFixed(2); }
+function updateAero(){
+  var a=aero(wingLevel,flapTrim,rideH), c=CIRC[circ];
+  document.getElementById("oDF").textContent=Math.round(a.df);
+  document.getElementById("oDR").textContent=Math.round(a.dr);
+  document.getElementById("oLD").textContent=a.ld.toFixed(2);
+  document.getElementById("oBAL").textContent=a.bal.toFixed(1);
+  document.getElementById("oVMAX").textContent=Math.round(a.vmax);
+  document.getElementById("oLAP").textContent=fmt(lapTime(wingLevel,flapTrim,rideH));
+  document.getElementById("oCIRC").textContent=c.n+" — "+c.len.toFixed(2)+" km";
+  document.getElementById("wlv").textContent="L"+wingLevel;
+  document.getElementById("ftv").textContent=(flapTrim>=0?"+":"")+(flapTrim/10).toFixed(1)+"°";
+  document.getElementById("rhv").textContent=rideH+" mm";
+  var pct=(a.bal-38)/(50-38)*100;
+  document.getElementById("balfill").style.width=Math.max(2,Math.min(100,pct))+"%";
+  document.getElementById("baltgt").style.left=Math.max(0,Math.min(100,(c.tgt-38)/(50-38)*100))+"%";
+  var off=a.bal-c.tgt;
+  document.getElementById("aeroNote").textContent = Math.abs(off)<0.35
+    ? "Balance is inside the "+c.n+" window. "+c.note
+    : (off>0 ? "Front-limited: "+off.toFixed(1)+"% too far forward for "+c.n+". Expect rear instability on entry."
+             : "Rear-limited: "+Math.abs(off).toFixed(1)+"% behind the "+c.n+" window. Expect understeer mid-corner.");
+  // sweep table
+  var best=1e9,bestL=1;
+  for(var L=1;L<=11;L++){ var t=lapTime(L,flapTrim,rideH); if(t<best){best=t;bestL=L;} }
+  var rows="";
+  for(var L2=1;L2<=11;L2++){
+    var aa=aero(L2,flapTrim,rideH), tt=lapTime(L2,flapTrim,rideH), d=tt-best;
+    rows+='<tr'+(L2===wingLevel?' style="background:#232a31"':'')+'><td class="v" style="color:'+(L2===bestL?"#c8ff00":"#eef2f6")+'">L'+L2+(L2===bestL?' ◂ opt':'')+'</td>'+
+      '<td class="v">'+(9+L2*1.55).toFixed(1)+'°</td><td class="v">'+Math.round(aa.df)+' kg</td><td class="v">'+Math.round(aa.dr)+'</td>'+
+      '<td class="v">'+aa.bal.toFixed(1)+'%</td><td class="v">'+Math.round(aa.vmax)+'</td>'+
+      '<td class="v" style="color:'+(d<0.001?"#c8ff00":d<0.25?"#e6ebf0":"#ff7a45")+'">'+(d<0.001?"—":"+"+d.toFixed(3))+'</td></tr>';
+  }
+  document.getElementById("sweep").innerHTML=rows;
+  render();
+}
+document.getElementById("wl").addEventListener("input",function(){wingLevel=+this.value;updateAero();});
+document.getElementById("ft").addEventListener("input",function(){flapTrim=+this.value;updateAero();});
+document.getElementById("rh").addEventListener("input",function(){rideH=+this.value;updateAero();});
+document.querySelectorAll(".presets button").forEach(function(b){
+  b.addEventListener("click",function(){
+    circ=+b.dataset.p;
+    document.querySelectorAll(".presets button").forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false");});
+    var best=1e9,bl=7;
+    for(var L=1;L<=11;L++){var t=lapTime(L,flapTrim,rideH); if(t<best){best=t;bl=L;}}
+    wingLevel=bl; document.getElementById("wl").value=bl;
+    updateAero();
+  });
+});
+document.querySelector('.presets button').setAttribute("aria-pressed","true");
+renderRail(); updateAero();
+})();
+</script>
+</body>
+</html>

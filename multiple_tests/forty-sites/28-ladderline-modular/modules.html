@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules — LADDERLINE</title>
+<meta name="description" content="Ten Ladderline modules: front panels with working controls, full specifications, and an 84HP rack planner with power budget.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --case:#111213; --case-2:#191a1c;
+  --al-edge:#0b0c0d;
+  --silk:#edebe5; --silk-2:#a7a9ab; --silk-3:#6d7073;
+  --yellow:#f2c211; --ox:#7d1f27; --ox-hi:#b4343f;
+  --led:#ffd23a; --led-red:#ff5a46; --led-grn:#63e08a;
+  --hpu:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--case);color:var(--silk);
+  font-family:"Saira Semi Condensed","Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3,h4{margin:0;font-family:"Saira Condensed",Arial,sans-serif;font-weight:600}
+a{color:var(--yellow);text-decoration:none} a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+p{max-width:66ch}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.spec6{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.05em;color:var(--silk-3);line-height:1.6}
+
+.panel{position:relative;background:
+    linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.16) 45%,rgba(0,0,0,.3)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.03) 1px 2px,transparent 2px 4px),
+    linear-gradient(104deg,#3e4245,#2c2f32 52%,#383c3f);
+  border:1px solid var(--al-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.5)}
+.screw{width:11px;height:11px;border-radius:50%;display:inline-block;position:relative;flex:0 0 auto;
+  background:radial-gradient(circle at 34% 28%,#9aa0a4,#4b5053 58%,#1e2123);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),0 1px 1px rgba(255,255,255,.1)}
+.screw::after{content:"";position:absolute;inset:1px;border-radius:50%;
+  background:linear-gradient(90deg,transparent 43%,#15181a 43% 57%,transparent 57%);transform:rotate(var(--r,32deg))}
+.led{width:8px;height:8px;border-radius:50%;display:inline-block;background:#3a2e10;
+  box-shadow:inset 0 0 2px rgba(0,0,0,.9)}
+.led.on{background:var(--led);box-shadow:0 0 7px 2px rgba(255,210,58,.5)}
+.led.red.on{background:var(--led-red);box-shadow:0 0 7px 2px rgba(255,90,70,.5)}
+.led.grn.on{background:var(--led-grn);box-shadow:0 0 7px 2px rgba(99,224,138,.5)}
+
+/* nav */
+.topstrip{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#26292c,#141517);
+  border-bottom:1px solid #000;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.topstrip .in{max-width:1560px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:8px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .nm{font-family:"Saira Condensed",Arial,sans-serif;font-weight:700;font-size:19px;letter-spacing:.3em}
+.brand .sub{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.22em;color:var(--silk-3);display:block;margin-top:-3px}
+nav.main{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{font-family:"Saira Condensed",Arial,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--silk-2);padding:7px 12px;border:1px solid #0b0c0d;background:linear-gradient(180deg,#33373a,#222527);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+nav.main a:hover{color:var(--silk);text-decoration:none;background:linear-gradient(180deg,#3d4245,#2a2e30)}
+nav.main a[aria-current="page"]{color:#1b1300;background:linear-gradient(180deg,#ffd94a,#d7a406);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px rgba(242,194,17,.35)}
+
+.wrap{max-width:1560px;margin:0 auto;padding:0 14px 80px}
+.pagehead{padding:26px 0 14px;border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.07);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media (max-width:760px){.pagehead{grid-template-columns:1fr}}
+.pagehead h1{font-size:clamp(28px,5vw,56px);text-transform:uppercase;letter-spacing:-.005em;line-height:.95;font-weight:700}
+.pagehead .kick{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.26em;color:var(--yellow);margin-bottom:10px}
+.totals{display:flex;gap:22px;flex-wrap:wrap}
+.totals div{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--silk-3);letter-spacing:.14em}
+.totals b{display:block;font-family:"Saira Condensed",sans-serif;font-size:26px;color:var(--yellow);letter-spacing:.02em}
+
+.section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid #000;
+  padding-bottom:8px;margin:34px 0 16px;box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.section-head h2{font-size:clamp(19px,3vw,28px);text-transform:uppercase;letter-spacing:.05em}
+.section-head .n{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--yellow);letter-spacing:.2em}
+.section-head .r{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--silk-3);letter-spacing:.14em}
+
+/* ===== the rack of modules ===== */
+.rackrow{display:flex;gap:0;overflow-x:auto;padding:12px 0 18px;background:
+  linear-gradient(180deg,#121314,#0c0d0e);border:1px solid #000;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
+.rackrow::-webkit-scrollbar{height:12px}
+.rackrow::-webkit-scrollbar-track{background:#0a0b0c}
+.rackrow::-webkit-scrollbar-thumb{background:#3a3e41;border:2px solid #0a0b0c}
+.module{flex:0 0 auto;width:calc(var(--hp) * var(--hpu));min-height:400px;position:relative;
+  padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;scroll-snap-align:start}
+.module + .module{margin-left:2px}
+.module.ox{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.2) 45%,rgba(0,0,0,.34)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),
+  linear-gradient(104deg,#4a2226,#2b1417 52%,#40202a)}
+.module.ylw{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.18) 45%,rgba(0,0,0,.32)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+  linear-gradient(104deg,#4a4226,#2f2b18 52%,#42391f)}
+.module .mtitle{font-family:"Saira Condensed",sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  text-align:center;line-height:1.1;color:var(--silk)}
+.module .mcode{font-family:"IBM Plex Mono",monospace;font-size:8px;color:var(--yellow);letter-spacing:.1em}
+.module .mhp{position:absolute;bottom:3px;left:0;right:0;text-align:center;
+  font-family:"IBM Plex Mono",monospace;font-size:7.5px;color:var(--silk-3);letter-spacing:.1em}
+.module .topscrews{position:absolute;top:4px;left:5px;right:5px;display:flex;justify-content:space-between}
+.module .btmscrews{position:absolute;bottom:12px;left:5px;right:5px;display:flex;justify-content:space-between}
+.knobs{display:flex;flex-wrap:wrap;gap:6px 4px;justify-content:center;margin-top:4px}
+.jacks{display:flex;flex-wrap:wrap;gap:5px 4px;justify-content:center;margin-top:auto;padding-bottom:14px}
+
+/* knob component */
+.knob{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:ns-resize;
+  touch-action:none;user-select:none;width:52px}
+.knob svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.knob .klbl{font-family:"Saira Condensed",sans-serif;font-size:8px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--silk-2);text-align:center;line-height:1.1}
+.knob .kval{font-family:"IBM Plex Mono",monospace;font-size:8px;color:var(--yellow);line-height:1.2}
+.knob:focus-visible{outline:2px solid var(--yellow);outline-offset:1px}
+.knob.small{width:38px}
+
+.jack{display:flex;flex-direction:column;align-items:center;gap:1px;width:38px}
+.jack .jlbl{font-family:"Saira Condensed",sans-serif;font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--silk-3)}
+.jack.out .jlbl{color:var(--yellow)}
+
+/* ===== spec table ===== */
+.tblwrap{overflow-x:auto;border:1px solid #000;background:rgba(0,0,0,.3)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+thead th{background:linear-gradient(180deg,#33373a,#212426);color:var(--silk);text-align:left;
+  font-family:"Saira Condensed",sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  padding:9px 10px;border-bottom:1px solid #000;white-space:nowrap;cursor:pointer;user-select:none}
+thead th::after{content:" ⇅";opacity:.4}
+thead th[aria-sort="ascending"]::after{content:" ▲";opacity:1;color:var(--yellow)}
+thead th[aria-sort="descending"]::after{content:" ▼";opacity:1;color:var(--yellow)}
+thead th.nosort{cursor:default}thead th.nosort::after{content:""}
+td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.06);color:#c9cbcc;white-space:nowrap}
+tbody tr:hover{background:rgba(242,194,17,.08)}
+td.nm{color:var(--silk);white-space:normal}
+td.num{text-align:right}
+
+/* ===== rack planner ===== */
+.planner{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:1000px){.planner{grid-template-columns:1fr}}
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  background:linear-gradient(180deg,#33373a,#212426);border:1px solid #000;color:var(--silk-2);
+  padding:6px 9px;cursor:grab;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.chip:hover{color:var(--silk);background:linear-gradient(180deg,#3f4447,#282c2e)}
+.chip:active{cursor:grabbing}
+.chip .hp{color:var(--yellow)}
+.chip button{font:inherit;background:none;border:1px solid #4a4e51;color:var(--silk-2);cursor:pointer;
+  padding:0 5px;line-height:1.4}
+.chip button:hover{border-color:var(--yellow);color:var(--yellow)}
+.rowfield{border:1px solid #000;background:linear-gradient(180deg,#0e0f10,#151617);
+  padding:10px;position:relative;min-height:128px}
+.railstrip{height:11px;background:linear-gradient(180deg,#2b2e30,#3d4144 45%,#232628);
+  background-image:radial-gradient(circle 2.2px at 7px 5.5px,#08090a 96%,transparent 100%);
+  background-size:14px 11px;border:1px solid #000}
+.slot{display:flex;align-items:stretch;min-height:96px;gap:2px;padding:5px 0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px calc(var(--hpu)))}
+.slot.over{background:repeating-linear-gradient(90deg,rgba(242,194,17,.16) 0 1px,transparent 1px calc(var(--hpu)))}
+.placed{flex:0 0 auto;width:calc(var(--hp) * var(--hpu));border:1px solid #000;position:relative;cursor:grab;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.2)),linear-gradient(104deg,#3e4245,#2c2f32);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;overflow:hidden}
+.placed.ox{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.22)),linear-gradient(104deg,#4a2226,#2b1417)}
+.placed.ylw{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.2)),linear-gradient(104deg,#4a4226,#2f2b18)}
+.placed .pc{font-family:"IBM Plex Mono",monospace;font-size:7.5px;color:var(--yellow)}
+.placed .pn{font-family:"Saira Condensed",sans-serif;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  text-align:center;line-height:1.1;color:var(--silk);word-break:break-word}
+.placed .ph{font-family:"IBM Plex Mono",monospace;font-size:7.5px;color:var(--silk-3);margin-top:3px}
+.placed .rm{position:absolute;top:1px;right:1px;font:inherit;font-size:10px;line-height:1;background:rgba(0,0,0,.5);
+  border:1px solid #000;color:var(--silk-3);cursor:pointer;padding:1px 4px}
+.placed .rm:hover{color:var(--led-red);border-color:var(--led-red)}
+.placed.over-ins{box-shadow:-3px 0 0 var(--yellow)}
+.emptyslot{width:100%;display:flex;align-items:center;justify-content:center;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;color:#4a4e51;letter-spacing:.2em;text-transform:uppercase}
+
+.budget{border:1px solid #000;background:linear-gradient(180deg,#1c1e20,#141516);padding:14px}
+.budget h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--silk-2);margin-bottom:10px}
+.meterline{margin-bottom:13px}
+.meterline .lbl{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:10px;
+  color:var(--silk-3);margin-bottom:4px}
+.meterline .lbl b{color:var(--silk)}
+.track{height:12px;background:#0a0b0c;border:1px solid #000;position:relative;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#63e08a,#f2c211);transition:width .16s ease}
+.fill.over{background:linear-gradient(90deg,#f2c211,#ff5a46)}
+.warn{border:1px solid var(--led-red);background:rgba(255,90,70,.12);color:#ffb0a5;padding:9px 10px;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;line-height:1.6;margin-top:8px;display:none}
+.warn.on{display:block}
+.okmsg{border:1px solid #2f5f42;background:rgba(99,224,138,.1);color:#a8e8c1;padding:9px 10px;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;line-height:1.6;margin-top:8px}
+.budget .acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.budget .acts button{font-family:"Saira Condensed",sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(180deg,#33373a,#212426);border:1px solid #000;color:var(--silk);padding:7px 11px;cursor:pointer}
+.budget .acts button:hover{background:linear-gradient(180deg,#3f4447,#282c2e)}
+
+footer.plate{margin-top:40px;padding:18px 0 0;border-top:1px solid #000;
+  display:flex;gap:26px;flex-wrap:wrap;box-shadow:0 -1px 0 rgba(255,255,255,.06)}
+footer.plate div{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--silk-3);letter-spacing:.08em;line-height:1.8}
+footer.plate b{color:var(--silk-2);font-weight:500}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="knobFace" cx="34%" cy="26%">
+    <stop offset="0" stop-color="#71767a"/><stop offset="52%" stop-color="#34383b"/><stop offset="100%" stop-color="#131517"/>
+  </radialGradient>
+  <radialGradient id="knobFaceY" cx="34%" cy="26%">
+    <stop offset="0" stop-color="#efd489"/><stop offset="52%" stop-color="#a3830f"/><stop offset="100%" stop-color="#3d3106"/>
+  </radialGradient>
+  <radialGradient id="jackFace" cx="40%" cy="30%">
+    <stop offset="0" stop-color="#4e5255"/><stop offset="70%" stop-color="#1d2022"/><stop offset="100%" stop-color="#08090a"/>
+  </radialGradient>
+</defs></svg>
+
+<div class="topstrip">
+  <div class="in">
+    <span class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="Ladderline mark">
+        <rect x="4" y="2" width="3" height="22" fill="#f2c211"/><rect x="19" y="2" width="3" height="22" fill="#f2c211"/>
+        <rect x="7" y="6" width="12" height="2.6" fill="#edebe5"/><rect x="7" y="12" width="12" height="2.6" fill="#edebe5"/>
+        <rect x="7" y="18" width="12" height="2.6" fill="#edebe5"/>
+      </svg>
+      <span><span class="nm">LADDERLINE</span><span class="sub">MODULAR INSTRUMENTS · SHEFFIELD</span></span>
+    </span>
+    <nav class="main" aria-label="Main">
+      <a href="index.html">Workshop</a>
+      <a href="modules.html" aria-current="page">Modules</a>
+      <a href="patchbay.html">Patchbay</a>
+      <a href="manual.html">Manual</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="pagehead">
+    <div>
+      <div class="kick">CATALOGUE 2026/2 · TEN MODULES · ALL 3U EURORACK</div>
+      <h1>Front panels,<br>drawn to size</h1>
+      <p style="margin-top:12px;color:#b4b7b9">Every panel below is drawn at its true HP width, so the rack scrolls the way a real one does. The knobs turn — drag up and down, or focus one and use the arrow keys. Nothing here makes a sound; for that, go to the <a href="patchbay.html">patchbay</a>.</p>
+    </div>
+    <div class="totals">
+      <div><b id="tHp">108</b>TOTAL HP</div>
+      <div><b id="tPos">450</b>mA +12V</div>
+      <div><b id="tNeg">314</b>mA −12V</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <span class="n">01</span><h2>The rack</h2>
+    <span class="r">SCROLL SIDEWAYS · DRAG A KNOB TO TURN IT</span>
+  </div>
+  <div class="rackrow" id="rack"></div>
+  <p class="spec6" style="margin-top:10px">Panel finish: 2 mm aluminium, clear or coloured anodised, single-pass white silkscreen. Knob positions are recorded on the calibration card supplied with each module.</p>
+
+  <div class="section-head">
+    <span class="n">02</span><h2>Specification</h2>
+    <span class="r">CLICK A COLUMN HEAD TO SORT</span>
+  </div>
+  <div class="tblwrap">
+    <table id="specTbl">
+      <thead><tr>
+        <th scope="col" data-k="code">Code</th>
+        <th scope="col" data-k="name">Module</th>
+        <th scope="col" data-k="fn" >Function</th>
+        <th scope="col" data-k="hp">HP</th>
+        <th scope="col" data-k="pos">+12V mA</th>
+        <th scope="col" data-k="neg">−12V mA</th>
+        <th scope="col" data-k="p5">+5V mA</th>
+        <th scope="col" class="nosort">CV range</th>
+        <th scope="col" class="nosort">I/O</th>
+        <th scope="col" data-k="price">Price</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="section-head">
+    <span class="n">03</span><h2>Rack planner</h2>
+    <span class="r">DRAG MODULES INTO THE 84HP ROW</span>
+  </div>
+  <div class="planner">
+    <div>
+      <p style="margin:0 0 12px;color:#b4b7b9;font-size:14px">Drag a module from the palette into the row, or press its <b>+</b>. Drop between two placed modules to insert. The row is one 84HP Terrace tier with a 500 mA / 350 mA / 200 mA supply — modest on purpose, because that is what most people actually have.</p>
+      <div class="palette" id="palette"></div>
+      <div class="rowfield">
+        <div class="railstrip" aria-hidden="true"></div>
+        <div class="slot" id="slot" role="list" aria-label="84HP rack row"></div>
+        <div class="railstrip" aria-hidden="true"></div>
+      </div>
+      <div class="spec6" style="margin-top:8px" id="slotLine">0 of 84HP used · 84HP free</div>
+    </div>
+    <aside class="budget">
+      <h3>Power budget</h3>
+      <div class="meterline">
+        <div class="lbl"><span>WIDTH</span><span><b id="bHp">0</b> / 84 HP</span></div>
+        <div class="track"><div class="fill" id="fHp" style="width:0%"></div></div>
+      </div>
+      <div class="meterline">
+        <div class="lbl"><span>+12V RAIL</span><span><b id="bPos">0</b> / 500 mA</span></div>
+        <div class="track"><div class="fill" id="fPos" style="width:0%"></div></div>
+      </div>
+      <div class="meterline">
+        <div class="lbl"><span>−12V RAIL</span><span><b id="bNeg">0</b> / 350 mA</span></div>
+        <div class="track"><div class="fill" id="fNeg" style="width:0%"></div></div>
+      </div>
+      <div class="meterline">
+        <div class="lbl"><span>+5V RAIL</span><span><b id="bP5">0</b> / 200 mA</span></div>
+        <div class="track"><div class="fill" id="fP5" style="width:0%"></div></div>
+      </div>
+      <div class="warn" id="warnBox"></div>
+      <div class="okmsg" id="okBox">Row empty. Nothing to warn you about yet.</div>
+      <div class="acts">
+        <button type="button" id="clearRow">Clear row</button>
+        <button type="button" id="loadVoice">Load a voice</button>
+      </div>
+      <div class="spec6" style="margin-top:12px">Ladderline reckons current at full modulation with every LED lit. Manufacturers who quote idle figures are not lying, exactly.</div>
+    </aside>
+  </div>
+
+  <footer class="plate">
+    <div><b>PANEL STOCK</b><br>2 mm 5251 aluminium<br>Anodised in Rotherham</div>
+    <div><b>JACKS</b><br>3.5 mm mono, PCB mounted<br>Nut torque 0.4 Nm</div>
+    <div><b>POTS</b><br>Alpha 9 mm, 20 % tolerance<br>Matched in pairs where it matters</div>
+    <div><b>SEE ALSO</b><br><a href="manual.html">Patch recipes and calibration</a><br><a href="patchbay.html">Patch it in the browser</a></div>
+  </footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ================= module catalogue ================= */
+var MODULES=[
+ {code:'LL-201',name:'OSCILLATOR',fn:'VCO',hp:14,pos:78,neg:62,p5:0,cv:'1V/oct, ±5V FM',io:'4 out / 3 in',price:'£268',finish:'',
+  knobs:[['COARSE',0.42,'Hz','freq'],['FINE',0.5,'ct','cents'],['PWM',0.28,'%','pct'],['SUB',0.6,'dB','db']],
+  jacks:[['1V/O','in'],['FM','in'],['SYNC','in'],['SAW','out'],['SQR','out'],['SUB','out']]},
+ {code:'LL-310',name:'LADDER FILTER',fn:'VCF',hp:12,pos:46,neg:44,p5:0,cv:'0–8V cutoff',io:'2 out / 3 in',price:'£242',finish:'ox',
+  knobs:[['CUTOFF',0.55,'Hz','cut'],['RESONANCE',0.3,'','q'],['CV AMT',0.5,'%','pct'],['DRIVE',0.22,'dB','db']],
+  jacks:[['IN','in'],['CV','in'],['FM','in'],['LP','out'],['BP','out']]},
+ {code:'LL-420',name:'ENVELOPE',fn:'ADSR',hp:8,pos:22,neg:18,p5:0,cv:'0–8V out',io:'2 out / 2 in',price:'£158',finish:'',
+  knobs:[['ATTACK',0.12,'ms','ms'],['DECAY',0.34,'ms','ms'],['SUSTAIN',0.6,'%','pct'],['RELEASE',0.4,'ms','ms']],
+  jacks:[['GATE','in'],['RETRIG','in'],['ENV','out'],['INV','out']]},
+ {code:'LL-115',name:'DUAL LFO',fn:'LFO',hp:8,pos:18,neg:16,p5:0,cv:'±5V bipolar',io:'4 out / 1 in',price:'£146',finish:'',
+  knobs:[['RATE A',0.4,'Hz','lfo'],['SHAPE A',0.5,'','shape'],['RATE B',0.22,'Hz','lfo'],['PHASE',0.25,'°','deg']],
+  jacks:[['SYNC','in'],['A TRI','out'],['A SQR','out'],['B TRI','out']]},
+ {code:'LL-800',name:'STEP SEQUENCER',fn:'SEQ',hp:20,pos:96,neg:34,p5:60,cv:'0–5V, 8 steps',io:'3 out / 3 in',price:'£384',finish:'ylw',
+  knobs:[['ST 1',0.2,'V','v'],['ST 2',0.45,'V','v'],['ST 3',0.62,'V','v'],['ST 4',0.35,'V','v'],
+         ['ST 5',0.55,'V','v'],['ST 6',0.18,'V','v'],['ST 7',0.72,'V','v'],['ST 8',0.4,'V','v'],['TEMPO',0.46,'BPM','bpm'],['LENGTH',0.9,'','steps']],
+  jacks:[['CLK','in'],['RESET','in'],['HOLD','in'],['CV','out'],['GATE','out'],['EOC','out']]},
+ {code:'LL-505',name:'4-CH MIXER',fn:'MIX',hp:10,pos:26,neg:26,p5:0,cv:'DC-coupled',io:'2 out / 4 in',price:'£164',finish:'',
+  knobs:[['CH 1',0.7,'dB','db'],['CH 2',0.5,'dB','db'],['CH 3',0.35,'dB','db'],['CH 4',0.0,'dB','db']],
+  jacks:[['IN 1','in'],['IN 2','in'],['IN 3','in'],['IN 4','in'],['SUM','out'],['INV','out']]},
+ {code:'LL-330',name:'DUAL VCA',fn:'VCA',hp:8,pos:24,neg:22,p5:0,cv:'0–8V, lin/exp',io:'2 out / 4 in',price:'£152',finish:'',
+  knobs:[['GAIN A',0.0,'dB','db'],['BIAS A',0.1,'%','pct'],['GAIN B',0.0,'dB','db'],['CURVE',0.5,'','curve']],
+  jacks:[['A IN','in'],['A CV','in'],['B IN','in'],['A OUT','out'],['B OUT','out']]},
+ {code:'LL-090',name:'NOISE / RANDOM',fn:'NOISE',hp:6,pos:14,neg:10,p5:0,cv:'±5V random',io:'3 out / 1 in',price:'£112',finish:'',
+  knobs:[['COLOUR',0.5,'','colour'],['RATE',0.33,'Hz','lfo']],
+  jacks:[['CLK','in'],['WHT','out'],['PNK','out'],['RND','out']]},
+ {code:'LL-160',name:'SAMPLE & HOLD',fn:'S&H',hp:6,pos:16,neg:12,p5:0,cv:'±5V track',io:'2 out / 2 in',price:'£118',finish:'',
+  knobs:[['SLEW',0.18,'ms','ms'],['PROB',0.85,'%','pct']],
+  jacks:[['IN','in'],['TRIG','in'],['OUT','out'],['GATE','out']]},
+ {code:'LL-660',name:'SPRING REVERB',fn:'FX',hp:16,pos:110,neg:70,p5:0,cv:'0–8V mix',io:'2 out / 3 in',price:'£296',finish:'ox',
+  knobs:[['DECAY',0.55,'s','sec'],['TONE',0.48,'kHz','khz'],['MIX',0.4,'%','pct'],['DRIVE',0.3,'dB','db']],
+  jacks:[['IN','in'],['MIX CV','in'],['DUCK','in'],['WET','out'],['MIX','out']]}
+];
+var BY={}; MODULES.forEach(function(m){BY[m.code]=m;});
+
+/* ================= knob component ================= */
+function fmt(kind,v){
+  switch(kind){
+    case 'freq': return (27.5*Math.pow(2,v*8)).toFixed(v<0.4?1:0)+' Hz';
+    case 'cents': return ((v-0.5)*100).toFixed(0)+' ct';
+    case 'pct': return (v*100).toFixed(0)+' %';
+    case 'db': return (v<=0.001?'-inf':((v-0.8)*30).toFixed(1))+' dB';
+    case 'cut': return (20*Math.pow(2,v*10.2)).toFixed(0)+' Hz';
+    case 'q': return 'Q '+(0.5+v*17).toFixed(1);
+    case 'ms': return (1*Math.pow(2,v*12)).toFixed(v<0.4?1:0)+' ms';
+    case 'lfo': return (0.02*Math.pow(2,v*11)).toFixed(2)+' Hz';
+    case 'shape': return v<0.33?'TRI':(v<0.66?'RAMP':'SQR');
+    case 'deg': return (v*360).toFixed(0)+'°';
+    case 'v': return (v*5).toFixed(2)+' V';
+    case 'bpm': return (20+v*260).toFixed(0)+' BPM';
+    case 'steps': return Math.max(1,Math.round(v*8))+' st';
+    case 'colour': return v<0.4?'WHITE':(v<0.7?'PINK':'RED');
+    case 'curve': return v<0.5?'LIN':'EXP';
+    case 'sec': return (0.4+v*4.6).toFixed(2)+' s';
+    case 'khz': return (0.4+v*9.6).toFixed(1)+' kHz';
+    default: return (v*100).toFixed(0);
+  }
+}
+function knobSVG(size,yellow){
+  var r=size/2, s='<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">';
+  var i;
+  for(i=0;i<=10;i++){
+    var a=(-135+i*27)*Math.PI/180;
+    var o=(i===0||i===5||i===10)?r-1:r-3;
+    s+='<path d="M'+(r+Math.sin(a)*(r*0.74)).toFixed(1)+' '+(r-Math.cos(a)*(r*0.74)).toFixed(1)+
+       'L'+(r+Math.sin(a)*o).toFixed(1)+' '+(r-Math.cos(a)*o).toFixed(1)+
+       '" stroke="'+((i===0||i===5||i===10)?'#d8d6d0':'#83888c')+'" stroke-width="1.1"/>';
+  }
+  s+='<circle cx="'+r+'" cy="'+r+'" r="'+(r*0.63).toFixed(1)+'" fill="url(#'+(yellow?'knobFaceY':'knobFace')+')" stroke="#07080a" stroke-width="1.3"/>';
+  s+='<g class="kind" transform="rotate(0 '+r+' '+r+')"><path d="M'+r+' '+(r*0.44).toFixed(1)+'V'+(r*0.94).toFixed(1)+
+     '" stroke="'+(yellow?'#1b1300':'#f2c211')+'" stroke-width="2.3" stroke-linecap="round"/></g>';
+  s+='</svg>';
+  return s;
+}
+function makeKnob(opts){
+  var wrap=document.createElement('div');
+  wrap.className='knob'+(opts.small?' small':'');
+  wrap.tabIndex=0; wrap.setAttribute('role','slider');
+  wrap.setAttribute('aria-label',opts.label);
+  wrap.setAttribute('aria-valuemin','0'); wrap.setAttribute('aria-valuemax','100');
+  var size=opts.small?30:38;
+  wrap.innerHTML=knobSVG(size,opts.yellow)+'<span class="klbl">'+opts.label+'</span><span class="kval"></span>';
+  var ind=wrap.querySelector('.kind'), val=wrap.querySelector('.kval');
+  var v=opts.value;
+  function paint(){
+    var deg=-135+v*270;
+    ind.setAttribute('transform','rotate('+deg.toFixed(1)+' '+(size/2)+' '+(size/2)+')');
+    val.textContent=fmt(opts.kind,v);
+    wrap.setAttribute('aria-valuenow',Math.round(v*100));
+    wrap.setAttribute('aria-valuetext',fmt(opts.kind,v));
+    if(opts.onchange) opts.onchange(v);
+  }
+  function set(nv){ v=Math.max(0,Math.min(1,nv)); paint(); }
+  var dragging=false,sy=0,sv=0;
+  wrap.addEventListener('pointerdown',function(e){
+    dragging=true; sy=e.clientY; sv=v; wrap.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  wrap.addEventListener('pointermove',function(e){
+    if(!dragging) return;
+    var fine=e.shiftKey?0.25:1;
+    set(sv+((sy-e.clientY)/160)*fine);
+  });
+  function end(e){ if(dragging){ dragging=false; try{wrap.releasePointerCapture(e.pointerId);}catch(err){} } }
+  wrap.addEventListener('pointerup',end); wrap.addEventListener('pointercancel',end);
+  wrap.addEventListener('keydown',function(e){
+    var st=e.shiftKey?0.01:0.04;
+    if(e.key==='ArrowUp'||e.key==='ArrowRight'){ set(v+st); e.preventDefault(); }
+    else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){ set(v-st); e.preventDefault(); }
+    else if(e.key==='Home'){ set(0); e.preventDefault(); }
+    else if(e.key==='End'){ set(1); e.preventDefault(); }
+  });
+  wrap.addEventListener('wheel',function(e){ e.preventDefault(); set(v-Math.sign(e.deltaY)*0.03); },{passive:false});
+  paint();
+  return wrap;
+}
+function jackEl(label,dir){
+  var d=document.createElement('div');
+  d.className='jack'+(dir==='out'?' out':'');
+  d.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">'+
+    '<circle cx="11" cy="11" r="10" fill="none" stroke="#5d6265" stroke-width="0.9"/>'+
+    '<circle cx="11" cy="11" r="8.4" fill="url(#jackFace)" stroke="#07080a" stroke-width="1.1"/>'+
+    '<circle cx="11" cy="11" r="3.1" fill="#060707"/>'+
+    (dir==='out'?'<circle cx="11" cy="11" r="8.4" fill="none" stroke="#f2c211" stroke-width="1.1" opacity=".55"/>':'')+
+    '</svg><span class="jlbl">'+label+'</span>';
+  return d;
+}
+
+/* ================= build the rack ================= */
+var rack=document.getElementById('rack');
+MODULES.forEach(function(m){
+  var el=document.createElement('div');
+  el.className='module panel'+(m.finish?' '+m.finish:'');
+  el.style.setProperty('--hp',m.hp);
+  el.innerHTML='<div class="topscrews"><span class="screw"></span><span class="screw" style="--r:68deg"></span></div>'+
+    '<div class="btmscrews"><span class="screw" style="--r:15deg"></span><span class="screw" style="--r:50deg"></span></div>'+
+    '<div style="height:6px"></div>'+
+    '<div class="mcode">'+m.code+'</div>'+
+    '<div class="mtitle">'+m.name+'</div>'+
+    '<div style="display:flex;gap:5px;align-items:center"><span class="led'+(m.fn==='SEQ'?' on':'')+'"></span>'+
+    '<span class="spec6" style="font-size:7.5px">'+m.fn+'</span></div>';
+  var kw=document.createElement('div'); kw.className='knobs';
+  var small=m.knobs.length>5||m.hp<=8;
+  m.knobs.forEach(function(k){
+    kw.appendChild(makeKnob({label:k[0],value:k[1],kind:k[3],small:small,yellow:m.finish==='ylw'}));
+  });
+  el.appendChild(kw);
+  var jw=document.createElement('div'); jw.className='jacks';
+  m.jacks.forEach(function(j){ jw.appendChild(jackEl(j[0],j[1])); });
+  el.appendChild(jw);
+  var hp=document.createElement('div'); hp.className='mhp'; hp.textContent=m.hp+'HP · '+m.pos+'/'+m.neg+' mA';
+  el.appendChild(hp);
+  rack.appendChild(el);
+});
+
+/* ================= spec table ================= */
+var tbody=document.querySelector('#specTbl tbody');
+var sort={k:'code',dir:1};
+function renderSpec(){
+  var rows=MODULES.slice().sort(function(a,b){
+    var va=a[sort.k],vb=b[sort.k];
+    if(sort.k==='price'){ va=+String(va).replace(/[^0-9]/g,''); vb=+String(vb).replace(/[^0-9]/g,''); }
+    if(typeof va==='string') return va.localeCompare(vb)*sort.dir;
+    return (va-vb)*sort.dir;
+  });
+  tbody.innerHTML=rows.map(function(m){
+    return '<tr><td style="color:#f2c211">'+m.code+'</td><td class="nm">'+m.name+'</td><td>'+m.fn+'</td>'+
+    '<td class="num">'+m.hp+'</td><td class="num">'+m.pos+'</td><td class="num">'+m.neg+'</td>'+
+    '<td class="num">'+(m.p5||'—')+'</td><td>'+m.cv+'</td><td>'+m.io+'</td><td class="num">'+m.price+'</td></tr>';
+  }).join('');
+}
+document.querySelector('#specTbl thead').addEventListener('click',function(e){
+  var th=e.target.closest('th'); if(!th||th.classList.contains('nosort')) return;
+  var k=th.dataset.k; if(!k) return;
+  if(sort.k===k) sort.dir*=-1; else { sort.k=k; sort.dir=1; }
+  Array.prototype.forEach.call(this.querySelectorAll('th'),function(t){t.removeAttribute('aria-sort');});
+  th.setAttribute('aria-sort',sort.dir===1?'ascending':'descending');
+  renderSpec();
+});
+renderSpec();
+document.getElementById('tHp').textContent=MODULES.reduce(function(a,m){return a+m.hp;},0);
+document.getElementById('tPos').textContent=MODULES.reduce(function(a,m){return a+m.pos;},0);
+document.getElementById('tNeg').textContent=MODULES.reduce(function(a,m){return a+m.neg;},0);
+
+/* ================= rack planner ================= */
+var LIMIT={hp:84,pos:500,neg:350,p5:200};
+var row=[]; /* array of codes */
+var slot=document.getElementById('slot'), palette=document.getElementById('palette');
+MODULES.forEach(function(m){
+  var c=document.createElement('div');
+  c.className='chip'; c.draggable=true; c.dataset.code=m.code;
+  c.innerHTML='<span style="color:#edebe5">'+m.name+'</span><span class="hp">'+m.hp+'HP</span>'+
+    '<button type="button" aria-label="Add '+m.name+' to the row">+</button>';
+  palette.appendChild(c);
+});
+palette.addEventListener('dragstart',function(e){
+  var c=e.target.closest('.chip'); if(!c) return;
+  e.dataTransfer.setData('text/plain','new:'+c.dataset.code);
+  e.dataTransfer.effectAllowed='copy';
+});
+palette.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  row.push(b.parentNode.dataset.code); renderRow();
+});
+function insertionIndex(clientX){
+  var kids=slot.querySelectorAll('.placed'), i;
+  for(i=0;i<kids.length;i++){
+    var r=kids[i].getBoundingClientRect();
+    if(clientX < r.left + r.width/2) return i;
+  }
+  return kids.length;
+}
+slot.addEventListener('dragover',function(e){
+  e.preventDefault(); e.dataTransfer.dropEffect='move'; slot.classList.add('over');
+  var idx=insertionIndex(e.clientX);
+  Array.prototype.forEach.call(slot.querySelectorAll('.placed'),function(p,i){
+    p.classList.toggle('over-ins',i===idx);
+  });
+});
+slot.addEventListener('dragleave',function(){ slot.classList.remove('over'); });
+slot.addEventListener('drop',function(e){
+  e.preventDefault(); slot.classList.remove('over');
+  var data=e.dataTransfer.getData('text/plain')||'';
+  var idx=insertionIndex(e.clientX);
+  if(data.indexOf('new:')===0){ row.splice(idx,0,data.slice(4)); }
+  else if(data.indexOf('move:')===0){
+    var from=+data.slice(5);
+    var code=row[from];
+    if(isNaN(from)||code===undefined) return;
+    row.splice(from,1);
+    if(idx>from) idx--;
+    row.splice(idx,0,code);
+  }
+  renderRow();
+});
+slot.addEventListener('dragstart',function(e){
+  var p=e.target.closest('.placed'); if(!p) return;
+  e.dataTransfer.setData('text/plain','move:'+p.dataset.i);
+  e.dataTransfer.effectAllowed='move';
+});
+slot.addEventListener('click',function(e){
+  var b=e.target.closest('.rm'); if(!b) return;
+  row.splice(+b.dataset.i,1); renderRow();
+});
+function renderRow(){
+  if(!row.length){
+    slot.innerHTML='<div class="emptyslot">— 84HP of nothing —</div>';
+  } else {
+    slot.innerHTML=row.map(function(code,i){
+      var m=BY[code];
+      return '<div class="placed'+(m.finish?' '+m.finish:'')+'" style="--hp:'+m.hp+'" draggable="true" data-i="'+i+'" role="listitem">'+
+        '<button class="rm" type="button" data-i="'+i+'" aria-label="Remove '+m.name+'">×</button>'+
+        '<span class="pc">'+m.code+'</span><span class="pn">'+m.name+'</span>'+
+        '<span class="ph">'+m.hp+'HP</span></div>';
+    }).join('');
+  }
+  var t={hp:0,pos:0,neg:0,p5:0};
+  row.forEach(function(c){ var m=BY[c]; t.hp+=m.hp; t.pos+=m.pos; t.neg+=m.neg; t.p5+=m.p5; });
+  function meter(id,fid,v,lim){
+    document.getElementById(id).textContent=v;
+    var f=document.getElementById(fid);
+    f.style.width=Math.min(100,v/lim*100).toFixed(1)+'%';
+    f.classList.toggle('over',v>lim);
+  }
+  meter('bHp','fHp',t.hp,LIMIT.hp); meter('bPos','fPos',t.pos,LIMIT.pos);
+  meter('bNeg','fNeg',t.neg,LIMIT.neg); meter('bP5','fP5',t.p5,LIMIT.p5);
+  document.getElementById('slotLine').textContent=
+    t.hp+' of 84HP used · '+Math.max(0,84-t.hp)+'HP free · '+row.length+' module'+(row.length===1?'':'s')+' placed';
+  var probs=[];
+  if(t.hp>LIMIT.hp) probs.push('WIDTH OVER BY '+(t.hp-LIMIT.hp)+'HP — this row will not close. Remove a module or step up to a second tier.');
+  if(t.pos>LIMIT.pos) probs.push('+12V OVER BY '+(t.pos-LIMIT.pos)+' mA — the regulator will sag and the oscillator will drift sharp as it warms.');
+  if(t.neg>LIMIT.neg) probs.push('−12V OVER BY '+(t.neg-LIMIT.neg)+' mA — expect audible rail hum through the mixer.');
+  if(t.p5>LIMIT.p5) probs.push('+5V OVER BY '+(t.p5-LIMIT.p5)+' mA — the sequencer logic is the only thing on this rail and it will reset at random.');
+  if(t.pos>LIMIT.pos*0.85&&t.pos<=LIMIT.pos) probs.push('+12V AT '+Math.round(t.pos/LIMIT.pos*100)+'% — legal, but leave yourself headroom for one more module.');
+  var warn=document.getElementById('warnBox'), ok=document.getElementById('okBox');
+  if(probs.length){
+    warn.innerHTML=probs.map(function(p){return '▲ '+p;}).join('<br>');
+    warn.classList.add('on'); ok.style.display='none';
+  } else {
+    warn.classList.remove('on'); ok.style.display='block';
+    ok.textContent=row.length? '✓ Row is legal: '+t.hp+'HP, '+t.pos+' mA on +12V, '+t.neg+' mA on −12V. This will run all day off a Terrace supply.'
+      : 'Row empty. Nothing to warn you about yet.';
+  }
+}
+document.getElementById('clearRow').addEventListener('click',function(){ row=[]; renderRow(); });
+document.getElementById('loadVoice').addEventListener('click',function(){
+  row=['LL-201','LL-310','LL-420','LL-330','LL-115','LL-505']; renderRow();
+});
+renderRow();
+})();
+</script>
+</body>
+</html>

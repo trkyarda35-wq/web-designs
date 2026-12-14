@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Explorer — NORDWAND EXPEDITIONS</title>
+<meta name="description" content="Five guided lines on the north face of Piz Vasser, with synced pitch profiles, grades and exposure notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slate:#2b3138; --slate-2:#20252b; --slate-3:#161a1f; --slate-4:#39424b;
+  --ice:#eef2f4; --ice-2:#c4cfd6; --ice-3:#8b98a3;
+  --orange:#ff6a1f; --orange-dim:#c14e13;
+  --line:rgba(196,207,214,.18);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,Segoe UI,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--slate); color:var(--ice); font-family:var(--body); font-size:16px; line-height:1.6; overflow-x:hidden}
+a{color:var(--orange)}
+h1,h2,h3,h4{font-family:var(--cond); font-weight:600; margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--orange); outline-offset:2px}
+.wrap{max-width:1400px; margin:0 auto; padding:0 24px}
+
+header.site{position:sticky; top:0; z-index:40; background:rgba(32,37,43,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line)}
+.bar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 24px; max-width:1400px; margin:0 auto}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ice)}
+.brand .bn{font-family:var(--cond); font-size:19px; font-weight:700; letter-spacing:.18em; line-height:1}
+.brand .bs{font-family:var(--mono); font-size:9px; color:var(--ice-3); letter-spacing:.24em; display:block; margin-top:3px}
+nav.main ul{display:flex; list-style:none; margin:0; padding:0; gap:2px; flex-wrap:wrap}
+nav.main a{display:flex; align-items:baseline; gap:6px; text-decoration:none; color:var(--ice-2); padding:8px 12px; font-family:var(--cond); font-size:15px; letter-spacing:.14em; text-transform:uppercase; border-bottom:2px solid transparent}
+nav.main a .ix{font-family:var(--mono); font-size:9px; color:var(--ice-3)}
+nav.main a:hover{color:var(--ice); background:rgba(196,207,214,.06)}
+nav.main a[aria-current="page"]{color:var(--orange); border-bottom-color:var(--orange)}
+nav.main a[aria-current="page"] .ix{color:var(--orange-dim)}
+
+.pagehead{padding:34px 0 22px; border-bottom:1px solid var(--line)}
+.pagehead .no{font-family:var(--mono); font-size:10px; letter-spacing:.34em; color:var(--orange)}
+.pagehead h1{font-size:clamp(30px,5.4vw,58px); text-transform:uppercase; line-height:1; margin:10px 0 8px}
+.pagehead p{margin:0; color:var(--ice-3); max-width:62ch; font-size:15px}
+
+/* controls */
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:18px 0; border-bottom:1px solid var(--line)}
+.controls .lab{font-family:var(--mono); font-size:9.5px; letter-spacing:.24em; color:var(--ice-3)}
+.chip{background:transparent; border:1px solid var(--line); color:var(--ice-2); padding:6px 12px; cursor:pointer; font-family:var(--mono); font-size:11px; letter-spacing:.1em}
+.chip:hover{border-color:var(--ice-3)}
+.chip[aria-pressed="true"]{background:var(--orange); border-color:var(--orange); color:#160b04}
+.sep{width:1px; height:22px; background:var(--line); margin:0 6px}
+
+/* explorer layout */
+.explorer{display:grid; grid-template-columns:1.25fr .95fr; gap:0; border-bottom:1px solid var(--line)}
+.explorer>div{min-width:0}
+@media(max-width:1080px){.explorer{grid-template-columns:1fr}}
+.faceWrap{border-right:1px solid var(--line); padding:18px 24px 24px; position:relative; background:linear-gradient(180deg,#1b2026,#262c33)}
+@media(max-width:1080px){.faceWrap{border-right:0; border-bottom:1px solid var(--line)}}
+.faceWrap svg{display:block; width:100%; height:auto}
+.routeline{fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; cursor:pointer}
+.routeline.dim{stroke-width:1.6; opacity:.4; stroke-dasharray:6 6}
+.routehit{fill:none; stroke:transparent; stroke-width:22; cursor:pointer}
+.routeline.hidden,.routehit.hidden{display:none}
+.faceLabel{font-family:var(--mono); font-size:10px; fill:var(--ice-2); letter-spacing:1.4px; pointer-events:none}
+.faceLabel.dimlab{fill:var(--ice-3); opacity:.6}
+#marker{pointer-events:none}
+
+/* side panel */
+.side{padding:18px 24px 26px; display:flex; flex-direction:column; gap:0}
+.readout{border:1px solid var(--line); background:var(--slate-3)}
+.readout .rtop{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.readout .rtop h2{font-size:26px; text-transform:uppercase; line-height:1}
+.readout .rtop .g{font-family:var(--mono); font-size:12px; letter-spacing:.12em; padding:3px 8px; border:1px solid currentColor}
+.g-TD{color:#7fc4a8} .g-ED1{color:#ffd166} .g-ED2{color:var(--orange)} .g-ABO{color:#ff4d4d}
+.rgrid{display:grid; grid-template-columns:repeat(4,1fr)}
+.rgrid div{padding:14px 16px; border-right:1px solid var(--line); border-bottom:1px solid var(--line)}
+.rgrid div:nth-child(4n){border-right:0}
+.rgrid b{display:block; font-family:var(--cond); font-size:28px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums}
+.rgrid b.o{color:var(--orange)}
+.rgrid span{font-family:var(--mono); font-size:9px; letter-spacing:.2em; color:var(--ice-3); display:block; margin-top:7px}
+.rnote{padding:14px 16px; font-size:14.5px; color:var(--ice-2); min-height:76px}
+.rnote em{color:var(--orange); font-style:normal; font-family:var(--mono); font-size:11px; letter-spacing:.14em; display:block; margin-bottom:6px}
+
+.profileBox{margin-top:20px; border:1px solid var(--line); background:var(--slate-3)}
+.profileBox .ph{display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; color:var(--ice-3)}
+.profileBox svg{display:block; width:100%; height:auto; touch-action:none; cursor:ew-resize}
+.profileBox .phint{padding:8px 14px; border-top:1px solid var(--line); font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--ice-3)}
+
+/* pitch table */
+.pitches{margin-top:20px; border:1px solid var(--line); max-height:340px; overflow:auto}
+.pitches table{width:100%; border-collapse:collapse; min-width:420px}
+.pitches th{position:sticky; top:0; background:var(--slate-2); font-family:var(--mono); font-size:9px; letter-spacing:.18em; color:var(--ice-3); text-align:left; font-weight:500; padding:9px 10px; border-bottom:1px solid var(--line)}
+.pitches td{padding:9px 10px; border-bottom:1px solid var(--line); font-size:13.5px}
+.pitches td.m{font-family:var(--mono); font-size:12px; color:var(--ice-2); white-space:nowrap}
+.pitches tr{cursor:pointer}
+.pitches tr:hover td{background:rgba(255,106,31,.08)}
+.pitches tr.on td{background:rgba(255,106,31,.16)}
+.pitches tr.on td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
+
+/* comparison */
+.compare{padding:clamp(40px,6vw,72px) 0; border-bottom:1px solid var(--line)}
+.sechead{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:30px; border-bottom:1px solid var(--line); padding-bottom:12px}
+.sechead h2{font-size:clamp(24px,3.6vw,40px); text-transform:uppercase; line-height:1}
+.sechead .no{font-family:var(--mono); font-size:10px; letter-spacing:.34em; color:var(--orange); display:block; margin-bottom:8px}
+.sechead p{margin:0; max-width:40ch; color:var(--ice-3); font-size:14px}
+.cmp{display:grid; gap:2px}
+.cmp .row{display:grid; grid-template-columns:210px 1fr 74px; gap:14px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); cursor:pointer; background:transparent; border-left:0; border-right:0; border-top:0; text-align:left; color:inherit; width:100%}
+@media(max-width:700px){.cmp .row{grid-template-columns:1fr; gap:6px}}
+.cmp .row:hover{background:rgba(196,207,214,.05)}
+.cmp .row.on{background:rgba(255,106,31,.09)}
+.cmp .nm{font-family:var(--cond); font-size:19px; letter-spacing:.02em}
+.cmp .nm small{display:block; font-family:var(--mono); font-size:9.5px; letter-spacing:.18em; color:var(--ice-3); margin-top:2px}
+.cmp .track{height:16px; background:var(--slate-2); border:1px solid var(--line); position:relative; overflow:hidden}
+.cmp .barfill{position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg,var(--orange-dim),var(--orange)); width:0; transition:width .8s cubic-bezier(.2,.8,.3,1)}
+.cmp .row.dim{opacity:.35}
+.cmp .val{font-family:var(--mono); font-size:12px; color:var(--ice-2); text-align:right}
+.cmpkey{font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--ice-3); margin-top:16px}
+
+footer.site{padding:44px 0 60px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--ice-3)}
+footer.site .cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:28px}
+footer.site b{color:var(--ice-2); font-weight:500; display:block; margin-bottom:8px; letter-spacing:.24em; font-size:9.5px}
+footer.site a{color:var(--ice-2); text-decoration:none} footer.site a:hover{color:var(--orange)}
+.empty{padding:60px 24px; text-align:center; font-family:var(--mono); font-size:12px; letter-spacing:.16em; color:var(--ice-3); border:1px dashed var(--line); margin:24px}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important; animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M2 26L15 4l13 22z" fill="none" stroke="#ff6a1f" stroke-width="1.6"/>
+        <path d="M8 18l7-11 7 11z" fill="#ff6a1f" opacity=".28"/>
+        <path d="M2 26h26" stroke="#eef2f4" stroke-width="1"/>
+      </svg>
+      <span><span class="bn">NORDWAND</span><span class="bs">EXPEDITIONS · EST. 1961</span></span>
+    </a>
+    <nav class="main" aria-label="Primary"><ul>
+      <li><a href="index.html"><span class="ix">01</span>Massif</a></li>
+      <li><a href="routes.html" aria-current="page"><span class="ix">02</span>Routes</a></li>
+      <li><a href="gear.html"><span class="ix">03</span>Gear</a></li>
+      <li><a href="conditions.html"><span class="ix">04</span>Conditions</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="pagehead">
+    <span class="no">02 / ROUTE EXPLORER · PIZ VASSER NORTH ASPECT</span>
+    <h1>Five lines on one face</h1>
+    <p>Select a line to trace it on the face and load its pitch profile. Drag along the profile — or use the arrow
+       keys — to move the marker up the route and read altitude, pitch, grade and the guide's note for that section.
+       Survey data from November 2025 and February 2026.</p>
+  </div>
+
+  <div class="controls">
+    <span class="lab">GRADE</span>
+    <button class="chip" type="button" data-g="all" aria-pressed="true">ALL</button>
+    <button class="chip" type="button" data-g="TD" aria-pressed="false">TD</button>
+    <button class="chip" type="button" data-g="ED1" aria-pressed="false">ED1</button>
+    <button class="chip" type="button" data-g="ED2" aria-pressed="false">ED2</button>
+    <button class="chip" type="button" data-g="ABO" aria-pressed="false">ABO</button>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="lab">SEASON</span>
+    <button class="chip" type="button" data-s="all" aria-pressed="true">ANY</button>
+    <button class="chip" type="button" data-s="early" aria-pressed="false">EARLY WINTER</button>
+    <button class="chip" type="button" data-s="mid" aria-pressed="false">MID WINTER</button>
+    <button class="chip" type="button" data-s="spring" aria-pressed="false">SPRING</button>
+  </div>
+</div>
+
+<!-- ==================== EXPLORER ==================== -->
+<section class="explorer" aria-label="Route explorer">
+  <div class="faceWrap">
+    <svg id="face" viewBox="0 0 820 760" role="img"
+         aria-label="North face of Piz Vasser with five climbing routes drawn from the glacier to the summit.">
+      <defs>
+        <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3b444d"/><stop offset="1" stop-color="#1d2228"/>
+        </linearGradient>
+        <pattern id="hatchR" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+          <path d="M0 0v9" stroke="#8b98a3" stroke-width=".7" opacity=".35"/>
+        </pattern>
+        <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#dfe8ee" stop-opacity=".9"/><stop offset="1" stop-color="#9fb0bc" stop-opacity=".35"/>
+        </linearGradient>
+      </defs>
+      <rect width="820" height="760" fill="#171c22"/>
+      <!-- graticule -->
+      <g stroke="#c4cfd6" stroke-width=".5" opacity=".1">
+        <path d="M100 0v760M200 0v760M300 0v760M400 0v760M500 0v760M600 0v760M700 0v760"/>
+      </g>
+      <!-- altitude gridlines -->
+      <g id="altGrid"></g>
+      <!-- massif body -->
+      <path d="M-20 780 L-20 660 L60 620 L140 652 L210 566 L280 470 L340 262 L400 100 L470 282 L540 462 L620 566 L700 622 L790 662 L840 780 Z"
+            fill="url(#rock)" stroke="#8b98a3" stroke-width="1.4"/>
+      <path d="M-20 780 L-20 660 L60 620 L140 652 L210 566 L280 470 L340 262 L400 100 L470 282 L540 462 L620 566 L700 622 L790 662 L840 780 Z"
+            fill="url(#hatchR)" opacity=".5"/>
+      <!-- snowfields -->
+      <path d="M300 470 C 340 430, 380 430, 420 470 C 440 520, 420 560, 386 590 C 350 560, 310 520, 300 470 Z"
+            fill="url(#snow)" opacity=".55"/>
+      <path d="M560 520 C 600 500, 650 520, 672 560 C 640 590, 592 586, 560 552 Z" fill="url(#snow)" opacity=".4"/>
+      <path d="M120 640 C 170 610, 230 622, 258 656 C 214 686, 152 680, 120 640 Z" fill="url(#snow)" opacity=".35"/>
+      <!-- summit ridge + cornice -->
+      <path d="M340 262 L400 100 L470 282" fill="none" stroke="#eef2f4" stroke-width="2"/>
+      <path d="M382 118 C 392 104, 412 104, 420 120" fill="none" stroke="#eef2f4" stroke-width="3" opacity=".8"/>
+      <!-- bergschrund -->
+      <path d="M40 662 C 160 700, 300 690, 400 700 C 520 712, 660 684, 790 664"
+            fill="none" stroke="#dfe8ee" stroke-width="1.6" stroke-dasharray="10 7" opacity=".7"/>
+      <text x="52" y="726" class="faceLabel" fill="#8b98a3">BERGSCHRUND 2 660 M · GLACIER DU VASSER</text>
+      <!-- contour detail on the face -->
+      <g fill="none" stroke="#c4cfd6" stroke-width=".6" opacity=".22">
+        <path d="M250 520 C 320 480, 470 486, 560 528"/>
+        <path d="M266 570 C 336 528, 486 536, 578 578"/>
+        <path d="M284 618 C 354 574, 502 586, 596 626"/>
+        <path d="M232 470 C 302 434, 442 440, 526 480"/>
+        <path d="M300 400 C 352 368, 452 372, 508 406"/>
+      </g>
+      <!-- routes injected -->
+      <g id="routes"></g>
+      <g id="labels"></g>
+      <!-- marker -->
+      <g id="marker" style="display:none">
+        <circle id="mHalo" r="16" fill="none" stroke="#ff6a1f" stroke-width="1" opacity=".55"/>
+        <circle id="mDot" r="6" fill="#ff6a1f" stroke="#160b04" stroke-width="1.4"/>
+        <path id="mCrossH" d="M0 0" stroke="#ff6a1f" stroke-width="1" opacity=".7"/>
+        <path id="mCrossV" d="M0 0" stroke="#ff6a1f" stroke-width="1" opacity=".7"/>
+      </g>
+      <!-- summit label -->
+      <circle cx="400" cy="100" r="4" fill="#eef2f4"/>
+      <text x="414" y="94" class="faceLabel" fill="#eef2f4">PIZ VASSER 3 842 M</text>
+    </svg>
+  </div>
+
+  <div class="side">
+    <div class="readout">
+      <div class="rtop">
+        <div>
+          <h2 id="rName">Nordwand Direttissima</h2>
+          <span class="mono" id="rSub" style="font-size:11px;letter-spacing:.16em;color:var(--ice-3)">PIZ VASSER · NORTH FACE, DIRECT</span>
+        </div>
+        <span class="g g-ED2" id="rGrade">ED2</span>
+      </div>
+      <div class="rgrid">
+        <div><b class="o" id="oAlt">2660</b><span>ALTITUDE M</span></div>
+        <div><b id="oPitch">1/14</b><span>PITCH</span></div>
+        <div><b id="oPGrade">M4</b><span>PITCH GRADE</span></div>
+        <div><b id="oAngle">62°</b><span>ANGLE</span></div>
+      </div>
+      <div class="rnote" id="oNote"><em>SECTION NOTE</em>Select a route to begin.</div>
+    </div>
+
+    <div class="profileBox">
+      <div class="ph"><span id="pfTitle">ELEVATION / PITCH PROFILE</span><span id="pfLen">— M OF CLIMBING</span></div>
+      <svg id="profile" viewBox="0 0 900 270" role="slider" tabindex="0"
+           aria-label="Route profile. Drag or use arrow keys to move the marker along the route."
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="pitch 1, 2660 metres">
+        <g id="pfGrid"></g>
+        <path id="pfArea" fill="rgba(255,106,31,.14)" d=""/>
+        <path id="pfLine" fill="none" stroke="#ff6a1f" stroke-width="2" d=""/>
+        <g id="pfPitches"></g>
+        <g id="pfMarker">
+          <path id="pfScan" d="" stroke="#eef2f4" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/>
+          <circle id="pfDot" r="6" fill="#eef2f4" stroke="#160b04" stroke-width="1.4" cx="60" cy="220"/>
+        </g>
+      </svg>
+      <div class="phint">DRAG · TOUCH · ← → ARROW KEYS · PGUP / PGDN JUMPS A PITCH</div>
+    </div>
+
+    <div class="pitches">
+      <table>
+        <thead><tr><th>PITCH</th><th>M</th><th>GRADE</th><th>GROUND</th><th>EXPOSURE</th></tr></thead>
+        <tbody id="pitchBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div id="emptyState" class="empty" hidden>NO LINE MATCHES THIS FILTER. THE FACE ONLY HAS FIVE.</div>
+
+  <!-- ==================== COMPARISON ==================== -->
+  <section class="compare" aria-labelledby="cmp-h">
+    <div class="sechead">
+      <div><span class="no">02.1 / DIFFICULTY COMPARISON</span><h2 id="cmp-h">How the five compare</h2></div>
+      <p>Our own index: technical grade, sustained angle, objective exposure and length, weighted and normalised
+         against the hardest line we guide.</p>
+    </div>
+    <div class="cmp" id="cmp"></div>
+    <p class="cmpkey">INDEX 0–100 · ABO NORDKANTE = 100 BY DEFINITION · REVIEWED EACH FEBRUARY BY THE GUIDES' MEETING</p>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap"><div class="cols">
+    <div><b>SURVEY</b>Nov 2025 &amp; Feb 2026<br>Sheet 1247 III<br>Contour interval 40 m</div>
+    <div><b>BOOKING</b>Departures on <a href="index.html">01 Massif</a><br>Packing list at <a href="gear.html">03 Gear</a></div>
+    <div><b>BEFORE YOU GO</b>Read <a href="conditions.html">04 Conditions</a><br>Turn-around times are fixed at the hut</div>
+    <div><b>NOTICE</b>Pitch grades are winter grades.<br>Summer they are easier and longer.</div>
+  </div></div>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+function P(len,steep,grade,type,exp,note){return{len:len,steep:steep,grade:grade,type:type,exp:exp,note:note};}
+
+var ROUTES=[
+{
+ id:"dir", name:"Nordwand Direttissima", sub:"PIZ VASSER · NORTH FACE, DIRECT", grade:"ED2",
+ seasons:["early","mid"], color:"#ff6a1f", base:2660, top:3842, index:88, first:"1963",
+ d:"M400 700 C 396 606, 404 520, 396 430 C 388 344, 410 232, 402 118",
+ lab:{x:414,y:520,text:"1 · DIRETTISSIMA ED2"},
+ pitches:[
+  P(58,.72,"M4","mixed, iced slabs","moderate","Off the schrund on the left; the first belay is a single ice screw and a thread."),
+  P(60,.80,"WI4","ice runnel","moderate","Runnel narrows to a metre. Take the right wall if it is hollow."),
+  P(55,.86,"WI4+","ice","high","Steepest ice of the lower face. Screws are good after 20 m."),
+  P(60,.74,"M5","mixed corner","high","Dry-tooling on the corner's left arête. Two pegs in place since 1996."),
+  P(58,.68,"M4","mixed","moderate","Easier ground. Move quickly — this section takes everything the face drops."),
+  P(60,.90,"WI5","ice pillar","severe","The crux pillar. Free-standing in a cold year, bonded in a good one."),
+  P(56,.82,"M5+","mixed roof","severe","Short roof turned on the right. The best hold is the one that looks wrong."),
+  P(60,.70,"WI3","ice field","high","Open ice field. No natural belays; we place two screws and keep moving."),
+  P(58,.66,"M4","mixed","moderate","Rock band, blocky, loose in the first four metres."),
+  P(60,.78,"WI4","ice gully","high","The gully closes above; belay on the left before it does."),
+  P(58,.84,"M5","mixed chimney","high","Chimney, awkward with a pack. Haul if you are carrying bivouac kit."),
+  P(60,.72,"WI4","ice","moderate","Final ice. The angle eases without warning at half height."),
+  P(56,.60,"M3","snow arête","severe","Arête to the cornice. Rope up short; the drop is on both sides."),
+  P(50,.52,"II","cornice &amp; summit slope","severe","Cut through the cornice on the left. Summit at 3 842 m.")
+ ]
+},
+{
+ id:"eis", name:"Eisrinne Central", sub:"PIZ VASSER · CENTRAL ICE COULOIR", grade:"ED1",
+ seasons:["mid","spring"], color:"#ffd166", base:2660, top:3842, index:71, first:"1971",
+ d:"M336 706 C 322 606, 356 526, 340 444 C 328 356, 366 244, 388 130",
+ lab:{x:214,y:600,text:"2 · EISRINNE ED1"},
+ pitches:[
+  P(60,.66,"WI3","ice","low","Broad entry ice. Warm up here; it is the last easy pitch for six."),
+  P(58,.78,"WI4","ice","moderate","Couloir narrows. Rockfall funnel — do not belay under the constriction."),
+  P(60,.82,"WI4","ice","high","Sustained. Two screws per rope length is not enough here; place four."),
+  P(58,.86,"WI4+","ice step","high","The step. Thin in November, fat by February."),
+  P(60,.70,"M4","mixed","moderate","Left wall for gear where the ice thins to verglas."),
+  P(58,.74,"WI4","ice","high","Long, uniform, cold. The pitch where clients discover their boots."),
+  P(60,.64,"WI3","ice field","moderate","Exit ice field, opening to the right."),
+  P(58,.68,"M4","mixed","high","Rock band. One peg, one cam, and a lot of care."),
+  P(60,.60,"WI3","ice","moderate","Last of the couloir before the ridge."),
+  P(58,.56,"II","snow slope","high","Snow to the ridge junction. Trail-breaking in a fresh year."),
+  P(60,.50,"II","summit ridge","severe","Ridge east, then the cornice. Short rope from here.")
+ ]
+},
+{
+ id:"krz", name:"Kreuzgrat Integral", sub:"KREUZGRAT · FULL RIDGE, 22 PITCHES", grade:"TD",
+ seasons:["early","spring"], color:"#7fc4a8", base:2660, top:3204, index:46, first:"1984",
+ d:"M726 700 C 686 620, 656 552, 612 486 C 566 416, 500 306, 432 168",
+ lab:{x:640,y:660,text:"3 · KREUZGRAT TD"},
+ pitches:[
+  P(55,.44,"II","snow &amp; scree","low","Approach ramp. Crampons on at the second bollard."),
+  P(58,.52,"III","rock ridge","low","Blocky ridge, good rock. The one pitch you can climb in gloves."),
+  P(60,.58,"IV","rock","moderate","Slab section. Verglas here after any thaw."),
+  P(56,.62,"IV+","rock tower","moderate","First tower, turned on the north side into the shade."),
+  P(60,.54,"III","ridge","moderate","Easy ground; move together with three pieces between."),
+  P(58,.66,"V-","rock crack","high","The crux crack. Forty metres, well protected, and cold."),
+  P(60,.56,"IV","rock","high","Airy traverse right. The exposure is the whole point of this route."),
+  P(58,.50,"III","ridge","moderate","Notch and re-ascent. Abseil 15 m into the notch."),
+  P(60,.48,"III","snow arête","high","Snow arête, corniced left in a north wind."),
+  P(55,.42,"II","summit blocks","moderate","Blocks to the cross at 3 204 m. Twenty-two pitches, done.")
+ ]
+},
+{
+ id:"fer", name:"Fer Pillar", sub:"DENT DE FER · NORTH PILLAR", grade:"ED2",
+ seasons:["mid"], color:"#8fb4ff", base:2660, top:3611, index:82, first:"1996",
+ d:"M164 716 C 190 616, 214 540, 252 466 C 302 372, 352 250, 392 140",
+ lab:{x:80,y:560,text:"4 · FER PILLAR ED2"},
+ pitches:[
+  P(58,.62,"M4","mixed base","moderate","Snow cone then the first slab. Boots stay on."),
+  P(60,.74,"M5","mixed corner","moderate","Corner system, iced at the back. Tool placements are better than they look."),
+  P(58,.80,"M6","mixed roof","high","The pillar's roof. Steep, short, and the reason this is ED2."),
+  P(60,.76,"WI4","ice smear","high","Smear on the pillar's north side. Thin gear; a fall here is not acceptable."),
+  P(58,.70,"M5","mixed","high","Sustained mixed on the arête. Wind-exposed in anything from the north."),
+  P(60,.66,"M4","mixed","moderate","Easier, but with rope drag. Extend everything."),
+  P(58,.72,"WI4","ice runnel","high","Runnel back to the crest. Belay left of the fall line."),
+  P(60,.60,"M4","mixed","moderate","Blocky ground to the shoulder."),
+  P(58,.52,"III","snow arête","severe","Arête to the summit of the Dent de Fer, 3 611 m."),
+  P(52,.46,"II","summit","severe","Last blocks. Descent is the Kreuzgrat, in the dark, usually.")
+ ]
+},
+{
+ id:"nkt", name:"Vasser Nordkante", sub:"PIZ VASSER · NORTH ARÊTE, MIXED", grade:"ABO",
+ seasons:["mid"], color:"#ff4d4d", base:2660, top:3842, index:100, first:"attempted 1978",
+ d:"M74 690 C 106 588, 118 486, 168 400 C 232 296, 322 196, 396 116",
+ lab:{x:60,y:404,text:"5 · NORDKANTE ABO"},
+ pitches:[
+  P(58,.70,"M5","mixed","moderate","The arête starts immediately. No warm-up on this line."),
+  P(60,.82,"M6","mixed wall","high","Steep wall, hooks and torques. Gear is where you make it."),
+  P(58,.88,"M7","mixed roof","severe","The 1978 roof. Kaltenbrunner turned back here in a storm and was right to."),
+  P(60,.84,"WI5","ice pillar","severe","Free-standing pillar, four metres. Bonded perhaps one winter in three."),
+  P(58,.78,"M6","mixed","severe","Sustained; the arête offers no rest and no shelter."),
+  P(60,.74,"M5+","mixed","high","Slightly easier. Slightly."),
+  P(58,.80,"WI5-","ice","severe","Final steep ice. Screws in aerated ice; take the time."),
+  P(60,.66,"M4","mixed","high","Junction with the Direttissima. Most parties finish on that line."),
+  P(58,.58,"III","snow arête","severe","Corniced arête. Belay below the crest, always."),
+  P(54,.50,"II","cornice","severe","Through the cornice to the summit. Nine ascents in sixty-five years.")
+ ]
+}
+];
+
+/* ---------- build derived data ---------- */
+ROUTES.forEach(function(r){
+  var totLen=0, totSteep=0;
+  r.pitches.forEach(function(p){ totLen+=p.len; totSteep+=p.len*p.steep; });
+  r.totLen=totLen;
+  var vert=r.top-r.base, acc=0, cum=0;
+  r.pitches.forEach(function(p,i){
+    p.n=i+1;
+    p.startCum=cum; cum+=p.len; p.endCum=cum;
+    var gain=(p.len*p.steep/totSteep)*vert;
+    p.startAlt=r.base+acc; acc+=gain; p.endAlt=r.base+acc;
+    p.angle=Math.round(Math.min(90, Math.asin(Math.min(1,gain/p.len))*180/Math.PI));
+  });
+});
+
+/* ---------- altitude gridlines on the face ---------- */
+var SUM_Y=100, BASE_Y=700, SUM_A=3842, BASE_A=2660;
+function altToY(a){ return SUM_Y+(SUM_A-a)/(SUM_A-BASE_A)*(BASE_Y-SUM_Y); }
+(function(){
+  var g=document.getElementById("altGrid");
+  for(var a=2800;a<=3800;a+=200){
+    var y=altToY(a);
+    var l=document.createElementNS(NS,"path");
+    l.setAttribute("d","M0 "+y.toFixed(1)+"H820");
+    l.setAttribute("stroke","#c4cfd6"); l.setAttribute("stroke-width",".5"); l.setAttribute("opacity",".12");
+    g.appendChild(l);
+    var t=document.createElementNS(NS,"text");
+    t.setAttribute("x","6"); t.setAttribute("y",(y-5).toFixed(1));
+    t.setAttribute("class","faceLabel"); t.setAttribute("fill","#8b98a3");
+    t.textContent=(a/1000).toFixed(3).replace(".", " ")+" M";
+    g.appendChild(t);
+  }
+})();
+
+/* ---------- draw routes on the face ---------- */
+var routesG=document.getElementById("routes"), labelsG=document.getElementById("labels");
+var pathEls={}, hitEls={}, labEls={};
+ROUTES.forEach(function(r){
+  var p=document.createElementNS(NS,"path");
+  p.setAttribute("d",r.d); p.setAttribute("class","routeline dim"); p.setAttribute("stroke",r.color);
+  p.setAttribute("id","rp-"+r.id);
+  routesG.appendChild(p);
+  var hit=document.createElementNS(NS,"path");
+  hit.setAttribute("d",r.d); hit.setAttribute("class","routehit");
+  hit.setAttribute("tabindex","0"); hit.setAttribute("role","button");
+  hit.setAttribute("aria-label","Select route "+r.name+", grade "+r.grade);
+  hit.addEventListener("click",function(){select(r.id);});
+  hit.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault(); select(r.id);} });
+  routesG.appendChild(hit);
+  var t=document.createElementNS(NS,"text");
+  t.setAttribute("x",r.lab.x); t.setAttribute("y",r.lab.y); t.setAttribute("class","faceLabel dimlab");
+  t.textContent=r.lab.text;
+  labelsG.appendChild(t);
+  pathEls[r.id]=p; hitEls[r.id]=hit; labEls[r.id]=t;
+});
+
+/* ---------- state ---------- */
+var cur=null, t=0, fGrade="all", fSeason="all";
+var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* profile geometry */
+var PX0=60, PX1=880, PY0=28, PY1=222;
+var pfGrid=document.getElementById("pfGrid"), pfArea=document.getElementById("pfArea"),
+    pfLine=document.getElementById("pfLine"), pfPitches=document.getElementById("pfPitches"),
+    pfScan=document.getElementById("pfScan"), pfDot=document.getElementById("pfDot"),
+    profile=document.getElementById("profile");
+var marker=document.getElementById("marker"), mDot=document.getElementById("mDot"), mHalo=document.getElementById("mHalo"),
+    mCrossH=document.getElementById("mCrossH"), mCrossV=document.getElementById("mCrossV");
+var pitchBody=document.getElementById("pitchBody");
+
+function visible(r){
+  if(fGrade!=="all" && r.grade!==fGrade) return false;
+  if(fSeason!=="all" && r.seasons.indexOf(fSeason)<0) return false;
+  return true;
+}
+function applyFilter(){
+  var any=false, curVisible=false;
+  ROUTES.forEach(function(r){
+    var v=visible(r);
+    if(v) any=true;
+    pathEls[r.id].classList.toggle("hidden",!v);
+    hitEls[r.id].classList.toggle("hidden",!v);
+    labEls[r.id].style.display=v?"":"none";
+    if(cur && r.id===cur.id) curVisible=v;
+  });
+  document.getElementById("emptyState").hidden=any;
+  if(!any){ return; }
+  if(!curVisible){
+    for(var i=0;i<ROUTES.length;i++){ if(visible(ROUTES[i])){ select(ROUTES[i].id); break; } }
+  }
+  renderCompare();
+}
+
+function select(id){
+  var r=null;
+  for(var i=0;i<ROUTES.length;i++) if(ROUTES[i].id===id) r=ROUTES[i];
+  if(!r) return;
+  cur=r; t=0;
+  ROUTES.forEach(function(o){
+    var on=o.id===id;
+    pathEls[o.id].classList.toggle("dim",!on);
+    labEls[o.id].classList.toggle("dimlab",!on);
+    labEls[o.id].setAttribute("fill", on?o.color:"#8b98a3");
+  });
+  /* animated trace */
+  var pe=pathEls[id];
+  var L=pe.getTotalLength();
+  pe.style.transition="none";
+  pe.style.strokeDasharray=L+" "+L;
+  pe.style.strokeDashoffset=reduce?0:L;
+  /* force reflow */
+  void pe.getBoundingClientRect();
+  pe.style.transition="stroke-dashoffset 1.35s cubic-bezier(.25,.8,.3,1)";
+  pe.style.strokeDashoffset="0";
+
+  document.getElementById("rName").textContent=r.name;
+  document.getElementById("rSub").textContent=r.sub;
+  var ge=document.getElementById("rGrade");
+  ge.textContent=r.grade; ge.className="g g-"+r.grade;
+  document.getElementById("pfTitle").textContent="PROFILE · "+r.name.toUpperCase();
+  document.getElementById("pfLen").textContent=r.totLen+" M OF CLIMBING · "+r.pitches.length+" PITCHES · FA "+r.first;
+  buildProfile(r);
+  buildPitchTable(r);
+  marker.style.display="";
+  update();
+  renderCompare();
+}
+
+/* ---------- profile ---------- */
+function pfX(cum,r){ return PX0+(cum/r.totLen)*(PX1-PX0); }
+function pfY(alt,r){ return PY1-((alt-r.base)/(r.top-r.base))*(PY1-PY0); }
+
+function buildProfile(r){
+  pfGrid.innerHTML=""; pfPitches.innerHTML="";
+  /* horizontal altitude lines */
+  var steps=4;
+  for(var i=0;i<=steps;i++){
+    var alt=r.base+(r.top-r.base)*i/steps, y=pfY(alt,r);
+    var l=document.createElementNS(NS,"path");
+    l.setAttribute("d","M"+PX0+" "+y.toFixed(1)+"H"+PX1);
+    l.setAttribute("stroke","#c4cfd6"); l.setAttribute("stroke-width",".5"); l.setAttribute("opacity",".16");
+    pfGrid.appendChild(l);
+    var t2=document.createElementNS(NS,"text");
+    t2.setAttribute("x","6"); t2.setAttribute("y",(y+4).toFixed(1));
+    t2.setAttribute("font-family","IBM Plex Mono, monospace"); t2.setAttribute("font-size","10");
+    t2.setAttribute("fill","#8b98a3"); t2.setAttribute("letter-spacing","1");
+    t2.textContent=Math.round(alt);
+    pfGrid.appendChild(t2);
+  }
+  /* line */
+  var d="M"+pfX(0,r).toFixed(1)+" "+pfY(r.base,r).toFixed(1);
+  r.pitches.forEach(function(p){ d+="L"+pfX(p.endCum,r).toFixed(1)+" "+pfY(p.endAlt,r).toFixed(1); });
+  pfLine.setAttribute("d",d);
+  pfArea.setAttribute("d",d+"L"+PX1+" "+PY1+"L"+PX0+" "+PY1+"Z");
+  pfLine.setAttribute("stroke",r.color);
+  pfArea.setAttribute("fill",hexA(r.color,.16));
+  /* pitch dividers + labels */
+  r.pitches.forEach(function(p,i){
+    var x=pfX(p.endCum,r);
+    var v=document.createElementNS(NS,"path");
+    v.setAttribute("d","M"+x.toFixed(1)+" "+PY0+"V"+PY1);
+    v.setAttribute("stroke","#c4cfd6"); v.setAttribute("stroke-width",".5"); v.setAttribute("opacity",".22");
+    pfPitches.appendChild(v);
+    var mx=(pfX(p.startCum,r)+x)/2;
+    var lbl=document.createElementNS(NS,"text");
+    lbl.setAttribute("x",mx.toFixed(1)); lbl.setAttribute("y", (i%2 ? PY1+18 : PY1+32));
+    lbl.setAttribute("text-anchor","middle");
+    lbl.setAttribute("font-family","IBM Plex Mono, monospace"); lbl.setAttribute("font-size","9");
+    lbl.setAttribute("fill", i%2 ? "#8b98a3" : "#c4cfd6"); lbl.setAttribute("letter-spacing",".5");
+    lbl.textContent=p.grade;
+    pfPitches.appendChild(lbl);
+    var num=document.createElementNS(NS,"text");
+    num.setAttribute("x",mx.toFixed(1)); num.setAttribute("y",PY1+50);
+    num.setAttribute("text-anchor","middle");
+    num.setAttribute("font-family","IBM Plex Mono, monospace"); num.setAttribute("font-size","8");
+    num.setAttribute("fill","#5b6774");
+    num.textContent=p.n;
+    pfPitches.appendChild(num);
+  });
+}
+function hexA(hex,a){
+  var h=hex.replace("#","");
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var n=parseInt(h,16);
+  return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")";
+}
+function buildPitchTable(r){
+  pitchBody.innerHTML="";
+  r.pitches.forEach(function(p){
+    var tr=document.createElementNS("http://www.w3.org/1999/xhtml","tr");
+    tr=document.createElement("tr");
+    tr.setAttribute("data-p",p.n);
+    tr.innerHTML='<td class="m">'+p.n+'</td><td class="m">'+p.len+'</td>'+
+      '<td class="m" style="color:var(--orange)">'+p.grade+'</td>'+
+      '<td>'+p.type+'</td><td class="m">'+p.exp.toUpperCase()+'</td>';
+    tr.addEventListener("click",function(){
+      t=(p.startCum+p.len*0.5)/r.totLen; update();
+    });
+    pitchBody.appendChild(tr);
+  });
+}
+
+/* ---------- update marker & readout ---------- */
+function pitchAt(r,cum){
+  for(var i=0;i<r.pitches.length;i++){ if(cum<=r.pitches[i].endCum+0.001) return r.pitches[i]; }
+  return r.pitches[r.pitches.length-1];
+}
+function update(){
+  if(!cur) return;
+  t=Math.max(0,Math.min(1,t));
+  var r=cur, cum=t*r.totLen, p=pitchAt(r,cum);
+  var f=(cum-p.startCum)/p.len;
+  var alt=Math.round(p.startAlt+(p.endAlt-p.startAlt)*f);
+  /* face marker */
+  var pe=pathEls[r.id], L=pe.getTotalLength(), pt=pe.getPointAtLength(t*L);
+  mDot.setAttribute("cx",pt.x); mDot.setAttribute("cy",pt.y);
+  mHalo.setAttribute("cx",pt.x); mHalo.setAttribute("cy",pt.y);
+  mCrossH.setAttribute("d","M"+(pt.x-26)+" "+pt.y+"h16M"+(pt.x+10)+" "+pt.y+"h16");
+  mCrossV.setAttribute("d","M"+pt.x+" "+(pt.y-26)+"v16M"+pt.x+" "+(pt.y+10)+"v16");
+  /* profile marker */
+  var px=pfX(cum,r), py=pfY(alt,r);
+  pfDot.setAttribute("cx",px.toFixed(1)); pfDot.setAttribute("cy",py.toFixed(1));
+  pfDot.setAttribute("fill",r.color);
+  pfScan.setAttribute("d","M"+px.toFixed(1)+" "+PY0+"V"+PY1);
+  /* readout */
+  document.getElementById("oAlt").textContent=alt;
+  document.getElementById("oPitch").textContent=p.n+"/"+r.pitches.length;
+  document.getElementById("oPGrade").textContent=p.grade;
+  document.getElementById("oAngle").textContent=p.angle+"°";
+  document.getElementById("oNote").innerHTML='<em>PITCH '+p.n+' · '+p.len+' M · '+p.type.toUpperCase()+
+    ' · EXPOSURE '+p.exp.toUpperCase()+'</em>'+p.note;
+  /* table highlight */
+  var rows=pitchBody.querySelectorAll("tr");
+  for(var i=0;i<rows.length;i++) rows[i].classList.toggle("on", rows[i].getAttribute("data-p")===String(p.n));
+  profile.setAttribute("aria-valuenow",String(Math.round(t*100)));
+  profile.setAttribute("aria-valuetext","pitch "+p.n+" of "+r.pitches.length+", "+alt+" metres, grade "+p.grade);
+}
+
+/* ---------- profile dragging ---------- */
+function tFromEvent(e){
+  var rect=profile.getBoundingClientRect();
+  var x=(e.clientX-rect.left)/rect.width*900;
+  return (x-PX0)/(PX1-PX0);
+}
+var dragging=false;
+profile.addEventListener("pointerdown",function(e){
+  if(!cur) return;
+  dragging=true; profile.setPointerCapture(e.pointerId);
+  t=tFromEvent(e); update(); e.preventDefault();
+});
+profile.addEventListener("pointermove",function(e){ if(dragging){ t=tFromEvent(e); update(); } });
+function endDrag(e){
+  if(!dragging) return; dragging=false;
+  if(profile.hasPointerCapture && e.pointerId!==undefined && profile.hasPointerCapture(e.pointerId)) profile.releasePointerCapture(e.pointerId);
+}
+profile.addEventListener("pointerup",endDrag);
+profile.addEventListener("pointercancel",endDrag);
+profile.addEventListener("keydown",function(e){
+  if(!cur) return;
+  var r=cur, step=1/(r.totLen/5);
+  if(e.key==="ArrowRight"||e.key==="ArrowUp"){ t+=step; update(); e.preventDefault(); }
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){ t-=step; update(); e.preventDefault(); }
+  else if(e.key==="PageUp"){ jump(1); e.preventDefault(); }
+  else if(e.key==="PageDown"){ jump(-1); e.preventDefault(); }
+  else if(e.key==="Home"){ t=0; update(); e.preventDefault(); }
+  else if(e.key==="End"){ t=1; update(); e.preventDefault(); }
+});
+function jump(dir){
+  var r=cur, cum=t*r.totLen, p=pitchAt(r,cum);
+  var i=p.n-1+dir;
+  i=Math.max(0,Math.min(r.pitches.length-1,i));
+  var q=r.pitches[i];
+  t=(q.startCum+q.len*0.5)/r.totLen; update();
+}
+
+/* ---------- filters ---------- */
+var chips=document.querySelectorAll(".chip");
+for(var ci=0;ci<chips.length;ci++){
+  chips[ci].addEventListener("click",function(){
+    var g=this.getAttribute("data-g"), s=this.getAttribute("data-s");
+    for(var j=0;j<chips.length;j++){
+      var c=chips[j];
+      if(g!==null && c.getAttribute("data-g")!==null) c.setAttribute("aria-pressed", c===this?"true":"false");
+      if(s!==null && c.getAttribute("data-s")!==null) c.setAttribute("aria-pressed", c===this?"true":"false");
+    }
+    if(g!==null) fGrade=g;
+    if(s!==null) fSeason=s;
+    applyFilter();
+  });
+}
+
+/* ---------- comparison bars ---------- */
+var cmp=document.getElementById("cmp");
+function renderCompare(){
+  cmp.innerHTML="";
+  ROUTES.forEach(function(r){
+    var b=document.createElement("button");
+    b.type="button";
+    b.className="row"+(cur&&cur.id===r.id?" on":"")+(visible(r)?"":" dim");
+    b.innerHTML='<span class="nm">'+r.name+'<small>'+r.grade+' · '+r.pitches.length+' PITCHES · '+r.totLen+' M · FA '+r.first+'</small></span>'+
+      '<span class="track"><span class="barfill"></span></span>'+
+      '<span class="val">'+r.index+'</span>';
+    b.setAttribute("aria-label","Select "+r.name+", difficulty index "+r.index);
+    b.addEventListener("click",function(){
+      if(!visible(r)){ fGrade="all"; fSeason="all";
+        for(var j=0;j<chips.length;j++){
+          var c=chips[j];
+          if(c.getAttribute("data-g")==="all"||c.getAttribute("data-s")==="all") c.setAttribute("aria-pressed","true");
+          else c.setAttribute("aria-pressed","false");
+        }
+        applyFilter();
+      }
+      select(r.id);
+      document.getElementById("face").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+    });
+    cmp.appendChild(b);
+    var fillEl=b.querySelector(".barfill");
+    fillEl.style.background = (cur&&cur.id===r.id)
+      ? "linear-gradient(90deg,"+hexA(r.color,.5)+","+r.color+")"
+      : "linear-gradient(90deg,rgba(139,152,163,.35),rgba(139,152,163,.7))";
+    requestAnimationFrame(function(){ fillEl.style.width=r.index+"%"; });
+  });
+}
+
+select("dir");
+applyFilter();
+})();
+</script>
+</body>
+</html>

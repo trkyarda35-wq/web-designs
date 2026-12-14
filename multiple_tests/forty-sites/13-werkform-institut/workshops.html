@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstätten — WERKFORM INSTITUT</title>
+<meta name="description" content="Die sechs Werkstätten des Werkform Instituts: Metall, Weberei, Typografie, Tischlerei, Bühne, Wandmalerei.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f0ece1;--ink:#111111;--red:#d8261a;--blue:#1b3f9e;--yellow:#f2c200;--rule:4px;--gut:clamp(16px,3.4vw,44px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Poppins","Futura","Century Gothic",'Trebuchet MS',system-ui,sans-serif;line-height:1.34;overflow-x:hidden}
+::selection{background:var(--blue);color:var(--paper)}
+svg{display:block;max-width:100%}
+.wrap{max-width:1560px;margin:0 auto;padding:0 var(--gut)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* masthead (shared) */
+.mast{position:sticky;top:0;z-index:60;background:var(--ink);color:var(--paper);border-bottom:var(--rule) solid var(--ink)}
+.mast-in{display:flex;align-items:stretch;max-width:1560px;margin:0 auto;padding:0 var(--gut)}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;padding:12px 22px 12px 0;color:inherit}
+.mark svg{width:34px;height:34px}
+.mark b{font-weight:700;font-size:clamp(12px,1.5vw,15px);letter-spacing:.3em;text-transform:uppercase}
+.mark i{font-style:normal;font-size:10px;letter-spacing:.24em;opacity:.6;display:block;text-transform:uppercase;font-weight:300}
+nav.main{margin-left:auto;display:flex}
+nav.main a{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;padding:0 clamp(12px,1.7vw,26px);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;border-left:2px solid rgba(240,236,225,.22)}
+nav.main a em{font-style:normal;font-weight:700;opacity:.45;font-size:10px}
+nav.main a:hover{background:var(--red)}
+nav.main a[aria-current="page"]{background:var(--paper);color:var(--ink)}
+.mast :focus-visible{outline:3px solid var(--yellow);outline-offset:-4px}
+.navtoggle{display:none}
+
+/* page head — loud, blue field */
+.phead{background:var(--blue);color:var(--paper);border-bottom:var(--rule) solid var(--ink);position:relative;overflow:hidden}
+.phead .wrap{position:relative;z-index:2;padding-top:clamp(30px,5vw,74px);padding-bottom:clamp(26px,4vw,58px)}
+.phead h1{font-size:clamp(38px,8vw,116px);font-weight:800;line-height:.84;text-transform:uppercase;letter-spacing:-.02em}
+.phead h1 span{color:var(--yellow)}
+.phead p{max-width:52ch;margin-top:20px;font-size:clamp(13px,1.1vw,16px);font-weight:300;line-height:1.55}
+.phead .kick{font-size:10px;letter-spacing:.4em;text-transform:uppercase;font-weight:600;margin-bottom:18px;display:flex;gap:16px;flex-wrap:wrap}
+.phead .kick span:last-child{margin-left:auto;opacity:.7}
+.phead .deco{position:absolute;inset:0;z-index:1;opacity:.9;pointer-events:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:clamp(22px,3vw,38px);position:relative;z-index:3}
+.toolbar .lab{font-size:10px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;opacity:.75;margin-right:6px}
+.chip{background:transparent;color:var(--paper);border:2px solid rgba(240,236,225,.5);font-family:inherit;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;padding:10px 16px;cursor:pointer}
+.chip:hover{background:rgba(240,236,225,.16)}
+.chip[aria-pressed="true"]{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+
+/* workshop tiles */
+.shop{padding:0 0 clamp(40px,6vw,90px)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);border-left:var(--rule) solid var(--ink);border-top:var(--rule) solid var(--ink)}
+.tile{position:relative;border-right:var(--rule) solid var(--ink);border-bottom:var(--rule) solid var(--ink);background:var(--paper);padding:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer;display:block;overflow:hidden;min-height:0}
+.grid .tile:nth-child(1){grid-column:span 3}
+.grid .tile:nth-child(2){grid-column:span 3}
+.grid .tile:nth-child(3){grid-column:span 2}
+.grid .tile:nth-child(4){grid-column:span 2}
+.grid .tile:nth-child(5){grid-column:span 2}
+.grid .tile:nth-child(6){grid-column:span 6}
+.grid.diag .tile:nth-child(1){grid-column:span 2}
+.grid.diag .tile:nth-child(2){grid-column:span 4}
+.grid.diag .tile:nth-child(3){grid-column:span 4}
+.grid.diag .tile:nth-child(4){grid-column:span 2}
+.grid.diag .tile:nth-child(5){grid-column:span 3}
+.grid.diag .tile:nth-child(6){grid-column:span 3}
+.tile .art{aspect-ratio:16/9;position:relative;border-bottom:var(--rule) solid var(--ink);overflow:hidden;background:var(--paper)}
+.tile .art svg{position:absolute;inset:0;width:100%;height:100%}
+.tile .art g{mix-blend-mode:multiply;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.tile:hover .art g.m1,.tile:focus-visible .art g.m1{transform:translate(3%,-4%) rotate(-6deg)}
+.tile:hover .art g.m2,.tile:focus-visible .art g.m2{transform:translate(-4%,3%)}
+.tile:hover .art g.m3,.tile:focus-visible .art g.m3{transform:scale(1.06)}
+.tile .cap{padding:clamp(14px,1.8vw,24px);display:flex;gap:16px;align-items:flex-start}
+.tile .cap .no{font-size:clamp(34px,4vw,62px);font-weight:800;line-height:.72;letter-spacing:-.04em}
+.tile:nth-child(odd) .cap .no{color:var(--red)}
+.tile:nth-child(even) .cap .no{color:var(--blue)}
+.tile .hd{display:block;flex:1 1 auto;min-width:0}
+.tile .tt{display:block;font-size:clamp(16px,1.7vw,24px);font-weight:700;text-transform:uppercase;letter-spacing:.14em;line-height:1.05}
+.tile .meta{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:500;opacity:.6;margin-top:8px;line-height:1.5}
+.tile .open{margin-left:auto;align-self:center;font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;border:2px solid var(--ink);padding:8px 12px;white-space:nowrap}
+.tile:hover .open{background:var(--yellow)}
+.tile[aria-expanded="true"] .open{background:var(--ink);color:var(--paper)}
+.tile.dim{opacity:.28}
+
+/* detail drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--paper);border-left:var(--rule) solid var(--ink);z-index:80;transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.75,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(17,17,17,.55);z-index:70;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.dhead{background:var(--ink);color:var(--paper);padding:16px 20px;display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.dhead .n{font-size:36px;font-weight:800;line-height:.8;color:var(--yellow)}
+.dhead h3{font-size:15px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.dhead .sm{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.6;margin-top:5px;font-weight:400}
+.dclose{margin-left:auto;background:transparent;border:2px solid var(--paper);color:var(--paper);width:40px;height:40px;cursor:pointer;font-size:16px;font-family:inherit;display:grid;place-items:center;flex:0 0 auto}
+.dclose:hover{background:var(--red);border-color:var(--red)}
+.dbody{overflow-y:auto;padding:0 20px 30px}
+.dart{margin:0 -20px;border-bottom:var(--rule) solid var(--ink);aspect-ratio:2/1;position:relative;overflow:hidden}
+.dart svg{position:absolute;inset:0;width:100%;height:100%}
+.dsec{padding-top:22px}
+.dsec h4{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;padding-bottom:8px;border-bottom:var(--rule) solid var(--ink);margin-bottom:14px}
+.dsec p{font-size:13.5px;font-weight:300;line-height:1.6}
+.curric{list-style:none}
+.curric li{display:grid;grid-template-columns:60px 1fr 62px;gap:12px;padding:10px 0;border-bottom:2px solid rgba(17,17,17,.18);font-size:12.5px;align-items:baseline}
+.curric li b{font-weight:700;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.08em}
+.curric li i{font-style:normal;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.06em}
+.curric li span{font-weight:300}
+.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--ink);border:var(--rule) solid var(--ink);margin-top:6px}
+.dstats div{background:var(--paper);padding:12px 10px}
+.dstats .v{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.dstats .k{font-size:9px;letter-spacing:.22em;text-transform:uppercase;margin-top:7px;opacity:.65;font-weight:500}
+.master{display:flex;gap:14px;align-items:center;border:var(--rule) solid var(--ink);padding:14px}
+.master .mp{width:74px;height:74px;flex:0 0 auto;position:relative;overflow:hidden}
+.master .mp svg{position:absolute;inset:0;width:100%;height:100%}
+.master .nm{font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.09em}
+.master .rl{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:var(--red);margin-top:5px}
+.master .qt{font-size:12px;font-weight:300;font-style:italic;margin-top:8px}
+.prods{list-style:none;font-size:12.5px}
+.prods li{display:flex;gap:12px;padding:8px 0;border-bottom:2px solid rgba(17,17,17,.18);font-weight:300}
+.prods li b{font-weight:600;font-variant-numeric:tabular-nums;min-width:62px}
+.prods li em{font-style:normal;margin-left:auto;font-weight:600}
+
+/* empty-state */
+.hintbar{border-top:var(--rule) solid var(--ink);background:var(--yellow);padding:14px 0;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600}
+.hintbar .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.hintbar span:last-child{margin-left:auto;opacity:.62}
+footer{padding:clamp(30px,4vw,54px) 0;border-top:var(--rule) solid var(--ink)}
+.colophon{display:flex;flex-wrap:wrap;gap:12px 26px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:500}
+.colophon a{color:inherit}
+.colophon span:last-child{margin-left:auto}
+
+@media (max-width:1080px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .grid .tile,.grid.diag .tile{grid-column:span 1!important}
+  .grid .tile:nth-child(6),.grid.diag .tile:nth-child(6){grid-column:span 2!important}
+}
+@media (max-width:860px){
+  nav.main{position:fixed;inset:56px 0 auto 0;background:var(--ink);flex-direction:column;display:none;border-bottom:var(--rule) solid var(--paper)}
+  nav.main.open{display:flex}
+  nav.main a{border-left:0;border-top:2px solid rgba(240,236,225,.22);padding:16px var(--gut)}
+  .navtoggle{display:flex;align-items:center;gap:10px;margin-left:auto;background:none;border:0;color:var(--paper);font-family:inherit;font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;cursor:pointer}
+  .navtoggle .bars{width:22px;height:14px;position:relative;display:block}
+  .navtoggle .bars i{position:absolute;left:0;width:100%;height:3px;background:var(--paper)}
+  .navtoggle .bars i:nth-child(1){top:0}.navtoggle .bars i:nth-child(2){top:5.5px}.navtoggle .bars i:nth-child(3){top:11px}
+  .grid{grid-template-columns:1fr}
+  .grid .tile,.grid.diag .tile,.grid .tile:nth-child(6){grid-column:span 1!important}
+  .drawer{width:100%;border-left:0;top:auto;height:88vh;border-top:var(--rule) solid var(--ink);transform:translateY(102%)}
+  .drawer.open{transform:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <a class="mark" href="index.html" aria-label="Werkform Institut, Startseite">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#f0ece1"/><circle cx="14" cy="14" r="13" fill="#d8261a"/><polygon points="26,4 39,30 13,30" fill="#1b3f9e" style="mix-blend-mode:multiply"/><rect x="4" y="26" width="18" height="12" fill="#f2c200" style="mix-blend-mode:multiply"/></svg>
+      <span><b>Werkform</b><i>Institut · seit 1919</i></span>
+    </a>
+    <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="mainnav">Menü<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <nav class="main" id="mainnav" aria-label="Hauptnavigation">
+      <a href="index.html"><em>01</em>Institut</a>
+      <a href="workshops.html" aria-current="page"><em>02</em>Werkstätten</a>
+      <a href="composer.html"><em>03</em>Komposition</a>
+      <a href="archive.html"><em>04</em>Archiv</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="phead">
+  <svg class="deco" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="900,-40 1300,440 620,440" fill="#1b3f9e"/>
+    <circle cx="1080" cy="120" r="150" fill="#d8261a" style="mix-blend-mode:multiply"/>
+    <rect x="820" y="230" width="420" height="26" fill="#f2c200"/>
+    <rect x="0" y="360" width="1200" height="6" fill="#f0ece1" opacity=".35"/>
+  </svg>
+  <div class="wrap">
+    <p class="kick"><span>Blatt 02</span><span>Sechs Werkstätten</span><span>Doppellehre: Form + Werk</span></p>
+    <h1>Werk<span>stätten</span></h1>
+    <p>Jede Werkstatt ist ein eigener Betrieb mit eigener Kasse, eigenem Musterbuch und eigener Aufnahmeprüfung. Sechs Kompositionen, sechs Temperamente. Eine anklicken — die Lehrpläne, die Wochenstunden und der Meister öffnen sich rechts.</p>
+    <div class="toolbar" role="group" aria-label="Werkstätten filtern und Raster wechseln">
+      <span class="lab">Filter</span>
+      <button class="chip" data-f="alle" aria-pressed="true">Alle sechs</button>
+      <button class="chip" data-f="hart" aria-pressed="false">Harte Materie</button>
+      <button class="chip" data-f="weich" aria-pressed="false">Weiche Materie</button>
+      <button class="chip" data-f="fläche" aria-pressed="false">Fläche</button>
+      <button class="chip" id="layoutbtn" aria-pressed="false" style="margin-left:auto">Raster: Diagonal</button>
+    </div>
+  </div>
+</section>
+
+<section class="shop">
+  <div class="wrap" style="padding-top:clamp(26px,4vw,54px)">
+    <div class="grid" id="grid"></div>
+    <p id="noneleft" hidden style="border:var(--rule) solid var(--ink);padding:34px;text-align:center;font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:600">Kein Betrieb in dieser Materialgruppe — Filter zurücksetzen</p>
+  </div>
+</section>
+
+<div class="hintbar">
+  <div class="wrap"><span>Tastatur: ↹ zur Kachel, ⏎ öffnet, Esc schließt</span><span>Alle Angaben nach Lehrplan Sommersemester 1929</span></div>
+</div>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
+  <div class="dhead">
+    <span class="n" id="d-no">01</span>
+    <div><h3 id="d-title">Metallwerkstatt</h3><p class="sm" id="d-sub"></p></div>
+    <button class="dclose" id="dclose" aria-label="Detailtafel schließen">&#10005;</button>
+  </div>
+  <div class="dbody">
+    <div class="dart" id="d-art"></div>
+    <div class="dsec"><h4>Der Betrieb</h4><p id="d-desc"></p></div>
+    <div class="dsec"><h4>Wochenstunden</h4>
+      <div class="dstats"><div><div class="v" id="d-h1">0</div><div class="k">Std. Werkbank</div></div><div><div class="v" id="d-h2">0</div><div class="k">Std. Entwurf</div></div><div><div class="v" id="d-h3">0</div><div class="k">Lehrlinge</div></div></div>
+    </div>
+    <div class="dsec"><h4>Lehrplan</h4><ul class="curric" id="d-cur"></ul></div>
+    <div class="dsec"><h4>Meister</h4>
+      <div class="master"><div class="mp" id="d-mp"></div><div><div class="nm" id="d-mn"></div><div class="rl" id="d-mr"></div><div class="qt" id="d-mq"></div></div></div>
+    </div>
+    <div class="dsec"><h4>Im Musterbuch</h4><ul class="prods" id="d-prod"></ul></div>
+  </div>
+</aside>
+
+<footer>
+  <div class="wrap">
+    <p class="colophon"><span><a href="index.html">← Blatt 01 Institut</a></span><span><a href="composer.html">Blatt 03 Komposition →</a></span><span>Erfundene Lehranstalt</span><span>Blatt 2 von 4</span></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var nt=document.getElementById("navtoggle"),nv=document.getElementById("mainnav");
+  nt.addEventListener("click",function(){var o=nv.classList.toggle("open");nt.setAttribute("aria-expanded",o?"true":"false");});
+
+  var R="#d8261a",B="#1b3f9e",Y="#f2c200",K="#111111",P="#f0ece1";
+
+  var SHOPS=[
+    {id:"metall",no:"01",name:"Metallwerkstatt",sub:"Gegründet 1921 · Halle Nord, Erdgeschoss",grp:"hart",
+     desc:"Blech, Messing, Neusilber, Draht. Hier entstehen Leuchten, Kannen, Aschenschalen und Türbeschläge — alles, was aus einer flachen Tafel durch Biegen, Treiben und Löten zum Gebrauchsgegenstand wird. Die Werkstatt arbeitet seit 1926 auf Lizenz für zwei Lampenfabriken und finanziert damit ihr eigenes Material.",
+     hours:[18,7,24],
+     art:function(){return '<rect width="600" height="300" fill="'+P+'"/>'
+       +'<g class="m1"><circle cx="180" cy="150" r="118" fill="'+R+'"/></g>'
+       +'<g class="m2"><rect x="230" y="46" width="200" height="200" fill="'+K+'"/></g>'
+       +'<g class="m3"><path d="M430 250 A 120 120 0 0 1 550 130 L550 250 Z" fill="'+Y+'"/></g>'
+       +'<g class="m1"><rect x="60" y="252" width="480" height="14" fill="'+K+'"/></g>'
+       +'<g class="m2"><circle cx="470" cy="70" r="34" fill="'+B+'"/></g>';},
+     cur:[["M.01","Treiben und Tiefziehen am Blech","6 Std"],["M.02","Hartlöten, Naht und Falz","4 Std"],["M.03","Drehbank: Rotationskörper","4 Std"],["M.04","Entwurf Leuchte, Serie ab 50 Stück","5 Std"],["M.05","Kalkulation Messing/Neusilber","2 Std"],["M.06","Politur- und Oberflächenprüfung","2 Std"]],
+     m:{n:"Otto Herzfeld",r:"Formmeister · Metall",q:"„Die Kanne ist ein Winkel, aus dem Wasser fällt.“",c:[R,K,Y],f:"circle"},
+     prod:[["MT-9","Teekanne, Messing, 0,8 l","12,40 RM"],["ML-2","Tischleuchte, Opalglas","28,00 RM"],["MA-4","Aschenschale, dreiteilig","4,60 RM"],["MB-7","Türdrücker, Neusilber","9,80 RM"]]},
+
+    {id:"weberei",no:"02",name:"Weberei",sub:"Gegründet 1922 · Südflügel, 2. Stock, 14 Webstühle",grp:"weich",
+     desc:"Die einzige Werkstatt, die schwarze Zahlen schreibt. Doppelgewebe, Jacquard, Kettrapport — gerechnet auf kariertem Papier, bevor auch nur ein Faden gespannt wird. Möbelstoffe, Vorhangstoffe und die schallschluckenden Wandbespannungen, die inzwischen in vier Rathäusern hängen.",
+     hours:[20,6,31],
+     art:function(){return '<rect width="600" height="300" fill="'+P+'"/>'
+       +'<g class="m1"><rect x="40" y="30" width="240" height="240" fill="'+B+'"/></g>'
+       +'<g class="m2"><rect x="150" y="90" width="380" height="60" fill="'+Y+'"/><rect x="150" y="180" width="380" height="24" fill="'+Y+'"/></g>'
+       +'<g class="m3"><circle cx="420" cy="150" r="92" fill="'+R+'"/></g>'
+       +'<g class="m1"><rect x="292" y="0" width="10" height="300" fill="'+K+'"/><rect x="352" y="0" width="4" height="300" fill="'+K+'"/><rect x="392" y="0" width="4" height="300" fill="'+K+'"/></g>';},
+     cur:[["T.01","Bindungslehre am Rechenblatt","6 Std"],["T.02","Doppelgewebe, zwei Kettbäume","6 Std"],["T.03","Farbe im Faden: Simultanwirkung","3 Std"],["T.04","Jacquard-Karte stanzen","4 Std"],["T.05","Musterrapport für Meterware","4 Std"],["T.06","Scheuerprüfung und Lichtechtheit","3 Std"]],
+     m:{n:"Lene Marquardt",r:"Formmeisterin · Weberei",q:"„Ein Muster, das man nicht rechnen kann, kann man nicht weben.“",c:[B,Y,K],f:"square"},
+     prod:[["WS-14","Möbelstoff „Rapport rot“, 130 cm","9,20 RM/m"],["WV-3","Vorhangstoff, halbdurchlässig","6,50 RM/m"],["WW-8","Wandbespannung, schallschluckend","14,00 RM/m"],["WD-1","Kinderdecke, Doppelgewebe","22,00 RM"]]},
+
+    {id:"typo",no:"03",name:"Typografie &amp; Reklame",sub:"Gegründet 1924 · Druckerei im Hof, zwei Tiegel",grp:"fläche",
+     desc:"Winkelhaken, Bleisatz, Steindruck und seit 1928 eine eigene Normschrift. Die Werkstatt setzt sämtliche Drucksachen des Instituts — Programme, Musterbücher, Plakate — und nimmt Aufträge von außen an, sofern der Kunde auf Zierschriften verzichtet.",
+     hours:[16,9,19],
+     art:function(){return '<rect width="600" height="300" fill="'+P+'"/>'
+       +'<g class="m1"><rect x="0" y="40" width="600" height="34" fill="'+K+'"/><rect x="0" y="104" width="430" height="34" fill="'+K+'"/><rect x="0" y="168" width="520" height="12" fill="'+K+'"/><rect x="0" y="204" width="300" height="12" fill="'+K+'"/></g>'
+       +'<g class="m3"><circle cx="500" cy="200" r="76" fill="'+R+'"/></g>'
+       +'<g class="m2"><rect x="440" y="90" width="120" height="120" fill="'+Y+'"/></g>'
+       +'<g class="m1"><polygon points="80,296 140,232 20,232" fill="'+B+'"/></g>';},
+     cur:[["D.01","Zwölf Wochen am Winkelhaken","8 Std"],["D.02","Schriftmischung, höchstens zwei","3 Std"],["D.03","Plakat: Fernwirkung auf 30 m","4 Std"],["D.04","Normschrift und Rasterbogen","4 Std"],["D.05","Steindruck, zwei Farben","4 Std"],["D.06","Preis und Auflage berechnen","2 Std"]],
+     m:{n:"Konrad Bäcker",r:"Formmeister · Druckerei",q:"„Die Zeile ist ein Balken. Sie trägt oder sie bricht.“",c:[K,R,P],f:"bar"},
+     prod:[["DP-21","Plakatserie „Vorkurs“, A1","3,80 RM"],["DN-1","Normschriftbogen, 6 Grade","5,00 RM"],["DM-7","Musterbuch Nr. 7, 96 Seiten","11,50 RM"],["DK-4","Geschäftskarte, Typensatz","0,40 RM"]]},
+
+    {id:"tischlerei",no:"04",name:"Tischlerei",sub:"Gegründet 1919 · Werkhalle West, Bandsäge, Furnierpresse",grp:"hart",
+     desc:"Die älteste Werkstatt des Hauses und die strengste. Typenmöbel für kleine Wohnungen: Stühle unter fünf Kilo, Regale nach Rastermaß, Betten, die eine Person tragen kann. Verbindungen werden gezapft, nicht genagelt; Furnier nur, wo es die Konstruktion sichtbar macht.",
+     hours:[22,5,26],
+     art:function(){return '<rect width="600" height="300" fill="'+P+'"/>'
+       +'<g class="m1"><rect x="60" y="40" width="210" height="220" fill="'+K+'"/></g>'
+       +'<g class="m2"><rect x="200" y="110" width="330" height="46" fill="'+R+'"/><rect x="200" y="196" width="330" height="46" fill="'+R+'"/></g>'
+       +'<g class="m3"><polygon points="430,36 550,180 310,180" fill="'+Y+'"/></g>'
+       +'<g class="m1"><circle cx="150" cy="150" r="46" fill="'+B+'"/></g>';},
+     cur:[["H.01","Zinken und Zapfen von Hand","8 Std"],["H.02","Furnierpresse und Sperrholz","4 Std"],["H.03","Typenmöbel nach Rastermaß","5 Std"],["H.04","Sitzhöhe, Winkel, Belastung","3 Std"],["H.05","Beize, Wachs, Mattlack","2 Std"]],
+     m:{n:"Emil Rautenberg",r:"Werkmeister · Tischlerei",q:"„Der Zapfen ist ehrlich, der Nagel ist eine Ausrede.“",c:[K,Y,R],f:"arc"},
+     prod:[["HS-3","Sperrholzstuhl, stapelbar, 4,6 kg","17,00 RM"],["HR-6","Regalsystem, Raster 32 cm","24,50 RM"],["HT-2","Klapptisch, Buche, 70×110","39,00 RM"],["HB-9","Bettgestell, zerlegbar","46,00 RM"]]},
+
+    {id:"buehne",no:"05",name:"Bühnenwerkstatt",sub:"Gegründet 1925 · Hoftheater, 140 Plätze",grp:"weich",
+     desc:"Kein Theater im üblichen Sinn, sondern ein Labor für Bewegung im Raum. Kostüme aus Blech, Filz und Draht; Figurinen, die den Körper zur Achse machen; Lichtapparate, die von der Metallwerkstatt gebaut werden. Zwei öffentliche Abende pro Semester, Eintritt 1,20 RM.",
+     hours:[14,10,17],
+     art:function(){return '<rect width="600" height="300" fill="'+P+'"/>'
+       +'<g class="m1"><polygon points="300,10 560,290 40,290" fill="'+Y+'"/></g>'
+       +'<g class="m2"><circle cx="300" cy="120" r="66" fill="'+B+'"/></g>'
+       +'<g class="m3"><rect x="248" y="186" width="104" height="104" fill="'+R+'"/></g>'
+       +'<g class="m1"><rect x="20" y="286" width="560" height="12" fill="'+K+'"/><path d="M120 290 A 90 90 0 0 1 210 200 L210 290 Z" fill="'+K+'"/></g>';},
+     cur:[["B.01","Figurine: Körper als Achse","5 Std"],["B.02","Kostüm aus Blech und Filz","5 Std"],["B.03","Bewegungsdiagramm, Takt und Weg","4 Std"],["B.04","Lichtapparat und Blende","4 Std"],["B.05","Probe und öffentlicher Abend","6 Std"]],
+     m:{n:"Greta Vollmer",r:"Formmeisterin · Bühne",q:"„Der Körper im Raum ist ein bewegter Punkt, sonst nichts.“",c:[R,B,P],f:"circle"},
+     prod:[["BF-5","Figurine „Stab“, Draht und Filz","33,00 RM"],["BL-2","Bühnenscheinwerfer, schwenkbar","62,00 RM"],["BP-1","Programmheft „Mechanisches Ballett“","1,20 RM"]]},
+
+    {id:"wand",no:"06",name:"Wandmalerei",sub:"Gegründet 1923 · Farbküche, Kalkgrube im Hof",grp:"fläche",
+     desc:"Wandmalerei heißt hier nicht Bild, sondern Ordnung: Farbleitpläne für Treppenhäuser, Kalkfarbenreihen für den Siedlungsbau, Anstrichnormen, die eine Hausmeisterei ohne Maler nachziehen kann. Die Werkstatt mischt ihre Pigmente selbst und führt ein Buch über jede Charge.",
+     hours:[15,8,14],
+     art:function(){return '<rect width="600" height="300" fill="'+P+'"/>'
+       +'<g class="m1"><rect x="0" y="0" width="200" height="300" fill="'+Y+'"/><rect x="200" y="0" width="130" height="300" fill="'+R+'"/></g>'
+       +'<g class="m2"><circle cx="330" cy="150" r="112" fill="'+B+'"/></g>'
+       +'<g class="m3"><path d="M600 300 A 190 190 0 0 0 410 110 L410 300 Z" fill="'+K+'"/></g>'
+       +'<g class="m1"><rect x="0" y="140" width="600" height="8" fill="'+K+'"/></g>';},
+     cur:[["W.01","Kalk, Pigment, Bindemittel","5 Std"],["W.02","Farbleitplan Treppenhaus","4 Std"],["W.03","Simultankontrast am Musterbrett","3 Std"],["W.04","Schablone und Anstrichnorm","4 Std"],["W.05","Bauaufnahme vor Ort","4 Std"]],
+     m:{n:"Wilhelmina Stroh",r:"Formmeisterin · Wandmalerei",q:"„Rot schreit, Blau schweigt, Gelb wartet.“",c:[Y,R,B],f:"triangle"},
+     prod:[["WK-1/14","Kalkfarbenreihe, 14 Töne","19,00 RM"],["WL-3","Farbleitplan, Siedlung Nord","auf Anfrage"],["WM-6","Musterbrett 40×60, gespritzt","7,40 RM"]]}
+  ];
+
+  /* build tiles */
+  var grid=document.getElementById("grid");
+  var html="";
+  for(var i=0;i<SHOPS.length;i++){
+    var s=SHOPS[i];
+    html+='<button class="tile" data-i="'+i+'" data-grp="'+s.grp+'" aria-expanded="false">'
+      +'<span class="art"><svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s.art()+'</svg></span>'
+      +'<span class="cap">'
+        +'<span class="no">'+s.no+'</span>'
+        +'<span class="hd"><span class="tt">'+s.name+'</span><span class="meta">'+s.sub+'</span></span>'
+        +'<span class="open">Öffnen</span>'
+      +'</span></button>';
+  }
+  grid.innerHTML=html;
+
+  /* filter */
+  var chips=[].slice.call(document.querySelectorAll(".chip[data-f]"));
+  var none=document.getElementById("noneleft");
+  chips.forEach(function(c){
+    c.addEventListener("click",function(){
+      chips.forEach(function(x){x.setAttribute("aria-pressed",x===c?"true":"false");});
+      var f=c.dataset.f,shown=0;
+      [].forEach.call(grid.querySelectorAll(".tile"),function(t){
+        var ok=(f==="alle"||t.dataset.grp===f);
+        t.classList.toggle("dim",!ok);
+        t.style.display=ok?"":"none";
+        if(ok)shown++;
+      });
+      none.hidden=shown>0;
+    });
+  });
+
+  /* layout toggle */
+  var lb=document.getElementById("layoutbtn");
+  lb.addEventListener("click",function(){
+    var on=grid.classList.toggle("diag");
+    lb.setAttribute("aria-pressed",on?"true":"false");
+    lb.textContent="Raster: "+(on?"Orthogonal":"Diagonal");
+  });
+
+  /* drawer */
+  var drawer=document.getElementById("drawer"),scrim=document.getElementById("scrim"),lastBtn=null;
+  var sigs={
+    circle:'<circle cx="37" cy="37" r="31" fill="C0"/>',
+    square:'<rect x="8" y="8" width="58" height="58" fill="C0"/>',
+    triangle:'<polygon points="37,6 68,66 6,66" fill="C0"/>',
+    bar:'<rect x="2" y="27" width="70" height="22" fill="C0"/>',
+    arc:'<path d="M8 66 A 58 58 0 0 1 66 8 L66 66 Z" fill="C0"/>'
+  };
+  function openShop(i,btn){
+    var s=SHOPS[i];
+    document.getElementById("d-no").textContent=s.no;
+    document.getElementById("d-title").innerHTML=s.name;
+    document.getElementById("d-sub").textContent=s.sub;
+    document.getElementById("d-art").innerHTML='<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s.art()+'</svg>';
+    document.getElementById("d-desc").textContent=s.desc;
+    document.getElementById("d-h1").textContent=s.hours[0];
+    document.getElementById("d-h2").textContent=s.hours[1];
+    document.getElementById("d-h3").textContent=s.hours[2];
+    document.getElementById("d-cur").innerHTML=s.cur.map(function(c){
+      return "<li><b>"+c[0]+"</b><span>"+c[1]+"</span><i>"+c[2]+"</i></li>";
+    }).join("");
+    document.getElementById("d-mp").innerHTML='<svg viewBox="0 0 74 74" aria-hidden="true"><rect width="74" height="74" fill="#f0ece1"/><g style="mix-blend-mode:multiply">'
+      +sigs[s.m.f].replace("C0",s.m.c[0])
+      +'<circle cx="24" cy="30" r="12" fill="'+s.m.c[1]+'"/><rect x="14" y="52" width="48" height="9" fill="'+s.m.c[2]+'"/></g></svg>';
+    document.getElementById("d-mn").textContent=s.m.n;
+    document.getElementById("d-mr").textContent=s.m.r;
+    document.getElementById("d-mq").textContent=s.m.q;
+    document.getElementById("d-prod").innerHTML=s.prod.map(function(p){
+      return "<li><b>"+p[0]+"</b><span>"+p[1]+"</span><em>"+p[2]+"</em></li>";
+    }).join("");
+    [].forEach.call(grid.querySelectorAll(".tile"),function(t){t.setAttribute("aria-expanded",t===btn?"true":"false");});
+    drawer.hidden=false;scrim.hidden=false;
+    requestAnimationFrame(function(){drawer.classList.add("open");scrim.classList.add("on");});
+    lastBtn=btn;
+    document.getElementById("dclose").focus();
+  }
+  function closeShop(){
+    drawer.classList.remove("open");scrim.classList.remove("on");
+    [].forEach.call(grid.querySelectorAll(".tile"),function(t){t.setAttribute("aria-expanded","false");});
+    setTimeout(function(){drawer.hidden=true;scrim.hidden=true;},380);
+    if(lastBtn)lastBtn.focus();
+  }
+  grid.addEventListener("click",function(e){
+    var t=e.target.closest(".tile"); if(!t)return;
+    openShop(+t.dataset.i,t);
+  });
+  document.getElementById("dclose").addEventListener("click",closeShop);
+  scrim.addEventListener("click",closeShop);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!drawer.hidden)closeShop();
+    if(e.key==="Tab"&&!drawer.hidden){
+      var f=drawer.querySelectorAll('button,a[href],[tabindex]:not([tabindex="-1"])');
+      if(!f.length)return;
+      var first=f[0],last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
+})();
+</script>
+</body>
+</html>

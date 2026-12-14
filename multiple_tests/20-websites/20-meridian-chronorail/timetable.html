@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Chronorail — Departures &amp; Reservations</title>
+<meta name="description" content="Live departures from Present Terminus with filters, sorting and a working seat-reservation flow: carriage plan, fare breakdown and printed ticket stub.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Josefin+Sans:wght@200;300;400;500;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mid:#0d2b33; --mid-d:#061418; --mid-2:#123a45; --mid-3:#1a5866;
+  --brass:#c08a3e; --brass-lt:#f0d9a0; --brass-dk:#7d5520; --brass-mid:#d9ab63;
+  --ox:#5c2027; --ox-lt:#8e3540;
+  --cream:#f4ead6; --cream-2:#d9cbaa;
+  --dim:#8fa8ad; --dim-2:#63838a;
+  --cy:#5fe3d6; --cy-d:#1f8a80;
+  --amber:#e8b567; --red:#d97b7b;
+  --L-AL:#a3434f; --L-MT:#c08a3e; --L-HS:#7fae94; --L-BE:#e0a07a; --L-DF:#5fe3d6;
+  --disp:'Poiret One','Josefin Sans',ui-sans-serif,system-ui,sans-serif;
+  --deco:'Cinzel Decorative',Georgia,'Times New Roman',serif;
+  --sans:'Josefin Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --nav-h:62px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mid-d);color:var(--cream);font-family:var(--sans);font-size:16.5px;line-height:1.62;font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-variant-numeric:tabular-nums}
+::selection{background:var(--brass);color:#08191d}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:2px}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:400;line-height:1.06}
+p{margin:0}
+svg{display:block}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#08191d}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--brass-mid),var(--brass-dk));border:3px solid #08191d;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--brass-lt)}
+.skip{position:absolute;left:-999px;top:0;z-index:999;background:var(--brass);color:#08191d;padding:10px 16px;font-family:var(--mono);font-size:12px}
+.skip:focus{left:8px;top:8px}
+
+/* nav (shared) */
+.nav{position:fixed;inset:0 0 auto 0;height:var(--nav-h);z-index:400;display:flex;align-items:center;gap:20px;padding:0 clamp(12px,2.6vw,34px);background:linear-gradient(180deg,rgba(6,20,24,.96),rgba(6,20,24,.86));backdrop-filter:blur(12px) saturate(1.3);border-bottom:1px solid rgba(192,138,62,.34);box-shadow:0 1px 0 rgba(240,217,160,.07),0 10px 30px -18px #000}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto}
+.brand .mark{width:32px;height:32px;flex:0 0 auto}
+.bt b{display:block;font-family:var(--deco);font-weight:700;font-size:13.5px;letter-spacing:.18em;color:var(--brass-lt);line-height:1}
+.bt i{display:block;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.38em;color:var(--dim-2);margin-top:3px}
+.links{display:flex;gap:1px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{position:relative;text-decoration:none;color:var(--dim);white-space:nowrap;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;padding:9px 13px 8px;transition:color .25s}
+.links a::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:1px;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.links a:hover{color:var(--cream)}
+.links a:hover::after{transform:scaleX(1)}
+.links a.on{color:var(--brass-lt)}
+.links a.on::after{transform:scaleX(1);background:linear-gradient(90deg,var(--brass-dk),var(--brass-lt),var(--brass-dk))}
+.links a.on::before{content:"◆";position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-size:6px;color:var(--brass)}
+.navclock{flex:0 0 auto;text-align:right;display:none}
+.navclock span{display:block;font-family:var(--mono);font-size:13px;color:var(--cy);letter-spacing:.06em;text-shadow:0 0 12px rgba(95,227,214,.5)}
+.navclock em{display:block;font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.24em;color:var(--dim-2)}
+@media(min-width:1080px){.navclock{display:block}}
+
+.wrap{width:min(1420px,95vw);margin-inline:auto}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.36em;text-transform:uppercase;color:var(--brass);display:flex;align-items:center;gap:11px}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* footer (shared) */
+.foot{margin-top:96px;border-top:1px solid rgba(192,138,62,.28);background:linear-gradient(180deg,#08191d,#040e11);padding:0 0 46px}
+.footband{height:26px;background:repeating-linear-gradient(90deg,rgba(192,138,62,.34) 0 1px,transparent 1px 9px),linear-gradient(180deg,rgba(192,138,62,.12),transparent);border-bottom:1px solid rgba(192,138,62,.2)}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:34px;padding:44px 0 34px}
+.fcols h4{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:14px}
+.fcols a,.fcols li{display:block;font-size:14px;color:var(--dim);text-decoration:none;padding:3px 0;transition:color .2s}
+.fcols a:hover{color:var(--brass-lt)}
+.fcols ul{list-style:none;margin:0;padding:0}
+.fine{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;padding-top:24px;border-top:1px solid rgba(192,138,62,.16);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim-2);text-transform:uppercase}
+.diamondrule{display:flex;align-items:center;gap:12px;color:var(--brass);margin:0 0 4px}
+.diamondrule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(192,138,62,.55),transparent)}
+
+/* ══════════ PAGE: TIMETABLE ══════════ */
+.tthead{padding:calc(var(--nav-h) + clamp(30px,4.5vw,58px)) 0 0;background:linear-gradient(180deg,#0c2a33,#061418);border-bottom:1px solid rgba(192,138,62,.22)}
+.ttbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:22px}
+.tthead h1{font-family:var(--disp);font-size:clamp(38px,7vw,92px);line-height:.9;color:var(--cream);margin:12px 0 0}
+.tthead h1 span{color:var(--brass)}
+.origin{border:1px solid rgba(192,138,62,.34);padding:12px 18px;min-width:220px}
+.origin em{font-style:normal;display:block;font-family:var(--mono);font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim-2)}
+.origin b{display:block;font-family:var(--deco);font-size:17px;letter-spacing:.06em;color:var(--brass-lt);margin-top:5px}
+.origin i{font-style:normal;display:block;font-family:var(--mono);font-size:11px;color:var(--cy);margin-top:5px}
+
+/* toolbar */
+.toolbar{position:sticky;top:var(--nav-h);z-index:180;background:rgba(6,20,24,.95);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(192,138,62,.28);padding:10px 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.tabs{display:flex;border:1px solid rgba(192,138,62,.4)}
+.tabs button{background:transparent;border:0;border-left:1px solid rgba(192,138,62,.28);cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);padding:10px 16px;transition:background .25s,color .25s}
+.tabs button:first-child{border-left:0}
+.tabs button:hover{color:var(--cream)}
+.tabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(192,138,62,.34),rgba(192,138,62,.12));color:#fff4dd}
+.field{display:flex;align-items:center;gap:8px}
+.field label{font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim-2)}
+.field select,.field input{background:#0a2129;border:1px solid rgba(192,138,62,.36);color:var(--cream);
+  font-family:var(--mono);font-size:11.5px;padding:8px 10px;border-radius:2px;letter-spacing:.04em}
+.field select:hover,.field input:hover{border-color:rgba(240,217,160,.6)}
+.count{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim-2)}
+.count b{color:var(--cy);font-weight:500}
+
+/* table */
+.ttwrap{padding:24px 0 0}
+.tscroll{min-width:0;overflow-x:auto;border:1px solid rgba(192,138,62,.26);background:linear-gradient(180deg,rgba(18,58,69,.28),rgba(6,20,24,.5))}
+table.tt{width:100%;min-width:1080px;border-collapse:collapse;font-size:14px}
+table.tt caption{position:absolute;left:-9999px}
+table.tt th{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);
+  text-align:left;padding:11px 13px;background:#0a2028;border-bottom:1px solid rgba(192,138,62,.44);white-space:nowrap}
+@media(min-width:1180px){table.tt th{position:sticky;top:calc(var(--nav-h) + 55px);z-index:40}}
+table.tt th.sortable{cursor:pointer;user-select:none;transition:color .2s}
+table.tt th.sortable:hover{color:var(--brass-lt)}
+table.tt th .car{opacity:.28;margin-left:6px;font-size:8px}
+table.tt th.asc .car,table.tt th.desc .car{opacity:1;color:var(--cy)}
+table.tt th.desc .car{display:inline-block;transform:rotate(180deg)}
+table.tt td{padding:10px 13px;border-bottom:1px solid rgba(192,138,62,.1);color:var(--dim);vertical-align:middle}
+table.tt tbody tr{transition:background .25s}
+table.tt tbody tr:hover td{background:rgba(95,227,214,.05)}
+table.tt tbody tr.sel td{background:rgba(192,138,62,.12)}
+table.tt tbody tr.flash td{background:rgba(232,181,103,.2)}
+td.svc{font-family:var(--mono);color:var(--brass-lt);font-size:13px;letter-spacing:.06em;white-space:nowrap}
+td.tm{font-family:var(--mono);color:var(--cream);font-size:14.5px;letter-spacing:.03em}
+td.dest{color:var(--cream);font-size:15px}
+td.dest small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+td.yr{font-family:var(--mono);color:var(--cy);white-space:nowrap}
+td.dur{font-family:var(--mono);color:var(--cream-2);white-space:nowrap}
+td.plat{font-family:var(--mono);color:var(--brass-lt);text-align:center;font-size:15px}
+.avail{display:flex;gap:5px}
+.pip{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;border:1px solid;padding:2px 5px;border-radius:2px;white-space:nowrap}
+.pip.s{color:#f0d9a0;border-color:rgba(240,217,160,.5)}
+.pip.f{color:#9fd2cf;border-color:rgba(159,210,207,.42)}
+.pip.g{color:#b7c2a5;border-color:rgba(183,194,165,.4)}
+.pip.zero{opacity:.32;text-decoration:line-through}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;padding:4px 9px;border:1px solid;border-radius:2px;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.ontime{color:#8fd9c9;border-color:rgba(143,217,201,.42)}
+.chip.boarding{color:var(--cy);border-color:rgba(95,227,214,.6);background:rgba(95,227,214,.09)}
+.chip.boarding::before{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(95,227,214,.5)}50%{opacity:.35;box-shadow:0 0 0 4px rgba(95,227,214,0)}}
+.chip.delayed{color:var(--amber);border-color:rgba(232,181,103,.5)}
+.chip.cancelled{color:var(--red);border-color:rgba(217,123,123,.5);background:rgba(92,32,39,.35)}
+.linepip{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.resbtn{background:transparent;border:1px solid rgba(192,138,62,.5);color:var(--brass);cursor:pointer;
+  font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;padding:7px 11px;transition:background .25s,color .25s;white-space:nowrap}
+.resbtn:hover{background:rgba(192,138,62,.22);color:var(--brass-lt)}
+.resbtn[disabled]{opacity:.28;cursor:not-allowed}
+tr.sel .resbtn{background:var(--brass);color:#08191d;border-color:var(--brass)}
+
+/* ══ RESERVATION ══ */
+.res{padding:clamp(44px,6vw,84px) 0 0}
+.reshead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+.reshead h2{font-family:var(--disp);font-size:clamp(30px,4.4vw,58px);color:var(--cream)}
+.steps{display:flex;gap:0;flex-wrap:wrap;border:1px solid rgba(192,138,62,.3);margin-bottom:20px}
+.steps div{flex:1 1 150px;padding:11px 15px;border-left:1px solid rgba(192,138,62,.2);display:flex;gap:11px;align-items:center;opacity:.42;transition:opacity .4s,background .4s}
+.steps div:first-child{border-left:0}
+.steps div.act{opacity:1;background:rgba(192,138,62,.1)}
+.steps b{font-family:var(--mono);font-size:10px;color:var(--brass);border:1px solid var(--brass);width:22px;height:22px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%}
+.steps span{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.steps div.act span{color:var(--cream)}
+.resgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:1060px){.resgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr)}}
+.panel{min-width:0;border:1px solid rgba(192,138,62,.3);background:linear-gradient(180deg,rgba(18,58,69,.5),rgba(6,20,24,.72));padding:20px}
+.panel h3{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:14px;
+  padding-bottom:10px;border-bottom:1px solid rgba(192,138,62,.24)}
+.empty{color:var(--dim-2);font-size:14.5px;padding:36px 0;text-align:center;font-family:var(--mono);letter-spacing:.1em;font-size:11.5px;text-transform:uppercase}
+.classpick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.classpick button{flex:1 1 120px;background:transparent;border:1px solid rgba(192,138,62,.34);color:var(--dim);cursor:pointer;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;padding:9px 6px;transition:all .25s}
+.classpick button:hover{color:var(--cream);border-color:rgba(240,217,160,.6)}
+.classpick button.on{background:linear-gradient(180deg,rgba(192,138,62,.36),rgba(192,138,62,.12));color:#fff4dd;border-color:var(--brass)}
+.planscroll{min-width:0;overflow-x:auto}
+.plan{width:100%;height:auto}
+.seat{cursor:pointer}
+.seat rect{transition:fill .2s,stroke .2s}
+.seat:hover rect.sq{fill:#2a6b6b}
+.seat.occ{cursor:not-allowed}
+.seat.occ rect.sq{fill:#3a2126;stroke:#6d3038}
+.seat.occ:hover rect.sq{fill:#3a2126}
+.seat.pick rect.sq{fill:#5fe3d6;stroke:#f0d9a0}
+.seat.pick text{fill:#062024}
+.planlegend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim-2)}
+.planlegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+
+/* summary + ticket */
+.sum dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;margin:0;font-family:var(--mono);font-size:11.5px}
+.sum dt{color:var(--dim-2);letter-spacing:.04em}
+.sum dd{margin:0;text-align:right;color:var(--cream-2)}
+.sum dd.inc{color:var(--cy-d);font-style:italic}
+.sum dt.tot,.sum dd.tot{border-top:1px solid rgba(192,138,62,.34);margin-top:8px;padding-top:10px}
+.sum dd.tot{color:var(--brass-lt);font-size:17px}
+.confirm{width:100%;margin-top:16px;cursor:pointer;border:1px solid var(--brass);
+  background:linear-gradient(180deg,rgba(192,138,62,.34),rgba(192,138,62,.12));color:#fff4dd;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;padding:13px;transition:background .3s,box-shadow .3s}
+.confirm:hover{background:linear-gradient(180deg,rgba(240,217,160,.5),rgba(192,138,62,.24));box-shadow:0 0 26px -8px rgba(240,217,160,.6)}
+.confirm[disabled]{opacity:.3;cursor:not-allowed;box-shadow:none}
+
+.ticket{margin-top:20px;position:relative;opacity:0;transform:translateY(14px) rotate(-.4deg);transition:opacity .6s,transform .6s}
+.ticket.on{opacity:1;transform:rotate(-.4deg)}
+.stub{min-width:0;background:linear-gradient(155deg,#f6efdd,#e6d9ba 60%,#dfd0ac);color:#20323a;border-radius:2px;
+  box-shadow:0 24px 46px -26px #000,0 0 0 1px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.stub .deco{position:absolute;inset:0;pointer-events:none}
+.stubtop{padding:18px 20px 14px;position:relative;z-index:2}
+.stubtop .co{font-family:var(--deco);font-size:12px;letter-spacing:.24em;color:#7d5520}
+.stubtop .dst{font-family:var(--disp);font-size:clamp(24px,3.4vw,36px);line-height:1;margin:8px 0 3px;color:#132a31}
+.stubtop .yr{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:#5c2027}
+.stubgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;position:relative}
+.stubgrid div em{font-style:normal;display:block;font-family:var(--mono);font-size:7.5px;letter-spacing:.2em;text-transform:uppercase;color:#7d6a4a}
+.stubgrid div b{display:block;font-family:var(--mono);font-size:13px;color:#1b3038;font-weight:500;margin-top:3px}
+.perf{position:relative;z-index:2;height:0;border-top:2px dashed rgba(32,50,58,.42);margin:4px 12px}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--mid-d)}
+.perf::before{left:-22px}
+.perf::after{right:-22px}
+.stubbot{position:relative;z-index:2;padding:14px 20px 18px;display:flex;justify-content:space-between;gap:14px;align-items:flex-end}
+.stubbot .ref em{font-style:normal;display:block;font-family:var(--mono);font-size:7.5px;letter-spacing:.2em;text-transform:uppercase;color:#7d6a4a}
+.stubbot .ref b{display:block;font-family:var(--mono);font-size:16px;letter-spacing:.14em;color:#5c2027}
+.barcode{display:flex;gap:1.5px;align-items:flex-end;height:34px}
+.barcode i{display:block;width:2px;background:#20323a}
+.printnote{margin-top:10px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim-2);text-align:center}
+
+/* notes strip */
+.notes{padding:clamp(46px,7vw,90px) 0 0}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:rgba(192,138,62,.22);border:1px solid rgba(192,138,62,.22)}
+.ncell{background:linear-gradient(180deg,#0a2029,#061418);padding:24px 22px}
+.ncell b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--brass);margin-bottom:10px}
+.ncell p{font-size:14px;color:var(--dim)}
+
+@media(max-width:640px){
+  .stubgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Meridian Chronorail — home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#7d5520"/></linearGradient></defs>
+      <path d="M20 1.6 36.4 11v18L20 38.4 3.6 29V11z" fill="none" stroke="url(#bg1)" stroke-width="1.5"/>
+      <g stroke="url(#bg1)" stroke-width=".8" opacity=".65"><path d="M20 5v30M7.5 12.5 32.5 27.5M32.5 12.5 7.5 27.5"/></g>
+      <path d="M12.5 26V14l7.5 8 7.5-8v12" fill="none" stroke="#f0d9a0" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="1.6" fill="#5fe3d6"/>
+    </svg>
+    <span class="bt"><b>MERIDIAN</b><i>CHRONORAIL</i></span>
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="./index.html">Concourse</a>
+    <a href="./routes.html">Network</a>
+    <a href="./timetable.html" class="on" aria-current="page">Timetable</a>
+    <a href="./carriages.html">Rolling Stock</a>
+    <a href="./regulations.html">Regulations</a>
+  </nav>
+  <div class="navclock"><span id="navClock">00:00:00</span><em>Meridian Standard</em></div>
+</header>
+
+<main id="main">
+
+<section class="tthead">
+  <div class="wrap ttbar">
+    <div>
+      <p class="eyebrow">Public Timetable · Table 1</p>
+      <h1>Departures from <span>Present Terminus</span></h1>
+    </div>
+    <div class="origin">
+      <em>Board issued</em>
+      <b id="issueDate">—</b>
+      <i id="issueTime">— MST</i>
+    </div>
+  </div>
+</section>
+
+<div class="toolbar">
+  <div class="wrap tools">
+    <div class="tabs" role="tablist" aria-label="Service day">
+      <button role="tab" id="tabToday" aria-selected="true" data-day="0">Today</button>
+      <button role="tab" id="tabTomorrow" aria-selected="false" data-day="1">Tomorrow</button>
+    </div>
+    <div class="field">
+      <label for="fLine">Line</label>
+      <select id="fLine">
+        <option value="">All lines</option>
+        <option value="AL">Antiquity</option>
+        <option value="MT">Meridian Trunk</option>
+        <option value="HS">Heian Spur</option>
+        <option value="BE">Belle Époque</option>
+        <option value="DF">Deep Future</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fClass">Class</label>
+      <select id="fClass">
+        <option value="">Any class</option>
+        <option value="S">Meridian Salon</option>
+        <option value="F">Chronometric First</option>
+        <option value="G">Steerage</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fQ">Find</label>
+      <input id="fQ" type="search" placeholder="destination or service" size="18">
+    </div>
+    <p class="count"><b id="cShown">0</b> of <span id="cTotal">0</span> services</p>
+  </div>
+</div>
+
+<section class="ttwrap wrap" aria-labelledby="ttH">
+  <h2 id="ttH" class="sr" style="position:absolute;left:-9999px">Departure listings</h2>
+  <div class="tscroll">
+    <table class="tt">
+      <caption>Scheduled chronorail departures with service number, times, destination year, duration, class availability, platform and status.</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="sortable" data-k="svc">Service <span class="car">▲</span></th>
+          <th scope="col" class="sortable" data-k="dep">Departs <span class="car">▲</span></th>
+          <th scope="col" class="sortable" data-k="arr">Arrives <span class="car">▲</span></th>
+          <th scope="col" class="sortable" data-k="dest">Destination <span class="car">▲</span></th>
+          <th scope="col" class="sortable" data-k="year">Target year <span class="car">▲</span></th>
+          <th scope="col" class="sortable" data-k="dur">Duration <span class="car">▲</span></th>
+          <th scope="col">Availability</th>
+          <th scope="col" class="sortable" data-k="plat">Plat <span class="car">▲</span></th>
+          <th scope="col" class="sortable" data-k="stat">Status <span class="car">▲</span></th>
+          <th scope="col"><span class="sr" style="position:absolute;left:-9999px">Reserve</span></th>
+        </tr>
+      </thead>
+      <tbody id="ttBody"></tbody>
+    </table>
+  </div>
+  <p aria-live="polite" style="position:absolute;left:-9999px" id="ttLive"></p>
+</section>
+
+<!-- ══════════ RESERVATION ══════════ -->
+<section class="res wrap" aria-labelledby="resH">
+  <div class="reshead reveal">
+    <div>
+      <p class="eyebrow">Booking Office</p>
+      <h2 id="resH">Reserve a Seat</h2>
+    </div>
+    <p style="max-width:46ch;color:var(--dim);font-size:14px">Reservations are held in the carriage ledger for the duration of your visit only. Occupied berths are shown in oxblood; the Company does not disclose who is sitting in them.</p>
+  </div>
+
+  <div class="steps reveal" id="steps">
+    <div class="act" data-s="1"><b>1</b><span>Choose a service</span></div>
+    <div data-s="2"><b>2</b><span>Choose a class</span></div>
+    <div data-s="3"><b>3</b><span>Choose a seat</span></div>
+    <div data-s="4"><b>4</b><span>Issue ticket</span></div>
+  </div>
+
+  <div class="resgrid">
+    <div class="panel reveal">
+      <h3 id="planTitle">Carriage Plan — no service selected</h3>
+      <div id="planArea">
+        <p class="empty">Select a service above to open its carriage ledger</p>
+      </div>
+    </div>
+
+    <div class="panel sum reveal">
+      <h3>Fare Breakdown</h3>
+      <div id="sumArea">
+        <p class="empty">No reservation in progress</p>
+      </div>
+      <div class="ticket" id="ticket" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ NOTES ══════════ -->
+<section class="notes wrap">
+  <div class="ngrid reveal">
+    <div class="ncell"><b>Reading the Table</b><p>Arrival times are given in Meridian Standard, not local. Local arrival is printed on your ticket stub and differs by anything up to five thousand years.</p></div>
+    <div class="ncell"><b>Duration</b><p>Duration is displacement time aboard, not elapsed time at destination. A four-hour crossing to 1889 lands you a fortnight before the Exposition opens.</p></div>
+    <div class="ncell"><b>Availability Codes</b><p>S — Meridian Salon. F — Chronometric First. G — Steerage Passage. Struck-through figures indicate the class is sold out on that service.</p></div>
+    <div class="ncell"><b>Delays</b><p>A delayed chronorail is not late. It is arriving at a slightly different moment than intended, which is a different and much more expensive problem.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="footband" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <div class="diamondrule" aria-hidden="true">◆<i></i></div>
+        <p style="font-family:var(--deco);font-size:15px;letter-spacing:.1em;color:var(--brass-lt);margin-bottom:10px">MERIDIAN CHRONORAIL</p>
+        <p style="font-size:13.5px;color:var(--dim-2);max-width:26ch">Present Terminus, Platform Vault 9. Chartered under the Temporal Transit Act, Meridian Standard 1913.</p>
+      </div>
+      <div><h4>Travel</h4><ul>
+        <li><a href="./timetable.html">Departures &amp; reservations</a></li>
+        <li><a href="./routes.html">Network map</a></li>
+        <li><a href="./carriages.html">Rolling stock</a></li>
+        <li><a href="./regulations.html">Causality calculator</a></li>
+      </ul></div>
+      <div><h4>Compliance</h4><ul>
+        <li><a href="./regulations.html">Temporal Transit Act</a></li>
+        <li><a href="./regulations.html">Prohibited items</a></li>
+        <li><a href="./regulations.html">Passenger conduct code</a></li>
+        <li><a href="./regulations.html">Paradox insurance</a></li>
+      </ul></div>
+      <div><h4>Booking Office</h4><ul>
+        <li>Concourse North, Bay 4</li><li>Open 05:30 – 01:00 MST</li><li>Telegraphic: MERIDIAN·9</li><li>Chrono-line 4 (all eras)</li>
+      </ul></div>
+    </div>
+    <div class="fine">
+      <span>© Meridian Chronorail Company</span><span>Fares in Chronal Standard ⧗</span>
+      <span>Causal integrity audited quarterly</span><span>Do not step onto the timeline</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(function(el,i){el.style.transitionDelay=(i%3*70)+'ms';io.observe(el);});
+function two(n){return n<10?'0'+n:''+n;}
+var nc=document.getElementById('navClock');
+function clk(){var d=new Date();nc.textContent=two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());
+  document.getElementById('issueTime').textContent=two(d.getHours())+':'+two(d.getMinutes())+' MST';}
+clk(); setInterval(clk,1000);
+(function(){
+  var d=new Date(), M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('issueDate').textContent=d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear();
+})();
+
+/* ══════════ DATA ══════════ */
+var LC={AL:'#a3434f',MT:'#c08a3e',HS:'#7fae94',BE:'#e0a07a',DF:'#5fe3d6'};
+var LN={AL:'Antiquity',MT:'Meridian Trunk',HS:'Heian Spur',BE:'Belle Époque',DF:'Deep Future'};
+var CLASSES={
+  S:{n:'Meridian Salon',   base:2400, k:14.0, rows:7,  cols:['A','B','','C'],      car:'Observation Salon'},
+  F:{n:'Chronometric First',base:1150, k:7.0,  rows:11, cols:['A','B','','C','D'],  car:'Chronometric Sleeper'},
+  G:{n:'Steerage Passage', base:310,  k:2.2,  rows:14, cols:['A','B','','C','D'],  car:'Steerage Compartment'}
+};
+
+var SERVICES=[
+ {svc:'MC009',dep:'05:40',dur:214,dest:'Uruk Junction',      year:-2870,line:'AL',plat:2, era:'Third Dynasty of Ur',   grade:'D'},
+ {svc:'MC101',dep:'06:12',dur:126,dest:'Alexandria Interchange',year:-48,line:'MT',plat:3, era:'Ptolemaic Twilight',  grade:'B'},
+ {svc:'MC021',dep:'06:35',dur:178,dest:'Thebes Necropolis',  year:-1290,line:'AL',plat:2, era:'Nineteenth Dynasty',   grade:'C'},
+ {svc:'MC118',dep:'07:40',dur:64, dest:'Paris Exposition',   year:1889, line:'BE',plat:1, era:'Belle Époque',         grade:'A'},
+ {svc:'MC142',dep:'07:58',dur:66, dest:'Vienna Ringstrasse', year:1873, line:'BE',plat:4, era:'Gründerzeit',          grade:'A'},
+ {svc:'MC204',dep:'08:05',dur:58, dest:'Shanghai Bund',      year:1927, line:'BE',plat:7, era:'Nanjing Decade',       grade:'B'},
+ {svc:'MC055',dep:'08:30',dur:112,dest:'Florence Ponte',     year:1489, line:'MT',plat:5, era:'High Renaissance',     grade:'C'},
+ {svc:'MC163',dep:'08:52',dur:96, dest:'Edo Sumida',         year:1615, line:'HS',plat:8, era:'Early Tokugawa',       grade:'B'},
+ {svc:'MC311',dep:'09:22',dur:88, dest:'Ceres Grand Central',year:2340, line:'DF',plat:11,era:'Belt Concordat',       grade:'B'},
+ {svc:'MC276',dep:'09:45',dur:56, dest:'Manhattan Vertical', year:1931, line:'BE',plat:6, era:'Depression Deco',      grade:'A'},
+ {svc:'MC088',dep:'10:14',dur:124,dest:'Samarkand Waypoint', year:1004, line:'MT',plat:3, era:'Karakhanid Ascendancy',grade:'B'},
+ {svc:'MC298',dep:'10:40',dur:44, dest:'Reykjavík Thermal',  year:2088, line:'DF',plat:10,era:'Second Thermal Age',   grade:'A'},
+ {svc:'MC037',dep:'11:05',dur:168,dest:'Athens Agora',       year:-430, line:'AL',plat:2, era:'Classical Attica',     grade:'C'},
+ {svc:'MC330',dep:'11:32',dur:60, dest:'Lagrange Halt',      year:2145, line:'DF',plat:9, era:'Orbital Expansion',    grade:'B'},
+ {svc:'MC119',dep:'12:18',dur:64, dest:'Paris Exposition',   year:1889, line:'BE',plat:1, era:'Belle Époque',         grade:'A'},
+ {svc:'MC072',dep:'12:44',dur:118,dest:'Constantinople Exchange',year:537,line:'MT',plat:5,era:'Justinianic Byzantium',grade:'B'},
+ {svc:'MC186',dep:'13:10',dur:104,dest:'Kyoto Heian',        year:1017, line:'HS',plat:8, era:'Mid-Heian Court',      grade:'B'},
+ {svc:'MC402',dep:'13:50',dur:98, dest:'Oort Terminus',      year:2398, line:'DF',plat:12,era:'Outer Survey',         grade:'C'},
+ {svc:'MC205',dep:'14:26',dur:58, dest:'Shanghai Bund',      year:1927, line:'BE',plat:7, era:'Nanjing Decade',       grade:'B'},
+ {svc:'MC014',dep:'15:02',dur:196,dest:'Nineveh Sidings',    year:-2100,line:'AL',plat:2, era:'Old Assyrian Period',  grade:'D'},
+ {svc:'MC061',dep:'15:44',dur:86, dest:'Versailles Parterre',year:1682, line:'MT',plat:4, era:'Grand Siècle',         grade:'B'},
+ {svc:'MC312',dep:'16:20',dur:88, dest:'Ceres Grand Central',year:2340, line:'DF',plat:11,era:'Belt Concordat',       grade:'B'},
+ {svc:'MC048',dep:'17:08',dur:186,dest:'Knossos Halt',       year:-1620,line:'AL',plat:2, era:'Late Minoan I',        grade:'E'},
+ {svc:'MC143',dep:'17:46',dur:66, dest:'Vienna Ringstrasse', year:1873, line:'BE',plat:4, era:'Gründerzeit',          grade:'A'},
+ {svc:'MC120',dep:'18:30',dur:64, dest:'Paris Exposition',   year:1889, line:'BE',plat:1, era:'Belle Époque',         grade:'A'},
+ {svc:'MC299',dep:'19:12',dur:44, dest:'Reykjavík Thermal',  year:2088, line:'DF',plat:10,era:'Second Thermal Age',   grade:'A'},
+ {svc:'MC056',dep:'20:04',dur:112,dest:'Florence Ponte',     year:1489, line:'MT',plat:5, era:'High Renaissance',     grade:'C'},
+ {svc:'MC277',dep:'21:15',dur:56, dest:'Manhattan Vertical', year:1931, line:'BE',plat:6, era:'Depression Deco',      grade:'A'}
+];
+
+/* deterministic pseudo-random from a string seed */
+function hash(str){ var h=2166136261; for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=(h*16777619)>>>0; } return h; }
+function nxt(x){ return (Math.imul(x,1664525)+1013904223)>>>0; }
+function bits(x){ return (x>>>13)^(x>>>7); }
+function rnd(seed){ return (bits(nxt(seed))%100000)/100000; }
+
+var STATUSES=['ontime','ontime','ontime','boarding','delayed'];
+function initRun(day){
+  return SERVICES.map(function(s,i){
+    var o={}; for(var k in s) o[k]=s[k];
+    o.day=day;
+    o.id=s.svc+'-'+day;
+    var seed=hash(o.id);
+    /* tomorrow shifts a couple of times & platforms */
+    if(day===1){
+      var mins=toMin(s.dep)+((seed%7)-3)*5;
+      o.dep=fromMin((mins+1440)%1440);
+      o.plat=1+((s.plat+ (seed%4))%12);
+    }
+    o.arr=fromMin((toMin(o.dep)+o.dur)%1440);
+    var r=rnd(seed);
+    o.stat= (seed%37===0)?'cancelled':STATUSES[bits(seed)%STATUSES.length];
+    if(day===1 && o.stat==='boarding') o.stat='ontime';
+    o.delay = o.stat==='delayed' ? (5+seed%40) : 0;
+    /* availability */
+    var capS=CLASSES.S.rows*3, capF=CLASSES.F.rows*4, capG=CLASSES.G.rows*4;
+    o.avail={
+      S: o.stat==='cancelled'?0:Math.max(0, Math.round(capS*(0.10+rnd(seed+11)*0.6))),
+      F: o.stat==='cancelled'?0:Math.max(0, Math.round(capF*(0.05+rnd(seed+29)*0.55))),
+      G: o.stat==='cancelled'?0:Math.max(0, Math.round(capG*(0.02+rnd(seed+53)*0.72)))
+    };
+    if(seed%11===0) o.avail.S=0;
+    if(seed%17===0) o.avail.F=0;
+    return o;
+  });
+}
+function toMin(t){ var p=t.split(':'); return (+p[0])*60+(+p[1]); }
+function fromMin(m){ return two(Math.floor(m/60))+':'+two(m%60); }
+function hhmm(m){ var h=Math.floor(m/60); return (h?h+'h ':'')+two(m%60)+'m'; }
+function yearLbl(y){ return y<0? Math.abs(y)+' BCE' : y+' CE'; }
+function money(n){ return n.toLocaleString('en-US')+' ⧗'; }
+
+var RUNS={0:initRun(0),1:initRun(1)};
+var day=0, sortK='dep', sortDir=1;
+var STATLBL={ontime:'On Time',boarding:'Boarding',delayed:'Delayed',cancelled:'Cancelled'};
+
+/* ══════════ TABLE RENDER ══════════ */
+var tbody=document.getElementById('ttBody');
+var fLine=document.getElementById('fLine'), fClass=document.getElementById('fClass'), fQ=document.getElementById('fQ');
+var selectedId=null;
+
+function visible(){
+  var L=fLine.value, C=fClass.value, q=fQ.value.trim().toLowerCase();
+  return RUNS[day].filter(function(s){
+    if(L && s.line!==L) return false;
+    if(C && !s.avail[C]) return false;
+    if(q && (s.dest.toLowerCase().indexOf(q)===-1 && s.svc.toLowerCase().indexOf(q)===-1 && s.era.toLowerCase().indexOf(q)===-1)) return false;
+    return true;
+  }).sort(function(a,b){
+    var av,bv;
+    switch(sortK){
+      case 'svc': av=a.svc; bv=b.svc; break;
+      case 'dep': av=toMin(a.dep); bv=toMin(b.dep); break;
+      case 'arr': av=toMin(a.arr); bv=toMin(b.arr); break;
+      case 'dest':av=a.dest; bv=b.dest; break;
+      case 'year':av=a.year; bv=b.year; break;
+      case 'dur': av=a.dur; bv=b.dur; break;
+      case 'plat':av=a.plat; bv=b.plat; break;
+      case 'stat':av=STATLBL[a.stat]; bv=STATLBL[b.stat]; break;
+      default: av=0; bv=0;
+    }
+    if(av<bv) return -1*sortDir; if(av>bv) return 1*sortDir; return 0;
+  });
+}
+function pipHTML(c,n){ return '<span class="pip '+c.toLowerCase()+(n?'':' zero')+'">'+c+' '+n+'</span>'; }
+
+function render(){
+  var list=visible();
+  tbody.innerHTML='';
+  list.forEach(function(s){
+    var tr=document.createElement('tr');
+    tr.dataset.id=s.id;
+    if(s.id===selectedId) tr.classList.add('sel');
+    tr.innerHTML=
+      '<td class="svc"><span class="linepip" style="background:'+LC[s.line]+'"></span>'+s.svc+'</td>'+
+      '<td class="tm">'+s.dep+(s.delay?'<small style="display:block;color:var(--amber);font-size:9px;letter-spacing:.1em">+'+s.delay+' MIN</small>':'')+'</td>'+
+      '<td class="tm">'+s.arr+'</td>'+
+      '<td class="dest">'+s.dest+'<small style="color:'+LC[s.line]+'">'+LN[s.line]+' · '+s.era+'</small></td>'+
+      '<td class="yr">'+yearLbl(s.year)+'</td>'+
+      '<td class="dur">'+hhmm(s.dur)+'</td>'+
+      '<td><span class="avail">'+pipHTML('S',s.avail.S)+pipHTML('F',s.avail.F)+pipHTML('G',s.avail.G)+'</span></td>'+
+      '<td class="plat">'+s.plat+'</td>'+
+      '<td><span class="chip '+s.stat+'">'+STATLBL[s.stat]+'</span></td>'+
+      '<td><button class="resbtn" type="button"'+(s.stat==='cancelled'?' disabled':'')+'>'+(s.id===selectedId?'Selected':'Reserve')+'</button></td>';
+    if(s.stat!=='cancelled'){
+      tr.querySelector('.resbtn').addEventListener('click',function(e){ e.stopPropagation(); choose(s); });
+      tr.addEventListener('click',function(){ choose(s); });
+      tr.style.cursor='pointer';
+    }
+    tbody.appendChild(tr);
+  });
+  document.getElementById('cShown').textContent=list.length;
+  document.getElementById('cTotal').textContent=RUNS[day].length;
+}
+
+/* header sorting */
+document.querySelectorAll('th.sortable').forEach(function(th){
+  th.addEventListener('click',function(){
+    var k=th.dataset.k;
+    if(sortK===k) sortDir*=-1; else { sortK=k; sortDir=1; }
+    document.querySelectorAll('th.sortable').forEach(function(o){ o.classList.remove('asc','desc'); });
+    th.classList.add(sortDir>0?'asc':'desc');
+    render();
+  });
+  th.tabIndex=0;
+  th.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+});
+document.querySelector('th[data-k="dep"]').classList.add('asc');
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button').forEach(function(o){ o.setAttribute('aria-selected','false'); });
+    b.setAttribute('aria-selected','true');
+    day=+b.dataset.day; selectedId=null; resetBooking(); render();
+  });
+});
+[fLine,fClass,fQ].forEach(function(el){ el.addEventListener('input',render); el.addEventListener('change',render); });
+
+/* live status drift */
+setInterval(function(){
+  var run=RUNS[day];
+  var s=run[Math.floor(Math.random()*run.length)];
+  if(s.stat==='cancelled') return;
+  var pool=['ontime','ontime','boarding','delayed'];
+  var nu=pool[Math.floor(Math.random()*pool.length)];
+  if(nu===s.stat) return;
+  s.stat=nu; s.delay = nu==='delayed'? 5+Math.floor(Math.random()*40) : 0;
+  render();
+  var tr=tbody.querySelector('tr[data-id="'+s.id+'"]');
+  if(tr){ tr.classList.add('flash'); setTimeout(function(){ tr.classList.remove('flash'); },900); }
+  document.getElementById('ttLive').textContent='Service '+s.svc+' to '+s.dest+' is now '+STATLBL[nu]+'.';
+},5200);
+
+/* ══════════ BOOKING ══════════ */
+var current=null, curClass=null, curSeat=null, occupied={};
+var planArea=document.getElementById('planArea'), planTitle=document.getElementById('planTitle'),
+    sumArea=document.getElementById('sumArea'), ticket=document.getElementById('ticket');
+
+function step(n){
+  document.querySelectorAll('#steps div').forEach(function(d){ d.classList.toggle('act', +d.dataset.s<=n); });
+}
+function resetBooking(){
+  current=null;curClass=null;curSeat=null;
+  planTitle.textContent='Carriage Plan — no service selected';
+  planArea.innerHTML='<p class="empty">Select a service above to open its carriage ledger</p>';
+  sumArea.innerHTML='<p class="empty">No reservation in progress</p>';
+  ticket.classList.remove('on'); ticket.innerHTML='';
+  step(1);
+}
+function choose(s){
+  selectedId=s.id; current=s; curSeat=null; ticket.classList.remove('on'); ticket.innerHTML='';
+  curClass = s.avail.S? 'S' : (s.avail.F? 'F' : (s.avail.G? 'G':null));
+  render();
+  if(!curClass){
+    planTitle.textContent='Carriage Plan — '+s.svc+' fully reserved';
+    planArea.innerHTML='<p class="empty">Every berth on this service is taken. Try another departure.</p>';
+    sumArea.innerHTML='<p class="empty">No reservation in progress</p>';
+    step(2); return;
+  }
+  buildPlan(); buildSummary(); step(2);
+  document.querySelector('.res').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+}
+
+/* seat map generation */
+function seatList(cls){
+  var C=CLASSES[cls], out=[];
+  for(var r=1;r<=C.rows;r++){
+    C.cols.forEach(function(c){ if(c) out.push(r+c); });
+  }
+  return out;
+}
+function occupancy(){
+  var key=current.id+curClass, seed=hash(key), seats=seatList(curClass), occ={};
+  var cap=seats.length, free=Math.min(cap, current.avail[curClass]||0);
+  var taken=cap-free;
+  var i=0,n=0,s2=seed;
+  while(n<taken && i<cap*8){
+    s2=nxt(s2);
+    var idx=bits(s2)%cap;
+    if(!occ[seats[idx]]){ occ[seats[idx]]=1; n++; }
+    i++;
+  }
+  return occ;
+}
+function buildPlan(){
+  if(!current){ return; }
+  var C=CLASSES[curClass];
+  occupied=occupancy();
+  planTitle.textContent='Carriage Plan — '+current.svc+' · '+C.car;
+
+  var picker='<div class="classpick">';
+  ['S','F','G'].forEach(function(k){
+    var n=current.avail[k];
+    picker+='<button type="button" data-c="'+k+'"'+(k===curClass?' class="on"':'')+(n?'':' disabled style="opacity:.28;cursor:not-allowed"')+'>'+
+      CLASSES[k].n+'<br><span style="opacity:.7">'+(n? n+' free':'sold out')+'</span></button>';
+  });
+  picker+='</div>';
+
+  /* geometry */
+  var padL=86, padR=54, seatW=34, gapX=10, rowGap=7, seatH=26, aisleH=18;
+  var lanes=C.cols.length;
+  var W=padL+padR+C.rows*(seatW+gapX);
+  var H=64+lanes*(seatH+rowGap)+30;
+  var svg='<div class="planscroll"><svg class="plan" style="min-width:'+W+'px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Seating plan of the '+C.car+', seats shown as numbered squares; oxblood squares are occupied.">';
+  svg+='<defs><linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset="1" stop-color="#8a5f26"/></linearGradient>'+
+       '<pattern id="marq" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#0a2129"/>'+
+       '<path d="M0 7h14M7 0v14" stroke="rgba(192,138,62,.16)" stroke-width=".7"/><path d="M0 0l14 14M14 0L0 14" stroke="rgba(192,138,62,.09)" stroke-width=".6"/></pattern></defs>';
+  /* carriage shell */
+  svg+='<rect x="8" y="10" width="'+(W-16)+'" height="'+(H-20)+'" rx="26" fill="url(#marq)" stroke="url(#pb)" stroke-width="2"/>';
+  svg+='<rect x="16" y="18" width="'+(W-32)+'" height="'+(H-36)+'" rx="20" fill="none" stroke="rgba(192,138,62,.22)" stroke-width="1"/>';
+  /* end vestibules */
+  svg+='<path d="M16 '+(H/2-24)+'v48" stroke="url(#pb)" stroke-width="1.4"/>';
+  svg+='<path d="M'+(W-16)+' '+(H/2-24)+'v48" stroke="url(#pb)" stroke-width="1.4"/>';
+  svg+='<text x="30" y="'+(H/2)+'" font-family="\'IBM Plex Mono\',monospace" font-size="8.5" fill="#7d9aa1" letter-spacing="2" transform="rotate(-90 30 '+(H/2)+')" text-anchor="middle">VESTIBULE</text>';
+  svg+='<text x="'+(W-26)+'" y="'+(H/2)+'" font-family="\'IBM Plex Mono\',monospace" font-size="8.5" fill="#7d9aa1" letter-spacing="2" transform="rotate(-90 '+(W-26)+' '+(H/2)+')" text-anchor="middle">W.C. · GALLEY</text>';
+  /* direction of travel arrow */
+  svg+='<g opacity=".7"><path d="M'+(padL)+' 30h'+(C.rows*(seatW+gapX)-30)+'" stroke="#5fe3d6" stroke-width="1" stroke-dasharray="4 5"/>'+
+       '<path d="M'+(padL+C.rows*(seatW+gapX)-30)+' 25l10 5-10 5z" fill="#5fe3d6"/>'+
+       '<text x="'+padL+'" y="24" font-family="\'IBM Plex Mono\',monospace" font-size="8" fill="#5fe3d6" letter-spacing="2.2">DIRECTION OF DISPLACEMENT</text></g>';
+
+  var y0=48;
+  C.cols.forEach(function(c,li){
+    var y=y0+li*(seatH+rowGap);
+    if(!c){
+      svg+='<rect x="'+padL+'" y="'+y+'" width="'+(C.rows*(seatW+gapX)-gapX)+'" height="'+seatH+'" fill="rgba(95,227,214,.05)"/>';
+      svg+='<text x="'+(padL-10)+'" y="'+(y+17)+'" text-anchor="end" font-family="\'IBM Plex Mono\',monospace" font-size="8.5" fill="#4f7078" letter-spacing="1.6">AISLE</text>';
+      return;
+    }
+    svg+='<text x="'+(padL-10)+'" y="'+(y+18)+'" text-anchor="end" font-family="\'IBM Plex Mono\',monospace" font-size="11" fill="#c08a3e">'+c+'</text>';
+    for(var r=1;r<=C.rows;r++){
+      var id=r+c, x=padL+(r-1)*(seatW+gapX);
+      var isOcc=!!occupied[id];
+      svg+='<g class="seat'+(isOcc?' occ':'')+'" data-seat="'+id+'" tabindex="'+(isOcc?-1:0)+'" role="button" aria-label="Seat '+id+(isOcc?', occupied':', available')+'">'+
+        '<rect class="sq" x="'+x+'" y="'+y+'" width="'+seatW+'" height="'+seatH+'" rx="3" fill="#14434a" stroke="#2f7a80" stroke-width="1"/>'+
+        '<path d="M'+(x+3)+' '+(y+seatH-4)+'h'+(seatW-6)+'" stroke="rgba(240,217,160,.22)" stroke-width="1"/>'+
+        '<text x="'+(x+seatW/2)+'" y="'+(y+17)+'" text-anchor="middle" font-family="\'IBM Plex Mono\',monospace" font-size="10" fill="'+(isOcc?'#a8656d':'#d8ecea')+'">'+id+'</text>'+
+        '</g>';
+    }
+  });
+  /* row numbers along the top */
+  for(var r2=1;r2<=C.rows;r2++){
+    svg+='<text x="'+(padL+(r2-1)*(seatW+gapX)+seatW/2)+'" y="'+(y0-6)+'" text-anchor="middle" font-family="\'IBM Plex Mono\',monospace" font-size="8.5" fill="#5c7d85">'+r2+'</text>';
+  }
+  svg+='</svg></div>';
+
+  var legend='<div class="planlegend">'+
+    '<span><i style="background:#14434a;border:1px solid #2f7a80"></i>Available</span>'+
+    '<span><i style="background:#3a2126;border:1px solid #6d3038"></i>Occupied</span>'+
+    '<span><i style="background:#5fe3d6"></i>Your seat</span>'+
+    '<span>Window rows A &amp; '+C.cols[C.cols.length-1]+' · forward-facing supplement applies</span></div>';
+
+  planArea.innerHTML=picker+svg+legend;
+
+  planArea.querySelectorAll('.classpick button').forEach(function(b){
+    if(b.disabled) return;
+    b.addEventListener('click',function(){ curClass=b.dataset.c; curSeat=null; ticket.classList.remove('on'); ticket.innerHTML=''; buildPlan(); buildSummary(); step(3); });
+  });
+  planArea.querySelectorAll('.seat').forEach(function(g){
+    if(g.classList.contains('occ')) return;
+    function take(){
+      planArea.querySelectorAll('.seat').forEach(function(o){ o.classList.remove('pick'); });
+      g.classList.add('pick'); curSeat=g.dataset.seat; buildSummary(); step(4);
+    }
+    g.addEventListener('click',take);
+    g.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); take(); } });
+  });
+  if(curSeat){ var pick=planArea.querySelector('.seat[data-seat="'+curSeat+'"]'); if(pick) pick.classList.add('pick'); }
+}
+
+var GRADEF={A:.04,B:.07,C:.11,D:.16,E:.22};
+function fareOf(){
+  var C=CLASSES[curClass], dy=Math.abs(current.year-2026);
+  var base=C.base;
+  var disp=Math.round(Math.pow(dy,0.72)*C.k);
+  var levy=Math.round((base+disp)*GRADEF[current.grade]);
+  var lanes=C.cols.filter(function(x){return x;});
+  var winCols=[lanes[0],lanes[lanes.length-1]];
+  var seatSup = (curSeat && curClass!=='G' && winCols.indexOf(curSeat.slice(-1))>-1) ? 60 : 0;
+  var wardrobe = curClass==='S'?0:(curClass==='F'?140:210);
+  var dining   = curClass==='S'?0:(curClass==='F'?180:45);
+  var ins      = curClass==='S'?0:(curClass==='F'?95:40);
+  var total=base+disp+levy+seatSup+wardrobe+dining+ins;
+  return {base:base,disp:disp,levy:levy,seat:seatSup,wardrobe:wardrobe,dining:dining,ins:ins,total:total,dy:dy};
+}
+function buildSummary(){
+  if(!current){ sumArea.innerHTML='<p class="empty">No reservation in progress</p>'; return; }
+  var C=CLASSES[curClass], f=fareOf();
+  var inc='<dd class="inc">included</dd>';
+  sumArea.innerHTML=
+    '<dl>'+
+    '<dt>Service</dt><dd>'+current.svc+'</dd>'+
+    '<dt>Destination</dt><dd>'+current.dest+'</dd>'+
+    '<dt>Target year</dt><dd>'+yearLbl(current.year)+'</dd>'+
+    '<dt>Displacement</dt><dd>'+f.dy.toLocaleString('en-US')+' yr</dd>'+
+    '<dt>Class</dt><dd>'+C.n+'</dd>'+
+    '<dt>Seat</dt><dd>'+(curSeat||'— not chosen —')+'</dd>'+
+    '<dt style="padding-top:8px;border-top:1px solid rgba(192,138,62,.2)">Class fare</dt><dd style="padding-top:8px;border-top:1px solid rgba(192,138,62,.2)">'+money(f.base)+'</dd>'+
+    '<dt>Displacement charge</dt><dd>'+money(f.disp)+'</dd>'+
+    '<dt>Causality levy (Grade '+current.grade+')</dt><dd>'+money(f.levy)+'</dd>'+
+    '<dt>Window supplement</dt><dd>'+(f.seat?money(f.seat):'—')+'</dd>'+
+    '<dt>Wardrobe fitting</dt>'+(f.wardrobe?'<dd>'+money(f.wardrobe)+'</dd>':inc)+
+    '<dt>Dining, L’Éphémère</dt>'+(f.dining?'<dd>'+money(f.dining)+'</dd>':inc)+
+    '<dt>Chronal insurance</dt>'+(f.ins?'<dd>'+money(f.ins)+'</dd>':inc)+
+    '<dt class="tot">Total payable</dt><dd class="tot">'+money(f.total)+'</dd>'+
+    '</dl>'+
+    '<button class="confirm" id="confirmBtn" type="button"'+(curSeat?'':' disabled')+'>'+(curSeat?'Issue ticket':'Choose a seat first')+'</button>';
+  var cb=document.getElementById('confirmBtn');
+  if(cb) cb.addEventListener('click',issue);
+}
+
+var REFCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function issue(){
+  var f=fareOf(), C=CLASSES[curClass];
+  var seed=hash(current.id+curClass+curSeat), ref='';
+  for(var i=0;i<4;i++){ seed=nxt(seed); ref+=REFCH[bits(seed)%REFCH.length]; }
+  var refFull='MC·'+(current.year<0?'B'+Math.abs(current.year):current.year)+'·'+ref;
+  var bars=''; var bseed=hash(refFull);
+  for(var b=0;b<46;b++){ bseed=nxt(bseed); var v=bits(bseed); bars+='<i style="height:'+(12+v%22)+'px;width:'+(1+((v>>>5)%3))+'px"></i>'; }
+
+  ticket.innerHTML=
+   '<div class="stub">'+
+     '<svg class="deco" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">'+
+       '<rect x="5" y="5" width="390" height="250" fill="none" stroke="#7d5520" stroke-width="1.4"/>'+
+       '<rect x="11" y="11" width="378" height="238" fill="none" stroke="#c08a3e" stroke-width=".6"/>'+
+       '<path d="M5 5l24 24M395 5l-24 24M5 255l24-24M395 255l-24-24" stroke="#7d5520" stroke-width="1.2"/>'+
+       '<g stroke="#c08a3e" stroke-width=".7" opacity=".5">'+
+         '<path d="M18 22h30M18 27h22M18 32h14M382 22h-30M382 27h-22M382 32h-14"/>'+
+         '<path d="M18 238h30M18 233h22M382 238h-30M382 233h-22"/></g>'+
+     '</svg>'+
+     '<div class="stubtop">'+
+       '<p class="co">MERIDIAN CHRONORAIL · FIRST DISPLACEMENT TICKET</p>'+
+       '<p class="dst">'+current.dest+'</p>'+
+       '<p class="yr">'+yearLbl(current.year)+' · '+current.era.toUpperCase()+'</p>'+
+       '<div class="stubgrid">'+
+         '<div><em>Service</em><b>'+current.svc+'</b></div>'+
+         '<div><em>Departs</em><b>'+current.dep+'</b></div>'+
+         '<div><em>Platform</em><b>'+current.plat+'</b></div>'+
+         '<div><em>Seat</em><b>'+curSeat+'</b></div>'+
+         '<div><em>Class</em><b style="font-size:11px">'+C.n+'</b></div>'+
+         '<div><em>Carriage</em><b style="font-size:11px">'+C.car+'</b></div>'+
+         '<div><em>Duration</em><b>'+hhmm(current.dur)+'</b></div>'+
+         '<div><em>Fare paid</em><b>'+money(f.total)+'</b></div>'+
+       '</div>'+
+     '</div>'+
+     '<div class="perf"></div>'+
+     '<div class="stubbot">'+
+       '<div class="ref"><em>Booking reference</em><b>'+refFull+'</b>'+
+         '<p style="font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:#7d6a4a;margin-top:6px;text-transform:uppercase">Valid for one displacement · non-transferable · retain for return</p></div>'+
+       '<div class="barcode" aria-hidden="true">'+bars+'</div>'+
+     '</div>'+
+   '</div>'+
+   '<p class="printnote">Present this stub at the gate · Clause 4.2 applies</p>';
+  ticket.classList.add('on');
+  document.getElementById('ttLive').textContent='Ticket issued, reference '+refFull+', seat '+curSeat+' on service '+current.svc+'.';
+  var cb=document.getElementById('confirmBtn');
+  if(cb){ cb.textContent='Ticket issued — '+refFull; cb.disabled=true; }
+}
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILES — TERMINA//OS v3.4 · Hadley Ridge Station</title>
+<meta name="description" content="TFS-2 volume browser. Four mounted volumes, 118 inodes, one sealed entry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b08; --bg2:#0b110c; --grn:#7dff9b; --grn-d:#3f8f5b; --grn-dd:#1e4530;
+  --amb:#ffb347; --red:#ff6b5e; --scan:rgba(0,0,0,.30);
+  --mono:"Share Tech Mono",ui-monospace,"Courier New",monospace;
+  --disp:"VT323","Share Tech Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--grn);
+  font-family:var(--mono);font-size:15px;line-height:1.42;
+  text-shadow:0 0 5px rgba(125,255,155,.42),0 0 14px rgba(125,255,155,.14);
+  overflow:hidden;
+}
+#scanlines{position:fixed;inset:0;z-index:9000;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, var(--scan) 3px, var(--scan) 4px)}
+#vig{position:fixed;inset:0;z-index:9001;pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(125,255,155,.05) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%);
+  animation:flicker 5.5s infinite steps(1)}
+@keyframes flicker{0%,97%{opacity:1}97.5%{opacity:.86}98%{opacity:1}98.6%{opacity:.9}99.2%{opacity:1}}
+a{color:var(--amb);text-decoration:none;border-bottom:1px dotted currentColor}
+a:hover{color:var(--bg);background:var(--amb);text-shadow:none}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--grn);color:var(--bg);text-shadow:none}
+.amb{color:var(--amb)}.red{color:var(--red)}.dim{color:var(--grn-d)}
+.blink{animation:bl 1.05s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+
+/* ---------- top rail (shared) ---------- */
+#rail{position:fixed;top:0;left:0;right:0;height:30px;z-index:500;
+  display:flex;align-items:center;gap:14px;padding:0 10px;
+  border-bottom:1px solid var(--grn-dd);background:linear-gradient(var(--bg2),#070a07);font-size:13px}
+#rail .os{color:var(--grn);letter-spacing:.06em}
+#rail .os b{color:var(--amb);font-weight:normal}
+#rail nav{display:flex;gap:2px;margin-left:auto}
+#rail nav a{border:1px solid transparent;padding:2px 9px;border-bottom:0;color:var(--grn-d);letter-spacing:.08em}
+#rail nav a:hover{color:var(--grn);background:none;border-color:var(--grn-dd)}
+#rail nav a[aria-current="page"]{color:var(--bg);background:var(--grn);text-shadow:none}
+@media(max-width:700px){#rail .sep{display:none}#rail nav a{padding:2px 6px;font-size:12px}}
+
+/* ---------- page frame ---------- */
+#wrap{position:absolute;top:30px;left:0;right:0;bottom:26px;display:flex;flex-direction:column;overflow:hidden}
+#toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 10px;
+  border-bottom:1px solid var(--grn-dd);background:#090d09;font-size:13px}
+#toolbar .lbl{color:var(--grn-d);letter-spacing:.08em}
+#filterwrap{display:flex;align-items:center;gap:6px;border:1px solid var(--grn-dd);padding:1px 7px}
+#filterwrap:focus-within{border-color:var(--grn)}
+#filter{background:none;border:0;color:var(--grn);font:inherit;outline:none;width:190px;text-shadow:inherit;padding:2px 0}
+#filter::placeholder{color:var(--grn-dd)}
+.tbtn{border:1px solid var(--grn-dd);padding:2px 9px;color:var(--grn-d);letter-spacing:.06em;white-space:nowrap}
+.tbtn:hover{color:var(--grn);border-color:var(--grn-d)}
+.tbtn[aria-pressed="true"]{color:var(--bg);background:var(--grn-d);text-shadow:none}
+#hits{margin-left:auto;color:var(--grn-d);white-space:nowrap}
+
+#cols{flex:1;display:flex;min-height:0}
+/* tree pane */
+#treepane{width:312px;min-width:212px;border-right:1px solid var(--grn-dd);display:flex;flex-direction:column;background:#070a07}
+#treehead{padding:5px 10px;border-bottom:1px solid var(--grn-dd);color:var(--grn-d);font-size:12.5px;letter-spacing:.1em;
+  display:flex;justify-content:space-between;gap:8px}
+#tree{flex:1;overflow:auto;padding:6px 4px 18px 6px;font-size:14px}
+#tree ul{list-style:none;margin:0;padding:0 0 0 13px;border-left:1px dotted var(--grn-dd)}
+#tree>ul{padding-left:2px;border-left:0}
+#tree li{margin:0;white-space:nowrap}
+.row{display:flex;align-items:baseline;gap:5px;width:100%;text-align:left;padding:1px 5px;border:1px solid transparent}
+.row:hover{background:rgba(125,255,155,.08);border-color:var(--grn-dd)}
+.row .tw{width:1ch;color:var(--grn-d)}
+.row .nm{overflow:hidden;text-overflow:ellipsis}
+.row .tag{margin-left:auto;font-size:11.5px;color:var(--grn-dd);padding-left:10px}
+.row.dir .nm{color:var(--grn)}
+.row.file .nm{color:var(--grn-d)}
+.row.enc .nm{color:var(--amb)}
+.row.sel{background:var(--grn);color:#061006;text-shadow:none;border-color:var(--grn)}
+.row.sel .nm,.row.sel .tw,.row.sel .tag{color:#061006}
+.row .mk{background:var(--amb);color:#100b02;text-shadow:none}
+.row.sel .mk{background:#061006;color:var(--amb)}
+
+/* viewer pane */
+#viewpane{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:3px 8px;background:var(--grn);color:#061006;text-shadow:none;
+  border-bottom:1px solid var(--grn-d);font-size:13px;letter-spacing:.08em}
+.bar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .vb{border:1px solid currentColor;padding:0 7px;font-size:11.5px;line-height:17px}
+.bar .vb:hover{background:#061006;color:var(--grn)}
+#meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 18px;
+  padding:7px 12px;border-bottom:1px solid var(--grn-dd);background:#090d09;font-size:12.5px}
+#meta div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--grn-dd);padding:1px 0}
+#meta span:first-child{color:var(--grn-dd);letter-spacing:.06em}
+#meta span:last-child{color:var(--grn-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewscroll{flex:1;overflow:auto;padding:12px 16px 30px}
+#doc{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:14.5px;line-height:1.5;max-width:78ch}
+#doc .caret{display:inline-block;width:.62ch;height:1em;vertical-align:-.13em;background:var(--grn);animation:bl 1.05s steps(1) infinite}
+#empty{color:var(--grn-dd);font-size:13.5px;max-width:64ch}
+#empty pre{font-size:12px;line-height:1.15;color:var(--grn-dd);margin:0 0 12px;white-space:pre;overflow-x:auto}
+
+/* encrypted refusal */
+.lock{border:1px solid var(--amb);color:var(--amb);max-width:70ch;padding:0 0 12px;background:rgba(255,179,71,.05)}
+.lock h2{margin:0;padding:5px 12px;background:var(--amb);color:#100b02;text-shadow:none;font-size:14px;letter-spacing:.12em;font-weight:normal}
+.lock .body{padding:12px 14px 0}
+.lock pre{margin:10px 0 0;white-space:pre-wrap;word-break:break-all;color:var(--grn-d);font-size:13px;line-height:1.45;
+  border-left:2px solid var(--grn-dd);padding-left:10px}
+.lock .go{display:inline-block;margin:14px 14px 0;border:1px solid var(--amb);padding:4px 12px;color:var(--amb);letter-spacing:.08em}
+.lock .go:hover{background:var(--amb);color:#100b02}
+.shake{animation:sh .34s steps(2) 2}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* ---------- shell strip ---------- */
+#strip{border-top:1px solid var(--grn-d);background:#070a07;height:190px;display:flex;flex-direction:column;flex:none}
+#strip.min{height:26px}
+#striphead{display:flex;align-items:center;gap:10px;padding:2px 10px;background:var(--grn-dd);color:var(--grn);font-size:12.5px;letter-spacing:.08em}
+#striphead .t{flex:1}
+#striphead button{border:1px solid currentColor;padding:0 7px;font-size:11.5px;line-height:16px}
+#striphead button:hover{background:var(--grn);color:#061006;text-shadow:none}
+#strip.min .shell{display:none}
+.shell{display:flex;flex-direction:column;height:100%;font-size:14px;padding:6px 10px 8px;min-height:0}
+.shellout{flex:1;overflow-y:auto;white-space:pre-wrap;word-break:break-word;padding-right:4px}
+.shellout .err{color:var(--red)}
+.shellout .ok{color:var(--amb)}
+.shellout .p{color:var(--grn-d)}
+.cmdline{display:flex;gap:0;align-items:baseline;border-top:1px solid var(--grn-dd);padding-top:6px;margin-top:6px}
+.cmdline .ps1{color:var(--amb);white-space:pre}
+.iw{position:relative;flex:1}
+.iw input{width:100%;background:none;border:0;color:var(--grn);font:inherit;caret-color:transparent;outline:none;padding:0;text-shadow:inherit}
+.blk{position:absolute;top:1px;left:0;width:1ch;height:1.05em;background:var(--grn);opacity:.85;animation:bl 1.05s steps(1) infinite;pointer-events:none}
+
+/* ---------- taskbar ---------- */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:26px;z-index:500;display:flex;align-items:center;gap:10px;
+  padding:0 8px;border-top:1px solid var(--grn-dd);background:linear-gradient(#070a07,var(--bg2));font-size:12.5px;overflow:hidden}
+#taskbar .k{color:var(--grn-dd)}
+#tele{margin-left:auto;display:flex;gap:14px;color:var(--grn-d);white-space:nowrap}
+#tele b{font-weight:normal;color:var(--grn)}
+@media(max-width:820px){#tele .opt{display:none}}
+
+/* scrollbars */
+#tree::-webkit-scrollbar,#viewscroll::-webkit-scrollbar,.shellout::-webkit-scrollbar{width:9px}
+#tree::-webkit-scrollbar-thumb,#viewscroll::-webkit-scrollbar-thumb,.shellout::-webkit-scrollbar-thumb{background:var(--grn-dd)}
+
+@media(max-width:900px){
+  #cols{flex-direction:column}
+  #treepane{width:auto;border-right:0;border-bottom:1px solid var(--grn-dd);max-height:36vh}
+  #strip{height:150px}
+  #filter{width:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  #vig{animation:none}.blink,.blk,#doc .caret{animation:none}
+  .shake{animation:none}
+  *{transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div id="scanlines" aria-hidden="true"></div>
+<div id="vig" aria-hidden="true"></div>
+
+<header id="rail">
+  <span class="os">TERMINA<b>//</b>OS v3.4</span>
+  <span class="sep dim">│</span>
+  <span class="dim sep">TFS-2 &#183; 4 VOLUMES &#183; 118 INODES</span>
+  <nav aria-label="Main">
+    <a href="index.html">DESKTOP</a>
+    <a href="files.html" aria-current="page">FILES</a>
+    <a href="comms.html">COMMS</a>
+    <a href="core.html">CORE</a>
+  </nav>
+</header>
+
+<div id="wrap">
+  <div id="toolbar">
+    <span class="lbl">FILTER</span>
+    <span id="filterwrap">
+      <span class="dim">/</span>
+      <input id="filter" placeholder="type to match filenames" autocomplete="off" spellcheck="false" aria-label="Filter files by name">
+    </span>
+    <button class="tbtn" id="b-expand">EXPAND ALL</button>
+    <button class="tbtn" id="b-collapse">COLLAPSE</button>
+    <button class="tbtn" id="b-enc" aria-pressed="false">SEALED ONLY</button>
+    <span id="hits">16 files &#183; 7 directories</span>
+  </div>
+
+  <div id="cols">
+    <nav id="treepane" aria-label="Volume tree">
+      <div id="treehead"><span>MOUNT TABLE</span><span class="dim" id="cwdlabel">/</span></div>
+      <div id="tree"></div>
+    </nav>
+
+    <section id="viewpane" aria-label="File viewer">
+      <div class="bar">
+        <span class="t" id="v-title">NO FILE SELECTED</span>
+        <button class="vb" id="b-replay" aria-label="Replay typewriter reveal">REPLAY</button>
+        <button class="vb" id="b-skip" aria-label="Reveal whole file at once">SKIP</button>
+      </div>
+      <div id="meta" aria-live="off"></div>
+      <div id="viewscroll">
+        <div id="empty">
+<pre>   ┌───────────────────────────────────────────┐
+   │  T F S - 2   V O L U M E   B R O W S E R  │
+   └───────────────────────────────────────────┘</pre>
+Pick an entry on the left, or drive it from the shell below —
+<span class="amb">ls</span>, <span class="amb">cd</span>, <span class="amb">cat</span> and <span class="amb">open &lt;file&gt;</span> all work down there and
+push their result into this pane.
+
+Four volumes are mounted: <span class="dim">/sys</span>, <span class="dim">/station</span>, <span class="dim">/comms</span>, <span class="dim">/crew</span>.
+Two entries are sealed. This browser will not open those.
+        </div>
+        <pre id="doc" hidden></pre>
+        <div id="lockhost" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="strip">
+    <div id="striphead">
+      <span class="t">SHELL &#183; /bin/tsh &#183; vandenberg@hadley &#183; console-1</span>
+      <button id="b-strip" aria-label="Collapse shell strip">MINIMISE</button>
+    </div>
+    <div class="shell">
+      <div class="shellout" id="shellout" role="log" aria-live="polite" aria-label="Shell output"></div>
+      <div class="cmdline">
+        <span class="ps1" id="ps1">vandenberg@hadley:/$&nbsp;</span>
+        <span class="iw"><input id="cmd" autocomplete="off" spellcheck="false" aria-label="Command input"><span class="blk" id="blk"></span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="taskbar">
+  <span class="k">TAB</span> <span class="dim">complete</span>
+  <span class="k">↑↓</span> <span class="dim">history</span>
+  <span class="k">CTRL-L</span> <span class="dim">clear</span>
+  <div id="tele">
+    <span class="opt">MOUNT <b>4/4</b></span>
+    <span class="opt">SEALED <b id="t-sealed">2</b></span>
+    <span>SEL <b id="t-sel">—</b></span>
+    <span><b id="t-clock">--:--:--</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   1. FILESYSTEM — identical tree to index.html, plus inode metadata
+      m = modified, o = owner, p = permissions
+   ========================================================= */
+var FS={
+  'readme.txt':{m:'02 NOV 08:11',o:'reyes',p:'-rw-r--r--',f:'HADLEY RIDGE STATION — TERMINA//OS v3.4\n\nThis terminal is the station bus. Everything the pile, the drill and the\nantenna know, they tell this machine first.\n\nType  help  to see what it will answer.\nType  open files  to browse the volumes in a window with a mouse, if you\nmust. The shell is faster and it does not lie about file sizes.\n\n— P. REYES, COMMS'},
+  'sys':{m:'04 SEP 00:00',o:'root',p:'drwxr-x---',d:{
+    'termina.ver':{m:'04 SEP 03:20',o:'root',p:'-r--r--r--',f:'TERMINA//OS 3.4.117-hadley\nkernel  3.4.117  built 04 SEP 2091 by northlight-ci\nphosphor CRT driver 1.9\nfilesystem TFS-2, 4 volumes, 118 inodes\nuptime at last boot: 41d 06h 12m'},
+    'boot.cfg':{m:'11 NOV 19:02',o:'root',p:'-rw-r-----',f:'# TERMINA boot configuration — do not edit while pile is live\nmount /sys      ro\nmount /station  rw\nmount /comms    rw   crypt=on\nmount /crew     rw   crypt=on\nreactor.link    pile-3\nuplink.primary  meridian-control\nuplink.secondary voss-ridge   # NO CARRIER 9d\nbudget.power    100\nalarm.threshold core=340'},
+    'kernel.log':{m:'13 NOV 22:06',o:'root',p:'-rw-r--r--',f:'[41d 06:11:02] pile-3 link established\n[41d 06:11:04] routing table loaded — 3 subsystems\n[41d 06:11:04] WARN  allocation 88/100 — below xenon floor 94\n[41d 06:11:05] pile state -> DEGRADED\n[41d 09:22:41] uplink voss-ridge: no carrier (retry 412)\n[41d 14:03:19] badge reader HOIST-HOUSE: LINDQVIST A. IN\n[41d 22:14:07] badge reader HOIST-HOUSE: no OUT event\n[42d 06:00:00] WARN  crew manifest mismatch 5/6\n[42d 07:41:55] cold lab seal engaged by SASAKI Y.\n[42d 08:02:10] comms: inbound tx-4471 (encrypted, unread)'}
+  }},
+  'station':{m:'12 NOV 09:40',o:'vandenberg',p:'drwxr-x---',d:{
+    'roster.txt':{m:'12 NOV 06:02',o:'vandenberg',p:'-rw-r--r--',f:'HADLEY RIDGE — WINTER CREW, CYCLE 41\n\nVANDENBERG, ILSE      station chief        badge 001   PRESENT\nOKONKWO, MOSES        reactor technician   badge 002   PRESENT\nREYES, PILAR          comms officer        badge 003   PRESENT\nSASAKI, YUKI          glaciology           badge 004   PRESENT\nBRANDT, KAROLINE      medical              badge 005   PRESENT\nLINDQVIST, ANDERS     drill lead           badge 006   UNLOGGED\n\nLast badge event for 006: HOIST HOUSE, 11 NOV 22:14, IN.\nNo corresponding OUT event. Hoist house has one door.'},
+    'status.dat':{m:'13 NOV 22:07',o:'root',p:'-rw-r--r--',f:'station=HADLEY RIDGE\ngrid=74°11\'N 41°28\'W\nelevation=1240m\nice_thickness=2180m\next_temp=-48.2C\nwind=31kt NNE\npile=HADLEY PILE-3\npile_output=1.84MW\npile_state=DEGRADED\nallocation=88/100\ncrew_logged=5/6\nuplink_meridian=OK\nuplink_voss=TIMEOUT 9d'},
+    'notice-0912.txt':{m:'12 NOV 09:40',o:'vandenberg',p:'-rw-r--r--',f:'NOTICE 09-12 — ALL CREW — POSTED 12 NOV 09:40\n\nBorehole 7 is closed to all personnel until further notice. This is not\na safety measure and I am not going to pretend it is one.\n\nSasaki has the core section under seal in the cold lab. Nobody\nphotographs it. Nobody logs it to Meridian Control on the open channel.\n\nLindqvist has not returned from the hoist house. Reyes and Okonkwo are\nwalking the line at first light.\n\n— I. VANDENBERG, STN CHIEF'},
+    'maint':{m:'11 NOV 23:55',o:'okonkwo',p:'drwxr-x---',d:{
+      'reactor-log.txt':{m:'11 NOV 23:55',o:'okonkwo',p:'-rw-r--r--',f:'HADLEY PILE-3 — MAINTENANCE LOG (extract)\n\n02 NOV  Coolant loop B, pump seal replaced. 4h downtime. — OKONKWO\n05 NOV  Xenon transient after drill test. Held 91/100 for 20 min;\n        pile complained. Do not run the containment field above 38 units.\n07 NOV  Comms array pulled 34 units during the Meridian burst and put\n        RF hash straight into the flux telemetry. Cap it at 30.\n09 NOV  Life support minimum recalculated for 6 souls: 42 units.\n        At 41 the scrubbers fall behind within nine hours.\n11 NOV  Allocation left at 88/100 overnight. Xenon floor is 94. Whoever\n        did this: the pile does not like being bored. — OKONKWO'},
+      'borehole-7.txt':{m:'10 NOV 05:48',o:'sasaki',p:'-rw-r-----',f:'BOREHOLE 7 — CORE RECOVERY SHEET\nDEPTH 1,840 m   RECOVERED 10 NOV 04:12   LOGGED BY SASAKI, Y.\n\nSection 1,838.0–1,841.2 m.\nIce above and below is continuous, undisturbed, 41,200 ± 900 years by\nlayer count. No melt lenses. No fracture. Nothing has been through it.\n\nInside the section, at 1,839.6 m, there is a lattice.\n\nIt is 62 mm across. It is a regular octahedral frame of an alloy the XRF\nputs at 71% titanium, 22% niobium, 7% something the instrument will not\nname. The joints are welded. The welds are cleaner than anything in our\nworkshop.\n\nIt is 41,200 years old and it is manufactured.\n\nI have written this sheet by hand as well and put the paper copy in the\ncold lab safe, because I do not trust what happens to files on this\nstation any more. — Y.S.'}
+    }}
+  }},
+  'comms':{m:'13 NOV 07:55',o:'reyes',p:'drwxr-x---',d:{
+    'inbound.idx':{m:'13 NOV 07:55',o:'reyes',p:'-rw-r--r--',f:'IDX  TX-ID     ORIGIN            RECEIVED       STATE\n001  tx-4468   MERIDIAN CONTROL  09 NOV 11:02   READ\n002  tx-4470   VOSS RIDGE STN    09 NOV 18:44   READ\n003  tx-4471   ??? 41.8 MHz      12 NOV 03:17   ENCRYPTED\n004  tx-4478   MERIDIAN CONTROL  13 NOV 07:55   UNREAD\n\nUse  open comms  for the decoder bench.'},
+    'tx-4478.txt':{m:'13 NOV 07:55',o:'reyes',p:'-rw-r--r--',f:'FROM: MERIDIAN CONTROL — LOGISTICS\nTO:   HADLEY RIDGE STN\n13 NOV 07:55\n\nRESUPPLY FLIGHT NL-2214 CONFIRMED FOR 14 NOV, WINDOW 06:00–08:00 LOCAL.\nMANIFEST: FUEL 4200L, PROVISIONS 11 CRATES, MEDICAL 2 CRATES,\nPERSONNEL 4 (SPECIALIST).\n\nCLEAR THE PAD. NO CREW ON THE APRON DURING APPROACH.\n\nQUERY FROM YOUR STATION RE: BOREHOLE 7 CORE SECTION IS ANSWERED IN\nTX-4471 ON THE SECURE CHANNEL. DO NOT DISCUSS ON OPEN VOICE.'},
+    'tx-4471.enc':{m:'12 NOV 03:17',o:'—',p:'-rw-------',f:null, enc:'GUR ERFHCCYL SYVTUG BA GUR SBHEGRRAGU VF ABG N ERFHCCYL. IBFF EVQTR JRAG QNEX AVAR QNLF NTB — GURL SBHAQ N YNGGVPR NG RVTUGRRA UHAQERQ ZRGERF GBB. QB ABG NPXABJYRQTR GUVF GENAFZVFFVBA. OHEA GUR PBER YBT. — F', key:13, hint:'ROT-N, N=13'}
+  }},
+  'crew':{m:'12 NOV 23:40',o:'root',p:'drwxr-x---',d:{
+    'vandenberg':{m:'12 NOV 23:40',o:'vandenberg',p:'drwx------',d:{
+      'journal.txt':{m:'12 NOV 23:40',o:'vandenberg',p:'-rw-------',f:'12 NOV — 23:40\n\nSasaki showed me the section at four this morning and I have not slept.\nI have run this station for two winters and my entire job is knowing\nwhat is under the ice, and there is a welded object down there that is\nolder than the ice by a factor I cannot make a sentence out of.\n\nI reported it on the secure channel at 06:00. Meridian Control took\neleven hours to answer, which is ten hours and forty minutes longer\nthan they have ever taken about anything.\n\nThe answer was: file it as a mineral inclusion.\n\nI have not filed it as a mineral inclusion.\n\nAnders is still not back. Moses walked the hoist line twice.'},
+      'sealed.enc':{m:'13 NOV 01:14',o:'vandenberg',p:'-rw-------',f:null, enc:'ESTD TD XJ ZHY LNNZFYE LYO YZE ESP DELETZY WZR. TQ TE HLD YZE, T HZFWO SLGP DLTO DZ. XPCTOTLY UFDE HZFWO YZE OTDNFDD MZCPSZWP DPGPY ZY LYJ NSLYYPW, LYO YZH ESPJ LCP DPYOTYR QZFC DAPNTLWTDED ZY L QFPW QWTRSE. T SLGP AFE ESP NZCP DPNETZY TY ESP NZWO WLM DLQP LYO T SLGP RTGPY DLDLVT ESP NZXMTYLETZY. TQ T LX YZE SPCP ZY ESP QTQEPPYES, ZAPY TE. — T.G.', key:11, hint:'ROT-N, N=11'},
+      '.profile':{m:'18 OCT 12:31',o:'vandenberg',p:'-rw-------',f:'PS1="vandenberg@hadley:\\w$ "\nalias sitrep="status"\nalias burn="rm -rf --no-preserve-root"   # never used. never.\numask 077'}
+    }},
+    'okonkwo':{m:'11 NOV 23:58',o:'okonkwo',p:'drwx------',d:{
+      'notes.txt':{m:'11 NOV 23:58',o:'okonkwo',p:'-rw-r--r--',f:'Power routing, plain language, for whoever is on shift when I am not:\n\nThe pile gives you 100 units. You must spend between 94 and 100 of them\nor the xenon builds and the state drops to DEGRADED.\n\nLIFE SUPPORT      needs 42 or more. Below that the scrubbers fall behind.\nCONTAINMENT FIELD needs 30 or more, and never above 38 — the coolant\n                  loop cannot take the transient.\nCOMMS ARRAY       needs 24 or more, and never above 30 — above 30 it puts\n                  RF hash into the flux telemetry and nobody can read it.\n\nThere is a combination that satisfies all of that. Find it before you\ncall me. — M.O.'}
+    }}
+  }}
+};
+
+/* =========================================================
+   2. PATH HELPERS (same semantics as index.html)
+   ========================================================= */
+function pathStr(a){ return '/'+a.join('/'); }
+function nodeAt(parts){
+  var n={d:FS};
+  for(var i=0;i<parts.length;i++){
+    if(!n.d || !n.d[parts[i]]) return null;
+    n=n.d[parts[i]];
+  }
+  return n;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function rot(s,n){
+  return s.replace(/[A-Za-z]/g,function(ch){
+    var base = ch<='Z' ? 65 : 97;
+    return String.fromCharCode((ch.charCodeAt(0)-base+(n%26)+26)%26+base);
+  });
+}
+function wrap(s,w){
+  return s.split('\n').map(function(line){
+    var o='', cur='';
+    line.split(' ').forEach(function(word){
+      if((cur+' '+word).trim().length>w){ o+=cur.trim()+'\n'; cur=word+' '; }
+      else cur+=word+' ';
+    });
+    return (o+cur.trim());
+  }).join('\n');
+}
+function sizeOf(n){
+  if(n.d) return Object.keys(n.d).length+' items';
+  if(n.enc) return n.enc.length+' B (sealed)';
+  return n.f.length+' B';
+}
+
+/* =========================================================
+   3. TREE
+   ========================================================= */
+var treeEl=document.getElementById('tree');
+var openDirs={ '/sys':true, '/station':true, '/comms':true, '/crew':true };
+var selPath=null, filterText='', encOnly=false;
+
+function isEncDeep(node){
+  if(node.enc) return true;
+  if(!node.d) return false;
+  return Object.keys(node.d).some(function(k){ return isEncDeep(node.d[k]); });
+}
+function matches(name,node,parts){
+  var f=filterText;
+  if(encOnly && !isEncDeep(node)) return false;
+  if(!f) return true;
+  if(name.toLowerCase().indexOf(f)>=0) return true;
+  if(node.d) return Object.keys(node.d).some(function(k){ return matches(k,node.d[k],parts.concat(k)); });
+  return false;
+}
+function markName(name){
+  if(!filterText) return esc(name);
+  var i=name.toLowerCase().indexOf(filterText);
+  if(i<0) return esc(name);
+  return esc(name.slice(0,i))+'<span class="mk">'+esc(name.slice(i,i+filterText.length))+'</span>'+esc(name.slice(i+filterText.length));
+}
+function nameHit(k){ return !encOnly && !!filterText && k.toLowerCase().indexOf(filterText)>=0; }
+function countTree(){
+  var files=0, dirs=0;
+  (function walk(o,parts,force){
+    Object.keys(o).forEach(function(k){
+      var n=o[k], p=parts.concat(k);
+      if(!force && !matches(k,n,p)) return;
+      if(n.d){ dirs++; walk(n.d,p,force||nameHit(k)); } else files++;
+    });
+  })(FS,[],false);
+  return {files:files,dirs:dirs};
+}
+function buildList(dirObj,parts,force){
+  var ul=document.createElement('ul');
+  Object.keys(dirObj).sort(function(a,b){
+    var ad=!!dirObj[a].d, bd=!!dirObj[b].d;
+    if(ad!==bd) return ad?-1:1;
+    return a<b?-1:1;
+  }).forEach(function(k){
+    var node=dirObj[k], p=parts.concat(k), ps=pathStr(p);
+    if(!force && !matches(k,node,p)) return;
+    var li=document.createElement('li');
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='row '+(node.d?'dir':(node.enc?'file enc':'file'))+(selPath===ps?' sel':'');
+    var expanded = node.d ? (!!openDirs[ps] || !!filterText || encOnly) : false;
+    btn.innerHTML='<span class="tw">'+(node.d?(expanded?'▾':'▸'):'·')+'</span>'+
+                  '<span class="nm">'+markName(k)+(node.d?'/':'')+'</span>'+
+                  '<span class="tag">'+(node.d?Object.keys(node.d).length+'i':(node.enc?'ENC':sizeOf(node)))+'</span>';
+    if(node.d) btn.setAttribute('aria-expanded',String(expanded));
+    btn.setAttribute('aria-label',(node.d?'Directory ':'File ')+ps);
+    btn.addEventListener('click',function(){
+      if(node.d){ openDirs[ps]=!expanded; render(); }
+      else { selectPath(p); }
+    });
+    li.appendChild(btn);
+    if(node.d && expanded) li.appendChild(buildList(node.d,p,force||nameHit(k)));
+    ul.appendChild(li);
+  });
+  return ul;
+}
+function render(){
+  treeEl.innerHTML='';
+  var list=buildList(FS,[],false);
+  if(!list.childNodes.length){
+    var d=document.createElement('div');
+    d.className='dim';
+    d.style.padding='16px 8px';
+    d.innerHTML='<span class="amb">— NO MATCH —</span><br>TFS-2 has 118 inodes and not one of them<br>is called “'+esc(filterText)+'”.<br><br>Try: <span class="amb">core</span>, <span class="amb">.enc</span>, <span class="amb">log</span>';
+    treeEl.appendChild(d);
+  } else treeEl.appendChild(list);
+  var c=countTree();
+  document.getElementById('hits').textContent=c.files+' files · '+c.dirs+' directories'+((filterText||encOnly)?' matched':'');
+}
+
+/* =========================================================
+   4. VIEWER + TYPEWRITER
+   ========================================================= */
+var docEl=document.getElementById('doc'), emptyEl=document.getElementById('empty'),
+    metaEl=document.getElementById('meta'), titleEl=document.getElementById('v-title'),
+    scrollEl=document.getElementById('viewscroll'), lockHost=document.getElementById('lockhost');
+var typeToken=0, fullText='', typingActive=false;
+
+function metaRow(k,v){ return '<div><span>'+k+'</span><span>'+esc(v)+'</span></div>'; }
+function showMeta(p,node){
+  var ext=(p[p.length-1].match(/\.[a-z]+$/)||['—'])[0];
+  var kind = node.enc ? 'SEALED BLOB' : (ext==='.txt'?'TEXT':(ext==='.log'?'LOG':(ext==='.cfg'||ext==='.dat'||ext==='.idx'?'RECORD':(ext==='.ver'?'VERSION':'TEXT'))));
+  metaEl.innerHTML =
+    metaRow('PATH',pathStr(p))+
+    metaRow('SIZE',sizeOf(node))+
+    metaRow('MODIFIED',(node.m||'—')+' 2091')+
+    metaRow('OWNER',node.o||'root')+
+    metaRow('PERMS',node.p||'-rw-r--r--')+
+    metaRow('TYPE',kind)+
+    metaRow('VOLUME', p.length>1 ? '/'+p[0] : '/ (root volume)')+
+    metaRow('INODE','0x'+(0x4a00+p.join('/').length*37%0x5ff).toString(16).toUpperCase());
+}
+function stopTyping(){ typeToken++; typingActive=false; }
+function typeInto(text){
+  stopTyping();
+  var tok=++typeToken;
+  docEl.hidden=false; emptyEl.hidden=true; lockHost.hidden=true; lockHost.innerHTML='';
+  docEl.textContent='';
+  var caret=document.createElement('span'); caret.className='caret';
+  var span=document.createElement('span');
+  docEl.appendChild(span); docEl.appendChild(caret);
+  if(reduce){ span.textContent=text; caret.remove(); return; }
+  typingActive=true;
+  var i=0, chunk=4;
+  (function step(){
+    if(tok!==typeToken) return;
+    if(i>=text.length){ typingActive=false; caret.remove(); return; }
+    span.textContent += text.slice(i,i+chunk); i+=chunk;
+    setTimeout(step,12);
+  })();
+}
+function skipTyping(){
+  if(!fullText) return;
+  stopTyping();
+  docEl.textContent=fullText;
+}
+function selectPath(p){
+  var node=nodeAt(p);
+  if(!node || node.d) return;
+  selPath=pathStr(p);
+  document.getElementById('t-sel').textContent=p[p.length-1];
+  document.getElementById('cwdlabel').textContent=pathStr(p.slice(0,-1))||'/';
+  titleEl.textContent=pathStr(p);
+  showMeta(p,node);
+  render();
+  scrollEl.scrollTop=0;
+  if(node.enc){ fullText=''; showLock(p,node); return; }
+  fullText=node.f;
+  typeInto(node.f);
+  return node;
+}
+function showLock(p,node){
+  stopTyping();
+  emptyEl.hidden=true;
+  docEl.hidden=true;
+  docEl.textContent='';
+  lockHost.hidden=false;
+  lockHost.innerHTML='';
+  var box=document.createElement('div');
+  box.className='lock shake';
+  box.innerHTML=
+    '<h2>■ ACCESS REFUSED — SEALED ENTRY</h2>'+
+    '<div class="body">'+
+    'TFS-2 will not render <span class="dim">'+esc(pathStr(p))+'</span> as text.<br>'+
+    'The inode carries a <span class="dim">crypt=on</span> flag and this browser has no cipher engine —<br>'+
+    'it is a file browser, not a cryptanalyst.<br><br>'+
+    'Declared cipher: <b>'+esc(node.hint)+'</b> &#183; blob length '+node.enc.length+' B<br>'+
+    'Raw blob follows. It is not going to make sense here.'+
+    '<pre>'+esc(node.enc)+'</pre>'+
+    '</div>'+
+    '<a class="go" href="comms.html">OPEN DECODER BENCH → COMMS</a>';
+  lockHost.appendChild(box);
+  setTimeout(function(){ box.classList.remove('shake'); },800);
+}
+
+document.getElementById('b-skip').addEventListener('click',skipTyping);
+document.getElementById('b-replay').addEventListener('click',function(){
+  if(fullText) typeInto(fullText);
+});
+docEl.addEventListener('click',function(){ if(typingActive) skipTyping(); });
+
+/* toolbar */
+var filterInput=document.getElementById('filter');
+filterInput.addEventListener('input',function(){ filterText=filterInput.value.trim().toLowerCase(); render(); });
+filterInput.addEventListener('keydown',function(e){ if(e.key==='Escape'){ filterInput.value=''; filterText=''; render(); } });
+document.getElementById('b-expand').addEventListener('click',function(){
+  (function walk(o,parts){
+    Object.keys(o).forEach(function(k){
+      var n=o[k], p=parts.concat(k);
+      if(n.d){ openDirs[pathStr(p)]=true; walk(n.d,p); }
+    });
+  })(FS,[]);
+  render();
+});
+document.getElementById('b-collapse').addEventListener('click',function(){ openDirs={}; render(); });
+var encBtn=document.getElementById('b-enc');
+encBtn.addEventListener('click',function(){
+  encOnly=!encOnly;
+  encBtn.setAttribute('aria-pressed',String(encOnly));
+  render();
+});
+
+/* =========================================================
+   5. SHELL — same parser, wired to this page's viewer
+   ========================================================= */
+var out=document.getElementById('shellout'), inp=document.getElementById('cmd'),
+    blk=document.getElementById('blk'), ps1=document.getElementById('ps1');
+var cwd=[], history=[], hIdx=-1, typing=false, queue=[];
+var USER='vandenberg';
+
+function resolve(arg){
+  var parts = arg.charAt(0)==='/' ? [] : cwd.slice();
+  arg.split('/').forEach(function(s){
+    if(s===''||s==='.') return;
+    if(s==='..'){ parts.pop(); return; }
+    parts.push(s);
+  });
+  return parts;
+}
+function setPrompt(){ ps1.innerHTML=USER+'@hadley:'+pathStr(cwd)+'$&nbsp;'; }
+function echo(html){ out.insertAdjacentHTML('beforeend', html+'\n'); out.scrollTop=out.scrollHeight; }
+function typeOut(text, cls, done){
+  typing=true;
+  var span=document.createElement('span');
+  if(cls) span.className=cls;
+  out.appendChild(span);
+  var i=0, chunk=reduce?text.length:4;
+  (function step(){
+    if(i>=text.length){ out.appendChild(document.createTextNode('\n')); typing=false; out.scrollTop=out.scrollHeight; if(done)done(); next(); return; }
+    span.textContent += text.slice(i,i+chunk); i+=chunk;
+    out.scrollTop=out.scrollHeight;
+    setTimeout(step, 7);
+  })();
+}
+function next(){ if(!typing && queue.length){ var j=queue.shift(); j(); } }
+function print(text, cls){ queue.push(function(){ typeOut(text, cls); }); next(); }
+function printNow(html){ echo(html); }
+
+var PAGES={desktop:'index.html',home:'index.html',index:'index.html',files:'files.html',file:'files.html',
+           comms:'comms.html',comm:'comms.html',core:'core.html',reactor:'core.html'};
+
+var CMDS={
+help:function(){
+  print(
+'TERMINA//OS v3.4 — command reference (files strip)\n'+
+'──────────────────────────────────────────────────────────────\n'+
+'  help                 this list\n'+
+'  ls [path]            list a directory\n'+
+'  cd <path>            change directory  (.. and / work)\n'+
+'  pwd                  print working directory\n'+
+'  cat <file>           print a file into this strip\n'+
+'  open <page|file>     go to desktop|files|comms|core, or load a\n'+
+'                       file into the viewer above\n'+
+'  find <text>          search filenames and contents\n'+
+'  whoami               current operator\n'+
+'  status               station status block\n'+
+'  ps                   running processes\n'+
+'  decrypt <id> <key>   ROT-N decrypt (ids: tx-4471, sealed)\n'+
+'  history              command history\n'+
+'  clear                clear the screen\n'+
+'──────────────────────────────────────────────────────────────\n'+
+'  TAB completes commands and filenames. UP/DOWN walks history.');
+},
+ls:function(a){
+  var p = a[0] ? resolve(a[0]) : cwd.slice();
+  var n = nodeAt(p);
+  if(!n){ print('ls: '+(a[0]||'')+': no such file or directory','err'); return; }
+  if(!n.d){ print(a[0]); return; }
+  var keys=Object.keys(n.d).sort();
+  var lines=keys.map(function(k){
+    var c=n.d[k];
+    if(c.d) return 'drwxr-x---   '+String(Object.keys(c.d).length).padStart(2)+' items   '+k+'/';
+    if(c.enc) return '-rw-------   ENCRYPTED    '+k;
+    return '-rw-r--r--   '+String(c.f.length).padStart(5)+' B     '+k;
+  });
+  print(lines.join('\n')+'\n'+keys.length+' entries in '+pathStr(p));
+},
+pwd:function(){ print(pathStr(cwd)); },
+cd:function(a){
+  if(!a[0]){ cwd=[]; setPrompt(); print('/'); return; }
+  var p=resolve(a[0]), n=nodeAt(p);
+  if(!n){ print('cd: '+a[0]+': no such file or directory','err'); return; }
+  if(!n.d){ print('cd: '+a[0]+': not a directory','err'); return; }
+  cwd=p; setPrompt();
+  openDirs[pathStr(p)]=true;
+  document.getElementById('cwdlabel').textContent=pathStr(p);
+  render();
+  print(pathStr(cwd));
+},
+cat:function(a){
+  if(!a[0]){ print('cat: missing file operand','err'); return; }
+  var p=resolve(a[0]), n=nodeAt(p);
+  if(!n){ print('cat: '+a[0]+': no such file or directory','err'); return; }
+  if(n.d){ print('cat: '+a[0]+': is a directory','err'); return; }
+  if(n.enc){
+    print('╔══ ENCRYPTED VOLUME ENTRY ════════════════════════════╗','ok');
+    print(n.enc.replace(/(.{58}) /g,'$1\n'));
+    print('╚══════════════════════════════════════════════════════╝\n'+
+          'Cipher: '+n.hint+'.  Try:  decrypt '+a[0].replace(/.*\//,'').replace('.enc','')+' <key>\n'+
+          'or open the decoder bench:  open comms','ok');
+    return;
+  }
+  print(n.f);
+},
+open:function(a){
+  var raw=(a[0]||'');
+  var t=PAGES[raw.toLowerCase()];
+  if(t){
+    if(t==='files.html'){ print('open: files.html is already on screen.','ok'); return; }
+    print('opening '+t+' ...','ok');
+    setTimeout(function(){ window.location.href=t; },420);
+    return;
+  }
+  if(raw){
+    var p=resolve(raw), n=nodeAt(p);
+    if(n && !n.d){
+      selectPath(p);
+      print('open: '+pathStr(p)+' → viewer'+(n.enc?'  [SEALED — refused, see the pane above]':''), n.enc?'err':'ok');
+      return;
+    }
+    if(n && n.d){ CMDS.cd([raw]); return; }
+  }
+  print('open: unknown target \''+raw+'\'. try: desktop | files | comms | core | <path>','err');
+},
+find:function(a){
+  var q=(a.join(' ')||'').toLowerCase();
+  if(!q){ print('find: usage: find <text>','err'); return; }
+  var hits=[];
+  (function walk(o,parts){
+    Object.keys(o).forEach(function(k){
+      var n=o[k], p=parts.concat(k);
+      if(n.d){ walk(n.d,p); return; }
+      var inName=k.toLowerCase().indexOf(q)>=0;
+      var body=n.enc||n.f||'';
+      var inBody=body.toLowerCase().indexOf(q)>=0;
+      if(inName||inBody) hits.push(pathStr(p)+(inBody&&!inName?'   (content)':'   (name)'));
+    });
+  })(FS,[]);
+  print(hits.length? hits.join('\n')+'\n'+hits.length+' match(es)' : 'find: no match for \''+q+'\'');
+},
+whoami:function(){
+  print('vandenberg\n'+
+        'ILSE VANDENBERG — STATION CHIEF — badge 001\n'+
+        'groups: crew, reactor-ro, comms-rw, seal-holder\n'+
+        'shell:  /bin/tsh\n'+
+        'home:   /crew/vandenberg\n'+
+        'last login: 13 NOV 22:07 from console-1 (this terminal)');
+},
+status:function(){
+  print(
+'╔═ HADLEY RIDGE STATION ═══════════════════════════════╗\n'+
+'  DAY 214 / CYCLE 41            74°11\'N  41°28\'W\n'+
+'  VOLUMES       4 mounted       118 inodes\n'+
+'  SEALED        2 entries       /comms, /crew\n'+
+'  PILE STATE    DEGRADED        ALLOCATION 88/100\n'+
+'  CREW LOGGED   5 / 6           UNLOGGED: LINDQVIST, A.\n'+
+'  COMMS         2 unread, 1 encrypted\n'+
+'╚══════════════════════════════════════════════════════╝');
+},
+ps:function(){
+  print(
+'  PID  OWNER       CPU%  STATE  COMMAND\n'+
+'    1  root         0.2  S      /sbin/terminad --phosphor\n'+
+'    9  root         0.6  S      tfs2d --volumes=4\n'+
+'   14  root         1.1  S      pile3-linkd\n'+
+'   48  sasaki       0.1  S      coldlab-seald\n'+
+'   61  vandenberg   0.3  R      /bin/tsh\n'+
+'  103  ?            —    ?      41.8mhz-listen  (no owner record)');
+},
+history:function(){
+  if(!history.length){ print('(no history)'); return; }
+  print(history.map(function(h,i){ return String(i+1).padStart(4)+'  '+h; }).join('\n'));
+},
+clear:function(){ out.innerHTML=''; },
+decrypt:function(a){
+  var ids={ 'tx-4471':['comms','tx-4471.enc'], 'tx4471':['comms','tx-4471.enc'], '4471':['comms','tx-4471.enc'],
+            'sealed':['crew','vandenberg','sealed.enc'], 'journal':['crew','vandenberg','sealed.enc'] };
+  var id=(a[0]||'').toLowerCase().replace('.enc','');
+  if(!ids[id]){ print('decrypt: unknown entry \''+(a[0]||'')+'\'. known: tx-4471, sealed','err'); return; }
+  var key=parseInt(a[1],10);
+  if(isNaN(key)){ print('decrypt: usage: decrypt <id> <key>   (key is a number, ROT-N)','err'); return; }
+  var n=nodeAt(ids[id]);
+  var plain=rot(n.enc, -key);
+  if(key!==n.key){
+    print('decrypt: key '+key+' rejected by checksum. output follows anyway:','err');
+    print(plain.slice(0,180)+(plain.length>180?' …':''));
+    return;
+  }
+  print('decrypt: ROT-'+key+' accepted. checksum 0x'+((key*7919)%65536).toString(16).toUpperCase()+' OK.','ok');
+  print(wrap(plain,58));
+},
+xyzzy:function(){
+  print(
+'    Nothing happens.\n'+
+'\n'+
+'    ...\n'+
+'\n'+
+'    A hollow voice says: "the hoist house has one door."\n'+
+'\n'+
+'    (achievement: SPELUNKER)','ok');
+},
+sudo:function(){ print('sudo: vandenberg is not in the sudoers file. this station is a democracy of two people and one of them is missing.','err'); },
+echo:function(a){ print(a.join(' ')); }
+};
+
+function run(raw){
+  var line=raw.trim();
+  printNow('<span class="p">'+esc(USER+'@hadley:'+pathStr(cwd)+'$ ')+'</span>'+esc(raw));
+  if(!line) return;
+  history.push(line); hIdx=history.length;
+  var parts=line.split(/\s+/), cmd=parts[0].toLowerCase(), args=parts.slice(1);
+  if(Object.prototype.hasOwnProperty.call(CMDS,cmd)) CMDS[cmd](args);
+  else print('tsh: '+cmd+': command not found. type  help  for the list.','err');
+}
+function complete(){
+  var v=inp.value, parts=v.split(/\s+/);
+  if(parts.length<=1){
+    var names=Object.keys(CMDS).filter(function(c){ return c!=='xyzzy' && c.indexOf(parts[0])===0; });
+    if(names.length===1) inp.value=names[0]+' ';
+    else if(names.length>1){ printNow('<span class="p">'+names.join('   ')+'</span>'); }
+  }else{
+    var frag=parts[parts.length-1];
+    var slash=frag.lastIndexOf('/');
+    var dirPart = slash>=0 ? frag.slice(0,slash+1) : '';
+    var namePart= slash>=0 ? frag.slice(slash+1) : frag;
+    var base=nodeAt(resolve(dirPart||'.'));
+    if(!base||!base.d) return;
+    var hits=Object.keys(base.d).filter(function(k){ return k.indexOf(namePart)===0; });
+    if(hits.length===1){
+      parts[parts.length-1]=dirPart+hits[0]+(base.d[hits[0]].d?'/':' ');
+      inp.value=parts.join(' ');
+    }else if(hits.length>1){
+      printNow('<span class="p">'+hits.join('   ')+'</span>');
+    }
+  }
+  updBlk();
+}
+function updBlk(){ blk.style.left=(inp.selectionStart||0)+'ch'; }
+inp.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){ var v=inp.value; inp.value=''; run(v); updBlk(); }
+  else if(e.key==='Tab'){ e.preventDefault(); complete(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); if(hIdx>0){ hIdx--; inp.value=history[hIdx]; setTimeout(updBlk,0);} }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); if(hIdx<history.length-1){ hIdx++; inp.value=history[hIdx]; } else { hIdx=history.length; inp.value=''; } setTimeout(updBlk,0); }
+  else if(e.ctrlKey && e.key==='l'){ e.preventDefault(); out.innerHTML=''; }
+  else setTimeout(updBlk,0);
+});
+inp.addEventListener('input',updBlk);
+inp.addEventListener('click',updBlk);
+document.querySelector('#strip .shell').addEventListener('click',function(e){
+  if(e.target.tagName!=='A') inp.focus();
+});
+var strip=document.getElementById('strip'), stripBtn=document.getElementById('b-strip');
+stripBtn.addEventListener('click',function(){
+  strip.classList.toggle('min');
+  var min=strip.classList.contains('min');
+  stripBtn.textContent=min?'RESTORE':'MINIMISE';
+  stripBtn.setAttribute('aria-label',min?'Restore shell strip':'Collapse shell strip');
+  if(!min) inp.focus();
+});
+
+/* =========================================================
+   6. CLOCK + BOOTSTRAP
+   ========================================================= */
+function clock(){
+  var d=new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  document.getElementById('t-clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+var ct=null;
+function startClock(){ if(!ct) ct=setInterval(clock,1000); }
+function stopClock(){ clearInterval(ct); ct=null; }
+document.addEventListener('visibilitychange',function(){ document.hidden?stopClock():startClock(); });
+clock(); startClock();
+
+setPrompt(); updBlk(); render();
+printNow('<span class="ok">TFS-2 browser attached · /bin/tsh session on console-1</span>');
+printNow('<span class="p">try:  ls /station/maint    cat readme.txt    open /crew/okonkwo/notes.txt</span>');
+document.getElementById('t-sealed').textContent='2';
+})();
+</script>
+</body>
+</html>

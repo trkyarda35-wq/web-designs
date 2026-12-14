@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Chronorail — The Temporal Transit Act</title>
+<meta name="description" content="The Temporal Transit Act, consolidated to 2026: clauses on conduct at destination, the schedule of prohibited items, penalties, paradox insurance, and a working causality risk calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Josefin+Sans:wght@200;300;400;500;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mid:#0d2b33; --mid-d:#061418; --mid-2:#123a45; --mid-3:#1a5866;
+  --brass:#c08a3e; --brass-lt:#f0d9a0; --brass-dk:#7d5520; --brass-mid:#d9ab63;
+  --ox:#5c2027; --ox-lt:#8e3540;
+  --cream:#f4ead6; --cream-2:#d9cbaa;
+  --dim:#8fa8ad; --dim-2:#63838a;
+  --cy:#5fe3d6; --cy-d:#1f8a80;
+  /* paper mode */
+  --ink:#16303a; --ink-2:#3f5c65; --ink-3:#6d858c;
+  --paper:#f4ead6; --paper-2:#ece0c7; --paper-3:#e2d4b4;
+  --brass-ink:#8a5f26;
+  --disp:'Poiret One','Josefin Sans',ui-sans-serif,system-ui,sans-serif;
+  --deco:'Cinzel Decorative',Georgia,'Times New Roman',serif;
+  --sans:'Josefin Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --nav-h:62px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.68;font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-variant-numeric:tabular-nums}
+::selection{background:var(--brass);color:#08191d}
+:focus-visible{outline:2px solid var(--ox);outline-offset:3px;border-radius:2px}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:400;line-height:1.08}
+p{margin:0}
+svg{display:block}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--paper-2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--brass-mid),var(--brass-dk));border:3px solid var(--paper-2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--brass)}
+.skip{position:absolute;left:-999px;top:0;z-index:999;background:var(--brass);color:#08191d;padding:10px 16px;font-family:var(--mono);font-size:12px}
+.skip:focus{left:8px;top:8px}
+
+/* nav (shared, stays midnight) */
+.nav{position:fixed;inset:0 0 auto 0;height:var(--nav-h);z-index:400;display:flex;align-items:center;gap:20px;padding:0 clamp(12px,2.6vw,34px);background:linear-gradient(180deg,rgba(6,20,24,.97),rgba(6,20,24,.9));backdrop-filter:blur(12px) saturate(1.3);border-bottom:1px solid rgba(192,138,62,.4);box-shadow:0 1px 0 rgba(240,217,160,.07),0 10px 30px -18px #000}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto}
+.brand .mark{width:32px;height:32px;flex:0 0 auto}
+.bt b{display:block;font-family:var(--deco);font-weight:700;font-size:13.5px;letter-spacing:.18em;color:var(--brass-lt);line-height:1}
+.bt i{display:block;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.38em;color:var(--dim-2);margin-top:3px}
+.links{display:flex;gap:1px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{position:relative;text-decoration:none;color:var(--dim);white-space:nowrap;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;padding:9px 13px 8px;transition:color .25s}
+.links a::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:1px;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.links a:hover{color:var(--cream)}
+.links a:hover::after{transform:scaleX(1)}
+.links a.on{color:var(--brass-lt)}
+.links a.on::after{transform:scaleX(1);background:linear-gradient(90deg,var(--brass-dk),var(--brass-lt),var(--brass-dk))}
+.links a.on::before{content:"◆";position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-size:6px;color:var(--brass)}
+.navclock{flex:0 0 auto;text-align:right;display:none}
+.navclock span{display:block;font-family:var(--mono);font-size:13px;color:var(--cy);letter-spacing:.06em;text-shadow:0 0 12px rgba(95,227,214,.5)}
+.navclock em{display:block;font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.24em;color:var(--dim-2)}
+@media(min-width:1080px){.navclock{display:block}}
+
+.wrap{width:min(1240px,92vw);margin-inline:auto}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* footer (shared, midnight) */
+.foot{margin-top:0;border-top:1px solid rgba(192,138,62,.3);background:linear-gradient(180deg,#08191d,#040e11);padding:0 0 46px;color:var(--cream)}
+.footband{height:26px;background:repeating-linear-gradient(90deg,rgba(192,138,62,.34) 0 1px,transparent 1px 9px),linear-gradient(180deg,rgba(192,138,62,.12),transparent);border-bottom:1px solid rgba(192,138,62,.2)}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:34px;padding:44px 0 34px}
+.fcols h4{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:14px}
+.fcols a,.fcols li{display:block;font-size:14px;color:var(--dim);text-decoration:none;padding:3px 0;transition:color .2s}
+.fcols a:hover{color:var(--brass-lt)}
+.fcols ul{list-style:none;margin:0;padding:0}
+.fine{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;padding-top:24px;border-top:1px solid rgba(192,138,62,.16);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim-2);text-transform:uppercase}
+.diamondrule{display:flex;align-items:center;gap:12px;color:var(--brass);margin:0 0 4px}
+.diamondrule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(192,138,62,.55),transparent)}
+
+/* ══════════ PAGE: REGULATIONS (paper) ══════════ */
+body{background-image:
+  radial-gradient(circle at 1px 1px,rgba(22,48,58,.055) 1px,transparent 0),
+  linear-gradient(180deg,#f7f0e0,#efe4cb 60%,#e9dcc0);
+  background-size:4px 4px,auto;background-attachment:scroll,fixed}
+
+.masthead{padding:calc(var(--nav-h) + clamp(34px,5vw,68px)) 0 clamp(24px,3vw,42px);text-align:center;position:relative}
+.seal{width:clamp(92px,12vw,132px);margin:0 auto clamp(16px,2vw,26px)}
+@keyframes sealspin{to{transform:rotate(360deg)}}
+.seal .ring{animation:sealspin 90s linear infinite;transform-origin:80px 80px}
+.masthead .act{font-family:var(--mono);font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:var(--brass-ink)}
+.masthead h1{font-family:var(--deco);font-weight:700;font-size:clamp(30px,6.4vw,84px);letter-spacing:.03em;color:var(--ink);margin:16px 0 12px;line-height:1.02}
+.masthead .sub{font-family:var(--sans);font-size:clamp(14px,1.5vw,17.5px);color:var(--ink-2);max-width:56ch;margin-inline:auto;font-style:italic}
+.orn{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px auto 0;max-width:520px;color:var(--brass-ink)}
+.orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brass-ink),transparent)}
+.enact{margin:26px auto 0;max-width:66ch;padding:18px 22px;border:1px solid rgba(138,95,38,.4);background:rgba(255,255,255,.28);
+  font-family:var(--mono);font-size:12.4px;line-height:1.85;color:var(--ink-2);text-align:left}
+.enact b{color:var(--ink);font-weight:500}
+
+/* document layout: measure column + margin notes */
+.doc{padding:clamp(30px,4vw,56px) 0 0;border-top:1px solid rgba(138,95,38,.28);margin-top:clamp(30px,4vw,54px)}
+.docgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,3vw,44px)}
+@media(min-width:1000px){.docgrid{grid-template-columns:190px minmax(0,1fr)}}
+.docgrid>*{min-width:0}
+.article{min-width:0}
+.toc{align-self:start;min-width:0}
+@media(min-width:1000px){.toc{position:sticky;top:calc(var(--nav-h) + 22px)}}
+.toc h2{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass-ink);margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid rgba(138,95,38,.34)}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:art}
+.toc a{display:grid;grid-template-columns:34px 1fr;gap:8px;text-decoration:none;padding:6px 0;font-size:13.4px;color:var(--ink-2);border-bottom:1px solid rgba(138,95,38,.13);transition:color .2s,padding-left .25s}
+.toc a span{font-family:var(--mono);font-size:10.5px;color:var(--brass-ink);letter-spacing:.08em}
+.toc a:hover,.toc a.on{color:var(--ox);padding-left:5px}
+.toc a.on span{color:var(--ox)}
+
+.article{margin-bottom:clamp(34px,4.6vw,66px);scroll-margin-top:calc(var(--nav-h) + 20px)}
+.arthead{display:flex;align-items:baseline;gap:16px;padding-bottom:12px;margin-bottom:20px;border-bottom:2px solid rgba(138,95,38,.42)}
+.arthead .rn{font-family:var(--deco);font-weight:700;font-size:clamp(20px,2.6vw,32px);color:var(--brass-ink);letter-spacing:.08em;flex:0 0 auto}
+.arthead h3{font-family:var(--disp);font-size:clamp(23px,3.2vw,42px);color:var(--ink)}
+.clause{display:grid;grid-template-columns:1fr;gap:6px 26px;padding:12px 0;border-bottom:1px solid rgba(138,95,38,.14)}
+@media(min-width:820px){.clause{grid-template-columns:minmax(0,1fr) 210px}}
+.clause{min-width:0}
+.clause .cbody{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px}
+.clause .no{font-family:var(--mono);font-size:12.5px;color:var(--ox);letter-spacing:.04em;padding-top:2px}
+.clause p{font-size:16px;color:var(--ink);max-width:66ch}
+.clause p em{font-style:italic;color:var(--brass-ink)}
+.clause ol{margin:12px 0 0;padding-left:0;list-style:none;counter-reset:sub}
+.clause ol li{counter-increment:sub;position:relative;padding:6px 0 6px 40px;font-size:15px;color:var(--ink-2);max-width:64ch}
+.clause ol li::before{content:"(" counter(sub,lower-alpha) ")";position:absolute;left:6px;top:6px;font-family:var(--mono);font-size:12px;color:var(--brass-ink)}
+.mnote{font-family:var(--mono);font-size:10.5px;line-height:1.7;letter-spacing:.03em;color:var(--ink-3);
+  border-left:2px solid rgba(138,95,38,.45);padding-left:12px;align-self:start}
+@media(max-width:819px){.mnote{margin-left:66px;margin-top:4px}}
+.mnote b{display:block;color:var(--brass-ink);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:9px;margin-bottom:4px}
+
+/* schedule table */
+.sched{min-width:0;margin:26px 0 0;border:1px solid rgba(138,95,38,.4);background:rgba(255,255,255,.34)}
+.schedhead{padding:14px 18px;border-bottom:1px solid rgba(138,95,38,.34);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:baseline}
+.schedhead h4{font-family:var(--deco);font-size:16px;letter-spacing:.08em;color:var(--ink)}
+.schedhead span{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3)}
+.schedscroll{min-width:0;overflow-x:auto}
+table.sc{width:100%;min-width:640px;border-collapse:collapse;font-size:14.4px}
+table.sc th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass-ink);
+  padding:10px 16px;border-bottom:1px solid rgba(138,95,38,.34);white-space:nowrap;font-weight:500}
+table.sc td{padding:10px 16px;border-bottom:1px solid rgba(138,95,38,.14);color:var(--ink-2);vertical-align:top}
+table.sc tr:hover td{background:rgba(138,95,38,.07)}
+table.sc td.it{color:var(--ink);font-size:15px}
+table.sc td.sch{font-family:var(--mono);font-size:11px;white-space:nowrap;letter-spacing:.08em}
+.sI{color:#7b2c33}.sII{color:#8a5f26}.sIII{color:#3c6d6b}
+table.sc td.pen{font-family:var(--mono);font-size:12px;color:var(--ox);white-space:nowrap;text-align:right}
+
+/* ══ CALCULATOR — inverted panel ══ */
+.calc{margin:clamp(46px,6vw,88px) 0 0;background:
+  radial-gradient(90% 130% at 20% 0%,#154350,#0d2b33 44%,#061418 100%);
+  color:var(--cream);border-top:3px solid var(--brass-dk);border-bottom:3px solid var(--brass-dk);
+  padding:clamp(36px,5vw,72px) 0}
+.calc .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.36em;text-transform:uppercase;color:var(--brass);display:flex;align-items:center;gap:11px}
+.calc .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}
+.calchead{max-width:640px;margin-bottom:clamp(24px,3vw,40px)}
+.calchead h2{font-family:var(--disp);font-size:clamp(30px,5vw,66px);color:var(--cream);margin:14px 0 12px}
+.calchead p{color:#b3c6c9;font-size:15.5px}
+.calcgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media(min-width:980px){.calcgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.cpanel{min-width:0;border:1px solid rgba(192,138,62,.38);background:linear-gradient(180deg,rgba(18,58,69,.55),rgba(6,20,24,.7));padding:22px}
+.cpanel h3{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid rgba(192,138,62,.28)}
+.crow{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.cfield{flex:1 1 200px}
+.cfield label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim-2);margin-bottom:7px}
+.cfield select{width:100%;background:#0a2129;border:1px solid rgba(192,138,62,.4);color:var(--cream);font-family:var(--mono);font-size:12px;padding:10px;border-radius:2px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:560px){.acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px}}
+.act{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:11px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(192,138,62,.12);cursor:pointer}
+.act:hover{background:rgba(95,227,214,.045)}
+.act input{appearance:none;width:16px;height:16px;border:1px solid rgba(192,138,62,.6);background:transparent;cursor:pointer;position:relative;border-radius:2px;margin:0}
+.act input:checked{background:var(--brass);border-color:var(--brass-lt)}
+.act input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#08191d;font-size:11px;line-height:1}
+.act span{font-size:14px;color:var(--cream-2)}
+.act em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim-2)}
+.act input:checked ~ em{color:var(--brass-lt)}
+
+.gaugebox{text-align:center}
+.gauge{width:100%;max-width:340px;margin:0 auto}
+#needle{transform-box:view-box;transform-origin:150px 152px;transition:transform 1.15s cubic-bezier(.18,.9,.24,1)}
+.score{font-family:var(--mono);font-size:clamp(34px,6vw,52px);color:var(--cy);letter-spacing:.02em;line-height:1;margin-top:6px;text-shadow:0 0 26px rgba(95,227,214,.35)}
+.scorelbl{font-family:var(--mono);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim-2);margin-top:8px}
+.verdict{margin-top:20px;border:1px solid;padding:16px 18px;text-align:left;transition:border-color .5s}
+.verdict b{display:block;font-family:var(--deco);font-size:17px;letter-spacing:.06em;margin-bottom:7px}
+.verdict p{font-size:14.2px;color:#b6c8cb}
+.permits{margin-top:18px;text-align:left}
+.permits h4{font-family:var(--mono);font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--brass);margin-bottom:10px}
+.permits ul{list-style:none;margin:0;padding:0}
+.permits li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:7px 0;border-bottom:1px solid rgba(192,138,62,.13);font-size:13.4px;color:var(--dim)}
+.permits li b{font-family:var(--mono);font-size:10.5px;color:var(--brass-lt);font-weight:400;white-space:nowrap}
+.permits .none{font-family:var(--mono);font-size:11px;color:var(--cy);letter-spacing:.1em;padding:8px 0}
+
+/* penalties / insurance / conduct */
+.tail{padding:clamp(46px,6vw,90px) 0 clamp(46px,6vw,90px)}
+.tailhead{margin-bottom:24px}
+.tailhead .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--brass-ink)}
+.tailhead h2{font-family:var(--disp);font-size:clamp(27px,4vw,52px);color:var(--ink);margin-top:12px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:8px}
+.tier{border:1px solid rgba(138,95,38,.4);background:rgba(255,255,255,.34);padding:22px;position:relative;transition:transform .4s,box-shadow .4s}
+.tier:hover{transform:translateY(-5px);box-shadow:0 20px 34px -26px rgba(22,48,58,.6)}
+.tier h4{font-family:var(--deco);font-size:17px;color:var(--ink);letter-spacing:.05em;margin-bottom:5px}
+.tier .pr{font-family:var(--mono);font-size:12px;color:var(--ox);margin-bottom:14px;letter-spacing:.06em}
+.tier ul{list-style:none;margin:0;padding:0}
+.tier li{display:flex;gap:9px;padding:6px 0;font-size:13.8px;color:var(--ink-2);border-bottom:1px solid rgba(138,95,38,.14)}
+.tier li::before{content:"◆";color:var(--brass-ink);font-size:6.5px;line-height:2.2;flex:0 0 auto}
+.conduct{margin-top:clamp(40px,5vw,72px);columns:1;column-gap:44px}
+@media(min-width:860px){.conduct{columns:2}}
+.conduct li{break-inside:avoid;margin-bottom:16px;font-size:15px;color:var(--ink-2);padding-left:2px}
+.conduct li b{color:var(--ink);font-weight:400}
+.conduct ol{padding-left:22px}
+.signoff{margin-top:clamp(40px,5vw,70px);padding-top:26px;border-top:1px solid rgba(138,95,38,.34);display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:flex-end}
+.sig{font-family:var(--deco);font-size:22px;color:var(--ink);letter-spacing:.02em}
+.sig small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-top:8px}
+.stamp{border:2px solid rgba(92,32,39,.5);color:rgba(92,32,39,.72);padding:10px 18px;transform:rotate(-4deg);
+  font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;text-align:center;line-height:1.7}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .reveal{opacity:1;transform:none}
+  #needle{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Meridian Chronorail — home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#7d5520"/></linearGradient></defs>
+      <path d="M20 1.6 36.4 11v18L20 38.4 3.6 29V11z" fill="none" stroke="url(#bg1)" stroke-width="1.5"/>
+      <g stroke="url(#bg1)" stroke-width=".8" opacity=".65"><path d="M20 5v30M7.5 12.5 32.5 27.5M32.5 12.5 7.5 27.5"/></g>
+      <path d="M12.5 26V14l7.5 8 7.5-8v12" fill="none" stroke="#f0d9a0" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="1.6" fill="#5fe3d6"/>
+    </svg>
+    <span class="bt"><b>MERIDIAN</b><i>CHRONORAIL</i></span>
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="./index.html">Concourse</a>
+    <a href="./routes.html">Network</a>
+    <a href="./timetable.html">Timetable</a>
+    <a href="./carriages.html">Rolling Stock</a>
+    <a href="./regulations.html" class="on" aria-current="page">Regulations</a>
+  </nav>
+  <div class="navclock"><span id="navClock">00:00:00</span><em>Meridian Standard</em></div>
+</header>
+
+<main id="main">
+
+<!-- ══════════ MASTHEAD ══════════ -->
+<section class="masthead">
+  <div class="wrap">
+    <svg class="seal" viewBox="0 0 160 160" role="img" aria-label="Seal of the Meridian Board of Transit: a sunburst rosette enclosing an hourglass and rail.">
+      <defs>
+        <linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a05a"/><stop offset=".5" stop-color="#8a5f26"/><stop offset="1" stop-color="#5d3f18"/></linearGradient>
+      </defs>
+      <g class="ring">
+        <circle cx="80" cy="80" r="76" fill="none" stroke="url(#sb)" stroke-width="1.2"/>
+        <circle cx="80" cy="80" r="70" fill="none" stroke="url(#sb)" stroke-width=".7"/>
+        <g stroke="url(#sb)" stroke-width="1.4">
+          <g id="sr"><path d="M80 10v10"/></g>
+          <use href="#sr" transform="rotate(20 80 80)"/><use href="#sr" transform="rotate(40 80 80)"/><use href="#sr" transform="rotate(60 80 80)"/>
+          <use href="#sr" transform="rotate(80 80 80)"/><use href="#sr" transform="rotate(100 80 80)"/><use href="#sr" transform="rotate(120 80 80)"/>
+          <use href="#sr" transform="rotate(140 80 80)"/><use href="#sr" transform="rotate(160 80 80)"/><use href="#sr" transform="rotate(180 80 80)"/>
+          <use href="#sr" transform="rotate(200 80 80)"/><use href="#sr" transform="rotate(220 80 80)"/><use href="#sr" transform="rotate(240 80 80)"/>
+          <use href="#sr" transform="rotate(260 80 80)"/><use href="#sr" transform="rotate(280 80 80)"/><use href="#sr" transform="rotate(300 80 80)"/>
+          <use href="#sr" transform="rotate(320 80 80)"/><use href="#sr" transform="rotate(340 80 80)"/>
+        </g>
+      </g>
+      <circle cx="80" cy="80" r="58" fill="none" stroke="url(#sb)" stroke-width="2"/>
+      <circle cx="80" cy="80" r="52" fill="rgba(138,95,38,.08)" stroke="url(#sb)" stroke-width=".7"/>
+      <!-- hourglass -->
+      <path d="M62 48h36l-18 30zM62 112h36l-18-30z" fill="none" stroke="url(#sb)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M60 48h40M60 112h40" stroke="url(#sb)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M74 60h12l-6 10z" fill="#5c2027"/>
+      <path d="M74 100h12l-6-10z" fill="#5c2027" opacity=".5"/>
+      <!-- rail -->
+      <path d="M40 128h80" stroke="url(#sb)" stroke-width="1.6"/>
+      <g stroke="url(#sb)" stroke-width=".9"><path d="M52 128v6M68 128v6M84 128v6M100 128v6M112 128v6"/></g>
+      <text x="80" y="36" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="6" letter-spacing="2.4" fill="#8a5f26">BOARD OF TRANSIT</text>
+    </svg>
+
+    <p class="act">Instrument No. 1 of Meridian Standard 1913</p>
+    <h1>The Temporal<br>Transit Act</h1>
+    <p class="sub">Being an Act to regulate the carriage of persons along the timeline, to define the duties of the carrier and the conduct of the carried, and for connected purposes. Consolidated text to 4 September 2026.</p>
+    <div class="orn" aria-hidden="true"><i></i>◆ ❖ ◆<i></i></div>
+
+    <div class="enact">
+      <b>BE IT ENACTED</b> by the Meridian Board of Transit, in session at Present Terminus, that no person shall be conveyed to any interval other than their own except upon the terms set out below; that the timeline is held in trust for every party who has occupied it, occupies it, or will occupy it; and that the burden of proof in any question of causal disturbance shall rest upon <b>the passenger</b>, whose recollection is, in the view of this Board, the least reliable evidence available to it.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ THE ACT ══════════ -->
+<section class="doc wrap" aria-labelledby="docH">
+  <h2 id="docH" style="position:absolute;left:-9999px">Text of the Act</h2>
+  <div class="docgrid">
+
+    <nav class="toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#a1"><span>I</span>Interpretation</a></li>
+        <li><a href="#a2"><span>II</span>Right of Carriage</a></li>
+        <li><a href="#a3"><span>III</span>Conduct at Destination</a></li>
+        <li><a href="#a4"><span>IV</span>Boarding &amp; Alighting</a></li>
+        <li><a href="#a5"><span>V</span>Prohibited Items</a></li>
+        <li><a href="#calc"><span>VI</span>Risk Assessment</a></li>
+        <li><a href="#a7"><span>VII</span>Penalties</a></li>
+        <li><a href="#a8"><span>VIII</span>Insurance</a></li>
+        <li><a href="#a9"><span>IX</span>Conduct Code</a></li>
+      </ol>
+    </nav>
+
+    <div>
+
+      <!-- ARTICLE I -->
+      <article class="article reveal" id="a1">
+        <div class="arthead"><span class="rn">I</span><h3>Interpretation</h3></div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">1.1</span>
+            <p>In this Act, <em>displacement</em> means the conveyance of a person or object from the interval in which it lawfully resides to another interval, by scheduled service, and back again within the period stated on the ticket. Displacement is not travel. The Board has never accepted that it is travel, and no correspondence on the point will be entered into.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>Amended MS 1954 to exclude the phrase “or by other means”, following the Kirchendorf inquiry.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">1.2</span>
+            <p>A <em>local</em> is any person, animal, institution or committee whose existence begins or ends more than ninety days from the passenger's own interval. A local is not a curiosity, an exhibit, or an opportunity.</p>
+          </div>
+          <aside class="mnote"><b>See</b>Schedule of Prohibited Items, Sch. I item 4.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">1.3</span>
+            <p>A <em>causal disturbance</em> is any alteration to the recorded sequence of events which can be traced, by the Board's auditors, to the presence of a passenger. Disturbances are graded from I to V. Grades I and II are absorbed by the Company. Grades III and above are absorbed by the passenger.</p>
+            <ol>
+              <li>Grade I — a disturbance detectable only by instrument, self-correcting within one hour.</li>
+              <li>Grade II — a disturbance noted by a single local, not repeated.</li>
+              <li>Grade III — a disturbance entering a written record of any kind.</li>
+              <li>Grade IV — a disturbance affecting a person's material circumstances.</li>
+              <li>Grade V — a disturbance whose consequences the Board declines to describe in a public instrument.</li>
+            </ol>
+          </div>
+          <aside class="mnote"><b>Ruling</b>Board 1937/4 holds that a photograph is a written record for the purposes of 1.3(c).</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">1.4</span>
+            <p>The <em>timeline</em> is not a place. It is not a corridor, a river, a thread or a ribbon, whatever the Company's advertising department may have printed. Passengers who describe it as any of these things aboard the train will be politely corrected; passengers who do so at destination will be removed from the excursion.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>Advertising department consulted; objection recorded and overruled.</aside>
+        </div>
+      </article>
+
+      <!-- ARTICLE II -->
+      <article class="article reveal" id="a2">
+        <div class="arthead"><span class="rn">II</span><h3>Right of Carriage</h3></div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">2.1</span>
+            <p>Every person holding a valid displacement ticket, correctly dressed for the destination interval and passing the gate inspection, has a right of carriage on the service named upon the ticket and on no other.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>“Correctly dressed” is determined by the Wardrobe Master, whose decision is final.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">2.2</span>
+            <p>The Company may refuse carriage, without refund, to any person who:</p>
+            <ol>
+              <li>declines the wardrobe fitting, or alters it after fitting;</li>
+              <li>carries an item listed in the Schedule, whether declared or not;</li>
+              <li>has an outstanding causality assessment above 70 on the Board's scale;</li>
+              <li>has previously been the subject of a Grade IV finding;</li>
+              <li>intends to visit an ancestor without a Consanguinity Clearance;</li>
+              <li>is, in the opinion of the gate steward, likely to say something.</li>
+            </ol>
+          </div>
+          <aside class="mnote"><b>Note</b>2.2(f) has been challenged four times and upheld four times.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">2.3</span>
+            <p>A passenger refused carriage under 2.2 may appeal to the Board within fourteen days of the scheduled departure, measured in the passenger's own interval and not in any other.</p>
+          </div>
+          <aside class="mnote"><b>Form</b>Appeal on Form 22-B, in triplicate, one copy retained by the appellant.</aside>
+        </div>
+      </article>
+
+      <!-- ARTICLE III -->
+      <article class="article reveal" id="a3">
+        <div class="arthead"><span class="rn">III</span><h3>Conduct at Destination</h3></div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">3.1</span>
+            <p><em>Speech.</em> A passenger may exchange no more than forty consecutive words with any one local, and may not initiate an exchange except to ask directions, decline an offer, or apologise. Apologies are unlimited and are encouraged.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>The forty-word limit was raised from twelve in MS 1968 after sustained pressure from the dining department.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">3.2</span>
+            <p><em>Commerce.</em> Purchases may be made only with currency issued by the Company's Certified Currency Office, which is struck to period tolerance and is accounted for coin by coin on return. Change received must be surrendered at the gate. Change not surrendered is a Grade III matter.</p>
+          </div>
+          <aside class="mnote"><b>See</b>Article VII, tariff item 3.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">3.3</span>
+            <p><em>Record-making.</em> Photography is permitted only under a Schedule II Optical Permit, only from a fixed position, and only where no local's face is within the frame. Sketching is not photography and is separately prohibited. Memory is not a record and remains, for now, unregulated.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>“For now” was inserted by the Board in MS 2011 and has not been removed.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">3.4</span>
+            <p><em>Objects.</em> Nothing carried to a destination interval may be left in it. Nothing found in a destination interval may be carried from it. This includes, without limitation: dust, seeds, hair, ash, water, insects, and any item a passenger considers too small to matter.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>The 1974 cello is the Board's standard illustration and will not be dignified further.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">3.5</span>
+            <p><em>Consanguinity.</em> A passenger who knowingly enters the presence of a direct ancestor commits an offence unless holding a current Consanguinity Clearance and accompanied by a chaperone of the Board. The chaperone will stand between the parties. The chaperone will not move.</p>
+          </div>
+          <aside class="mnote"><b>Grade</b>Presumed Grade IV; rebuttable only on the chaperone's evidence.</aside>
+        </div>
+      </article>
+
+      <!-- ARTICLE IV -->
+      <article class="article reveal" id="a4">
+        <div class="arthead"><span class="rn">IV</span><h3>Boarding &amp; Alighting</h3></div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">4.1</span>
+            <p>Chronometric platforms are cleared ninety seconds before displacement. At ninety seconds the skirt illuminates; at thirty seconds the vestibule doors seal; at zero the platform is, for a period of eleven seconds, not connected to anything.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>Platform staff are trained never to describe those eleven seconds to passengers.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">4.2</span>
+            <p>Late boarding is not permitted in any circumstance, including circumstances the passenger considers exceptional, and including circumstances that genuinely are exceptional. The doors do not reopen. There is no discretion in this clause and no officer of the Company possesses any.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>The most-quoted clause in the Act. Printed on every ticket stub since 1936.</aside>
+        </div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">4.3</span>
+            <p>At destination, passengers alight into a sealed vestibule and remain within the marquetry border until released by a steward. The border is not decorative. The border is the boundary of the Company's liability, and everything beyond it is the passenger's own century to answer to.</p>
+          </div>
+          <aside class="mnote"><b>See</b>Article VIII on the limits of indemnity beyond the border.</aside>
+        </div>
+      </article>
+
+      <!-- ARTICLE V — SCHEDULE -->
+      <article class="article reveal" id="a5">
+        <div class="arthead"><span class="rn">V</span><h3>Prohibited Items</h3></div>
+
+        <div class="clause">
+          <div class="cbody"><span class="no">5.1</span>
+            <p>The following Schedule has effect. Items in Schedule I may not be carried in any circumstance. Items in Schedule II may be carried under permit. Items in Schedule III may be carried but not removed from the carriage. Every item aboard is weighed at both gates and matched to the manifest.</p>
+          </div>
+          <aside class="mnote"><b>Note</b>Schedule last amended MS 2024; three items added, none removed.</aside>
+        </div>
+
+        <div class="sched">
+          <div class="schedhead">
+            <h4>Schedule of Prohibited &amp; Restricted Items</h4>
+            <span>Consolidated to MS 2026 · 14 entries</span>
+          </div>
+          <div class="schedscroll">
+            <table class="sc">
+              <caption style="position:absolute;left:-9999px">Prohibited and restricted items with schedule classification, reason and penalty</caption>
+              <thead><tr><th scope="col">Item</th><th scope="col">Sch.</th><th scope="col">Reason</th><th scope="col">Penalty</th></tr></thead>
+              <tbody>
+                <tr><td class="it">Printed matter dated after the destination interval</td><td class="sch sI">I</td><td>Constitutes a written record under 1.3(c)</td><td class="pen">4,000 ⧗</td></tr>
+                <tr><td class="it">Seeds, spores, bulbs, cuttings or soil</td><td class="sch sI">I</td><td>Propagates without supervision</td><td class="pen">6,500 ⧗</td></tr>
+                <tr><td class="it">Currency not struck by the Certified Currency Office</td><td class="sch sI">I</td><td>Enters circulation and cannot be recalled</td><td class="pen">9,000 ⧗</td></tr>
+                <tr><td class="it">Any list of names of persons living at destination</td><td class="sch sI">I</td><td>Presumed intent under 3.5</td><td class="pen">12,000 ⧗</td></tr>
+                <tr><td class="it">Antibiotic or antiviral preparations</td><td class="sch sI">I</td><td>Alters a mortality record</td><td class="pen">15,000 ⧗</td></tr>
+                <tr><td class="it">Firearms, edged weapons, incendiaries</td><td class="sch sI">I</td><td>Self-evident</td><td class="pen">Prosecution</td></tr>
+                <tr><td class="it">Photographic apparatus</td><td class="sch sII">II</td><td>Permitted under Optical Permit only</td><td class="pen">2,200 ⧗</td></tr>
+                <tr><td class="it">Sound recording apparatus</td><td class="sch sII">II</td><td>Permitted for accredited scholars</td><td class="pen">2,200 ⧗</td></tr>
+                <tr><td class="it">Sketchbooks, pencils, drawing instruments</td><td class="sch sII">II</td><td>A drawing is a record made slowly</td><td class="pen">1,400 ⧗</td></tr>
+                <tr><td class="it">Timepieces displaying the passenger's own interval</td><td class="sch sII">II</td><td>Readable by a local at close quarters</td><td class="pen">900 ⧗</td></tr>
+                <tr><td class="it">Musical instruments over 40 cm</td><td class="sch sII">II</td><td>See Board note of 1974</td><td class="pen">3,100 ⧗</td></tr>
+                <tr><td class="it">Spectacles of modern manufacture</td><td class="sch sIII">III</td><td>May be worn aboard, not at destination</td><td class="pen">450 ⧗</td></tr>
+                <tr><td class="it">Personal correspondence in any language</td><td class="sch sIII">III</td><td>Retained in the carriage locker</td><td class="pen">700 ⧗</td></tr>
+                <tr><td class="it">Confectionery in printed wrappers</td><td class="sch sIII">III</td><td>The wrapper is the offence, not the sweet</td><td class="pen">260 ⧗</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ARTICLE VI — CALCULATOR ══════════ -->
+<section class="calc" id="calc" aria-labelledby="calcH">
+  <div class="wrap">
+    <div class="calchead">
+      <p class="eyebrow">Article VI · Risk Assessment</p>
+      <h2 id="calcH">Causality Risk Calculator</h2>
+      <p>Every passenger must file an assessment before a permit is issued. Declare your destination interval, the length of your excursion, and every action you intend to take. The Board's needle does not flatter.</p>
+    </div>
+
+    <div class="calcgrid">
+      <div class="cpanel">
+        <h3>Declaration of Intent</h3>
+        <div class="crow">
+          <div class="cfield">
+            <label for="era">Destination interval</label>
+            <select id="era">
+              <option value="urk">Uruk Junction — 2870 BCE (Grade D)</option>
+              <option value="the">Thebes Necropolis — 1290 BCE (Grade C)</option>
+              <option value="kno">Knossos Halt — 1620 BCE (Grade E)</option>
+              <option value="ath">Athens Agora — 430 BCE (Grade C)</option>
+              <option value="alx">Alexandria Interchange — 48 BCE (Grade B)</option>
+              <option value="cst">Constantinople Exchange — 537 CE (Grade B)</option>
+              <option value="flo">Florence Ponte — 1489 CE (Grade C)</option>
+              <option value="edo">Edo Sumida — 1615 CE (Grade B)</option>
+              <option value="par" selected>Paris Exposition — 1889 CE (Grade A)</option>
+              <option value="sha">Shanghai Bund — 1927 CE (Grade B)</option>
+              <option value="man">Manhattan Vertical — 1931 CE (Grade A)</option>
+              <option value="cer">Ceres Grand Central — 2340 CE (Grade B)</option>
+              <option value="oor">Oort Terminus — 2398 CE (Grade C)</option>
+            </select>
+          </div>
+          <div class="cfield">
+            <label for="stay">Length of excursion</label>
+            <select id="stay">
+              <option value="0.72">Two hours — supervised</option>
+              <option value="1" selected>One day</option>
+              <option value="1.28">Three days</option>
+              <option value="1.62">A fortnight</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>Intended Actions</h3>
+        <div class="acts" id="acts"></div>
+      </div>
+
+      <div class="cpanel gaugebox">
+        <h3>Board Assessment</h3>
+        <svg class="gauge" viewBox="0 0 300 210" role="img" aria-label="Brass paradox risk gauge reading from zero to one hundred.">
+          <defs>
+            <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/></linearGradient>
+          </defs>
+          <!-- bezel -->
+          <path d="M22 152a128 128 0 0 1 256 0" fill="none" stroke="url(#gb)" stroke-width="3"/>
+          <path d="M34 152a116 116 0 0 1 232 0" fill="none" stroke="rgba(192,138,62,.35)" stroke-width="1"/>
+          <path d="M150 152m-128 0a128 128 0 0 1 256 0" fill="#08202a" opacity=".55"/>
+          <!-- zones -->
+          <path d="M44 152a106 106 0 0 1 31-75" fill="none" stroke="#5fe3d6" stroke-width="7" opacity=".8"/>
+          <path d="M75 77a106 106 0 0 1 44-25" fill="none" stroke="#c9d98a" stroke-width="7" opacity=".8"/>
+          <path d="M119 52a106 106 0 0 1 62 0" fill="none" stroke="#e8b567" stroke-width="7" opacity=".85"/>
+          <path d="M181 52a106 106 0 0 1 44 25" fill="none" stroke="#d97b6c" stroke-width="7" opacity=".85"/>
+          <path d="M225 77a106 106 0 0 1 31 75" fill="none" stroke="#8e3540" stroke-width="7" opacity=".9"/>
+          <!-- ticks -->
+          <g id="gTicks" stroke="url(#gb)"></g>
+          <g id="gNums" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#a9c0c4" text-anchor="middle"></g>
+          <!-- vernier arc -->
+          <path d="M60 152a90 90 0 0 1 180 0" fill="none" stroke="rgba(192,138,62,.22)" stroke-width="1"/>
+          <text x="150" y="118" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="9" letter-spacing="3" fill="#c08a3e">PARADOX RISK</text>
+          <text x="150" y="134" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7" letter-spacing="2.4" fill="#5f8188">BOARD SCALE · 0–100</text>
+          <!-- needle -->
+          <g id="needle">
+            <path d="M150 152 L146 148 L149 58 L151 58 L154 148 Z" fill="#f0d9a0"/>
+            <path d="M150 152 L147 164 L153 164 Z" fill="#8e3540"/>
+          </g>
+          <circle cx="150" cy="152" r="10" fill="#08202a" stroke="url(#gb)" stroke-width="2.4"/>
+          <circle cx="150" cy="152" r="3" fill="#5fe3d6"/>
+          <path d="M22 158h256" stroke="url(#gb)" stroke-width="2"/>
+          <g stroke="rgba(192,138,62,.4)" stroke-width="1"><path d="M40 158v8M80 158v8M120 158v8M160 158v8M200 158v8M240 158v8M270 158v8"/></g>
+        </svg>
+        <p class="score" id="score">0</p>
+        <p class="scorelbl">Assessed paradox risk</p>
+
+        <div class="verdict" id="verdict" style="border-color:rgba(95,227,214,.5)">
+          <b>—</b><p>Complete the declaration to obtain an assessment.</p>
+        </div>
+
+        <div class="permits">
+          <h4>Permits required</h4>
+          <ul id="permits"><li class="none">None — assessment pending</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TAIL: PENALTIES / INSURANCE / CONDUCT ══════════ -->
+<section class="tail wrap">
+
+  <div class="tailhead reveal" id="a7">
+    <p class="k">Article VII</p>
+    <h2>Penalties</h2>
+  </div>
+  <div class="sched reveal">
+    <div class="schedhead"><h4>Tariff of Penalties</h4><span>Payable in Chronal Standard ⧗ · Board scale MS 2026</span></div>
+    <div class="schedscroll">
+      <table class="sc">
+        <caption style="position:absolute;left:-9999px">Tariff of penalties by offence and grade</caption>
+        <thead><tr><th scope="col">Offence</th><th scope="col">Clause</th><th scope="col">Grade</th><th scope="col">Penalty</th></tr></thead>
+        <tbody>
+          <tr><td class="it">Exceeding the forty-word limit</td><td class="sch">3.1</td><td class="sch sII">II</td><td class="pen">800 ⧗</td></tr>
+          <tr><td class="it">Failure to surrender change at the gate</td><td class="sch">3.2</td><td class="sch sI">III</td><td class="pen">2,400 ⧗</td></tr>
+          <tr><td class="it">Unpermitted photography</td><td class="sch">3.3</td><td class="sch sI">III</td><td class="pen">5,600 ⧗</td></tr>
+          <tr><td class="it">Leaving an object in the destination interval</td><td class="sch">3.4</td><td class="sch sI">IV</td><td class="pen">14,000 ⧗</td></tr>
+          <tr><td class="it">Removing an object from the destination interval</td><td class="sch">3.4</td><td class="sch sI">IV</td><td class="pen">18,500 ⧗</td></tr>
+          <tr><td class="it">Unchaperoned contact with an ancestor</td><td class="sch">3.5</td><td class="sch sI">V</td><td class="pen">Referred</td></tr>
+          <tr><td class="it">Crossing the marquetry border</td><td class="sch">4.3</td><td class="sch sI">IV</td><td class="pen">11,200 ⧗</td></tr>
+          <tr><td class="it">Describing the timeline as a ribbon at destination</td><td class="sch">1.4</td><td class="sch sIII">I</td><td class="pen">120 ⧗</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tailhead reveal" id="a8" style="margin-top:clamp(46px,6vw,84px)">
+    <p class="k">Article VIII</p>
+    <h2>Paradox Insurance</h2>
+  </div>
+  <div class="tiers reveal">
+    <div class="tier">
+      <h4>Standard Indemnity</h4>
+      <p class="pr">Included with every ticket</p>
+      <ul>
+        <li>Cover to 2,000 ⧗ per displacement</li>
+        <li>Grade I and II disturbances absorbed</li>
+        <li>Retrieval from destination interval</li>
+        <li>Medical repatriation, own interval</li>
+        <li>No cover beyond the marquetry border</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <h4>Salon Indemnity</h4>
+      <p class="pr">Included with Meridian Salon · 480 ⧗ otherwise</p>
+      <ul>
+        <li>Cover to 40,000 ⧗ per displacement</li>
+        <li>Grade III disturbances absorbed in full</li>
+        <li>Legal representation before the Board</li>
+        <li>Wardrobe and currency loss covered</li>
+        <li>One free re-audit per calendar year</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <h4>Consanguinity Rider</h4>
+      <p class="pr">2,900 ⧗ · underwritten individually</p>
+      <ul>
+        <li>Required for any ancestor excursion</li>
+        <li>Chaperone fee and standby included</li>
+        <li>Grade IV cover to 120,000 ⧗</li>
+        <li>Genealogical audit before issue</li>
+        <li>Grade V remains uninsurable</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tailhead reveal" id="a9" style="margin-top:clamp(46px,6vw,84px)">
+    <p class="k">Article IX</p>
+    <h2>Passenger Conduct Code</h2>
+  </div>
+  <div class="conduct reveal">
+    <ol>
+      <li><b>Dress before you look.</b> The wardrobe fitting is not theatre. A passenger who is looked at twice has already failed, and a passenger who is looked at three times is brought home.</li>
+      <li><b>Do not be interesting.</b> Charm is a disturbance. The ideal passenger is remembered by nobody, and the Board's highest commendation is the phrase <em>“no local recollection recorded”</em>.</li>
+      <li><b>Do not correct anybody.</b> They are wrong. They will remain wrong. Their being wrong is load-bearing.</li>
+      <li><b>Do not give your name.</b> Not your real one, not an invented one, not a shortened one. A name is a thread and threads are pulled.</li>
+      <li><b>Eat quietly and pay first.</b> A settled bill closes a transaction; an open one keeps you in someone's day.</li>
+      <li><b>Take nothing, not even weather.</b> Shake out your hat before returning to the vestibule. Yes, actually.</li>
+      <li><b>Do not photograph a face.</b> A building is a building. A face is a person, and a person has descendants, and descendants read.</li>
+      <li><b>If addressed by a child, defer to your steward.</b> Children remember what adults dismiss, and they remember it for eighty years.</li>
+      <li><b>Do not laugh at the century.</b> It is doing its best with what it has, which is less than you have and more than you would manage.</li>
+      <li><b>Return when called, at the first call.</b> The second call is a matter for the record. There is no third call.</li>
+    </ol>
+  </div>
+
+  <div class="signoff reveal">
+    <div>
+      <p class="sig">Adele Varnier-Osk</p>
+      <p class="sig" style="font-size:15px;margin-top:4px">Chief Causality Officer<small>For and on behalf of the Meridian Board of Transit · Present Terminus</small></p>
+    </div>
+    <div class="stamp">Consolidated Text<br>MS 2026 · Certified True<br>Board Seal 9</div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="footband" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <div class="diamondrule" aria-hidden="true">◆<i></i></div>
+        <p style="font-family:var(--deco);font-size:15px;letter-spacing:.1em;color:var(--brass-lt);margin-bottom:10px">MERIDIAN CHRONORAIL</p>
+        <p style="font-size:13.5px;color:var(--dim-2);max-width:26ch">Present Terminus, Platform Vault 9. Chartered under the Temporal Transit Act, Meridian Standard 1913.</p>
+      </div>
+      <div><h4>Travel</h4><ul>
+        <li><a href="./timetable.html">Departures &amp; reservations</a></li>
+        <li><a href="./routes.html">Network map</a></li>
+        <li><a href="./carriages.html">Rolling stock</a></li>
+        <li><a href="./regulations.html">Causality calculator</a></li>
+      </ul></div>
+      <div><h4>Compliance</h4><ul>
+        <li><a href="./regulations.html">Temporal Transit Act</a></li>
+        <li><a href="./regulations.html">Prohibited items</a></li>
+        <li><a href="./regulations.html">Passenger conduct code</a></li>
+        <li><a href="./regulations.html">Paradox insurance</a></li>
+      </ul></div>
+      <div><h4>Booking Office</h4><ul>
+        <li>Concourse North, Bay 4</li><li>Open 05:30 – 01:00 MST</li><li>Telegraphic: MERIDIAN·9</li><li>Chrono-line 4 (all eras)</li>
+      </ul></div>
+    </div>
+    <div class="fine">
+      <span>© Meridian Chronorail Company</span><span>Fares in Chronal Standard ⧗</span>
+      <span>Causal integrity audited quarterly</span><span>Do not step onto the timeline</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(function(el,i){el.style.transitionDelay=(i%3*70)+'ms';io.observe(el);});
+function two(n){return n<10?'0'+n:''+n;}
+var nc=document.getElementById('navClock');
+setInterval(function(){var d=new Date();nc.textContent=two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());},1000);
+
+/* contents highlight */
+var tocLinks=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+var targets=tocLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+var spy=new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if(e.isIntersecting){
+      tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id); });
+    }
+  });
+},{rootMargin:'-20% 0px -65% 0px'});
+targets.forEach(function(t){ spy.observe(t); });
+
+/* ══════════ CAUSALITY RISK CALCULATOR ══════════ */
+var ERAS={
+  urk:{n:'Uruk Junction',   y:'2870 BCE', base:34, g:'D', frag:1.34},
+  the:{n:'Thebes Necropolis',y:'1290 BCE',base:27, g:'C', frag:1.20},
+  kno:{n:'Knossos Halt',    y:'1620 BCE', base:39, g:'E', frag:1.48},
+  ath:{n:'Athens Agora',    y:'430 BCE',  base:26, g:'C', frag:1.22},
+  alx:{n:'Alexandria Interchange',y:'48 BCE',base:20,g:'B',frag:1.08},
+  cst:{n:'Constantinople Exchange',y:'537 CE',base:19,g:'B',frag:1.06},
+  flo:{n:'Florence Ponte',  y:'1489 CE',  base:24, g:'C', frag:1.18},
+  edo:{n:'Edo Sumida',      y:'1615 CE',  base:18, g:'B', frag:1.05},
+  par:{n:'Paris Exposition',y:'1889 CE',  base:12, g:'A', frag:0.92},
+  sha:{n:'Shanghai Bund',   y:'1927 CE',  base:17, g:'B', frag:1.02},
+  man:{n:'Manhattan Vertical',y:'1931 CE',base:11, g:'A', frag:0.90},
+  cer:{n:'Ceres Grand Central',y:'2340 CE',base:16,g:'B', frag:1.00},
+  oor:{n:'Oort Terminus',   y:'2398 CE',  base:23, g:'C', frag:1.14}
+};
+var ACTIONS=[
+ {id:'speak', n:'Speak to a local',              w:8},
+ {id:'buy',   n:'Purchase goods',                w:6,  permit:['Form 3-A','Certified currency pouch']},
+ {id:'photo', n:'Take a photograph',             w:13, permit:['Schedule II Optical Permit']},
+ {id:'sketch',n:'Sketch a scene',                w:10, permit:['Schedule II Optical Permit']},
+ {id:'leave', n:'Leave an object behind',        w:24, permit:['Form 9-C Deposition Waiver','Board hearing']},
+ {id:'take',  n:'Remove an object',              w:27, permit:['Form 9-D Retrieval Waiver','Board hearing']},
+ {id:'ances', n:'Meet an ancestor',              w:34, permit:['Consanguinity Clearance','Chaperone of the Board','Genealogical audit']},
+ {id:'name',  n:'Give your name',                w:15},
+ {id:'correct',n:'Correct a factual error',      w:19},
+ {id:'event', n:'Attend a public event',         w:5},
+ {id:'meal',  n:'Eat a meal at destination',     w:3},
+ {id:'transit',n:'Board local transport',        w:7},
+ {id:'letter',n:'Post a letter',                 w:21, permit:['Form 9-C Deposition Waiver']},
+ {id:'child', n:'Speak to a child',              w:17, permit:['Steward attendance']}
+];
+
+/* gauge ticks */
+(function(){
+  var t=document.getElementById('gTicks'), nums=document.getElementById('gNums');
+  var cx=150, cy=152, R=112, r1=100;
+  for(var v=0;v<=100;v+=5){
+    var a=(-90+v*1.8)*Math.PI/180; /* -90deg at 0, +90deg at 100 */
+    var major=(v%10===0);
+    var ro=major?R:R-4, ri=major?r1-3:r1;
+    var x1=cx+Math.sin(a)*ri, y1=cy-Math.cos(a)*ri;
+    var x2=cx+Math.sin(a)*ro, y2=cy-Math.cos(a)*ro;
+    var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d','M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1));
+    p.setAttribute('stroke-width',major?'1.8':'0.8');
+    t.appendChild(p);
+    if(v%20===0){
+      var nx=cx+Math.sin(a)*(r1-14), ny=cy-Math.cos(a)*(r1-14)+3.4;
+      var tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+      tx.setAttribute('x',nx.toFixed(1)); tx.setAttribute('y',ny.toFixed(1));
+      tx.textContent=v; nums.appendChild(tx);
+    }
+  }
+})();
+
+/* build action checkboxes */
+var actsHost=document.getElementById('acts');
+ACTIONS.forEach(function(a){
+  var lab=document.createElement('label');
+  lab.className='act';
+  lab.innerHTML='<input type="checkbox" id="ac-'+a.id+'" value="'+a.id+'"><span>'+a.n+'</span><em>+'+a.w+'</em>';
+  actsHost.appendChild(lab);
+  lab.querySelector('input').addEventListener('change',assess);
+});
+document.getElementById('era').addEventListener('change',assess);
+document.getElementById('stay').addEventListener('change',assess);
+
+var needle=document.getElementById('needle'), scoreEl=document.getElementById('score'),
+    verdict=document.getElementById('verdict'), permitsEl=document.getElementById('permits');
+var shown=0, animTimer=null;
+
+var BANDS=[
+ {max:24, c:'#5fe3d6', t:'Cleared for Departure',
+  d:'Within tolerance. Your excursion may proceed on the standard indemnity, with no chaperone and no additional filing. The Board wishes you an entirely forgettable afternoon.'},
+ {max:49, c:'#c9d98a', t:'Permitted with Conditions',
+  d:'Elevated but acceptable. A Causality Steward will accompany the party at destination and a short debrief is required on return. Do not deviate from the declared itinerary.'},
+ {max:74, c:'#e8b567', t:'Referred to the Board',
+  d:'Your declaration triggers a Grade III review. A hearing will be listed within fourteen days and departure is suspended until it concludes. The Board grants roughly one application in three at this level.'},
+ {max:89, c:'#d97b6c', t:'Provisionally Refused',
+  d:'The combination of interval and intent is beyond what the standard indemnity will bear. Refusal may be lifted if the more serious declared actions are withdrawn and the excursion shortened.'},
+ {max:101,c:'#8e3540', t:'Refused — Grade V Exposure',
+  d:'This excursion will not be sold at any price. Withdraw the ancestral contact and the object transfers and file again; until then, no carrier on this network is permitted to accept your booking.'}
+];
+
+function assess(){
+  var era=ERAS[document.getElementById('era').value];
+  var stay=parseFloat(document.getElementById('stay').value);
+  var sum=0, permits=[];
+  var chosen=[];
+  ACTIONS.forEach(function(a){
+    var el=document.getElementById('ac-'+a.id);
+    if(el && el.checked){
+      sum+=a.w; chosen.push(a);
+      if(a.permit) a.permit.forEach(function(p){ if(permits.indexOf(p)===-1) permits.push(p); });
+    }
+  });
+  /* compounding: several interventions in one excursion are worse than their sum */
+  var compound = chosen.length>2 ? (chosen.length-2)*2.6 : 0;
+  var raw=(era.base + sum + compound) * era.frag * stay;
+  var score=Math.max(0,Math.min(100,Math.round(raw)));
+
+  /* sweep the needle */
+  needle.style.transform='rotate('+(-90+score*1.8)+'deg)';
+
+  /* count the readout up to the new value */
+  if(animTimer) clearInterval(animTimer);
+  if(RM){ shown=score; scoreEl.textContent=score; }
+  else {
+    var from=shown, t0=performance.now(), dur=1100;
+    animTimer=setInterval(function(){
+      var k=Math.min(1,(performance.now()-t0)/dur);
+      var e=1-Math.pow(1-k,3);
+      shown=Math.round(from+(score-from)*e);
+      scoreEl.textContent=shown;
+      if(k>=1){ clearInterval(animTimer); shown=score; scoreEl.textContent=score; }
+    },30);
+  }
+
+  var band=BANDS.find(function(b){ return score<=b.max; });
+  scoreEl.style.color=band.c;
+  scoreEl.style.textShadow='0 0 26px '+band.c+'55';
+  verdict.style.borderColor=band.c+'88';
+  verdict.innerHTML='<b style="color:'+band.c+'">'+band.t+'</b><p>'+band.d+'</p>'+
+    '<p style="font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim-2);margin-top:11px;text-transform:uppercase">'+
+    era.n+' · '+era.y+' · station grade '+era.g+' · '+chosen.length+' declared action'+(chosen.length===1?'':'s')+'</p>';
+
+  /* permits */
+  if(score>74) permits.push('Board hearing');
+  if(score>49 && permits.indexOf('Causality Steward, dedicated')===-1) permits.push('Causality Steward, dedicated');
+  if(era.g==='D'||era.g==='E') permits.push('Schedule III Fragile-Interval Permit');
+  var uniq=[];
+  permits.forEach(function(p){ if(uniq.indexOf(p)===-1) uniq.push(p); });
+  if(!uniq.length){
+    permitsEl.innerHTML='<li class="none">None required — standard ticket sufficient</li>';
+  } else {
+    permitsEl.innerHTML=uniq.map(function(p,i){
+      return '<li><b>'+two(i+1)+'</b><span>'+p+'</span></li>';
+    }).join('');
+  }
+}
+/* seed a plausible declaration */
+document.getElementById('ac-speak').checked=true;
+document.getElementById('ac-meal').checked=true;
+document.getElementById('ac-event').checked=true;
+assess();
+})();
+</script>
+</body>
+</html>

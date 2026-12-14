@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akvarel — Boya Atölyesi</title>
+<style>
+  :root{
+    --bg:#e9e4d8;
+    --ink:#3a3630;
+    --ink-soft:#7a7466;
+    --line:#c2bbaa;
+    --line-dark:#3a3630;
+    --paper:#faf7ef;
+    --card:rgba(255,255,255,.38);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
+    overflow:hidden;
+  }
+  #app{display:flex;height:100vh}
+
+  /* ================= canvas area ================= */
+  #stage{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    position:relative;min-width:0;perspective:1400px;
+  }
+  #paperWrap{position:relative;transition:transform .35s ease;transform-style:preserve-3d}
+  #paper{
+    display:block;background:var(--paper);
+    box-shadow:0 6px 30px rgba(60,50,30,.18), 0 1px 4px rgba(60,50,30,.15);
+    cursor:crosshair;touch-action:none;
+  }
+  #paperHandle{
+    position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+    width:34px;height:5px;border-radius:3px;background:#8b8474;opacity:.7;
+  }
+  #cursorRing{
+    position:absolute;border:1.5px solid rgba(58,54,48,.5);border-radius:50%;
+    pointer-events:none;transform:translate(-50%,-50%);display:none;
+  }
+  #tiltPad{position:absolute;left:22px;bottom:20px;width:104px;text-align:center;user-select:none}
+  #tiltPad .pad{
+    width:96px;height:96px;margin:0 auto;position:relative;border-radius:50%;
+    background:var(--card);border:1px solid var(--line);
+  }
+  #tiltPad button{
+    position:absolute;border:none;background:none;cursor:pointer;color:var(--ink);
+    font-size:15px;width:30px;height:30px;line-height:30px;padding:0;border-radius:50%;
+  }
+  #tiltPad button:hover{background:rgba(58,54,48,.1)}
+  #tiltPad .t-up{top:2px;left:33px} #tiltPad .t-down{bottom:2px;left:33px}
+  #tiltPad .t-left{left:2px;top:33px} #tiltPad .t-right{right:2px;top:33px}
+  #tiltPad .t-mid{top:33px;left:33px;font-size:11px}
+  #tiltPad .lbl{font-size:9px;letter-spacing:.14em;color:var(--ink-soft);margin-top:6px;text-transform:uppercase}
+
+  /* ================= side panel ================= */
+  #panel{
+    width:378px;flex-shrink:0;height:100vh;overflow-y:auto;overflow-x:hidden;
+    padding:24px 24px 40px 8px;
+    scrollbar-width:thin;scrollbar-color:#b8b09e transparent;
+  }
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:27px}
+  .subtitle{font-size:9px;letter-spacing:.28em;color:var(--ink-soft);margin-top:4px;text-transform:uppercase}
+  .section{margin-top:22px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .sec-title{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+  .sec-link{font-size:9.5px;letter-spacing:.1em;color:var(--ink-soft);cursor:pointer;border:none;background:none;font-family:inherit}
+  .sec-link:hover{color:var(--ink)}
+
+  /* ---------- tool shelves ---------- */
+  .tools-row{display:flex;align-items:flex-end;gap:2px;justify-content:center;padding-top:12px}
+  .tool{
+    border:none;background:none;padding:0;cursor:pointer;
+    transition:transform .16s ease, filter .16s ease;position:relative;
+  }
+  .tool svg{display:block;width:29px;height:121px}
+  .tool:hover{transform:translateY(-7px)}
+  .tool.active{transform:translateY(-13px);filter:drop-shadow(0 5px 5px rgba(60,50,30,.3))}
+  .shelfBar{
+    height:9px;border-radius:4px;margin-top:-2px;
+    background:linear-gradient(#c89a63,#a97b45 60%,#8f6234);
+    box-shadow:0 2px 4px rgba(60,50,30,.25);
+  }
+  #toolName{text-align:center;margin-top:9px;font-family:Georgia,serif;font-style:italic;font-size:13.5px}
+  .slider-row{display:flex;align-items:center;gap:10px;margin-top:10px;transition:opacity .2s}
+  .slider-row .drop{flex-shrink:0;opacity:.65}
+  .slider-row input{flex:1}
+
+  /* ---------- paint type ---------- */
+  #mediaRow{display:flex;gap:7px;transition:opacity .2s}
+  .med{
+    flex:1;border:1.5px solid var(--line);background:transparent;cursor:pointer;border-radius:10px;
+    padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;
+    font-family:inherit;color:var(--ink-soft);font-size:8px;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .med:hover{border-color:#8f8878}
+  .med.active{border-color:var(--line-dark);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-dark)}
+  #mediaHint{font-size:10px;color:var(--ink-soft);margin-top:8px;font-style:italic;font-family:Georgia,serif;line-height:1.5;min-height:16px}
+
+  /* ---------- paints ---------- */
+  #paintTabs{display:flex;gap:6px;margin-bottom:12px;align-items:center}
+  .ptab{
+    flex:1;border:1.5px solid var(--line);background:transparent;cursor:pointer;
+    padding:9px 4px;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);font-family:inherit;border-radius:9px;
+  }
+  .ptab:hover{border-color:#8f8878}
+  .ptab.active{border-color:var(--line-dark);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-dark)}
+  #curDot{
+    width:30px;height:30px;border-radius:50%;flex-shrink:0;
+    border:2px solid rgba(58,54,48,.35);
+  }
+  .pan{
+    width:33px;height:33px;border-radius:50%;cursor:pointer;position:relative;
+    border:1px solid rgba(58,54,48,.25);
+    box-shadow:inset 0 -3px 5px rgba(0,0,0,.18), inset 0 3px 4px rgba(255,255,255,.35);
+    transition:transform .12s ease;
+  }
+  .pan:hover{transform:scale(1.13)}
+  .pan.sel{outline:2.5px solid var(--ink);outline-offset:2px}
+  #panGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;justify-items:center}
+  #savedRow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .chip{
+    width:26px;height:26px;border-radius:50%;cursor:pointer;position:relative;
+    border:1px solid rgba(58,54,48,.3);box-shadow:inset 0 -2px 4px rgba(0,0,0,.15);
+  }
+  .chip:hover{transform:scale(1.12)}
+  .chip .rm{
+    display:none;position:absolute;top:-7px;right:-7px;width:15px;height:15px;line-height:13px;
+    background:var(--ink);color:var(--paper);border-radius:50%;font-size:10px;text-align:center;
+  }
+  .chip:hover .rm{display:block}
+  #chipAdd{
+    width:26px;height:26px;border-radius:50%;cursor:pointer;border:1.5px dashed #9a927e;
+    background:none;color:#7a7466;font-size:15px;line-height:22px;font-family:inherit;
+  }
+  #chipAdd:hover{border-color:var(--ink);color:var(--ink)}
+  .mini-hint{font-size:10px;color:var(--ink-soft);margin-top:9px;line-height:1.6;font-style:italic;font-family:Georgia,serif}
+
+  #godeWrap{display:flex;gap:12px;align-items:flex-start}
+  #godeTray{
+    background:rgba(255,255,255,.5);border:1px solid rgba(120,110,90,.35);
+    border-radius:16px;padding:12px;
+    box-shadow:inset 0 2px 8px rgba(120,110,90,.18), 0 2px 5px rgba(60,50,30,.1);
+    display:grid;grid-template-columns:repeat(2,1fr);gap:9px;
+  }
+  .gode{
+    width:52px;height:52px;border-radius:50%;cursor:pointer;position:relative;
+    background:rgba(235,232,224,.9);
+    box-shadow:inset 0 3px 7px rgba(100,90,70,.3), inset 0 -1px 2px rgba(255,255,255,.7);
+  }
+  .gode .puddle{
+    position:absolute;inset:0;margin:auto;border-radius:50%;
+    width:70%;height:70%;transform:scale(0);transition:transform .18s ease;
+    box-shadow:inset 0 -3px 5px rgba(0,0,0,.2), inset 0 2px 3px rgba(255,255,255,.25);
+  }
+  .gode:hover{filter:brightness(1.04)}
+  .gode.sel{outline:2.5px solid var(--ink);outline-offset:2px}
+  #godeSide{flex:1}
+  #godePans{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center}
+  #godePans .pan{width:29px;height:29px}
+  #jarBtn{
+    display:flex;align-items:center;gap:9px;margin-top:12px;border:none;background:none;
+    cursor:pointer;font-family:inherit;color:var(--ink);font-size:11px;padding:4px;border-radius:8px;
+  }
+  #jarBtn:hover{background:rgba(58,54,48,.07)}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  .opt{
+    flex:1;border:1.5px solid var(--line);background:transparent;cursor:pointer;
+    padding:11px 6px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink);font-family:inherit;line-height:1.5;white-space:nowrap;border-radius:9px;
+  }
+  .opt:hover{border-color:#8f8878}
+  .opt.active{border-color:var(--line-dark);box-shadow:inset 0 0 0 1px var(--line-dark)}
+
+  #actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:24px}
+  .act{
+    border:1.5px solid var(--line);background:var(--card);cursor:pointer;border-radius:11px;
+    padding:10px 4px 9px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;
+  }
+  .act:hover{border-color:var(--line-dark)}
+  .act svg{display:block}
+
+  #footer{margin-top:30px;font-size:9.5px;color:var(--ink-soft);line-height:1.9;letter-spacing:.04em}
+
+  /* ================= gallery ================= */
+  #galleryOverlay{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;overflow-y:auto;padding:40px 56px}
+  #galleryOverlay.open{display:block}
+  .gal-head{display:flex;justify-content:space-between;align-items:baseline;max-width:1100px;margin:0 auto}
+  .gal-head h2{font-family:Georgia,serif;font-weight:500;font-size:26px}
+  #galClose{
+    border:1.5px solid var(--line);background:none;cursor:pointer;padding:10px 18px;border-radius:9px;
+    font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;color:var(--ink);
+  }
+  #galClose:hover{border-color:var(--line-dark)}
+  #galGrid{
+    max-width:1100px;margin:36px auto 0;display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:34px 28px;
+  }
+  .art{cursor:zoom-in}
+  .art .frame{
+    background:var(--paper);padding:10px;
+    box-shadow:0 4px 18px rgba(60,50,30,.16), 0 1px 3px rgba(60,50,30,.12);
+    transition:transform .2s ease;
+  }
+  .art:hover .frame{transform:translateY(-3px)}
+  .art img{width:100%;display:block}
+  .art .meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;padding:0 2px}
+  .art .title{font-family:Georgia,serif;font-style:italic;font-size:13px}
+  .art .date{font-size:8.5px;color:var(--ink-soft);letter-spacing:.08em}
+  .art .tools{margin-top:4px;padding:0 2px}
+  .art .tools button{
+    border:none;background:none;cursor:pointer;font-size:9px;color:var(--ink-soft);
+    letter-spacing:.1em;font-family:inherit;padding:0;margin-right:12px;
+  }
+  .art .tools button:hover{color:var(--ink)}
+  #galEmpty{
+    max-width:1100px;margin:80px auto;text-align:center;color:var(--ink-soft);
+    font-family:Georgia,serif;font-style:italic;font-size:15px;line-height:2;
+  }
+  #lightbox{
+    position:fixed;inset:0;background:rgba(38,34,28,.88);z-index:60;display:none;
+    align-items:center;justify-content:center;cursor:zoom-out;
+  }
+  #lightbox.open{display:flex}
+  #lightbox .frame{background:var(--paper);padding:16px;max-width:80vw;max-height:86vh}
+  #lightbox img{max-width:76vw;max-height:78vh;display:block}
+  #saveDlg{
+    position:fixed;inset:0;background:rgba(38,34,28,.35);z-index:70;display:none;
+    align-items:center;justify-content:center;
+  }
+  #saveDlg.open{display:flex}
+  #saveDlg .box{background:var(--bg);padding:30px 34px;width:330px;border-radius:14px;box-shadow:0 10px 40px rgba(30,25,15,.3)}
+  #saveDlg h3{font-family:Georgia,serif;font-weight:500;font-size:19px;margin-bottom:16px}
+  #saveDlg input{
+    width:100%;border:none;border-bottom:1.5px solid var(--line);background:transparent;
+    font-family:Georgia,serif;font-style:italic;font-size:15px;padding:8px 2px;color:var(--ink);
+    outline:none;margin-bottom:8px;
+  }
+  #saveDlg input:focus{border-color:var(--ink)}
+  #saveDlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  #saveDlg .opt{flex:initial;padding:10px 16px}
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);
+    background:var(--ink);color:var(--paper);font-size:11.5px;letter-spacing:.08em;
+    padding:11px 22px;border-radius:9px;transition:transform .3s ease;z-index:80;pointer-events:none;
+  }
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:20px;background:transparent;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:2px;background:#a49d8c;border-radius:1px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:-6px}
+  input[type=range]::-moz-range-track{height:2px;background:#a49d8c}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:none}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d8ab72"/><stop offset=".45" stop-color="#c1904f"/><stop offset="1" stop-color="#8f6234"/>
+    </linearGradient>
+    <linearGradient id="gWoodLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ecd2a8"/><stop offset=".5" stop-color="#dcbd8c"/><stop offset="1" stop-color="#b8945f"/>
+    </linearGradient>
+    <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cfcfca"/><stop offset=".4" stop-color="#f2f2ee"/><stop offset="1" stop-color="#96968f"/>
+    </linearGradient>
+    <linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f2cda6"/><stop offset=".55" stop-color="#e8b48f"/><stop offset="1" stop-color="#c98f66"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="app">
+  <div id="stage">
+    <div id="paperWrap">
+      <canvas id="paper"></canvas>
+      <div id="paperHandle"></div>
+    </div>
+    <div id="cursorRing"></div>
+    <div id="tiltPad">
+      <div class="pad">
+        <button class="t-up" data-t="up">▲</button>
+        <button class="t-down" data-t="down">▼</button>
+        <button class="t-left" data-t="left">◀</button>
+        <button class="t-right" data-t="right">▶</button>
+        <button class="t-mid" data-t="mid">●</button>
+      </div>
+      <div class="lbl">Kağıdı Eğ</div>
+    </div>
+  </div>
+
+  <div id="panel">
+    <h1>Akvarel</h1>
+    <div class="subtitle">Boya Atölyesi</div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Fırçalar ve Kalemler</span></div>
+      <div id="toolShelf">
+        <div class="tools-row" id="toolsBrush"></div>
+        <div class="shelfBar"></div>
+        <div class="tools-row" id="toolsPen"></div>
+        <div class="shelfBar"></div>
+        <div id="toolName">Orta Fırça</div>
+      </div>
+      <div class="slider-row" id="waterRow">
+        <svg class="drop" width="10" height="14" viewBox="0 0 10 14"><path d="M5 1 C7 5 9 7.5 9 10 A4 4 0 0 1 1 10 C1 7.5 3 5 5 1 Z" fill="none" stroke="#3a3630" stroke-width="1.1"/></svg>
+        <input type="range" id="waterSlider" min="0" max="100" value="75" title="Su miktarı">
+        <svg class="drop" width="15" height="20" viewBox="0 0 10 14"><path d="M5 1 C7 5 9 7.5 9 10 A4 4 0 0 1 1 10 C1 7.5 3 5 5 1 Z" fill="#3a3630"/></svg>
+      </div>
+    </div>
+
+    <div class="section" id="mediaSection">
+      <div class="sec-head"><span class="sec-title">Boya Türü</span></div>
+      <div id="mediaRow">
+        <button class="med active" data-med="sulu" title="Sulu boya">
+          <svg width="22" height="18" viewBox="0 0 22 18"><rect x="1" y="2" width="20" height="14" rx="3" fill="#f2efe6" stroke="#8a8272" stroke-width="1.2"/><ellipse cx="11" cy="9" rx="6.5" ry="4.5" fill="#3f74c9"/></svg>
+          Sulu Boya</button>
+        <button class="med" data-med="guaj" title="Guaj boya">
+          <svg width="18" height="18" viewBox="0 0 18 18"><rect x="2.5" y="6" width="13" height="10.5" rx="2" fill="#f2efe6" stroke="#8a8272" stroke-width="1.2"/><rect x="1.5" y="2.5" width="15" height="4" rx="1.4" fill="#b8b0a0"/><ellipse cx="9" cy="12" rx="4" ry="2.6" fill="#d65a8e"/></svg>
+          Guaj</button>
+        <button class="med" data-med="akrilik" title="Akrilik boya">
+          <svg width="14" height="18" viewBox="0 0 14 18"><rect x="4.5" y="1" width="5" height="3" fill="#8a8272"/><path d="M2 4.5 L12 4.5 L11 16 A1.6 1.6 0 0 1 9.4 17.4 L4.6 17.4 A1.6 1.6 0 0 1 3 16 Z" fill="#f2efe6" stroke="#8a8272" stroke-width="1.2"/><rect x="4.5" y="8" width="5" height="5" rx="1" fill="#3fa06a"/></path></svg>
+          Akrilik</button>
+        <button class="med" data-med="yagli" title="Yağlı boya">
+          <svg width="16" height="18" viewBox="0 0 16 18"><rect x="5.5" y="1" width="5" height="2.6" fill="#8a8272"/><path d="M3 4 L13 4 L14 15.5 A1.8 1.8 0 0 1 12.2 17.4 L3.8 17.4 A1.8 1.8 0 0 1 2 15.5 Z" fill="#f2efe6" stroke="#8a8272" stroke-width="1.2"/><path d="M5 8 C6.5 7 9.5 7 11 8.5 C9.5 10 6.5 10.5 5 9.5 Z" fill="#d9a02b"/></svg>
+          Yağlı Boya</button>
+      </div>
+      <div id="mediaHint">şeffaf; su ile akar, yayılır, çiçeklenir</div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Boyalar</span></div>
+      <div id="paintTabs">
+        <button class="ptab active" data-mode="ready">Hazır Renkler</button>
+        <button class="ptab" data-mode="gode">Karıştırma Paleti</button>
+        <div id="curDot" title="Seçili renk"></div>
+      </div>
+      <div id="readyBox">
+        <div id="panGrid"></div>
+        <div id="savedRow">
+          <button id="chipAdd" title="Bu rengi kaydet">+</button>
+        </div>
+        <div class="mini-hint">Bir renge dokun ve boya! Beğendiğin rengi + ile kaydet, sonra tekrar dön.</div>
+      </div>
+      <div id="godeBox" style="display:none">
+        <div id="godeWrap">
+          <div id="godeTray"></div>
+          <div id="godeSide">
+            <div id="godePans"></div>
+            <button id="jarBtn" title="Fırçayı temiz suda yıka">
+              <svg width="30" height="34" viewBox="0 0 30 34">
+                <path d="M4 4 L26 4 L24 30 A3 3 0 0 1 21 32 L9 32 A3 3 0 0 1 6 30 Z" fill="rgba(255,255,255,.55)" stroke="#8a8272" stroke-width="1.3"/>
+                <path d="M6.2 14 L23.8 14 L22.6 29 A2 2 0 0 1 20.6 30.5 L9.4 30.5 A2 2 0 0 1 7.4 29 Z" fill="#aacfe0" opacity=".8"/>
+                <ellipse cx="15" cy="14" rx="8.8" ry="1.8" fill="#c2e0ec"/>
+              </svg>
+              <span>Fırçayı<br>Yıka</span>
+            </button>
+          </div>
+        </div>
+        <div class="mini-hint">Önce boyaya dokun, sonra bir godeye dokun — istediğin kadar renk ekleyip karıştır. Fırçan artık o renk!</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Kağıt</span></div>
+      <div class="btn-row" id="paperBtns">
+        <button class="opt" data-paper="hot">Pürüzsüz</button>
+        <button class="opt active" data-paper="cold">Orta</button>
+        <button class="opt" data-paper="rough">Pütürlü</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Sihir</span></div>
+      <div class="btn-row" id="aliveBtns">
+        <button class="opt" data-alive="wet">Hiç<br>Kurumasın</button>
+        <button class="opt" data-alive="breath">Nefes<br>Alsın</button>
+        <button class="opt" data-alive="rain">Yağmur<br>Yağsın</button>
+      </div>
+    </div>
+
+    <div id="actions">
+      <button class="act" id="btnUndo">
+        <svg width="17" height="15" viewBox="0 0 17 15"><path d="M7 0.5 L2 5 L7 9.5 M2.5 5 H11 A4.5 4.5 0 0 1 11 14" fill="none" stroke="#3a3630" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Geri Al</button>
+      <button class="act" id="btnDry">
+        <svg width="17" height="17" viewBox="0 0 17 17"><circle cx="8.5" cy="8.5" r="3.4" fill="none" stroke="#3a3630" stroke-width="1.5"/><g stroke="#3a3630" stroke-width="1.4" stroke-linecap="round"><line x1="8.5" y1="0.8" x2="8.5" y2="2.8"/><line x1="8.5" y1="14.2" x2="8.5" y2="16.2"/><line x1="0.8" y1="8.5" x2="2.8" y2="8.5"/><line x1="14.2" y1="8.5" x2="16.2" y2="8.5"/><line x1="3.1" y1="3.1" x2="4.5" y2="4.5"/><line x1="12.5" y1="12.5" x2="13.9" y2="13.9"/><line x1="3.1" y1="13.9" x2="4.5" y2="12.5"/><line x1="12.5" y1="4.5" x2="13.9" y2="3.1"/></g></svg>
+        Kurut</button>
+      <button class="act" id="btnClear">
+        <svg width="16" height="17" viewBox="0 0 16 17"><rect x="2" y="1.5" width="12" height="14" rx="1.5" fill="none" stroke="#3a3630" stroke-width="1.5"/><path d="M5 5.5 H11 M5 8.5 H11" stroke="#3a3630" stroke-width="1.2" stroke-linecap="round" opacity=".4"/></svg>
+        Yeni Kağıt</button>
+      <button class="act" id="btnPng">
+        <svg width="15" height="16" viewBox="0 0 15 16"><path d="M7.5 1 V10 M4 7 L7.5 10.5 L11 7" fill="none" stroke="#3a3630" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 13.5 H13.5" stroke="#3a3630" stroke-width="1.6" stroke-linecap="round"/></svg>
+        İndir</button>
+      <button class="act" id="btnSave">
+        <svg width="17" height="16" viewBox="0 0 17 16"><rect x="1.5" y="1.5" width="14" height="13" fill="none" stroke="#3a3630" stroke-width="1.5"/><rect x="4" y="4" width="9" height="8" fill="none" stroke="#3a3630" stroke-width="1.1" opacity=".55"/></svg>
+        Galeriye As</button>
+      <button class="act" id="btnGallery">
+        <svg width="16" height="16" viewBox="0 0 16 16"><g fill="none" stroke="#3a3630" stroke-width="1.4"><rect x="1.2" y="1.2" width="5.6" height="5.6"/><rect x="9.2" y="1.2" width="5.6" height="5.6"/><rect x="1.2" y="9.2" width="5.6" height="5.6"/><rect x="9.2" y="9.2" width="5.6" height="5.6"/></g></svg>
+        Galeri (<span id="galCount">0</span>)</button>
+    </div>
+
+    <div id="footer">
+      ipucu: mum boya ile çizip üstünden sulu boya geçir — mumlu yerler boyayı tutmaz!<br>
+      oklarla kağıdı eğip ıslak boyayı akıtabilirsin · pigment fiziği: Curtis vd., 1997
+    </div>
+  </div>
+</div>
+
+<div id="galleryOverlay">
+  <div class="gal-head">
+    <div>
+      <h2>Galeri</h2>
+      <div class="subtitle">Burada yapılan eserler</div>
+    </div>
+    <button id="galClose">Atölyeye Dön</button>
+  </div>
+  <div id="galGrid"></div>
+  <div id="galEmpty" style="display:none">Galeri henüz boş.<br>İlk eseri sen as — bir şeyler boya ve "Galeriye As"a dokun.</div>
+</div>
+
+<div id="lightbox"><div class="frame"><img alt=""></div></div>
+
+<div id="saveDlg">
+  <div class="box">
+    <h3>Galeriye as</h3>
+    <input id="saveTitle" placeholder="eserin adı" maxlength="40">
+    <input id="saveArtist" placeholder="sanatçının adı (istersen)" maxlength="30">
+    <div class="row">
+      <button class="opt" id="saveCancel">Vazgeç</button>
+      <button class="opt" id="saveOk">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   AKVAREL v3 — çok medyalı boya atölyesi
+   • Su: momentumlu boru (pipe) modeli sığ-su akışı — atalet, birikme,
+     eğimle damlama, kılcal saçaklanma, kenar koyulaşması, granülasyon
+     (Curtis vd. 1997 pigment modeli uyarlaması)
+   • Gövde boya katmanı: guaj / akrilik / yağlı / toz pastel / mum boya
+     — kalınlık, impasto gölgesi, medyaya özgü kuruma ve karışım
+   • Medyalar arası gerçek etkileşimler: mum ve yağ suyu iter (rezist),
+     guaj kuruyunca suyla yeniden canlanır, akrilik kuruyunca kilitlenir,
+     yağlı boya tuvalde sürekli karışır, pastel su ile boyaya döner
+   ===================================================================== */
+
+/* ---------- ızgara ---------- */
+const SW = 280, SH = 360, VW = 560, VH = 720, N = SW * SH;
+/* sulu boya katmanı */
+const wet = new Float32Array(N);
+const sr = new Float32Array(N), sg = new Float32Array(N), sb = new Float32Array(N);
+const dr = new Float32Array(N), dg = new Float32Array(N), db = new Float32Array(N);
+/* su akış boruları (momentum) */
+const fL = new Float32Array(N), fR = new Float32Array(N), fU = new Float32Array(N), fD = new Float32Array(N);
+const tH = new Float32Array(N);
+const tcr = new Float32Array(N), tcg = new Float32Array(N), tcb = new Float32Array(N);
+/* gövde boya katmanı (opak medyalar) */
+const bT = new Float32Array(N);                    // kalınlık
+const bR = new Float32Array(N), bG = new Float32Array(N), bB = new Float32Array(N); // yansıtma 0..1
+const bWet = new Float32Array(N);                  // boya ıslaklığı
+const bMed = new Uint8Array(N);                    // 0 yok 1 guaj 2 akrilik 3 yağlı 4 pastel 5 mum
+const MED = { NONE:0, GUAJ:1, AKRILIK:2, YAGLI:3, PASTEL:4, MUM:5 };
+const MED_DRY = [0, 0.0022, 0.0055, 0.000015, 0, 0]; // kuruma hızları
+const paperH = new Float32Array(N);
+
+let seed = 12345;
+function rand(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+function genPaper(rough){
+  const scale = rough === 0 ? 0.35 : rough === 1 ? 0.8 : 1.35;
+  const cell  = rough === 0 ? 3 : rough === 1 ? 4 : 6;
+  seed = 987654 + rough * 7919;
+  const gw = Math.ceil(SW/cell)+2, gh = Math.ceil(SH/cell)+2;
+  const g = new Float32Array(gw*gh);
+  for (let i = 0; i < g.length; i++) g[i] = rand();
+  const lerp = (a,b,t)=>a+(b-a)*(t*t*(3-2*t));
+  for (let y = 0; y < SH; y++){
+    for (let x = 0; x < SW; x++){
+      const gx = x/cell, gy = y/cell, x0 = gx|0, y0 = gy|0, fx = gx-x0, fy = gy-y0;
+      const v = lerp(lerp(g[y0*gw+x0],g[y0*gw+x0+1],fx), lerp(g[(y0+1)*gw+x0],g[(y0+1)*gw+x0+1],fx), fy);
+      seed = (x*73856093 ^ y*19349663 ^ (rough+1)*83492791) >>> 0;
+      paperH[y*SW+x] = (v*0.75 + rand()*0.25 - 0.5) * scale;
+    }
+  }
+}
+
+/* ---------- renkler ---------- */
+const PAINTS = [
+  ['Beyaz','#f4f1e8'], ['Limon Sarısı','#f2e13c'], ['Sarı','#f4c62a'], ['Turuncu','#e97e2b'],
+  ['Kırmızı','#d63a2e'], ['Bordo','#9e2436'], ['Pembe','#ef5f9a'], ['Mor','#6a3f9e'],
+  ['Lacivert','#24337e'], ['Mavi','#2a62c8'], ['Açık Mavi','#58a8dd'], ['Turkuaz','#2aa79d'],
+  ['Yeşil','#2e8b50'], ['Açık Yeşil','#86b83c'], ['Kahverengi','#7a4a28'], ['Siyah','#2b2926'],
+];
+function hexToK(hex){
+  const c = s => -Math.log(Math.max(parseInt(hex.slice(s,s+2),16)/255, 0.025));
+  return [c(1), c(3), c(5)];
+}
+const PAINT_K = PAINTS.map(p => hexToK(p[1]));
+function kToCss(k, d){
+  d = d ?? 1.15;
+  return `rgb(${Math.round(Math.exp(-k[0]*d)*255)},${Math.round(Math.exp(-k[1]*d)*255)},${Math.round(Math.exp(-k[2]*d)*255)})`;
+}
+/* yansıtma uzayında (boya gibi) karışım: soğurma ortalaması */
+function kmixc(a, b, t){
+  const ka = -Math.log(Math.max(a, 0.03)), kb = -Math.log(Math.max(b, 0.03));
+  return Math.exp(-(ka*(1-t) + kb*t));
+}
+
+let curK = PAINT_K[9].slice();
+let curClean = false;
+
+/* ---------- medya & araçlar ---------- */
+let paintType = 'sulu';
+const MEDIA_DEF = {
+  guaj:    { med:MED.GUAJ,    thick:0.5,  pick:0.10, wetAdd:0.10, loadDecay:0.9965 },
+  akrilik: { med:MED.AKRILIK, thick:0.55, pick:0.08, wetAdd:0.035, loadDecay:0.9968 },
+  yagli:   { med:MED.YAGLI,   thick:0.8,  pick:0.22, wetAdd:0,    loadDecay:0.9945 },
+};
+const MEDIA_HINT = {
+  sulu:    'şeffaf; su ile akar, yayılır, çiçeklenir',
+  guaj:    'mat ve örtücü; kuruyunca bile suyla yeniden canlanır',
+  akrilik: 'çabuk kurur; kuruyunca su geçirmez ve silinmez',
+  yagli:   'hiç kurumaz; tuval üstünde diğer renklerle karışır, kalın sürülür',
+};
+
+const TOOLS = [
+  { id:'ince',   name:'İnce Fırça',   kind:'brush', shape:'round',   r:4,   water:0.55, pig:1.2 },
+  { id:'orta',   name:'Orta Fırça',   kind:'brush', shape:'round',   r:8,   water:0.8,  pig:1.0 },
+  { id:'kalin',  name:'Kalın Fırça',  kind:'brush', shape:'round',   r:14,  water:0.95, pig:0.9 },
+  { id:'yassi',  name:'Yassı Fırça',  kind:'brush', shape:'flat',    r:3.2, water:0.85, pig:1.0, len:13 },
+  { id:'mop',    name:'Mop Fırça',    kind:'brush', shape:'round',   r:22,  water:1.7,  pig:0.5 },
+  { id:'spat',   name:'Sıçratma',     kind:'brush', shape:'spatter', r:24,  water:0.9,  pig:1.2 },
+  { id:'kursun', name:'Kurşun Kalem', kind:'dry',   mode:'pencil',   r:1.6 },
+  { id:'boyak',  name:'Boya Kalemi',  kind:'dry',   mode:'cpencil',  r:2.2 },
+  { id:'kecel',  name:'Keçeli Kalem', kind:'dry',   mode:'marker',   r:4.5 },
+  { id:'mum',    name:'Mum Boya',     kind:'dry',   mode:'wax',      r:4.5 },
+  { id:'pastel', name:'Toz Pastel',   kind:'dry',   mode:'pastel',   r:5.5 },
+  { id:'parmak', name:'Parmak',       kind:'dry',   mode:'smudge',   r:7 },
+  { id:'silgi',  name:'Silgi',        kind:'dry',   mode:'eraser',   r:9 },
+];
+let tool = TOOLS[1];
+let waterMul = 0.75;
+
+/* ---------- araç SVG'leri ---------- */
+function woodHandle(x, y, w, h){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="url(#gWood)"/>
+    <rect x="${x+1.6}" y="${y+3}" width="1.6" height="${h-8}" rx="0.8" fill="#fff" opacity=".28"/>`;
+}
+function ferrule(cx, y){
+  return `<rect x="${cx-5.5}" y="${y}" width="11" height="13" rx="2" fill="url(#gMetal)"/>
+    <line x1="${cx-5.5}" y1="${y+3.5}" x2="${cx+5.5}" y2="${y+3.5}" stroke="#8a8a84" stroke-width=".7"/>
+    <line x1="${cx-5.5}" y1="${y+9.5}" x2="${cx+5.5}" y2="${y+9.5}" stroke="#8a8a84" stroke-width=".7"/>`;
+}
+function bristle(cx, y0, w, L, round){
+  const tipY = y0 + L, midY = y0 + L*0.45;
+  if (round)
+    return `M${cx} ${y0} C ${cx-w} ${y0+4}, ${cx-w} ${y0+L*0.62}, ${cx} ${tipY} C ${cx+w} ${y0+L*0.62}, ${cx+w} ${y0+4}, ${cx} ${y0} Z`;
+  return `M${cx} ${y0} C ${cx-w} ${y0+3}, ${cx-w} ${midY}, ${cx} ${tipY} C ${cx+w} ${midY}, ${cx+w} ${y0+3}, ${cx} ${y0} Z`;
+}
+function toolSVG(t){
+  const W = 33, H = 138, cx = 16.5;
+  let inner = '';
+  if (t.kind === 'brush' && t.shape === 'round'){
+    const size = { ince:[4.5,30], orta:[7,34], kalin:[9.5,37], mop:[12.5,36] }[t.id] || [7,32];
+    const [w,L] = size, y0 = 79, round = t.id === 'mop';
+    inner = woodHandle(cx-4, 4, 8, 62) + ferrule(cx, 66)
+      + `<path d="${bristle(cx,y0,w,L,round)}" fill="#8a6844"/>`
+      + `<path d="${bristle(cx, y0+L*0.32, w*0.78, L*0.68, round)}" class="tint" fill="#888" opacity=".93"/>`;
+  }
+  else if (t.shape === 'flat'){
+    inner = woodHandle(cx-4, 4, 8, 62) + ferrule(cx, 66)
+      + `<path d="M${cx-8.5} 79 L${cx+8.5} 79 L${cx+7} 110 L${cx-7} 110 Z" fill="#8a6844"/>`
+      + `<path d="M${cx-7.8} 90 L${cx+7.8} 90 L${cx+7} 110 L${cx-7} 110 Z" class="tint" fill="#888" opacity=".93"/>`;
+  }
+  else if (t.shape === 'spatter'){
+    inner = woodHandle(cx-3.5, 4, 7, 84)
+      + `<rect x="${cx-7.5}" y="88" width="15" height="28" rx="6.5" fill="url(#gWoodLight)"/>`
+      + `<g class="tint" fill="#888">`
+      + [0,1,2,3].map(r => [0,1,2].map(c =>
+          `<rect x="${cx-5.5+c*4}" y="${92+r*5.4}" width="2.6" height="3.6" rx="1" opacity=".85"/>`).join('')).join('')
+      + `</g>`
+      + `<circle cx="${cx+11}" cy="122" r="1.8" class="tint" fill="#888"/>`
+      + `<circle cx="${cx-10}" cy="126" r="1.3" class="tint" fill="#888"/>`;
+  }
+  else if (t.mode === 'pencil'){
+    inner = `<rect x="${cx-5}" y="4" width="10" height="8" rx="2.5" fill="#e89aa8"/>`
+      + `<rect x="${cx-5}" y="11" width="10" height="6" fill="url(#gMetal)"/>`
+      + `<rect x="${cx-5}" y="17" width="10" height="90" fill="url(#gWoodLight)"/>`
+      + `<line x1="${cx-1.7}" y1="17" x2="${cx-1.7}" y2="107" stroke="#7a6844" stroke-width=".8" opacity=".35"/>`
+      + `<line x1="${cx+1.7}" y1="17" x2="${cx+1.7}" y2="107" stroke="#7a6844" stroke-width=".8" opacity=".35"/>`
+      + `<path d="M${cx-5} 107 L${cx+5} 107 L${cx} 128 Z" fill="#eed7ac"/>`
+      + `<path d="M${cx-1.7} 121 L${cx+1.7} 121 L${cx} 128 Z" fill="#4a4a4a"/>`;
+  }
+  else if (t.mode === 'cpencil'){
+    inner = `<rect x="${cx-5}" y="6" width="10" height="101" rx="3" class="tint" fill="#888"/>`
+      + `<rect x="${cx-3.6}" y="9" width="1.4" height="95" rx=".7" fill="#fff" opacity=".3"/>`
+      + `<path d="M${cx-5} 107 L${cx+5} 107 L${cx} 128 Z" fill="#eed7ac"/>`
+      + `<path d="M${cx-1.9} 120 L${cx+1.9} 120 L${cx} 128 Z" class="tintDark" fill="#555"/>`;
+  }
+  else if (t.mode === 'marker'){
+    inner = `<rect x="${cx-6.5}" y="6" width="13" height="94" rx="5" class="tint" fill="#888"/>`
+      + `<rect x="${cx-6.5}" y="6" width="13" height="16" rx="5" class="tintDark" fill="#666"/>`
+      + `<rect x="${cx-4.9}" y="24" width="1.7" height="72" rx=".8" fill="#fff" opacity=".3"/>`
+      + `<rect x="${cx-4.5}" y="100" width="9" height="4" fill="#d8d4c8"/>`
+      + `<path d="M${cx-3.5} 104 L${cx+3.5} 104 L${cx+2.2} 122 L${cx-2.2} 122 Z" class="tintDark" fill="#555"/>`;
+  }
+  else if (t.mode === 'wax'){
+    inner = `<rect x="${cx-6}" y="12" width="12" height="94" rx="5" class="tint" fill="#888"/>`
+      + `<rect x="${cx-7}" y="38" width="14" height="42" fill="#f5f1e6" opacity=".55"/>`
+      + `<line x1="${cx-7}" y1="42" x2="${cx+7}" y2="42" stroke="#3a3630" stroke-width=".6" opacity=".25"/>`
+      + `<line x1="${cx-7}" y1="76" x2="${cx+7}" y2="76" stroke="#3a3630" stroke-width=".6" opacity=".25"/>`
+      + `<path d="M${cx-6} 106 L${cx+6} 106 L${cx+1.5} 124 L${cx-1.5} 126 Z" class="tintDark" fill="#666"/>`;
+  }
+  else if (t.mode === 'pastel'){
+    inner = `<rect x="${cx-6}" y="52" width="12" height="72" rx="2.5" class="tint" fill="#888"/>`
+      + `<rect x="${cx-6}" y="52" width="12" height="6" rx="2.5" fill="#fff" opacity=".25"/>`
+      + `<line x1="${cx-6}" y1="118" x2="${cx+6}" y2="112" stroke="#000" opacity=".12" stroke-width="1.4"/>`
+      + `<rect x="${cx-4.4}" y="60" width="1.6" height="58" rx=".8" fill="#fff" opacity=".22"/>`;
+  }
+  else if (t.mode === 'smudge'){ /* parmak */
+    inner = `<path d="M${cx-5.5} 46 C ${cx-6.5} 60, ${cx-6.5} 100, ${cx-5.5} 112
+        C ${cx-5} 122, ${cx+5} 122, ${cx+5.5} 112
+        C ${cx+6.5} 100, ${cx+6.5} 60, ${cx+5.5} 46 Z" fill="url(#gSkin)"/>`
+      + `<ellipse cx="${cx}" cy="114" rx="3.6" ry="4.6" fill="#f7ddc2" stroke="#c98f66" stroke-width=".7"/>`
+      + `<path d="M${cx-5.5} 62 C ${cx-2} 60, ${cx+2} 60, ${cx+5.5} 62" fill="none" stroke="#c98f66" stroke-width=".7" opacity=".6"/>`
+      + `<path d="M${cx-5.5} 74 C ${cx-2} 72, ${cx+2} 72, ${cx+5.5} 74" fill="none" stroke="#c98f66" stroke-width=".7" opacity=".45"/>`;
+  }
+  else if (t.mode === 'eraser'){
+    inner = `<rect x="${cx-8}" y="62" width="16" height="26" rx="3" fill="#5a7ec4"/>`
+      + `<rect x="${cx-8}" y="68" width="16" height="6" fill="#fff" opacity=".4"/>`
+      + `<rect x="${cx-8}" y="84" width="16" height="32" rx="4" fill="#f2a8b8"/>`
+      + `<ellipse cx="${cx-3}" cy="112" rx="4" ry="2" fill="#fff" opacity=".3"/>`;
+  }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${inner}</svg>`;
+}
+
+/* ---------- fizik sabitleri ---------- */
+const MINF = 0.0035;     // ince film eşiği (bunun altı akmaz)
+const ACC = 0.14;        // yükseklik farkı → akış ivmesi
+const DAMP = 0.93;       // viskoz sönümleme (momentum korunumu)
+const EVAP_BASE = 0.0022;
+const SETTLE = 0.016;
+const LIFT_WET = 0.0022;
+const EDGE_BOOST = 1.15;
+const GRANUL = 0.9;
+const CAP_SEEP = 0.008;  // kılcal saçaklanma
+
+let paperType = 1, aliveMode = null, tiltX = 0, tiltY = 0, time = 0;
+genPaper(1);
+
+/* suyu iten yüzeyler: yağlı boya ve mum */
+function repelOf(i){
+  const m = bMed[i];
+  if (m === MED.YAGLI) return bT[i]*0.9;
+  if (m === MED.MUM)   return bT[i]*0.6;
+  return 0;
+}
+/* kağıdın emiciliği: yağ/mum üstünde boya tutunmaz */
+function absorbOf(i){
+  const m = bMed[i];
+  if (m === MED.YAGLI || m === MED.MUM) return 1/(1 + bT[i]*9);
+  if (m === MED.AKRILIK && bWet[i] <= 0.01) return 0.55;
+  return 1;
+}
+
+/* ---------- su akışı: momentumlu boru modeli ---------- */
+function flow(tx, ty){
+  /* 1. toplam yükseklik alanı (eğim: aşağı bakan yön alçalır, su oraya akar) */
+  for (let y = 0, i = 0; y < SH; y++){
+    const yy = y*ty;
+    for (let x = 0; x < SW; x++, i++){
+      tH[i] = wet[i] + paperH[i]*0.35 - x*tx - yy + repelOf(i);
+    }
+  }
+  /* 2. boru akılarını güncelle (momentum + sönüm) */
+  for (let y = 0, i = 0; y < SH; y++){
+    for (let x = 0; x < SW; x++, i++){
+      const w = wet[i];
+      if (w < MINF){ fL[i]=fR[i]=fU[i]=fD[i]=0; continue; }
+      const hi = tH[i];
+      let l = x>0     ? (fL[i] + (hi-tH[i-1]) *ACC)*DAMP : 0; if (l<0) l=0;
+      let r = x<SW-1  ? (fR[i] + (hi-tH[i+1]) *ACC)*DAMP : 0; if (r<0) r=0;
+      let u = y>0     ? (fU[i] + (hi-tH[i-SW])*ACC)*DAMP : 0; if (u<0) u=0;
+      let d = y<SH-1  ? (fD[i] + (hi-tH[i+SW])*ACC)*DAMP : 0; if (d<0) d=0;
+      const tot = l+r+u+d;
+      const mx = w*0.30;
+      if (tot > mx){ const s = mx/tot; l*=s; r*=s; u*=s; d*=s; }
+      fL[i]=l; fR[i]=r; fU[i]=u; fD[i]=d;
+    }
+  }
+  /* 3. pigment konsantrasyonları */
+  for (let i = 0; i < N; i++){
+    const w = wet[i];
+    if (w > 1e-6){ const iv = 1/w; tcr[i]=sr[i]*iv; tcg[i]=sg[i]*iv; tcb[i]=sb[i]*iv; }
+    else { tcr[i]=tcg[i]=tcb[i]=0; }
+  }
+  /* 4. suyu ve pigmenti taşı */
+  for (let y = 0, i = 0; y < SH; y++){
+    for (let x = 0; x < SW; x++, i++){
+      const out = fL[i]+fR[i]+fU[i]+fD[i];
+      let inW = 0, iR = 0, iG = 0, iB = 0;
+      if (x>0){    const f = fR[i-1];  if (f>0){ inW+=f; iR+=f*tcr[i-1];  iG+=f*tcg[i-1];  iB+=f*tcb[i-1]; } }
+      if (x<SW-1){ const f = fL[i+1];  if (f>0){ inW+=f; iR+=f*tcr[i+1];  iG+=f*tcg[i+1];  iB+=f*tcb[i+1]; } }
+      if (y>0){    const f = fD[i-SW]; if (f>0){ inW+=f; iR+=f*tcr[i-SW]; iG+=f*tcg[i-SW]; iB+=f*tcb[i-SW]; } }
+      if (y<SH-1){ const f = fU[i+SW]; if (f>0){ inW+=f; iR+=f*tcr[i+SW]; iG+=f*tcg[i+SW]; iB+=f*tcb[i+SW]; } }
+      if (out > 0 || inW > 0){
+        let w2 = wet[i] + inW - out;
+        if (w2 < 0) w2 = 0; else if (w2 > 3.5) w2 = 3.5;
+        wet[i] = w2;
+        let v;
+        v = sr[i] + iR - out*tcr[i]; sr[i] = v > 0 ? v : 0;
+        v = sg[i] + iG - out*tcg[i]; sg[i] = v > 0 ? v : 0;
+        v = sb[i] + iB - out*tcb[i]; sb[i] = v > 0 ? v : 0;
+      }
+    }
+  }
+}
+
+/* ---------- buharlaşma, çökelme, kılcallık, medya kuruması ---------- */
+function evapSettle(){
+  let evap = EVAP_BASE;
+  if (aliveMode === 'wet') evap = 0.0002;
+  else if (aliveMode === 'breath') evap = EVAP_BASE * (1 + Math.sin(time*0.02)*0.95);
+  const breathIn = aliveMode === 'breath' && Math.sin(time*0.02) < -0.3;
+
+  for (let y = 0, i = 0; y < SH; y++){
+    for (let x = 0; x < SW; x++, i++){
+      /* gövde boya kuruması */
+      if (bT[i] > 0){
+        const m = bMed[i];
+        if (m === MED.GUAJ && wet[i] > 0.2){
+          /* guaj suyla yeniden canlanır */
+          bWet[i] = Math.min(1, bWet[i] + 0.08);
+          const lift = 0.016;
+          const dA = bT[i]*lift;
+          if (dA > 1e-5){
+            sr[i] += -Math.log(Math.max(bR[i],0.03))*dA*0.8;
+            sg[i] += -Math.log(Math.max(bG[i],0.03))*dA*0.8;
+            sb[i] += -Math.log(Math.max(bB[i],0.03))*dA*0.8;
+            bT[i] -= dA;
+            if (bT[i] < 0.008){ bT[i] = 0; bMed[i] = 0; }
+          }
+        } else if (m === MED.PASTEL && wet[i] > 0.2){
+          /* pastel su değince boyaya dönüşür */
+          const lift = 0.012;
+          const dA = bT[i]*lift;
+          sr[i] += -Math.log(Math.max(bR[i],0.03))*dA*0.9;
+          sg[i] += -Math.log(Math.max(bG[i],0.03))*dA*0.9;
+          sb[i] += -Math.log(Math.max(bB[i],0.03))*dA*0.9;
+          bT[i] -= dA;
+          if (bT[i] < 0.008){ bT[i] = 0; bMed[i] = 0; }
+        } else if (bWet[i] > 0){
+          bWet[i] = Math.max(0, bWet[i] - MED_DRY[m]);
+        }
+      }
+
+      let w = wet[i];
+      if (w <= 0){
+        if (sr[i]+sg[i]+sb[i] > 0){
+          const abf = absorbOf(i);
+          dr[i]+=sr[i]*abf; dg[i]+=sg[i]*abf; db[i]+=sb[i]*abf;
+          sr[i]=sg[i]=sb[i]=0;
+        }
+        continue;
+      }
+      if (breathIn && w > 0.01) w += 0.0012;
+
+      /* kuru komşu sayısı: kenarlar hızlı kurur + koyulaşır */
+      let dryN = 0;
+      if (x===0    || wet[i-1]  < MINF) dryN++;
+      if (x===SW-1 || wet[i+1]  < MINF) dryN++;
+      if (y===0    || wet[i-SW] < MINF) dryN++;
+      if (y===SH-1 || wet[i+SW] < MINF) dryN++;
+
+      /* kılcal saçaklanma: ıslak bölge kuru kağıda lif lif sızar */
+      if (w > 0.18 && dryN > 0){
+        if (x>0    && wet[i-1]  < 0.002 && paperH[i-1]  > -0.25){ const a=CAP_SEEP*(0.6+paperH[i-1]);  wet[i-1] += a; w -= a; }
+        if (x<SW-1 && wet[i+1]  < 0.002 && paperH[i+1]  > -0.25){ const a=CAP_SEEP*(0.6+paperH[i+1]);  wet[i+1] += a; w -= a; }
+        if (y>0    && wet[i-SW] < 0.002 && paperH[i-SW] > -0.25){ const a=CAP_SEEP*(0.6+paperH[i-SW]); wet[i-SW] += a; w -= a; }
+        if (y<SH-1 && wet[i+SW] < 0.002 && paperH[i+SW] > -0.25){ const a=CAP_SEEP*(0.6+paperH[i+SW]); wet[i+SW] += a; w -= a; }
+      }
+
+      /* ince film daha hızlı buharlaşır (hacme oranla yüzeyi büyük) */
+      const thin = w < 0.25 ? 1.6 - w*2.4 : 1;
+      w -= evap * (1 + dryN*0.9) * thin;
+
+      /* çökelme */
+      const abf = absorbOf(i);
+      const dryness = 1 - Math.min(1, w*1.4);
+      let k = SETTLE * (0.35 + dryness*1.5) * (1 + GRANUL*Math.max(0,paperH[i])) * (1 + dryN*EDGE_BOOST) * abf;
+      if (k > 0.5) k = 0.5;
+      if (sr[i]+sg[i]+sb[i] > 1e-6){
+        dr[i]+=sr[i]*k; dg[i]+=sg[i]*k; db[i]+=sb[i]*k;
+        sr[i]-=sr[i]*k; sg[i]-=sg[i]*k; sb[i]-=sb[i]*k;
+      }
+      /* ıslakken çökelmiş pigment az da olsa geri çözülür */
+      if (w > 0.25 && dr[i]+dg[i]+db[i] > 1e-6){
+        dr[i]-=dr[i]*LIFT_WET; sr[i]+=dr[i]*LIFT_WET/(1-LIFT_WET);
+        dg[i]-=dg[i]*LIFT_WET; sg[i]+=dg[i]*LIFT_WET/(1-LIFT_WET);
+        db[i]-=db[i]*LIFT_WET; sb[i]+=db[i]*LIFT_WET/(1-LIFT_WET);
+      }
+      if (w < 0){
+        w = 0;
+        const ab2 = absorbOf(i);
+        dr[i]+=sr[i]*ab2; dg[i]+=sg[i]*ab2; db[i]+=sb[i]*ab2;
+        sr[i]=sg[i]=sb[i]=0;
+      }
+      wet[i] = w;
+    }
+  }
+}
+
+function step(){
+  time++;
+  const tx = tiltX * 0.22, ty = tiltY * 0.22;
+  if (aliveMode === 'rain' && (time & 1)){
+    for (let k = 0; k < 3; k++){
+      const x = 4 + (rand()*(SW-8))|0, y = 4 + (rand()*(SH-8))|0;
+      stampCircle(x, y, 1.5 + rand()*3.5, 0.5 + rand()*0.4, 0,0,0, 0, 0.3);
+    }
+  }
+  flow(tx, ty);
+  flow(tx, ty);
+  evapSettle();
+}
+
+/* ---------- damgalar ---------- */
+function stampCircle(cx, cy, r, water, kr, kg, kb, pig, softness){
+  const r2 = r*r;
+  const x0 = Math.max(0, Math.floor(cx-r)), x1 = Math.min(SW-1, Math.ceil(cx+r));
+  const y0 = Math.max(0, Math.floor(cy-r)), y1 = Math.min(SH-1, Math.ceil(cy+r));
+  /* kuru fırça: az suyla kağıdın tepelerine sürtünür */
+  const dryb = waterMul < 0.38 ? 1 - waterMul/0.38 : 0;
+  for (let y = y0; y <= y1; y++){
+    for (let x = x0; x <= x1; x++){
+      const dx = x-cx, dy = y-cy, d2 = dx*dx+dy*dy;
+      if (d2 > r2) continue;
+      const i = y*SW+x;
+      let fall = 1 - Math.pow(d2/r2, 1.5)*(softness ?? 0.7);
+      if (dryb > 0){
+        const g = 0.2 + paperH[i]*3 + (1-dryb)*1.2;
+        fall *= g < 0 ? 0 : g > 1 ? 1 : g;
+        if (fall <= 0) continue;
+      }
+      const abf = absorbOf(i);
+      wet[i] = Math.min(3.5, wet[i] + water*fall*0.7*(0.35 + abf*0.65));
+      if (pig > 0){
+        const p = pig*fall*0.22*abf;
+        sr[i] += kr*p; sg[i] += kg*p; sb[i] += kb*p;
+      } else if (pig === 0 && water > 0){
+        const lift = 0.10*fall;
+        sr[i] += dr[i]*lift; dr[i] *= (1-lift);
+        sg[i] += dg[i]*lift; dg[i] *= (1-lift);
+        sb[i] += db[i]*lift; db[i] *= (1-lift);
+      }
+    }
+  }
+}
+
+/* gövde boya (guaj / akrilik / yağlı) */
+let sCol = [0.5,0.5,0.5], sLoad = 1;
+function bodyBlendable(i, def){
+  if (bT[i] < 0.02) return false;
+  if (bMed[i] === MED.YAGLI) return true;      // yağlı hep karışır
+  return bWet[i] > 0.15;                        // diğerleri ıslakken
+}
+function stampBody(cx, cy, r, def){
+  /* fırça tuvaldeki ıslak boyayı yüklenir (smear) */
+  const ci = (Math.round(cy)|0)*SW + (Math.round(cx)|0);
+  if (ci >= 0 && ci < N && bodyBlendable(ci, def)){
+    sCol[0] = kmixc(sCol[0], bR[ci], def.pick);
+    sCol[1] = kmixc(sCol[1], bG[ci], def.pick);
+    sCol[2] = kmixc(sCol[2], bB[ci], def.pick);
+  }
+  const thin = def.med === MED.YAGLI ? (1.25 - waterMul*0.7) : 1;
+  const r2 = r*r;
+  const x0 = Math.max(0, Math.floor(cx-r)), x1 = Math.min(SW-1, Math.ceil(cx+r));
+  const y0 = Math.max(0, Math.floor(cy-r)), y1 = Math.min(SH-1, Math.ceil(cy+r));
+  for (let y = y0; y <= y1; y++){
+    for (let x = x0; x <= x1; x++){
+      const dx = x-cx, dy = y-cy, d2 = dx*dx+dy*dy;
+      if (d2 > r2) continue;
+      const i = y*SW+x;
+      /* opak boya: düz gövde, keskin kenar (aerograf yumuşaklığı yok) */
+      const q = d2/r2;
+      let fall = q < 0.62 ? 1 : 1 - (q-0.62)/0.38;
+      /* fırça kılı / doku izi */
+      const noise = 0.82 + paperH[i]*0.45 + (((x*928371 ^ y*123457) & 255)/255 - 0.5)*0.22;
+      let dep = def.thick * fall * sLoad * 0.42 * thin * (noise < 0.3 ? 0.3 : noise);
+      /* boya bitince kuru sürtme dokusu */
+      if (sLoad < 0.45){
+        const g = 0.25 + paperH[i]*2.8;
+        dep *= g < 0 ? 0 : g > 1 ? 1 : g;
+      }
+      /* su bazlı boya taze yağın üstüne tutunmaz */
+      if ((def.med === MED.GUAJ || def.med === MED.AKRILIK) && bMed[i] === MED.YAGLI && bT[i] > 0.15) dep *= 0.3;
+      if (dep < 0.0015) continue;
+      const bt = bT[i];
+      if (bt < 0.01){
+        bR[i]=sCol[0]; bG[i]=sCol[1]; bB[i]=sCol[2];
+      } else {
+        const t = dep/(bt+dep);
+        bR[i]=kmixc(bR[i],sCol[0],t); bG[i]=kmixc(bG[i],sCol[1],t); bB[i]=kmixc(bB[i],sCol[2],t);
+      }
+      const nt = bt + dep;
+      const cap = def.med === MED.YAGLI ? 2.2 : 1.8;
+      bT[i] = nt > cap ? cap : nt;
+      if (bt < 0.05 || dep/(bt+dep) > 0.4) bMed[i] = def.med;
+      bWet[i] = 1;
+      if (def.wetAdd) wet[i] = Math.min(3.5, wet[i] + def.wetAdd*fall*(0.3+waterMul));
+    }
+  }
+  sLoad *= def.loadDecay;
+}
+
+/* kuru medyalar */
+let cCol = [0.5,0.5,0.5], cAmt = 0, cMed = 0, cD = [0,0,0];
+function stampDry(cx, cy, r, mode){
+  const r2 = r*r;
+  const x0 = Math.max(0, Math.floor(cx-r)), x1 = Math.min(SW-1, Math.ceil(cx+r));
+  const y0 = Math.max(0, Math.floor(cy-r)), y1 = Math.min(SH-1, Math.ceil(cy+r));
+
+  if (mode === 'smudge'){
+    /* parmak: merkezden boya kapar, iz boyunca bulaştırır */
+    const ci = (Math.round(cy)|0)*SW + (Math.round(cx)|0);
+    if (ci >= 0 && ci < N){
+      if (bT[ci] > 0.01 && (bMed[ci] === MED.YAGLI || bMed[ci] === MED.PASTEL || bWet[ci] > 0.1 || bMed[ci] === MED.GUAJ)){
+        if (cAmt < 0.05){ cCol[0]=bR[ci]; cCol[1]=bG[ci]; cCol[2]=bB[ci]; } /* ilk dokunuş: rengi direkt al */
+        else { cCol[0]=kmixc(cCol[0],bR[ci],0.4); cCol[1]=kmixc(cCol[1],bG[ci],0.4); cCol[2]=kmixc(cCol[2],bB[ci],0.4); }
+        cAmt = Math.min(1.2, cAmt + bT[ci]*0.25);
+        cMed = bMed[ci];
+      }
+      cD[0]=cD[0]*0.8+dr[ci]*0.2; cD[1]=cD[1]*0.8+dg[ci]*0.2; cD[2]=cD[2]*0.8+db[ci]*0.2;
+    }
+    for (let y = y0; y <= y1; y++){
+      for (let x = x0; x <= x1; x++){
+        const dx = x-cx, dy = y-cy, d2 = dx*dx+dy*dy;
+        if (d2 > r2) continue;
+        const i = y*SW+x;
+        const fall = 1 - d2/r2;
+        if (bT[i] > 0.005 && (bMed[i] === MED.YAGLI || bMed[i] === MED.PASTEL || bWet[i] > 0.1)) bT[i] *= (1 - 0.12*fall);
+        if (cAmt > 0.01){
+          const dep = 0.15*fall*cAmt;
+          const bt = bT[i];
+          if (bt < 0.01){ bR[i]=cCol[0]; bG[i]=cCol[1]; bB[i]=cCol[2]; if (dep>0.004) bMed[i]=cMed||MED.PASTEL; }
+          else {
+            const t = dep/(bt+dep);
+            bR[i]=kmixc(bR[i],cCol[0],t); bG[i]=kmixc(bG[i],cCol[1],t); bB[i]=kmixc(bB[i],cCol[2],t);
+          }
+          bT[i] = Math.min(1.8, bt + dep*0.5);
+        }
+        /* leke katmanını da hafifçe bulaştır */
+        const f2 = 0.12*fall;
+        dr[i]=dr[i]*(1-f2)+cD[0]*f2; dg[i]=dg[i]*(1-f2)+cD[1]*f2; db[i]=db[i]*(1-f2)+cD[2]*f2;
+      }
+    }
+    cAmt *= 0.998;
+    return;
+  }
+
+  const [kr,kg,kb] = mode === 'pencil' ? [0.95,0.95,0.95] : curK;
+  const ref = mode === 'pastel' || mode === 'wax'
+    ? [Math.exp(-curK[0]), Math.exp(-curK[1]), Math.exp(-curK[2])] : null;
+
+  for (let y = y0; y <= y1; y++){
+    for (let x = x0; x <= x1; x++){
+      const dx = x-cx, dy = y-cy, d2 = dx*dx+dy*dy;
+      if (d2 > r2) continue;
+      const i = y*SW+x;
+      const fall = 1 - d2/r2;
+      if (mode === 'eraser'){
+        const f = 1 - 0.45*fall;
+        dr[i]*=f; dg[i]*=f; db[i]*=f; sr[i]*=f; sg[i]*=f; sb[i]*=f; wet[i]*=f;
+        if (bT[i] > 0){
+          const bf = bMed[i] === MED.PASTEL ? 1-0.28*fall : 1-0.04*fall;
+          bT[i]*=bf;
+          if (bT[i] < 0.006){ bT[i]=0; bMed[i]=0; }
+        }
+        continue;
+      }
+      if (mode === 'pastel' || mode === 'wax'){
+        const grain = mode === 'pastel'
+          ? Math.min(1, Math.max(0, 0.30 + paperH[i]*2.8))
+          : Math.min(1, Math.max(0, 0.45 + paperH[i]*2.2));
+        const dep = (mode === 'pastel' ? 0.09 : 0.11)*fall*grain;
+        if (dep < 0.002) continue;
+        const bt = bT[i];
+        if (bt < 0.01){ bR[i]=ref[0]; bG[i]=ref[1]; bB[i]=ref[2]; }
+        else {
+          const t = dep/(bt+dep);
+          bR[i]=kmixc(bR[i],ref[0],t); bG[i]=kmixc(bG[i],ref[1],t); bB[i]=kmixc(bB[i],ref[2],t);
+        }
+        bT[i] = Math.min(mode === 'pastel' ? 1.3 : 1.0, bt + dep);
+        if (bt < 0.05 || dep/(bt+dep) > 0.4) bMed[i] = mode === 'pastel' ? MED.PASTEL : MED.MUM;
+        bWet[i] = 0;
+        continue;
+      }
+      /* kurşun / boya kalemi / keçeli — leke katmanı */
+      let grain, rate, M;
+      if (mode === 'pencil'){ grain = Math.min(1, Math.max(0, 0.28 + paperH[i]*2.2)); rate = 0.10; M = 1.35; }
+      else if (mode === 'cpencil'){ grain = Math.min(1, Math.max(0, 0.32 + paperH[i]*1.9)); rate = 0.09; M = 1.7; }
+      else { grain = Math.sqrt(absorbOf(i)); rate = 0.24; M = 1.12; } /* keçeli: mum/yağ üstünde kayar */
+      const a = rate * fall * grain;
+      const t1 = kr*M - dr[i]; if (t1 > 0) dr[i] += t1*a;
+      const t2 = kg*M - dg[i]; if (t2 > 0) dg[i] += t2*a;
+      const t3 = kb*M - db[i]; if (t3 > 0) db[i] += t3*a;
+    }
+  }
+}
+
+/* ---------- vuruş ---------- */
+let lastX = null, lastY = null, lastDir = [1,0];
+function strokeTo(sx, sy, first){
+  if (first){
+    sCol = [Math.exp(-curK[0]), Math.exp(-curK[1]), Math.exp(-curK[2])];
+    sLoad = 1;
+    cCol = [0.5,0.5,0.5]; cAmt = 0; cD = [0,0,0];
+  }
+  if (first || lastX === null){ lastX = sx; lastY = sy; }
+  const dx = sx-lastX, dy = sy-lastY, dist = Math.hypot(dx,dy);
+  if (dist > 0.3) lastDir = [dx/dist, dy/dist];
+
+  if (tool.kind === 'dry'){
+    const stepLen = Math.max(0.5, tool.r*0.4);
+    const steps = Math.max(1, Math.ceil(dist/stepLen));
+    for (let s = first ? 0 : 1; s <= steps; s++){
+      const t = s/steps;
+      stampDry(lastX + dx*t, lastY + dy*t, tool.r, tool.mode);
+    }
+    lastX = sx; lastY = sy;
+    return;
+  }
+
+  const body = !curClean && paintType !== 'sulu' ? MEDIA_DEF[paintType] : null;
+  const [kr,kg,kb] = curK;
+  const water = tool.water * (0.25 + waterMul*1.05);
+  const pig = curClean ? 0 : tool.pig;
+
+  if (tool.shape === 'spatter'){
+    if (first || dist > 3){
+      const n = 5 + (rand()*7)|0;
+      for (let k = 0; k < n; k++){
+        const a = rand()*Math.PI*2, rr = Math.sqrt(rand())*tool.r;
+        const px = sx+Math.cos(a)*rr, py = sy+Math.sin(a)*rr;
+        const dr2 = 0.7+rand()*rand()*3.4;
+        if (body) stampBody(px, py, dr2, body);
+        else stampCircle(px, py, dr2, water*(0.5+rand()), kr,kg,kb, curClean?0:pig*(0.6+rand()), 0.5);
+      }
+      lastX = sx; lastY = sy;
+    }
+    return;
+  }
+  const stepLen = Math.max(body ? 0.6 : 0.8, tool.r*(body ? 0.22 : 0.35));
+  const steps = Math.max(1, Math.ceil(dist/stepLen));
+  for (let s = first ? 0 : 1; s <= steps; s++){
+    const t = s/steps, px = lastX+dx*t, py = lastY+dy*t;
+    if (tool.shape === 'flat'){
+      const nx = -lastDir[1], ny = lastDir[0];
+      for (let o = -tool.len; o <= tool.len; o += tool.r*0.7){
+        if (body) stampBody(px+nx*o, py+ny*o, tool.r, body);
+        else stampCircle(px+nx*o, py+ny*o, tool.r, water*0.55, kr,kg,kb, pig, 0.45);
+      }
+    } else {
+      if (body) stampBody(px, py, tool.r*0.85, body);
+      else stampCircle(px, py, tool.r, water, kr,kg,kb, pig, 0.7);
+    }
+  }
+  lastX = sx; lastY = sy;
+}
+
+/* ---------- render ---------- */
+const canvas = document.getElementById('paper');
+canvas.width = VW; canvas.height = VH;
+const ctx = canvas.getContext('2d');
+const simCanvas = document.createElement('canvas');
+simCanvas.width = SW; simCanvas.height = SH;
+const simCtx = simCanvas.getContext('2d');
+const img = simCtx.createImageData(SW, SH);
+const px8 = img.data;
+
+function render(){
+  for (let y = 0, i = 0, j = 0; y < SH; y++){
+    for (let x = 0; x < SW; x++, i++, j += 4){
+      const tex = paperH[i];
+      let pr = 250 - tex*10, pg = 247 - tex*10, pb = 239 - tex*9;
+      /* leke katmanı (sulu boya, kalemler, keçeli) */
+      const kr = dr[i]+sr[i]*0.9, kg = dg[i]+sg[i]*0.9, kb = db[i]+sb[i]*0.9;
+      if (kr+kg+kb > 1e-5){ pr *= Math.exp(-kr); pg *= Math.exp(-kg); pb *= Math.exp(-kb); }
+      const w = wet[i];
+      if (w > 0.02){
+        const sheen = 1 - Math.min(0.10, w*0.05);
+        pr *= sheen; pg *= sheen; pb *= sheen*1.01;
+      }
+      /* gövde boya katmanı */
+      const bt = bT[i];
+      if (bt > 0.004){
+        const m = bMed[i];
+        let cov;
+        if (m === MED.PASTEL) cov = 1 - Math.exp(-bt*2.2);
+        else if (m === MED.MUM) cov = 1 - Math.exp(-bt*2.0);
+        else cov = 1 - Math.exp(-bt*3.2);
+        let cr2 = bR[i], cg2 = bG[i], cb2 = bB[i];
+        if (m === MED.GUAJ){
+          /* guaj kuruyunca hafif açılır (matlaşır) */
+          const df = (1-bWet[i])*0.10;
+          cr2 += (1-cr2)*df; cg2 += (1-cg2)*df; cb2 += (1-cb2)*df;
+        }
+        let sh = 1;
+        if (m === MED.YAGLI || m === MED.AKRILIK || m === MED.GUAJ){
+          /* impasto: kalınlık farkından ışık-gölge */
+          const xl = x>0 ? bT[i-1] : bt,  xr = x<SW-1 ? bT[i+1] : bt;
+          const yu = y>0 ? bT[i-SW] : bt, yd = y<SH-1 ? bT[i+SW] : bt;
+          const imp = m === MED.YAGLI ? 0.95 : m === MED.AKRILIK ? 0.5 : 0.22;
+          sh = 1 + ((xl-xr)*0.6 + (yu-yd)*1.0)*imp;
+          if (sh < 0.55) sh = 0.55; else if (sh > 1.45) sh = 1.45;
+        }
+        pr = pr*(1-cov) + cr2*255*cov*sh;
+        pg = pg*(1-cov) + cg2*255*cov*sh;
+        pb = pb*(1-cov) + cb2*255*cov*sh;
+      }
+      px8[j] = pr; px8[j+1] = pg; px8[j+2] = pb; px8[j+3] = 255;
+    }
+  }
+  simCtx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(simCanvas, 0, 0, VW, VH);
+}
+function frame(){ step(); render(); requestAnimationFrame(frame); }
+
+/* ---------- geri al ---------- */
+const undoStack = [];
+function pushUndo(){
+  undoStack.push([wet.slice(), sr.slice(), sg.slice(), sb.slice(), dr.slice(), dg.slice(), db.slice(),
+                  bT.slice(), bR.slice(), bG.slice(), bB.slice(), bWet.slice(), bMed.slice()]);
+  if (undoStack.length > 6) undoStack.shift();
+}
+function undo(){
+  const s = undoStack.pop();
+  if (!s){ toast('geri alınacak bir şey yok'); return; }
+  wet.set(s[0]); sr.set(s[1]); sg.set(s[2]); sb.set(s[3]); dr.set(s[4]); dg.set(s[5]); db.set(s[6]);
+  bT.set(s[7]); bR.set(s[8]); bG.set(s[9]); bB.set(s[10]); bWet.set(s[11]); bMed.set(s[12]);
+  fL.fill(0); fR.fill(0); fU.fill(0); fD.fill(0);
+}
+document.getElementById('btnUndo').addEventListener('click', undo);
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ undo(); e.preventDefault(); }
+});
+
+/* ---------- pointer ---------- */
+let painting = false;
+function toSimXY(e){
+  const rect = canvas.getBoundingClientRect();
+  return [(e.clientX-rect.left)/rect.width*SW, (e.clientY-rect.top)/rect.height*SH];
+}
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  pushUndo();
+  painting = true;
+  const [x,y] = toSimXY(e);
+  strokeTo(x, y, true);
+});
+canvas.addEventListener('pointermove', e => {
+  updateCursor(e);
+  if (!painting) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of evs){ const [x,y] = toSimXY(ev); strokeTo(x, y, false); }
+});
+window.addEventListener('pointerup', () => { painting = false; lastX = lastY = null; });
+
+const ring = document.getElementById('cursorRing');
+function updateCursor(e){
+  const rect = canvas.getBoundingClientRect();
+  const scale = rect.width/SW;
+  const d = Math.max(4, (tool.shape === 'flat' ? tool.len*2 : tool.r*2)*scale);
+  ring.style.width = ring.style.height = d+'px';
+  const stage = document.getElementById('stage').getBoundingClientRect();
+  ring.style.left = (e.clientX-stage.left)+'px';
+  ring.style.top = (e.clientY-stage.top)+'px';
+}
+canvas.addEventListener('pointerenter', () => ring.style.display='block');
+canvas.addEventListener('pointerleave', () => ring.style.display='none');
+
+/* ---------- eğim ---------- */
+function applyTilt(dir){
+  if (dir === 'left') tiltX = Math.max(-1, tiltX-0.34);
+  else if (dir === 'right') tiltX = Math.min(1, tiltX+0.34);
+  else if (dir === 'up') tiltY = Math.max(-1, tiltY-0.34);
+  else if (dir === 'down') tiltY = Math.min(1, tiltY+0.34);
+  else { tiltX = 0; tiltY = 0; }
+  document.getElementById('paperWrap').style.transform =
+    `rotate3d(${-tiltY}, ${-tiltX}, 0, ${Math.hypot(tiltX,tiltY)*7}deg)`;
+}
+window.addEventListener('keydown', e => {
+  const map = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', ' ':'mid' };
+  if (map[e.key] !== undefined && document.activeElement.tagName !== 'INPUT'){
+    applyTilt(map[e.key]); e.preventDefault();
+  }
+});
+document.querySelectorAll('#tiltPad button').forEach(b =>
+  b.addEventListener('click', () => applyTilt(b.dataset.t)));
+
+/* ---------- araç rafları ---------- */
+const brushRow = document.getElementById('toolsBrush');
+const penRow = document.getElementById('toolsPen');
+const toolNameEl = document.getElementById('toolName');
+TOOLS.forEach(t => {
+  const btn = document.createElement('button');
+  btn.className = 'tool' + (t === tool ? ' active' : '');
+  btn.title = t.name;
+  btn.innerHTML = toolSVG(t);
+  btn.addEventListener('click', () => {
+    tool = t;
+    document.querySelectorAll('.tool').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    toolNameEl.textContent = t.name;
+    const isBrush = t.kind === 'brush';
+    document.getElementById('waterRow').style.opacity = isBrush ? 1 : 0.25;
+    document.getElementById('mediaSection').style.opacity = isBrush ? 1 : 0.35;
+    document.getElementById('mediaSection').style.pointerEvents = isBrush ? 'auto' : 'none';
+  });
+  (t.kind === 'brush' ? brushRow : penRow).appendChild(btn);
+});
+document.getElementById('waterSlider').addEventListener('input', e => waterMul = e.target.value/100);
+
+/* boya türü */
+document.querySelectorAll('.med').forEach(b => {
+  b.addEventListener('click', () => {
+    paintType = b.dataset.med;
+    document.querySelectorAll('.med').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('mediaHint').textContent = MEDIA_HINT[paintType];
+  });
+});
+
+function updateTints(){
+  const css = curClean ? '#cfe9f5' : kToCss(curK, 1.05);
+  const dark = curClean ? '#a8cfe0' : kToCss(curK, 1.9);
+  document.querySelectorAll('.tint').forEach(el => el.setAttribute('fill', css));
+  document.querySelectorAll('.tintDark').forEach(el => el.setAttribute('fill', dark));
+  document.getElementById('curDot').style.background =
+    `radial-gradient(circle at 32% 28%, rgba(255,255,255,.5), transparent 55%), ${css}`;
+}
+
+/* ---------- boya sekmeleri ---------- */
+document.querySelectorAll('.ptab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.ptab').forEach(x => x.classList.remove('active'));
+    tab.classList.add('active');
+    const m = tab.dataset.mode;
+    document.getElementById('readyBox').style.display = m === 'ready' ? '' : 'none';
+    document.getElementById('godeBox').style.display = m === 'gode' ? '' : 'none';
+  });
+});
+function makePan(idx, parent){
+  const [name, hex] = PAINTS[idx];
+  const d = document.createElement('div');
+  d.className = 'pan';
+  d.style.background = hex;
+  d.title = name;
+  d.addEventListener('click', () => {
+    curK = PAINT_K[idx].slice();
+    curClean = false;
+    document.querySelectorAll('.pan').forEach(x => x.classList.remove('sel'));
+    d.classList.add('sel');
+    updateTints();
+  });
+  parent.appendChild(d);
+  return d;
+}
+const panGrid = document.getElementById('panGrid');
+PAINTS.forEach((_, i) => { const p = makePan(i, panGrid); if (i === 9) p.classList.add('sel'); });
+
+const store = (() => {
+  try { const t='__akv'; localStorage.setItem(t,t); localStorage.removeItem(t); return localStorage; }
+  catch(e){ const m={}; return { getItem:k=>m[k]??null, setItem:(k,v)=>{m[k]=v}, removeItem:k=>{delete m[k]} }; }
+})();
+const SW_KEY = 'akvarel_renkler_v2';
+let swatches = [];
+try { swatches = JSON.parse(store.getItem(SW_KEY)) || []; } catch(e){}
+const savedRow = document.getElementById('savedRow');
+function renderSwatches(){
+  savedRow.querySelectorAll('.chip').forEach(c => c.remove());
+  swatches.forEach((sw, i) => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    c.style.background = kToCss(sw, 1.15);
+    const rm = document.createElement('span');
+    rm.className = 'rm'; rm.textContent = '×';
+    rm.addEventListener('click', ev => {
+      ev.stopPropagation();
+      swatches.splice(i,1); store.setItem(SW_KEY, JSON.stringify(swatches)); renderSwatches();
+    });
+    c.appendChild(rm);
+    c.addEventListener('click', () => {
+      curK = sw.slice(); curClean = false;
+      document.querySelectorAll('.pan').forEach(x => x.classList.remove('sel'));
+      updateTints();
+    });
+    savedRow.appendChild(c);
+  });
+}
+document.getElementById('chipAdd').addEventListener('click', () => {
+  if (curClean){ toast('önce bir renk seç'); return; }
+  swatches.push(curK.slice());
+  if (swatches.length > 24) swatches.shift();
+  store.setItem(SW_KEY, JSON.stringify(swatches));
+  renderSwatches();
+  toast('renk kaydedildi');
+});
+renderSwatches();
+
+/* godeli palet */
+const wells = Array.from({length: 6}, () => ({ k:[0,0,0], amt:0 }));
+const trayEl = document.getElementById('godeTray');
+wells.forEach(well => {
+  const g = document.createElement('div');
+  g.className = 'gode';
+  g.title = 'Gode — boyanı burada karıştır (sağ tık: boşalt)';
+  const puddle = document.createElement('div');
+  puddle.className = 'puddle';
+  g.appendChild(puddle);
+  g.addEventListener('click', () => {
+    if (!curClean){
+      const tot = well.amt + 1;
+      well.k = [
+        (well.k[0]*well.amt + curK[0])/tot,
+        (well.k[1]*well.amt + curK[1])/tot,
+        (well.k[2]*well.amt + curK[2])/tot,
+      ];
+      well.amt = Math.min(8, tot);
+    }
+    if (well.amt > 0){
+      curK = well.k.slice(); curClean = false;
+      document.querySelectorAll('.pan').forEach(x => x.classList.remove('sel'));
+      document.querySelectorAll('.gode').forEach(x => x.classList.remove('sel'));
+      g.classList.add('sel');
+      updateTints();
+    }
+    drawWell(g, well);
+  });
+  g.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    well.amt = 0; well.k = [0,0,0];
+    g.classList.remove('sel');
+    drawWell(g, well);
+  });
+  trayEl.appendChild(g);
+});
+function drawWell(el, well){
+  const p = el.querySelector('.puddle');
+  if (well.amt <= 0){ p.style.transform = 'scale(0)'; return; }
+  p.style.transform = `scale(${0.55 + Math.min(1, well.amt/8)*0.45})`;
+  p.style.background = kToCss(well.k, 1.3);
+}
+const godePans = document.getElementById('godePans');
+PAINTS.forEach((_, i) => makePan(i, godePans));
+document.getElementById('jarBtn').addEventListener('click', () => {
+  curClean = true;
+  document.querySelectorAll('.pan').forEach(x => x.classList.remove('sel'));
+  document.querySelectorAll('.gode').forEach(x => x.classList.remove('sel'));
+  updateTints();
+  toast('fırça tertemiz — şimdi sadece su');
+});
+
+/* ---------- kağıt & sihir ---------- */
+document.getElementById('paperBtns').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  document.querySelectorAll('#paperBtns .opt').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  paperType = b.dataset.paper === 'hot' ? 0 : b.dataset.paper === 'cold' ? 1 : 2;
+  genPaper(paperType);
+});
+document.getElementById('aliveBtns').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const m = b.dataset.alive;
+  if (aliveMode === m){ aliveMode = null; b.classList.remove('active'); }
+  else {
+    aliveMode = m;
+    document.querySelectorAll('#aliveBtns .opt').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  }
+});
+
+/* ---------- eylemler ---------- */
+document.getElementById('btnDry').addEventListener('click', () => {
+  pushUndo();
+  for (let i = 0; i < N; i++){
+    const abf = absorbOf(i);
+    dr[i]+=sr[i]*abf; dg[i]+=sg[i]*abf; db[i]+=sb[i]*abf;
+    sr[i]=sg[i]=sb[i]=0; wet[i]=0;
+    if (bT[i] > 0 && bMed[i] !== MED.YAGLI) bWet[i] = 0; /* yağlı boya kurumaz! */
+  }
+  fL.fill(0); fR.fill(0); fU.fill(0); fD.fill(0);
+  toast('kağıt kurutuldu (yağlı boya hariç — o hiç kurumaz)');
+});
+document.getElementById('btnClear').addEventListener('click', () => {
+  pushUndo();
+  wet.fill(0); sr.fill(0); sg.fill(0); sb.fill(0); dr.fill(0); dg.fill(0); db.fill(0);
+  bT.fill(0); bR.fill(0); bG.fill(0); bB.fill(0); bWet.fill(0); bMed.fill(0);
+  fL.fill(0); fR.fill(0); fU.fill(0); fD.fill(0);
+  toast('yepyeni bir kağıt');
+});
+document.getElementById('btnPng').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'resmim.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+/* ---------- galeri ---------- */
+const GAL_KEY = 'akvarel_galeri_v1';
+function loadGallery(){ try { return JSON.parse(store.getItem(GAL_KEY)) || []; } catch(e){ return []; } }
+function saveGallery(g){
+  try { store.setItem(GAL_KEY, JSON.stringify(g)); }
+  catch(e){
+    while (g.length > 1){
+      g.shift();
+      try { store.setItem(GAL_KEY, JSON.stringify(g)); return; } catch(_){}
+    }
+  }
+}
+let gallery = loadGallery();
+const galCount = document.getElementById('galCount');
+function updateGalCount(){ galCount.textContent = gallery.length; }
+updateGalCount();
+
+const dlg = document.getElementById('saveDlg');
+document.getElementById('btnSave').addEventListener('click', () => {
+  dlg.classList.add('open');
+  document.getElementById('saveTitle').focus();
+});
+document.getElementById('saveCancel').addEventListener('click', () => dlg.classList.remove('open'));
+document.getElementById('saveOk').addEventListener('click', doSave);
+document.getElementById('saveTitle').addEventListener('keydown', e => { if (e.key === 'Enter') doSave(); });
+function doSave(){
+  const title = document.getElementById('saveTitle').value.trim() || 'İsimsiz';
+  const artist = document.getElementById('saveArtist').value.trim();
+  const out = document.createElement('canvas');
+  out.width = VW; out.height = VH;
+  out.getContext('2d').drawImage(canvas, 0, 0);
+  gallery.push({ t: title, a: artist, d: Date.now(), img: out.toDataURL('image/jpeg', 0.82) });
+  saveGallery(gallery);
+  updateGalCount();
+  dlg.classList.remove('open');
+  document.getElementById('saveTitle').value = '';
+  toast('"' + title + '" galeriye asıldı');
+}
+const overlay = document.getElementById('galleryOverlay');
+const galGrid = document.getElementById('galGrid');
+document.getElementById('btnGallery').addEventListener('click', () => { renderGallery(); overlay.classList.add('open'); });
+document.getElementById('galClose').addEventListener('click', () => overlay.classList.remove('open'));
+function renderGallery(){
+  galGrid.innerHTML = '';
+  document.getElementById('galEmpty').style.display = gallery.length ? 'none' : 'block';
+  [...gallery].reverse().forEach((art, ridx) => {
+    const idx = gallery.length - 1 - ridx;
+    const el = document.createElement('div');
+    el.className = 'art';
+    const date = new Date(art.d).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' });
+    el.innerHTML = `
+      <div class="frame"><img src="${art.img}" alt=""></div>
+      <div class="meta"><span class="title"></span><span class="date">${date}</span></div>
+      <div class="tools"><button data-act="dl">indir</button><button data-act="del">kaldır</button></div>`;
+    el.querySelector('.title').textContent = art.t + (art.a ? ' — ' + art.a : '');
+    el.querySelector('.frame').addEventListener('click', () => {
+      const lb = document.getElementById('lightbox');
+      lb.querySelector('img').src = art.img;
+      lb.classList.add('open');
+    });
+    el.querySelector('[data-act=dl]').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = art.t.replace(/\s+/g,'_') + '.jpg'; a.href = art.img; a.click();
+    });
+    el.querySelector('[data-act=del]').addEventListener('click', () => {
+      gallery.splice(idx,1); saveGallery(gallery); updateGalCount(); renderGallery();
+    });
+    galGrid.appendChild(el);
+  });
+}
+document.getElementById('lightbox').addEventListener('click', function(){ this.classList.remove('open'); });
+
+let toastT = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function fit(){
+  const stage = document.getElementById('stage');
+  const availW = stage.clientWidth - 90, availH = stage.clientHeight - 70;
+  const scale = Math.min(availW/VW, availH/VH, 1);
+  canvas.style.width = (VW*scale)+'px';
+  canvas.style.height = (VH*scale)+'px';
+}
+window.addEventListener('resize', fit);
+fit();
+
+updateTints();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

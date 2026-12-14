@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lap Replay — SCUDERIA VELLUM Telemetry</title>
+<meta name="description" content="Scrubbable lap telemetry replay: circuit trace, speed, throttle, brake, gear, steering and delta against a reference lap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600;1,800&family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141619; --panel:#191c21; --line:#272d34; --line2:#343c45;
+  --orange:#ff4d00; --lime:#c8ff00; --purple:#a855ff; --green:#00d46a; --yellow:#ffcc00; --blue:#00a8ff;
+  --txt:#d9dee4; --dim:#7a838d; --dimmer:#545c66;
+  --f-disp:"Saira Condensed","Oswald","Arial Narrow",sans-serif;
+  --f-body:"Archivo Narrow","Roboto Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden}
+#carbon{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
+.wrap{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--f-disp);margin:0;text-transform:uppercase;font-weight:800}
+a{color:inherit}button{font-family:var(--f-body);color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.strip{position:sticky;top:0;z-index:60;background:#0c0e10;border-bottom:1px solid var(--line2);display:flex;height:34px;overflow:hidden;
+  font-family:var(--f-disp);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.strip .cell{display:flex;align-items:center;gap:7px;padding:0 12px;border-right:1px solid var(--line);white-space:nowrap;color:var(--dim)}
+.strip .cell b{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+.strip .live{color:var(--orange)}
+.strip .dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:blip 1.6s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.15}}
+.sectors{display:flex;gap:3px}.sec{width:26px;height:5px;background:#2a3038}
+.sec.p{background:var(--purple)}.sec.g{background:var(--green)}.sec.y{background:var(--yellow)}
+.tick{flex:1;overflow:hidden;position:relative;border-right:1px solid var(--line)}
+.tick .run{position:absolute;white-space:nowrap;line-height:34px;will-change:transform}
+.tick .run span{margin-right:34px;color:var(--dim)}.tick .run b{color:var(--lime);font-variant-numeric:tabular-nums}
+.strip .clk{color:var(--lime);font-variant-numeric:tabular-nums}
+@media(max-width:820px){.strip .hideS{display:none}}
+nav.main{position:sticky;top:34px;z-index:55;background:rgba(15,17,20,.94);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;padding:9px 0;text-decoration:none}
+.brand .bt{font-family:var(--f-disp);font-weight:800;font-style:italic;font-size:21px;letter-spacing:.03em;line-height:.95}
+.brand .bs{font-family:var(--f-disp);font-size:10px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+.links{display:flex;gap:2px}
+.links a{font-family:var(--f-disp);text-transform:uppercase;font-size:14px;letter-spacing:.13em;text-decoration:none;color:var(--dim);padding:8px 13px;border:1px solid transparent}
+.links a:hover{color:var(--txt);border-color:var(--line2)}
+.links a[aria-current="page"]{color:#0c0e10;background:var(--orange);font-weight:700}
+.links a .idx{font-size:9px;vertical-align:super;opacity:.6;margin-right:3px}
+@media(max-width:700px){nav.main{padding:0 12px}.links{width:100%;border-top:1px solid var(--line);overflow-x:auto}.links a{flex:1 0 auto;text-align:center;font-size:13px;padding:9px}}
+
+.tele{max-width:1700px;margin:0 auto;padding:0 12px 70px}
+.telehead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;padding:20px 4px 14px;border-bottom:1px solid var(--line)}
+.stencil{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.34em;color:var(--orange);text-transform:uppercase}
+.telehead h1{font-style:italic;font-size:clamp(30px,5.4vw,58px);line-height:.85;color:#f2f5f8;margin-top:6px}
+.telehead p{margin:0;max-width:50ch;color:var(--dim);font-size:13.5px}
+
+/* transport */
+.transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 4px;border-bottom:1px solid var(--line);position:sticky;top:92px;background:rgba(15,17,20,.96);z-index:40}
+.tb{background:#1b1f24;border:1px solid var(--line2);color:var(--txt);padding:8px 12px;cursor:pointer;font-family:var(--f-disp);
+  font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px}
+.tb:hover{border-color:var(--dim);background:#22272d}
+.tb.primary{background:var(--orange);border-color:var(--orange);color:#12151a;font-weight:700;min-width:106px;justify-content:center}
+.tb[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#12151a;font-weight:700}
+.tb svg{display:block}
+.spd{display:flex;border:1px solid var(--line2)}
+.spd button{background:none;border:0;border-right:1px solid var(--line2);padding:8px 10px;font-family:var(--f-disp);font-size:12px;
+  letter-spacing:.1em;color:var(--dim);cursor:pointer}
+.spd button:last-child{border-right:0}
+.spd button[aria-pressed="true"]{background:var(--txt);color:#12151a;font-weight:700}
+.transport .right{margin-left:auto;display:flex;gap:10px;align-items:center;font-family:var(--f-disp);font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.lapclock{font-family:var(--f-disp);font-size:30px;font-style:italic;font-weight:800;color:#f2f5f8;font-variant-numeric:tabular-nums;line-height:1}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) 330px;gap:12px;padding-top:12px}
+@media(max-width:1120px){.grid{grid-template-columns:1fr}}
+.box{border:1px solid var(--line2);background:#111417}
+.boxhead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);
+  font-family:var(--f-disp);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.boxhead b{color:var(--lime)}
+#circuit{display:block;width:100%;height:auto;cursor:crosshair}
+.readpanel{display:flex;flex-direction:column;gap:12px}
+.bignum{padding:12px 14px}
+.bignum .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.bignum .v{font-family:var(--f-disp);font-style:italic;font-weight:800;font-size:66px;line-height:.86;color:#fff;font-variant-numeric:tabular-nums}
+.bignum .v small{font-size:20px;font-style:normal;color:var(--dim);letter-spacing:.1em;margin-left:6px}
+.pedals{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:center;margin-top:8px}
+.pedals .lab{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.pbar{height:12px;background:#1c2127;position:relative;overflow:hidden}
+.pbar i{position:absolute;inset:0 auto 0 0;width:0}
+.pbar.t i{background:var(--lime)}.pbar.b i{background:var(--orange)}
+.dashrow{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.dashrow div{padding:9px 10px;border-right:1px solid var(--line)}
+.dashrow div:last-child{border-right:0}
+.dashrow .k{font-family:var(--f-disp);font-size:9px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.dashrow .v{font-family:var(--f-disp);font-size:24px;font-variant-numeric:tabular-nums;color:#eef2f6;line-height:1.05}
+.gearbox{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.gearnum{font-family:var(--f-disp);font-style:italic;font-weight:800;font-size:48px;color:var(--lime);line-height:.8;width:44px;text-align:center}
+.rpm{flex:1}
+.rpmbar{height:10px;background:#1c2127;display:flex;gap:2px}
+.rpmbar i{flex:1;background:#2b323a}
+.rpmbar i.on{background:var(--lime)}.rpmbar i.on.hi{background:var(--orange)}.rpmbar i.on.red{background:#ff2b2b}
+.drs{font-family:var(--f-disp);font-size:11px;letter-spacing:.2em;padding:3px 8px;border:1px solid var(--line2);color:var(--dimmer)}
+.drs.on{background:var(--green);color:#0c0e10;border-color:var(--green);font-weight:700}
+.sectbl{width:100%;border-collapse:collapse;font-size:13px}
+.sectbl th,.sectbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;font-family:var(--f-disp);font-variant-numeric:tabular-nums}
+.sectbl th{font-size:9.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.sectbl td.p{color:var(--purple)}.sectbl td.g{color:var(--green)}.sectbl td.y{color:var(--yellow)}
+.deltawrap{padding:12px 14px}
+.deltabar{height:26px;background:#1c2127;position:relative;border:1px solid var(--line)}
+.deltabar .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--dim)}
+.deltabar i{position:absolute;top:0;bottom:0;left:50%;width:0;background:var(--green);transition:width .08s linear,left .08s linear}
+.deltabar i.lose{background:var(--orange)}
+.deltabar .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-disp);
+  font-size:16px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000}
+/* traces */
+.traces{margin-top:12px}
+#traces{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
+.scrubrow{display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.scrubrow input[type=range]{flex:1;min-width:200px;-webkit-appearance:none;appearance:none;height:26px;background:transparent;margin:0;cursor:pointer}
+.scrubrow input[type=range]::-webkit-slider-runnable-track{height:4px;background:#2b323a}
+.scrubrow input[type=range]::-moz-range-track{height:4px;background:#2b323a}
+.scrubrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:24px;background:var(--orange);margin-top:-10px;border:0}
+.scrubrow input[type=range]::-moz-range-thumb{width:10px;height:24px;background:var(--orange);border:0;border-radius:0}
+.scrubrow .dist{font-family:var(--f-disp);font-size:12px;letter-spacing:.12em;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.corners{display:flex;gap:5px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+.corners button{background:#1a1e23;border:1px solid var(--line);color:var(--dim);font-family:var(--f-disp);font-size:11px;
+  letter-spacing:.1em;padding:4px 8px;cursor:pointer;text-transform:uppercase}
+.corners button:hover{color:var(--lime);border-color:var(--lime)}
+.corners button.active{background:var(--lime);color:#12151a;border-color:var(--lime);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px;font-family:var(--f-disp);font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;border-top:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;display:inline-block}
+.notes{max-width:1700px;margin:0 auto;padding:26px 16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;border-top:1px solid var(--line)}
+.notes h3{font-size:14px;letter-spacing:.14em;color:#e6ebf0;margin-bottom:6px}
+.notes p{margin:0;color:var(--dim);font-size:13.5px}
+footer{border-top:1px solid var(--line2);padding:26px 16px 50px;color:var(--dimmer);font-size:12.5px;margin-top:40px}
+footer .in{max-width:1700px;margin:0 auto;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+footer .pn{font-family:var(--f-disp);letter-spacing:.22em;text-transform:uppercase;font-size:10.5px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<svg id="carbon" aria-hidden="true" focusable="false"><defs>
+<pattern id="cf" width="16" height="16" patternUnits="userSpaceOnUse">
+  <rect width="16" height="16" fill="#15181c"/>
+  <g stroke="#1f242a" stroke-width="1.5"><path d="M0 8 L8 0 M0 3 L3 0 M5 8 L8 5"/><path d="M8 16 L16 8 M8 11 L11 8 M13 16 L16 13"/></g>
+  <g stroke="#0d0f12" stroke-width="1.5"><path d="M8 0 L16 8 M8 5 L11 8 M13 0 L16 3"/><path d="M0 8 L8 16 M0 13 L3 16 M5 8 L8 11"/></g>
+  <rect width="8" height="8" fill="url(#sh1)"/><rect x="8" y="8" width="8" height="8" fill="url(#sh1)"/>
+</pattern>
+<linearGradient id="sh1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".055"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+</defs><rect width="100%" height="100%" fill="url(#cf)"/></svg>
+
+<div class="wrap">
+<div class="strip" role="status" aria-label="Live timing strip">
+  <div class="cell"><span class="dot" aria-hidden="true"></span><span class="live">REPLAY</span></div>
+  <div class="cell hideS">MONTECALVO <b>4.310 km</b></div>
+  <div class="cell hideS">Q3 RUN <b>2</b></div>
+  <div class="cell">SESSION BEST <b id="stripBest">1:21.858</b> <span class="sectors" aria-hidden="true"><i class="sec p" id="s1"></i><i class="sec p" id="s2"></i><i class="sec g" id="s3"></i></span></div>
+  <div class="tick"><div class="run" id="ticker"></div></div>
+  <div class="cell"><span class="clk" id="clk">--:--:--</span></div>
+</div>
+
+<nav class="main" aria-label="Primary">
+  <a class="brand" href="index.html">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <path d="M2 30 L17 3 L32 30 Z" fill="none" stroke="#ff4d00" stroke-width="2"/>
+      <path d="M9 24 L17 10 L25 24 Z" fill="#c8ff00" opacity=".85"/><path d="M2 30 H32" stroke="#c8ff00" stroke-width="2"/>
+    </svg>
+    <span><span class="bt">SCUDERIA VELLUM</span><br><span class="bs">Race Engineering Div.</span></span>
+  </a>
+  <div class="links">
+    <a href="index.html"><span class="idx">01</span>Team</a>
+    <a href="car.html"><span class="idx">02</span>VM-11</a>
+    <a href="telemetry.html" aria-current="page"><span class="idx">03</span>Telemetry</a>
+    <a href="season.html"><span class="idx">04</span>Season</a>
+  </div>
+</nav>
+
+<main class="tele">
+  <header class="telehead">
+    <div>
+      <div class="stencil">Round 18 &mdash; Montecalvo &mdash; Qualifying 3, run 2</div>
+      <h1>LAP REPLAY</h1>
+    </div>
+    <p>A single flying lap rebuilt from the car's 384-channel loom. Scrub the axis, drag the traces, or click a corner to jump. Compare mode runs car 12 as a ghost against car 11 and plots the gap in real time.</p>
+  </header>
+
+  <div class="transport">
+    <button class="tb primary" id="play" type="button" aria-label="Play or pause the replay">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path id="playicon" d="M2 1 L11 6 L2 11 Z" fill="currentColor"/></svg>
+      <span id="playlabel">Play</span>
+    </button>
+    <button class="tb" id="stepb" type="button" aria-label="Step back">&#9664;&#9664; Step</button>
+    <button class="tb" id="stepf" type="button" aria-label="Step forward">Step &#9654;&#9654;</button>
+    <div class="spd" role="group" aria-label="Playback speed">
+      <button type="button" data-s="0.25" aria-pressed="false">0.25&times;</button>
+      <button type="button" data-s="0.5" aria-pressed="false">0.5&times;</button>
+      <button type="button" data-s="1" aria-pressed="true">1&times;</button>
+      <button type="button" data-s="2" aria-pressed="false">2&times;</button>
+    </div>
+    <button class="tb" id="cmp" type="button" aria-pressed="true">Compare 11 / 12</button>
+    <button class="tb" id="ghost" type="button" aria-pressed="true">Ghost car</button>
+    <div class="right">
+      <span>Lap time</span><span class="lapclock" id="lapclock">0:00.000</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="box">
+      <div class="boxhead"><span>Circuit &mdash; Montecalvo, 4.310 km, 16 corners</span><span>Click anywhere on the track to jump &middot; <b id="posinfo">S/F</b></span></div>
+      <svg id="circuit" viewBox="0 0 1000 640" role="img" aria-label="Montecalvo circuit map with the car position for the replay"></svg>
+      <div class="corners" id="cornerbtns" role="group" aria-label="Jump to corner"></div>
+    </div>
+
+    <div class="readpanel">
+      <div class="box">
+        <div class="boxhead"><span>Car 11 &mdash; Dragomir-Kestrel</span><span id="stintlab">C4 SOFT / NEW</span></div>
+        <div class="bignum">
+          <div class="k">Speed</div>
+          <div class="v"><span id="spd">000</span><small>km/h</small></div>
+          <div class="pedals">
+            <span class="lab">THR</span><span class="pbar t"><i id="thr"></i></span>
+            <span class="lab">BRK</span><span class="pbar b"><i id="brk"></i></span>
+          </div>
+        </div>
+        <div class="gearbox">
+          <div class="gearnum" id="gear">1</div>
+          <div class="rpm"><div class="rpmbar" id="rpmbar" aria-hidden="true"></div>
+            <div style="display:flex;justify-content:space-between;font-family:var(--f-disp);font-size:10px;letter-spacing:.14em;color:var(--dimmer);margin-top:4px">
+              <span>RPM <b id="rpmv" style="color:#c8ff00">0</b></span><span>15,000</span></div></div>
+          <div class="drs" id="drs">DRS</div>
+        </div>
+        <div class="dashrow">
+          <div><div class="k">Steering</div><div class="v" id="str">0&deg;</div></div>
+          <div><div class="k">Lat G</div><div class="v" id="latg">0.0</div></div>
+          <div><div class="k">Long G</div><div class="v" id="longg">0.0</div></div>
+        </div>
+        <div class="dashrow">
+          <div><div class="k">Distance</div><div class="v" id="dist">0</div></div>
+          <div><div class="k">Sector</div><div class="v" id="cursec">1</div></div>
+          <div><div class="k">Corner</div><div class="v" id="curcorner">&mdash;</div></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="boxhead"><span>Delta to car 12</span><span>&plusmn;1.50 s scale</span></div>
+        <div class="deltawrap">
+          <div class="deltabar"><span class="mid"></span><i id="dfill"></i><span class="val" id="dval">+0.000</span></div>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--dim)" id="dnote">Negative means car 11 is ahead at this point on track.</p>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="boxhead"><span>Sector splits</span><span>Purple = fastest</span></div>
+        <table class="sectbl"><thead><tr><th>Car</th><th>S1</th><th>S2</th><th>S3</th><th>Lap</th></tr></thead>
+        <tbody id="sectbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="box traces">
+    <div class="boxhead"><span>Channel traces &mdash; distance domain</span><span>Drag to scrub &middot; <b>space</b> play/pause &middot; <b>&larr; &rarr;</b> step</span></div>
+    <svg id="traces" viewBox="0 0 1200 620" role="img" aria-label="Telemetry traces: speed, throttle and brake, gear, steering and gap against distance"></svg>
+    <div class="scrubrow">
+      <span class="dist" id="scrublab">0 m / 4310 m</span>
+      <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub position along the lap">
+      <span class="dist" id="timelab">0.000 s</span>
+    </div>
+    <div class="legend">
+      <span><i style="background:#ff4d00"></i>Car 11 speed</span>
+      <span><i style="background:#00a8ff"></i>Car 12 speed</span>
+      <span><i style="background:#c8ff00"></i>Throttle</span>
+      <span><i style="background:#ff4d00"></i>Brake</span>
+      <span><i style="background:#a855ff"></i>Gear</span>
+      <span><i style="background:#e8edf2"></i>Steering</span>
+      <span><i style="background:#00d46a"></i>Gap 11 &minus; 12</span>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div><h3>How this lap was built</h3><p>The circuit centre-line is sampled every four metres. At each sample the model takes the local radius, solves for the maximum cornering speed the car can hold at that radius, then runs a forward pass limited by engine power and drag and a backward pass limited by brake and tyre grip. What survives both passes is the speed trace. Everything else &mdash; throttle, brake, gear, steering, G &mdash; is derived from it.</p></div>
+    <div><h3>Why the two laps differ</h3><p>Car 12 is set up with two clicks less front wing: marginally less peak lateral grip in the slow sector, slightly better traction out of the long right-handers and a higher terminal speed. The gap trace shows exactly where that trade pays and where it costs.</p></div>
+    <div><h3>Reading the delta</h3><p>The delta is computed at matched track distance, not matched time. A rising green bar means car 11 is taking time out of car 12 through that stretch; the slope of the gap trace, not its value, is what a race engineer actually watches.</p></div>
+  </section>
+</main>
+
+<footer><div class="in">
+  <div><span class="pn">SCUDERIA VELLUM &mdash; TELEMETRY</span><br>Simulated data from a physical lap model. Fictional team, fictional circuit.</div>
+  <div style="text-align:right"><span class="pn">DOC 03-T / REV 22 / 2026-09-11</span><br>384 channels on car, 61 shown here.</div>
+</div></footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ timing strip ============ */
+var msgs=["P1 DRAGOMIR-KESTREL 1:21.858","P2 HALVORSEN 1:22.291","S1 BEST 21.675","S2 BEST 33.172","S3 BEST 26.975",
+  "SPEED TRAP 329","TYRE C4 NEW","WIND 2.4 m/s HEAD","TRACK EVO -0.31 s","DRS ZONES 2"];
+var tick=document.getElementById("ticker");
+tick.innerHTML=msgs.concat(msgs).map(function(t){var p=t.split(" ");var l=p.pop();return "<span>"+p.join(" ")+" <b>"+l+"</b></span>";}).join("");
+var tx=0,tw=0,traf=null;
+function tstep(){if(!tw)tw=tick.scrollWidth/2;tx-=0.45;if(-tx>=tw)tx=0;tick.style.transform="translateX("+tx+"px)";traf=requestAnimationFrame(tstep);}
+if(!reduce)traf=requestAnimationFrame(tstep);
+var clk=document.getElementById("clk");
+setInterval(function(){if(document.hidden)return;var d=new Date();
+  clk.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");},1000);
+
+/* ============ circuit geometry — polygon with filleted corners ============ */
+/* Each vertex: x, y (drawing units), fillet radius. Straights run between fillets,
+   so every corner has an exact, known radius: the lap model is solved on real geometry. */
+var VERT=[[120,560,34],[858,556,20],[936,470,13],[846,428,11],[700,452,54],[598,398,14],[640,326,17],[804,300,13],
+          [902,240,15],[840,150,19],[642,118,60],[452,148,17],[420,252,11],[300,300,22],[150,278,15],[90,398,30]];
+function fillets(V){
+  var n=V.length,T=[];
+  for(var i=0;i<n;i++){
+    var p=V[i],pr=V[(i-1+n)%n],nx=V[(i+1)%n];
+    var d1=[pr[0]-p[0],pr[1]-p[1]],d2=[nx[0]-p[0],nx[1]-p[1]];
+    var L1=Math.sqrt(d1[0]*d1[0]+d1[1]*d1[1]),L2=Math.sqrt(d2[0]*d2[0]+d2[1]*d2[1]);
+    d1=[d1[0]/L1,d1[1]/L1];d2=[d2[0]/L2,d2[1]/L2];
+    var cosT=Math.max(-0.999,Math.min(0.999,d1[0]*d2[0]+d1[1]*d2[1]));
+    var th=Math.acos(cosT),r=p[2],tl=r/Math.tan(th/2),maxTl=Math.min(L1,L2)*0.46;
+    if(tl>maxTl){tl=maxTl;r=tl*Math.tan(th/2);}
+    var t1=[p[0]+d1[0]*tl,p[1]+d1[1]*tl],t2=[p[0]+d2[0]*tl,p[1]+d2[1]*tl];
+    var bis=[d1[0]+d2[0],d1[1]+d2[1]],bl=Math.sqrt(bis[0]*bis[0]+bis[1]*bis[1])||1;
+    bis=[bis[0]/bl,bis[1]/bl];
+    var cd=r/Math.sin(th/2),c=[p[0]+bis[0]*cd,p[1]+bis[1]*cd];
+    T.push({t1:t1,t2:t2,c:c,r:r,th:th});
+  }
+  return T;
+}
+var FIL=fillets(VERT), RAW=[], RAWK=[];
+(function(){
+  var n=FIL.length, step=1.2;
+  for(var i=0;i<n;i++){
+    var prev=FIL[(i-1+n)%n], a=prev.t2, b=FIL[i].t1;
+    var L=Math.sqrt(Math.pow(b[0]-a[0],2)+Math.pow(b[1]-a[1],2));
+    var ns=Math.max(1,Math.round(L/step));
+    for(var s=0;s<ns;s++){var f=s/ns;RAW.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);RAWK.push(0);}
+    var t=FIL[i];
+    var a1=Math.atan2(t.t1[1]-t.c[1],t.t1[0]-t.c[0]), a2=Math.atan2(t.t2[1]-t.c[1],t.t2[0]-t.c[0]);
+    var sweep=a2-a1;
+    while(sweep>Math.PI)sweep-=2*Math.PI;
+    while(sweep<-Math.PI)sweep+=2*Math.PI;
+    var na=Math.max(2,Math.round(Math.abs(sweep)*t.r/step));
+    for(var q=0;q<na;q++){var fr=q/na,ang=a1+sweep*fr;
+      RAW.push([t.c[0]+Math.cos(ang)*t.r,t.c[1]+Math.sin(ang)*t.r]);
+      RAWK.push((sweep>0?1:-1)/t.r);}
+  }
+})();
+var lenUnits=0,M=RAW.length;
+for(var li=0;li<M;li++){var na2=RAW[(li+1)%M];lenUnits+=Math.sqrt(Math.pow(na2[0]-RAW[li][0],2)+Math.pow(na2[1]-RAW[li][1],2));}
+var TRACK_M=4310, SCALE=TRACK_M/lenUnits, DS=4, N=Math.round(TRACK_M/DS);
+var PT=[], SM=[], CURV=new Float64Array(N), SGN=new Float64Array(N);
+(function(){
+  var seg=[],cum=[0];
+  for(var j=0;j<M;j++){var b=RAW[(j+1)%M];seg.push(Math.sqrt(Math.pow(b[0]-RAW[j][0],2)+Math.pow(b[1]-RAW[j][1],2))*SCALE);cum.push(cum[j]+seg[j]);}
+  var i=0, K=new Float64Array(N);
+  for(var k=0;k<N;k++){
+    var target=k*DS;
+    while(i<M-1 && cum[i+1]<target) i++;
+    var f=(target-cum[i])/(seg[i]||1), nb=RAW[(i+1)%M];
+    PT.push([RAW[i][0]+(nb[0]-RAW[i][0])*f, RAW[i][1]+(nb[1]-RAW[i][1])*f]);
+    SM.push(target);
+    K[k]=RAWK[i]/SCALE;
+  }
+  /* soften arc entry/exit — a real car turns in progressively */
+  var tmp=new Float64Array(N);
+  for(var p=0;p<2;p++){
+    for(var j2=0;j2<N;j2++){var s2=0;for(var q=-3;q<=3;q++)s2+=K[(j2+q+N)%N];tmp[j2]=s2/7;}
+    K.set(tmp);
+  }
+  for(var z=0;z<N;z++){ CURV[z]=Math.abs(K[z]); SGN[z]=K[z]<0?-1:1; }
+})();
+
+/* ============ lap model ============ */
+/* vcorner from local radius, then a power/drag-limited forward pass and a
+   brake-limited backward pass. Everything else is derived from the speed trace. */
+function buildLap(cfg){
+  var v=new Float64Array(N), VMAX=cfg.vmax;
+  for(var i=0;i<N;i++){
+    var k=CURV[i];
+    if(k<1e-5){ v[i]=VMAX; continue; }
+    var vv=50;
+    for(var it=0;it<8;it++){
+      var aLat=Math.min(cfg.aLatMax,(11+0.27*vv)*cfg.grip);
+      vv=Math.sqrt(aLat/k);
+      if(vv>VMAX)vv=VMAX;
+    }
+    v[i]=vv;
+  }
+  function aAcc(vv){ return Math.min(13.5*cfg.power, cfg.P/(800*Math.max(vv,8))) - 0.00050*vv*vv; }
+  function aBrk(vv){ return (30+0.24*vv)*cfg.brake; }
+  for(var pass=0;pass<3;pass++){
+    for(var f=0;f<N;f++){ var i2=(f+1)%N;
+      var cap=Math.sqrt(Math.max(1,v[f]*v[f]+2*Math.max(0.2,aAcc(v[f]))*DS));
+      if(v[i2]>cap)v[i2]=cap;
+    }
+    for(var b=N-1;b>=0;b--){ var ib=(b-1+N)%N;
+      var cap2=Math.sqrt(Math.max(1,v[b]*v[b]+2*aBrk(v[b])*DS));
+      if(v[ib]>cap2)v[ib]=cap2;
+    }
+  }
+  var t=new Float64Array(N+1), thr=new Float64Array(N), brk=new Float64Array(N),
+      gear=new Uint8Array(N), steer=new Float64Array(N), latg=new Float64Array(N),
+      longg=new Float64Array(N), drs=new Uint8Array(N);
+  for(var i3=0;i3<N;i3++){
+    var v1=v[i3], v2=v[(i3+1)%N];
+    t[i3+1]=t[i3]+DS/Math.max(6,(v1+v2)/2);
+    var a=(v2*v2-v1*v1)/(2*DS);
+    longg[i3]=a/9.81;
+    var drag=0.00050*v1*v1;
+    if(a>=-0.35){
+      var avail=Math.max(0.4,aAcc(v1));
+      thr[i3]=Math.max(0,Math.min(100,((a+drag)/(avail+drag))*100));
+      brk[i3]=0;
+    } else { thr[i3]=0; brk[i3]=Math.max(0,Math.min(100,(-a/aBrk(v1))*100)); }
+    var kmh=v1*3.6;
+    gear[i3]= kmh<72?1:kmh<108?2:kmh<142?3:kmh<178?4:kmh<214?5:kmh<252?6:kmh<292?7:8;
+    steer[i3]= SGN[i3]*Math.min(132,CURV[i3]*3.61*(180/Math.PI)*11.5);
+    latg[i3]= CURV[i3]*v1*v1/9.81;
+  }
+  var ts=new Float64Array(N);
+  for(var s1=0;s1<N;s1++){ var acc2=0;for(var q2=-2;q2<=2;q2++)acc2+=thr[(s1+q2+N)%N]; ts[s1]=acc2/5; }
+  thr.set(ts);
+  return {v:v,t:t,thr:thr,brk:brk,gear:gear,steer:steer,latg:latg,longg:longg,drs:drs,lap:t[N]};
+}
+var A=buildLap({vmax:91.5,grip:1.00,aLatMax:40.0,P:780000,power:1.00,brake:1.00});
+var B=buildLap({vmax:93.2,grip:0.972,aLatMax:38.6,P:786000,power:1.015,brake:0.982});
+
+/* DRS zones: the two longest straights, active from 30% along each */
+var DRSZ=[];
+(function(){
+  var runs=[],cur=null;
+  for(var i=0;i<N;i++){
+    if(CURV[i]<0.0009){ if(!cur)cur={a:i,b:i}; else cur.b=i; }
+    else if(cur){ runs.push(cur); cur=null; }
+  }
+  if(cur)runs.push(cur);
+  runs.sort(function(x,y){return (y.b-y.a)-(x.b-x.a);});
+  DRSZ=runs.slice(0,2).map(function(r){ return {a:Math.round(r.a+(r.b-r.a)*0.30), b:r.b}; });
+  [A,B].forEach(function(L){
+    DRSZ.forEach(function(z){ for(var i=z.a;i<=z.b;i++) L.drs[i]=1; });
+  });
+})();
+
+/* sector boundaries at track distance */
+var SEC=[0,Math.round(N*0.34),Math.round(N*0.68),N];
+function secTimes(L){ return [L.t[SEC[1]]-L.t[0], L.t[SEC[2]]-L.t[SEC[1]], L.t[SEC[3]]-L.t[SEC[2]]]; }
+
+/* corners = local curvature maxima */
+var CORNER_NAMES=["Tornante Rossi","Curva Alba","Il Ferro","Variante Nord","Curva Vellum","Piega Lenta","Curva Grillano",
+  "Doppia Uno","Doppia Due","Il Gomito","Curva Sasso","Variante Sud","Curva Marta","Il Lungo","Curva Tessera","Ultima"];
+var CORNERS=[];
+(function(){
+  var last=-99;
+  for(var i=0;i<N;i++){
+    var k=CURV[i];
+    if(k<0.0040) continue;
+    var isMax=true;
+    for(var q=-10;q<=10;q++){ if(CURV[(i+q+N)%N]>k){isMax=false;break;} }
+    if(isMax && (i-last)>12){ CORNERS.push({i:i,k:k}); last=i; }
+  }
+  CORNERS.forEach(function(c,n){
+    c.name=CORNER_NAMES[n]||("Turn "+(n+1));
+    c.no=n+1;
+    c.r=Math.round(1/c.k);
+    c.vmin=Math.round(A.v[c.i]*3.6);
+  });
+})();
+
+/* ============ state ============ */
+var pos=0;              // sample index (float)
+var playing=false, speed=1, compare=true, showGhost=true, raf=null, lastT=0;
+var activeCorner=-1;
+
+/* ============ circuit drawing ============ */
+var circ=document.getElementById("circuit");
+function trackPath(pts,close){
+  var d="";
+  for(var i=0;i<pts.length;i+=3){ d+=(i?"L":"M")+pts[i][0].toFixed(1)+" "+pts[i][1].toFixed(1); }
+  return d+(close?"Z":"");
+}
+function drawCircuit(){
+  var s='<rect width="1000" height="640" fill="#101317"/>';
+  for(var g=0;g<=1000;g+=50) s+='<line x1="'+g+'" y1="0" x2="'+g+'" y2="640" stroke="#181d22" stroke-width="'+(g%200?0.5:1)+'"/>';
+  for(var h=0;h<=640;h+=50) s+='<line x1="0" y1="'+h+'" x2="1000" y2="'+h+'" stroke="#181d22" stroke-width="'+(h%200?0.5:1)+'"/>';
+  var d=trackPath(PT,true);
+  s+='<path d="'+d+'" fill="none" stroke="#000" stroke-width="30" stroke-linejoin="round"/>';
+  s+='<path d="'+d+'" fill="none" stroke="#242a31" stroke-width="26" stroke-linejoin="round"/>';
+  // sector colouring
+  var cols=["#ff4d00","#c8ff00","#00a8ff"];
+  for(var sIdx=0;sIdx<3;sIdx++){
+    var seg=[];
+    for(var i=SEC[sIdx];i<=SEC[sIdx+1] && i<N;i++) seg.push(PT[i]);
+    if(seg.length>1) s+='<path d="'+trackPath(seg,false)+'" fill="none" stroke="'+cols[sIdx]+'" stroke-width="2" opacity=".55"/>';
+    var mid=PT[Math.floor((SEC[sIdx]+SEC[sIdx+1])/2)%N];
+    s+='<text x="'+(mid[0]+14)+'" y="'+(mid[1]-12)+'" fill="'+cols[sIdx]+'" font-size="13" letter-spacing="3" font-family="Saira Condensed,sans-serif">S'+(sIdx+1)+'</text>';
+  }
+  // speed heat dots
+  for(var q=0;q<N;q+=6){
+    var kmh=A.v[q]*3.6, f=Math.min(1,Math.max(0,(kmh-70)/250));
+    var col = f>0.72?"#c8ff00":f>0.45?"#ffcc00":"#ff4d00";
+    s+='<circle cx="'+PT[q][0].toFixed(1)+'" cy="'+PT[q][1].toFixed(1)+'" r="'+(1.1+f*1.6).toFixed(1)+'" fill="'+col+'" opacity=".5"/>';
+  }
+  // start/finish
+  var p0=PT[0],p1=PT[3];
+  var ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0])+Math.PI/2;
+  s+='<line x1="'+(p0[0]+Math.cos(ang)*16)+'" y1="'+(p0[1]+Math.sin(ang)*16)+'" x2="'+(p0[0]-Math.cos(ang)*16)+'" y2="'+(p0[1]-Math.sin(ang)*16)+'" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>';
+  s+='<text x="'+(p0[0]-6)+'" y="'+(p0[1]+40)+'" fill="#9aa3ac" font-size="12" letter-spacing="3" font-family="Saira Condensed,sans-serif">START / FINISH</text>';
+  // corner labels
+  CORNERS.forEach(function(c){
+    var p=PT[c.i];
+    s+='<g class="cnr" data-i="'+c.i+'"><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="9" fill="#141619" stroke="#4a545f" stroke-width="1.4"/>'+
+       '<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+4).toFixed(1)+'" fill="#9aa3ac" font-size="10.5" text-anchor="middle" font-family="Saira Condensed,sans-serif">'+c.no+'</text></g>';
+  });
+  s+='<g id="ghostmk" opacity="'+(compare&&showGhost?1:0)+'"><circle r="8" fill="none" stroke="#00a8ff" stroke-width="2.5"/><circle r="2.5" fill="#00a8ff"/></g>';
+  s+='<g id="carmk"><circle r="10" fill="#ff4d00"/><circle r="15" fill="none" stroke="#ff4d00" stroke-width="1.5" opacity=".45"/>'+
+     '<path d="M0 -20 L0 -12" stroke="#fff" stroke-width="2"/><text x="0" y="4" fill="#12151a" font-size="11" font-weight="700" text-anchor="middle" font-family="Saira Condensed,sans-serif">11</text></g>';
+  s+='<g id="cornerhl" opacity="0"><circle r="22" fill="none" stroke="#c8ff00" stroke-width="2"/></g>';
+  circ.innerHTML=s;
+  circ.querySelectorAll(".cnr").forEach(function(g){
+    g.style.cursor="pointer";
+    g.addEventListener("click",function(e){ e.stopPropagation(); jumpTo(+g.dataset.i); });
+  });
+}
+drawCircuit();
+
+/* click track to jump */
+function nearestIndexFromClient(cx,cy){
+  var r=circ.getBoundingClientRect();
+  var x=(cx-r.left)/r.width*1000, y=(cy-r.top)/r.height*640;
+  var best=0,bd=1e9;
+  for(var i=0;i<N;i+=2){ var dx=PT[i][0]-x,dy=PT[i][1]-y,dd=dx*dx+dy*dy; if(dd<bd){bd=dd;best=i;} }
+  return best;
+}
+circ.addEventListener("click",function(e){ jumpTo(nearestIndexFromClient(e.clientX,e.clientY)); });
+
+/* ============ traces ============ */
+var tsvg=document.getElementById("traces");
+var TW=1200, ML=46, MR=14, PW=TW-ML-MR;
+var PANES=[
+  {k:"v",   h:190, label:"SPEED km/h", min:0, max:340, fmt:function(x){return Math.round(x*3.6);}},
+  {k:"ped", h:110, label:"THROTTLE / BRAKE %", min:0, max:100},
+  {k:"gear",h:80,  label:"GEAR", min:0, max:8.6},
+  {k:"steer",h:95, label:"STEERING deg", min:-140, max:140},
+  {k:"gap", h:110, label:"GAP 11 − 12 (s)", min:-0.9, max:0.9}
+];
+var PANEY=[];
+(function(){ var y=16; PANES.forEach(function(p){ p.y=y; PANEY.push(y); y+=p.h+14; }); })();
+var TH=PANES.reduce(function(a,p){return a+p.h+14;},16)+34;
+tsvg.setAttribute("viewBox","0 0 "+TW+" "+TH);
+function X(i){ return ML + (i/(N-1))*PW; }
+function Yof(p,val){ return p.y + p.h - ((val-p.min)/(p.max-p.min))*p.h; }
+var GAP=new Float64Array(N);
+for(var gi=0;gi<N;gi++) GAP[gi]=A.t[gi]-B.t[gi];
+function polyline(getter,p,step){
+  var d="";
+  for(var i=0;i<N;i+=step){ d+=(i?"L":"M")+X(i).toFixed(1)+" "+Yof(p,getter(i)).toFixed(1); }
+  return d;
+}
+function drawTraces(){
+  var s='<rect width="'+TW+'" height="'+TH+'" fill="#101317"/>';
+  PANES.forEach(function(p){
+    s+='<rect x="'+ML+'" y="'+p.y+'" width="'+PW+'" height="'+p.h+'" fill="#13171b" stroke="#20252b"/>';
+    s+='<text x="6" y="'+(p.y+11)+'" fill="#6b747e" font-size="10" letter-spacing="2.4" font-family="Saira Condensed,sans-serif">'+p.label+'</text>';
+    var steps=3;
+    for(var g=0;g<=steps;g++){
+      var val=p.min+(p.max-p.min)*g/steps, y=Yof(p,val);
+      s+='<line x1="'+ML+'" y1="'+y.toFixed(1)+'" x2="'+(TW-MR)+'" y2="'+y.toFixed(1)+'" stroke="#1d2228"/>';
+      s+='<text x="'+(ML-5)+'" y="'+(y+3.5).toFixed(1)+'" fill="#5a636d" font-size="9.5" text-anchor="end" font-family="Saira Condensed,sans-serif">'+(p.k==="gap"?val.toFixed(1):Math.round(val))+'</text>';
+    }
+  });
+  // sector dividers + corner ticks
+  [SEC[1],SEC[2]].forEach(function(i){
+    s+='<line x1="'+X(i).toFixed(1)+'" y1="10" x2="'+X(i).toFixed(1)+'" y2="'+(TH-30)+'" stroke="#3c4550" stroke-dasharray="4 4"/>';
+  });
+  CORNERS.forEach(function(c){
+    s+='<line x1="'+X(c.i).toFixed(1)+'" y1="10" x2="'+X(c.i).toFixed(1)+'" y2="'+(TH-30)+'" stroke="#222831"/>';
+    s+='<text x="'+(X(c.i)+3).toFixed(1)+'" y="'+(TH-20)+'" fill="#59626c" font-size="9.5" font-family="Saira Condensed,sans-serif">T'+c.no+'</text>';
+  });
+  var pv=PANES[0],pp=PANES[1],pg=PANES[2],ps=PANES[3],pgap=PANES[4];
+  if(compare) s+='<path d="'+polyline(function(i){return B.v[i];},pv,2)+'" fill="none" stroke="#00a8ff" stroke-width="1.3" opacity=".85"/>';
+  s+='<path d="'+polyline(function(i){return A.v[i];},pv,2)+'" fill="none" stroke="#ff4d00" stroke-width="1.8"/>';
+  s+='<path d="'+polyline(function(i){return A.thr[i];},pp,2)+'" fill="none" stroke="#c8ff00" stroke-width="1.5"/>';
+  s+='<path d="'+polyline(function(i){return A.brk[i];},pp,2)+'" fill="none" stroke="#ff4d00" stroke-width="1.5"/>';
+  var gd="";
+  for(var i=0;i<N;i+=1){ gd+=(i?"L":"M")+X(i).toFixed(1)+" "+Yof(pg,A.gear[i]).toFixed(1); }
+  s+='<path d="'+gd+'" fill="none" stroke="#a855ff" stroke-width="1.5"/>';
+  s+='<path d="'+polyline(function(i){return A.steer[i];},ps,2)+'" fill="none" stroke="#e8edf2" stroke-width="1.4"/>';
+  s+='<line x1="'+ML+'" y1="'+Yof(ps,0).toFixed(1)+'" x2="'+(TW-MR)+'" y2="'+Yof(ps,0).toFixed(1)+'" stroke="#39424c"/>';
+  if(compare){
+    var zero=Yof(pgap,0);
+    var gp="M"+X(0).toFixed(1)+" "+zero.toFixed(1);
+    for(var j=0;j<N;j+=2) gp+="L"+X(j).toFixed(1)+" "+Yof(pgap,Math.max(pgap.min,Math.min(pgap.max,GAP[j]))).toFixed(1);
+    gp+="L"+X(N-1).toFixed(1)+" "+zero.toFixed(1)+"Z";
+    s+='<path d="'+gp+'" fill="rgba(0,212,106,.16)" stroke="none"/>';
+    s+='<path d="'+polyline(function(i){return Math.max(pgap.min,Math.min(pgap.max,GAP[i]));},pgap,2)+'" fill="none" stroke="#00d46a" stroke-width="1.6"/>';
+    s+='<line x1="'+ML+'" y1="'+zero.toFixed(1)+'" x2="'+(TW-MR)+'" y2="'+zero.toFixed(1)+'" stroke="#39424c"/>';
+  } else {
+    s+='<text x="'+(ML+14)+'" y="'+(pgap.y+pgap.h/2)+'" fill="#4c545e" font-size="13" letter-spacing="3" font-family="Saira Condensed,sans-serif">COMPARE MODE OFF — NO REFERENCE LAP LOADED</text>';
+  }
+  s+='<g id="cursor"><line x1="0" y1="10" x2="0" y2="'+(TH-30)+'" stroke="#fff" stroke-width="1"/></g>';
+  s+='<g id="cdots"></g>';
+  tsvg.innerHTML=s;
+}
+drawTraces();
+
+/* scrub interaction on traces */
+var dragging=false;
+function traceIndexFromClient(cx){
+  var r=tsvg.getBoundingClientRect();
+  var x=(cx-r.left)/r.width*TW;
+  var i=Math.round((x-ML)/PW*(N-1));
+  return Math.max(0,Math.min(N-1,i));
+}
+tsvg.addEventListener("pointerdown",function(e){ dragging=true; tsvg.setPointerCapture(e.pointerId); pause(); jumpTo(traceIndexFromClient(e.clientX)); });
+tsvg.addEventListener("pointermove",function(e){ if(dragging) jumpTo(traceIndexFromClient(e.clientX)); });
+tsvg.addEventListener("pointerup",function(e){ dragging=false; });
+tsvg.addEventListener("pointercancel",function(){ dragging=false; });
+
+/* ============ render frame ============ */
+var el={
+  spd:document.getElementById("spd"), thr:document.getElementById("thr"), brk:document.getElementById("brk"),
+  gear:document.getElementById("gear"), rpmv:document.getElementById("rpmv"), drs:document.getElementById("drs"),
+  str:document.getElementById("str"), latg:document.getElementById("latg"), longg:document.getElementById("longg"),
+  dist:document.getElementById("dist"), cursec:document.getElementById("cursec"), curcorner:document.getElementById("curcorner"),
+  lapclock:document.getElementById("lapclock"), dfill:document.getElementById("dfill"), dval:document.getElementById("dval"),
+  dnote:document.getElementById("dnote"), scrub:document.getElementById("scrub"), scrublab:document.getElementById("scrublab"),
+  timelab:document.getElementById("timelab"), posinfo:document.getElementById("posinfo")
+};
+(function(){ var s="";for(var i=0;i<22;i++)s+='<i></i>'; document.getElementById("rpmbar").innerHTML=s; })();
+var rpmCells=document.getElementById("rpmbar").children;
+function fmtT(t){ var m=Math.floor(t/60), s=t-m*60; return m+":"+(s<10?"0":"")+s.toFixed(3); }
+function ghostIndexForTime(time){
+  // where is car 12 at this elapsed time?
+  var lo=0,hi=N;
+  while(lo<hi-1){ var mid=(lo+hi)>>1; if(B.t[mid]<=time)lo=mid;else hi=mid; }
+  return Math.min(N-1,lo);
+}
+function setMarker(id,i){
+  var g=circ.querySelector("#"+id); if(!g)return;
+  var p=PT[i%N], q=PT[(i+2)%N];
+  var ang=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;
+  g.setAttribute("transform","translate("+p[0].toFixed(1)+","+p[1].toFixed(1)+") rotate("+(ang+90).toFixed(1)+")");
+}
+function render(){
+  var i=Math.max(0,Math.min(N-1,Math.round(pos)));
+  var kmh=A.v[i]*3.6;
+  el.spd.textContent=String(Math.round(kmh)).padStart(3,"0");
+  el.thr.style.width=A.thr[i].toFixed(1)+"%";
+  el.brk.style.width=A.brk[i].toFixed(1)+"%";
+  el.gear.textContent=A.gear[i];
+  var gearMin=[0,72,108,142,178,214,252,292][A.gear[i]-1]||0;
+  var gearMax=[72,108,142,178,214,252,292,340][A.gear[i]-1]||340;
+  var rpm=Math.round(9200+((kmh-gearMin)/(gearMax-gearMin))*5600);
+  rpm=Math.max(6200,Math.min(15000,rpm));
+  el.rpmv.textContent=rpm.toLocaleString("en-GB");
+  var lit=Math.round((rpm-6000)/9000*22);
+  for(var c=0;c<22;c++){
+    var on=c<lit;
+    rpmCells[c].className = on ? ("on"+(c>17?" red":c>13?" hi":"")) : "";
+  }
+  el.drs.className="drs"+(A.drs[i]?" on":"");
+  el.str.textContent=Math.round(A.steer[i])+"°";
+  el.latg.textContent=A.latg[i].toFixed(1);
+  el.longg.textContent=(A.longg[i]>=0?"+":"")+A.longg[i].toFixed(1);
+  el.dist.textContent=Math.round(SM[i]);
+  var sec = i<SEC[1]?1:i<SEC[2]?2:3;
+  el.cursec.textContent=sec;
+  var near=null,nd=1e9;
+  CORNERS.forEach(function(c){ var d=Math.abs(c.i-i); if(d<nd){nd=d;near=c;} });
+  el.curcorner.textContent = nd<26 ? ("T"+near.no) : "—";
+  el.posinfo.textContent = nd<26 ? (near.name+" · R"+near.r+"m · min "+near.vmin+" km/h") : (Math.round(SM[i])+" m");
+  el.lapclock.textContent=fmtT(A.t[i]);
+  el.scrub.value=Math.round(i/(N-1)*1000);
+  el.scrublab.textContent=Math.round(SM[i])+" m / "+TRACK_M+" m";
+  el.timelab.textContent=A.t[i].toFixed(3)+" s";
+  // delta
+  var gap=GAP[i];
+  var pct=Math.max(-1,Math.min(1,gap/1.5))*50;
+  el.dfill.className = gap<0 ? "" : "lose";
+  if(pct<0){ el.dfill.style.left=(50+pct)+"%"; el.dfill.style.width=(-pct)+"%"; }
+  else { el.dfill.style.left="50%"; el.dfill.style.width=pct+"%"; }
+  el.dval.textContent=(gap>=0?"+":"")+gap.toFixed(3);
+  el.dnote.textContent = compare
+    ? (gap<0 ? "Car 11 ahead by "+Math.abs(gap).toFixed(3)+" s at this point on track." : "Car 12 ahead by "+gap.toFixed(3)+" s at this point on track.")
+    : "Compare mode is off. Turn it on to load car 12 as reference.";
+  setMarker("carmk",i);
+  if(compare&&showGhost){
+    var gi2=ghostIndexForTime(A.t[i]);
+    setMarker("ghostmk",gi2);
+    circ.querySelector("#ghostmk").setAttribute("opacity","1");
+  } else { var gm=circ.querySelector("#ghostmk"); if(gm) gm.setAttribute("opacity","0"); }
+  // trace cursor
+  var cur=tsvg.querySelector("#cursor line");
+  if(cur){ cur.setAttribute("x1",X(i).toFixed(1)); cur.setAttribute("x2",X(i).toFixed(1)); }
+  var dots="";
+  dots+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yof(PANES[0],A.v[i]).toFixed(1)+'" r="4" fill="#ff4d00" stroke="#101317" stroke-width="1.5"/>';
+  if(compare) dots+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yof(PANES[0],B.v[i]).toFixed(1)+'" r="3.4" fill="#00a8ff" stroke="#101317" stroke-width="1.2"/>';
+  dots+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yof(PANES[1],A.thr[i]).toFixed(1)+'" r="3" fill="#c8ff00"/>';
+  dots+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yof(PANES[1],A.brk[i]).toFixed(1)+'" r="3" fill="#ff4d00"/>';
+  dots+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yof(PANES[2],A.gear[i]).toFixed(1)+'" r="3" fill="#a855ff"/>';
+  dots+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yof(PANES[3],A.steer[i]).toFixed(1)+'" r="3" fill="#e8edf2"/>';
+  if(compare) dots+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yof(PANES[4],Math.max(-0.9,Math.min(0.9,gap))).toFixed(1)+'" r="3.4" fill="#00d46a"/>';
+  dots+='<text x="'+Math.min(TW-120,X(i)+8).toFixed(1)+'" y="'+(PANES[0].y+16)+'" fill="#fff" font-size="15" font-family="Saira Condensed,sans-serif" font-weight="700">'+Math.round(kmh)+' km/h</text>';
+  var cd=tsvg.querySelector("#cdots"); if(cd) cd.innerHTML=dots;
+  // corner button highlight
+  var btns=document.querySelectorAll("#cornerbtns button");
+  btns.forEach(function(b,n){ b.classList.toggle("active", nd<26 && CORNERS[n] && CORNERS[n].no===near.no); });
+  var hl=circ.querySelector("#cornerhl");
+  if(hl){ if(nd<26){ hl.setAttribute("opacity",".9"); hl.setAttribute("transform","translate("+PT[near.i][0].toFixed(1)+","+PT[near.i][1].toFixed(1)+")"); } else hl.setAttribute("opacity","0"); }
+}
+function jumpTo(i){ pos=Math.max(0,Math.min(N-1,i)); render(); }
+
+/* ============ transport ============ */
+function play(){
+  if(playing)return;
+  playing=true; lastT=performance.now();
+  document.getElementById("playlabel").textContent="Pause";
+  document.getElementById("playicon").setAttribute("d","M2 1 H5 V11 H2 Z M8 1 H11 V11 H8 Z");
+  loop();
+}
+function pause(){
+  playing=false;
+  document.getElementById("playlabel").textContent="Play";
+  document.getElementById("playicon").setAttribute("d","M2 1 L11 6 L2 11 Z");
+  if(raf){cancelAnimationFrame(raf);raf=null;}
+}
+function loop(){
+  raf=requestAnimationFrame(function(now){
+    if(!playing)return;
+    var dt=Math.min(0.12,(now-lastT)/1000); lastT=now;
+    var i=Math.max(0,Math.min(N-1,Math.round(pos)));
+    var v=A.v[i];
+    pos += (v*dt*speed)/DS;
+    if(pos>=N-1){ pos=0; }
+    render(); loop();
+  });
+}
+document.getElementById("play").addEventListener("click",function(){ playing?pause():play(); });
+document.getElementById("stepb").addEventListener("click",function(){ pause(); jumpTo(Math.round(pos)-8); });
+document.getElementById("stepf").addEventListener("click",function(){ pause(); jumpTo(Math.round(pos)+8); });
+document.querySelectorAll(".spd button").forEach(function(b){
+  b.addEventListener("click",function(){
+    speed=+b.dataset.s;
+    document.querySelectorAll(".spd button").forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false");});
+  });
+});
+document.getElementById("cmp").addEventListener("click",function(){
+  compare=!compare; this.setAttribute("aria-pressed",compare); drawTraces(); drawCircuit(); render();
+});
+document.getElementById("ghost").addEventListener("click",function(){
+  showGhost=!showGhost; this.setAttribute("aria-pressed",showGhost); render();
+});
+el.scrub.addEventListener("input",function(){ pause(); jumpTo(Math.round(+this.value/1000*(N-1))); });
+document.addEventListener("keydown",function(e){
+  if(e.target && /input|textarea|select/i.test(e.target.tagName)) { if(e.key!==" ")return; }
+  if(e.key===" "){ e.preventDefault(); playing?pause():play(); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); pause(); jumpTo(Math.round(pos)+(e.shiftKey?25:5)); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); pause(); jumpTo(Math.round(pos)-(e.shiftKey?25:5)); }
+});
+document.addEventListener("visibilitychange",function(){ if(document.hidden && playing) pause(); });
+
+/* corner buttons */
+document.getElementById("cornerbtns").innerHTML = CORNERS.map(function(c){
+  return '<button type="button" data-i="'+c.i+'" title="Radius '+c.r+' m, minimum '+c.vmin+' km/h">T'+c.no+' '+c.name+'</button>';
+}).join("");
+document.querySelectorAll("#cornerbtns button").forEach(function(b){
+  b.addEventListener("click",function(){ pause(); jumpTo(+b.dataset.i-12); });
+});
+
+/* sector table */
+(function(){
+  var sa=secTimes(A), sb=secTimes(B);
+  function cls(a,b){ return a<b?"p":"y"; }
+  function f(x){ return x.toFixed(3); }
+  document.getElementById("sectbody").innerHTML =
+    '<tr><td style="color:#ff4d00">11 IDK</td>'+
+      '<td class="'+cls(sa[0],sb[0])+'">'+f(sa[0])+'</td>'+
+      '<td class="'+cls(sa[1],sb[1])+'">'+f(sa[1])+'</td>'+
+      '<td class="'+cls(sa[2],sb[2])+'">'+f(sa[2])+'</td>'+
+      '<td class="'+(A.lap<B.lap?"p":"y")+'">'+fmtT(A.lap)+'</td></tr>'+
+    '<tr><td style="color:#00a8ff">12 NH</td>'+
+      '<td class="'+cls(sb[0],sa[0])+'">'+f(sb[0])+'</td>'+
+      '<td class="'+cls(sb[1],sa[1])+'">'+f(sb[1])+'</td>'+
+      '<td class="'+cls(sb[2],sa[2])+'">'+f(sb[2])+'</td>'+
+      '<td class="'+(B.lap<A.lap?"p":"y")+'">'+fmtT(B.lap)+'</td></tr>'+
+    '<tr><td style="color:#7a838d">Δ</td>'+
+      '<td class="g">'+((sa[0]-sb[0])>=0?"+":"")+f(sa[0]-sb[0])+'</td>'+
+      '<td class="g">'+((sa[1]-sb[1])>=0?"+":"")+f(sa[1]-sb[1])+'</td>'+
+      '<td class="g">'+((sa[2]-sb[2])>=0?"+":"")+f(sa[2]-sb[2])+'</td>'+
+      '<td class="g">'+((A.lap-B.lap)>=0?"+":"")+f(A.lap-B.lap)+'</td></tr>';
+})();
+
+(function(){ var b=document.getElementById("stripBest"); if(b) b.textContent=fmtT(Math.min(A.lap,B.lap)); })();
+render();
+})();
+</script>
+</body>
+</html>

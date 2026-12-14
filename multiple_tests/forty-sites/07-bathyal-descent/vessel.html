@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nykta II — vessel cutaway — BATHYAL</title>
+<meta name="description" content="Annotated cutaway and pressure-hull stress model of the crewed submersible Nykta II.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@200;300;400;500&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sans:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --ink:#dff3f0; --dim:#7fa8a6; --faint:#3d5f63;
+  --bio:#5ffbe0; --bio2:#4bb8ff; --mag:#ff3fa4;
+  --line:rgba(120,190,190,.16);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--ink); font-family:var(--sans); font-weight:300; letter-spacing:.04em;
+  background:#020d13;
+  background-image:
+    linear-gradient(rgba(95,251,224,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(95,251,224,.045) 1px, transparent 1px),
+    linear-gradient(rgba(95,251,224,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(95,251,224,.02) 1px, transparent 1px),
+    radial-gradient(ellipse 80% 60% at 70% 10%, rgba(6,52,66,.7), transparent 65%);
+  background-size:96px 96px,96px 96px,16px 16px,16px 16px,100% 100%;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--bio); outline-offset:3px}
+
+header.top{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:14px 22px; background:rgba(2,13,19,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.brand{display:flex; align-items:baseline; gap:12px; text-decoration:none}
+.brand b{font-weight:400; font-size:15px; letter-spacing:.62em; text-indent:.62em}
+.brand span{font-family:var(--mono); font-size:9.5px; color:var(--faint); letter-spacing:.28em}
+nav.main{display:flex; gap:2px; align-items:center}
+nav.main a{font-family:var(--mono); font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+  text-decoration:none; color:var(--dim); padding:8px 12px; border:1px solid transparent}
+nav.main a:hover{color:var(--bio); border-color:rgba(95,251,224,.28)}
+nav.main a[aria-current="page"]{color:#02131a; background:var(--bio); border-color:var(--bio)}
+.navtoggle{display:none}
+
+.sheet{max-width:1560px; margin:0 auto; padding:0 clamp(16px,3vw,34px) 90px}
+.titlebar{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px;
+  padding:44px 0 22px; border-bottom:1px solid var(--line)}
+h1{margin:0; font-size:clamp(28px,5vw,54px); font-weight:200; letter-spacing:.16em; text-transform:uppercase; line-height:1}
+h1 i{display:block; font-style:normal; font-family:var(--mono); font-size:10px; letter-spacing:.42em; color:var(--bio); margin-bottom:12px}
+.stamp{font-family:var(--mono); font-size:9px; letter-spacing:.2em; color:var(--faint); text-align:right; line-height:2.1}
+.stamp b{color:var(--dim); font-weight:400}
+
+.layout{display:grid; grid-template-columns:326px minmax(0,1fr); gap:0; border:1px solid var(--line); border-top:0}
+.dossier{border-right:1px solid var(--line); background:rgba(1,10,15,.5); padding:0; min-width:0}
+.dossier .stick{position:sticky; top:56px; padding:20px}
+.dnum{font-family:var(--mono); font-size:60px; font-weight:200; color:var(--bio); line-height:.9; letter-spacing:-.02em}
+.dttl{font-size:23px; font-weight:300; letter-spacing:.1em; margin:10px 0 4px; text-transform:uppercase}
+.dsub{font-family:var(--mono); font-size:9.5px; letter-spacing:.22em; color:var(--mag); text-transform:uppercase; margin:0 0 16px}
+.dbody{font-family:var(--sans); font-size:14.5px; line-height:1.95; color:#b6d8d5; margin:0 0 16px}
+.dspec{border-top:1px solid var(--line); margin-top:6px}
+.dspec div{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid rgba(120,190,190,.09)}
+.dspec dt{font-family:var(--mono); font-size:8.5px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase}
+.dspec dd{margin:0; font-family:var(--mono); font-size:12px; color:var(--ink); text-align:right}
+.stepper{display:flex; gap:6px; margin-top:18px}
+.stepper button{all:unset; cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.16em;
+  color:var(--dim); border:1px solid var(--line); padding:7px 12px}
+.stepper button:hover{color:var(--bio); border-color:rgba(95,251,224,.4)}
+
+.plot{position:relative; min-width:0; overflow:hidden; background:
+  radial-gradient(ellipse 70% 70% at 50% 50%, rgba(8,44,58,.55), transparent 70%);}
+.plotinner{position:relative; width:100%}
+.plotinner svg{display:block; width:100%; height:auto}
+.hot{
+  position:absolute; transform:translate(-50%,-50%); all:unset; cursor:pointer;
+  width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+  font-family:var(--mono); font-size:10px; color:var(--bio);
+  border:1px solid rgba(95,251,224,.5); background:rgba(2,16,22,.82);
+  transition:background .18s, color .18s, transform .18s;
+}
+.hot::before{content:''; position:absolute; inset:-8px; border-radius:50%; border:1px solid rgba(95,251,224,.18); animation:ping 3s ease-out infinite}
+.hot:hover{background:var(--bio); color:#02131a; transform:translate(-50%,-50%) scale(1.14)}
+.hot[aria-pressed="true"]{background:var(--mag); border-color:var(--mag); color:#fff}
+.hot[aria-pressed="true"]::before{border-color:rgba(255,63,164,.4)}
+@keyframes ping{0%{transform:scale(.85); opacity:.9}100%{transform:scale(1.5); opacity:0}}
+.leg{position:absolute; bottom:12px; left:16px; font-family:var(--mono); font-size:8.5px; letter-spacing:.2em; color:var(--faint)}
+
+/* stress section */
+.stress{margin-top:56px; border:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr) 340px}
+.stresshead{grid-column:1/-1; padding:18px 22px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:baseline}
+.stresshead h2{margin:0; font-size:22px; font-weight:200; letter-spacing:.2em; text-transform:uppercase}
+.stresshead p{margin:0; font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--faint); max-width:52ch; line-height:2}
+.diagram{padding:18px; min-width:0}
+.diagram svg{display:block; width:100%; height:auto}
+.stresspanel{border-left:1px solid var(--line); padding:18px; background:rgba(1,10,15,.45)}
+.slider{width:100%; margin:14px 0 6px; accent-color:#5ffbe0}
+.srow{display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px solid rgba(120,190,190,.1)}
+.srow span{font-family:var(--mono); font-size:8.5px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase}
+.srow b{font-family:var(--mono); font-size:14px; font-weight:400; color:var(--ink)}
+.srow b.warn{color:var(--mag)}
+.sfbar{height:8px; background:rgba(120,190,190,.12); margin-top:14px; position:relative; overflow:hidden}
+.sfbar i{position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,var(--bio),#ffd84b 70%,var(--mag)); transition:width .18s}
+.sfbar u{position:absolute; top:-3px; bottom:-3px; width:1px; background:#fff; opacity:.6}
+.slabel{font-family:var(--mono); font-size:8px; letter-spacing:.18em; color:var(--faint); display:flex; justify-content:space-between; margin-top:6px}
+.verdict{margin-top:16px; font-family:var(--mono); font-size:10.5px; line-height:2; letter-spacing:.06em; color:var(--dim); border-left:1px solid var(--bio); padding-left:12px}
+.verdict.crit{border-color:var(--mag); color:#e6a9c8}
+
+.plates{margin-top:56px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line)}
+.plates article{background:rgba(2,13,19,.7); padding:20px}
+.plates h3{margin:0 0 10px; font-size:13px; font-weight:400; letter-spacing:.22em; text-transform:uppercase; color:var(--bio)}
+.plates p{margin:0; font-family:var(--mono); font-size:10.5px; line-height:2.05; color:#9dc4c1}
+
+footer{padding:40px 0 0; border-top:1px solid var(--line); margin-top:56px}
+footer p{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--faint); line-height:2.2; margin:0}
+footer a{color:var(--dim); text-decoration:none; border-bottom:1px solid rgba(120,190,190,.25)}
+footer a:hover{color:var(--bio)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .dossier{border-right:0; border-bottom:1px solid var(--line); order:2}
+  .dossier .stick{position:static}
+  .plot{order:1}
+  .stress{grid-template-columns:1fr}
+  .stresspanel{border-left:0; border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .navtoggle{display:block; all:unset; cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.2em;
+    color:var(--bio); border:1px solid rgba(95,251,224,.35); padding:8px 11px}
+  nav.main{position:absolute; top:54px; right:10px; left:10px; flex-direction:column; align-items:stretch;
+    background:rgba(1,12,18,.97); border:1px solid var(--line); padding:6px; gap:2px}
+  nav.main[hidden]{display:none}
+  .hot{width:24px; height:24px; font-size:8.5px}
+  .stamp{text-align:left}
+}
+@media (prefers-reduced-motion: reduce){ .hot::before{animation:none} }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><b>BATHYAL</b><span>VESSEL DOSSIER · NYKTA II · HULL 002</span></a>
+  <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="mainnav">MENU</button>
+  <nav class="main" id="mainnav" aria-label="Primary">
+    <a href="index.html">Descent</a>
+    <a href="creatures.html">Organisms</a>
+    <a href="vessel.html" aria-current="page">Nykta II</a>
+    <a href="log.html">Dive logs</a>
+  </nav>
+</header>
+
+<div class="sheet">
+  <div class="titlebar">
+    <h1><i>DRAWING KRN-002-GA REV F</i>Nykta II</h1>
+    <div class="stamp">
+      CREWED SUBMERSIBLE · <b>2 OCCUPANTS</b><br>
+      DEPTH RATING <b>11 100 M</b> · TESTED TO <b>12 200 M</b><br>
+      DRY MASS <b>11 840 KG</b> · LOA <b>4.72 M</b><br>
+      COMMISSIONED <b>14 MARCH 2021</b> · 214 DIVES
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="dossier" aria-label="Component specification">
+      <div class="stick">
+        <div class="dnum" id="dnum">01</div>
+        <h2 class="dttl" id="dttl">Personnel sphere</h2>
+        <p class="dsub" id="dsub">Ti-6Al-4V · forged hemispheres</p>
+        <p class="dbody" id="dbody">Two forged titanium hemispheres, electron-beam welded on the equator and machined to a sphericity tolerance of 0.28 mm across a 1.70 m internal diameter. A sphere is the only shape that has no weak axis under uniform external pressure — every other geometry on this vessel is buoyancy, ballast or plumbing wrapped around this one ball.</p>
+        <dl class="dspec" id="dspec"></dl>
+        <div class="stepper">
+          <button type="button" id="prev" aria-label="Previous component">← PREV</button>
+          <button type="button" id="next" aria-label="Next component">NEXT →</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="plot">
+      <div class="plotinner" id="plotinner">
+        <svg viewBox="0 0 1200 660" role="img" aria-label="Cutaway drawing of the submersible Nykta II showing ten numbered components">
+          <defs>
+            <linearGradient id="foam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0d4f5e"/><stop offset="1" stop-color="#062733"/>
+            </linearGradient>
+            <linearGradient id="ti" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0f6b74"/><stop offset="1" stop-color="#073843"/>
+            </linearGradient>
+            <pattern id="hatch" width="7" height="7" patternTransform="rotate(38)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(95,251,224,.30)" stroke-width="1"/>
+            </pattern>
+            <pattern id="hatch2" width="6" height="6" patternTransform="rotate(-40)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,63,164,.30)" stroke-width="1"/>
+            </pattern>
+          </defs>
+
+          <g stroke="rgba(95,251,224,.10)" stroke-width="1">
+            <line x1="0" y1="330" x2="1200" y2="330" stroke-dasharray="14 7 3 7"/>
+            <line x1="600" y1="0" x2="600" y2="660" stroke-dasharray="14 7 3 7"/>
+          </g>
+
+          <!-- syntactic foam fairing -->
+          <path d="M150 330 C150 200,300 132,520 128 L800 128 C960 128,1064 190,1064 250 L1064 410 C1064 470,960 532,800 532 L520 532 C300 528,150 460,150 330Z"
+                fill="url(#foam)" stroke="#5ffbe0" stroke-width="1.4" opacity=".92"/>
+          <path d="M150 330 C150 200,300 132,520 128 L800 128 C960 128,1064 190,1064 250 L1064 410 C1064 470,960 532,800 532 L520 532 C300 528,150 460,150 330Z"
+                fill="url(#hatch)" opacity=".22"/>
+
+          <!-- pressure sphere -->
+          <circle cx="500" cy="330" r="152" fill="url(#ti)" stroke="#5ffbe0" stroke-width="2"/>
+          <circle cx="500" cy="330" r="134" fill="#02141b" stroke="rgba(95,251,224,.55)" stroke-width="1"/>
+          <line x1="348" y1="330" x2="652" y2="330" stroke="#5ffbe0" stroke-width="1.6" stroke-dasharray="5 4" opacity=".7"/>
+          <!-- viewport -->
+          <path d="M348 300 L300 282 L300 378 L348 360Z" fill="#0a3b4c" stroke="#5ffbe0" stroke-width="1.6"/>
+          <path d="M348 306 L308 290 L308 370 L348 354Z" fill="rgba(95,251,224,.16)" stroke="rgba(95,251,224,.45)"/>
+          <!-- crew -->
+          <g stroke="rgba(220,255,250,.55)" fill="none" stroke-width="1.2">
+            <circle cx="452" cy="304" r="12"/><path d="M452 316 q-20 8 -22 42 M452 316 q20 8 22 42"/>
+            <circle cx="536" cy="316" r="12"/><path d="M536 328 q-20 8 -22 42 M536 328 q20 8 22 42"/>
+          </g>
+          <text x="500" y="418" fill="rgba(220,255,250,.4)" font-family="ui-monospace,monospace" font-size="10" letter-spacing="3" text-anchor="middle">1.70 M INTERNAL</text>
+
+          <!-- hatch -->
+          <path d="M470 178 L530 178 L522 156 L478 156Z" fill="#0b4a58" stroke="#5ffbe0" stroke-width="1.6"/>
+          <circle cx="500" cy="167" r="5" fill="none" stroke="#5ffbe0"/>
+
+          <!-- battery pods -->
+          <rect x="690" y="392" width="200" height="82" rx="10" fill="#062a36" stroke="#5ffbe0" stroke-width="1.4"/>
+          <g stroke="rgba(95,251,224,.4)"><line x1="730" y1="392" x2="730" y2="474"/><line x1="770" y1="392" x2="770" y2="474"/><line x1="810" y1="392" x2="810" y2="474"/><line x1="850" y1="392" x2="850" y2="474"/></g>
+          <text x="790" y="440" fill="rgba(220,255,250,.35)" font-family="ui-monospace,monospace" font-size="9" letter-spacing="2" text-anchor="middle">Li-PO OIL-COMPENSATED</text>
+
+          <!-- ballast -->
+          <rect x="470" y="502" width="150" height="46" rx="6" fill="url(#hatch2)" stroke="#ff3fa4" stroke-width="1.5"/>
+          <text x="545" y="530" fill="rgba(255,63,164,.75)" font-family="ui-monospace,monospace" font-size="9" letter-spacing="2" text-anchor="middle">380 KG STEEL SHOT</text>
+
+          <!-- thrusters -->
+          <g stroke="#5ffbe0" stroke-width="1.5" fill="#04202a">
+            <circle cx="1064" cy="220" r="34"/><circle cx="1064" cy="220" r="16" fill="none"/>
+            <circle cx="1064" cy="440" r="34"/><circle cx="1064" cy="440" r="16" fill="none"/>
+            <path d="M1046 202 l36 36 M1082 202 l-36 36" opacity=".6"/>
+            <path d="M1046 422 l36 36 M1082 422 l-36 36" opacity=".6"/>
+          </g>
+
+          <!-- manipulator -->
+          <g stroke="#5ffbe0" stroke-width="2" fill="none">
+            <path d="M262 402 L182 452 L106 424"/>
+            <circle cx="262" cy="402" r="9" fill="#04202a"/><circle cx="182" cy="452" r="8" fill="#04202a"/>
+            <path d="M106 424 l-26 -12 M106 424 l-24 14"/>
+          </g>
+
+          <!-- lamp array -->
+          <g stroke="#5ffbe0" stroke-width="1.4" fill="#04202a">
+            <rect x="228" y="188" width="66" height="26" rx="6"/>
+            <path d="M228 194 L150 150 M228 208 L150 244" stroke="rgba(95,251,224,.30)" stroke-dasharray="4 5"/>
+          </g>
+
+          <!-- sensor mast / sonar -->
+          <g stroke="#5ffbe0" stroke-width="1.4" fill="none">
+            <path d="M760 128 L760 66 L836 66"/>
+            <path d="M836 52 a24 24 0 0 1 0 28" stroke-width="2"/>
+            <circle cx="760" cy="66" r="4" fill="#5ffbe0"/>
+          </g>
+
+          <!-- sample carousel -->
+          <g stroke="#5ffbe0" stroke-width="1.4" fill="#04202a">
+            <circle cx="330" cy="470" r="42"/>
+            <circle cx="330" cy="470" r="12" fill="none"/>
+            <g stroke="rgba(95,251,224,.55)"><circle cx="330" cy="440" r="9"/><circle cx="356" cy="455" r="9"/><circle cx="356" cy="485" r="9"/><circle cx="330" cy="500" r="9"/><circle cx="304" cy="485" r="9"/><circle cx="304" cy="455" r="9"/></g>
+          </g>
+
+          <!-- variable ballast / trim -->
+          <g stroke="#5ffbe0" stroke-width="1.4" fill="#062a36">
+            <rect x="690" y="196" width="150" height="64" rx="8"/>
+            <path d="M690 228 h150" stroke="rgba(95,251,224,.4)" stroke-dasharray="4 4"/>
+            <path d="M714 214 a12 12 0 1 0 .1 0" fill="none" stroke="rgba(95,251,224,.5)"/>
+          </g>
+
+          <!-- dimension line -->
+          <g stroke="rgba(220,255,250,.28)" stroke-width="1" fill="none">
+            <path d="M150 596 L1064 596 M150 588 L150 604 M1064 588 L1064 604"/>
+          </g>
+          <text x="607" y="620" fill="rgba(220,255,250,.4)" font-family="ui-monospace,monospace" font-size="10" letter-spacing="4" text-anchor="middle">4 720 MM OVERALL</text>
+        </svg>
+        <div id="hotlayer"></div>
+        <span class="leg">SCALE 1:24 · SECTION ON CENTRELINE · ALL DIMENSIONS MM UNLESS NOTED</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="stress">
+    <div class="stresshead">
+      <h2>Pressure-hull stress</h2>
+      <p>THIN-WALL SPHERE MODEL · σ = p·r / 2t · Ti-6Al-4V, YIELD 830 MPA · DRAG THE DEPTH TO LOAD THE HULL</p>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 640 380" id="stresssvg" role="img" aria-label="Cross-section of the pressure hull coloured by stress at the selected depth">
+        <defs>
+          <radialGradient id="inner"><stop offset="0" stop-color="#02161e"/><stop offset="1" stop-color="#031f2a"/></radialGradient>
+        </defs>
+        <g id="arrows" stroke="#ff3fa4" stroke-width="1.4" fill="none" opacity=".8"></g>
+        <circle cx="320" cy="190" r="128" id="shell" fill="none" stroke="#5ffbe0" stroke-width="16"/>
+        <circle cx="320" cy="190" r="112" fill="url(#inner)"/>
+        <circle cx="320" cy="190" r="112" fill="none" stroke="rgba(95,251,224,.3)" stroke-width="1"/>
+        <g id="deform" stroke="rgba(255,63,164,.55)" stroke-dasharray="4 4" fill="none"></g>
+        <text x="320" y="186" id="stxt" fill="#dff3f0" font-family="ui-monospace,monospace" font-size="26" text-anchor="middle">519</text>
+        <text x="320" y="206" fill="rgba(127,168,166,.85)" font-family="ui-monospace,monospace" font-size="9" letter-spacing="3" text-anchor="middle">MPA HOOP</text>
+        <text x="320" y="232" id="dtxt" fill="rgba(255,63,164,.8)" font-family="ui-monospace,monospace" font-size="9" letter-spacing="2" text-anchor="middle">Δr −2.56 MM</text>
+        <g stroke="rgba(220,255,250,.25)" stroke-width="1">
+          <line x1="320" y1="62" x2="320" y2="26"/><line x1="448" y1="190" x2="600" y2="190" stroke-dasharray="3 4"/>
+        </g>
+        <text x="604" y="186" fill="rgba(220,255,250,.4)" font-family="ui-monospace,monospace" font-size="9" text-anchor="end">r = 850 mm</text>
+        <text x="604" y="204" fill="rgba(220,255,250,.4)" font-family="ui-monospace,monospace" font-size="9" text-anchor="end">t = 90 mm</text>
+      </svg>
+    </div>
+    <div class="stresspanel">
+      <label for="dslider" style="font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase">Depth</label>
+      <input class="slider" type="range" id="dslider" min="0" max="12200" step="50" value="11034"
+             aria-label="Depth in metres for the stress model">
+      <div class="srow"><span>Depth</span><b id="v_d">11 034 m</b></div>
+      <div class="srow"><span>External pressure</span><b id="v_p">1 110 bar</b></div>
+      <div class="srow"><span>Hoop stress</span><b id="v_s">519 MPa</b></div>
+      <div class="srow"><span>Radial shrink</span><b id="v_r">2.56 mm</b></div>
+      <div class="srow"><span>Stored energy</span><b id="v_e">— MJ</b></div>
+      <div class="srow"><span>Safety factor</span><b id="v_sf">1.60</b></div>
+      <div class="sfbar" aria-hidden="true"><i id="sfbar" style="width:62%"></i><u style="left:90.4%"></u></div>
+      <div class="slabel"><span>0</span><span>YIELD 830 MPA</span></div>
+      <p class="verdict" id="verdict">WITHIN CERTIFICATION. Hull returns to within 0.02 mm of its dry dimensions on recovery; the sphere has been cycled 214 times without measurable creep.</p>
+    </div>
+  </section>
+
+  <section class="plates">
+    <article><h3>Why a sphere</h3><p>Under uniform external pressure a sphere carries pure membrane compression and has no preferred failure axis. A cylinder of the same wall thickness buckles at roughly a third of the load. The cost is volume: the sphere gives two people 2.6 m³ to share for nine hours, which is less room than the front seats of a small car.</p></article>
+    <article><h3>Buoyancy is glass</h3><p>The fairing is syntactic foam — hollow glass microspheres, 40 µm across, suspended in epoxy. It is 0.53 g/cm³ and it does not crush, because each sphere is too small for the pressure to find a lever. Nykta II carries 4.1 m³ of it and that is what brings the vessel home.</p></article>
+    <article><h3>The drop weights</h3><p>Descent and ascent are unpowered. 380 kg of steel shot is held on two electromagnets; cut the current and the shot falls. If the batteries fail entirely, the magnets release by default and the vessel surfaces. Every deep submersible ends up making the same bet: the safest state is the one that happens when everything stops working.</p></article>
+    <article><h3>Nine hours</h3><p>Life support is 96 hours of scrubbed CO₂ per occupant on the reserve, against a nominal nine-hour dive: 90 minutes down, five to six hours on the bottom, 90 minutes up. Cabin temperature at the seabed settles near 9 °C. Crew wear wool.</p></article>
+  </section>
+
+  <footer>
+    <p>Drawing KRN-002-GA rev F · issued 04 FEB 2025 · Nykta II is a fictional vessel of a fictional programme<br>
+    <a href="index.html">Return to the descent</a> · <a href="creatures.html">Organism catalogue</a> · <a href="log.html">Dive logs</a></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var PARTS=[
+ {x:500,y:330,n:'Personnel sphere',s:'Ti-6Al-4V · forged hemispheres',
+  b:'Two forged titanium hemispheres, electron-beam welded on the equator and machined to a sphericity tolerance of 0.28 mm across a 1.70 m internal diameter. A sphere is the only shape with no weak axis under uniform external pressure — every other structure on this vessel is buoyancy, ballast or plumbing wrapped around this one ball.',
+  d:[['Internal dia.','1 700 mm'],['Wall thickness','90 mm'],['Mass in air','1 940 kg'],['Sphericity','±0.28 mm'],['Proof depth','12 200 m']]},
+ {x:314,y:330,n:'Conical viewport',s:'Acrylic · 210 mm at the root',
+  b:'The single largest structural compromise on the boat. Acrylic is used because it creeps and crazes visibly before it fails, giving warning; titanium would simply let go. The cone is machined at a 30° half-angle so that pressure seats it harder into the hull the deeper you go — the window is held in place by the thing trying to break it.',
+  d:[['Material','PMMA cast'],['Root thickness','210 mm'],['Clear aperture','180 mm'],['Half-angle','30°'],['Replacement','every 900 h']]},
+ {x:500,y:167,n:'Entry hatch',s:'Integral crown · 12 dogs',
+  b:'A 620 mm crown machined from the same forging as the upper hemisphere so the grain runs continuously through the opening. Twelve dogs, sealed on a double O-ring. It is closed from outside by the tender crew, and cannot be opened by the occupants at depth — a design honesty the pilots claim not to think about.',
+  d:[['Aperture','620 mm'],['Closures','12 dogs'],['Seal','double O-ring'],['Opens','from outside'],['Cycle count','214']]},
+ {x:600,y:200,n:'Syntactic foam fairing',s:'Glass microspheres in epoxy',
+  b:'4.1 m³ of syntactic foam machined into eleven blocks and pinned to the frame. Density 0.53 g/cm³ at the surface, 0.541 at 11 000 m — it compresses about 2% and loses roughly 90 kg of lift on the way down, which the trim system absorbs.',
+  d:[['Volume','4.10 m³'],['Density','0.53 g/cm³'],['Net lift','+2 190 kg'],['Compression','2.1 % at rating'],['Blocks','11']]},
+ {x:790,y:433,n:'Battery pods',s:'Oil-compensated Li-polymer',
+  b:'Four pods of pressure-tolerant lithium polymer cells, flooded with dielectric oil and vented to ambient through a bladder. Nothing here resists pressure — the oil equalises it, and the cells are simply built to work while squeezed. This is why the pods can be thin-walled and light.',
+  d:[['Capacity','62 kWh'],['Cells','1 296'],['Compensation','dielectric oil'],['Endurance','9.5 h nominal'],['Recharge','7 h dockside']]},
+ {x:545,y:525,n:'Descent ballast',s:'380 kg steel shot · fail-safe',
+  b:'Two hoppers of 6 mm steel shot held on electromagnets. Half is released at the seabed to achieve neutral trim; the remainder is dropped to ascend. Loss of power releases both, by design. In 214 dives the fail-safe has fired unintentionally once, on dive 63, at 2 100 m, on a soft short in a junction box that has since been rebuilt.',
+  d:[['Mass','380 kg'],['Grade','6 mm shot'],['Release','electromagnet'],['Fail state','released'],['Descent rate','42 m/min']]},
+ {x:765,y:228,n:'Variable ballast',s:'Titanium sphere · 90 L trim',
+  b:'A small pressure sphere with a piston pump that moves seawater in and out against full ambient pressure. It is the only pump on board that has to work at 1 100 bar, and it is the component the engineering log complains about most: 31 of the programme&rsquo;s 44 aborted dives were called on trim-pump faults.',
+  d:[['Capacity','90 L'],['Pump','axial piston'],['Working pressure','1 150 bar'],['Trim resolution','±0.4 kg'],['Aborts caused','31']]},
+ {x:1064,y:220,n:'Thruster ring',s:'6 × brushless · oil-filled',
+  b:'Six 4 kW brushless units in oil-filled housings, arranged for full lateral and vertical authority. They are not for getting down — that is gravity — but for holding position against a 0.3 knot bottom current while the manipulator works, which they can do to within 40 cm.',
+  d:[['Units','6 × 4 kW'],['Bollard thrust','1 020 N'],['Top speed','2.6 kn'],['Station-keeping','±0.4 m'],['Housing','oil-filled']]},
+ {x:182,y:452,n:'Manipulator arm',s:'7-function · 60 kg at full reach',
+  b:'A seven-function hydraulic arm with an interchangeable end effector — jaw, corer, or suction wand. At 11 000 m the hydraulic fluid is 6% more viscous than at the surface and every motion is deliberately slowed in software, which is why the arm looks patient on the video and the pilots do not.',
+  d:[['Functions','7'],['Reach','1.94 m'],['Lift at reach','60 kg'],['End effectors','3'],['Fluid','ISO VG 15']]},
+ {x:330,y:470,n:'Sample carousel',s:'6 × 500 mL sealed at depth',
+  b:'Six bottles on a rotating drum, each closed by a spring valve triggered at depth so the sample is never decompressed. Recovered water from 10 928 m has been held at ambient pressure in the shore lab for as long as nine days before analysis. Bottle 4 has leaked twice and is marked with a stripe of red tape nobody has removed.',
+  d:[['Bottles','6 × 500 mL'],['Sealing','at depth'],['Core tubes','2 × 400 mm'],['Recovery rate','92.4 %'],['Bottle 4','suspect']]}
+];
+
+var VB={w:1200,h:660};
+var layer=document.getElementById('hotlayer');
+var cur=0;
+(function build(){
+  var h='';
+  PARTS.forEach(function(p,i){
+    h+='<button class="hot" type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'" '+
+       'style="left:'+(p.x/VB.w*100).toFixed(3)+'%;top:'+(p.y/VB.h*100).toFixed(3)+'%" '+
+       'aria-label="Component '+(i+1)+': '+p.n+'">'+String(i+1).padStart(2,'0')+'</button>';
+  });
+  layer.innerHTML=h;
+})();
+
+var dnum=document.getElementById('dnum'), dttl=document.getElementById('dttl'),
+    dsub=document.getElementById('dsub'), dbody=document.getElementById('dbody'), dspec=document.getElementById('dspec');
+function show(i){
+  cur=(i+PARTS.length)%PARTS.length;
+  var p=PARTS[cur];
+  dnum.textContent=String(cur+1).padStart(2,'0');
+  dttl.textContent=p.n; dsub.textContent=p.s; dbody.innerHTML=p.b;
+  dspec.innerHTML=p.d.map(function(r){ return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'; }).join('');
+  layer.querySelectorAll('.hot').forEach(function(b,j){ b.setAttribute('aria-pressed', String(j===cur)); });
+  dnum.animate ? dnum.animate([{opacity:.15,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.9,.25,1)'}) : 0;
+}
+layer.addEventListener('click', function(e){
+  var b=e.target.closest('.hot'); if(b) show(+b.getAttribute('data-i'));
+});
+document.getElementById('prev').addEventListener('click', function(){ show(cur-1); });
+document.getElementById('next').addEventListener('click', function(){ show(cur+1); });
+document.addEventListener('keydown', function(e){
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='[') show(cur-1);
+  if(e.key===']') show(cur+1);
+});
+show(0);
+
+/* ---------- pressure-hull stress model ---------- */
+var R=0.85, T=0.090, E=114e9, NU=0.34, YIELD=830e6;
+var sl=document.getElementById('dslider');
+var shell=document.getElementById('shell'), arrows=document.getElementById('arrows'), deform=document.getElementById('deform');
+var stxt=document.getElementById('stxt'), dtxt=document.getElementById('dtxt');
+var v_d=document.getElementById('v_d'), v_p=document.getElementById('v_p'), v_s=document.getElementById('v_s'),
+    v_r=document.getElementById('v_r'), v_e=document.getElementById('v_e'), v_sf=document.getElementById('v_sf'),
+    sfbar=document.getElementById('sfbar'), verdict=document.getElementById('verdict');
+
+(function arrowsBuild(){
+  var h='';
+  for(var i=0;i<20;i++){
+    var a=i/20*Math.PI*2;
+    var x1=320+Math.cos(a)*182, y1=190+Math.sin(a)*182;
+    var x2=320+Math.cos(a)*142, y2=190+Math.sin(a)*142;
+    h+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" class="ar" data-a="'+a.toFixed(4)+'"/>';
+  }
+  arrows.innerHTML=h;
+})();
+
+function lerpCol(t){
+  /* teal -> amber -> magenta */
+  var stops=[[0,[95,251,224]],[0.55,[255,216,75]],[1,[255,63,164]]];
+  t=Math.max(0,Math.min(1,t));
+  for(var i=0;i<stops.length-1;i++){
+    if(t<=stops[i+1][0]){
+      var a=stops[i],b=stops[i+1],f=(t-a[0])/(b[0]-a[0]);
+      return 'rgb('+Math.round(a[1][0]+(b[1][0]-a[1][0])*f)+','+Math.round(a[1][1]+(b[1][1]-a[1][1])*f)+','+Math.round(a[1][2]+(b[1][2]-a[1][2])*f)+')';
+    }
+  }
+  return 'rgb(255,63,164)';
+}
+function nf(n,dec){ return n.toLocaleString('en-US',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0}).replace(/,/g,' '); }
+
+function updateStress(){
+  var d=+sl.value;
+  var p = d*1.025*9.80665*1000;             /* Pa, seawater */
+  var sigma = p*R/(2*T);                    /* Pa, thin-wall sphere */
+  var dr = p*R*R*(1-NU)/(2*T*E);            /* m */
+  var vol = 4/3*Math.PI*Math.pow(R,3);
+  var energy = 0.5*p*vol*0.0135;            /* MJ-ish stored compression energy proxy */
+  var ratio = sigma/YIELD;
+  var sf = YIELD/Math.max(sigma,1);
+
+  v_d.textContent = nf(d)+' m';
+  v_p.textContent = nf(p/1e5)+' bar';
+  v_s.textContent = nf(sigma/1e6)+' MPa';
+  v_r.textContent = (dr*1000).toFixed(2)+' mm';
+  v_e.textContent = (energy/1e6).toFixed(1)+' MJ';
+  v_sf.textContent = sf.toFixed(2);
+  v_sf.className = sf<1.2 ? 'warn' : '';
+  v_s.className = ratio>1 ? 'warn' : '';
+  sfbar.style.width = Math.min(100,ratio*100).toFixed(1)+'%';
+
+  stxt.textContent = Math.round(sigma/1e6);
+  stxt.setAttribute('fill', lerpCol(ratio));
+  dtxt.textContent = 'Δr −'+(dr*1000).toFixed(2)+' MM';
+  shell.setAttribute('stroke', lerpCol(ratio));
+  shell.setAttribute('stroke-width', (16 - Math.min(3.2, dr*1000*1.1)).toFixed(2));
+  shell.setAttribute('r', (128 - Math.min(9, dr*1000*3.4)).toFixed(2));
+
+  var ar=arrows.querySelectorAll('.ar');
+  for(var i=0;i<ar.length;i++){
+    var a=+ar[i].getAttribute('data-a');
+    var len = 12+ratio*30;
+    var x1=320+Math.cos(a)*(142+len), y1=190+Math.sin(a)*(142+len);
+    var x2=320+Math.cos(a)*142, y2=190+Math.sin(a)*142;
+    ar[i].setAttribute('d','M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+x2.toFixed(1)+' '+y2.toFixed(1));
+  }
+  arrows.setAttribute('opacity', (0.25+ratio*0.7).toFixed(2));
+  deform.innerHTML = '<circle cx="320" cy="190" r="128"/>';
+
+  if(ratio>=1){
+    verdict.className='verdict crit';
+    verdict.textContent='YIELD EXCEEDED. At '+nf(d)+' m the membrane stress passes 830 MPa and the sphere no longer returns to shape. This is 1 166 m below anything Nykta II has been asked to do, and 4 800 m below anything a human has any reason to.';
+  } else if(sf<1.35){
+    verdict.className='verdict crit';
+    verdict.textContent='OUTSIDE CERTIFICATION. Safety factor '+sf.toFixed(2)+' is below the 1.35 the programme flies to. Permitted for unmanned proof cycles only; hull is gauged before and after.';
+  } else if(d<=11100){
+    verdict.className='verdict';
+    verdict.textContent='WITHIN CERTIFICATION. Hull returns to within 0.02 mm of its dry dimensions on recovery; the sphere has been cycled 214 times without measurable creep.';
+  } else {
+    verdict.className='verdict';
+    verdict.textContent='BEYOND RATED DEPTH BUT INSIDE PROOF ENVELOPE. Reached once, unmanned, at 12 200 m on the 2022 qualification dive at Kerane Deep.';
+  }
+}
+sl.addEventListener('input', updateStress);
+updateStress();
+
+var nt=document.getElementById('navtoggle'), mn=document.getElementById('mainnav');
+function syncNav(){ if(window.innerWidth<=760){ if(nt.getAttribute('aria-expanded')!=='true') mn.hidden=true; } else mn.hidden=false; }
+nt.addEventListener('click', function(){ var o=nt.getAttribute('aria-expanded')==='true'; nt.setAttribute('aria-expanded',String(!o)); mn.hidden=o; });
+window.addEventListener('resize', syncNav); syncNav();
+})();
+</script>
+</body>
+</html>

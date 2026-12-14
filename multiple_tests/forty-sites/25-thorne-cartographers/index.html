@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thorne &amp; Daughter, Cartographers — Charts, Atlases, Celestial Globes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eee0c4; --paper-2:#e5d4b1; --paper-3:#dbc79f;
+  --ink:#3d2b18; --ink-2:#5d452a; --sepia:#8a6a42; --sepia-l:#a98a5f;
+  --verd:#5c7f70; --verd-d:#3f5e52; --madder:#a6432f; --madder-l:#c4694f;
+  --burn:#5a3312;
+  --rule:rgba(61,43,24,.42);
+  --ff-d:"IM Fell English SC","Cormorant Garamond",Georgia,serif;
+  --ff-b:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --ff-i:"IM Fell English","Cormorant Garamond",Georgia,serif;
+  --s1:.62rem; --s2:.78rem; --s3:.95rem; --s4:1.12rem; --s5:1.5rem;
+  --s6:2.1rem; --s7:3.1rem; --s8:4.4rem;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--ff-b); font-size:18px; line-height:1.55;
+  overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:60;
+  background:
+    radial-gradient(80% 60% at 12% 8%, rgba(140,104,52,.20), transparent 62%),
+    radial-gradient(52% 44% at 88% 26%, rgba(120,86,40,.17), transparent 64%),
+    radial-gradient(60% 50% at 66% 92%, rgba(150,110,60,.19), transparent 66%),
+    radial-gradient(120% 90% at 50% 50%, transparent 52%, rgba(90,51,18,.28) 100%);
+  mix-blend-mode:multiply;
+}
+.grain{position:fixed;inset:0;z-index:61;pointer-events:none;opacity:.5;mix-blend-mode:multiply}
+.scorch{position:fixed;inset:0;z-index:59;pointer-events:none;opacity:.9}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--madder); outline-offset:3px}
+
+/* ── masthead ───────────────────────────────────────────── */
+.masthead{
+  position:relative; z-index:10;
+  padding:1.1rem clamp(1rem,4vw,3rem) .5rem;
+  display:flex; flex-wrap:wrap; gap:1rem 2rem; align-items:flex-end;
+  justify-content:space-between;
+  border-bottom:1px solid var(--rule);
+  box-shadow:0 3px 0 -2px var(--rule);
+}
+.mark{text-decoration:none; display:block; line-height:1}
+.mark b{
+  display:block; font-family:var(--ff-d); font-size:clamp(1.15rem,3.2vw,1.7rem);
+  letter-spacing:.10em; font-weight:400;
+}
+.mark span{
+  display:block; font-family:var(--ff-i); font-style:italic;
+  font-size:var(--s2); letter-spacing:.22em; text-transform:uppercase;
+  color:var(--sepia); margin-top:.3rem;
+}
+nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.15rem 1.3rem}
+nav a{
+  font-family:var(--ff-d); font-size:var(--s2); letter-spacing:.19em;
+  text-transform:uppercase; text-decoration:none; color:var(--ink-2);
+  padding:.34rem .1rem; display:inline-block; position:relative;
+}
+nav a::after{
+  content:""; position:absolute; left:0; right:0; bottom:.1rem; height:1px;
+  background:repeating-linear-gradient(90deg,var(--sepia) 0 2px,transparent 2px 5px);
+  opacity:0; transform:scaleX(.4); transform-origin:left; transition:.28s;
+}
+nav a:hover::after{opacity:1;transform:scaleX(1)}
+nav a[aria-current="page"]{color:var(--madder)}
+nav a[aria-current="page"]::after{opacity:1;transform:scaleX(1);background:var(--madder)}
+
+/* ── hero / cartouche ───────────────────────────────────── */
+.plate{position:relative; overflow:hidden; padding:clamp(1.6rem,5vw,3.4rem) clamp(1rem,4vw,3rem) 0}
+.rhumbbg{position:absolute; inset:-6% -10% 0; z-index:0; pointer-events:none; opacity:.5}
+.cartouche-wrap{position:relative; z-index:2; max-width:1120px; margin:0 auto}
+.cartouche{display:block;width:100%;height:auto}
+.hero-grid{
+  position:relative; z-index:2; max-width:1180px; margin:0 auto;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,330px);
+  gap:clamp(1.2rem,4vw,3rem); align-items:start;
+  padding-top:1.8rem;
+}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}}
+.lede{font-size:var(--s5); line-height:1.42; font-style:italic; font-family:var(--ff-i)}
+.lede::first-letter{
+  float:left; font-family:var(--ff-d); font-style:normal; font-size:4.1rem;
+  line-height:.78; padding:.13em .16em 0 0; color:var(--madder);
+}
+.rose-box{position:relative; text-align:center}
+.rose-box svg{width:100%;max-width:300px;height:auto}
+.rose-cap{
+  font-family:var(--ff-d); font-size:var(--s1); letter-spacing:.25em;
+  text-transform:uppercase; color:var(--sepia); margin-top:.5rem;
+}
+
+/* ── generic section furniture ──────────────────────────── */
+main{position:relative;z-index:5}
+.band{padding:clamp(2.4rem,6vw,4.6rem) clamp(1rem,4vw,3rem); position:relative}
+.wrap{max-width:1180px;margin:0 auto}
+.dblrule{border:0;border-top:1px solid var(--rule);box-shadow:0 3px 0 -2px var(--rule);margin:0}
+h2.sec{
+  font-family:var(--ff-d); font-weight:400; font-size:clamp(1.4rem,3.4vw,2.2rem);
+  letter-spacing:.11em; margin:0 0 .2rem;
+}
+.sec-sub{
+  font-family:var(--ff-i); font-style:italic; color:var(--sepia);
+  letter-spacing:.06em; margin:0 0 1.8rem; font-size:var(--s4);
+}
+.kicker{
+  font-family:var(--ff-d); font-size:var(--s1); letter-spacing:.3em;
+  text-transform:uppercase; color:var(--verd-d); margin:0 0 .55rem;
+}
+
+/* ── history ────────────────────────────────────────────── */
+.history{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr); gap:clamp(1.4rem,4vw,3.4rem)}
+@media(max-width:860px){.history{grid-template-columns:1fr}}
+.cols{column-count:2; column-gap:2.2rem; column-rule:1px solid rgba(61,43,24,.2)}
+@media(max-width:640px){.cols{column-count:1}}
+.cols p{margin:0 0 1rem; text-align:justify; hyphens:auto}
+.cols p:first-of-type::first-letter{
+  float:left;font-family:var(--ff-d);font-size:3.2rem;line-height:.8;
+  padding:.12em .14em 0 0;color:var(--verd-d);
+}
+.margin-note{
+  border-left:2px solid var(--madder); padding:.15rem 0 .15rem .85rem;
+  font-family:var(--ff-i); font-style:italic; font-size:var(--s3);
+  color:var(--ink-2); margin:0 0 1.5rem;
+}
+.margin-note b{
+  display:block; font-family:var(--ff-d); font-style:normal; font-size:var(--s1);
+  letter-spacing:.24em; text-transform:uppercase; color:var(--madder); margin-bottom:.25rem;
+}
+.ledger{width:100%; border-collapse:collapse; font-size:var(--s3); margin-top:1rem}
+.ledger th,.ledger td{text-align:left; padding:.38rem .5rem .38rem 0; border-bottom:1px dotted rgba(61,43,24,.4); vertical-align:top}
+.ledger th{font-family:var(--ff-d); font-weight:400; letter-spacing:.14em; font-size:var(--s1); text-transform:uppercase; color:var(--sepia); width:44%}
+
+/* ── plan chest ─────────────────────────────────────────── */
+.chest{border:1px solid var(--rule); background:linear-gradient(180deg,rgba(219,199,159,.5),rgba(219,199,159,.15))}
+.drawer{border-bottom:1px solid var(--rule)}
+.drawer:last-child{border-bottom:0}
+.drawer-head{
+  width:100%; background:none; border:0; cursor:pointer; text-align:left;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:1rem; align-items:center;
+  padding:.95rem clamp(.7rem,2.5vw,1.4rem); font:inherit; color:inherit;
+  transition:background .25s, transform .25s;
+}
+.drawer-head:hover{background:rgba(166,67,47,.07)}
+.drawer[data-open="true"] .drawer-head{background:rgba(92,127,112,.12)}
+.cat-no{font-family:var(--ff-d); font-size:var(--s2); letter-spacing:.16em; color:var(--madder)}
+.dr-title{font-family:var(--ff-i); font-style:italic; font-size:var(--s4); line-height:1.25}
+.dr-title small{display:block;font-style:normal;font-family:var(--ff-b);font-size:var(--s2);color:var(--sepia);letter-spacing:.08em}
+.dr-price{font-family:var(--ff-d); font-size:var(--s3); letter-spacing:.1em; white-space:nowrap}
+.dr-body{display:grid; grid-template-rows:0fr; transition:grid-template-rows .42s ease}
+.drawer[data-open="true"] .dr-body{grid-template-rows:1fr}
+.dr-inner{overflow:hidden}
+.dr-pad{
+  padding:0 clamp(.7rem,2.5vw,1.4rem) 1.4rem;
+  display:grid; grid-template-columns:minmax(0,240px) minmax(0,1fr); gap:1.4rem; align-items:start;
+}
+@media(max-width:620px){.dr-pad{grid-template-columns:1fr}}
+.mini{border:1px solid var(--rule); background:rgba(238,224,196,.75); padding:.4rem}
+.mini svg{display:block;width:100%;height:auto}
+.specs{list-style:none;margin:.2rem 0 0;padding:0;font-size:var(--s3)}
+.specs li{display:flex; gap:.5rem; align-items:baseline; padding:.24rem 0; border-bottom:1px dotted rgba(61,43,24,.32)}
+.specs b{font-family:var(--ff-d);font-weight:400;font-size:var(--s1);letter-spacing:.16em;text-transform:uppercase;color:var(--sepia);flex:0 0 8.6em}
+.specs span{flex:1}
+
+/* ── ocean strip ────────────────────────────────────────── */
+.ocean{position:relative; overflow:hidden; padding:0}
+.ocean svg{display:block;width:100%;height:auto}
+.ocean-cap{
+  position:absolute; left:clamp(1rem,4vw,3rem); top:1.2rem; max-width:23rem;
+  font-family:var(--ff-i); font-style:italic; font-size:var(--s3); color:var(--ink-2);
+}
+
+/* ── lamp toggle ────────────────────────────────────────── */
+.lampbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.4rem}
+.btn{
+  font-family:var(--ff-d); font-size:var(--s2); letter-spacing:.17em; text-transform:uppercase;
+  background:rgba(238,224,196,.6); border:1px solid var(--rule); color:var(--ink);
+  padding:.5rem .95rem; cursor:pointer; transition:.22s;
+}
+.btn:hover{background:var(--verd); color:var(--paper); border-color:var(--verd-d)}
+.btn[aria-pressed="true"]{background:var(--madder); color:#f5ead2; border-color:var(--madder)}
+body.raking{--paper:#e8d7b5}
+body.raking::before{
+  background:
+    linear-gradient(112deg, rgba(255,244,214,.55), transparent 42%),
+    radial-gradient(70% 55% at 14% 10%, rgba(130,92,44,.26), transparent 60%),
+    radial-gradient(120% 90% at 50% 50%, transparent 44%, rgba(72,40,12,.45) 100%);
+}
+
+/* ── footer ─────────────────────────────────────────────── */
+footer{
+  padding:2.4rem clamp(1rem,4vw,3rem) 3rem; border-top:1px solid var(--rule);
+  box-shadow:0 -3px 0 -2px var(--rule); position:relative; z-index:5;
+}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.6rem;max-width:1180px;margin:0 auto}
+.foot-grid h3{font-family:var(--ff-d);font-weight:400;font-size:var(--s2);letter-spacing:.22em;text-transform:uppercase;color:var(--sepia);margin:0 0 .5rem}
+.foot-grid p,.foot-grid li{font-size:var(--s3);margin:0 0 .35rem}
+.foot-grid ul{list-style:none;margin:0;padding:0}
+.colophon{max-width:1180px;margin:2rem auto 0;font-family:var(--ff-i);font-style:italic;font-size:var(--s2);color:var(--sepia);border-top:1px dotted var(--rule);padding-top:.9rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:.6rem;top:.6rem;z-index:99;background:var(--madder);color:#f7edd6;padding:.5rem .9rem;font-family:var(--ff-d);letter-spacing:.16em}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the shop</a>
+
+<svg class="grain" aria-hidden="true"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)" opacity=".34"/></svg>
+
+<svg class="scorch" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  <defs><filter id="bl"><feGaussianBlur stdDeviation="7"/></filter></defs>
+  <path filter="url(#bl)" fill="#5a3312" opacity=".55" d="M1000 0 L1000 190 Q968 150 972 118 Q930 132 918 96 Q884 118 862 84 Q836 106 812 72 Q788 92 764 58 Q740 76 716 44 Q694 60 672 28 Q650 40 634 0 Z"/>
+  <path filter="url(#bl)" fill="#3b1e08" opacity=".4" d="M0 1000 L0 872 Q34 906 62 890 Q78 928 112 916 Q126 952 160 942 Q176 976 214 968 Q228 996 262 1000 Z"/>
+</svg>
+
+<header class="masthead">
+  <a class="mark" href="index.html">
+    <b>Thorne &amp; Daughter</b>
+    <span>Cartographers &middot; est. mdcccxxxiv</span>
+  </a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="index.html" aria-current="page">The Shop</a></li>
+      <li><a href="atlas.html">The Atlas</a></li>
+      <li><a href="chart.html">Reading Table</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="plate">
+  <svg class="rhumbbg" viewBox="0 0 1200 620" aria-hidden="true">
+    <g id="rhumbNet" stroke="#8a6a42" fill="none" stroke-width=".5" opacity=".55"></g>
+  </svg>
+
+  <div class="cartouche-wrap">
+    <svg class="cartouche" viewBox="0 0 1120 340" role="img" aria-label="Engraved cartouche reading Thorne and Daughter, Cartographers — charts, atlases and celestial globes">
+      <defs>
+        <path id="arcTop" d="M170 214 Q560 60 950 214"/>
+        <path id="arcBot" d="M210 236 Q560 352 910 236"/>
+        <pattern id="hatch" width="6" height="6" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#8a6a42" stroke-width=".7"/>
+        </pattern>
+      </defs>
+      <!-- scroll frame -->
+      <g fill="none" stroke="#5d452a" stroke-width="1.6">
+        <path d="M120 60 Q90 60 78 92 Q66 124 96 140 Q66 156 78 190 Q90 224 120 224
+                 L120 262 Q120 292 156 292 L964 292 Q1000 292 1000 262 L1000 224
+                 Q1030 224 1042 190 Q1054 156 1024 140 Q1054 124 1042 92 Q1030 60 1000 60
+                 L1000 48 Q1000 22 964 22 L156 22 Q120 22 120 48 Z"/>
+        <path d="M136 44 Q136 36 156 36 L964 36 Q984 36 984 44 L984 270 Q984 278 964 278 L156 278 Q136 278 136 270 Z" stroke-width=".8"/>
+      </g>
+      <path d="M136 44 Q136 36 156 36 L964 36 Q984 36 984 44 L984 270 Q984 278 964 278 L156 278 Q136 278 136 270 Z" fill="url(#hatch)" opacity=".13"/>
+      <!-- scroll curls -->
+      <g fill="none" stroke="#5d452a" stroke-width="1.2">
+        <path d="M78 92 Q58 80 54 102 Q50 124 74 122"/>
+        <path d="M78 190 Q58 202 54 180 Q50 158 74 160"/>
+        <path d="M1042 92 Q1062 80 1066 102 Q1070 124 1046 122"/>
+        <path d="M1042 190 Q1062 202 1066 180 Q1070 158 1046 160"/>
+        <path d="M120 262 Q98 268 96 286 Q118 292 130 276"/>
+        <path d="M1000 262 Q1022 268 1024 286 Q1002 292 990 276"/>
+      </g>
+      <!-- dolphins -->
+      <g fill="none" stroke="#5c7f70" stroke-width="1.3">
+        <path d="M186 300 q22-26 54-20 q30 6 40 26 q-18 10 -40 6 q-24-4 -34 6 q-12-8 -20-18 Z"/>
+        <path d="M206 292 q10-8 22-6"/>
+        <path d="M934 300 q-22-26 -54-20 q-30 6 -40 26 q18 10 40 6 q24-4 34 6 q12-8 20-18 Z"/>
+        <path d="M914 292 q-10-8 -22-6"/>
+      </g>
+      <!-- title -->
+      <text font-family="'IM Fell English SC',serif" font-size="52" fill="#3d2b18" letter-spacing="5">
+        <textPath href="#arcTop" startOffset="50%" text-anchor="middle">THORNE &amp; DAUGHTER</textPath>
+      </text>
+      <text font-family="'IM Fell English',serif" font-style="italic" font-size="30" fill="#a6432f" letter-spacing="2">
+        <textPath href="#arcBot" startOffset="50%" text-anchor="middle">Cartographers to the Coasting Trade</textPath>
+      </text>
+      <text x="560" y="120" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="19" fill="#5d452a">Charts &middot; Atlases &middot; Celestial Globes</text>
+      <text x="560" y="270" text-anchor="middle" font-family="'IM Fell English SC',serif" font-size="14" fill="#8a6a42" letter-spacing="4">No. 7 COBB LANE &middot; AT THE SIGN OF THE BRASS DIVIDERS</text>
+      <!-- dividers emblem -->
+      <g stroke="#5d452a" stroke-width="1.4" fill="none">
+        <path d="M560 138 L536 186 M560 138 L584 186"/>
+        <circle cx="560" cy="134" r="5" fill="#a6432f" stroke="none"/>
+        <path d="M536 186 l-4 8 M584 186 l4 8"/>
+        <path d="M540 168 q20 10 40 0" stroke-dasharray="2 3"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-grid">
+    <div>
+      <p class="kicker">Opened at eight bells, Tuesday through Saturday</p>
+      <p class="lede">We deal in the printed coastline — copperplate sea charts, folio atlases,
+      manuscript surveys, and the occasional celestial globe with its meridian ring intact.
+      Every sheet in the shop has been collated leaf by leaf, and every fault is written down
+      before a price is put on it.</p>
+      <p>The stock runs from the Dutch plate-work of the 1660s to the last of the hand-coloured
+      Admiralty issues before lithography took the trade. We do not restore; we record. A worm
+      hole is a worm hole, and the catalogue says so.</p>
+      <div class="lampbar">
+        <button class="btn" id="lampBtn" aria-pressed="false">Raking light</button>
+        <span style="font-family:var(--ff-i);font-style:italic;color:var(--sepia);font-size:var(--s2)">— tilt the sheet toward the window</span>
+      </div>
+    </div>
+    <div class="rose-box">
+      <svg id="rose" viewBox="0 0 300 300" role="img" aria-label="Decorated compass rose whose needle follows the pointer">
+        <g stroke="#8a6a42" fill="none">
+          <circle cx="150" cy="150" r="138" stroke-width="1"/>
+          <circle cx="150" cy="150" r="130" stroke-width=".5"/>
+          <circle cx="150" cy="150" r="96" stroke-width=".5"/>
+          <circle cx="150" cy="150" r="58" stroke-width=".5"/>
+        </g>
+        <g id="ticks" stroke="#5d452a"></g>
+        <g id="letters"></g>
+        <!-- star points -->
+        <g id="star">
+          <g fill="#3d2b18" stroke="#3d2b18" stroke-width=".6">
+            <path d="M150 22 L162 140 L150 150 Z"/><path d="M150 278 L138 160 L150 150 Z"/>
+            <path d="M22 150 L140 138 L150 150 Z"/><path d="M278 150 L160 162 L150 150 Z"/>
+          </g>
+          <g fill="#eee0c4" stroke="#3d2b18" stroke-width=".8">
+            <path d="M150 22 L138 140 L150 150 Z"/><path d="M150 278 L162 160 L150 150 Z"/>
+            <path d="M22 150 L140 162 L150 150 Z"/><path d="M278 150 L160 138 L150 150 Z"/>
+          </g>
+          <g fill="#a6432f" stroke="#5d452a" stroke-width=".5" opacity=".92">
+            <path d="M240 60 L166 134 L150 150 Z"/><path d="M60 240 L134 166 L150 150 Z"/>
+            <path d="M240 240 L166 166 L150 150 Z"/><path d="M60 60 L134 134 L150 150 Z"/>
+          </g>
+        </g>
+        <g id="needle">
+          <path d="M150 44 L158 150 L150 156 L142 150 Z" fill="#5c7f70" stroke="#3f5e52" stroke-width=".8"/>
+          <path d="M150 256 L142 150 L150 144 L158 150 Z" fill="#e5d4b1" stroke="#3f5e52" stroke-width=".8"/>
+          <circle cx="150" cy="150" r="7" fill="#eee0c4" stroke="#3d2b18" stroke-width="1.2"/>
+          <circle cx="150" cy="150" r="2.2" fill="#3d2b18"/>
+        </g>
+        <text x="150" y="196" text-anchor="middle" font-family="'IM Fell English',serif" font-style="italic" font-size="13" fill="#8a6a42" id="roseBearing">N 0°00′</text>
+      </svg>
+      <p class="rose-cap">The shop rose — follows your hand</p>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+
+<hr class="dblrule">
+<section class="band">
+  <div class="wrap">
+    <p class="kicker">Article the First</p>
+    <h2 class="sec">The House on Cobb Lane</h2>
+    <p class="sec-sub">Ellis Thorne, engraver; Verity Thorne, hydrographer; and one very patient cat.</p>
+    <div class="history">
+      <div class="cols">
+        <p>Ellis Thorne came to the trade sideways. He was apprenticed in 1819 to a Southwark
+        letter-engraver who cut trade cards and bill heads, and he might have spent forty years
+        at it had a customer not left behind a folio of Dutch sea charts in lieu of payment. He
+        opened it on the bench, saw the rhumb lines fan out across the plate like frost on a
+        window, and — by his own account, written much later on the flyleaf of a ledger — "could
+        not afterwards be interested in a bill head."</p>
+        <p>He took the lease on No. 7 Cobb Lane in 1834, a narrow-fronted house two streets back
+        from the river with a first-floor window that faced north and gave the flat, unchanging
+        light an engraver needs. The sign over the door was a pair of brass dividers, cut by
+        Thorne himself and hung so low that tall customers still duck.</p>
+        <p>Verity Thorne joined the firm in 1861, at nineteen, having spent three summers on a
+        hired cutter taking soundings in the Verdigris Shoals for no better reason than that the
+        existing chart was wrong and it annoyed her. She is the reason the shop's descriptions
+        give plate sizes to the millimetre, and the reason we say <em>circa</em> only when we
+        genuinely do not know.</p>
+        <p>The fire of 1871 took the back workshop, eleven copperplates and the entire stock of
+        Baltic pilots. What survived survived because Verity carried the plan chest into the lane
+        herself, drawer by drawer, and would not let the fire brigade near it. Four of those
+        drawers are still in use. You can see the scorch along the right-hand edge of the third
+        one; we have never had it planed off.</p>
+        <p>The firm has changed hands once since — to Verity's apprentice Constance Amberley in
+        1908 — and the name has stayed on the glass because, as Amberley put it, "the sign is
+        older than any of us and has more customers."</p>
+      </div>
+      <aside>
+        <div class="margin-note">
+          <b>A note on condition</b>
+          We grade by the sheet, not by the impression. A brilliant early strike on a foxed,
+          trimmed sheet is a foxed, trimmed sheet.
+        </div>
+        <div class="margin-note" style="border-color:var(--verd)">
+          <b>A note on colour</b>
+          Nine sheets in ten offered to us as "original colour" are not. We say
+          <em>later wash</em> and we say when.
+        </div>
+        <table class="ledger">
+          <caption style="text-align:left;font-family:var(--ff-d);font-size:var(--s1);letter-spacing:.24em;text-transform:uppercase;color:var(--sepia);padding-bottom:.5rem">The shop, in numbers</caption>
+          <tbody>
+            <tr><th>Founded</th><td>1834, by Ellis Thorne</td></tr>
+            <tr><th>Sheets in stock</th><td>1,208 (catalogued)</td></tr>
+            <tr><th>Earliest plate</th><td>1587, Ortelian school</td></tr>
+            <tr><th>Globes</th><td>6 terrestrial, 3 celestial</td></tr>
+            <tr><th>Plan chests</th><td>11, of which 4 fire-marked</td></tr>
+            <tr><th>Longest-held item</th><td>Cat. 44, since 1889</td></tr>
+            <tr><th>Cat</th><td>Astrolabe, aged 9</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<hr class="dblrule">
+<section class="band">
+  <div class="wrap">
+    <p class="kicker">Article the Second</p>
+    <h2 class="sec">The Case of Featured Charts</h2>
+    <p class="sec-sub">Four drawers of the fire-marked chest. Pull one open.</p>
+    <div class="chest" id="chest">
+
+      <article class="drawer" data-open="true">
+        <h3 style="margin:0"><button class="drawer-head" aria-expanded="true">
+          <span class="cat-no">CAT. 211</span>
+          <span class="dr-title">A New Chart of the Verdigris Shoals<small>Verity Thorne, after her own survey · 1864</small></span>
+          <span class="dr-price">£1,480</span>
+        </button></h3>
+        <div class="dr-body"><div class="dr-inner"><div class="dr-pad">
+          <div class="mini">
+            <svg viewBox="0 0 220 170" role="img" aria-label="Miniature engraved chart of a shoal with soundings and a rhumb fan">
+              <rect width="220" height="170" fill="#e9dbbd"/>
+              <g stroke="#8a6a42" stroke-width=".35" opacity=".8">
+                <path d="M110 84 L0 20 M110 84 L0 84 M110 84 L0 150 M110 84 L220 20 M110 84 L220 84 M110 84 L220 150 M110 84 L60 0 M110 84 L160 0 M110 84 L60 170 M110 84 L160 170"/>
+              </g>
+              <path d="M28 118 q22-26 52-20 q30 6 44-10 q18-20 44-8 q24 10 42-6 q-6 30 -34 36 q-30 6 -52 22 q-24 18 -56 10 q-28-6 -40-24 Z" fill="#d9c69c" stroke="#3d2b18" stroke-width="1"/>
+              <path d="M28 118 q22-26 52-20 q30 6 44-10" fill="none" stroke="#3d2b18" stroke-width=".5" stroke-dasharray="1 2"/>
+              <g fill="#5c7f70" font-family="serif" font-size="5.4">
+                <text x="40" y="46">3¼</text><text x="66" y="34">4</text><text x="96" y="44">5½</text>
+                <text x="130" y="36">7</text><text x="160" y="52">9</text><text x="186" y="70">11</text>
+                <text x="52" y="150">2</text><text x="92" y="158">1¾</text><text x="140" y="150">3</text>
+                <text x="178" y="132">6½</text><text x="20" y="88">4½</text>
+              </g>
+              <path d="M14 10 h30 M14 10 v5 M44 10 v5" stroke="#3d2b18" stroke-width=".8" fill="none"/>
+              <text x="14" y="24" font-family="serif" font-size="5" fill="#3d2b18">1 League</text>
+            </svg>
+          </div>
+          <div>
+            <ul class="specs">
+              <li><b>Engraver</b><span>Ellis Thorne, from V. Thorne's field sheets</span></li>
+              <li><b>Plate</b><span>486 × 612 mm, platemark complete on all sides</span></li>
+              <li><b>Projection</b><span>Plane chart (Mercator on the compass rose only)</span></li>
+              <li><b>Condition</b><span>Fine. Light foxing in the upper margin; original fold flattened</span></li>
+              <li><b>Colour</b><span>Contemporary wash, verdigris and madder</span></li>
+            </ul>
+            <p style="margin:.9rem 0 0;font-size:var(--s3)">The sheet that made the firm's name. Verity's soundings
+            were taken over eleven weeks from a hired cutter, the <em>Kestrel</em>, and disagreed with the
+            standing chart by as much as two fathoms on the eastern bank. The Admiralty disputed it for six
+            years and then quietly adopted it.</p>
+          </div>
+        </div></div></div>
+      </article>
+
+      <article class="drawer">
+        <h3 style="margin:0"><button class="drawer-head" aria-expanded="false">
+          <span class="cat-no">CAT. 044</span>
+          <span class="dr-title">Celestial Globe Gores, Northern Hemisphere<small>Hermann Vosz, Nuremberg · c. 1698</small></span>
+          <span class="dr-price">£6,200</span>
+        </button></h3>
+        <div class="dr-body"><div class="dr-inner"><div class="dr-pad">
+          <div class="mini">
+            <svg viewBox="0 0 220 170" role="img" aria-label="Miniature of uncut celestial globe gores with constellation figures">
+              <rect width="220" height="170" fill="#e9dbbd"/>
+              <g fill="none" stroke="#3d2b18" stroke-width=".8">
+                <path d="M30 20 q10 65 0 130 q-10-65 0-130"/><path d="M60 20 q10 65 0 130 q-10-65 0-130"/>
+                <path d="M90 20 q10 65 0 130 q-10-65 0-130"/><path d="M120 20 q10 65 0 130 q-10-65 0-130"/>
+                <path d="M150 20 q10 65 0 130 q-10-65 0-130"/><path d="M180 20 q10 65 0 130 q-10-65 0-130"/>
+              </g>
+              <g stroke="#8a6a42" stroke-width=".3" fill="none">
+                <path d="M20 50 h180 M20 85 h180 M20 120 h180"/>
+              </g>
+              <g fill="#3d2b18">
+                <circle cx="36" cy="60" r="1.6"/><circle cx="44" cy="78" r="1.1"/><circle cx="66" cy="52" r="1.9"/>
+                <circle cx="78" cy="90" r="1.3"/><circle cx="96" cy="66" r="1.6"/><circle cx="112" cy="104" r="1"/>
+                <circle cx="128" cy="58" r="2.1"/><circle cx="142" cy="96" r="1.4"/><circle cx="158" cy="72" r="1.2"/>
+                <circle cx="176" cy="110" r="1.7"/><circle cx="52" cy="118" r="1.3"/><circle cx="190" cy="60" r="1.1"/>
+              </g>
+              <g fill="none" stroke="#a6432f" stroke-width=".7" opacity=".85">
+                <path d="M120 46 q16 8 20 26 q-4 18 -18 24 q-14-4 -16-20 q6-22 14-30 Z"/>
+                <path d="M126 52 q10 14 4 30"/>
+                <path d="M60 104 q14-10 28 0 q-10 14 -28 0 Z"/>
+              </g>
+              <text x="112" y="40" font-family="serif" font-style="italic" font-size="6" fill="#5d452a">URSA MAJOR</text>
+              <text x="44" y="140" font-family="serif" font-style="italic" font-size="6" fill="#5d452a">DRACO</text>
+            </svg>
+          </div>
+          <div>
+            <ul class="specs">
+              <li><b>Engraver</b><span>Hermann Vosz (fl. 1681–1712)</span></li>
+              <li><b>Sheet</b><span>398 × 540 mm, twelve gores uncut, two polar calottes</span></li>
+              <li><b>Projection</b><span>Gore (globular strips for a 12-inch sphere)</span></li>
+              <li><b>Condition</b><span>Very good. One short closed tear at gore 7, repaired verso with Japanese tissue</span></li>
+              <li><b>Colour</b><span>Uncoloured as issued</span></li>
+            </ul>
+            <p style="margin:.9rem 0 0;font-size:var(--s3)">Uncut gores are rare because they were meant to be
+            destroyed by use. This set was found in 1889 lining the base of a barometer case and has been in
+            the shop ever since — the longest-held item in the stock, and not, frankly, for want of trying.</p>
+          </div>
+        </div></div></div>
+      </article>
+
+      <article class="drawer">
+        <h3 style="margin:0"><button class="drawer-head" aria-expanded="false">
+          <span class="cat-no">CAT. 356</span>
+          <span class="dr-title">Wind Chart of the Cinder Passage<small>Anonymous, Genoese school · 1591</small></span>
+          <span class="dr-price">£3,950</span>
+        </button></h3>
+        <div class="dr-body"><div class="dr-inner"><div class="dr-pad">
+          <div class="mini">
+            <svg viewBox="0 0 220 170" role="img" aria-label="Miniature portolan-style wind chart with sixteen radiating rhumb lines">
+              <rect width="220" height="170" fill="#e9dbbd"/>
+              <g id="windfan" stroke="#8a6a42" stroke-width=".4"></g>
+              <circle cx="110" cy="85" r="52" fill="none" stroke="#3d2b18" stroke-width=".7"/>
+              <g stroke="#a6432f" stroke-width=".5" fill="none">
+                <circle cx="110" cy="85" r="52" stroke-dasharray="3 4"/>
+              </g>
+              <path d="M6 40 q30 14 58 6 q26-8 40 10 q16 20 44 12 q28-8 48 6 q-10 16 -40 14 q-32-2 -52 12 q-22 16 -50 4 q-28-12 -48-4 Z" fill="#d9c69c" stroke="#3d2b18" stroke-width=".9" opacity=".85"/>
+              <g fill="#3d2b18" font-family="serif" font-size="5.4" font-style="italic">
+                <text x="150" y="140">Cinder Passage</text><text x="18" y="30">TERRA ALTA</text>
+              </g>
+              <g fill="#5c7f70"><circle cx="110" cy="85" r="3"/></g>
+            </svg>
+          </div>
+          <div>
+            <ul class="specs">
+              <li><b>Engraver</b><span>Unsigned; the "Master of the Cinder Fan"</span></li>
+              <li><b>Plate</b><span>352 × 448 mm, trimmed to the platemark at foot</span></li>
+              <li><b>Projection</b><span>None — a plane portolan on a sixteen-wind fan</span></li>
+              <li><b>Condition</b><span>Good. Three worm holes in the lower left quadrant, one touching the scale</span></li>
+              <li><b>Colour</b><span>Later wash, probably 19th century</span></li>
+            </ul>
+            <p style="margin:.9rem 0 0;font-size:var(--s3)">A working chart, not a presentation piece: the vellum
+            shows compass-point pricks and a thumb-worn patch at the eastern approach where a pilot's hand went
+            again and again. We like it enormously and have priced it as if we did not.</p>
+          </div>
+        </div></div></div>
+      </article>
+
+      <article class="drawer">
+        <h3 style="margin:0"><button class="drawer-head" aria-expanded="false">
+          <span class="cat-no">CAT. 508</span>
+          <span class="dr-title">Coastal Profiles &amp; Leading Marks, Ossuary Head to Marl Bight<small>Constance Amberley · 1912</small></span>
+          <span class="dr-price">£680</span>
+        </button></h3>
+        <div class="dr-body"><div class="dr-inner"><div class="dr-pad">
+          <div class="mini">
+            <svg viewBox="0 0 220 170" role="img" aria-label="Miniature sheet of coastal elevation profiles with hachured headlands">
+              <rect width="220" height="170" fill="#e9dbbd"/>
+              <g stroke="#3d2b18" fill="none" stroke-width=".9">
+                <path d="M10 54 l18-20 l14 10 l20-26 l22 22 l16-8 l24 18 l18-12 l26 20 l22-6 l14 10"/>
+                <path d="M10 54 h194"/>
+                <path d="M10 106 l24-14 l12 8 l18-18 l26 20 l14-10 l30 16 l20-8 l26 14 l24-4"/>
+                <path d="M10 106 h194"/>
+                <path d="M10 154 l16-10 l22 8 l18-14 l28 16 l20-6 l24 10 l22-8 l28 12"/>
+                <path d="M10 154 h194"/>
+              </g>
+              <g stroke="#8a6a42" stroke-width=".35">
+                <path d="M30 34 v14 M34 38 v12 M44 44 v8 M62 28 v22 M66 34 v18 M84 50 v4 M104 32 v20 M108 38 v14"/>
+                <path d="M34 92 v12 M40 98 v8 M64 88 v16 M92 98 v6 M126 92 v12 M148 102 v4"/>
+              </g>
+              <g font-family="serif" font-size="5" fill="#5d452a" font-style="italic">
+                <text x="10" y="26">Ossuary Head bearing N by E, 3 miles</text>
+                <text x="10" y="78">The Marl Bight from the offing, 5 miles</text>
+                <text x="10" y="128">Kettle Rock open of the Chapel, leading mark</text>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <ul class="specs">
+              <li><b>Engraver</b><span>Constance Amberley, drawn and etched</span></li>
+              <li><b>Plate</b><span>228 × 706 mm (oblong), full margins</span></li>
+              <li><b>Projection</b><span>Not applicable — elevation profiles</span></li>
+              <li><b>Condition</b><span>Fine, save a horizontal crease at centre from the original portfolio</span></li>
+              <li><b>Colour</b><span>None</span></li>
+            </ul>
+            <p style="margin:.9rem 0 0;font-size:var(--s3)">The last plate cut in the Cobb Lane workshop before the
+            press was sold. Amberley etched all three profiles from a rowing boat over two days and complained in
+            the margin of the copper — legibly, in reverse — about the swell.</p>
+          </div>
+        </div></div></div>
+      </article>
+
+    </div>
+    <p style="font-family:var(--ff-i);font-style:italic;color:var(--sepia);margin-top:1rem;font-size:var(--s3)">
+      Another fourteen sheets are laid out in <a href="atlas.html">the Atlas</a>, with filters for century, region and projection.
+    </p>
+  </div>
+</section>
+
+<hr class="dblrule">
+<section class="band ocean" aria-labelledby="oceanH">
+  <svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="oceanH">
+    <title id="oceanH">An empty ocean with engraved waves, a sea serpent and a spouting whale</title>
+    <defs>
+      <path id="oc1" d="M80 90 Q400 40 720 96"/>
+      <path id="oc2" d="M300 300 Q660 352 1030 292"/>
+    </defs>
+    <rect width="1200" height="360" fill="#e7d8b6"/>
+    <g stroke="#8a6a42" stroke-width=".45" fill="none" opacity=".75" id="waves"></g>
+    <g stroke="#8a6a42" stroke-width=".4" fill="none" opacity=".5">
+      <circle cx="980" cy="120" r="70"/><circle cx="980" cy="120" r="62"/>
+      <g id="ocRhumb"></g>
+    </g>
+    <!-- sea serpent -->
+    <g fill="none" stroke="#3d2b18" stroke-width="1.6">
+      <path d="M120 250 q40-46 88-16 q46 30 84-4 q40-36 84-2 q42 32 82-6"/>
+      <path d="M126 262 q40-46 88-16 q46 30 84-4 q40-36 84-2 q42 32 82-6" stroke-width=".7" opacity=".7"/>
+      <path d="M458 222 q18-22 40-12 q22 10 16 30 q-6 20 -30 16 q-24-4 -26-34 Z" fill="#dfcda6"/>
+      <circle cx="486" cy="230" r="3.2" fill="#3d2b18"/>
+      <path d="M470 216 l-10-14 M486 212 l2-16 M502 216 l12-12"/>
+      <path d="M452 244 q14 10 30 6"/>
+      <path d="M120 250 q-16-12 -30-4 q10 10 6 22 q16-6 24-18 Z" fill="#dfcda6"/>
+    </g>
+    <g stroke="#3d2b18" stroke-width=".5" fill="none" opacity=".8">
+      <path d="M176 232 v10 M212 236 v10 M250 226 v10 M290 232 v10 M330 224 v10 M372 234 v10 M412 226 v10"/>
+    </g>
+    <!-- spouting whale -->
+    <g transform="translate(760,236)">
+      <path d="M0 0 q46-38 116-22 q62 14 92 40 q-34 26 -96 26 q-70 0 -112-44 Z" fill="#dfcda6" stroke="#3d2b18" stroke-width="1.5"/>
+      <path d="M0 0 q-26-16 -46-6 q14 14 8 32 q22-8 38-26 Z" fill="#dfcda6" stroke="#3d2b18" stroke-width="1.5"/>
+      <circle cx="168" cy="24" r="3" fill="#3d2b18"/>
+      <path d="M120 42 q26 16 58 10" stroke="#3d2b18" stroke-width="1" fill="none"/>
+      <g stroke="#3d2b18" stroke-width=".55" fill="none" opacity=".75">
+        <path d="M30 16 q10 16 4 30 M52 8 q10 20 4 36 M76 2 q10 22 4 40 M100 -2 q10 24 4 44"/>
+      </g>
+      <g stroke="#5c7f70" stroke-width="1.2" fill="none" id="spout">
+        <path d="M120 -14 q-14-34 -4-56 M120 -14 q4-34 18-52 M120 -14 q16-26 36-34"/>
+      </g>
+    </g>
+    <text font-family="'IM Fell English',serif" font-style="italic" font-size="26" fill="#8a6a42" letter-spacing="7" opacity=".85">
+      <textPath href="#oc1" startOffset="50%" text-anchor="middle">MARE INCOGNITVM</textPath>
+    </text>
+    <text font-family="'IM Fell English',serif" font-style="italic" font-size="20" fill="#5c7f70" letter-spacing="5" opacity=".9">
+      <textPath href="#oc2" startOffset="50%" text-anchor="middle">here the soundings fail &amp; the chart is guesswork</textPath>
+    </text>
+  </svg>
+  <p class="ocean-cap" id="oceanCap">What the engraver does when the survey runs out: a serpent, a whale,
+  and a line of italic saying so.</p>
+</section>
+
+<hr class="dblrule">
+<section class="band">
+  <div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem">
+    <div>
+      <p class="kicker">Article the Third</p>
+      <h2 class="sec">Terms of Business</h2>
+      <table class="ledger">
+        <tbody>
+          <tr><th>Approval</th><td>Any sheet, seven days, carriage at our cost if returned</td></tr>
+          <tr><th>Collation</th><td>Free, and done before you ask</td></tr>
+          <tr><th>Framing</th><td>We do not frame. We will tell you who does</td></tr>
+          <tr><th>Valuation</th><td>£45 per sheet, deducted if we buy</td></tr>
+          <tr><th>Reserve</th><td>Ten per cent holds a sheet a fortnight</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <p class="kicker">Article the Fourth</p>
+      <h2 class="sec">Hours &amp; Situation</h2>
+      <table class="ledger">
+        <tbody>
+          <tr><th>Tuesday–Friday</th><td>10.00 until 17.30</td></tr>
+          <tr><th>Saturday</th><td>10.00 until 13.00</td></tr>
+          <tr><th>Sunday &amp; Monday</th><td>Closed; the press is being cleaned</td></tr>
+          <tr><th>Address</th><td>No. 7 Cobb Lane, off Weir Street</td></tr>
+          <tr><th>The bell</th><td>Pull it firmly. It is older than the firm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <p class="kicker">Article the Fifth</p>
+      <h2 class="sec">What We Buy</h2>
+      <p style="font-size:var(--s3)">Sea charts before 1850, in any condition, complete or not.
+      Manuscript surveys, even fragmentary. Globe gores, cut or uncut. Plate-marked proofs.
+      Anything with a sounding on it.</p>
+      <p style="font-size:var(--s3)">We do not buy reproductions, decorative "antiqued" prints,
+      or sheets removed from atlases that were complete an hour ago.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <h3>Thorne &amp; Daughter</h3>
+      <p>No. 7 Cobb Lane<br>At the sign of the brass dividers</p>
+      <p style="font-family:var(--ff-i);font-style:italic;color:var(--sepia)">Cartographers since 1834</p>
+    </div>
+    <div>
+      <h3>Within</h3>
+      <ul>
+        <li><a href="index.html">The Shop</a></li>
+        <li><a href="atlas.html">The Atlas — 14 sheets</a></li>
+        <li><a href="chart.html">The Reading Table</a></li>
+        <li><a href="glossary.html">Glossary &amp; Projections</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>In the Window This Month</h3>
+      <p>Cat. 211, the Verdigris Shoals, beside Verity Thorne's own sounding lead and the
+      cutter's log for June 1864.</p>
+    </div>
+    <div>
+      <h3>Correspondence</h3>
+      <p>Letters answered within the week. Telephone answered rarely and reluctantly.</p>
+    </div>
+  </div>
+  <p class="colophon">This is an invented shop. The charts, the engravers, the fire, the cat and the
+  Verdigris Shoals do not exist. Set in Cormorant Garamond and IM Fell English; every rule, rose,
+  serpent and coastline on this site is drawn in SVG.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── rhumb-line network behind the cartouche ─────────── */
+  var net = document.getElementById('rhumbNet');
+  if(net){
+    var hubs = [[210,150],[600,310],[980,180],[430,470],[860,470]];
+    var d = '';
+    hubs.forEach(function(h){
+      for(var i=0;i<32;i++){
+        var a = i*Math.PI/16;
+        d += 'M'+h[0]+' '+h[1]+'L'+(h[0]+Math.cos(a)*1400).toFixed(1)+' '+(h[1]+Math.sin(a)*1400).toFixed(1);
+      }
+    });
+    net.innerHTML = '<path d="'+d+'"/>' +
+      hubs.map(function(h){return '<circle cx="'+h[0]+'" cy="'+h[1]+'" r="26" stroke="#a6432f" opacity=".7"/><circle cx="'+h[0]+'" cy="'+h[1]+'" r="4" fill="#a6432f" stroke="none"/>';}).join('');
+  }
+
+  /* ── compass rose ticks + letters ─────────────────────── */
+  var ticks = document.getElementById('ticks'), letters = document.getElementById('letters');
+  if(ticks){
+    var t='';
+    for(var i=0;i<128;i++){
+      var a=i*Math.PI/64, long=(i%8===0), r1=long?96:(i%4===0?110:118), r2=130;
+      t+='<line x1="'+(150+Math.cos(a)*r1).toFixed(2)+'" y1="'+(150+Math.sin(a)*r1).toFixed(2)+
+         '" x2="'+(150+Math.cos(a)*r2).toFixed(2)+'" y2="'+(150+Math.sin(a)*r2).toFixed(2)+
+         '" stroke-width="'+(long?'1':'0.4')+'"/>';
+    }
+    ticks.innerHTML=t;
+    var names=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    letters.innerHTML=names.map(function(n,i){
+      var a=-Math.PI/2+i*Math.PI/8, r=142;
+      return '<text x="'+(150+Math.cos(a)*r).toFixed(1)+'" y="'+(150+Math.sin(a)*r+4).toFixed(1)+
+        '" text-anchor="middle" font-family="\'IM Fell English SC\',serif" font-size="'+(n.length===1?13:8)+
+        '" fill="'+(n==='N'?'#a6432f':'#5d452a')+'">'+n+'</text>';
+    }).join('');
+  }
+
+  /* ── needle follows the cursor ────────────────────────── */
+  var rose=document.getElementById('rose'), needle=document.getElementById('needle'),
+      star=document.getElementById('star'), bearing=document.getElementById('roseBearing');
+  var targetA=0, curA=0, curS=0, raf=null, visible=true;
+  function pointer(e){
+    if(!rose) return;
+    var r=rose.getBoundingClientRect();
+    var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+    targetA=Math.atan2(dy,dx)*180/Math.PI+90;
+    if(!raf) raf=requestAnimationFrame(step);
+  }
+  function norm(a){while(a>180)a-=360;while(a<-180)a+=360;return a;}
+  function step(){
+    raf=null;
+    var diff=norm(targetA-curA);
+    curA+=diff*0.16; curS+=norm(targetA*0.35-curS)*0.06;
+    needle.setAttribute('transform','rotate('+curA.toFixed(2)+' 150 150)');
+    star.setAttribute('transform','rotate('+(curS*0.12).toFixed(2)+' 150 150)');
+    var deg=((curA%360)+360)%360;
+    var pts=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    var mins=Math.floor((deg%1)*60);
+    bearing.textContent=pts[Math.round(deg/22.5)%16]+' '+Math.floor(deg)+'°'+(mins<10?'0':'')+mins+'′';
+    if(Math.abs(diff)>0.25 && visible) raf=requestAnimationFrame(step);
+  }
+  window.addEventListener('pointermove',pointer,{passive:true});
+  document.addEventListener('visibilitychange',function(){
+    visible=!document.hidden;
+    if(visible&&!raf) raf=requestAnimationFrame(step);
+  });
+
+  /* ── plan-chest drawers ───────────────────────────────── */
+  var chest=document.getElementById('chest');
+  chest.addEventListener('click',function(e){
+    var btn=e.target.closest('.drawer-head'); if(!btn) return;
+    var dr=btn.closest('.drawer'), open=dr.dataset.open==='true';
+    Array.prototype.forEach.call(chest.querySelectorAll('.drawer'),function(d){
+      d.dataset.open='false'; d.querySelector('.drawer-head').setAttribute('aria-expanded','false');
+    });
+    if(!open){ dr.dataset.open='true'; btn.setAttribute('aria-expanded','true'); }
+  });
+
+  /* ── wind fan in the portolan thumbnail ───────────────── */
+  var fan=document.getElementById('windfan');
+  if(fan){
+    var f='';
+    for(var k=0;k<16;k++){
+      var ang=k*Math.PI/8;
+      f+='M110 85 L'+(110+Math.cos(ang)*260).toFixed(1)+' '+(85+Math.sin(ang)*260).toFixed(1);
+    }
+    fan.innerHTML='<path d="'+f+'"/>';
+  }
+
+  /* ── engraved wave lines in the ocean band ────────────── */
+  var waves=document.getElementById('waves');
+  if(waves){
+    var w='';
+    for(var row=0;row<14;row++){
+      var y=18+row*26, amp=3+((row*7)%5), seg='M-20 '+y;
+      for(var x=-20;x<1240;x+=40){
+        seg+=' q20 '+(((x/40+row)%2)?-amp:amp)+' 40 0';
+      }
+      w+=seg;
+    }
+    waves.innerHTML='<path d="'+w+'"/>';
+    var ocr=document.getElementById('ocRhumb'), o='';
+    for(var j=0;j<16;j++){var aa=j*Math.PI/8; o+='M980 120 L'+(980+Math.cos(aa)*300).toFixed(1)+' '+(120+Math.sin(aa)*300).toFixed(1);}
+    ocr.innerHTML='<path d="'+o+'"/>';
+  }
+
+  /* ── raking light ─────────────────────────────────────── */
+  var lamp=document.getElementById('lampBtn');
+  lamp.addEventListener('click',function(){
+    var on=document.body.classList.toggle('raking');
+    lamp.setAttribute('aria-pressed',String(on));
+    lamp.textContent=on?'Flat light':'Raking light';
+  });
+
+  /* ── spout drift (cheap, pauses off-screen) ───────────── */
+  var spout=document.getElementById('spout'), oceanSec=document.querySelector('.ocean'), t0=0, sraf=null, onScreen=false;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function anim(ts){
+    sraf=null;
+    if(!onScreen||document.hidden||reduce) return;
+    if(!t0) t0=ts;
+    var p=((ts-t0)/2600)%1;
+    spout.setAttribute('transform','translate(0,'+(-4*Math.sin(p*Math.PI*2)).toFixed(2)+') scale(1,'+(1+0.06*Math.sin(p*Math.PI*2)).toFixed(3)+')');
+    sraf=requestAnimationFrame(anim);
+  }
+  if('IntersectionObserver' in window && spout){
+    new IntersectionObserver(function(es){
+      onScreen=es[0].isIntersecting;
+      if(onScreen&&!sraf&&!reduce) sraf=requestAnimationFrame(anim);
+    },{threshold:0}).observe(oceanSec);
+  }
+})();
+</script>
+</body>
+</html>

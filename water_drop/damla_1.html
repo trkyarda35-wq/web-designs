@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>damla. — her şey bir damlayla başlar</title>
+<meta name="description" content="Sayfayı kaydırdıkça büyüyen bir su damlasının denize kavuşma yolculuğu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d2b45;
+    --ink-soft:#3b5a76;
+    --paper:#f4fbff;
+    --drop:#2f89c5;
+    --drop-deep:#1b6ea8;
+    --sea-1:#0a3a5c;
+    --sea-2:#14567f;
+    --sea-3:#2f7fb4;
+    --white:#f2f9ff;
+    --radius:18px;
+    --max:1080px;
+    --font-display:"Fraunces", Georgia, serif;
+    --font-body:"Inter", -apple-system, "Segoe UI", sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    line-height:1.65;
+    background:linear-gradient(180deg,
+      #f4fbff 0%,
+      #e2f3fd 22%,
+      #c2e4f7 42%,
+      #8cc4e6 58%,
+      #4d97c6 72%,
+      #24689a 84%,
+      #113f66 93%,
+      #0a3a5c 100%);
+    overflow-x:hidden;
+  }
+
+  ::selection{ background:rgba(47,137,197,.35); }
+
+  /* ---------- fixed chrome ---------- */
+  .nav{
+    position:fixed; inset:0 0 auto 0;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px clamp(20px, 4vw, 44px);
+    z-index:60;
+    pointer-events:none;
+  }
+  .nav .brand{
+    font-family:var(--font-display);
+    font-weight:600; font-size:1.25rem; letter-spacing:-.01em;
+    color:var(--ink);
+    pointer-events:auto;
+    transition:color .5s ease;
+  }
+  .gauge{
+    display:flex; align-items:center; gap:10px;
+    font-size:.8rem; font-weight:600; letter-spacing:.06em;
+    color:var(--ink-soft);
+    transition:color .5s ease;
+  }
+  .gauge .bar{
+    width:72px; height:5px; border-radius:99px;
+    background:rgba(13,43,69,.15);
+    overflow:hidden;
+    transition:background .5s ease;
+  }
+  .gauge .bar i{
+    display:block; height:100%; width:0%;
+    background:var(--drop);
+    border-radius:99px;
+    transition:width .15s linear;
+  }
+  .nav .brand .dot{ color:var(--drop); }
+  body.on-dark .nav .brand,
+  body.on-dark .gauge{ color:var(--white); }
+  body.on-dark .nav .brand .dot{ color:#8ed0f5; }
+  body.on-dark .gauge .bar{ background:rgba(242,249,255,.25); }
+  body.on-dark .gauge .bar i{ background:#8ed0f5; }
+
+  /* ---------- the hanging drop ---------- */
+  .drop-rig{
+    position:fixed; top:0; left:50%;
+    transform:translateX(-50%);
+    z-index:50;
+    pointer-events:none;
+  }
+  .drop-rig svg{ display:block; overflow:visible; }
+
+  .falling-drop{
+    position:fixed; z-index:55;
+    width:22px; height:30px;
+    pointer-events:none;
+    background:radial-gradient(circle at 35% 30%, #9fd7f5 0%, var(--drop) 45%, var(--drop-deep) 100%);
+    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+    filter:drop-shadow(0 4px 10px rgba(13,43,69,.35));
+  }
+
+  .splash{ position:fixed; z-index:56; pointer-events:none; }
+  .splash .ring{
+    position:absolute; left:0; top:0;
+    border:2px solid rgba(242,249,255,.85);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+  }
+  .splash .bead{
+    position:absolute; left:0; top:0;
+    width:7px; height:9px;
+    background:#bfe4f8;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform:translate(-50%,-50%);
+  }
+
+  /* ---------- layout ---------- */
+  section{
+    position:relative;
+    padding:0 clamp(20px, 5vw, 48px);
+  }
+  .wrap{ max-width:var(--max); margin:0 auto; }
+
+  .eyebrow{
+    display:inline-block;
+    font-size:.78rem; font-weight:600;
+    letter-spacing:.22em; text-transform:uppercase;
+    color:var(--drop-deep);
+    margin-bottom:18px;
+  }
+  h1,h2{
+    font-family:var(--font-display);
+    font-weight:600; letter-spacing:-.02em;
+    line-height:1.12;
+    text-wrap:balance;
+  }
+  h1{ font-size:clamp(2.6rem, 6.5vw, 4.6rem); }
+  h2{ font-size:clamp(1.9rem, 4vw, 3rem); margin-bottom:20px; }
+  .lead{
+    font-size:clamp(1.05rem, 1.6vw, 1.25rem);
+    color:var(--ink-soft);
+    max-width:38em;
+  }
+
+  /* reveal on scroll */
+  .reveal{
+    opacity:0; transform:translateY(28px);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.visible{ opacity:1; transform:none; }
+  .reveal.d1{ transition-delay:.1s } .reveal.d2{ transition-delay:.2s } .reveal.d3{ transition-delay:.3s }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    text-align:center;
+    padding-top:150px; padding-bottom:80px;
+  }
+  .hero .lead{ margin:26px auto 0; }
+  .scroll-cue{
+    position:absolute; bottom:34px; left:50%;
+    transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-size:.75rem; font-weight:600; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  .scroll-cue .line{
+    width:1.5px; height:44px;
+    background:linear-gradient(var(--ink-soft), transparent);
+    animation:cue 1.8s ease-in-out infinite;
+    transform-origin:top;
+  }
+  @keyframes cue{
+    0%{ transform:scaleY(0); opacity:0 }
+    40%{ transform:scaleY(1); opacity:1 }
+    100%{ transform:scaleY(1) translateY(10px); opacity:0 }
+  }
+
+  /* ---------- cards ---------- */
+  .secrets{ padding-top:14vh; padding-bottom:16vh; }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+    gap:22px;
+    margin-top:48px;
+  }
+  .card{
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:var(--radius);
+    padding:30px 26px;
+    box-shadow:0 18px 40px -22px rgba(13,43,69,.25);
+    transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
+  }
+  .card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 26px 50px -20px rgba(13,43,69,.35);
+  }
+  .card .icon{
+    width:46px; height:46px;
+    display:grid; place-items:center;
+    border-radius:14px;
+    background:linear-gradient(135deg, #d7eefb, #a9d6f0);
+    margin-bottom:18px;
+  }
+  .card h3{
+    font-family:var(--font-display);
+    font-size:1.25rem; font-weight:600;
+    margin-bottom:10px;
+  }
+  .card p{ color:var(--ink-soft); font-size:.95rem; }
+
+  /* ---------- journey timeline ---------- */
+  .journey{ padding-top:10vh; padding-bottom:16vh; }
+  .journey h2, .journey .lead{ color:var(--ink); }
+  .timeline{
+    margin-top:56px;
+    position:relative;
+    padding-left:34px;
+  }
+  .timeline::before{
+    content:"";
+    position:absolute; left:8px; top:6px; bottom:6px;
+    width:2px;
+    background:linear-gradient(rgba(13,43,69,.25), rgba(242,249,255,.5));
+    border-radius:2px;
+  }
+  .step{ position:relative; padding-bottom:52px; max-width:34em; }
+  .step:last-child{ padding-bottom:0; }
+  .step::before{
+    content:"";
+    position:absolute; left:-34px; top:6px;
+    width:18px; height:18px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #bfe4f8, var(--drop-deep));
+    box-shadow:0 0 0 5px rgba(255,255,255,.35);
+  }
+  .step h3{
+    font-family:var(--font-display);
+    font-size:1.35rem; font-weight:600;
+    margin-bottom:8px;
+  }
+  .step p{ color:var(--ink-soft); }
+  .journey.dim h2{ color:var(--white); }
+  .journey.dim .lead, .journey.dim .step p{ color:rgba(242,249,255,.82); }
+  .journey.dim .step h3{ color:var(--white); }
+
+  /* ---------- quote ---------- */
+  .quote{
+    min-height:64vh;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+  }
+  .quote blockquote{
+    font-family:var(--font-display);
+    font-size:clamp(1.7rem, 4vw, 3rem);
+    font-weight:400; font-style:italic;
+    color:var(--white);
+    max-width:20em;
+    text-wrap:balance;
+    line-height:1.3;
+  }
+  .quote cite{
+    display:block;
+    margin-top:22px;
+    font-family:var(--font-body);
+    font-style:normal;
+    font-size:.85rem; font-weight:600;
+    letter-spacing:.2em; text-transform:uppercase;
+    color:rgba(242,249,255,.65);
+  }
+
+  /* ---------- ocean finale ---------- */
+  .ocean{
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    justify-content:flex-start; align-items:center;
+    text-align:center;
+    padding-top:16vh;
+    overflow:hidden;
+  }
+  .ocean h2{ color:var(--white); }
+  .ocean .lead{ color:rgba(242,249,255,.8); margin:14px auto 0; }
+
+  .sea{
+    position:absolute; left:0; right:0; bottom:0;
+    height:38vh; min-height:240px;
+    pointer-events:none;
+  }
+  .sea .wave{
+    position:absolute; left:0; bottom:0;
+    width:200%; height:100%;
+  }
+  .sea .wave svg{
+    display:block; width:100%; height:100%;
+  }
+  .wave.w1{ animation:drift 13s linear infinite; opacity:.5; }
+  .wave.w2{ animation:drift 9s linear infinite reverse; opacity:.7; }
+  .wave.w3{ animation:drift 7s linear infinite; }
+  @keyframes drift{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(-50%); }
+  }
+  .sea.pulse .wave{ animation-play-state:running; }
+  .sea.pulse{ animation:seaPulse .9s cubic-bezier(.2,.7,.3,1); transform-origin:bottom; }
+  @keyframes seaPulse{
+    0%{ transform:scaleY(1); }
+    30%{ transform:scaleY(1.035); }
+    60%{ transform:scaleY(.99); }
+    100%{ transform:scaleY(1); }
+  }
+
+  .ocean .foot{
+    position:absolute; bottom:26px; left:0; right:0;
+    z-index:5;
+    font-size:.8rem; letter-spacing:.08em;
+    color:rgba(242,249,255,.55);
+  }
+  .ocean .foot b{ font-family:var(--font-display); font-weight:600; color:rgba(242,249,255,.8); }
+
+  .merge-msg{
+    margin-top:30px;
+    font-size:.85rem; font-weight:600;
+    letter-spacing:.2em; text-transform:uppercase;
+    color:rgba(242,249,255,.0);
+    transition:color 1s ease .4s;
+  }
+  body.merged .merge-msg{ color:rgba(242,249,255,.75); }
+
+  @media (max-width:640px){
+    .timeline{ padding-left:30px; }
+    .gauge .bar{ width:52px; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .scroll-cue .line, .wave{ animation:none !important; }
+    .reveal{ transition:opacity .4s ease; transform:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- fixed chrome -->
+  <header class="nav" aria-hidden="false">
+    <div class="brand">damla<span class="dot">.</span></div>
+    <div class="gauge" aria-live="off">
+      <span id="gaugeLabel">%0</span>
+      <span class="bar"><i id="gaugeFill"></i></span>
+    </div>
+  </header>
+
+  <!-- hanging drop rig -->
+  <div class="drop-rig" aria-hidden="true">
+    <svg id="dropSvg" width="140" height="160" viewBox="0 0 140 160">
+      <defs>
+        <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/>
+          <feColorMatrix in="blur" mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" result="goo"/>
+        </filter>
+        <linearGradient id="dropGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5aa8d8"/>
+          <stop offset="1" stop-color="#1b6ea8"/>
+        </linearGradient>
+      </defs>
+      <g filter="url(#goo)" fill="url(#dropGrad)">
+        <ellipse id="mount" cx="70" cy="-5" rx="32" ry="14"/>
+        <circle id="neck" cx="70" cy="6" r="6"/>
+        <circle id="bead" cx="70" cy="10" r="7"/>
+      </g>
+      <ellipse id="shine" cx="66" cy="8" rx="2.6" ry="3.4" fill="rgba(255,255,255,.75)"/>
+    </svg>
+  </div>
+
+  <!-- hero -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow reveal">kaydır ve izle</span>
+      <h1 class="reveal d1">Her şey bir damlayla<br>başlar.</h1>
+      <p class="lead reveal d2">Yukarıdaki damlaya göz kulak ol. Sayfayı aşağı kaydırdıkça
+      büyüyecek, ağırlaşacak ve damlamaya hazırlanacak. Sayfanın en altında ise onu
+      bekleyen bir deniz var.</p>
+    </div>
+    <div class="scroll-cue" aria-hidden="true">
+      <span>kaydır</span>
+      <span class="line"></span>
+    </div>
+  </section>
+
+  <!-- secrets -->
+  <section class="secrets">
+    <div class="wrap">
+      <span class="eyebrow reveal">damlanın sırrı</span>
+      <h2 class="reveal d1">Küçük ama kararlı</h2>
+      <p class="lead reveal d2">Tek bir damla önemsiz görünebilir. Oysa taşı delen,
+      vadileri oyan ve okyanusları dolduran hep aynı sabırlı damladır.</p>
+      <div class="cards">
+        <article class="card reveal d1">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b6ea8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.7 6 11a6 6 0 0 1-12 0c0-3.3 2.5-6.5 6-11z"/></svg>
+          </div>
+          <h3>Yüzey gerilimi</h3>
+          <p>Damlayı bir arada tutan görünmez bir zar vardır. Dağılmadan, bütünlüğünü
+          koruyarak düşeceği anı bekler.</p>
+        </article>
+        <article class="card reveal d2">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b6ea8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+          </div>
+          <h3>Saflık</h3>
+          <p>İçinde bir bulutun serinliğini, bir dağın karını ve güneşin buharını taşır.
+          Yolculuğunun her durağından bir iz alır.</p>
+        </article>
+        <article class="card reveal d3">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b6ea8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0-9-9"/><path d="M3 12h4l2-3 3 6 2-3h4"/></svg>
+          </div>
+          <h3>Sabır</h3>
+          <p>Acele etmez. Yeterince olgunlaşmadan dalından kopmaz; zamanı geldiğinde ise
+          hiçbir şey onu tutamaz.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- journey -->
+  <section class="journey" id="journey">
+    <div class="wrap">
+      <span class="eyebrow reveal">yolculuk</span>
+      <h2 class="reveal d1">Buluttan denize</h2>
+      <p class="lead reveal d2">Bir damlanın hikâyesi gökyüzünde başlar, toprağın
+      damarlarında olgunlaşır ve her zaman aynı yere çıkar: denize.</p>
+      <div class="timeline">
+        <div class="step reveal">
+          <h3>Bulut</h3>
+          <p>Milyonlarca buhar zerresi soğuk gökyüzünde birbirine tutunur.
+          Damla, henüz bir ihtimaldir.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Yağmur</h3>
+          <p>Ağırlaşan bulut daha fazla taşıyamaz. Damla ilk kez düşmeyi öğrenir
+          ve toprakla tanışır.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Dere</h3>
+          <p>Binlerce kardeşiyle buluşur, taşların arasından yol bulur.
+          Artık tek başına değildir.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Nehir</h3>
+          <p>Güçlenir, derinleşir, şehirlerin ve ovaların yanından geçer.
+          Uzaktan gelen tuzlu rüzgârı duyar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- quote -->
+  <section class="quote">
+    <blockquote class="reveal">
+      “Damlaya damlaya göl olur.”
+      <cite>Türk atasözü</cite>
+    </blockquote>
+  </section>
+
+  <!-- ocean finale -->
+  <section class="ocean" id="ocean">
+    <div class="wrap" style="position:relative; z-index:5">
+      <span class="eyebrow reveal" style="color:#8ed0f5">son durak</span>
+      <h2 class="reveal d1">Ve damla denize kavuşur</h2>
+      <p class="lead reveal d2">Buraya kadar geldiysen damla da hazır demektir.
+      Bir an sonra bıraktığı yerden düşecek ve aşağıdaki suya karışacak —
+      artık o, denizin kendisi.</p>
+      <p class="merge-msg">damla denize karıştı</p>
+    </div>
+
+    <div class="sea" id="sea" aria-hidden="true">
+      <div class="wave w1">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none">
+          <path fill="#2f7fb4" d="M0,96 C240,160 480,32 720,96 C960,160 1200,32 1440,96 C1680,160 1920,32 2160,96 C2400,160 2640,32 2880,96 L2880,320 L0,320 Z"/>
+        </svg>
+      </div>
+      <div class="wave w2">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none">
+          <path fill="#14567f" d="M0,128 C240,64 480,192 720,128 C960,64 1200,192 1440,128 C1680,64 1920,192 2160,128 C2400,64 2640,192 2880,128 L2880,320 L0,320 Z"/>
+        </svg>
+      </div>
+      <div class="wave w3">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none">
+          <path fill="#0a3a5c" d="M0,160 C240,224 480,96 720,160 C960,224 1200,96 1440,160 C1680,224 1920,96 2160,160 C2400,224 2640,96 2880,160 L2880,320 L0,320 Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="foot"><b>damla.</b> &nbsp;·&nbsp; her damla değerlidir</div>
+  </section>
+
+<script>
+(function(){
+  "use strict";
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const bead   = document.getElementById("bead");
+  const neck   = document.getElementById("neck");
+  const shine  = document.getElementById("shine");
+  const svg    = document.getElementById("dropSvg");
+  const gaugeF = document.getElementById("gaugeFill");
+  const gaugeL = document.getElementById("gaugeLabel");
+  const sea    = document.getElementById("sea");
+
+  let state = "hanging";          // hanging | falling | merged
+  let progress = 0;               // 0..1 scroll progress
+  let swayT = 0;
+
+  function scrollProgress(){
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  }
+
+  /* ---------- hanging drop geometry ---------- */
+  function renderDrop(){
+    const p = progress;
+    // grows and sinks: cy 8 -> 34, r 7 -> 17
+    const r  = 7 + p * 10;
+    const cy = 8 + p * 26;
+    const sway = reduceMotion ? 0 : Math.sin(swayT / 700) * (0.6 + p * 1.6);
+    const cx = 70 + sway;
+
+    bead.setAttribute("r", r.toFixed(2));
+    bead.setAttribute("cy", cy.toFixed(2));
+    bead.setAttribute("cx", cx.toFixed(2));
+
+    // connecting neck: sits between mount and bead, thins as the drop ripens
+    const rN  = Math.max(2.6, 6.5 - p * 3.6);
+    neck.setAttribute("r", rN.toFixed(2));
+    neck.setAttribute("cy", (cy * 0.45 + 1.5).toFixed(2));
+    neck.setAttribute("cx", (70 + sway * 0.4).toFixed(2));
+
+    shine.setAttribute("cx", (cx - r * 0.38).toFixed(2));
+    shine.setAttribute("cy", (cy - r * 0.30).toFixed(2));
+    shine.setAttribute("rx", (r * 0.22).toFixed(2));
+    shine.setAttribute("ry", (r * 0.30).toFixed(2));
+  }
+
+  /* ---------- gauge + dark chrome ---------- */
+  function renderChrome(){
+    const pct = Math.round(progress * 100);
+    gaugeF.style.width = pct + "%";
+    gaugeL.textContent = state === "merged" ? "denize karıştı" : "%" + pct;
+    document.body.classList.toggle("on-dark", progress > 0.62);
+  }
+
+  /* ---------- release / fall / splash ---------- */
+  function release(){
+    state = "falling";
+    const beadRect = bead.getBoundingClientRect();
+    const startX = beadRect.left + beadRect.width / 2;
+    const startY = beadRect.top + beadRect.height / 2;
+
+    svg.style.visibility = "hidden";
+
+    const seaRect = sea.getBoundingClientRect();
+    // visual waterline sits a bit below the top of the sea block
+    const waterY = seaRect.top + seaRect.height * 0.42;
+
+    const drop = document.createElement("div");
+    drop.className = "falling-drop";
+    drop.style.left = (startX - 11) + "px";
+    drop.style.top  = (startY - 15) + "px";
+    document.body.appendChild(drop);
+
+    const dist = Math.max(60, waterY - startY);
+    const dur  = reduceMotion ? 300 : Math.min(950, 380 + dist * 0.7);
+
+    const anim = drop.animate([
+      { transform: "translateY(0) scaleY(1)" },
+      { transform: "translateY(" + (dist * 0.85) + "px) scaleY(1.25)", offset: 0.85 },
+      { transform: "translateY(" + dist + "px) scaleY(.55) scaleX(1.5)", opacity: .9 }
+    ], { duration: dur, easing: "cubic-bezier(.45, 0, 1, .6)", fill: "forwards" });
+
+    anim.onfinish = function(){
+      drop.remove();
+      splash(startX, waterY);
+      state = "merged";
+      document.body.classList.add("merged");
+      renderChrome();
+      if (!reduceMotion){
+        sea.classList.remove("pulse");
+        void sea.offsetWidth;
+        sea.classList.add("pulse");
+      }
+    };
+  }
+
+  function splash(x, y){
+    const s = document.createElement("div");
+    s.className = "splash";
+    s.style.left = x + "px";
+    s.style.top  = y + "px";
+    document.body.appendChild(s);
+
+    // expanding rings
+    for (let i = 0; i < 2; i++){
+      const ring = document.createElement("span");
+      ring.className = "ring";
+      s.appendChild(ring);
+      ring.animate([
+        { width:"6px",  height:"3px",  opacity:.9 },
+        { width:(110 + i*70)+"px", height:(30 + i*16)+"px", opacity:0 }
+      ], { duration: 900 + i*250, delay: i*120, easing:"cubic-bezier(.2,.7,.3,1)", fill:"forwards" });
+    }
+    // beads jumping out
+    if (!reduceMotion){
+      for (let i = 0; i < 6; i++){
+        const b = document.createElement("span");
+        b.className = "bead";
+        s.appendChild(b);
+        const ang = (-90 + (i - 2.5) * 26) * Math.PI / 180;
+        const v   = 46 + (i % 3) * 22;
+        const dx  = Math.cos(ang) * v;
+        const dy  = Math.sin(ang) * v;
+        b.animate([
+          { transform:"translate(-50%,-50%) translate(0,0) scale(1)", opacity:1 },
+          { transform:"translate(-50%,-50%) translate(" + dx + "px," + (dy) + "px) scale(.9)", opacity:1, offset:.55 },
+          { transform:"translate(-50%,-50%) translate(" + (dx*1.3) + "px," + (-dy*0.2 + 30) + "px) scale(.4)", opacity:0 }
+        ], { duration: 750, easing:"cubic-bezier(.3,.4,.6,1)", fill:"forwards" });
+      }
+    }
+    setTimeout(function(){ s.remove(); }, 1400);
+  }
+
+  function reset(){
+    state = "hanging";
+    svg.style.visibility = "visible";
+    document.body.classList.remove("merged");
+  }
+
+  /* ---------- main loop ---------- */
+  function onScroll(){
+    progress = scrollProgress();
+    if (state === "hanging" && progress >= 0.985) release();
+    else if (state === "merged" && progress < 0.88) reset();
+    renderChrome();
+  }
+  window.addEventListener("scroll", onScroll, { passive:true });
+  window.addEventListener("resize", onScroll);
+
+  function tick(t){
+    swayT = t;
+    if (state === "hanging") renderDrop();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  onScroll();
+  renderDrop();
+
+  /* ---------- reveal on scroll ---------- */
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting){
+        e.target.classList.add("visible");
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.18 });
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

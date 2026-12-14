@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pack Sheet — NORDWAND EXPEDITIONS</title>
+<meta name="description" content="Equipment lists for rock, mixed alpine, ice and high-altitude expeditions on the Vasser massif, with live pack weight, category breakdown and load warnings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slate:#2b3138; --slate-2:#20252b; --slate-3:#161a1f; --slate-4:#39424b;
+  --ice:#eef2f4; --ice-2:#c4cfd6; --ice-3:#8b98a3;
+  --orange:#ff6a1f; --orange-dim:#c14e13;
+  --green:#7fc4a8; --amber:#ffd166; --red:#ff4d4d;
+  --line:rgba(196,207,214,.18);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,Segoe UI,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--slate); color:var(--ice); font-family:var(--body); font-size:16px; line-height:1.6; overflow-x:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='220'%3E%3Cg fill='none' stroke='%23c4cfd6' stroke-width='.7' opacity='.06'%3E%3Cpath d='M-10 30 C 70 6, 150 60, 240 24 S 360 52, 360 52'/%3E%3Cpath d='M-10 66 C 70 42, 150 96, 240 60 S 360 88, 360 88'/%3E%3Cpath d='M-10 102 C 70 78, 150 132, 240 96 S 360 124, 360 124'/%3E%3Cpath d='M-10 138 C 70 114, 150 168, 240 132 S 360 160, 360 160'/%3E%3Cpath d='M-10 174 C 70 150, 150 204, 240 168 S 360 196, 360 196'/%3E%3C/g%3E%3C/svg%3E");}
+a{color:var(--orange)}
+h1,h2,h3,h4{font-family:var(--cond); font-weight:600; margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--orange); outline-offset:2px}
+.wrap{max-width:1480px; margin:0 auto; padding:0 24px}
+
+/* ---------- margin rail ---------- */
+.rail{position:fixed; top:0; bottom:0; width:52px; z-index:5; pointer-events:none; font-family:var(--mono); font-size:9.5px;
+  color:var(--ice-3); letter-spacing:.14em; display:none}
+@media(min-width:1620px){.rail{display:block}}
+.rail.l{left:0; border-right:1px solid var(--line)}
+.rail.r{right:0; border-left:1px solid var(--line)}
+.rail .stack{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-90deg); white-space:nowrap}
+.rail i{position:absolute; left:0; width:9px; height:1px; background:var(--line)}
+.rail.r i{left:auto; right:0}
+
+/* ---------- header ---------- */
+header.site{position:sticky; top:0; z-index:40; background:rgba(32,37,43,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line)}
+.bar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 24px; max-width:1480px; margin:0 auto}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ice)}
+.brand .bn{font-family:var(--cond); font-size:19px; font-weight:700; letter-spacing:.18em; line-height:1}
+.brand .bs{font-family:var(--mono); font-size:9px; color:var(--ice-3); letter-spacing:.24em; display:block; margin-top:3px}
+nav.main ul{display:flex; list-style:none; margin:0; padding:0; gap:2px; flex-wrap:wrap}
+nav.main a{display:flex; align-items:baseline; gap:6px; text-decoration:none; color:var(--ice-2); padding:8px 12px; font-family:var(--cond); font-size:15px; letter-spacing:.14em; text-transform:uppercase; border-bottom:2px solid transparent}
+nav.main a .ix{font-family:var(--mono); font-size:9px; color:var(--ice-3)}
+nav.main a:hover{color:var(--ice); background:rgba(196,207,214,.06)}
+nav.main a[aria-current="page"]{color:var(--orange); border-bottom-color:var(--orange)}
+nav.main a[aria-current="page"] .ix{color:var(--orange-dim)}
+
+.pagehead{padding:32px 0 20px; border-bottom:1px solid var(--line)}
+.pagehead .no{font-family:var(--mono); font-size:10px; letter-spacing:.34em; color:var(--orange)}
+.pagehead h1{font-size:clamp(30px,5.4vw,58px); text-transform:uppercase; line-height:1; margin:10px 0 8px}
+.pagehead p{margin:0; color:var(--ice-3); max-width:66ch; font-size:15px}
+
+/* ---------- three column ledger ---------- */
+.ledger{display:grid; grid-template-columns:270px minmax(0,1fr) 330px; gap:0; align-items:start; border-bottom:1px solid var(--line)}
+.ledger>.col{min-width:0}
+@media(max-width:1240px){.ledger{grid-template-columns:250px minmax(0,1fr)}}
+@media(max-width:900px){.ledger{grid-template-columns:1fr}}
+.col{padding:22px 22px 34px}
+.ctrl{border-right:1px solid var(--line); position:sticky; top:60px; max-height:calc(100vh - 60px); overflow-y:auto}
+.sumcol{border-left:1px solid var(--line); position:sticky; top:60px; max-height:calc(100vh - 60px); overflow-y:auto}
+@media(max-width:1240px){.sumcol{grid-column:1 / -1; border-left:0; border-top:1px solid var(--line); position:static; max-height:none}}
+@media(max-width:900px){.ctrl{border-right:0; border-bottom:1px solid var(--line); position:static; max-height:none}}
+.blk{margin-bottom:26px}
+.blk > .k{font-family:var(--mono); font-size:9px; letter-spacing:.26em; color:var(--ice-3); display:block; margin-bottom:10px;
+  border-bottom:1px dashed var(--line); padding-bottom:6px}
+
+/* expedition type picker */
+.typebtn{display:block; width:100%; text-align:left; background:transparent; border:1px solid var(--line); color:var(--ice-2);
+  padding:10px 12px; margin-bottom:6px; cursor:pointer; position:relative}
+.typebtn strong{display:block; font-family:var(--cond); font-size:17px; letter-spacing:.1em; text-transform:uppercase; color:var(--ice); font-weight:600; line-height:1.1}
+.typebtn span{font-family:var(--mono); font-size:9.5px; letter-spacing:.13em; color:var(--ice-3); display:block; margin-top:4px}
+.typebtn:hover{border-color:var(--ice-3); background:rgba(196,207,214,.05)}
+.typebtn[aria-pressed="true"]{border-color:var(--orange); background:rgba(255,106,31,.1)}
+.typebtn[aria-pressed="true"] strong{color:var(--orange)}
+.typebtn[aria-pressed="true"]::before{content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:3px; background:var(--orange)}
+
+/* toggles */
+.seg{display:flex; border:1px solid var(--line)}
+.seg button{flex:1; background:transparent; border:0; color:var(--ice-3); padding:9px 4px; cursor:pointer;
+  font-family:var(--mono); font-size:10px; letter-spacing:.16em}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--orange); color:#160b04}
+.seg button:hover:not([aria-pressed="true"]){color:var(--ice); background:rgba(196,207,214,.06)}
+
+.presetbtn{display:block; width:100%; text-align:left; background:transparent; border:1px dashed var(--line); color:var(--ice-2);
+  padding:9px 11px; margin-bottom:6px; cursor:pointer}
+.presetbtn b{display:block; font-family:var(--cond); font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--ice); font-weight:600}
+.presetbtn em{font-style:normal; font-family:var(--body); font-size:12.5px; color:var(--ice-3); display:block; line-height:1.35; margin-top:3px}
+.presetbtn:hover{border-color:var(--orange); border-style:solid; background:rgba(255,106,31,.07)}
+.presetbtn.busy{opacity:.5; pointer-events:none}
+
+.searchrow{display:flex; border:1px solid var(--line); align-items:center; padding:0 10px; background:var(--slate-3)}
+.searchrow input{flex:1; background:transparent; border:0; color:var(--ice); font-family:var(--mono); font-size:12px; padding:9px 6px; min-width:0}
+.searchrow input::placeholder{color:var(--ice-3); letter-spacing:.1em}
+.searchrow input:focus{outline:none}
+.searchrow:focus-within{border-color:var(--orange)}
+
+/* ---------- the sheet ---------- */
+.catblk{border-bottom:1px solid var(--line); margin-bottom:18px}
+.cathead{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; width:100%; background:transparent; border:0; border-left:3px solid var(--orange);
+  color:inherit; text-align:left; padding:6px 0 8px 12px; cursor:pointer}
+.cathead h3{font-size:22px; text-transform:uppercase; letter-spacing:.05em; line-height:1}
+.cathead .cd{font-family:var(--body); font-size:13px; color:var(--ice-3); flex:1; min-width:0}
+.cathead .cn{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--ice-2); white-space:nowrap}
+.cathead .caret{font-family:var(--mono); font-size:10px; color:var(--orange)}
+.catbody{padding:4px 0 14px}
+.catblk.closed .catbody{display:none}
+
+.row{display:grid; grid-template-columns:30px minmax(0,1fr) 84px 66px; gap:0 10px; align-items:baseline;
+  padding:7px 0 7px 2px; border-bottom:1px dotted rgba(196,207,214,.14); position:relative}
+.row .tick{grid-row:1 / span 2; align-self:center; background:transparent; border:0; padding:0; cursor:pointer; width:26px; height:26px; display:block}
+.row .tick svg{display:block}
+.row .bx{fill:none; stroke:var(--ice-3); stroke-width:1.4}
+.row .ck{fill:none; stroke:var(--orange); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:26; stroke-dashoffset:26; transition:stroke-dashoffset .28s cubic-bezier(.2,.8,.3,1)}
+.row.on .ck{stroke-dashoffset:0}
+.row.on .bx{stroke:var(--orange)}
+.row .nm{font-family:var(--cond); font-size:18px; letter-spacing:.02em; line-height:1.2; color:var(--ice-3)}
+.row.on .nm{color:var(--ice)}
+.row .g{font-family:var(--mono); font-size:12.5px; color:var(--ice-3); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.row.on .g{color:var(--ice-2)}
+.row .fl{font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; text-align:right; color:var(--ice-3)}
+.row .fl.req{color:var(--orange)}
+.row .note{grid-column:2 / -1; font-size:13px; color:var(--ice-3); line-height:1.4; margin-top:1px; opacity:.75}
+.row:hover{background:rgba(196,207,214,.045)}
+.row:hover .note{opacity:1}
+.row.locked{animation:shake .42s}
+@keyframes shake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(4px)}50%{transform:translateX(-4px)}}
+.row.flash::after{content:""; position:absolute; inset:0; background:rgba(255,106,31,.28); animation:fade .5s forwards; pointer-events:none}
+@keyframes fade{to{opacity:0}}
+.row.hide{display:none}
+.nomatch{padding:26px; border:1px dashed var(--line); text-align:center; font-family:var(--mono); font-size:11.5px;
+  letter-spacing:.16em; color:var(--ice-3)}
+
+/* ---------- summary column ---------- */
+.total{border:1px solid var(--line); background:var(--slate-3); padding:16px}
+.total .lbl{font-family:var(--mono); font-size:9px; letter-spacing:.26em; color:var(--ice-3)}
+.total .kg{font-family:var(--cond); font-size:clamp(42px,6vw,60px); font-weight:700; line-height:.95; letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums; color:var(--orange); margin-top:4px}
+.total .kg small{font-size:.36em; color:var(--ice-3); letter-spacing:.1em; font-weight:500}
+.total .grams{font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--ice-2); margin-top:2px}
+.loadwrap{margin-top:14px}
+.loadbar{height:14px; background:var(--slate-2); border:1px solid var(--line); position:relative; overflow:hidden}
+.loadfill{position:absolute; inset:0 auto 0 0; width:0; background:linear-gradient(90deg,var(--orange-dim),var(--orange));
+  transition:width .55s cubic-bezier(.2,.8,.3,1), background .3s}
+.loadbar.warn .loadfill{background:linear-gradient(90deg,#b8860b,var(--amber))}
+.loadbar.over .loadfill{background:linear-gradient(90deg,#8c1f1f,var(--red))}
+.limitmark{position:absolute; top:-4px; bottom:-4px; width:0; border-left:1px dashed var(--ice-2); opacity:.85}
+.loadmeta{display:flex; justify-content:space-between; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em;
+  color:var(--ice-3); margin-top:6px}
+.warnbox{margin-top:14px; border-left:2px solid var(--red); background:rgba(255,77,77,.09); padding:10px 12px; display:none}
+.warnbox.show{display:block}
+.warnbox .k{font-family:var(--mono); font-size:9px; letter-spacing:.22em; color:var(--red); display:block; margin-bottom:4px}
+.warnbox p{margin:0; font-size:13.5px; color:var(--ice-2); line-height:1.45}
+.warnbox.mild{border-left-color:var(--amber); background:rgba(255,209,102,.09)}
+.warnbox.mild .k{color:var(--amber)}
+
+.chart{margin-top:22px; border:1px solid var(--line); background:var(--slate-3); padding:14px}
+.chart .k{font-family:var(--mono); font-size:9px; letter-spacing:.24em; color:var(--ice-3); display:block; margin-bottom:12px}
+.cbar{margin-bottom:11px}
+.cbar .cl{display:flex; justify-content:space-between; font-family:var(--mono); font-size:9.5px; letter-spacing:.13em; color:var(--ice-3); margin-bottom:3px}
+.cbar .cl b{color:var(--ice-2); font-weight:500}
+.cbar .tr{height:9px; background:var(--slate-2); border:1px solid var(--line); position:relative; overflow:hidden}
+.cbar .fi{position:absolute; inset:0 auto 0 0; width:0; transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.cbar .fi.c-prot{background:var(--orange)}
+.cbar .fi.c-insu{background:#8fb4ff}
+.cbar .fi.c-bivo{background:var(--green)}
+.cbar .fi.c-tech{background:var(--amber)}
+.cbar .fi.c-safe{background:var(--red)}
+.cbar .fi.c-cons{background:#c4cfd6}
+
+.guidenote{margin-top:22px; border:1px solid var(--line); border-left:2px solid var(--orange); padding:12px 14px; background:var(--slate-2)}
+.guidenote .k{font-family:var(--mono); font-size:9px; letter-spacing:.22em; color:var(--orange); display:block; margin-bottom:6px}
+.guidenote p{margin:0; font-size:13.5px; color:var(--ice-2); line-height:1.45}
+.counts{margin-top:18px; display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+.counts div{background:var(--slate-3); padding:10px 8px; text-align:center}
+.counts b{display:block; font-family:var(--cond); font-size:24px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums}
+.counts span{font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; color:var(--ice-3); display:block; margin-top:5px}
+
+footer.site{padding:44px 0 60px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--ice-3)}
+footer.site .cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:28px}
+footer.site b{color:var(--ice-2); font-weight:500; display:block; margin-bottom:8px; letter-spacing:.24em; font-size:9.5px}
+footer.site a{color:var(--ice-2); text-decoration:none} footer.site a:hover{color:var(--orange)}
+
+/* ---------- printed checklist view ---------- */
+.printhead{display:none}
+.exitprint{display:none}
+body.pv{background:#f4f2ed; color:#15181c; background-image:none}
+body.pv header.site,body.pv footer.site,body.pv .rail,body.pv .ctrl,body.pv .sumcol,body.pv .pagehead{display:none}
+body.pv .ledger{grid-template-columns:1fr; border-bottom:0}
+body.pv .col{padding:0}
+body.pv .printhead{display:block; border-bottom:2px solid #15181c; padding:0 0 12px; margin:26px 0 20px}
+body.pv .printhead .ph1{display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap}
+body.pv .printhead h2{font-family:var(--cond); font-size:34px; text-transform:uppercase; letter-spacing:.04em; line-height:1}
+body.pv .printhead .pmeta{font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:#3d454e; text-align:right}
+body.pv .printhead .pstrip{display:flex; gap:24px; flex-wrap:wrap; font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; margin-top:12px; color:#15181c}
+body.pv .printhead .pstrip b{font-weight:600}
+body.pv .sheet{columns:2; column-gap:34px}
+@media(max-width:760px){body.pv .sheet{columns:1}}
+body.pv .catblk{break-inside:avoid; border-bottom:1px solid #b8b3a8; margin-bottom:14px}
+body.pv .cathead{border-left-color:#15181c; cursor:default; pointer-events:none}
+body.pv .cathead h3{font-size:16px}
+body.pv .cathead .cd{display:none}
+body.pv .cathead .caret{display:none}
+body.pv .cathead .cn{color:#3d454e}
+body.pv .catbody{display:block}
+body.pv .row{grid-template-columns:24px minmax(0,1fr) 66px 52px; border-bottom:1px dotted #b8b3a8; padding:4px 0}
+body.pv .row:not(.on){display:none}
+body.pv .row .bx{stroke:#15181c}
+body.pv .row .ck{stroke-dashoffset:26}
+body.pv .row .nm{color:#15181c; font-size:15px}
+body.pv .row .g,body.pv .row .fl{color:#3d454e}
+body.pv .row .note{display:none}
+body.pv .row:hover{background:transparent}
+body.pv .catblk.empty{display:none}
+body.pv .exitprint{display:inline-flex; position:fixed; right:18px; bottom:18px; z-index:60; background:#15181c; color:#f4f2ed;
+  border:0; padding:11px 16px; font-family:var(--mono); font-size:10.5px; letter-spacing:.18em; cursor:pointer}
+body.pv .signline{display:block; margin:26px 0 40px; border-top:1px solid #15181c; padding-top:10px;
+  font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:#3d454e; break-inside:avoid}
+.signline{display:none}
+@media print{
+  body.pv .exitprint{display:none}
+  body.pv{background:#fff}
+}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="rail l" aria-hidden="true"><div id="tl"></div><div class="stack">PACK SHEET 03 · MASS IN GRAMS · SCALE ±5 G</div></div>
+<div class="rail r" aria-hidden="true"><div id="tr"></div><div class="stack">VASSERHÜTTE STORE 2 940 M · REVISION 14, SEPT 2026</div></div>
+
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M2 26L15 4l13 22z" fill="none" stroke="#ff6a1f" stroke-width="1.6"/>
+        <path d="M8 18l7-11 7 11z" fill="#ff6a1f" opacity=".28"/>
+        <path d="M2 26h26" stroke="#eef2f4" stroke-width="1"/>
+      </svg>
+      <span><span class="bn">NORDWAND</span><span class="bs">EXPEDITIONS · EST. 1961</span></span>
+    </a>
+    <nav class="main" aria-label="Primary"><ul>
+      <li><a href="index.html"><span class="ix">01</span>Massif</a></li>
+      <li><a href="routes.html"><span class="ix">02</span>Routes</a></li>
+      <li><a href="gear.html" aria-current="page"><span class="ix">03</span>Gear</a></li>
+      <li><a href="conditions.html"><span class="ix">04</span>Conditions</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="pagehead">
+    <span class="no">03 / PACK SHEET · WEIGHED AT THE HUT STORE</span>
+    <h1>Everything, in grams</h1>
+    <p>Four lists, one scale. Pick the expedition, tick what goes in the sack, and watch the total. Weights are the
+       actual ones off the hut scale — not the catalogue numbers. Required items are required because a guide argued
+       for them at a February meeting and won; you can try to untick them, but you will be told why.</p>
+  </div>
+</div>
+
+<div class="ledger">
+  <!-- ============ CONTROL COLUMN ============ -->
+  <aside class="col ctrl" aria-label="Pack configuration">
+    <div class="blk">
+      <span class="k">EXPEDITION TYPE</span>
+      <div id="typeList" role="group" aria-label="Expedition type"></div>
+    </div>
+
+    <div class="blk">
+      <span class="k">SEASONAL MODIFIER</span>
+      <div class="seg" role="group" aria-label="Season">
+        <button type="button" id="seaSummer" aria-pressed="false">SUMMER</button>
+        <button type="button" id="seaWinter" aria-pressed="true">WINTER</button>
+      </div>
+      <p style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ice-3);margin:8px 0 0;line-height:1.5" id="seaNote"></p>
+    </div>
+
+    <div class="blk">
+      <span class="k">PRESET LOADOUTS</span>
+      <div id="presetList"></div>
+    </div>
+
+    <div class="blk">
+      <span class="k">FILTER THE SHEET</span>
+      <div class="searchrow">
+        <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#8b98a3" stroke-width="1.3"/><path d="M9.4 9.4L13 13" stroke="#8b98a3" stroke-width="1.3"/></svg>
+        <input id="q" type="search" placeholder="SCREW, MITT, GAS…" aria-label="Filter equipment by name">
+      </div>
+      <div class="seg" style="margin-top:8px" role="group" aria-label="Show which items">
+        <button type="button" class="showbtn" data-show="all" aria-pressed="true">ALL</button>
+        <button type="button" class="showbtn" data-show="req" aria-pressed="false">REQUIRED</button>
+        <button type="button" class="showbtn" data-show="on" aria-pressed="false">PACKED</button>
+      </div>
+    </div>
+
+    <div class="blk">
+      <span class="k">OUTPUT</span>
+      <button type="button" class="presetbtn" id="printToggle" style="border-style:solid">
+        <b>Printed checklist</b><em>Strip the interface, keep the ticked list. Pin it to the hut door.</em>
+      </button>
+      <button type="button" class="presetbtn" id="clearBtn">
+        <b>Strip to required</b><em>Empty the sack and start again from the minimum.</em>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ SHEET ============ -->
+  <div class="col sheet" id="sheet">
+    <div class="printhead" id="printhead">
+      <div class="ph1">
+        <h2 id="phTitle">Pack sheet</h2>
+        <div class="pmeta">NORDWAND EXPEDITIONS · EST. 1961<br>VASSERHÜTTE STORE · SHEET 1247 III</div>
+      </div>
+      <div class="pstrip" id="phStrip"></div>
+    </div>
+    <div id="cats"></div>
+    <div class="nomatch" id="noMatch" hidden>NOTHING ON THE SHEET MATCHES THAT. THE STORE IS BIG BUT IT IS NOT INFINITE.</div>
+    <div class="signline" id="signline"></div>
+  </div>
+
+  <!-- ============ SUMMARY ============ -->
+  <aside class="col sumcol" aria-label="Pack summary">
+    <div class="total">
+      <span class="lbl">PACK WEIGHT ON THE SCALE</span>
+      <div class="kg" id="kg" aria-live="polite">0.00<small> KG</small></div>
+      <div class="grams" id="grams">0 G · 0 ITEMS</div>
+      <div class="loadwrap">
+        <div class="loadbar" id="loadbar"><div class="loadfill" id="loadfill"></div><div class="limitmark" id="limitmark"></div></div>
+        <div class="loadmeta"><span id="loadPct">0 % OF LOAD</span><span id="loadLimit">LIMIT — KG</span></div>
+      </div>
+      <div class="warnbox" id="warnbox" role="status">
+        <span class="k" id="warnK">OVER RECOMMENDED LOAD</span>
+        <p id="warnP"></p>
+      </div>
+    </div>
+
+    <div class="chart" aria-label="Weight by category">
+      <span class="k">DISTRIBUTION BY CATEGORY</span>
+      <div id="chartRows"></div>
+      <p style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--ice-3);margin:10px 0 0">
+        BARS SCALED TO THE HEAVIEST CATEGORY IN THIS PACK</p>
+    </div>
+
+    <div class="counts">
+      <div><b id="cReq">0</b><span>REQUIRED</span></div>
+      <div><b id="cOpt">0</b><span>OPTIONAL IN</span></div>
+      <div><b id="cLeft">0</b><span>LEFT BEHIND</span></div>
+    </div>
+
+    <div class="guidenote" role="status">
+      <span class="k" id="gnK">GUIDE'S NOTE</span>
+      <p id="gnP">Pick an expedition type and start ticking. The scale is honest and so are we.</p>
+    </div>
+  </aside>
+</div>
+
+<footer class="site">
+  <div class="wrap"><div class="cols">
+    <div><b>HUT STORE</b>Hire from the Vasserhütte<br>Screws, tools, transceivers<br>CHF 18–46 per item per day</div>
+    <div><b>WEIGHING</b>All masses from the store scale<br>±5 g, calibrated each October<br>Ropes weighed dry</div>
+    <div><b>PAGES</b><a href="index.html">01 Massif</a> · <a href="routes.html">02 Routes</a><br><a href="gear.html">03 Gear</a> · <a href="conditions.html">04 Conditions</a></div>
+    <div><b>NOTICE</b>Recommended loads assume a 1:2 rope.<br>Team items are weighed as your half.<br>Check <a href="conditions.html">04 Conditions</a> before packing.</div>
+  </div></div>
+</footer>
+</main>
+
+<button class="exitprint" type="button" id="exitPrint">CLOSE PRINTED VIEW</button>
+
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------ rails */
+(function(){
+  ["tl","tr"].forEach(function(id){
+    var el=document.getElementById(id);
+    for(var i=0;i<=20;i++){
+      var d=document.createElement("i");
+      d.style.top=(i*5)+"%";
+      if(i%4===0) d.style.width="16px";
+      el.appendChild(d);
+    }
+  });
+})();
+
+var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ------------------------------------------------------------------ data */
+var CATS=[
+ {id:"prot",n:"Protection",d:"Rack, ropes and anchors"},
+ {id:"insu",n:"Insulation",d:"Layers, hands and eyes"},
+ {id:"bivo",n:"Bivouac",d:"Shelter, sleep and cooking"},
+ {id:"tech",n:"Technical",d:"Tools, irons and navigation"},
+ {id:"safe",n:"Safety",d:"Rescue, signal and first aid"},
+ {id:"cons",n:"Consumables",d:"Water, food and fuel"}
+];
+
+var TYPES=[
+ {id:"rock", n:"Rock",          sub:"KREUZGRAT RIDGES · TD · 1 DAY",         limit:15000,
+  brief:"Dry rock on the Kreuzgrat, one rope, back at the hut for supper."},
+ {id:"mixed",n:"Mixed alpine",  sub:"FER PILLAR · ED2 · 1–2 DAYS",           limit:21000,
+  brief:"Rock, ice and everything between. The heaviest rack we carry."},
+ {id:"ice",  n:"Ice",           sub:"EISRINNE CENTRAL · ED1 · 1 DAY",        limit:23000,
+  brief:"Screws, screws and a thermos. Long cold couloir, no shelter."},
+ {id:"alt",  n:"High altitude", sub:"NORDKANTE INTEGRAL · ABO · 3–5 DAYS",   limit:28500,
+  brief:"Above 3 500 m, sleeping out. Everything you need for a bad night."}
+];
+
+/* level string order = rock, mixed, ice, alt.  R required · O optional · - not on this list
+   sr: w+ = optional in summer, required in winter · w! = winter only · s! = summer only            */
+function IT(id,n,c,g,lv,sr,note){return {id:id,n:n,c:c,g:g,lv:lv,sr:sr,note:note};}
+
+var ITEMS=[
+/* ---- protection ---- */
+IT("rope70","Single rope 9.4 mm × 70 m · team share","prot",2090,"R---","", "Seventy metres because the abseil into the notch is fifteen and nobody enjoys a knot pass. Weighed as half of 4 180 g — on a 1:2 rope the client carries the other half."),
+IT("ropeA","Half rope 8.5 mm × 60 m (A) · team share","prot",1560,"-RRR","", "Dry-treated, and weighed dry — add four hundred grams to the real thing by the end of a wet day. Half of 3 120 g on your back, half on your partner’s."),
+IT("ropeB","Half rope 8.5 mm × 60 m (B) · team share","prot",1560,"-RRO","w+", "The second half of the pair, split the same way. On the Nordkante in winter it is not a discussion."),
+IT("tat","Abseil tat & rap rings, 6 m","prot",180,"RRRR","", "Six metres of 7 mm and three rings. You will leave two of them on the way down."),
+IT("scr13","Ice screws 13 cm × 6","prot",690,"-RRR","", "The working screws. Six is a pitch of the Eisrinne, not a rack."),
+IT("scr17","Ice screws 17 cm × 4","prot",540,"-ORO","w+", "For aerated ice and for threads. Long screws are for bad ice, not for confidence."),
+IT("scr21","Ice screws 21 cm × 2","prot",300,"-OOO","", "Two long ones for the belay on the crux pillar. Rarely placed, never regretted."),
+IT("cams","Cam set 0.3–3","prot",1180,"RROO","", "Six cams. On mixed ground half of them will not fit and the other half will save the pitch."),
+IT("nuts","Wired nuts × 10","prot",340,"RROO","", "Cheap, light, and the only gear that works in an iced crack once you have cleared it."),
+IT("pegs","Pitons, assorted × 6","prot",620,"OROO","", "Two knifeblades, two angles, two Lost Arrows. The 1996 pegs on the Fer Pillar are still in but do not plan on them."),
+IT("draws","Quickdraws × 10","prot",890,"ROO-","", "Rock only. On ice you want extendable slings and nothing that shortens."),
+IT("slings","Slings 120 cm × 4 + krabs","prot",480,"RRRR","", "Threads, spikes, bollards and the occasional tree at the bottom of the approach."),
+IT("stakes","Snow stakes × 2","prot",620,"--OR","w+", "For the summit slope where there is no ice and no rock, only meringue."),
+IT("vth","V-thread tool & cord","prot",95,"-ORO","", "Abalakov hook and ten metres of 6 mm. Twelve threads gets you off the Eisrinne."),
+
+/* ---- insulation ---- */
+IT("base","Merino base layer set","insu",420,"RRRR","", "Worn, but we weigh the spare top that lives in the lid."),
+IT("fleece","Grid fleece midlayer","insu",340,"ORRR","", "The layer you climb in from October. Nothing warmer, nothing that breathes less."),
+IT("soft","Softshell jacket","insu",620,"RRRR","", "Wind off the north face is the whole problem. This is the answer for six hours of it."),
+IT("hard","Hardshell jacket, 3-layer","insu",480,"ORRR","", "Goes in the lid and stays there until the spindrift starts, which it will."),
+IT("hardp","Hardshell salopettes","insu",610,"OORR","", "Full side zips so you can put them on standing in crampons on a ledge, which is how it always happens."),
+IT("belayj","Belay parka, 850-fill","insu",780,"ORRR","", "Big enough to go over everything. You wear it at belays, not while climbing."),
+IT("downj","Down expedition jacket","insu",1080,"---R","", "For the bivouac and the pre-dawn start only. Do not climb in it; you will ruin it and overheat."),
+IT("glovel","Light gloves, 1 pair","insu",90,"RRRR","", "For the approach and for the belay device. Cheap enough to lose."),
+IT("glovec","Climbing gloves, 2 pairs","insu",260,"ORRR","w+", "Two pairs. One is wet within an hour and stays wet."),
+IT("mitts","Expedition mitts","insu",320,"--OR","w+", "The emergency pair, kept dry in a bag. If you are wearing them, something has gone wrong."),
+IT("balac","Balaclava & buff","insu",95,"ORRR","w+", "The face freezes before the fingers do on the Nordkante."),
+IT("socks","Spare socks × 2","insu",130,"OORR","", "Dry socks at the bivouac are worth more than the down jacket, gram for gram."),
+IT("sunhat","Sun hat","insu",60,"ROOO","s!", "Summer rock only. In winter it is a joke item and it lives in the drawer."),
+IT("gogg","Ski goggles","insu",180,"-ORR","w+", "Category 3 lens. Spindrift finds sunglasses in about four minutes."),
+IT("glacg","Glacier glasses, cat 4","insu",32,"RRRR","", "Side shields. The glacier reflects more than the sky does."),
+
+/* ---- bivouac ---- */
+IT("bivy","Bivouac bag, ripstop","bivo",390,"OOOR","", "The unplanned-night item. Carried on every route we grade ED or harder."),
+IT("shelt","Group storm shelter, 2 person","bivo",240,"ORRR","w+", "Four hundred grams that turns a bad situation into a cold one. Ruth's favourite piece of kit."),
+IT("bag","Sleeping bag, −18 °C comfort","bivo",1240,"-OOR","", "Down, hydrophobic shell. Only for planned bivouacs; it is useless once it is wet."),
+IT("mat","Closed-cell mat, ¾ length","bivo",290,"-OOR","", "Foam, not air. Air mats and crampons have never once got on."),
+IT("tent","Two-person alpine tent · team share","bivo",990,"---O","", "Only for the Kreuzgrat shoulder where there is flat ground to pitch it. One carries poles and fly, the other the inner and pegs."),
+IT("stove","Hanging stove system","bivo",480,"-OOR","", "Hangs from the anchor. Melting snow is four hours of the bivouac, so make it work."),
+IT("pot","Titanium pot 1.0 l","bivo",130,"-OOR","", "One litre, one lid, one pot grab. Do not bring two."),
+
+/* ---- technical ---- */
+IT("axes","Technical axes, pair","tech",1180,"-RRR","", "Leashless, with hammer and adze. Sharpen the picks the evening before, not the morning of."),
+IT("walk","Walking axe 60 cm","tech",480,"OO-O","", "For the approach and the descent glacier. Strapped on the outside of the sack."),
+IT("cramp","Mono-point crampons","tech",940,"-RRR","", "Monos for the Direttissima's thin ice; duals if you are on the ridge all day."),
+IT("harn","Alpine harness","tech",320,"RRRR","", "Adjustable legs so it goes over the salopettes. Weighed with four screwgates on it."),
+IT("helm","Helmet","tech",240,"RRRR","", "The north face drops something most days between eleven and two. This is not optional, ever."),
+IT("belayd","Belay device & HMS","tech",165,"RRRR","", "Guide-mode plate. Two of them in the party, always."),
+IT("prus","Prusik cords × 2","tech",60,"RRRR","", "Sixty grams and the difference between an incident and an epic."),
+IT("shoes","Rock shoes","tech",460,"R---","", "Kreuzgrat crux crack only. Changed on a ledge, in the wind, in gloves. Practise it."),
+IT("torch","Head torch + spare cells","tech",145,"RRRR","", "You start in the dark and there is a fair chance you finish in it."),
+IT("gps","GPS altimeter watch","tech",78,"ORRR","", "The altimeter matters more than the position. Reset it at the hut, 2 940 m."),
+IT("comp","Compass & sheet 1247 III","tech",96,"ORRR","w+", "Paper. It works when the watch is cold and dead, which is at about −25 °C."),
+IT("topo","Route topo, laminated","tech",24,"RRRR","", "Ours, not the guidebook's. Pitch grades are winter grades."),
+IT("poles","Folding poles, pair","tech",460,"-OOR","", "For the two-hour glacier approach with a heavy sack. Stow them before the schrund."),
+
+/* ---- safety ---- */
+IT("trans","Avalanche transceiver","safe",210,"-OOO","w+", "Three-antenna, checked at the hut door by the guide. Nobody steps onto the glacier without one in winter."),
+IT("probe","Probe 240 cm","safe",280,"-OOO","w+", "Two hundred and forty is the shortest that is any use in the Vasser snowpack."),
+IT("shov","Shovel, alloy blade","safe",540,"-OOO","w+", "Alloy, not plastic. Plastic shatters at −20 °C and we have the pieces to prove it."),
+IT("crev","Crevasse rescue kit","safe",290,"-ORR","", "Pulley, two prusik-minding krabs, one ice screw held back for it."),
+IT("fak","First-aid kit, guide spec","safe",380,"RRRR","", "Trauma dressing, splint tape, warm sugar, and the card with the rescue frequency on it."),
+IT("radio","VHF radio, hut channel","safe",265,"ORRR","", "Channel 4 to the Vasserhütte. It works from the face; the phone does not."),
+IT("sat","Satellite messenger","safe",114,"OORR","", "For the far side of the Kreuzgrat where nothing else reaches. Test it before the approach."),
+IT("bank","Power bank 5 000 mAh","safe",105,"OORR","", "Kept against the body. Cold kills batteries faster than use does."),
+IT("sig","Whistle & signal mirror","safe",38,"OOOR","", "Thirty-eight grams. It has been used twice in sixty-five years and both times it mattered."),
+
+/* ---- consumables ---- */
+IT("water1","Insulated flask 1.0 l","cons",1180,"RRRR","", "Full weight. An empty flask on the summit ridge is a mistake you make once."),
+IT("water2","Second flask 0.75 l","cons",890,"OORR","", "The Eisrinne has no running water from November. Everything you drink, you carry or melt."),
+IT("thermo","Thermos 0.5 l, sweet tea","cons",720,"OORR","", "Half a litre of hot tea at the crux belay changes the whole day. Ask any of the guides."),
+IT("food1","Day food, 2 200 kcal","cons",620,"RRRR","", "Real food. Bars freeze into bricks and cannot be eaten in gloves."),
+IT("food2","Bivouac rations, 24 h","cons",780,"-OOR","", "Dehydrated, plus four hundred grams of things you actually want to eat."),
+IT("gas","Gas cartridge 230 g","cons",380,"-OOR","", "One cartridge melts snow for two people for one night. Take two if it is colder than −20 °C."),
+IT("sun","Sunscreen & lip, factor 50","cons",88,"RRRR","", "The north face is in shade and you will still burn from the glacier below you."),
+IT("tape","Zinc tape & spare liners","cons",65,"OOOO","", "For hot spots, cut gloves, split fingertips and one memorable spectacle repair."),
+IT("hutbits","Hut kit: earplugs, cash, laces","cons",180,"OOOO","", "Twenty francs for the warden, a spare bootlace, and earplugs because the Vasserhütte dormitory holds twenty-six people."),
+IT("doubles","Doubles, cams 0.5–2 × 3","prot",620,"OO--","", "For the Kreuzgrat crux crack if you want two pieces at the hard move instead of one."),
+IT("approach","Approach shoes for the descent","tech",620,"OO-O","", "Carried up so the two-hour walk off the Kreuzgrat is not done in B3 boots. Worth every gram, argues Marani."),
+IT("spareaxe","Spare pick, bolts & multi-tool","tech",190,"-OOO","", "One spare pick between the party. A bent pick on pitch six of the Direttissima ends the route otherwise.")
+];
+
+var PRESETS=[
+ {id:"min",  n:"Minimum viable", desc:"Required only. What a guide will not walk out of the hut without.", add:[]},
+ {id:"std",  n:"Guide's standard", desc:"How Suter packs it on a normal February morning.",
+  add:["scr17","scr21","pegs","vth","hard","glovec","socks","gogg","shelt","walk","gps","comp","crev","radio","sat","bank","thermo","water2","tape"]},
+ {id:"bivi", n:"Full bivouac", desc:"Planned night out on the face. Heavy, slow, and warm at three in the morning.",
+  add:["scr17","scr21","pegs","vth","stakes","hard","hardp","belayj","glovec","mitts","socks","gogg","bivy","shelt","bag","mat","tent","stove","pot","walk","poles","gps","comp","crev","radio","sat","bank","sig","thermo","water2","food2","gas","tape"]},
+ {id:"speed",n:"Single push", desc:"Out and back before the light goes. Nothing that is not used twice.",
+  add:["vth","hard","glovec","shelt","gps","radio","bank","thermo"]}
+];
+
+/* guide voice, used when a required item is refused */
+var LOCK_LINES={
+ prot:"You are not shortening the rack on a graded lead. Ruth's standing order, 1961.",
+ insu:"Cold is the thing that ends these routes, not difficulty. It stays in.",
+ bivo:"Everything above ED goes up with the means to survive a night. That is the whole rule.",
+ tech:"You are not climbing this route without it, and we are not carrying yours.",
+ safe:"Rescue kit is not a personal choice. The other rope team is depending on it.",
+ cons:"Dehydration at −18 °C looks exactly like exhaustion. It stays in."
+};
+
+/* ------------------------------------------------------------------ state */
+var type="mixed", season="winter", show="all", query="";
+var selected={};
+var openCat={}; CATS.forEach(function(c){openCat[c.id]=true;});
+var rowEls={}, printView=false, animToken=0;
+
+var TYPE_IDX={rock:0,mixed:1,ice:2,alt:3};
+function levelFor(it){
+  if(it.sr==="w!"&&season==="summer") return "-";
+  if(it.sr==="s!"&&season==="winter") return "-";
+  var base=it.lv.charAt(TYPE_IDX[type]);
+  if(base==="-") return "-";
+  if(season==="winter"&&it.sr==="w+"&&base==="O") return "R";
+  return base;
+}
+function typeObj(){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===type) return TYPES[i]; return TYPES[0]; }
+
+/* ------------------------------------------------------------------ build controls */
+(function(){
+  var tl=document.getElementById("typeList");
+  TYPES.forEach(function(t){
+    var b=document.createElement("button");
+    b.type="button"; b.className="typebtn"; b.setAttribute("data-t",t.id);
+    b.setAttribute("aria-pressed", t.id===type?"true":"false");
+    b.innerHTML="<strong>"+t.n+"</strong><span>"+t.sub+"</span>";
+    b.addEventListener("click",function(){ setType(t.id); });
+    tl.appendChild(b);
+  });
+  var pl=document.getElementById("presetList");
+  PRESETS.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.className="presetbtn"; b.setAttribute("data-p",p.id);
+    b.innerHTML="<b>"+p.n+"</b><em>"+p.desc+"</em>";
+    b.addEventListener("click",function(){ applyPreset(p); });
+    pl.appendChild(b);
+  });
+  var cr=document.getElementById("chartRows");
+  CATS.forEach(function(c){
+    var d=document.createElement("div");
+    d.className="cbar";
+    d.innerHTML='<div class="cl"><span>'+c.n.toUpperCase()+'</span><b id="cv-'+c.id+'">0 g</b></div>'+
+                '<div class="tr"><div class="fi c-'+c.id+'" id="cf-'+c.id+'"></div></div>';
+    cr.appendChild(d);
+  });
+})();
+
+/* ------------------------------------------------------------------ build sheet */
+(function(){
+  var host=document.getElementById("cats");
+  CATS.forEach(function(c){
+    var blk=document.createElement("section");
+    blk.className="catblk"; blk.setAttribute("data-c",c.id);
+    var head=document.createElement("button");
+    head.type="button"; head.className="cathead";
+    head.setAttribute("aria-expanded","true");
+    head.innerHTML='<span class="caret">▼</span><h3>'+c.n+'</h3><span class="cd">'+c.d+'</span>'+
+                   '<span class="cn" id="ch-'+c.id+'">0 / 0 · 0 g</span>';
+    head.addEventListener("click",function(){
+      openCat[c.id]=!openCat[c.id];
+      blk.classList.toggle("closed",!openCat[c.id]);
+      head.setAttribute("aria-expanded",openCat[c.id]?"true":"false");
+      head.querySelector(".caret").textContent=openCat[c.id]?"▼":"▶";
+    });
+    blk.appendChild(head);
+    var body=document.createElement("div");
+    body.className="catbody";
+    ITEMS.forEach(function(it){
+      if(it.c!==c.id) return;
+      var row=document.createElement("div");
+      row.className="row"; row.setAttribute("data-id",it.id);
+      row.innerHTML=
+        '<button class="tick" type="button" role="checkbox" aria-checked="false" aria-label="'+it.n.replace(/"/g,"")+', '+it.g+' grams">'+
+          '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">'+
+            '<rect class="bx" x="5.5" y="5.5" width="15" height="15"/>'+
+            '<path class="ck" d="M7.5 13.4l3.6 3.8 7.4-8.6"/>'+
+          '</svg></button>'+
+        '<span class="nm">'+it.n+'</span>'+
+        '<span class="g">'+fmtG(it.g)+'</span>'+
+        '<span class="fl"></span>'+
+        '<span class="note">'+it.note+'</span>';
+      row.querySelector(".tick").addEventListener("click",function(){ toggle(it,row); });
+      body.appendChild(row);
+      rowEls[it.id]=row;
+    });
+    blk.appendChild(body);
+    host.appendChild(blk);
+  });
+})();
+
+/* ------------------------------------------------------------------ interaction */
+function say(k,text){
+  document.getElementById("gnK").textContent=k;
+  document.getElementById("gnP").textContent=text;
+}
+function toggle(it,row){
+  var lv=levelFor(it);
+  if(lv==="-") return;
+  if(lv==="R"&&selected[it.id]){
+    row.classList.remove("locked");
+    void row.offsetWidth;
+    row.classList.add("locked");
+    say("REFUSED · "+it.n.toUpperCase(),
+        it.n+" is required for a "+typeObj().n.toLowerCase()+" expedition in "+season+". "+LOCK_LINES[it.c]);
+    return;
+  }
+  setSel(it.id,!selected[it.id]);
+  say("PACKED", selected[it.id]
+      ? it.n+" in — "+it.g+" g. "+it.note
+      : it.n+" out. "+it.g+" g saved; the sack still weighs what it weighs.");
+  recompute();
+}
+function setSel(id,on){
+  if(on) selected[id]=true; else delete selected[id];
+  var row=rowEls[id];
+  if(!row) return;
+  row.classList.toggle("on",!!on);
+  row.querySelector(".tick").setAttribute("aria-checked",on?"true":"false");
+}
+function flash(row){
+  row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+}
+
+function enforceRequired(){
+  ITEMS.forEach(function(it){
+    var lv=levelFor(it);
+    if(lv==="-"){ if(selected[it.id]) setSel(it.id,false); }
+    else if(lv==="R"&&!selected[it.id]) setSel(it.id,true);
+  });
+}
+
+function setType(id){
+  type=id;
+  var bs=document.querySelectorAll(".typebtn");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-t")===id?"true":"false");
+  enforceRequired();
+  renderSheet(); recompute();
+  var t=typeObj();
+  say("EXPEDITION SET · "+t.n.toUpperCase(), t.brief+" Recommended load "+(t.limit/1000).toFixed(1)+" kg on the back.");
+}
+function setSeason(s){
+  season=s;
+  document.getElementById("seaSummer").setAttribute("aria-pressed", s==="summer"?"true":"false");
+  document.getElementById("seaWinter").setAttribute("aria-pressed", s==="winter"?"true":"false");
+  document.getElementById("seaNote").textContent = s==="winter"
+    ? "WINTER · 15 OCT – 30 APR. TRANSCEIVER, PROBE AND SHOVEL BECOME REQUIRED. SUN HAT DROPS OFF THE SHEET."
+    : "SUMMER · 01 MAY – 14 OCT. RESCUE KIT DROPS TO OPTIONAL, GOGGLES AND MITTS TOO. THE ICE ROUTES ARE NOT GUIDED.";
+  enforceRequired();
+  renderSheet(); recompute();
+  say("SEASON · "+s.toUpperCase(), s==="winter"
+    ? "Winter list loaded. Avalanche kit is now required on every list that touches the glacier."
+    : "Summer list loaded. Lighter, but the Eisrinne is not in condition and we do not guide it.");
+}
+document.getElementById("seaSummer").addEventListener("click",function(){ setSeason("summer"); });
+document.getElementById("seaWinter").addEventListener("click",function(){ setSeason("winter"); });
+
+var showBtns=document.querySelectorAll(".showbtn");
+for(var si=0;si<showBtns.length;si++){
+  showBtns[si].addEventListener("click",function(){
+    show=this.getAttribute("data-show");
+    for(var j=0;j<showBtns.length;j++) showBtns[j].setAttribute("aria-pressed", showBtns[j]===this?"true":"false");
+    renderSheet();
+  });
+}
+document.getElementById("q").addEventListener("input",function(){
+  query=this.value.trim().toLowerCase(); renderSheet();
+});
+
+document.getElementById("clearBtn").addEventListener("click",function(){
+  applyPreset(PRESETS[0]);
+});
+
+/* ---- preset animation ---- */
+function applyPreset(p){
+  animToken++;
+  var token=animToken;
+  var order=[];
+  CATS.forEach(function(c){
+    ITEMS.forEach(function(it){
+      if(it.c!==c.id) return;
+      var lv=levelFor(it);
+      if(lv==="-") return;
+      var want = lv==="R" || p.add.indexOf(it.id)>=0;
+      if(want!==!!selected[it.id]) order.push({it:it,want:want});
+    });
+  });
+  say("LOADOUT · "+p.n.toUpperCase(), p.desc+" "+order.length+" change"+(order.length===1?"":"s")+" to the sack.");
+  if(!order.length){ recompute(); return; }
+  var btns=document.querySelectorAll("#presetList .presetbtn");
+  function lock(on){ for(var i=0;i<btns.length;i++) btns[i].classList.toggle("busy",on); }
+  if(reduce){
+    order.forEach(function(o){ setSel(o.it.id,o.want); });
+    recompute(); return;
+  }
+  lock(true);
+  var step=Math.max(28, Math.min(70, Math.round(900/order.length)));
+  order.forEach(function(o,i){
+    setTimeout(function(){
+      if(token!==animToken) return;
+      setSel(o.it.id,o.want);
+      var row=rowEls[o.it.id];
+      if(row && !row.classList.contains("hide")) flash(row);
+      recompute();
+      if(i===order.length-1) lock(false);
+    }, i*step);
+  });
+  setTimeout(function(){ if(token===animToken) lock(false); }, order.length*step+120);
+}
+
+/* ---- print view ---- */
+function setPrintView(on){
+  printView=on;
+  document.body.classList.toggle("pv",on);
+  if(on){
+    var t=typeObj(), tot=totals();
+    document.getElementById("phTitle").textContent=t.n+" — pack checklist";
+    document.getElementById("phStrip").innerHTML=
+      "<span>SEASON <b>"+season.toUpperCase()+"</b></span>"+
+      "<span>ITEMS <b>"+tot.count+"</b></span>"+
+      "<span>TOTAL <b>"+(tot.g/1000).toFixed(2)+" KG</b></span>"+
+      "<span>RECOMMENDED <b>"+(t.limit/1000).toFixed(1)+" KG</b></span>"+
+      "<span>SHEET ISSUED <b>05.09.2026</b></span>";
+    document.getElementById("signline").textContent=
+      "CHECKED BY GUIDE ______________________   CLIENT ______________________   DATE __________   HUT COPY RETAINED AT THE VASSERHÜTTE";
+    /* everything visible on paper */
+    document.getElementById("q").value=""; query=""; show="all";
+    for(var j=0;j<showBtns.length;j++) showBtns[j].setAttribute("aria-pressed", showBtns[j].getAttribute("data-show")==="all"?"true":"false");
+    CATS.forEach(function(c){ openCat[c.id]=true; });
+    var blks=document.querySelectorAll(".catblk");
+    for(var i=0;i<blks.length;i++){
+      blks[i].classList.remove("closed");
+      blks[i].querySelector(".cathead").setAttribute("aria-expanded","true");
+      blks[i].querySelector(".caret").textContent="▼";
+    }
+    renderSheet();
+    window.scrollTo(0,0);
+  }else{
+    renderSheet();
+  }
+  document.getElementById("printToggle").querySelector("b").textContent = on ? "Back to the workbench" : "Printed checklist";
+}
+document.getElementById("printToggle").addEventListener("click",function(){ setPrintView(!printView); });
+document.getElementById("exitPrint").addEventListener("click",function(){ setPrintView(false); });
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&printView) setPrintView(false);
+});
+
+/* ------------------------------------------------------------------ render */
+function renderSheet(){
+  var shown=0;
+  ITEMS.forEach(function(it){
+    var row=rowEls[it.id], lv=levelFor(it);
+    var vis = lv!=="-";
+    if(vis&&query&&(it.n.toLowerCase().indexOf(query)<0 && it.note.toLowerCase().indexOf(query)<0)) vis=false;
+    if(vis&&show==="req"&&lv!=="R") vis=false;
+    if(vis&&show==="on"&&!selected[it.id]) vis=false;
+    row.classList.toggle("hide",!vis);
+    if(vis) shown++;
+    var fl=row.querySelector(".fl");
+    fl.textContent = lv==="R" ? "REQUIRED" : (lv==="O" ? "OPTIONAL" : "");
+    fl.className = "fl"+(lv==="R"?" req":"");
+    row.classList.toggle("on",!!selected[it.id]);
+    var tk=row.querySelector(".tick");
+    tk.setAttribute("aria-checked",selected[it.id]?"true":"false");
+    tk.setAttribute("aria-label", it.n+", "+it.g+" grams, "+(lv==="R"?"required":"optional"));
+  });
+  document.getElementById("noMatch").hidden = shown>0 || printView;
+  /* per-category headers + hide empty blocks in print */
+  CATS.forEach(function(c){
+    var on=0,tot=0,g=0;
+    ITEMS.forEach(function(it){
+      if(it.c!==c.id) return;
+      if(levelFor(it)==="-") return;
+      tot++;
+      if(selected[it.id]){ on++; g+=it.g; }
+    });
+    var h=document.getElementById("ch-"+c.id);
+    if(h) h.textContent=on+" / "+tot+" · "+fmtG(g);
+    var blk=document.querySelector('.catblk[data-c="'+c.id+'"]');
+    if(blk) blk.classList.toggle("empty",on===0);
+  });
+}
+
+function fmtG(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" g"; }
+
+function totals(){
+  var g=0,count=0,req=0,opt=0,left=0,byCat={};
+  CATS.forEach(function(c){ byCat[c.id]=0; });
+  ITEMS.forEach(function(it){
+    var lv=levelFor(it);
+    if(lv==="-") return;
+    if(selected[it.id]){
+      g+=it.g; count++; byCat[it.c]+=it.g;
+      if(lv==="R") req++; else opt++;
+    } else left++;
+  });
+  return {g:g,count:count,req:req,opt:opt,left:left,byCat:byCat};
+}
+
+/* animated number */
+var shownG=0, numRaf=null;
+function setNumber(target){
+  var kgEl=document.getElementById("kg");
+  if(reduce||Math.abs(target-shownG)<2){
+    shownG=target;
+    kgEl.innerHTML=(target/1000).toFixed(2)+'<small> KG</small>';
+    return;
+  }
+  var from=shownG, t0=null, dur=380;
+  if(numRaf) cancelAnimationFrame(numRaf);
+  function step(ts){
+    if(t0===null) t0=ts;
+    var k=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-k,3);
+    var v=from+(target-from)*e;
+    kgEl.innerHTML=(v/1000).toFixed(2)+'<small> KG</small>';
+    if(k<1){ numRaf=requestAnimationFrame(step); } else { shownG=target; numRaf=null; }
+  }
+  numRaf=requestAnimationFrame(step);
+}
+
+function recompute(){
+  var t=typeObj(), tot=totals();
+  setNumber(tot.g);
+  document.getElementById("grams").textContent=fmtG(tot.g).toUpperCase()+" · "+tot.count+" ITEMS · "+t.n.toUpperCase();
+  var pct=tot.g/t.limit;
+  var bar=document.getElementById("loadbar"), fill=document.getElementById("loadfill");
+  var displayPct=Math.min(1,pct/1.35);
+  fill.style.width=(displayPct*100).toFixed(1)+"%";
+  document.getElementById("limitmark").style.left=(100/1.35).toFixed(2)+"%";
+  bar.classList.toggle("warn", pct>0.92 && pct<=1);
+  bar.classList.toggle("over", pct>1);
+  document.getElementById("loadPct").textContent=Math.round(pct*100)+" % OF RECOMMENDED";
+  document.getElementById("loadLimit").textContent="LIMIT "+(t.limit/1000).toFixed(1)+" KG";
+
+  var wb=document.getElementById("warnbox");
+  var over=tot.g-t.limit;
+  if(pct>1.12){
+    wb.className="warnbox show";
+    document.getElementById("warnK").textContent="LOAD REFUSED · "+ (over/1000).toFixed(2)+" KG OVER";
+    document.getElementById("warnP").textContent=
+      "At "+(tot.g/1000).toFixed(2)+" kg you are "+(over/1000).toFixed(2)+" kg over the recommended load for a "+
+      t.n.toLowerCase()+" expedition. A guide will empty this on the hut table before the approach. Nobody has ever "+
+      "climbed the "+ (type==="rock"?"Kreuzgrat":"north face") +" faster with a heavier sack.";
+  }else if(pct>1){
+    wb.className="warnbox show";
+    document.getElementById("warnK").textContent="OVER RECOMMENDED LOAD · "+(over/1000).toFixed(2)+" KG";
+    document.getElementById("warnP").textContent=
+      "Over the line by "+(over/1000).toFixed(2)+" kg. Survivable, but it will cost you an hour on the approach and "+
+      "your arms on the crux. Look at the bivouac and consumables bars first — that is where the weight always is.";
+  }else if(pct>0.92){
+    wb.className="warnbox show mild";
+    document.getElementById("warnK").textContent="AT THE LINE · "+Math.round(pct*100)+" %";
+    document.getElementById("warnP").textContent=
+      "Within "+((t.limit-tot.g)/1000).toFixed(2)+" kg of the recommended load. That is a full pack. Add water and it is over.";
+  }else{
+    wb.className="warnbox";
+  }
+
+  /* category chart */
+  var max=1;
+  CATS.forEach(function(c){ if(tot.byCat[c.id]>max) max=tot.byCat[c.id]; });
+  CATS.forEach(function(c){
+    var v=tot.byCat[c.id];
+    document.getElementById("cf-"+c.id).style.width=(v/max*100).toFixed(1)+"%";
+    document.getElementById("cv-"+c.id).textContent=fmtG(v);
+  });
+
+  document.getElementById("cReq").textContent=tot.req;
+  document.getElementById("cOpt").textContent=tot.opt;
+  document.getElementById("cLeft").textContent=tot.left;
+  renderSheet();
+}
+
+/* ------------------------------------------------------------------ boot */
+setSeason("winter");
+setType("mixed");
+applyPreset(PRESETS[1]);
+})();
+</script>
+</body>
+</html>

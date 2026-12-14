@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NORDWAND EXPEDITIONS — north faces, since 1961</title>
+<meta name="description" content="Alpine guiding on the north faces of the Vasser massif. Founded 1961. Grades TD to ABO, October to April.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slate:#2b3138; --slate-2:#20252b; --slate-3:#161a1f; --slate-4:#39424b;
+  --ice:#eef2f4; --ice-2:#c4cfd6; --ice-3:#8b98a3;
+  --orange:#ff6a1f; --orange-dim:#c14e13;
+  --line:rgba(196,207,214,.18);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,Segoe UI,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--slate); color:var(--ice); font-family:var(--body); font-size:16px; line-height:1.6;
+  overflow-x:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Cg fill='none' stroke='%23c4cfd6' stroke-width='.7' opacity='.08'%3E%3Cpath d='M-10 40 C 60 10, 140 70, 220 30 S 320 60, 320 60'/%3E%3Cpath d='M-10 70 C 60 40, 140 100, 220 60 S 320 90, 320 90'/%3E%3Cpath d='M-10 100 C 60 70, 140 130, 220 90 S 320 120, 320 120'/%3E%3Cpath d='M-10 130 C 60 100, 140 160, 220 120 S 320 150, 320 150'/%3E%3Cpath d='M-10 160 C 60 130, 140 190, 220 150 S 320 180, 320 180'/%3E%3C/g%3E%3C/svg%3E");}
+a{color:var(--orange)}
+h1,h2,h3,h4{font-family:var(--cond); font-weight:600; letter-spacing:.01em; margin:0}
+.mono{font-family:var(--mono)}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--orange); outline-offset:2px}
+.wrap{max-width:1280px; margin:0 auto; padding:0 24px}
+
+/* ---------- margin rails ---------- */
+.rail{position:fixed; top:0; bottom:0; width:52px; z-index:5; pointer-events:none; font-family:var(--mono); font-size:9.5px;
+  color:var(--ice-3); letter-spacing:.14em; display:none}
+@media(min-width:1400px){.rail{display:block}}
+.rail.l{left:0; border-right:1px solid var(--line)}
+.rail.r{right:0; border-left:1px solid var(--line)}
+.rail .stack{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-90deg); white-space:nowrap}
+.rail .ticks{position:absolute; inset:0}
+.rail .ticks i{position:absolute; right:0; width:10px; height:1px; background:var(--line)}
+.rail.l .ticks i{left:0}
+
+/* ---------- header ---------- */
+header.site{position:sticky; top:0; z-index:40; background:rgba(32,37,43,.92); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line)}
+.bar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 24px; max-width:1280px; margin:0 auto}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ice)}
+.brand .bn{font-family:var(--cond); font-size:19px; font-weight:700; letter-spacing:.18em; line-height:1}
+.brand .bs{font-family:var(--mono); font-size:9px; color:var(--ice-3); letter-spacing:.24em; display:block; margin-top:3px}
+nav.main ul{display:flex; list-style:none; margin:0; padding:0; gap:2px; flex-wrap:wrap}
+nav.main a{display:flex; align-items:baseline; gap:6px; text-decoration:none; color:var(--ice-2); padding:8px 12px;
+  font-family:var(--cond); font-size:15px; letter-spacing:.14em; text-transform:uppercase; border-bottom:2px solid transparent}
+nav.main a .ix{font-family:var(--mono); font-size:9px; color:var(--ice-3)}
+nav.main a:hover{color:var(--ice); background:rgba(196,207,214,.06)}
+nav.main a[aria-current="page"]{color:var(--orange); border-bottom-color:var(--orange)}
+nav.main a[aria-current="page"] .ix{color:var(--orange-dim)}
+.datastrip{border-bottom:1px solid var(--line); background:var(--slate-3)}
+.datastrip .row{display:flex; gap:26px; overflow-x:auto; padding:6px 24px; max-width:1280px; margin:0 auto;
+  font-family:var(--mono); font-size:10px; color:var(--ice-3); letter-spacing:.16em; white-space:nowrap}
+.datastrip b{color:var(--ice-2); font-weight:500}
+.datastrip .live::before{content:""; display:inline-block; width:6px; height:6px; background:var(--orange); margin-right:6px; transform:translateY(-1px)}
+
+/* ---------- hero ---------- */
+.hero{position:relative; min-height:min(88vh,760px); overflow:hidden; border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#1b2026 0%, #2b3138 60%, #323a42 100%)}
+.hero svg.massif{position:absolute; inset:0; width:100%; height:100%; display:block}
+.hero .layer{will-change:transform}
+.hero-copy{position:relative; z-index:3; padding:clamp(48px,9vh,120px) 24px 0; max-width:1280px; margin:0 auto}
+.eyebrow{font-family:var(--mono); font-size:10.5px; letter-spacing:.4em; color:var(--orange); margin:0 0 14px}
+h1.mast{font-size:clamp(38px,8.4vw,104px); line-height:.92; letter-spacing:-.01em; font-weight:700; text-transform:uppercase;
+  max-width:11ch}
+h1.mast em{font-style:normal; color:var(--orange)}
+.lede{max-width:44ch; margin:20px 0 0; color:var(--ice-2); font-size:clamp(15px,1.6vw,18px)}
+.hero-meta{display:flex; gap:28px; flex-wrap:wrap; margin-top:30px; font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; color:var(--ice-3)}
+.hero-meta b{display:block; font-family:var(--cond); font-size:26px; letter-spacing:.02em; color:var(--ice); font-weight:600; line-height:1.1}
+.hero-cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:32px}
+.btn{display:inline-flex; align-items:center; gap:10px; background:var(--orange); color:#160b04; text-decoration:none;
+  padding:12px 20px; font-family:var(--cond); font-size:15px; letter-spacing:.16em; text-transform:uppercase; font-weight:600;
+  border:1px solid var(--orange); cursor:pointer}
+.btn:hover{background:#ff7f3d}
+.btn.ghost{background:transparent; color:var(--ice); border-color:var(--ice-3)}
+.btn.ghost:hover{border-color:var(--ice); background:rgba(238,242,244,.06)}
+.scrollhint{position:absolute; left:24px; bottom:18px; z-index:3; font-family:var(--mono); font-size:9.5px; letter-spacing:.3em; color:var(--ice-3)}
+
+/* ---------- sections ---------- */
+section.band{padding:clamp(52px,8vw,96px) 0; border-bottom:1px solid var(--line)}
+.sechead{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:36px;
+  border-bottom:1px solid var(--line); padding-bottom:14px}
+.sechead h2{font-size:clamp(26px,4vw,44px); text-transform:uppercase; letter-spacing:.01em; line-height:1}
+.sechead .no{font-family:var(--mono); font-size:10px; letter-spacing:.34em; color:var(--orange); display:block; margin-bottom:8px}
+.sechead p{margin:0; max-width:38ch; color:var(--ice-3); font-size:14.5px}
+
+/* record */
+.record{display:grid; grid-template-columns:1.1fr 1fr; gap:48px}
+.record>div{min-width:0}
+@media(max-width:900px){.record{grid-template-columns:1fr; gap:32px}}
+.record p{color:var(--ice-2); margin:0 0 16px}
+.record p.first::first-letter{font-family:var(--cond); font-size:58px; float:left; line-height:.8; padding:6px 12px 0 0; color:var(--orange)}
+.stats{display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+.stats div{background:var(--slate-2); padding:20px 18px}
+.stats b{display:block; font-family:var(--cond); font-size:clamp(28px,4.6vw,44px); line-height:1; font-weight:700}
+.stats b em{font-style:normal; font-size:.5em; color:var(--ice-3)}
+.stats span{font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; color:var(--ice-3); display:block; margin-top:8px}
+.stats div:nth-child(1) b{color:var(--orange)}
+
+/* first ascents timeline table */
+.fa{margin-top:44px; overflow-x:auto}
+table{width:100%; border-collapse:collapse; min-width:560px}
+th{font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; color:var(--ice-3); text-align:left; font-weight:500;
+  border-bottom:1px solid var(--ice-3); padding:8px 10px}
+td{padding:11px 10px; border-bottom:1px solid var(--line); font-size:14.5px; vertical-align:top}
+td.m{font-family:var(--mono); font-size:12.5px; color:var(--ice-2); white-space:nowrap}
+tbody tr:hover{background:rgba(255,106,31,.07)}
+td .nm{font-family:var(--cond); font-size:18px; letter-spacing:.02em}
+
+/* expedition list */
+.filters{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:22px}
+.filters .lab{font-family:var(--mono); font-size:9.5px; letter-spacing:.24em; color:var(--ice-3); margin-right:4px}
+.chip{background:transparent; border:1px solid var(--line); color:var(--ice-2); padding:6px 13px; cursor:pointer;
+  font-family:var(--mono); font-size:11px; letter-spacing:.12em}
+.chip:hover{border-color:var(--ice-3)}
+.chip[aria-pressed="true"]{background:var(--orange); border-color:var(--orange); color:#160b04}
+.sortbtn{background:transparent; border:0; color:inherit; font:inherit; cursor:pointer; padding:0; display:inline-flex; gap:6px; align-items:center}
+.sortbtn .ar{color:var(--orange); opacity:0}
+.sortbtn[data-active="1"] .ar{opacity:1}
+tr.exp td{cursor:default}
+.grade{display:inline-block; font-family:var(--mono); font-size:11px; letter-spacing:.1em; padding:2px 7px; border:1px solid currentColor}
+.g-TD{color:#7fc4a8} .g-ED1{color:#ffd166} .g-ED2{color:var(--orange)} .g-ABO{color:#ff4d4d}
+.status{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em}
+.status.open{color:#7fc4a8} .status.few{color:#ffd166} .status.full{color:var(--ice-3)}
+.norows{padding:28px; border:1px dashed var(--line); text-align:center; color:var(--ice-3); font-family:var(--mono); font-size:12px; letter-spacing:.1em}
+
+/* survey-line callouts */
+.callout{display:flex; gap:14px; align-items:flex-start; margin-top:26px; border-left:2px solid var(--orange); padding-left:16px}
+.callout .k{font-family:var(--mono); font-size:9.5px; letter-spacing:.24em; color:var(--orange)}
+.callout p{margin:6px 0 0; font-size:14.5px; color:var(--ice-2)}
+
+footer.site{padding:44px 0 60px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--ice-3)}
+footer.site .cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:28px}
+footer.site b{color:var(--ice-2); font-weight:500; display:block; margin-bottom:8px; letter-spacing:.24em; font-size:9.5px}
+footer.site a{color:var(--ice-2); text-decoration:none} footer.site a:hover{color:var(--orange)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="rail l" aria-hidden="true"><div class="ticks" id="tl"></div><div class="stack">46°32'11"N · 08°04'57"E · SHEET 1247 III</div></div>
+<div class="rail r" aria-hidden="true"><div class="ticks" id="tr2"></div><div class="stack">DATUM CH1903+ / LV95 · CONTOUR INTERVAL 40 M</div></div>
+
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M2 26L15 4l13 22z" fill="none" stroke="#ff6a1f" stroke-width="1.6"/>
+        <path d="M8 18l7-11 7 11z" fill="#ff6a1f" opacity=".28"/>
+        <path d="M2 26h26" stroke="#eef2f4" stroke-width="1"/>
+      </svg>
+      <span><span class="bn">NORDWAND</span><span class="bs">EXPEDITIONS · EST. 1961</span></span>
+    </a>
+    <nav class="main" aria-label="Primary"><ul>
+      <li><a href="index.html" aria-current="page"><span class="ix">01</span>Massif</a></li>
+      <li><a href="routes.html"><span class="ix">02</span>Routes</a></li>
+      <li><a href="gear.html"><span class="ix">03</span>Gear</a></li>
+      <li><a href="conditions.html"><span class="ix">04</span>Conditions</a></li>
+    </ul></nav>
+  </div>
+  <div class="datastrip"><div class="row">
+    <span class="live">STATION VASSERHÜTTE 2 940 M</span>
+    <span>AIR <b>−14.2 °C</b></span>
+    <span>WIND <b>38 KM/H NNW</b></span>
+    <span>SNOWPACK <b>MODERATE</b></span>
+    <span>AVALANCHE <b>3 / 5</b></span>
+    <span>LAST SURVEY <b>05.09.2026 06:00</b></span>
+    <span>GUIDES ON HILL <b>7</b></span>
+  </div></div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero" aria-label="The Vasser massif">
+  <svg class="massif" viewBox="0 0 1400 760" preserveAspectRatio="xMidYMax slice" role="img"
+       aria-label="Layered contour drawing of the Vasser massif showing four ridgelines and three named summits with elevation annotations.">
+    <defs>
+      <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#171c22"/><stop offset="1" stop-color="#2f373f"/>
+      </linearGradient>
+      <pattern id="cont" width="120" height="60" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#c4cfd6" stroke-width=".6" opacity=".22">
+          <path d="M-10 12 C 30 2, 70 24, 130 10"/>
+          <path d="M-10 28 C 30 18, 70 40, 130 26"/>
+          <path d="M-10 44 C 30 34, 70 56, 130 42"/>
+        </g>
+      </pattern>
+      <pattern id="cont2" width="90" height="46" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#eef2f4" stroke-width=".6" opacity=".16">
+          <path d="M-6 10 C 22 2, 54 20, 96 8"/>
+          <path d="M-6 26 C 22 18, 54 36, 96 24"/>
+          <path d="M-6 42 C 22 34, 54 52, 96 40"/>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="1400" height="760" fill="url(#sky2)"/>
+    <!-- grid -->
+    <g stroke="#c4cfd6" stroke-width=".5" opacity=".1">
+      <path d="M200 0v760M400 0v760M600 0v760M800 0v760M1000 0v760M1200 0v760"/>
+      <path d="M0 120h1400M0 240h1400M0 360h1400M0 480h1400M0 600h1400"/>
+    </g>
+
+    <!-- L1 far -->
+    <g class="layer" data-depth="0.06">
+      <path d="M0 470 L120 396 L210 430 L320 330 L410 386 L520 300 L610 358 L720 268 L830 350 L940 296 L1060 372 L1160 320 L1280 392 L1400 344 L1400 760 L0 760Z"
+            fill="#39424b" stroke="#5b6774" stroke-width="1"/>
+      <path d="M0 470 L120 396 L210 430 L320 330 L410 386 L520 300 L610 358 L720 268 L830 350 L940 296 L1060 372 L1160 320 L1280 392 L1400 344"
+            fill="none" stroke="#8b98a3" stroke-width="1.2" opacity=".7"/>
+    </g>
+    <!-- L2 -->
+    <g class="layer" data-depth="0.13">
+      <path d="M0 560 L150 500 L260 540 L360 452 L470 512 L560 430 L680 350 L760 424 L880 372 L1000 448 L1120 400 L1240 466 L1400 420 L1400 760 L0 760Z"
+            fill="#2f373f" stroke="#6c7885" stroke-width="1"/>
+      <rect x="0" y="350" width="1400" height="410" fill="url(#cont)" style="clip-path:polygon(0 0,100% 0,100% 100%,0 100%)"/>
+    </g>
+    <!-- L3 main north face -->
+    <g class="layer" data-depth="0.22">
+      <path d="M0 660 L180 596 L300 632 L420 520 L520 566 L640 396 L700 300 L770 402 L860 460 L980 420 L1100 494 L1230 452 L1400 520 L1400 760 L0 760Z"
+            fill="#262c33" stroke="#8b98a3" stroke-width="1.2"/>
+      <g fill="none" stroke="#c4cfd6" stroke-width=".7" opacity=".3">
+        <path d="M600 470 C 660 430, 740 440, 800 486"/>
+        <path d="M580 520 C 650 478, 750 492, 830 534"/>
+        <path d="M562 570 C 640 526, 760 544, 856 582"/>
+        <path d="M548 620 C 636 574, 772 596, 880 630"/>
+        <path d="M534 670 C 632 622, 786 648, 906 678"/>
+      </g>
+      <!-- couloir hatching -->
+      <g stroke="#eef2f4" stroke-width=".8" opacity=".25">
+        <path d="M700 316 L676 470 M700 316 L716 470 M690 380 L666 520 M712 380 L734 520"/>
+      </g>
+    </g>
+    <!-- L4 foreground -->
+    <g class="layer" data-depth="0.34">
+      <path d="M0 760 L0 700 L140 660 L280 700 L400 646 L540 692 L660 640 L800 690 L940 648 L1080 700 L1220 660 L1400 704 L1400 760Z"
+            fill="#1b2026" stroke="#5b6774" stroke-width="1"/>
+      <rect x="0" y="640" width="1400" height="120" fill="url(#cont2)"/>
+    </g>
+
+    <!-- annotations -->
+    <g class="layer" data-depth="0.22" font-family="IBM Plex Mono, monospace" font-size="11" fill="#eef2f4" letter-spacing="1.6">
+      <g stroke="#ff6a1f" stroke-width="1" fill="none"><path d="M700 300 L700 226 L860 226" stroke-dasharray="5 4"/></g>
+      <circle cx="700" cy="300" r="4" fill="#ff6a1f"/>
+      <text x="870" y="222">PIZ VASSER</text>
+      <text x="870" y="238" fill="#8b98a3">3 842 M · N FACE 1 180 M</text>
+
+      <g stroke="#c4cfd6" stroke-width="1" fill="none" opacity=".7"><path d="M420 520 L420 462 L296 462" stroke-dasharray="5 4"/></g>
+      <circle cx="420" cy="520" r="3.5" fill="#c4cfd6"/>
+      <text x="130" y="458">DENT DE FER</text>
+      <text x="130" y="474" fill="#8b98a3">3 611 M</text>
+
+      <g stroke="#c4cfd6" stroke-width="1" fill="none" opacity=".7"><path d="M1100 494 L1100 434 L1210 434" stroke-dasharray="5 4"/></g>
+      <circle cx="1100" cy="494" r="3.5" fill="#c4cfd6"/>
+      <text x="1218" y="430">KREUZGRAT</text>
+      <text x="1218" y="446" fill="#8b98a3">3 204 M</text>
+    </g>
+  </svg>
+
+  <div class="hero-copy">
+    <p class="eyebrow">SHEET 1247 III · VASSER MASSIF · NORTH ASPECT</p>
+    <h1 class="mast">North faces,<br><em>since 1961.</em></h1>
+    <p class="lede">Sixty-five winters of guided ascents on the coldest side of the Vasser massif. Small teams, long
+      approaches, and a turn-around time we write down before we leave the hut.</p>
+    <div class="hero-meta">
+      <span>ROUTES HELD<b>5</b></span>
+      <span>GUIDES<b>14</b></span>
+      <span>SEASON<b>OCT–APR</b></span>
+      <span>RATIO<b>1:2 MAX</b></span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn" href="routes.html">Open the route explorer</a>
+      <a class="btn ghost" href="conditions.html">Today's conditions</a>
+    </div>
+  </div>
+  <p class="scrollhint" id="scrollhint">SCROLL · PARALLAX ACTIVE</p>
+</section>
+
+<!-- ================= RECORD ================= -->
+<section class="band" aria-labelledby="rec-h">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="no">01 / THE COMPANY RECORD</span><h2 id="rec-h">Sixty-five winters</h2></div>
+      <p>Founded at the Vasserhütte in 1961 by two guides who could not agree on a descent and settled it by climbing
+         the face twice.</p>
+    </div>
+    <div class="record">
+      <div>
+        <p class="first">Emil Vasser-Roth and Ruth Kaltenbrunner registered the company on 4 November 1961 with one rope,
+          two pairs of crampons and a written agreement that neither would guide the north face alone. The agreement is
+          framed in the hut office and has been broken once, in 1978, by Kaltenbrunner, in a storm, for good reasons that
+          she declined to write down.</p>
+        <p>We guide five routes and no more. Each is surveyed twice a season — once in early November when the ice first
+          bonds, and once in late February when it stops pretending to. Everything we publish about a route comes from
+          those two surveys and from the logbook at the hut, which any client may read.</p>
+        <p>We do not guide above avalanche level 3. We do not extend a turn-around time once it is written. Both rules
+          have cost us summits and neither has ever been argued about on the hill, only afterwards, in the bar, at length.</p>
+        <div class="callout">
+          <div>
+            <span class="k">STANDING ORDER 1961/02</span>
+            <p>"The mountain is not a schedule. If the ice is not there, we come down and drink the coffee we brought
+              for the summit." — R. Kaltenbrunner, hut logbook, 12 January 1963.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="stats">
+          <div><b>3 842<em> m</em></b><span>PIZ VASSER, HIGHEST POINT</span></div>
+          <div><b>1 180<em> m</em></b><span>NORTH FACE VERTICAL</span></div>
+          <div><b>2 411</b><span>GUIDED ASCENTS LOGGED</span></div>
+          <div><b>65</b><span>WINTERS OPERATING</span></div>
+          <div><b>14</b><span>GUIDES ON THE ROLL</span></div>
+          <div><b>1:2</b><span>MAXIMUM CLIENT RATIO</span></div>
+        </div>
+        <div class="fa">
+          <table>
+            <caption style="text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--ice-3);padding-bottom:10px">FIRST ASCENTS HELD BY THE COMPANY</caption>
+            <thead><tr><th>Year</th><th>Line</th><th>Party</th></tr></thead>
+            <tbody>
+              <tr><td class="m">1963</td><td><span class="nm">Nordwand Direttissima</span></td><td class="m">VASSER-ROTH / KALTENBRUNNER</td></tr>
+              <tr><td class="m">1971</td><td><span class="nm">Eisrinne Central</span></td><td class="m">KALTENBRUNNER / OBRIST</td></tr>
+              <tr><td class="m">1984</td><td><span class="nm">Kreuzgrat Integral</span></td><td class="m">OBRIST / DELUZ / TANNER</td></tr>
+              <tr><td class="m">1996</td><td><span class="nm">Fer Pillar, winter</span></td><td class="m">TANNER / SUTER</td></tr>
+              <tr><td class="m">2009</td><td><span class="nm">Sonnenband Traverse</span></td><td class="m">SUTER / MARANI / HESS</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPEDITION LIST ================= -->
+<section class="band" aria-labelledby="exp-h">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="no">02 / PROGRAMME 2026–27</span><h2 id="exp-h">Expedition list</h2></div>
+      <p>Grades follow the French alpine scale. Filter by grade, or sort any column. Prices are per climber, guiding
+         and hut only.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter expeditions by grade">
+      <span class="lab">GRADE</span>
+      <button class="chip" type="button" data-g="all" aria-pressed="true">ALL</button>
+      <button class="chip" type="button" data-g="TD" aria-pressed="false">TD</button>
+      <button class="chip" type="button" data-g="ED1" aria-pressed="false">ED1</button>
+      <button class="chip" type="button" data-g="ED2" aria-pressed="false">ED2</button>
+      <button class="chip" type="button" data-g="ABO" aria-pressed="false">ABO</button>
+      <span class="lab" style="margin-left:14px">AVAILABILITY</span>
+      <button class="chip" type="button" data-a="all" aria-pressed="true">ANY</button>
+      <button class="chip" type="button" data-a="open" aria-pressed="false">PLACES LEFT</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table id="expTable">
+        <thead><tr>
+          <th><button class="sortbtn" type="button" data-s="date" data-active="1">DEPARTS <span class="ar">▲</span></button></th>
+          <th><button class="sortbtn" type="button" data-s="name">EXPEDITION <span class="ar">▲</span></button></th>
+          <th><button class="sortbtn" type="button" data-s="grade">GRADE <span class="ar">▲</span></button></th>
+          <th><button class="sortbtn" type="button" data-s="days">DAYS <span class="ar">▲</span></button></th>
+          <th><button class="sortbtn" type="button" data-s="alt">HIGH PT <span class="ar">▲</span></button></th>
+          <th><button class="sortbtn" type="button" data-s="price">CHF <span class="ar">▲</span></button></th>
+          <th>PLACES</th>
+        </tr></thead>
+        <tbody id="expBody"></tbody>
+      </table>
+      <div class="norows" id="noRows" hidden>NO DEPARTURES MATCH THIS FILTER — THE SEASON IS SHORT AND SO IS THE LIST.</div>
+    </div>
+    <p style="font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ice-3);margin-top:22px">
+      ALL DEPARTURES SUBJECT TO THE CONDITIONS BOARD · SEE <a href="conditions.html">04 / CONDITIONS</a> ·
+      PACKING LISTS AT <a href="gear.html">03 / GEAR</a>
+    </p>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap"><div class="cols">
+    <div><b>OFFICE</b>Vasserhütte Talstation<br>CH-3987 Obergladen<br>+41 27 000 61 61</div>
+    <div><b>SEASON</b>15 OCT — 30 APR<br>Hut open from 01 OCT<br>Closed 24–26 DEC</div>
+    <div><b>PAGES</b><a href="index.html">01 Massif</a> · <a href="routes.html">02 Routes</a><br><a href="gear.html">03 Gear</a> · <a href="conditions.html">04 Conditions</a></div>
+    <div><b>NOTICE</b>Elevations from sheet 1247 III.<br>Grades are ours, not the guidebook's.<br>We reserve the right to turn around.</div>
+  </div></div>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- rail ticks ---------- */
+function ticks(el,labels){
+  var h=100;
+  for(var i=0;i<=10;i++){
+    var d=document.createElement("i");
+    d.style.top=(i*10)+"%";
+    if(i%2===0) d.style.width="16px";
+    el.appendChild(d);
+  }
+}
+ticks(document.getElementById("tl"));
+ticks(document.getElementById("tr2"));
+
+/* ---------- hero parallax ---------- */
+var hero=document.getElementById("hero");
+var layers=hero.querySelectorAll(".layer");
+var running=false, visible=true, lastY=-1;
+var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function frame(){
+  running=false;
+  var r=hero.getBoundingClientRect();
+  var y=Math.max(0,-r.top);
+  if(y===lastY) return;
+  lastY=y;
+  for(var i=0;i<layers.length;i++){
+    var d=parseFloat(layers[i].getAttribute("data-depth"))||0;
+    layers[i].setAttribute("transform","translate(0 "+(y*d*-0.9).toFixed(2)+")");
+  }
+}
+function onScroll(){
+  if(reduce||!visible||document.hidden) return;
+  if(!running){ running=true; requestAnimationFrame(frame); }
+}
+window.addEventListener("scroll",onScroll,{passive:true});
+window.addEventListener("resize",onScroll);
+if(window.IntersectionObserver){
+  new IntersectionObserver(function(es){ visible=es[0].isIntersecting; },{threshold:0}).observe(hero);
+}
+if(reduce) document.getElementById("scrollhint").textContent="SCROLL · PARALLAX DISABLED (REDUCED MOTION)";
+onScroll();
+
+/* ---------- expedition list ---------- */
+var EXPS=[
+ {date:"2026-11-08", name:"Nordwand Direttissima", sub:"Piz Vasser · north face, direct", grade:"ED2", days:4, alt:3842, price:2480, places:0},
+ {date:"2026-11-22", name:"Eisrinne Central",      sub:"Piz Vasser · central ice couloir", grade:"ED1", days:3, alt:3842, price:1960, places:2},
+ {date:"2026-12-06", name:"Kreuzgrat Integral",    sub:"Kreuzgrat · full ridge, 22 pitches", grade:"TD",  days:2, alt:3204, price:1240, places:6},
+ {date:"2027-01-10", name:"Fer Pillar, winter",    sub:"Dent de Fer · north pillar", grade:"ED2", days:4, alt:3611, price:2620, places:1},
+ {date:"2027-01-24", name:"Sonnenband Traverse",   sub:"Kreuzgrat to Dent de Fer", grade:"TD",  days:3, alt:3611, price:1580, places:4},
+ {date:"2027-02-07", name:"Nordwand Direttissima", sub:"Piz Vasser · north face, direct", grade:"ED2", days:4, alt:3842, price:2480, places:3},
+ {date:"2027-02-21", name:"Vasser Nordkante",      sub:"Piz Vasser · north arête, mixed", grade:"ABO", days:5, alt:3842, price:3340, places:1},
+ {date:"2027-03-07", name:"Eisrinne Central",      sub:"Piz Vasser · central ice couloir", grade:"ED1", days:3, alt:3842, price:1960, places:5},
+ {date:"2027-03-21", name:"Kreuzgrat Integral",    sub:"Kreuzgrat · full ridge, 22 pitches", grade:"TD",  days:2, alt:3204, price:1240, places:8},
+ {date:"2027-04-04", name:"Fer Pillar, spring",    sub:"Dent de Fer · north pillar", grade:"ED1", days:3, alt:3611, price:2180, places:2}
+];
+var GRADE_ORDER={TD:1,ED1:2,ED2:3,ABO:4};
+var fGrade="all", fAvail="all", sortKey="date", sortDir=1;
+var body=document.getElementById("expBody"), noRows=document.getElementById("noRows");
+var MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function fmtDate(s){
+  var p=s.split("-");
+  return p[2]+" "+MONTHS[parseInt(p[1],10)-1]+" "+p[0].slice(2);
+}
+function render(){
+  var rows=EXPS.filter(function(e){
+    if(fGrade!=="all" && e.grade!==fGrade) return false;
+    if(fAvail==="open" && e.places===0) return false;
+    return true;
+  });
+  rows.sort(function(a,b){
+    var A,B;
+    if(sortKey==="grade"){A=GRADE_ORDER[a.grade];B=GRADE_ORDER[b.grade];}
+    else if(sortKey==="name"){A=a.name;B=b.name;}
+    else if(sortKey==="date"){A=a.date;B=b.date;}
+    else {A=a[sortKey];B=b[sortKey];}
+    if(A<B) return -1*sortDir;
+    if(A>B) return 1*sortDir;
+    return 0;
+  });
+  body.innerHTML="";
+  rows.forEach(function(e){
+    var tr=document.createElement("tr");
+    tr.className="exp";
+    var st = e.places===0 ? "full" : (e.places<=2 ? "few" : "open");
+    var stText = e.places===0 ? "FULL" : e.places+" LEFT";
+    tr.innerHTML='<td class="m">'+fmtDate(e.date)+'</td>'+
+      '<td><span class="nm">'+e.name+'</span><br><span style="color:var(--ice-3);font-size:13px">'+e.sub+'</span></td>'+
+      '<td><span class="grade g-'+e.grade+'">'+e.grade+'</span></td>'+
+      '<td class="m">'+e.days+'</td>'+
+      '<td class="m">'+e.alt.toLocaleString("fr-CH").replace(/ |,/g," ")+' m</td>'+
+      '<td class="m">'+e.price.toLocaleString("fr-CH").replace(/ |,/g," ")+'</td>'+
+      '<td><span class="status '+st+'">'+stText+'</span></td>';
+    body.appendChild(tr);
+  });
+  noRows.hidden=rows.length>0;
+}
+var chips=document.querySelectorAll(".chip");
+for(var i=0;i<chips.length;i++){
+  chips[i].addEventListener("click",function(){
+    var g=this.getAttribute("data-g"), a=this.getAttribute("data-a");
+    for(var j=0;j<chips.length;j++){
+      var c=chips[j];
+      if(g!==null && c.getAttribute("data-g")!==null) c.setAttribute("aria-pressed", c===this?"true":"false");
+      if(a!==null && c.getAttribute("data-a")!==null) c.setAttribute("aria-pressed", c===this?"true":"false");
+    }
+    if(g!==null) fGrade=g;
+    if(a!==null) fAvail=a;
+    render();
+  });
+}
+var sorts=document.querySelectorAll(".sortbtn");
+for(var s=0;s<sorts.length;s++){
+  sorts[s].addEventListener("click",function(){
+    var k=this.getAttribute("data-s");
+    if(k===sortKey){ sortDir*=-1; } else { sortKey=k; sortDir=1; }
+    for(var j=0;j<sorts.length;j++){
+      sorts[j].setAttribute("data-active", sorts[j]===this?"1":"0");
+      sorts[j].querySelector(".ar").textContent = (sorts[j]===this && sortDir<0) ? "▼" : "▲";
+    }
+    render();
+  });
+}
+render();
+})();
+</script>
+</body>
+</html>

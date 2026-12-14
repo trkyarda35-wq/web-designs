@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Springs — Tsukikage 月影</title>
+<meta name="description" content="Water chemistry, bathing etiquette, and a twenty-four hour dial that shows what the baths are doing at any hour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#f7f4ee;--sumi:#1c1a17;
+  --ink-80:rgba(28,26,23,.80);--ink-62:rgba(28,26,23,.62);
+  --ink-42:rgba(28,26,23,.42);--ink-26:rgba(28,26,23,.26);
+  --rule:rgba(28,26,23,.15);--indigo:#2c3e57;--persimmon:#c1502e;
+  --serif:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',Georgia,'Times New Roman',serif;
+  --sans:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --e:cubic-bezier(.19,1,.22,1);--gut:clamp(20px,7vw,132px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--washi);color:var(--sumi);font-family:var(--serif);
+  font-size:15px;line-height:2.05;font-feature-settings:"palt" 1;letter-spacing:.01em;overflow-x:hidden;
+  transition:background-color 1200ms var(--e),color 1200ms var(--e)}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.4;
+  background:repeating-linear-gradient(96deg,transparent 0 5px,rgba(28,26,23,.014) 5px 6px),
+             repeating-linear-gradient(3deg,transparent 0 11px,rgba(28,26,23,.010) 11px 12px)}
+::selection{background:rgba(193,80,46,.16)}
+:focus-visible{outline:1px solid var(--persimmon);outline-offset:5px}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,figure,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+svg{max-width:100%}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--washi)}
+::-webkit-scrollbar-thumb{background:rgba(28,26,23,.16)}::-webkit-scrollbar-thumb:hover{background:rgba(28,26,23,.3)}
+.mono{font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;line-height:1.9}
+
+/* chrome */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  padding:22px var(--gut) 20px;background:linear-gradient(var(--washi) 58%,rgba(247,244,238,0));transition:background 1200ms var(--e)}
+.nav__mark{display:flex;align-items:baseline;gap:11px}
+.nav__mark b{font-weight:500;font-size:17px;letter-spacing:.34em}
+.nav__mark span{color:var(--ink-42)}
+.nav__links{display:flex;gap:clamp(14px,2.4vw,34px);align-items:center}
+.nav__links a{color:var(--ink-62);position:relative;padding-bottom:3px;transition:color 600ms var(--e)}
+.nav__links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sumi);
+  transform:scaleX(0);transform-origin:right;transition:transform 800ms var(--e)}
+.nav__links a:hover{color:var(--sumi)}.nav__links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav__links a[aria-current="page"]{color:var(--sumi)}
+.nav__links a[aria-current="page"]::after{transform:scaleX(1);background:var(--persimmon)}
+.foot{border-top:1px solid var(--rule);margin-top:clamp(90px,16vh,190px);padding:clamp(48px,8vh,96px) var(--gut) 54px}
+.foot__grid{display:grid;gap:clamp(30px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:start}
+.foot h4{font-family:var(--sans);font-weight:400;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-42);margin-bottom:16px}
+.foot li{font-size:14px;color:var(--ink-80)}
+.foot__mark{display:flex;gap:14px;align-items:flex-start}
+.foot__mark .k{font-size:26px;letter-spacing:.2em;writing-mode:vertical-rl;line-height:1}
+.foot__base{margin-top:clamp(44px,7vh,86px);padding-top:20px;border-top:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;color:var(--ink-42)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity 1400ms var(--e),transform 1400ms var(--e)}
+.rv.in{opacity:1;transform:none}
+.rvd1{transition-delay:180ms}.rvd2{transition-delay:360ms}.rvd3{transition-delay:540ms}
+
+/* ─── page structure: a vertical label column beside every band ─── */
+.band{display:grid;grid-template-columns:clamp(48px,7vw,110px) minmax(0,1fr);
+  gap:clamp(10px,3vw,40px);padding:0 var(--gut);border-top:1px solid var(--rule)}
+.band:first-of-type{border-top:0}
+.band__label{position:sticky;top:96px;align-self:start;height:min(60vh,340px);
+  display:flex;justify-content:center;padding-top:clamp(40px,9vh,110px)}
+.band__label p{writing-mode:vertical-rl;font-size:13px;letter-spacing:.46em;color:var(--ink-26);line-height:1}
+.band__body{padding:clamp(56px,11vh,140px) 0 clamp(56px,11vh,140px)}
+
+/* ─── hero ─── */
+.hero{position:relative;min-height:86svh;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:150px var(--gut) clamp(50px,9vh,100px);overflow:hidden}
+.hero__ripples{position:absolute;inset:auto 0 0 0;height:74%;z-index:0;opacity:.9}
+.hero__ripples svg{width:100%;height:100%;display:block}
+.hero h1{position:relative;z-index:2;font-weight:400;font-size:clamp(44px,13vw,168px);line-height:.94;letter-spacing:-.015em}
+.hero h1 em{font-style:normal;display:block;font-size:.42em;letter-spacing:.02em;color:var(--indigo);margin-top:.24em}
+.hero__k{position:absolute;right:var(--gut);top:clamp(140px,20vh,220px);z-index:2;
+  writing-mode:vertical-rl;font-size:clamp(28px,5vw,58px);letter-spacing:.3em;color:var(--ink-26);line-height:1}
+.hero__lede{position:relative;z-index:2;margin-top:clamp(28px,5vh,54px);max-width:58ch;
+  color:var(--ink-62);font-size:15px;line-height:2.35}
+
+/* ─── chemistry ─── */
+.chem{display:grid;gap:clamp(26px,4vw,62px);grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}
+.chem h2,.sec-h{font-weight:400;font-size:clamp(23px,3.6vw,40px);line-height:1.42;max-width:19ch;margin-bottom:clamp(24px,4vh,44px)}
+.data{border-top:1px solid var(--sumi)}
+.data > div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline;
+  padding:14px 0;border-bottom:1px solid var(--rule);transition:background 700ms var(--e)}
+.data > div:hover{background:rgba(44,62,87,.035)}
+.data dt{color:var(--ink-62);font-size:14px}
+.data dt small{display:block;color:var(--ink-26);font-family:var(--sans);font-weight:300;
+  font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;margin-top:2px}
+.data dd{text-align:right;font-size:17px;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.data dd u{text-decoration:none;color:var(--ink-42);font-size:12px;margin-left:5px}
+.data--lead dd{font-size:22px}
+.note{border-left:1px solid var(--rule);padding-left:clamp(18px,3vw,34px)}
+.note h3{font-weight:400;font-size:17px;margin-bottom:12px}
+.note p{color:var(--ink-62);font-size:14px;line-height:2.3;margin-bottom:24px}
+.stamp{margin-top:8px;display:inline-flex;align-items:center;gap:12px;color:var(--persimmon);
+  border:1px solid rgba(193,80,46,.4);padding:9px 15px}
+
+/* ─── dial ─── */
+.dial-wrap{display:grid;gap:clamp(30px,5vw,74px);grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center}
+.dial{width:min(100%,460px);touch-action:none;cursor:grab;display:block;overflow:visible}
+.dial:active{cursor:grabbing}
+.dial-face circle,.dial-face line,.dial-face path{transition:stroke 1200ms var(--e),fill 1200ms var(--e)}
+.dial__hand{transition:transform 260ms cubic-bezier(.22,.61,.36,1)}
+.dial.dragging .dial__hand{transition:none}
+.dial__grip{cursor:grab}
+.dial__ticklabel{font-family:var(--sans);font-size:9.5px;letter-spacing:.2em;fill:currentColor;opacity:.42}
+.dial__now{font-family:var(--serif);font-size:44px;letter-spacing:.02em;fill:currentColor;font-variant-numeric:tabular-nums}
+.dial__nowsub{font-family:var(--sans);font-size:9px;letter-spacing:.28em;fill:currentColor;opacity:.42}
+.dial-side .kicker{color:var(--persimmon);margin-bottom:16px}
+.dial-side h2{font-weight:400;font-size:clamp(22px,3.2vw,34px);line-height:1.45;margin-bottom:24px;max-width:20ch}
+.hourline{min-height:9.5em;max-width:44ch}
+.hourline p{color:var(--ink-80);font-size:15.5px;line-height:2.25;transition:opacity 520ms var(--e)}
+.hourline.swap p{opacity:0}
+.hourstate{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
+  border-top:1px solid var(--rule);padding-top:16px;color:var(--ink-42)}
+.dot{display:inline-flex;align-items:center;gap:8px}
+.dot i{width:7px;height:7px;border-radius:50%;background:var(--indigo);display:block;transition:background 900ms var(--e)}
+.dot.closed i{background:var(--persimmon)}
+.dial-help{margin-top:22px;color:var(--ink-26)}
+.dial-help kbd{font-family:var(--sans);font-size:10px;border:1px solid var(--ink-26);padding:1px 6px;
+  letter-spacing:.1em;color:var(--ink-42)}
+
+/* ─── etiquette ─── */
+.steps{counter-reset:s;border-top:1px solid var(--rule)}
+.step{display:grid;grid-template-columns:auto 66px minmax(0,1fr);gap:clamp(14px,3vw,38px);
+  align-items:start;padding:clamp(24px,4vh,42px) 0;border-bottom:1px solid var(--rule);
+  transition:padding-left 900ms var(--e)}
+.step:hover{padding-left:12px}
+.step__n{counter-increment:s;font-variant-numeric:tabular-nums;color:var(--ink-26);font-size:13px;padding-top:6px}
+.step__n::before{content:counter(s,decimal-leading-zero)}
+.step__ico{width:66px;height:66px}
+.step__ico svg{width:100%;height:100%;display:block}
+.step h3{font-weight:400;font-size:clamp(18px,2.4vw,23px);line-height:1.5}
+.step h3 span{display:block;font-family:var(--sans);font-weight:300;font-size:10px;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--ink-42);margin-top:7px}
+.step p{margin-top:12px;color:var(--ink-62);font-size:14px;line-height:2.25;max-width:52ch}
+
+/* ─── two baths ─── */
+.baths{display:grid;gap:clamp(24px,4vw,58px);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.bath{border-top:1px solid var(--sumi);padding-top:20px}
+.bath h3{font-weight:400;font-size:22px}
+.bath h3 span{display:block;font-size:12px;letter-spacing:.34em;color:var(--ink-42);
+  font-family:var(--sans);font-weight:300;text-transform:uppercase;margin-top:8px}
+.bath p{margin-top:16px;color:var(--ink-62);font-size:14px;line-height:2.25}
+.bath dl{margin-top:20px}
+.bath dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.bath dt{color:var(--ink-42);font-family:var(--sans);font-weight:300;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.bath dd{font-size:14px;font-variant-numeric:tabular-nums}
+
+.warn{margin-top:clamp(40px,7vh,80px);border:1px solid var(--rule);padding:clamp(22px,4vw,38px);max-width:74ch}
+.warn h3{font-weight:400;font-size:17px;margin-bottom:14px;color:var(--persimmon)}
+.warn p{color:var(--ink-62);font-size:13.5px;line-height:2.2}
+
+@media (max-width:900px){
+  .chem,.dial-wrap{grid-template-columns:1fr}
+  .note{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:24px}
+  .band{grid-template-columns:1fr}
+  .band__label{position:static;height:auto;padding:clamp(40px,7vh,70px) 0 0;justify-content:flex-start}
+  .band__label p{writing-mode:horizontal-tb;letter-spacing:.3em}
+  .step{grid-template-columns:auto minmax(0,1fr);}
+  .step__ico{grid-column:1 / -1;order:3}
+  .hero__k{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary">
+  <a class="nav__mark" href="./index.html"><b>月影</b><span class="mono">Tsukikage</span></a>
+  <div class="nav__links mono">
+    <a href="./index.html">Ryokan</a>
+    <a href="./rooms.html">Rooms</a>
+    <a href="./onsen.html" aria-current="page">Onsen</a>
+    <a href="./kaiseki.html">Kaiseki</a>
+    <a href="./access.html">Access</a>
+  </div>
+</nav>
+
+<main id="main">
+
+  <header class="hero">
+    <div class="hero__ripples" aria-hidden="true">
+      <svg viewBox="0 0 1200 420" preserveAspectRatio="none" role="img" aria-label="Concentric ripples spreading across still water">
+        <defs>
+          <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2c3e57" stop-opacity="0"/>
+            <stop offset=".55" stop-color="#2c3e57" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#2c3e57" stop-opacity=".16"/>
+          </linearGradient>
+          <mask id="rmask"><rect width="1200" height="420" fill="url(#fade)"/></mask>
+        </defs>
+        <g mask="url(#rmask)" fill="none" stroke="#2c3e57" stroke-width="1">
+          <g class="rip" style="--o:0">
+            <ellipse cx="330" cy="300" rx="60" ry="13"/><ellipse cx="330" cy="300" rx="130" ry="27"/>
+            <ellipse cx="330" cy="300" rx="215" ry="44"/><ellipse cx="330" cy="300" rx="310" ry="63"/>
+            <ellipse cx="330" cy="300" rx="415" ry="84"/>
+          </g>
+          <g class="rip" style="--o:1">
+            <ellipse cx="860" cy="345" rx="44" ry="10"/><ellipse cx="860" cy="345" rx="105" ry="22"/>
+            <ellipse cx="860" cy="345" rx="180" ry="38"/><ellipse cx="860" cy="345" rx="270" ry="56"/>
+          </g>
+          <g class="rip" style="--o:2">
+            <ellipse cx="600" cy="392" rx="90" ry="16"/><ellipse cx="600" cy="392" rx="200" ry="34"/>
+            <ellipse cx="600" cy="392" rx="330" ry="55"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <p class="hero__k" aria-hidden="true">湯</p>
+    <h1>The water<em>was here first</em></h1>
+    <p class="hero__lede">Two communal baths and six private ones, all drawing from a single fissure 190 metres beneath the bathhouse floor. Nothing is heated, cooled, recirculated or chlorinated. What comes up runs through the stone tubs once and leaves for the stream.</p>
+  </header>
+
+  <!-- ═════ chemistry ═════ -->
+  <section class="band" aria-labelledby="chem-h">
+    <div class="band__label"><p aria-hidden="true">泉質　—　Water</p></div>
+    <div class="band__body">
+      <div class="chem">
+        <div>
+          <h2 id="chem-h" class="rv">Sodium bicarbonate. Clear, faintly slippery, and mildly alkaline.</h2>
+          <dl class="data data--lead rv rvd1">
+            <div><dt>Source temperature<small>at the wellhead</small></dt><dd>42.4 <u>°C</u></dd></div>
+            <div><dt>pH<small>weakly alkaline</small></dt><dd>8.2</dd></div>
+            <div><dt>Yield<small>free-flowing, unpumped</small></dt><dd>168 <u>L / min</u></dd></div>
+            <div><dt>Depth of source<small>drilled 1961</small></dt><dd>190 <u>m</u></dd></div>
+          </dl>
+          <dl class="data rv rvd2" style="margin-top:44px">
+            <div><dt>Sodium ion — Na<sup>+</sup></dt><dd>412.0 <u>mg/kg</u></dd></div>
+            <div><dt>Calcium ion — Ca<sup>2+</sup></dt><dd>38.6 <u>mg/kg</u></dd></div>
+            <div><dt>Magnesium ion — Mg<sup>2+</sup></dt><dd>9.1 <u>mg/kg</u></dd></div>
+            <div><dt>Hydrogen carbonate — HCO<sub>3</sub><sup>−</sup></dt><dd>1,024.0 <u>mg/kg</u></dd></div>
+            <div><dt>Chloride ion — Cl<sup>−</sup></dt><dd>187.5 <u>mg/kg</u></dd></div>
+            <div><dt>Metasilicic acid — H<sub>2</sub>SiO<sub>3</sub></dt><dd>92.3 <u>mg/kg</u></dd></div>
+            <div><dt>Total dissolved solids</dt><dd>1,986 <u>mg/kg</u></dd></div>
+          </dl>
+        </div>
+        <aside class="note rv rvd2">
+          <h3>What it does</h3>
+          <p>Bicarbonate water softens the keratin layer of the skin, which is why it feels slippery and why you should not rinse it off. Locally it has been called <em>bijin-no-yu</em> — beautifying water — since long before anyone measured it.</p>
+          <h3>What it does not do</h3>
+          <p>Cure anything. The prefecture permits us to list traditional indications: nerve pain, stiff joints, cold sensitivity, fatigue, and recovery from minor injury. We list them because we are required to, not because we believe the water is medicine.</p>
+          <h3>Source and analysis</h3>
+          <p>Analysed 14 March 2026 by the Gifu Prefectural Institute of Health. The certificate hangs, as the law requires, in the corridor outside the men's changing room. Ask if you would like to read it.</p>
+          <p class="stamp mono">源泉掛け流し&nbsp;·&nbsp;Free-flowing, undiluted</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ the dial ═════ -->
+  <section class="band" aria-labelledby="dial-h">
+    <div class="band__label"><p aria-hidden="true">刻　—　Hours</p></div>
+    <div class="band__body">
+      <div class="dial-wrap">
+        <div class="rv">
+          <svg class="dial" id="dial" viewBox="0 0 460 460" role="img"
+               aria-label="A twenty-four hour dial showing what the baths are doing at each hour">
+            <g class="dial-face" fill="none">
+              <circle cx="230" cy="230" r="196" stroke="currentColor" stroke-opacity=".10"/>
+              <circle cx="230" cy="230" r="168" stroke="currentColor" stroke-opacity=".16"/>
+              <circle cx="230" cy="230" r="96" stroke="currentColor" stroke-opacity=".08"/>
+              <!-- closed window 01:00 – 05:00 drawn by script -->
+              <path id="closedArc" stroke="#c1502e" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 5"/>
+              <path id="openArc" stroke="#2c3e57" stroke-opacity=".35" stroke-width="2"/>
+              <g id="ticks" stroke="currentColor"></g>
+            </g>
+            <g id="labels" color="currentColor"></g>
+            <g class="dial__hand" id="hand">
+              <line x1="230" y1="230" x2="230" y2="62" stroke="currentColor" stroke-opacity=".3" stroke-width="1"/>
+              <circle class="dial__grip" cx="230" cy="62" r="13" fill="var(--washi)" stroke="#c1502e" stroke-width="1.4"/>
+              <circle cx="230" cy="62" r="3.4" fill="#c1502e"/>
+            </g>
+            <g id="orb"></g>
+            <text class="dial__now" id="nowText" x="230" y="242" text-anchor="middle">18:00</text>
+            <text class="dial__nowsub" id="nowSub" x="230" y="268" text-anchor="middle">EVENING</text>
+            <circle cx="230" cy="230" r="196" fill="transparent" id="hitArea"
+                    tabindex="0" role="slider" aria-label="Hour of day"
+                    aria-valuemin="0" aria-valuemax="23" aria-valuenow="18" aria-valuetext="18:00"></circle>
+          </svg>
+        </div>
+        <div class="dial-side">
+          <p class="kicker mono rv">Signature — drag the hour</p>
+          <h2 id="dial-h" class="rv rvd1">The baths at every hour, and the light that comes with it.</h2>
+          <div class="hourline rv rvd2" id="hourline" aria-live="polite">
+            <p id="hourText">Turn the handle and the page turns with it: the paper warms toward dawn, cools toward midnight, and the line below tells you what the water is doing.</p>
+          </div>
+          <div class="hourstate mono">
+            <span class="dot" id="stateDot"><i aria-hidden="true"></i><span id="stateText">Baths open</span></span>
+            <span id="bathSwap">Rock bath — women until 04:00</span>
+          </div>
+          <p class="dial-help mono">Drag, click the ring, or focus it and use <kbd>←</kbd> <kbd>→</kbd></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ etiquette ═════ -->
+  <section class="band" aria-labelledby="etq-h">
+    <div class="band__label"><p aria-hidden="true">入浴作法　—　Etiquette</p></div>
+    <div class="band__body">
+      <h2 class="sec-h rv" id="etq-h">Seven things, in order. Nobody will correct you, so here they are in writing.</h2>
+      <ol class="steps">
+
+        <li class="step rv">
+          <span class="step__n" aria-hidden="true"></span>
+          <span class="step__ico" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1">
+            <rect x="12" y="26" width="36" height="9"/><rect x="15" y="35" width="30" height="8"/>
+            <rect x="18" y="43" width="24" height="7"/><path d="M22 26 L26 16 L34 16 L38 26"/><path d="M26 16 L30 20 L34 16"/></svg></span>
+          <div><h3>Undress completely in the datsuiba<span>脱衣場 — the changing room</span></h3>
+          <p>Everything goes in the basket. Swimwear is not worn in the baths, here or anywhere in the country. Take only the small towel with you through the inner door.</p></div>
+        </li>
+
+        <li class="step rv">
+          <span class="step__n" aria-hidden="true"></span>
+          <span class="step__ico" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1">
+            <rect x="14" y="38" width="18" height="4"/><path d="M16 42 L16 50 M30 42 L30 50"/>
+            <path d="M40 14 L40 24"/><path d="M34 24 L46 24 L44 32 L36 32 Z"/>
+            <path d="M37 36 L37 42 M40 36 L40 44 M43 36 L43 41"/></svg></span>
+          <div><h3>Wash and rinse before entering<span>かけ湯 — kakeyu</span></h3>
+          <p>Sit at one of the six stations, wash properly, and rinse every trace of soap away. The bath is for soaking in, never for cleaning in. Rinse the stool and the space when you leave it.</p></div>
+        </li>
+
+        <li class="step rv">
+          <span class="step__n" aria-hidden="true"></span>
+          <span class="step__ico" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1">
+            <circle cx="30" cy="17" r="5"/><path d="M30 22 L30 34"/><path d="M22 40 Q30 34 38 40"/>
+            <path d="M10 44 Q18 40 26 44 T42 44 T52 44" stroke-opacity=".4"/>
+            <path d="M10 50 Q18 46 26 50 T42 50 T52 50" stroke-opacity=".3"/></svg></span>
+          <div><h3>Enter slowly, feet first, and do not swim<span>42.4°C at the source</span></h3>
+          <p>The indoor bath sits at about 41.5°C by the time it reaches the tub; the rock bath outside runs one degree cooler in winter. Lower yourself over half a minute. Ten minutes is a long soak.</p></div>
+        </li>
+
+        <li class="step rv">
+          <span class="step__n" aria-hidden="true"></span>
+          <span class="step__ico" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1">
+            <circle cx="30" cy="30" r="8"/><rect x="20" y="16" width="20" height="7" rx="1"/>
+            <path d="M23 16 L23 23 M27 16 L27 23 M31 16 L31 23 M35 16 L35 23" stroke-opacity=".35"/>
+            <path d="M14 46 Q22 42 30 46 T46 46" stroke-opacity=".4"/></svg></span>
+          <div><h3>Keep the small towel out of the water<span>手拭い — tenugui</span></h3>
+          <p>Fold it on your head, which is what everyone does, or rest it on the stone rim. It is a matter of keeping the water clean rather than a superstition, though it has become one.</p></div>
+        </li>
+
+        <li class="step rv">
+          <span class="step__n" aria-hidden="true"></span>
+          <span class="step__ico" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1">
+            <circle cx="30" cy="32" r="9"/><path d="M22 28 Q30 18 38 28"/><ellipse cx="30" cy="18" rx="7" ry="4"/>
+            <path d="M30 14 L30 9" /><path d="M26 11 L34 11" stroke-opacity=".4"/></svg></span>
+          <div><h3>Tie long hair up<span>and leave jewellery in the room</span></h3>
+          <p>Hair should not touch the water. Silver will tarnish in bicarbonate water within an hour, and we have had to apologise for that more than once.</p></div>
+        </li>
+
+        <li class="step rv">
+          <span class="step__n" aria-hidden="true"></span>
+          <span class="step__ico" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1">
+            <path d="M18 44 L18 20 Q18 14 24 14 L36 14 Q42 14 42 20 L42 44" stroke-opacity=".3"/>
+            <circle cx="30" cy="30" r="10"/><path d="M24 30 L28 34 L37 25" stroke="#c1502e" stroke-opacity=".7"/></svg></span>
+          <div><h3>Do not shower afterwards<span>上がり湯なし — no final rinse</span></h3>
+          <p>Pat dry and dress. The minerals keep working on the skin for an hour or two, and rinsing them off is the one mistake that undoes the whole bath. Face and hands are your own business.</p></div>
+        </li>
+
+        <li class="step rv">
+          <span class="step__n" aria-hidden="true"></span>
+          <span class="step__ico" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1">
+            <path d="M20 20 L22 42 Q22 46 26 46 L34 46 Q38 46 38 42 L40 20 Z"/>
+            <path d="M20 20 L40 20" /><path d="M40 26 Q47 26 47 32 Q47 38 40 38" stroke-opacity=".45"/>
+            <path d="M26 14 Q28 10 26 6 M33 14 Q35 10 33 6" stroke-opacity=".35"/></svg></span>
+          <div><h3>Drink, then rest twenty minutes<span>湯上がり — yuagari</span></h3>
+          <p>Cold spring water sits in the earthenware jar by the door of each changing room. Sit in the corridor chairs until your pulse comes down before you bathe a second time, and never bathe within an hour of the evening sake.</p></div>
+        </li>
+
+      </ol>
+
+      <div class="warn rv">
+        <h3>Please do not bathe if</h3>
+        <p>You have been drinking; you are running a fever; you have an open wound or a skin infection; or you have been told by a doctor to avoid hot immersion — the water raises core temperature quickly and 42°C is genuinely hot. Guests with tattoos are welcome, in every bath, without exception or covering.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ the two communal baths ═════ -->
+  <section class="band" aria-labelledby="baths-h">
+    <div class="band__label"><p aria-hidden="true">二つの湯　—　Baths</p></div>
+    <div class="band__body">
+      <h2 class="sec-h rv" id="baths-h">Two communal baths, swapped between men and women at four in the morning.</h2>
+      <div class="baths">
+        <article class="bath rv rvd1">
+          <h3>Uchiyu<span>内湯 — the indoor bath</span></h3>
+          <p>A single hinoki tub, four metres by two, under a cedar ceiling that has gone the colour of tea. One window, shoulder height, looking into the moss. It is the warmer of the two and the one to use in a storm.</p>
+          <dl>
+            <div><dt>Capacity</dt><dd>5 — 6 bathers</dd></div>
+            <div><dt>Water at tub</dt><dd>41.5°C</dd></div>
+            <div><dt>Depth</dt><dd>62 cm</dd></div>
+            <div><dt>Open</dt><dd>05:00 — 01:00</dd></div>
+          </dl>
+        </article>
+        <article class="bath rv rvd2">
+          <h3>Iwaburo<span>岩風呂 — the rock bath</span></h3>
+          <p>Cut into the granite shelf above the stream, roofed on one side only. Snow falls into it from December. In summer the surrounding maples close over the top so that at midday the water is dappled rather than lit.</p>
+          <dl>
+            <div><dt>Capacity</dt><dd>4 bathers</dd></div>
+            <div><dt>Water at tub</dt><dd>40.5 — 41°C</dd></div>
+            <div><dt>Depth</dt><dd>70 cm</dd></div>
+            <div><dt>Open</dt><dd>05:00 — 01:00</dd></div>
+          </dl>
+        </article>
+        <article class="bath rv rvd3">
+          <h3>Kashikiri<span>貸切 — the reserved bath</span></h3>
+          <p>A small stone bath at the end of the west corridor that can be locked from the inside for fifty minutes. There is no charge and no booking system; the wooden tag hangs on the door when it is free. Turn it when you go in.</p>
+          <dl>
+            <div><dt>Capacity</dt><dd>2 bathers</dd></div>
+            <div><dt>Water at tub</dt><dd>41°C</dd></div>
+            <div><dt>Session</dt><dd>50 minutes</dd></div>
+            <div><dt>Open</dt><dd>15:00 — 23:00</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__grid">
+    <div class="foot__mark">
+      <p class="k">月影</p>
+      <div><p class="mono" style="color:var(--ink-42)">Tsukikage Ryokan</p>
+      <p style="font-size:14px;margin-top:10px;color:var(--ink-80);max-width:24ch">Kamitakara, Takayama-shi, Gifu 506-1421</p></div>
+    </div>
+    <div><h4>Pages</h4><ul>
+      <li><a href="./index.html">The ryokan</a></li><li><a href="./rooms.html">Nine rooms</a></li>
+      <li><a href="./onsen.html">The springs</a></li><li><a href="./kaiseki.html">Autumn kaiseki</a></li>
+      <li><a href="./access.html">Access &amp; enquiry</a></li></ul></div>
+    <div><h4>House</h4><ul><li>Check-in 15:00 — 17:30</li><li>Dinner 18:00 or 19:30</li>
+      <li>Quiet hours from 22:00</li><li>Check-out 10:30</li></ul></div>
+    <div><h4>Enquiries</h4><ul><li>+81 578 89 0119</li><li>tomari@tsukikage.example</li>
+      <li style="color:var(--ink-42);margin-top:10px">Answered 09:00–17:00 JST</li></ul></div>
+  </div>
+  <div class="foot__base mono">
+    <span>© 2026 Tsukikage — 月影旅館</span>
+    <span>Registered lodging 岐阜 第 41-08 号</span>
+    <span>Paper, ink, water, silence</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  /* reveals */
+  var items = document.querySelectorAll('.rv');
+  if(reduce || !('IntersectionObserver' in window)){
+    Array.prototype.forEach.call(items, function(n){ n.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    },{rootMargin:'0px 0px -10% 0px',threshold:.1});
+    Array.prototype.forEach.call(items, function(n){ io.observe(n); });
+  }
+
+  /* ripple breathing */
+  if(!reduce){
+    var rs = document.createElement('style');
+    rs.textContent = '.rip{transform-box:fill-box;transform-origin:center;' +
+      'animation:breathe 14s ease-in-out infinite;animation-delay:calc(var(--o) * -4.6s)}' +
+      '@keyframes breathe{0%,100%{opacity:.55;transform:scale(.985)}50%{opacity:.95;transform:scale(1.015)}}';
+    document.head.appendChild(rs);
+  }
+
+  /* ═══════════ the 24-hour bathing dial ═══════════ */
+  var HOURS = [
+    {t:'The house is asleep and so is the water, more or less. Only the overflow makes any noise — a thin, continuous fall from the hinoki tub into the drain channel, which you can hear from the upper corridor.',s:'Baths open',b:'Rock bath — women until 04:00',mode:'night'},
+    {t:'The baths close. Kubota drains the rock bath, brushes the granite by hand with a bamboo broom, and leaves it to refill on its own. It takes eighty minutes.',s:'Closed for cleaning',b:'Both baths drained',mode:'night'},
+    {t:'Empty stone, filling slowly. Steam stands over the outdoor pool in a single unmoving column because there is no wind at all in the valley at this hour.',s:'Closed for cleaning',b:'Both baths drained',mode:'night'},
+    {t:'The deepest cold of the night outside, and the water in the tubs is within a tenth of a degree of where it left the rock. Nothing is running in the house except the spring.',s:'Closed for cleaning',b:'Refilling',mode:'night'},
+    {t:'Four o\'clock: the noren curtains are swapped. The rock bath becomes the men\'s bath and the indoor bath becomes the women\'s, and stays that way until tomorrow morning.',s:'Curtains swapped',b:'Rock bath — men from 04:00',mode:'predawn'},
+    {t:'The baths open. First light is still forty minutes away and the outdoor bath is the coldest air and the hottest water of the whole day — the single best hour, if you can get up for it.',s:'Baths open',b:'Rock bath — men',mode:'dawn'},
+    {t:'Dawn. Mist lies in the valley below the rock bath and does not move. Birds start in the cedar above, and the kitchen extractor comes on for the first rice.',s:'Baths open',b:'Rock bath — men',mode:'dawn'},
+    {t:'The busy hour. Six or seven people are bathing before breakfast, and the corridor smells of grilled fish from one end and sulphur-free clean steam from the other.',s:'Baths open',b:'Rock bath — men',mode:'morning'},
+    {t:'Breakfast is served in the rooms, so the baths are empty again. Sun reaches the east rim of the rock bath and the granite starts to warm through.',s:'Baths open',b:'Rock bath — men',mode:'morning'},
+    {t:'Nakai rakes the moss garden. The indoor bath is quiet and bright — the one window is full of green light this early, and the whole cedar ceiling picks it up.',s:'Baths open',b:'Rock bath — men',mode:'morning'},
+    {t:'Departing guests are gone by now and the arriving ones are still on the train. For four hours the baths belong to whoever has stayed a second night.',s:'Baths open',b:'Rock bath — men',mode:'day'},
+    {t:'Highest sun. The maples close over the rock bath, so the water is dappled rather than lit, and moves in patches when the leaves do.',s:'Baths open',b:'Rock bath — men',mode:'day'},
+    {t:'Midday. Nothing happens at the baths for two hours. The kitchen is at its loudest and the bathhouse at its quietest — the two ends of the building trade places daily.',s:'Baths open',b:'Rock bath — men',mode:'day'},
+    {t:'The linen is changed and the towels come through warm from the drying room. Water level in the rock bath is checked and the inflow bamboo adjusted a few degrees.',s:'Baths open',b:'Rock bath — men',mode:'day'},
+    {t:'The kashikiri — the small reserved bath — opens. The wooden tag on its door reads free, and it will not be free again for most of the evening.',s:'Baths open',b:'Reserved bath now open',mode:'afternoon'},
+    {t:'Check-in. Guests arrive, are given tea and a wet cloth, and are in the water within the half hour. Almost everyone bathes before they unpack.',s:'Baths open',b:'Reserved bath now open',mode:'afternoon'},
+    {t:'The best light of the day on the rock bath, low and gold along the granite. Steam becomes visible again as the air drops below fifteen degrees.',s:'Baths open',b:'Reserved bath now open',mode:'golden'},
+    {t:'Lanterns are lit along the path to the rock bath — six of them, paper, replaced every spring. The valley is already in shadow though the ridge above is not.',s:'Baths open',b:'Reserved bath now open',mode:'golden'},
+    {t:'First dinner seating. The baths empty out completely for ninety minutes and this is the hour the regulars quietly use.',s:'Baths open',b:'Reserved bath now open',mode:'dusk'},
+    {t:'Second dinner seating, and the same thing happens again. Outside, the first stars are over the south ridge and the rock bath has no lamp near enough to spoil them.',s:'Baths open',b:'Reserved bath now open',mode:'dusk'},
+    {t:'The long soak. Most guests are in the water somewhere in the house at this hour, and the corridor is full of the sound of nine sliding doors being opened carefully.',s:'Baths open',b:'Reserved bath now open',mode:'night'},
+    {t:'Quiet hours begin. Conversation in the baths drops to nothing without anyone being asked. The overflow becomes audible again.',s:'Quiet hours',b:'Reserved bath — last session',mode:'night'},
+    {t:'The reserved bath closes and its tag comes off the door. Moon, if there is one, clears the second ridge somewhere around now and lands in the rock bath for about forty minutes.',s:'Quiet hours',b:'Reserved bath closed',mode:'night'},
+    {t:'Last hour. One lamp in the changing room, the rest out. Whoever is still in the rock bath at this hour is almost certainly alone in it.',s:'Last hour',b:'Closes at 01:00',mode:'deepnight'}
+  ];
+
+  var LIGHT = {
+    deepnight:{bg:'#eeece9',ink:'#22262e'},
+    night:    {bg:'#efedea',ink:'#1f232b'},
+    predawn:  {bg:'#f0eeeb',ink:'#232730'},
+    dawn:     {bg:'#f8f1e6',ink:'#241f1b'},
+    morning:  {bg:'#f9f6ef',ink:'#1c1a17'},
+    day:      {bg:'#faf8f3',ink:'#1c1a17'},
+    afternoon:{bg:'#f8f5ed',ink:'#1d1a16'},
+    golden:   {bg:'#f9f0e4',ink:'#26190f'},
+    dusk:     {bg:'#f2ece6',ink:'#221c1c'}
+  };
+
+  var dial = document.getElementById('dial');
+  var hand = document.getElementById('hand');
+  var hit  = document.getElementById('hitArea');
+  var nowText = document.getElementById('nowText');
+  var nowSub  = document.getElementById('nowSub');
+  var hourText = document.getElementById('hourText');
+  var hourline = document.getElementById('hourline');
+  var stateDot = document.getElementById('stateDot');
+  var stateText = document.getElementById('stateText');
+  var bathSwap = document.getElementById('bathSwap');
+  var CX = 230, CY = 230;
+
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a){e.setAttribute(k,a[k]);}return e;}
+  function ang(h){ return (h/24)*360 - 90; }              /* 0h at the top */
+  function pt(h,r){ var a=ang(h)*Math.PI/180; return [CX+Math.cos(a)*r, CY+Math.sin(a)*r]; }
+  function arc(h1,h2,r){
+    var a=pt(h1,r), b=pt(h2,r), span=((h2-h1)+24)%24;
+    return 'M'+a[0].toFixed(2)+' '+a[1].toFixed(2)+' A '+r+' '+r+' 0 '+(span>12?1:0)+' 1 '+b[0].toFixed(2)+' '+b[1].toFixed(2);
+  }
+
+  /* ticks and labels */
+  var ticks = document.getElementById('ticks');
+  var labels = document.getElementById('labels');
+  for(var h=0; h<24; h++){
+    var major = (h % 6 === 0), mid = (h % 3 === 0);
+    var r1 = major ? 150 : (mid ? 158 : 162), r2 = 168;
+    var a = pt(h,r1), b = pt(h,r2);
+    ticks.appendChild(el('line',{x1:a[0].toFixed(2),y1:a[1].toFixed(2),x2:b[0].toFixed(2),y2:b[1].toFixed(2),
+      'stroke-opacity': major ? '.55' : (mid ? '.3' : '.16'), 'stroke-width': major ? '1.2' : '.8'}));
+    if(major){
+      var c = pt(h,132);
+      var t = el('text',{x:c[0].toFixed(2),y:(c[1]+3.5).toFixed(2),'text-anchor':'middle'});
+      t.setAttribute('class','dial__ticklabel');
+      t.textContent = (h<10?'0':'') + h + ':00';
+      labels.appendChild(t);
+    }
+  }
+  document.getElementById('closedArc').setAttribute('d', arc(1,5,182));
+  document.getElementById('openArc').setAttribute('d', arc(5,25,182));
+
+  /* the orb: a sun that becomes a moon */
+  var orb = document.getElementById('orb');
+  var orbBody = el('circle',{cx:CX,cy:CY-96,r:11,fill:'none',stroke:'currentColor','stroke-opacity':'.4','stroke-width':'1'});
+  var orbFill = el('circle',{cx:CX,cy:CY-96,r:11,fill:'#c1502e','fill-opacity':'0'});
+  var orbBite = el('circle',{cx:CX,cy:CY-96,r:9,fill:'var(--washi)','fill-opacity':'0'});
+  var orbRays = el('g',{stroke:'#c1502e','stroke-opacity':'0','stroke-width':'1'});
+  for(var k=0;k<8;k++){
+    var aa = k*45*Math.PI/180;
+    orbRays.appendChild(el('line',{
+      x1:(CX+Math.cos(aa)*15).toFixed(2), y1:(CY-96+Math.sin(aa)*15).toFixed(2),
+      x2:(CX+Math.cos(aa)*20).toFixed(2), y2:(CY-96+Math.sin(aa)*20).toFixed(2)}));
+  }
+  orb.appendChild(orbRays); orb.appendChild(orbFill); orb.appendChild(orbBite); orb.appendChild(orbBody);
+
+  var hour = 18, swapping = null;
+
+  function pad(n){ return (n<10?'0':'') + n; }
+
+  function render(h, animateText){
+    hour = ((h % 24) + 24) % 24;
+    var d = HOURS[hour];
+    var light = LIGHT[d.mode];
+
+    hand.setAttribute('transform','rotate(' + (hour/24*360) + ' ' + CX + ' ' + CY + ')');
+    nowText.textContent = pad(hour) + ':00';
+    nowSub.textContent = d.mode.toUpperCase();
+    hit.setAttribute('aria-valuenow', hour);
+    hit.setAttribute('aria-valuetext', pad(hour) + ':00 — ' + d.s);
+
+    /* sun / moon: orb rides opposite the hand, warm by day, pale by night */
+    var isDay = hour >= 6 && hour <= 17;
+    orbFill.setAttribute('fill-opacity', isDay ? '.5' : '0');
+    orbRays.setAttribute('stroke-opacity', (hour>=8 && hour<=15) ? '.35' : '0');
+    orbBite.setAttribute('fill-opacity', isDay ? '0' : '.9');
+    orbBite.setAttribute('cx', CX + (isDay ? 0 : 5));
+    orbBody.setAttribute('stroke-opacity', isDay ? '.15' : '.45');
+    orb.setAttribute('transform','rotate(' + (hour/24*360) + ' ' + CX + ' ' + CY + ')');
+
+    /* page light */
+    document.documentElement.style.setProperty('--washi', light.bg);
+    document.documentElement.style.setProperty('--sumi', light.ink);
+
+    var closed = (hour >= 1 && hour < 5);
+    stateDot.classList.toggle('closed', closed);
+    stateText.textContent = d.s;
+    bathSwap.textContent = d.b;
+
+    if(animateText && !reduce){
+      hourline.classList.add('swap');
+      clearTimeout(swapping);
+      swapping = setTimeout(function(){
+        hourText.textContent = d.t;
+        hourline.classList.remove('swap');
+      }, 340);
+    } else {
+      hourText.textContent = d.t;
+    }
+  }
+
+  function hourFromEvent(ev){
+    var r = dial.getBoundingClientRect();
+    var x = ev.clientX - (r.left + r.width/2);
+    var y = ev.clientY - (r.top + r.height/2);
+    var a = Math.atan2(y, x) * 180 / Math.PI + 90;     /* 0 at top */
+    if(a < 0){ a += 360; }
+    return Math.round(a / 15) % 24;
+  }
+
+  var dragging = false;
+  function down(ev){
+    dragging = true; dial.classList.add('dragging');
+    dial.setPointerCapture && ev.pointerId !== undefined && dial.setPointerCapture(ev.pointerId);
+    var h = hourFromEvent(ev);
+    if(h !== hour){ render(h, true); }
+    ev.preventDefault();
+  }
+  function move(ev){
+    if(!dragging){ return; }
+    var h = hourFromEvent(ev);
+    if(h !== hour){ render(h, true); }
+  }
+  function up(){ dragging = false; dial.classList.remove('dragging'); }
+
+  dial.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+
+  hit.addEventListener('keydown', function(ev){
+    var k = ev.key;
+    if(k === 'ArrowRight' || k === 'ArrowUp'){ render(hour + 1, true); ev.preventDefault(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowDown'){ render(hour - 1, true); ev.preventDefault(); }
+    else if(k === 'Home'){ render(0, true); ev.preventDefault(); }
+    else if(k === 'End'){ render(23, true); ev.preventDefault(); }
+  });
+
+  /* open on the hour the visitor is actually reading at */
+  render(new Date().getHours(), false);
+})();
+</script>
+</body>
+</html>

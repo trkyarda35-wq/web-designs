@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archiv 1919–1933 — WERKFORM INSTITUT</title>
+<meta name="description" content="Chronologisches Archiv des Werkform Instituts, 1919 bis 1933, mit Jahresschieber.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f0ece1;--ink:#111111;--red:#d8261a;--blue:#1b3f9e;--yellow:#f2c200;
+  --accent:#d8261a;--accent-ink:#f0ece1;--rule:4px;--gut:clamp(16px,3.4vw,44px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Poppins","Futura","Century Gothic",'Trebuchet MS',system-ui,sans-serif;line-height:1.34;overflow-x:hidden}
+::selection{background:var(--accent);color:var(--accent-ink)}
+svg{display:block}
+.wrap{max-width:1560px;margin:0 auto;padding:0 var(--gut)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.mast{position:sticky;top:0;z-index:70;background:var(--ink);color:var(--paper);border-bottom:var(--rule) solid var(--ink)}
+.mast-in{display:flex;align-items:stretch;max-width:1560px;margin:0 auto;padding:0 var(--gut)}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;padding:12px 22px 12px 0;color:inherit}
+.mark svg{width:34px;height:34px}
+.mark b{font-weight:700;font-size:clamp(12px,1.5vw,15px);letter-spacing:.3em;text-transform:uppercase}
+.mark i{font-style:normal;font-size:10px;letter-spacing:.24em;opacity:.6;display:block;text-transform:uppercase;font-weight:300}
+nav.main{margin-left:auto;display:flex}
+nav.main a{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;padding:0 clamp(12px,1.7vw,26px);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;border-left:2px solid rgba(240,236,225,.22)}
+nav.main a em{font-style:normal;font-weight:700;opacity:.45;font-size:10px}
+nav.main a:hover{background:var(--accent);color:var(--accent-ink)}
+nav.main a[aria-current="page"]{background:var(--paper);color:var(--ink)}
+.mast :focus-visible{outline:3px solid var(--yellow);outline-offset:-4px}
+.navtoggle{display:none}
+
+/* head */
+.ahead{border-bottom:var(--rule) solid var(--ink);padding:clamp(24px,4vw,58px) 0 clamp(18px,2.6vw,32px)}
+.ahead .kick{font-size:10px;letter-spacing:.4em;text-transform:uppercase;font-weight:600;display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.ahead .kick span:last-child{margin-left:auto;opacity:.55}
+.ahead h1{font-size:clamp(34px,7.4vw,104px);font-weight:800;line-height:.84;text-transform:uppercase;letter-spacing:-.02em}
+.ahead h1 b{color:var(--accent);transition:color .4s}
+.ahead p{max-width:58ch;margin-top:18px;font-size:13.5px;font-weight:300;line-height:1.6}
+
+/* scrubber */
+.scrubwrap{position:sticky;top:56px;z-index:60;background:var(--paper);border-bottom:var(--rule) solid var(--ink)}
+.scrubwrap .wrap{padding-top:14px;padding-bottom:16px}
+.scrubtop{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.yearbig{font-size:clamp(40px,7vw,88px);font-weight:800;line-height:.76;letter-spacing:-.04em;color:var(--accent);font-variant-numeric:tabular-nums;transition:color .4s}
+.eraname{font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;padding-bottom:6px}
+.eraname span{display:block;font-weight:400;opacity:.55;letter-spacing:.22em;margin-top:6px;font-size:10px}
+.scrubmodes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:4px}
+.mode{background:transparent;border:3px solid var(--ink);font-family:inherit;color:inherit;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;padding:9px 12px;cursor:pointer}
+.mode[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--ink)}
+.mode:hover{background:var(--ink);color:var(--paper)}
+
+.scrub{position:relative;height:96px;border:var(--rule) solid var(--ink);background:var(--paper);touch-action:none;cursor:ew-resize;user-select:none}
+.scrub:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
+.bars{position:absolute;inset:0 0 26px 0;display:flex;align-items:flex-end;padding:6px 0 0}
+.bars i{flex:1;margin:0 1px;background:var(--ink);opacity:.22;transition:opacity .25s,background .3s}
+.bars i.hot{opacity:1;background:var(--accent)}
+.bars i.past{opacity:.5}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:26px;border-top:2px solid var(--ink);display:flex}
+.ticks span{flex:1;font-size:8.5px;letter-spacing:.06em;font-weight:600;text-align:center;padding-top:6px;font-variant-numeric:tabular-nums;opacity:.55;border-right:1px solid rgba(17,17,17,.2)}
+.ticks span:last-child{border-right:0}
+.ticks span.on{opacity:1;color:var(--accent);font-weight:800}
+.knob{position:absolute;top:-8px;bottom:-8px;width:0;pointer-events:none}
+.knob::before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;background:var(--ink)}
+.knob::after{content:"";position:absolute;left:-13px;top:-2px;width:26px;height:26px;background:var(--accent);border:4px solid var(--ink);transition:background .3s}
+.scrubhint{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;margin-top:10px;opacity:.55;display:flex;gap:18px;flex-wrap:wrap}
+.scrubhint span:last-child{margin-left:auto}
+
+/* entries */
+.list{padding:clamp(24px,4vw,54px) 0 clamp(40px,6vw,80px)}
+.ent{
+  display:grid;grid-template-columns:120px 88px 1fr 220px;gap:clamp(12px,2vw,28px);
+  padding:clamp(14px,2vw,22px) 0;border-top:var(--rule) solid var(--ink);align-items:start;
+  transition:opacity .3s,filter .3s;
+}
+.ent:last-child{border-bottom:var(--rule) solid var(--ink)}
+.ent .yr{font-size:clamp(26px,3vw,44px);font-weight:800;line-height:.8;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.ent.match .yr{color:var(--accent)}
+.ent .cat{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;border:2px solid var(--ink);padding:5px 6px;text-align:center;white-space:nowrap}
+.ent h3{font-size:clamp(15px,1.6vw,21px);font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:1.14}
+.ent p{font-size:13px;font-weight:300;line-height:1.6;margin-top:9px;max-width:62ch}
+.ent .side{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;opacity:.62;line-height:1.9}
+.ent .side b{display:block;font-weight:700;opacity:1;letter-spacing:.1em}
+.ent .glyph{margin-top:12px;width:100%;max-width:180px;aspect-ratio:3/2;border:2px solid var(--ink)}
+.ent.dim{opacity:.16;filter:grayscale(1)}
+.ent.hide{display:none}
+.ent:hover:not(.dim){background:rgba(242,194,0,.16)}
+.ent .more{margin-top:12px;background:none;border:0;border-bottom:3px solid var(--ink);font-family:inherit;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;cursor:pointer;padding:0 0 3px;color:inherit}
+.ent .more:hover{color:var(--accent);border-color:var(--accent)}
+.ent .extra{display:none;margin-top:12px;border-left:var(--rule) solid var(--accent);padding-left:14px;font-size:12.5px;font-weight:300;line-height:1.65}
+.ent.open .extra{display:block}
+.count{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:clamp(16px,2.4vw,26px);font-size:10px;letter-spacing:.28em;text-transform:uppercase;font-weight:600}
+.count b{font-size:clamp(24px,3vw,40px);font-weight:800;letter-spacing:-.02em;color:var(--accent);font-variant-numeric:tabular-nums}
+.count span:last-child{margin-left:auto;opacity:.55}
+.nores{border:var(--rule) dashed var(--ink);padding:clamp(26px,4vw,48px);text-align:center}
+.nores strong{display:block;font-size:clamp(18px,2.4vw,30px);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.nores span{display:block;margin-top:10px;font-size:12px;font-weight:300}
+.nores svg{width:88px;height:88px;margin:0 auto 18px}
+
+footer{border-top:var(--rule) solid var(--ink);padding:clamp(26px,4vw,48px) 0}
+.colophon{display:flex;flex-wrap:wrap;gap:12px 26px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:500}
+.colophon a{color:inherit}
+.colophon span:last-child{margin-left:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:1000px){
+  .ent{grid-template-columns:82px 1fr;grid-template-areas:"yr cat" "yr body" "yr side"}
+  .ent .yr{grid-area:yr}.ent .cat{grid-area:cat;justify-self:start}.ent .body{grid-area:body}.ent .side{grid-area:side;margin-top:10px}
+}
+@media (max-width:860px){
+  nav.main{position:fixed;inset:56px 0 auto 0;background:var(--ink);flex-direction:column;display:none;border-bottom:var(--rule) solid var(--paper)}
+  nav.main.open{display:flex}
+  nav.main a{border-left:0;border-top:2px solid rgba(240,236,225,.22);padding:16px var(--gut)}
+  .navtoggle{display:flex;align-items:center;gap:10px;margin-left:auto;background:none;border:0;color:var(--paper);font-family:inherit;font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;cursor:pointer}
+  .navtoggle .bars{width:22px;height:14px;position:relative;display:block;flex:0 0 auto}
+  .navtoggle .bars i{position:absolute;left:0;width:100%;height:3px;background:var(--paper);flex:none;margin:0;opacity:1}
+  .navtoggle .bars i:nth-child(1){top:0}.navtoggle .bars i:nth-child(2){top:5.5px}.navtoggle .bars i:nth-child(3){top:11px}
+  .ticks span{font-size:0}
+  .ticks span.on,.ticks span:nth-child(5n+1){font-size:8px}
+  .scrubwrap{position:static}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <a class="mark" href="index.html" aria-label="Werkform Institut, Startseite">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#f0ece1"/><circle cx="14" cy="14" r="13" fill="#d8261a"/><polygon points="26,4 39,30 13,30" fill="#1b3f9e" style="mix-blend-mode:multiply"/><rect x="4" y="26" width="18" height="12" fill="#f2c200" style="mix-blend-mode:multiply"/></svg>
+      <span><b>Werkform</b><i>Institut · seit 1919</i></span>
+    </a>
+    <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="mainnav">Menü<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <nav class="main" id="mainnav" aria-label="Hauptnavigation">
+      <a href="index.html"><em>01</em>Institut</a>
+      <a href="workshops.html"><em>02</em>Werkstätten</a>
+      <a href="composer.html"><em>03</em>Komposition</a>
+      <a href="archive.html" aria-current="page"><em>04</em>Archiv</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="ahead">
+  <div class="wrap">
+    <p class="kick"><span>Blatt 04</span><span>Registratur</span><span>26 Vorgänge, drei Standorte</span></p>
+    <h1>Archiv <b id="h-year">1919</b>–1933</h1>
+    <p>Vierzehn Jahre in sechsundzwanzig Vorgängen: Beschlüsse des Meisterrats, Serienfreigaben, zwei Umzüge und eine Schließung. Den Schieber ziehen — das Blatt nimmt die Farbe der jeweiligen Epoche an.</p>
+  </div>
+</section>
+
+<section class="scrubwrap" aria-label="Jahresschieber">
+  <div class="wrap">
+    <div class="scrubtop">
+      <div class="yearbig" id="yearbig">1919</div>
+      <div class="eraname" id="eraname">Weimarer Jahre<span>Gropiusufer noch nicht gebaut</span></div>
+      <div class="scrubmodes" role="group" aria-label="Filterart">
+        <button class="mode" id="m-single" aria-pressed="true">Nur dieses Jahr</button>
+        <button class="mode" id="m-upto" aria-pressed="false">Bis hierher</button>
+        <button class="mode" id="m-all" aria-pressed="false">Alles zeigen</button>
+      </div>
+    </div>
+    <div class="scrub" id="scrub" role="slider" tabindex="0"
+         aria-label="Jahr wählen" aria-valuemin="1919" aria-valuemax="1933" aria-valuenow="1919" aria-valuetext="1919">
+      <div class="bars" id="bars"></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="knob" id="knob" style="left:3%"></div>
+    </div>
+    <p class="scrubhint"><span>Ziehen, klicken oder ← → drücken · Pos1 / Ende springt an die Ränder</span><span id="hint-count">— Vorgänge sichtbar</span></p>
+  </div>
+</section>
+
+<section class="list">
+  <div class="wrap">
+    <p class="count"><b id="c-num">0</b><span>Vorgänge im Filter</span><span id="c-era">Weimarer Jahre</span></p>
+    <div id="entries"></div>
+    <div class="nores" id="nores" hidden>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="none"/><circle cx="34" cy="34" r="26" fill="none" stroke="#111" stroke-width="6"/><rect x="20" y="62" width="60" height="8" fill="#111"/><polygon points="72,20 92,54 52,54" fill="none" stroke="#111" stroke-width="6"/></svg>
+      <strong>Kein Vorgang in diesem Jahr</strong>
+      <span>Die Registratur führt für dieses Jahr kein Blatt. Schieber weiterziehen oder „Alles zeigen“ wählen.</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="colophon"><span><a href="composer.html">← Blatt 03 Komposition</a></span><span><a href="index.html">Blatt 01 Institut →</a></span><span>Registratur, Bestand W-I</span><span>Blatt 4 von 4</span></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var nt=document.getElementById("navtoggle"),nv=document.getElementById("mainnav");
+  nt.addEventListener("click",function(){var o=nv.classList.toggle("open");nt.setAttribute("aria-expanded",o?"true":"false");});
+
+  var Y0=1919,Y1=1933;
+  var ERAS=[
+    {from:1919,to:1924,name:"Weimarer Jahre",note:"Gropiusufer noch nicht gebaut",c:"#d8261a",ci:"#f0ece1"},
+    {from:1925,to:1931,name:"Dessauer Jahre",note:"Neubau, sechs Werkstätten, Lizenzgeschäft",c:"#1b3f9e",ci:"#f0ece1"},
+    {from:1932,to:1933,name:"Bernauer Rest",note:"Privatinstitut, 41 Studierende",c:"#f2c200",ci:"#111111"}
+  ];
+  function eraOf(y){ for(var i=0;i<ERAS.length;i++) if(y>=ERAS[i].from&&y<=ERAS[i].to) return ERAS[i]; return ERAS[0]; }
+
+  var E=[
+    {y:1919,c:"Gründung",t:"Gründungsblatt und erster Meisterrat",
+     d:"Am 12. April unterzeichnen sieben Meister das Gründungsblatt. Die Anstalt heißt zunächst „Werkstätten für Form“, führt keine Klassen, sondern Betriebe, und nimmt im Herbst 34 Personen auf.",
+     x:"Der Passus „Wir bilden keine Künstler aus“ steht bereits im ersten Absatz und wird in vierzehn Jahren nie gestrichen.",
+     s:["Weimar","Akte W-I/001"],g:["circle","#d8261a"]},
+    {y:1919,c:"Werkstatt",t:"Tischlerei nimmt Betrieb auf",
+     d:"Emil Rautenberg richtet die erste Werkstatt in einer angemieteten Wagenremise ein: zwei Hobelbänke, eine Bandsäge auf Riemenantrieb, keine Heizung.",
+     x:"Erster Auftrag: 40 Schulbänke für die Bürgerschule Nord, geliefert im Februar 1920, Deckungsbeitrag 118 RM.",
+     s:["Weimar","Akte W-I/004"],g:["square","#111111"]},
+    {y:1920,c:"Lehre",t:"Vorkurs wird Pflicht für alle",
+     d:"Beschluss des Meisterrats vom 3. Februar: Niemand darf eine Werkstatt betreten, der nicht sechs Monate Vorkurs bei Jozef Anhalt abgelegt hat. Vier Studierende verlassen daraufhin das Haus.",
+     x:"Anhalts Übung „vierzig Papiere, kein Schnitt gleich“ erscheint erstmals im Lehrplan als V.01.",
+     s:["Weimar","Akte W-I/012"],g:["triangle","#f2c200"]},
+    {y:1921,c:"Berufung",t:"Otto Herzfeld übernimmt die Metallwerkstatt",
+     d:"Der Solinger Schneidwarenfachmann wird als Formmeister berufen und bringt eine gebrauchte Drückbank mit, die er aus eigener Tasche bezahlt.",
+     x:"Herzfeld verlangt vertraglich, dass die Werkstatt eine eigene Kasse führt — das Modell wird 1923 auf alle Betriebe ausgedehnt.",
+     s:["Weimar","Akte W-I/031"],g:["circle","#111111"]},
+    {y:1922,c:"Werkstatt",t:"Weberei mit vierzehn Stühlen eröffnet",
+     d:"Lene Marquardt richtet im Südflügel die Weberei ein. Sie ist von Beginn an der einzige Betrieb, der mehr einnimmt als er kostet.",
+     x:"Bindungslehre wird auf kariertem Papier unterrichtet, bevor ein Faden gespannt wird. Der Kurs heißt bis 1933 nur „das Rechenblatt“.",
+     s:["Weimar","Akte W-I/047"],g:["square","#1b3f9e"]},
+    {y:1923,c:"Ausstellung",t:"Erste öffentliche Werkschau",
+     d:"Drei Wochen, 2.140 Besucher, 61 verkaufte Stücke. Die Presse nennt die Möbel „unwohnlich klar“ — der Satz hängt bis zur Schließung gerahmt im Sekretariat.",
+     x:"Verkaufserlös 4.980 RM. Davon 2.200 RM in die Anschaffung der Furnierpresse.",
+     s:["Weimar","Akte W-I/058"],g:["arc","#d8261a"]},
+    {y:1923,c:"Werkstatt",t:"Wandmalerei und Farbküche",
+     d:"Wilhelmina Stroh richtet die Farbküche mit eigener Kalkgrube im Hof ein und beginnt die Reihe W-1 bis W-14.",
+     x:"Jede Charge wird in ein Buch eingetragen, mit Datum, Pigmentherkunft und Wetterlage beim Anrühren.",
+     s:["Weimar","Akte W-I/063"],g:["triangle","#f2c200"]},
+    {y:1924,c:"Werkstatt",t:"Druckerei mit zwei Tiegelpressen",
+     d:"Konrad Bäcker kommt aus Leipzig und bringt 180 Kilo Bleisatz mit. Ab sofort werden alle Drucksachen des Hauses im Haus gesetzt.",
+     x:"Bäckers Regel: höchstens zwei Schriften pro Drucksache, und die zweite nur, wenn die erste keine Ziffern hat.",
+     s:["Weimar","Akte W-I/071"],g:["bar","#111111"]},
+    {y:1924,c:"Krise",t:"Landeszuschuss um zwei Drittel gekürzt",
+     d:"Der Landtag streicht die Mittel. Der Meisterrat beschließt, die Werkstätten stärker auf Lizenzverträge umzustellen, statt Studiengebühren zu erheben.",
+     x:"Gegenstimmen: zwei. Rautenberg protokolliert: „Wir verkaufen Entwürfe, nicht Plätze.“",
+     s:["Weimar","Akte W-I/080"],g:["line","#d8261a"]},
+    {y:1925,c:"Umzug",t:"Übersiedlung nach Dessau",
+     d:"Zwölf Möbelwagen, sechs Wochen Stillstand, ein neues Haus am Gropiusufer mit Nordlicht in allen Werkhallen. Die Weberei webt schon zwei Tage nach der Ankunft wieder.",
+     x:"Der Umzug kostet 31.400 RM, davon 9.000 RM aus dem eigenen Lizenzgeschäft — der Rest von der Stadt Dessau, gegen die Zusage, drei Siedlungen farblich zu planen.",
+     s:["Dessau","Akte W-I/096"],g:["square","#1b3f9e"]},
+    {y:1925,c:"Werkstatt",t:"Bühnenwerkstatt im Hoftheater",
+     d:"Greta Vollmer erhält 140 Plätze, eine Drehscheibe und das Recht, zwei öffentliche Abende pro Semester zu geben.",
+     x:"Der erste Abend, „Figur und Achse“, dauert 22 Minuten und wird zweimal wiederholt, weil das Publikum nicht geht.",
+     s:["Dessau","Akte W-I/101"],g:["circle","#f2c200"]},
+    {y:1926,c:"Serie",t:"Teekanne MT-9 geht in Lizenz",
+     d:"Die erste Serienfreigabe des Hauses: 0,8 Liter, Messing mit Ebenholzgriff, ab Werk 12,40 RM. Erste Auflage 600 Stück, nach vier Monaten nachbestellt.",
+     x:"Die Kanne wird bis 1933 in 11.800 Stück gefertigt und trägt die Metallwerkstatt durch drei defizitäre Jahre.",
+     s:["Dessau","Akte W-I/118"],g:["circle","#d8261a"]},
+    {y:1926,c:"Berufung",t:"Margarete Dill übernimmt die Farbenlehre",
+     d:"Sie baut den Simultankontrast-Kasten, in dem jede Farbprobe gegen drei Umgebungen geprüft wird, bevor sie in eine Werkstatt darf.",
+     x:"Ihre Farbtafeln hängen ab 1927 in jeder Werkstatt und dürfen laut Aushang „von niemandem abgenommen werden, auch nicht zum Reinigen“.",
+     s:["Dessau","Akte W-I/124"],g:["triangle","#1b3f9e"]},
+    {y:1927,c:"Serie",t:"Möbelstoff WS-14 an den Handel",
+     d:"Erster Stoffentwurf, der als Meterware in den Handel geht: Doppelgewebe, 130 cm, 9,20 RM je Meter. Abnehmer sind zwei Möbelfabriken und ein Kaufhaus.",
+     x:"Die Weberei erwirtschaftet in diesem Jahr 61 % der gesamten Lizenzeinnahmen des Instituts.",
+     s:["Dessau","Akte W-I/139"],g:["bar","#1b3f9e"]},
+    {y:1927,c:"Lehre",t:"Formklasse eingerichtet",
+     d:"Die dritte Stufe entsteht: höchstens neun Personen, Aufnahme nur durch Ruf, Arbeit an Typen und Systemen statt an Einzelstücken.",
+     x:"Erste Diplomarbeit: ein Regalsystem im Rastermaß 32 cm, das ohne Werkzeug zerlegbar ist und bis heute im Musterbuch als HR-6 steht.",
+     s:["Dessau","Akte W-I/145"],g:["square","#111111"]},
+    {y:1928,c:"Ausstellung",t:"„Mechanisches Ballett“ im Hof",
+     d:"Vollmers Aufführung mit Figurinen aus Blech und Filz, Licht aus der Metallwerkstatt, Musik von einem präparierten Klavier. Vier Abende, jeweils ausverkauft.",
+     x:"Eintritt 1,20 RM, Programmheft 0,40 RM, gesetzt in der eigenen Druckerei in einer Nacht.",
+     s:["Dessau","Akte W-I/158"],g:["circle","#f2c200"]},
+    {y:1928,c:"Serie",t:"Sperrholzstuhl HS-3, 4,6 kg",
+     d:"Stapelbar, formverleimt, unter fünf Kilo — die Tischlerei erreicht damit erstmals einen Preis, den eine Werkswohnung tragen kann: 17,00 RM.",
+     x:"Rautenberg lehnt drei Vorserien ab, weil die Sitzschale beim Stapeln „klappert wie ein Blechdeckel“.",
+     s:["Dessau","Akte W-I/161"],g:["arc","#111111"]},
+    {y:1929,c:"Auftrag",t:"Farbleitplan Siedlung Nord",
+     d:"388 Wohnungen, 14 Kalktöne, ein Plan, den eine Hausmeisterei ohne Maler nachziehen kann. Erste Arbeit, bei der Wandmalerei und Formklasse gemeinsam zeichnen.",
+     x:"Die Treppenhäuser werden nach Himmelsrichtung gefärbt: Nordtreppen warm, Südtreppen kalt. Nach zwei Jahren gehen die Beschwerden über Dunkelheit um 40 % zurück.",
+     s:["Dessau","Akte W-I/177"],g:["bar","#f2c200"]},
+    {y:1929,c:"Bestand",t:"284 Studierende im Sommersemester",
+     d:"Höchststand des Instituts. 41 Serienentwürfe stehen in Lizenz bei der Industrie, sechs Werkstätten arbeiten mit voller Belegung.",
+     x:"Verteilung: Weberei 31, Tischlerei 26, Metall 24, Bühne 17, Wandmalerei 14, Druckerei 19 — der Rest im Vorkurs.",
+     s:["Dessau","Akte W-I/180"],g:["circle","#1b3f9e"]},
+    {y:1930,c:"Abschied",t:"Otto Herzfeld verlässt das Haus",
+     d:"Nach neun Jahren geht der Metallmeister in die Industrie zurück. Die Werkstatt führt sein Werkmeister allein weiter; die Formmeisterstelle bleibt unbesetzt.",
+     x:"Sein Abschiedssatz im Protokoll: „Die Kanne ist fertig. Der Rest ist Verkauf.“",
+     s:["Dessau","Akte W-I/195"],g:["line","#111111"]},
+    {y:1930,c:"Lehre",t:"Normschrift „Werkform Grotesk“ erscheint",
+     d:"Sechs Grade, keine Versalzier, Ziffern auf gleicher Höhe. Die Schrift wird für alle Drucksachen des Hauses verbindlich und an zwei Behörden lizenziert.",
+     x:"Bäcker schneidet die Grade 8 und 10 nachträglich um, weil sie „im Formular zu leise“ waren.",
+     s:["Dessau","Akte W-I/199"],g:["bar","#111111"]},
+    {y:1931,c:"Krise",t:"Stadtzuschuss gestrichen",
+     d:"Die Stadt Dessau streicht ihren Anteil zum 1. Oktober. Der Meisterrat beschließt, das Institut als privaten Betrieb weiterzuführen und die Belegschaft um ein Drittel zu verkleinern.",
+     x:"Abstimmung 5 zu 2. Die Weberei erklärt sich bereit, aus ihren Lizenzeinnahmen zwei Meisterstellen zu tragen.",
+     s:["Dessau","Akte W-I/208"],g:["triangle","#d8261a"]},
+    {y:1932,c:"Umzug",t:"Übersiedlung nach Bernau",
+     d:"Eine leerstehende Möbelfabrik am Waldrand, halbe Fläche, keine Bühne. Vier Werkstätten ziehen mit, Bühne und Wandmalerei werden geschlossen.",
+     x:"Der Umzug wird in elf Tagen abgewickelt. Die Weberei verliert dabei drei Stühle und webt bis 1933 mit elf.",
+     s:["Bernau","Akte W-I/216"],g:["square","#f2c200"]},
+    {y:1932,c:"Bestand",t:"41 Studierende, vier Werkstätten",
+     d:"Der kleinste Jahrgang der Institutsgeschichte. Der Vorkurs wird auf vier Monate verkürzt, bleibt aber Pflicht.",
+     x:"Unterricht findet an drei Tagen der Woche statt, damit die Studierenden an den übrigen arbeiten können.",
+     s:["Bernau","Akte W-I/221"],g:["circle","#111111"]},
+    {y:1933,c:"Schließung",t:"Auflösung zum 20. Juli",
+     d:"Der Meisterrat beschließt einstimmig die Selbstauflösung, statt den Lehrplan ändern zu lassen. Musterbücher, Farbtafeln und Rechenblätter gehen in Privathand und bleiben vollständig erhalten.",
+     x:"Letzter Eintrag im Protokollbuch, von Lene Marquardt: „Die Rechenblätter sind gepackt. Man kann daraus alles wieder aufbauen.“",
+     s:["Bernau","Akte W-I/234"],g:["line","#d8261a"]},
+    {y:1933,c:"Bestand",t:"Restverkauf des Musterlagers",
+     d:"618 Stück aus dem Lager werden an Händler und Studierende abgegeben, zum halben Katalogpreis. Die Kasse deckt damit die letzten Löhne.",
+     x:"Nicht verkauft wurden 14 Musterbretter der Wandmalerei — sie liegen bis heute in derselben Kiste, in der sie 1932 aus Dessau kamen.",
+     s:["Bernau","Akte W-I/236"],g:["arc","#f2c200"]}
+  ];
+
+  /* ---------- glyphs ---------- */
+  function glyph(kind,color){
+    var inner;
+    switch(kind){
+      case "circle": inner='<circle cx="60" cy="40" r="30" fill="'+color+'"/><rect x="88" y="14" width="52" height="52" fill="#111" style="mix-blend-mode:multiply"/>'; break;
+      case "square": inner='<rect x="18" y="10" width="60" height="60" fill="'+color+'"/><circle cx="104" cy="46" r="26" fill="#111" style="mix-blend-mode:multiply"/>'; break;
+      case "triangle": inner='<polygon points="60,6 104,72 16,72" fill="'+color+'"/><rect x="96" y="26" width="60" height="18" fill="#111" style="mix-blend-mode:multiply"/>'; break;
+      case "arc": inner='<path d="M20 72 A 56 56 0 0 1 76 16 L76 72 Z" fill="'+color+'"/><circle cx="118" cy="40" r="24" fill="#111" style="mix-blend-mode:multiply"/>'; break;
+      case "bar": inner='<rect x="8" y="24" width="150" height="18" fill="'+color+'"/><rect x="8" y="52" width="86" height="10" fill="#111"/>'; break;
+      default: inner='<rect x="8" y="38" width="152" height="5" fill="#111"/><circle cx="40" cy="40" r="16" fill="'+color+'"/>';
+    }
+    return '<svg viewBox="0 0 180 80" aria-hidden="true">'+inner+'</svg>';
+  }
+
+  /* ---------- build entries ---------- */
+  var wrapE=document.getElementById("entries");
+  var html="";
+  for(var i=0;i<E.length;i++){
+    var e=E[i];
+    html+='<article class="ent" data-y="'+e.y+'">'
+      +'<div class="yr">'+e.y+'</div>'
+      +'<div class="cat">'+e.c+'</div>'
+      +'<div class="body"><h3>'+e.t+'</h3><p>'+e.d+'</p>'
+        +'<button class="more" aria-expanded="false">Aktennotiz +</button>'
+        +'<div class="extra">'+e.x+'</div></div>'
+      +'<div class="side"><b>'+e.s[0]+'</b>'+e.s[1]+'<div class="glyph">'+glyph(e.g[0],e.g[1])+'</div></div>'
+      +'</article>';
+  }
+  wrapE.innerHTML=html;
+  var ents=[].slice.call(wrapE.querySelectorAll(".ent"));
+
+  wrapE.addEventListener("click",function(ev){
+    var b=ev.target.closest(".more"); if(!b) return;
+    var art=b.closest(".ent");
+    var open=art.classList.toggle("open");
+    b.setAttribute("aria-expanded",open?"true":"false");
+    b.textContent=open?"Aktennotiz −":"Aktennotiz +";
+  });
+
+  /* ---------- scrubber ---------- */
+  var scrub=document.getElementById("scrub"),knob=document.getElementById("knob"),
+      barsEl=document.getElementById("bars"),ticksEl=document.getElementById("ticks");
+  var counts={},maxC=0;
+  for(var y=Y0;y<=Y1;y++) counts[y]=0;
+  for(var j=0;j<E.length;j++) counts[E[j].y]++;
+  for(var k in counts) if(counts[k]>maxC) maxC=counts[k];
+
+  var bh="",th="";
+  for(var y2=Y0;y2<=Y1;y2++){
+    bh+='<i data-y="'+y2+'" style="height:'+(14+counts[y2]/maxC*54)+'px"></i>';
+    th+='<span data-y="'+y2+'">'+String(y2).slice(2)+'</span>';
+  }
+  barsEl.innerHTML=bh; ticksEl.innerHTML=th;
+
+  var year=1919,mode="single";
+  function pctFor(y){ return ((y-Y0)+0.5)/(Y1-Y0+1)*100; }
+
+  function setYear(y,announce){
+    y=Math.max(Y0,Math.min(Y1,Math.round(y)));
+    year=y;
+    var era=eraOf(y);
+    document.documentElement.style.setProperty("--accent",era.c);
+    document.documentElement.style.setProperty("--accent-ink",era.ci);
+    knob.style.left=pctFor(y)+"%";
+    document.getElementById("yearbig").textContent=y;
+    document.getElementById("h-year").textContent=y;
+    document.getElementById("eraname").innerHTML=era.name+"<span>"+era.note+"</span>";
+    document.getElementById("c-era").textContent=era.name;
+    scrub.setAttribute("aria-valuenow",y);
+    scrub.setAttribute("aria-valuetext",y+", "+era.name+", "+counts[y]+" Vorgänge");
+    [].forEach.call(barsEl.children,function(b){
+      var by=+b.dataset.y;
+      b.classList.toggle("hot",mode==="all"?true:(mode==="upto"?by<=y:by===y));
+      b.classList.toggle("past",mode==="single"&&by<y);
+    });
+    [].forEach.call(ticksEl.children,function(t){ t.classList.toggle("on",+t.dataset.y===y); });
+    applyFilter();
+  }
+  function applyFilter(){
+    var n=0;
+    ents.forEach(function(el){
+      var ey=+el.dataset.y;
+      var show = mode==="all" ? true : (mode==="upto" ? ey<=year : ey===year);
+      el.classList.toggle("hide",!show);
+      el.classList.toggle("match",show&&mode!=="all");
+      if(show)n++;
+    });
+    document.getElementById("c-num").textContent=n;
+    document.getElementById("hint-count").textContent=n+" von "+E.length+" Vorgängen sichtbar";
+    document.getElementById("nores").hidden=n>0;
+  }
+
+  function yearFromX(clientX){
+    var r=scrub.getBoundingClientRect();
+    var t=Math.max(0,Math.min(1,(clientX-r.left)/r.width));
+    return Y0+Math.round(t*(Y1-Y0));
+  }
+  var dragging=false;
+  scrub.addEventListener("pointerdown",function(e){
+    dragging=true; scrub.setPointerCapture(e.pointerId);
+    if(mode==="all") setMode("single");
+    setYear(yearFromX(e.clientX)); scrub.focus(); e.preventDefault();
+  });
+  scrub.addEventListener("pointermove",function(e){ if(dragging) setYear(yearFromX(e.clientX)); });
+  scrub.addEventListener("pointerup",function(e){ dragging=false; try{scrub.releasePointerCapture(e.pointerId);}catch(err){} });
+  scrub.addEventListener("pointercancel",function(){ dragging=false; });
+  scrub.addEventListener("keydown",function(e){
+    var d=0;
+    if(e.key==="ArrowLeft"||e.key==="ArrowDown")d=-1;
+    else if(e.key==="ArrowRight"||e.key==="ArrowUp")d=1;
+    else if(e.key==="PageDown")d=-5;
+    else if(e.key==="PageUp")d=5;
+    else if(e.key==="Home"){ e.preventDefault(); setYear(Y0); return; }
+    else if(e.key==="End"){ e.preventDefault(); setYear(Y1); return; }
+    if(d){ e.preventDefault(); setYear(year+d); }
+  });
+
+  var modes={single:document.getElementById("m-single"),upto:document.getElementById("m-upto"),all:document.getElementById("m-all")};
+  function setMode(m){
+    mode=m;
+    for(var k2 in modes) modes[k2].setAttribute("aria-pressed",k2===m?"true":"false");
+    setYear(year);
+  }
+  for(var k3 in modes)(function(k4){ modes[k4].addEventListener("click",function(){ setMode(k4); }); })(k3);
+
+  setYear(1919);
+})();
+</script>
+</body>
+</html>

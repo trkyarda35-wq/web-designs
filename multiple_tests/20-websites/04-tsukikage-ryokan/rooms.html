@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nine Rooms — Tsukikage 月影</title>
+<meta name="description" content="The nine rooms of Tsukikage: tatami count, view orientation, bath type and capacity, each with a drawn floor plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#f7f4ee;--washi-2:#f1ece3;--sumi:#1c1a17;
+  --ink-80:rgba(28,26,23,.80);--ink-62:rgba(28,26,23,.62);
+  --ink-42:rgba(28,26,23,.42);--ink-26:rgba(28,26,23,.26);
+  --rule:rgba(28,26,23,.15);--indigo:#2c3e57;--persimmon:#c1502e;
+  --serif:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',Georgia,'Times New Roman',serif;
+  --sans:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --e:cubic-bezier(.19,1,.22,1);--gut:clamp(20px,7vw,132px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--washi);color:var(--sumi);font-family:var(--serif);
+  font-size:15px;line-height:2.05;font-feature-settings:"palt" 1;letter-spacing:.01em;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.4;
+  background:repeating-linear-gradient(96deg,transparent 0 5px,rgba(28,26,23,.014) 5px 6px),
+             repeating-linear-gradient(3deg,transparent 0 11px,rgba(28,26,23,.010) 11px 12px)}
+::selection{background:rgba(193,80,46,.16)}
+:focus-visible{outline:1px solid var(--persimmon);outline-offset:5px}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,figure,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+svg{max-width:100%}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--washi)}
+::-webkit-scrollbar-thumb{background:rgba(28,26,23,.16)}::-webkit-scrollbar-thumb:hover{background:rgba(28,26,23,.3)}
+.mono{font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;line-height:1.9}
+
+/* chrome */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  padding:22px var(--gut) 20px;background:linear-gradient(var(--washi) 58%,rgba(247,244,238,0))}
+.nav__mark{display:flex;align-items:baseline;gap:11px}
+.nav__mark b{font-weight:500;font-size:17px;letter-spacing:.34em}
+.nav__mark span{color:var(--ink-42)}
+.nav__links{display:flex;gap:clamp(14px,2.4vw,34px);align-items:center}
+.nav__links a{color:var(--ink-62);position:relative;padding-bottom:3px;transition:color 600ms var(--e)}
+.nav__links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sumi);
+  transform:scaleX(0);transform-origin:right;transition:transform 800ms var(--e)}
+.nav__links a:hover{color:var(--sumi)}.nav__links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav__links a[aria-current="page"]{color:var(--sumi)}
+.nav__links a[aria-current="page"]::after{transform:scaleX(1);background:var(--persimmon)}
+.foot{border-top:1px solid var(--rule);margin-top:clamp(90px,16vh,190px);padding:clamp(48px,8vh,96px) var(--gut) 54px}
+.foot__grid{display:grid;gap:clamp(30px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:start}
+.foot h4{font-family:var(--sans);font-weight:400;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-42);margin-bottom:16px}
+.foot li{font-size:14px;color:var(--ink-80)}
+.foot__mark{display:flex;gap:14px;align-items:flex-start}
+.foot__mark .k{font-size:26px;letter-spacing:.2em;writing-mode:vertical-rl;line-height:1}
+.foot__base{margin-top:clamp(44px,7vh,86px);padding-top:20px;border-top:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;color:var(--ink-42)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity 1400ms var(--e),transform 1400ms var(--e)}
+.rv.in{opacity:1;transform:none}
+.rvd1{transition-delay:180ms}.rvd2{transition-delay:360ms}.rvd3{transition-delay:540ms}
+
+/* ─── page head ─── */
+.masthead{padding:clamp(140px,22vh,220px) var(--gut) 0;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:clamp(24px,5vw,64px);align-items:end}
+.masthead h1{font-weight:400;font-size:clamp(38px,9vw,116px);line-height:1.02;letter-spacing:-.01em}
+.masthead h1 small{display:block;font-size:.2em;letter-spacing:.34em;color:var(--ink-42);
+  font-family:var(--sans);font-weight:300;text-transform:uppercase;margin-bottom:22px}
+.masthead__k{writing-mode:vertical-rl;font-size:clamp(18px,2.4vw,26px);letter-spacing:.4em;color:var(--ink-26);line-height:1}
+.lede{padding:clamp(34px,6vh,64px) var(--gut) 0;max-width:60ch;color:var(--ink-62);font-size:15px;line-height:2.3}
+
+/* ─── filter bar ─── */
+.filters{position:sticky;top:0;z-index:30;margin-top:clamp(44px,8vh,90px);
+  padding:16px var(--gut);background:rgba(247,244,238,.93);backdrop-filter:blur(9px);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  background:none;border:1px solid var(--ink-26);color:var(--ink-62);cursor:pointer;
+  padding:8px 15px;border-radius:0;transition:color 700ms var(--e),border-color 700ms var(--e),background 700ms var(--e)}
+.chip:hover{border-color:var(--ink-42);color:var(--sumi)}
+.chip[aria-pressed="true"]{background:var(--sumi);border-color:var(--sumi);color:var(--washi)}
+.chip--clear{border-style:dashed}
+.count{color:var(--ink-42);font-variant-numeric:tabular-nums}
+.count b{color:var(--persimmon);font-weight:400}
+
+/* ─── index rail ─── */
+.idx{position:fixed;right:max(12px,calc(var(--gut)*.22));top:50%;transform:translateY(-50%);z-index:25;
+  display:flex;flex-direction:column;gap:11px;align-items:center}
+.idx a{writing-mode:vertical-rl;font-size:11px;color:var(--ink-26);letter-spacing:.1em;
+  transition:color 700ms var(--e),transform 700ms var(--e);line-height:1}
+.idx a.on{color:var(--persimmon);transform:scale(1.35)}
+.idx a.off{opacity:.22;pointer-events:none;text-decoration:line-through}
+@media (max-width:1080px){.idx{display:none}}
+
+/* ─── room sections ─── */
+.room{min-height:100svh;display:grid;align-content:center;gap:clamp(28px,4.5vw,72px);
+  padding:clamp(70px,12vh,130px) var(--gut);border-bottom:1px solid var(--rule);
+  grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:center;
+  transition:opacity 900ms var(--e)}
+.room[hidden]{display:none}
+.room:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.06fr)}
+.room:nth-child(even) .room__plan{order:2}
+.room:nth-child(even) .room__body{order:1}
+.room:nth-child(3n){align-items:start}
+.room:nth-child(4n){align-items:end}
+.room__plan{position:relative}
+.room__plan svg{width:100%;height:auto;display:block}
+.plan__cap{margin-top:16px;display:flex;justify-content:space-between;gap:16px;color:var(--ink-42);border-top:1px solid var(--rule);padding-top:11px}
+.room__body{max-width:46ch}
+.room:nth-child(even) .room__body{margin-left:auto}
+.room__no{display:flex;align-items:center;gap:14px;color:var(--ink-42);margin-bottom:22px}
+.room__no i{display:block;width:clamp(24px,5vw,64px);height:1px;background:var(--ink-26)}
+.room__name{display:flex;align-items:flex-start;gap:clamp(14px,2vw,26px)}
+.room__k{writing-mode:vertical-rl;font-size:clamp(30px,4.6vw,52px);letter-spacing:.14em;line-height:1.06;font-weight:500}
+.room__lat h2{font-weight:400;font-size:clamp(22px,3.2vw,34px);line-height:1.4;letter-spacing:.005em}
+.room__lat p{color:var(--ink-42);margin-top:8px}
+.room__note{margin-top:26px;color:var(--ink-62);font-size:14.5px;line-height:2.3}
+.spec{margin-top:32px;border-top:1px solid var(--rule)}
+.spec div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.spec dt{color:var(--ink-42);font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+.spec dd{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:24px}
+.tag{font-family:var(--sans);font-weight:300;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--indigo);border-bottom:1px solid rgba(44,62,87,.35);padding-bottom:2px}
+.tag--x{color:var(--persimmon);border-color:rgba(193,80,46,.4)}
+.rate{margin-top:26px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.rate b{font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}
+.rate span{color:var(--ink-42)}
+
+.empty{padding:clamp(80px,18vh,180px) var(--gut);text-align:center;color:var(--ink-42);max-width:60ch;margin:0 auto}
+.empty b{display:block;font-size:clamp(22px,4vw,34px);color:var(--sumi);font-weight:400;margin-bottom:18px}
+
+.tail{padding:clamp(70px,14vh,150px) var(--gut) 0;display:grid;gap:clamp(26px,5vw,70px);
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:1320px}
+.tail h3{font-weight:400;font-size:20px;margin-bottom:14px}
+.tail p{color:var(--ink-62);font-size:14px;line-height:2.25}
+
+@media (max-width:880px){
+  .room,.room:nth-child(even){grid-template-columns:1fr;align-items:start}
+  .room:nth-child(even) .room__plan{order:0}.room:nth-child(even) .room__body{order:1;margin-left:0}
+  .masthead{grid-template-columns:1fr}.masthead__k{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary">
+  <a class="nav__mark" href="./index.html"><b>月影</b><span class="mono">Tsukikage</span></a>
+  <div class="nav__links mono">
+    <a href="./index.html">Ryokan</a>
+    <a href="./rooms.html" aria-current="page">Rooms</a>
+    <a href="./onsen.html">Onsen</a>
+    <a href="./kaiseki.html">Kaiseki</a>
+    <a href="./access.html">Access</a>
+  </div>
+</nav>
+
+<main id="main">
+
+  <header class="masthead">
+    <h1><small>Nine rooms</small>Every one<br>a different silence.</h1>
+    <p class="masthead__k" aria-hidden="true">九つの間</p>
+  </header>
+  <p class="lede">Rooms are numbered in the old way and named for what you see, hear, or wait for in them. Six sit on the river side of the house and six have their own rotenburo — they are not the same six. Tatami counts are true counts, measured in Kyōma mats of 1.91 by 0.955 metres.</p>
+
+  <div class="filters" role="group" aria-label="Filter rooms">
+    <div class="chips">
+      <button class="chip" type="button" data-f="roten" aria-pressed="false">With private rotenburo</button>
+      <button class="chip" type="button" data-f="two" aria-pressed="false">For two</button>
+      <button class="chip" type="button" data-f="ground" aria-pressed="false">Ground floor</button>
+      <button class="chip chip--clear" type="button" data-f="clear">Clear</button>
+    </div>
+    <p class="count mono" aria-live="polite">Showing <b id="cnt">9</b> of 9 rooms</p>
+  </div>
+
+  <nav class="idx" aria-label="Room index" id="idx"></nav>
+
+  <div id="rooms">
+
+    <article class="room" id="r1" data-tags="roten two ground">
+      <figure class="room__plan rv" data-plan-host="1">
+        <figcaption class="plan__cap mono"><span>Floor plan — 松風</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room one</span><i aria-hidden="true"></i><span class="mono">一の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">松風</p>
+          <div class="room__lat"><h2>Shōfū</h2><p class="mono">Pine wind</p></div>
+        </div>
+        <p class="room__note rv rvd1">The corner room at the head of the west corridor. Two pines lean over the veranda and the sound they make is the reason for the name — a dry, continuous rush that guests mistake for the river until they are told otherwise. Morning light arrives late and low.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>10 mats + 3-mat hiroen</dd></div>
+          <div><dt>View</dt><dd>West — pine slope</dd></div>
+          <div><dt>Bath</dt><dd>Private rotenburo, hinoki</dd></div>
+          <div><dt>Capacity</dt><dd>2 guests</dd></div>
+          <div><dt>Floor</dt><dd>Ground</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Rotenburo</span><span class="tag">For two</span><span class="tag">Ground floor</span></div>
+        <p class="rate"><b>¥48,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r2" data-tags="ground">
+      <figure class="room__plan rv" data-plan-host="2">
+        <figcaption class="plan__cap mono"><span>Floor plan — 水音</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room two</span><i aria-hidden="true"></i><span class="mono">二の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">水音</p>
+          <div class="room__lat"><h2>Mizuoto</h2><p class="mono">Water sound</p></div>
+        </div>
+        <p class="room__note rv rvd1">Directly above the weir. The shōji are left open a hand's width at night so the water can come in. A four-mat antechamber holds the tea things and a writing desk that has stood there since 1954, when the upper floor was added and this room stopped being the office.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>8 mats + 4-mat anteroom</dd></div>
+          <div><dt>View</dt><dd>North — weir and river</dd></div>
+          <div><dt>Bath</dt><dd>Interior cypress tub</dd></div>
+          <div><dt>Capacity</dt><dd>2 — 3 guests</dd></div>
+          <div><dt>Floor</dt><dd>Ground</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Ground floor</span><span class="tag tag--x">Communal bath only</span></div>
+        <p class="rate"><b>¥39,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r3" data-tags="roten two">
+      <figure class="room__plan rv" data-plan-host="3">
+        <figcaption class="plan__cap mono"><span>Floor plan — 朝霧</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room three</span><i aria-hidden="true"></i><span class="mono">三の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">朝霧</p>
+          <div class="room__lat"><h2>Asagiri</h2><p class="mono">Morning mist</p></div>
+        </div>
+        <p class="room__note rv rvd1">Set at the far east end where the valley opens. From September to April the mist fills the gap below the room and burns off at about eight, so that for an hour you appear to be sitting above a white lake. The rotenburo faces directly into it.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>8 mats + 2-mat engawa</dd></div>
+          <div><dt>View</dt><dd>East — valley mouth</dd></div>
+          <div><dt>Bath</dt><dd>Private rotenburo, river stone</dd></div>
+          <div><dt>Capacity</dt><dd>2 guests</dd></div>
+          <div><dt>Floor</dt><dd>First</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Rotenburo</span><span class="tag">For two</span></div>
+        <p class="rate"><b>¥52,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r4" data-tags="ground">
+      <figure class="room__plan rv" data-plan-host="4">
+        <figcaption class="plan__cap mono"><span>Floor plan — 篁</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room four</span><i aria-hidden="true"></i><span class="mono">四の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">篁</p>
+          <div class="room__lat"><h2>Takamura</h2><p class="mono">Bamboo grove</p></div>
+        </div>
+        <p class="room__note rv rvd1">The largest of the ground-floor rooms and the only one with two entrances, a leftover from the decades it served as the family's own quarters. A thirty-year madake grove stands two metres from the glass; in a wind the whole room fills with moving shadow.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>12.5 mats, two connected</dd></div>
+          <div><dt>View</dt><dd>South — bamboo</dd></div>
+          <div><dt>Bath</dt><dd>Interior cypress tub</dd></div>
+          <div><dt>Capacity</dt><dd>2 — 4 guests</dd></div>
+          <div><dt>Floor</dt><dd>Ground</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Ground floor</span><span class="tag">Family</span></div>
+        <p class="rate"><b>¥41,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r5" data-tags="roten two">
+      <figure class="room__plan rv" data-plan-host="5">
+        <figcaption class="plan__cap mono"><span>Floor plan — 雪待</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room five</span><i aria-hidden="true"></i><span class="mono">五の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">雪待</p>
+          <div class="room__lat"><h2>Yukimachi</h2><p class="mono">Waiting for snow</p></div>
+        </div>
+        <p class="room__note rv rvd1">North-facing, cold-shouldered, and the room our regulars ask for in January. It takes no direct sun between November and February, which keeps the snow on the veranda rail intact for weeks at a time. The rotenburo is the deepest in the house at 74 centimetres.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>8 mats + 2-mat engawa</dd></div>
+          <div><dt>View</dt><dd>North — cedar and ridge</dd></div>
+          <div><dt>Bath</dt><dd>Private rotenburo, 74 cm deep</dd></div>
+          <div><dt>Capacity</dt><dd>2 guests</dd></div>
+          <div><dt>Floor</dt><dd>First</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Rotenburo</span><span class="tag">For two</span></div>
+        <p class="rate"><b>¥50,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r6" data-tags="two ground">
+      <figure class="room__plan rv" data-plan-host="6">
+        <figcaption class="plan__cap mono"><span>Floor plan — 苔泉</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room six</span><i aria-hidden="true"></i><span class="mono">六の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">苔泉</p>
+          <div class="room__lat"><h2>Kokusen</h2><p class="mono">Moss spring</p></div>
+        </div>
+        <p class="room__note rv rvd1">The smallest room, six mats, and the one we would choose for ourselves. It opens onto a moss garden of about forty square metres that the gardener Nakai has been editing rather than planting since 1998. Nothing in it is younger than he is.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>6 mats</dd></div>
+          <div><dt>View</dt><dd>South-east — moss garden</dd></div>
+          <div><dt>Bath</dt><dd>Communal baths</dd></div>
+          <div><dt>Capacity</dt><dd>2 guests</dd></div>
+          <div><dt>Floor</dt><dd>Ground</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">For two</span><span class="tag">Ground floor</span><span class="tag tag--x">Communal bath only</span></div>
+        <p class="rate"><b>¥34,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r7" data-tags="roten two">
+      <figure class="room__plan rv" data-plan-host="7">
+        <figcaption class="plan__cap mono"><span>Floor plan — 星合</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room seven</span><i aria-hidden="true"></i><span class="mono">七の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">星合</p>
+          <div class="room__lat"><h2>Hoshiai</h2><p class="mono">Meeting of stars</p></div>
+        </div>
+        <p class="room__note rv rvd1">The rotenburo here has no roof and no wall above shoulder height on the valley side. There is no municipal lighting within four kilometres, so on a clear moonless night the water holds the sky well enough to swim in it. Bring nothing to read.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>10 mats + 2-mat engawa</dd></div>
+          <div><dt>View</dt><dd>South-west — open sky</dd></div>
+          <div><dt>Bath</dt><dd>Private rotenburo, unroofed</dd></div>
+          <div><dt>Capacity</dt><dd>2 guests</dd></div>
+          <div><dt>Floor</dt><dd>First</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Rotenburo</span><span class="tag">For two</span></div>
+        <p class="rate"><b>¥55,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r8" data-tags="roten">
+      <figure class="room__plan rv" data-plan-host="8">
+        <figcaption class="plan__cap mono"><span>Floor plan — 落葉</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room eight</span><i aria-hidden="true"></i><span class="mono">八の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">落葉</p>
+          <div class="room__lat"><h2>Rakuyō</h2><p class="mono">Fallen leaves</p></div>
+        </div>
+        <p class="room__note rv rvd1">Two connected rooms beneath the old roof beam, with the only irori hearth still in guest use. We light it from mid-October. Below the window stands a single maple that turns three weeks after the ones on the ridge and then drops everything in a night.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>10 + 6 mats, connected</dd></div>
+          <div><dt>View</dt><dd>East — maple and eaves</dd></div>
+          <div><dt>Bath</dt><dd>Private rotenburo, stone</dd></div>
+          <div><dt>Capacity</dt><dd>3 — 5 guests</dd></div>
+          <div><dt>Floor</dt><dd>First</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Rotenburo</span><span class="tag">Irori hearth</span><span class="tag">Family</span></div>
+        <p class="rate"><b>¥46,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+    <article class="room" id="r9" data-tags="roten two">
+      <figure class="room__plan rv" data-plan-host="9">
+        <figcaption class="plan__cap mono"><span>Floor plan — 月見</span><span>1 : 120</span></figcaption>
+      </figure>
+      <div class="room__body">
+        <p class="room__no"><span class="mono">Room nine</span><i aria-hidden="true"></i><span class="mono">九の間</span></p>
+        <div class="room__name rv">
+          <p class="room__k" aria-hidden="true">月見</p>
+          <div class="room__lat"><h2>Tsukimi</h2><p class="mono">Moon viewing</p></div>
+        </div>
+        <p class="room__note rv rvd1">The room the house is named for. It occupies the whole south end of the upper floor, and the moon rises into its window between the second and third ridge for eleven nights of each lunar month. There is a tokonoma with a scroll that changes six times a year, and nothing else on any wall.</p>
+        <dl class="spec rv rvd2">
+          <div><dt>Tatami</dt><dd>12.5 mats + 4-mat engawa</dd></div>
+          <div><dt>View</dt><dd>South — moonrise gap</dd></div>
+          <div><dt>Bath</dt><dd>Private rotenburo, hinoki and stone</dd></div>
+          <div><dt>Capacity</dt><dd>2 — 3 guests</dd></div>
+          <div><dt>Floor</dt><dd>First</dd></div>
+        </dl>
+        <div class="tags"><span class="tag">Rotenburo</span><span class="tag">For two</span><span class="tag">Tokonoma</span></div>
+        <p class="rate"><b>¥68,000</b><span class="mono">per person · dinner &amp; breakfast</span></p>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="empty" id="empty" hidden><b>Only one room answers to all three.</b>Room one — Shōfū — is the single room that is on the ground floor, sized for two, and fitted with its own rotenburo. Lift a condition to see the others.</p>
+
+  <section class="tail">
+    <div><h3>What is in every room</h3><p>Futon laid nightly on two layers of shikibuton. Yukata and tanzen in three sizes. A pot of hōjicha refreshed at four. Wall-mounted air conditioning we would rather you did not need. No television, no minibar, no telephone — the corridor has one, and it works.</p></div>
+    <div><h3>What is not</h3><p>Locks on the room doors. The house has been unlocked since 1911 and we have lost one umbrella. A safe sits behind the desk for passports and anything else you would rather not think about for two days.</p></div>
+    <div><h3>Rates and seasons</h3><p>Rates are per person, per night, including the evening kaiseki and breakfast, before the 10% consumption tax and the ¥200 prefectural bathing levy. Add ¥6,000 per person for 28 December to 4 January and for the maple weeks of early November.</p></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__grid">
+    <div class="foot__mark">
+      <p class="k">月影</p>
+      <div><p class="mono" style="color:var(--ink-42)">Tsukikage Ryokan</p>
+      <p style="font-size:14px;margin-top:10px;color:var(--ink-80);max-width:24ch">Kamitakara, Takayama-shi, Gifu 506-1421</p></div>
+    </div>
+    <div><h4>Pages</h4><ul>
+      <li><a href="./index.html">The ryokan</a></li><li><a href="./rooms.html">Nine rooms</a></li>
+      <li><a href="./onsen.html">The springs</a></li><li><a href="./kaiseki.html">Autumn kaiseki</a></li>
+      <li><a href="./access.html">Access &amp; enquiry</a></li></ul></div>
+    <div><h4>House</h4><ul><li>Check-in 15:00 — 17:30</li><li>Dinner 18:00 or 19:30</li>
+      <li>Quiet hours from 22:00</li><li>Check-out 10:30</li></ul></div>
+    <div><h4>Enquiries</h4><ul><li>+81 578 89 0119</li><li>tomari@tsukikage.example</li>
+      <li style="color:var(--ink-42);margin-top:10px">Answered 09:00–17:00 JST</li></ul></div>
+  </div>
+  <div class="foot__base mono">
+    <span>© 2026 Tsukikage — 月影旅館</span>
+    <span>Registered lodging 岐阜 第 41-08 号</span>
+    <span>Paper, ink, water, silence</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  /* ── floor plans, drawn from unit data. one mat = 2 x 1 units ── */
+  var PLANS = {
+    1:{w:16,h:11,mats:[[1,1,'h'],[3,1,'h'],[5,1,'h'],[1,3,'h'],[3,3,'h'],[5,3,'h'],[1,5,'h'],[3,5,'h'],[5,5,'h'],[3,7,'h']],
+       feat:[{t:'engawa',x:7.2,y:1,w:2,h:8},{t:'roten',x:9.6,y:2.4,w:4.6,h:4.6,label:'rotenburo'},
+             {t:'toko',x:1,y:8.6,w:3.4,h:1},{t:'entry',x:0,y:9.4,w:2,h:1.4}],north:200},
+    2:{w:15,h:11,mats:[[2,1,'h'],[4,1,'h'],[2,3,'h'],[4,3,'h'],[2,5,'h'],[4,5,'h'],[2,7,'h'],[4,7,'h']],
+       feat:[{t:'ante',x:7,y:1,w:3.4,h:4,label:'anteroom'},{t:'tub',x:7.4,y:5.8,w:3,h:3,label:'cypress tub'},
+             {t:'toko',x:2,y:9.2,w:3.4,h:1},{t:'entry',x:0,y:2,w:1.6,h:1.4}],north:0},
+    3:{w:14,h:11,mats:[[1.5,2,'h'],[3.5,2,'h'],[1.5,4,'h'],[3.5,4,'h'],[1.5,6,'h'],[3.5,6,'h'],[1.5,8,'h'],[3.5,8,'h']],
+       feat:[{t:'engawa',x:5.8,y:2,w:1.6,h:8},{t:'roten',x:8,y:3.4,w:4.2,h:4.2,label:'rotenburo'},
+             {t:'toko',x:1.5,y:0.6,w:4,h:1},{t:'entry',x:0,y:5,w:1.2,h:1.4}],north:90},
+    4:{w:17,h:12,mats:[[1,1,'h'],[3,1,'h'],[5,1,'h'],[1,3,'h'],[3,3,'h'],[5,3,'h'],[1,5,'h'],[3,5,'h'],[5,5,'h'],
+        [8,1,'h'],[10,1,'h'],[8,3,'h'],[10,3,'h'],[8,5,'v']],
+       feat:[{t:'ante',x:12.4,y:1,w:3,h:3.4,label:'mizuya'},{t:'tub',x:12.4,y:5.4,w:3,h:3,label:'cypress tub'},
+             {t:'toko',x:1,y:7.4,w:3.4,h:1},{t:'entry',x:0,y:9,w:2,h:1.4},{t:'entry',x:9,y:10.4,w:2,h:1.4}],north:180},
+    5:{w:15,h:11,mats:[[2,2,'h'],[4,2,'h'],[2,4,'h'],[4,4,'h'],[2,6,'h'],[4,6,'h'],[2,8,'h'],[4,8,'h']],
+       feat:[{t:'engawa',x:6.2,y:2,w:1.6,h:8},{t:'roten',x:8.4,y:3,w:4.8,h:5,label:'rotenburo 74 cm'},
+             {t:'toko',x:2,y:0.6,w:4,h:1},{t:'entry',x:0,y:6,w:1.6,h:1.4}],north:0},
+    6:{w:14,h:10,mats:[[3,2.5,'h'],[5,2.5,'h'],[3,4.5,'h'],[5,4.5,'h'],[3,6.5,'h'],[5,6.5,'h']],
+       feat:[{t:'garden',x:8,y:2,w:4.6,h:6,label:'moss garden'},{t:'toko',x:3,y:1.1,w:3.4,h:1},
+             {t:'entry',x:1.2,y:4.4,w:1.6,h:1.4}],north:135},
+    7:{w:17,h:11,mats:[[1,1,'h'],[3,1,'h'],[5,1,'h'],[1,3,'h'],[3,3,'h'],[5,3,'h'],[1,5,'h'],[3,5,'h'],[5,5,'h'],[3,7,'h']],
+       feat:[{t:'engawa',x:7.2,y:1,w:1.8,h:8},{t:'roten',x:9.6,y:1.8,w:5.4,h:5.4,label:'rotenburo, open sky'},
+             {t:'toko',x:1,y:7.2,w:1.6,h:1},{t:'entry',x:0,y:9.2,w:2,h:1.4}],north:225},
+    8:{w:18,h:12,mats:[[1,1,'h'],[3,1,'h'],[5,1,'h'],[1,3,'h'],[3,3,'h'],[1,5,'h'],[3,5,'h'],[5,5,'h'],
+        [7.6,1,'h'],[9.6,1,'h'],[7.6,3,'h'],[9.6,3,'h'],[7.6,5,'h'],[9.6,5,'h']],
+       feat:[{t:'irori',x:4.8,y:2.6,w:2.2,h:2.2,label:'irori'},{t:'roten',x:12.4,y:2.4,w:4.2,h:4.2,label:'rotenburo'},
+             {t:'toko',x:1,y:7.6,w:3.4,h:1},{t:'entry',x:0,y:9.4,w:2,h:1.4}],north:90},
+    9:{w:19,h:12,mats:[[1,1,'h'],[3,1,'h'],[5,1,'h'],[1,3,'h'],[3,3,'h'],[5,3,'h'],[1,5,'h'],[3,5,'h'],[5,5,'h'],
+        [1,7,'h'],[3,7,'h'],[5,7,'v']],
+       feat:[{t:'engawa',x:7.4,y:1,w:3,h:8},{t:'roten',x:11,y:1.6,w:6,h:5,label:'rotenburo'},
+             {t:'garden',x:11,y:7.4,w:6,h:2.4,label:'moon gap'},{t:'toko',x:1,y:9.4,w:4.4,h:1},
+             {t:'entry',x:0,y:10.4,w:2,h:1.4}],north:180}
+  };
+
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a){e.setAttribute(k,a[k]);}return e;}
+
+  function drawPlan(host, id){
+    var p = PLANS[id]; if(!p){ return; }
+    var U = 26, pad = 22;
+    var W = p.w*U + pad*2, H = p.h*U + pad*2;
+    var svg = el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+      'aria-label':'Fine-line floor plan of room '+id+', showing the tatami layout, veranda and bath position'});
+    var g = el('g',{transform:'translate('+pad+','+pad+')'});
+
+    g.appendChild(el('rect',{x:0,y:0,width:p.w*U,height:p.h*U,fill:'none',
+      stroke:'#1c1a17','stroke-opacity':'.32','stroke-width':'1.1'}));
+
+    p.mats.forEach(function(m,i){
+      var mw = (m[2]==='h'?2:1)*U, mh = (m[2]==='h'?1:2)*U;
+      var x = m[0]*U, y = m[1]*U;
+      var r = el('rect',{x:x,y:y,width:mw,height:mh,fill:'none',
+        stroke:'#1c1a17','stroke-opacity':'.48','stroke-width':'.7'});
+      r.setAttribute('class','pl-mat');
+      r.style.setProperty('--i', i);
+      g.appendChild(r);
+      g.appendChild(el('line',{x1:x+2.6,y1:y+2.6,x2:x+mw-2.6,y2:y+2.6,
+        stroke:'#1c1a17','stroke-opacity':'.15','stroke-width':'.5'}));
+      g.appendChild(el('line',{x1:x+2.6,y1:y+mh-2.6,x2:x+mw-2.6,y2:y+mh-2.6,
+        stroke:'#1c1a17','stroke-opacity':'.15','stroke-width':'.5'}));
+    });
+
+    p.feat.forEach(function(f){
+      var x=f.x*U, y=f.y*U, w=f.w*U, h=f.h*U, i;
+      if(f.t==='engawa'){
+        g.appendChild(el('rect',{x:x,y:y,width:w,height:h,fill:'none',stroke:'#1c1a17',
+          'stroke-opacity':'.3','stroke-width':'.7','stroke-dasharray':'3 3'}));
+        for(i=1;i<6;i++){ g.appendChild(el('line',{x1:x,y1:y+h*i/6,x2:x+w,y2:y+h*i/6,
+          stroke:'#1c1a17','stroke-opacity':'.12','stroke-width':'.5'})); }
+      } else if(f.t==='roten'){
+        var cx=x+w/2, cy=y+h/2, r=Math.min(w,h)/2;
+        g.appendChild(el('circle',{cx:cx,cy:cy,r:r,fill:'rgba(44,62,87,.06)',stroke:'#2c3e57',
+          'stroke-opacity':'.45','stroke-width':'.9'}));
+        [0.72,0.46,0.22].forEach(function(k){
+          g.appendChild(el('circle',{cx:cx,cy:cy,r:r*k,fill:'none',stroke:'#2c3e57',
+            'stroke-opacity':'.2','stroke-width':'.6'}));
+        });
+      } else if(f.t==='tub'){
+        g.appendChild(el('rect',{x:x,y:y,width:w,height:h,rx:3,fill:'rgba(44,62,87,.05)',
+          stroke:'#2c3e57','stroke-opacity':'.4','stroke-width':'.9'}));
+        for(i=1;i<4;i++){ g.appendChild(el('line',{x1:x+5,y1:y+h*i/4,x2:x+w-5,y2:y+h*i/4,
+          stroke:'#2c3e57','stroke-opacity':'.2','stroke-width':'.6'})); }
+      } else if(f.t==='toko'){
+        g.appendChild(el('rect',{x:x,y:y,width:w,height:h,fill:'none',stroke:'#1c1a17',
+          'stroke-opacity':'.38','stroke-width':'.8'}));
+        g.appendChild(el('line',{x1:x,y1:y+h,x2:x+w,y2:y+h,stroke:'#c1502e','stroke-opacity':'.7','stroke-width':'1.4'}));
+      } else if(f.t==='entry'){
+        g.appendChild(el('rect',{x:x,y:y,width:w,height:h,fill:'none',stroke:'#1c1a17',
+          'stroke-opacity':'.28','stroke-width':'.7'}));
+        g.appendChild(el('path',{d:'M'+x+' '+(y+h)+' A '+w+' '+w+' 0 0 0 '+(x+w)+' '+y,fill:'none',
+          stroke:'#1c1a17','stroke-opacity':'.2','stroke-width':'.6'}));
+      } else if(f.t==='ante'){
+        g.appendChild(el('rect',{x:x,y:y,width:w,height:h,fill:'none',stroke:'#1c1a17',
+          'stroke-opacity':'.3','stroke-width':'.8','stroke-dasharray':'6 3'}));
+      } else if(f.t==='irori'){
+        g.appendChild(el('rect',{x:x,y:y,width:w,height:h,fill:'none',stroke:'#c1502e',
+          'stroke-opacity':'.55','stroke-width':'1'}));
+        g.appendChild(el('line',{x1:x+w/2,y1:y-15,x2:x+w/2,y2:y+2,stroke:'#1c1a17','stroke-opacity':'.28','stroke-width':'.7'}));
+        g.appendChild(el('circle',{cx:x+w/2,cy:y+h/2,r:3.2,fill:'#c1502e','fill-opacity':'.45'}));
+      } else if(f.t==='garden'){
+        g.appendChild(el('rect',{x:x,y:y,width:w,height:h,fill:'none',stroke:'#1c1a17',
+          'stroke-opacity':'.2','stroke-width':'.7','stroke-dasharray':'2 4'}));
+        for(i=0;i<7;i++){
+          g.appendChild(el('circle',{cx:x+10+((i*37)%Math.max(1,w-20)),cy:y+10+((i*53)%Math.max(1,h-20)),
+            r:(i%3)+2,fill:'none',stroke:'#1c1a17','stroke-opacity':'.2','stroke-width':'.6'}));
+        }
+      }
+      if(f.label){
+        var t = el('text',{x:x+w/2,y:y+h+13,'text-anchor':'middle',fill:'#1c1a17','fill-opacity':'.4',
+          'font-size':'8','letter-spacing':'1.5','font-family':"'Zen Kaku Gothic New',sans-serif"});
+        t.textContent = f.label.toUpperCase();
+        g.appendChild(t);
+      }
+    });
+
+    var nx = p.w*U - 14, ny = 15;
+    var na = el('g',{transform:'translate('+nx+','+ny+') rotate('+p.north+')'});
+    na.appendChild(el('line',{x1:0,y1:9,x2:0,y2:-9,stroke:'#1c1a17','stroke-opacity':'.38','stroke-width':'.8'}));
+    na.appendChild(el('path',{d:'M-3 -5 L0 -10 L3 -5',fill:'none',stroke:'#1c1a17','stroke-opacity':'.38','stroke-width':'.8'}));
+    g.appendChild(na);
+    var nt = el('text',{x:nx,y:ny+21,'text-anchor':'middle',fill:'#1c1a17','fill-opacity':'.3',
+      'font-size':'7.5','letter-spacing':'1.3','font-family':"'Zen Kaku Gothic New',sans-serif"});
+    nt.textContent = 'N';
+    g.appendChild(nt);
+
+    svg.appendChild(g);
+    host.insertBefore(svg, host.firstChild);
+  }
+
+  var planStyle = document.createElement('style');
+  planStyle.textContent = '.pl-mat{opacity:0;transition:opacity 900ms var(--e)}' +
+    '.in .pl-mat{opacity:1;transition-delay:calc(var(--i) * 70ms + 220ms)}' +
+    '@media (prefers-reduced-motion:reduce){.pl-mat{opacity:1}}';
+  document.head.appendChild(planStyle);
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-plan-host]'), function(h){
+    drawPlan(h, h.getAttribute('data-plan-host'));
+  });
+
+  /* reveals */
+  var items = document.querySelectorAll('.rv');
+  if(reduce || !('IntersectionObserver' in window)){
+    Array.prototype.forEach.call(items, function(n){ n.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    },{rootMargin:'0px 0px -10% 0px',threshold:.1});
+    Array.prototype.forEach.call(items, function(n){ io.observe(n); });
+  }
+
+  /* index rail */
+  var K = ['一','二','三','四','五','六','七','八','九'];
+  var rail = document.getElementById('idx');
+  var rooms = Array.prototype.slice.call(document.querySelectorAll('.room'));
+  rooms.forEach(function(r,i){
+    var a = document.createElement('a');
+    a.href = '#' + r.id;
+    a.textContent = K[i];
+    a.setAttribute('aria-label', 'Room ' + (i+1));
+    rail.appendChild(a);
+  });
+  var links = Array.prototype.slice.call(rail.children);
+
+  if('IntersectionObserver' in window){
+    var io2 = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var i = rooms.indexOf(e.target);
+        if(i < 0){ return; }
+        if(e.isIntersecting && e.intersectionRatio > 0.35){
+          links.forEach(function(l){ l.classList.remove('on'); });
+          links[i].classList.add('on');
+        }
+      });
+    },{threshold:[0.35]});
+    rooms.forEach(function(r){ io2.observe(r); });
+  }
+
+  /* filters */
+  var active = {};
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cnt = document.getElementById('cnt');
+  var empty = document.getElementById('empty');
+
+  function apply(){
+    var keys = Object.keys(active).filter(function(k){ return active[k]; });
+    var shown = 0;
+    rooms.forEach(function(r,i){
+      var tags = r.getAttribute('data-tags').split(' ');
+      var ok = keys.every(function(k){ return tags.indexOf(k) > -1; });
+      r.hidden = !ok;
+      links[i].classList.toggle('off', !ok);
+      if(ok){ shown++; }
+    });
+    cnt.textContent = shown;
+    empty.hidden = shown !== 1 || keys.length < 3;
+  }
+
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      var f = c.getAttribute('data-f');
+      if(f === 'clear'){
+        active = {};
+        chips.forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      } else {
+        active[f] = !active[f];
+        c.setAttribute('aria-pressed', active[f] ? 'true' : 'false');
+      }
+      apply();
+    });
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

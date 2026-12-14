@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Identification Key — The Hollowdown Herbarium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4ecdc; --paper-2:#f7f1e4; --ink:#3b2f22; --ink-soft:#6b5b45;
+  --rule:#8a7654; --stamp:#8c3b2e; --mono:"Courier New",Courier,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:"EB Garamond",Garamond,"Times New Roman",serif; font-size:18px; line-height:1.62}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 78% 12%, rgba(146,102,50,.14), transparent 18%),
+    radial-gradient(circle at 12% 40%, rgba(133,92,46,.12), transparent 16%),
+    radial-gradient(circle at 60% 86%, rgba(126,88,44,.12), transparent 22%),
+    repeating-linear-gradient(180deg, rgba(138,118,84,.09) 0 1px, transparent 1px 34px)}
+body::after{content:""; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.42; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.2'/%3E%3C/svg%3E")}
+header,main,footer{position:relative; z-index:2}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--stamp); outline-offset:3px}
+
+.mast{max-width:1240px; margin:0 auto; padding:14px 24px 0}
+.mast-top{display:flex; flex-wrap:wrap; gap:10px 24px; align-items:baseline; justify-content:space-between;
+  border-bottom:1px solid var(--rule); padding-bottom:7px}
+.sigil{display:flex; align-items:center; gap:10px; font-variant:small-caps; letter-spacing:.14em; font-size:.82rem}
+nav ul{list-style:none; display:flex; flex-wrap:wrap; gap:2px; margin:0; padding:0}
+nav a{display:block; padding:5px 13px; text-decoration:none; font-variant:small-caps; letter-spacing:.16em;
+  font-size:.82rem; color:var(--ink-soft); border:1px solid transparent}
+nav a:hover{color:var(--stamp)}
+nav a[aria-current="page"]{color:var(--ink); border-color:var(--rule); background:rgba(255,255,255,.4)}
+.mast-rule{height:3px; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); margin-top:3px}
+
+.hero{max-width:1240px; margin:0 auto; padding:34px 24px 0; text-align:center}
+.hero .k{font-variant:small-caps; letter-spacing:.4em; font-size:.7rem; color:var(--ink-soft); margin:0 0 10px}
+.hero h1{font-family:"Playfair Display",Georgia,serif; font-weight:700; font-size:clamp(1.9rem,5.4vw,3.3rem);
+  margin:0 0 8px; line-height:1.02}
+.hero p{max-width:60ch; margin:12px auto 0; color:var(--ink-soft); font-size:.98rem}
+.orn{display:block; margin:18px auto 0; width:min(260px,60%); color:var(--rule)}
+
+.work{max-width:1240px; margin:0 auto; padding:26px 24px 20px;
+  display:grid; grid-template-columns:206px minmax(0,1fr); gap:34px; align-items:start}
+
+/* trail rail */
+.trail{position:sticky; top:16px; border-right:1px solid rgba(138,118,84,.45); padding-right:16px}
+.trail h2{font-variant:small-caps; letter-spacing:.24em; font-size:.68rem; color:var(--ink-soft); font-weight:400; margin:0 0 12px}
+.crumbs{list-style:none; margin:0; padding:0}
+.crumb{display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px; padding:0 0 14px; position:relative}
+.crumb::before{content:""; position:absolute; left:15px; top:20px; bottom:-2px; width:1px; background:rgba(138,118,84,.55)}
+.crumb:last-child::before{display:none}
+.crumb .lead{width:31px; height:31px; border-radius:50%; border:1px solid var(--ink); display:flex;
+  align-items:center; justify-content:center; font-family:var(--mono); font-size:.72rem; background:var(--paper-2)}
+.crumb.term .lead{background:var(--stamp); border-color:var(--stamp); color:var(--paper)}
+.crumb .txt{font-size:.78rem; color:var(--ink-soft); line-height:1.4; padding-top:5px}
+.crumb .txt b{display:block; color:var(--ink); font-weight:500}
+.trail-empty{font-size:.82rem; color:var(--ink-soft); font-style:italic}
+.trail-acts{margin-top:14px; display:flex; flex-direction:column; gap:8px; align-items:flex-start}
+.tbtn{background:none; border:0; border-bottom:1px solid var(--rule); padding:0 0 1px; cursor:pointer;
+  font-variant:small-caps; letter-spacing:.16em; font-size:.74rem; color:var(--ink-soft)}
+.tbtn:hover{color:var(--stamp)}
+.tbtn[disabled]{opacity:.4; cursor:not-allowed}
+
+/* couplet card */
+.card{background:var(--paper-2); border:1px solid rgba(107,91,69,.4);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 5px 7px 0 rgba(59,47,34,.05); padding:26px 28px 28px; position:relative}
+.card::after{content:""; position:absolute; inset:6px; border:1px solid rgba(138,118,84,.28); pointer-events:none}
+.cnum{font-family:var(--mono); font-size:.74rem; letter-spacing:.1em; color:var(--stamp); margin:0 0 4px}
+.card h2{font-family:"Playfair Display",Georgia,serif; font-size:clamp(1.3rem,3vw,1.75rem); margin:0 0 4px; line-height:1.16}
+.csub{font-size:.9rem; color:var(--ink-soft); margin:0 0 20px; font-style:italic}
+.leads{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px}
+.lead-btn{
+  text-align:left; background:rgba(255,255,255,.5); border:1px solid rgba(107,91,69,.5); cursor:pointer;
+  padding:16px 18px 18px; color:var(--ink); display:flex; flex-direction:column; gap:8px; min-height:100%;
+  transition:transform .16s ease, background .16s, border-color .16s, box-shadow .16s;
+}
+.lead-btn:hover{background:#fffaf0; border-color:var(--ink); transform:translateY(-2px); box-shadow:3px 4px 0 rgba(59,47,34,.1)}
+.lead-btn .lb{font-family:var(--mono); font-size:.72rem; color:var(--stamp); letter-spacing:.1em}
+.lead-btn .lt{font-size:1rem; line-height:1.45}
+.lead-btn .lg{font-variant:small-caps; letter-spacing:.16em; font-size:.72rem; color:var(--ink-soft); margin-top:auto}
+.lead-btn .lg b{color:var(--ink); font-weight:500}
+
+/* determination */
+.det{display:grid; grid-template-columns:minmax(0,1fr) 210px; gap:26px; align-items:start}
+.det .plate{border:1px solid rgba(107,91,69,.45); background:var(--paper); padding:12px 10px 8px; text-align:center}
+.det .plate svg{width:100%; height:auto; display:block}
+.det .plate figcaption{font-family:var(--mono); font-size:.6rem; letter-spacing:.06em; color:var(--ink-soft); margin-top:8px}
+.det h2{margin:0 0 2px; font-style:italic}
+.det .auth{font-style:normal; font-size:.62em; color:var(--ink-soft)}
+.badge{display:inline-block; border:1.5px solid var(--stamp); color:var(--stamp); padding:2px 10px;
+  font-variant:small-caps; letter-spacing:.2em; font-size:.66rem; transform:rotate(-1.2deg); margin-bottom:12px}
+.det dl{display:grid; grid-template-columns:106px minmax(0,1fr); gap:2px 12px; margin:16px 0 0; font-size:.88rem}
+.det dt{font-variant:small-caps; letter-spacing:.12em; color:var(--ink-soft)}
+.det dd{margin:0}
+.det .diag{margin:16px 0 0; font-size:.95rem; border-top:1px solid rgba(107,91,69,.35); padding-top:12px}
+
+/* printed key */
+.printed{max-width:1240px; margin:0 auto; padding:24px 24px 60px}
+.printed-head{display:flex; flex-wrap:wrap; gap:10px 20px; align-items:baseline; justify-content:space-between;
+  border-top:2px solid var(--rule); border-bottom:1px solid var(--rule); padding:12px 0}
+.printed-head h2{font-family:"Playfair Display",serif; font-size:1.2rem; margin:0}
+.keytext{columns:2; column-gap:44px; column-rule:1px solid rgba(138,118,84,.4); margin-top:20px; font-size:.9rem}
+.keytext.hidden{display:none}
+.kc{break-inside:avoid; margin:0 0 12px}
+.kc .kn{font-family:var(--mono); font-size:.72rem; color:var(--stamp)}
+.kc div{display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:2px 8px; align-items:baseline}
+.kc .ka{font-family:var(--mono); font-size:.7rem; color:var(--ink-soft)}
+.kc .kg{font-variant:small-caps; letter-spacing:.1em; color:var(--ink-soft); white-space:nowrap; font-size:.8rem}
+.kc .kg em{font-style:italic; text-transform:none; letter-spacing:0}
+.note-foot{font-size:.86rem; color:var(--ink-soft); margin-top:18px; max-width:70ch}
+
+footer{border-top:3px double var(--rule)}
+.foot{max-width:1240px; margin:0 auto; padding:18px 24px 44px; display:flex; flex-wrap:wrap; gap:8px 30px;
+  justify-content:space-between; font-variant:small-caps; letter-spacing:.14em; font-size:.72rem; color:var(--ink-soft)}
+
+@media (max-width:880px){
+  .work{grid-template-columns:minmax(0,1fr); gap:22px}
+  .trail{position:static; border-right:0; border-bottom:1px solid rgba(138,118,84,.45); padding:0 0 14px}
+  .crumbs{display:flex; flex-wrap:wrap; gap:10px}
+  .crumb{padding:0; grid-template-columns:31px auto}
+  .crumb::before{display:none}
+  .crumb .txt{max-width:150px}
+  .det{grid-template-columns:minmax(0,1fr)}
+  .det .plate{max-width:230px}
+  .keytext{columns:1}
+}
+@media (prefers-reduced-motion:reduce){ .lead-btn{transition:none} .lead-btn:hover{transform:none} }
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-top">
+    <div class="sigil">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8c3b2e" stroke-width="1.1">
+        <circle cx="12" cy="12" r="10.2"/><path d="M12 2.6c-3 4-3 6.4 0 9.4 3-3 3-5.4 0-9.4Z"/>
+        <path d="M12 12v9.2M12 15.4c-2.4-1.2-4.2-1-5.6.6M12 18c2.3-1.2 4-1 5.4.5"/>
+      </svg>
+      <span>Hollowdown &middot; Est. 1846</span>
+    </div>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="index.html">The Archive</a></li>
+        <li><a href="specimens.html">Specimen Sheets</a></li>
+        <li><a href="plate.html">Plate I</a></li>
+        <li><a href="keys.html" aria-current="page">Identification Key</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="mast-rule"></div>
+</header>
+
+<div class="hero">
+  <p class="k">Eleventh edition &middot; revised Lady Day</p>
+  <h1>A Dichotomous Key to the Plants<br>of the Parish of Nether Hollowdown</h1>
+  <p>Nine plants are keyed. Take your specimen in hand, read both leads of the couplet before you choose, and follow the one that fits. Every step is recorded on the rail at the left; you may back up one lead at a time, and no wrong turn is fatal.</p>
+  <svg class="orn" viewBox="0 0 260 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M4 11h96M160 11h96"/><path d="M130 3c-8 3-12 6-12 8s4 5 12 8c8-3 12-6 12-8s-4-5-12-8Z"/>
+    <path d="M118 11h-10M142 11h10"/><circle cx="104" cy="11" r="1.8"/><circle cx="156" cy="11" r="1.8"/>
+  </svg>
+</div>
+
+<main class="work">
+  <aside class="trail" aria-label="Your path through the key">
+    <h2>The path taken</h2>
+    <ol class="crumbs" id="crumbs"></ol>
+    <p class="trail-empty" id="trailEmpty">No lead taken yet. Begin at couplet 1.</p>
+    <div class="trail-acts">
+      <button class="tbtn" type="button" id="backBtn" disabled>&larr; Back one lead</button>
+      <button class="tbtn" type="button" id="restartBtn">Start again at 1</button>
+    </div>
+  </aside>
+
+  <section id="stage" aria-live="polite" aria-label="Current couplet"></section>
+</main>
+
+<section class="printed">
+  <div class="printed-head">
+    <h2>The key as printed</h2>
+    <button class="tbtn" type="button" id="togglePrinted" aria-expanded="true" aria-controls="keytext">Fold the printed key away</button>
+  </div>
+  <div class="keytext" id="keytext"></div>
+  <p class="note-foot"><strong style="font-variant:small-caps;letter-spacing:.1em">Note.</strong> <em>Rosa spinifex</em> (HH.1961) is held as provisional and is not keyed. Couplet 4 was split at the eleventh edition so that the orchids leave the key before the bellflowers; older printings should be marked and set aside. Measurements are from Hollowdown material only and will not serve outside the parish.</p>
+</section>
+
+<footer>
+  <div class="foot">
+    <span>Key compiled by T. Renn, revised I. Wren-Ashby</span>
+    <span>Nine plants keyed &middot; eight couplets</span>
+    <span><a href="specimens.html" style="color:var(--stamp)">Compare against the mounted sheets &rarr;</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var K = ' fill="none" stroke="#3b2f22" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.05">';
+  var PLANT = {
+    polypodium:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M80 244V16" stroke-width="1.5"/>'+
+      '<path d="M80 218c-26-1-40-7-45-19 24-2 40 5 45 19ZM80 200c26-2 40-8 44-20-24-1-39 6-44 20ZM80 180c-24-1-37-7-40-18 22-2 37 5 40 18ZM80 162c24-2 36-8 39-19-22-1-35 6-39 19ZM80 142c-21-1-32-6-35-16 20-2 33 4 35 16ZM80 124c21-2 31-7 33-17-19-1-31 5-33 17ZM80 104c-18-1-27-6-29-14 16-1 27 4 29 14ZM80 88c18-1 26-6 27-14-16-1-26 4-27 14ZM80 68c-14-1-21-5-22-11 13-1 21 3 22 11ZM80 54c14-1 20-5 21-11-13-1-20 3-21 11ZM80 38c-10 0-15-4-16-8 9-1 15 2 16 8ZM80 26c10-1 14-4 14-8-9 0-14 3-14 8Z"/>'+
+      '<g fill="#3b2f22" stroke="none" opacity=".8"><circle cx="58" cy="212" r="1.7"/><circle cx="46" cy="208" r="1.7"/><circle cx="102" cy="194" r="1.7"/><circle cx="114" cy="190" r="1.7"/><circle cx="58" cy="174" r="1.5"/><circle cx="100" cy="156" r="1.5"/><circle cx="62" cy="138" r="1.3"/><circle cx="98" cy="120" r="1.3"/></g>'+
+      '<path d="M80 244c-10-2-18 1-24 8M80 240c10 0 17 4 20 11" stroke-width=".7"/></svg>',
+    carex:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M80 244V44" stroke-width="1.6"/><path d="M84 244V48" stroke-width=".4" opacity=".7"/>'+
+      '<path d="M80 44c-7 0-11 5-11 13v24c0 8 4 13 11 13s11-5 11-13V57c0-8-4-13-11-13Z"/>'+
+      '<path d="M69 56c7 4 15 4 22 0M69 68c7 4 15 4 22 0M69 80c7 4 15 4 22 0M80 44c0-8 3-14 7-18"/>'+
+      '<g transform="translate(-22,52)"><path d="M80 44c-8 0-13 6-13 14v26c0 9 5 15 13 15s13-6 13-15V58c0-8-5-14-13-14Z"/>'+
+      '<path d="M67 56c8 4 18 4 26 0M67 70c8 4 18 4 26 0M67 84c8 4 18 4 26 0"/></g>'+
+      '<path d="M80 96 60 108" stroke-width=".8"/>'+
+      '<g transform="translate(20,92)"><path d="M80 44c-8 0-13 6-13 14v26c0 9 5 15 13 15s13-6 13-15V58c0-8-5-14-13-14Z"/>'+
+      '<path d="M67 56c8 4 18 4 26 0M67 70c8 4 18 4 26 0M67 84c8 4 18 4 26 0"/></g>'+
+      '<path d="M82 140l18 6" stroke-width=".8"/>'+
+      '<path d="M80 176c-28 8-44 30-48 68M82 190c26 12 38 34 40 54"/></svg>',
+    festuca:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M80 244V54" stroke-width="1.4"/><circle cx="80" cy="160" r="3.4" stroke-width=".9"/>'+
+      '<path d="M80 54c-12-4-20-11-24-21M80 54c12-5 20-12 24-22M80 72c-14-2-24-9-29-19M80 72c14-4 24-10 28-20M80 90c-12-4-20-11-23-19M80 90c12-5 19-12 22-20M80 42c-9-5-14-12-14-21M80 42c9-5 14-12 14-21"/>'+
+      '<g stroke-width=".7"><path d="M56 33c-4-3-5-9-2-12 3 2 5 8 2 12ZM104 31c4-3 5-9 2-12-3 2-5 8-2 12ZM51 53c-5-3-7-8-5-12 4 2 7 7 5 12ZM109 51c5-3 7-8 5-12-4 2-7 7-5 12ZM57 71c-5-3-7-8-5-12 4 2 7 7 5 12ZM103 69c5-3 7-8 5-12-4 2-7 7-5 12Z"/></g>'+
+      '<path d="M80 160c-26 12-42 38-46 76M80 160c22 14 34 42 36 78M80 196c-14 14-22 34-24 56M80 196c12 16 18 36 20 58" stroke-width=".9"/></svg>',
+    ophrys:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M80 244V58"/>'+
+      '<g><path d="M80 78c-11-2-18 4-20 13-2 11 6 20 17 22 11-2 18-11 16-22-2-9-7-15-13-13Z"/>'+
+      '<path d="M63 89c-9-8-13-16-9-25 8 4 11 13 9 25ZM97 89c9-8 13-16 9-25-8 4-11 13-9 25ZM80 78c-2-9 0-16 6-22"/>'+
+      '<path d="M70 96c4 6 11 7 16 4M69 106c5 5 14 5 20-2" stroke-width=".5" opacity=".8"/></g>'+
+      '<g transform="translate(0,50)"><path d="M80 78c-11-2-18 4-20 13-2 11 6 20 17 22 11-2 18-11 16-22-2-9-7-15-13-13Z"/>'+
+      '<path d="M63 89c-9-8-13-16-9-25 8 4 11 13 9 25ZM97 89c9-8 13-16 9-25-8 4-11 13-9 25ZM80 78c-2-9 0-16 6-22"/></g>'+
+      '<g transform="translate(0,98) scale(1,.94)"><path d="M80 78c-11-2-18 4-20 13-2 11 6 20 17 22 11-2 18-11 16-22-2-9-7-15-13-13Z"/>'+
+      '<path d="M63 89c-9-8-13-16-9-25 8 4 11 13 9 25ZM97 89c9-8 13-16 9-25-8 4-11 13-9 25Z"/></g>'+
+      '<path d="M80 58c-4-8-4-15 0-21 4 6 4 13 0 21Z" stroke-width=".9"/>'+
+      '<path d="M80 214c-26 4-40 14-44 30M80 222c26 6 38 16 41 28"/></svg>',
+    pimpinella:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M78 244V80" stroke-width="1.5"/>'+
+      '<g stroke-width=".8"><path d="M78 80 50 46M78 80 62 42M78 80l4-38M78 80l22-34M78 80l30-26M78 80l-14-32M78 80l16-36"/>'+
+      '<g stroke-width=".6"><path d="M50 46l-9-7M50 46l-2-10M62 42l-7-9M62 42l3-10M82 42l-7-9M82 42v-10M100 46l-5-10M100 46l4-9M108 54l-3-10M108 54l7-8M64 48l-8-6M94 44l-4-9"/></g>'+
+      '<g fill="#3b2f22" stroke="none" opacity=".85"><circle cx="41" cy="39" r="1.5"/><circle cx="48" cy="36" r="1.5"/><circle cx="55" cy="33" r="1.5"/><circle cx="65" cy="32" r="1.5"/><circle cx="75" cy="33" r="1.5"/><circle cx="82" cy="32" r="1.5"/><circle cx="90" cy="35" r="1.5"/><circle cx="95" cy="36" r="1.5"/><circle cx="104" cy="37" r="1.5"/><circle cx="115" cy="46" r="1.5"/><circle cx="105" cy="44" r="1.5"/><circle cx="56" cy="42" r="1.5"/></g></g>'+
+      '<g stroke-width=".9"><path d="M78 150 48 140M48 140l-12-11M48 140l-8 12M48 140l10-13M78 172l30-10M108 162l12-11M108 162l8 12M108 162l-11-13"/></g>'+
+      '<path d="M78 210c-12 4-19 11-21 22M78 214c12 4 18 11 20 21" stroke-width=".8"/></svg>',
+    carduus:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M80 244V96" stroke-width="1.6"/>'+
+      '<path d="M80 96c-14-2-22-9-26-21 7-5 5-12-2-16 9-3 12-10 9-17 10 2 17 9 19 19 2 10 2 23 0 35Z"/>'+
+      '<path d="M80 96c14-2 22-9 26-21-7-5-5-12 2-16-9-3-12-10-9-17-10 2-17 9-19 19-2 10-2 23 0 35Z"/>'+
+      '<g stroke-width=".5" opacity=".75"><path d="M66 88 58 80M70 78l-8-8M74 68l-7-8M94 88l8-8M90 78l8-8M86 68l7-8M80 92V62"/></g>'+
+      '<path d="M80 62c-7-5-10-12-8-19 3 3 7 3 8 0 2 3 5 3 8 0 2 7-2 14-8 19Z"/>'+
+      '<path d="M73 46c-4-9-2-16 3-21M80 44V24M87 46c4-9 2-16-3-21M68 50c-5-7-7-14-4-19M92 50c5-7 7-14 4-19"/>'+
+      '<path d="M80 146c-28 5-43-4-48-25 3 10 0 15-7 17 10 2 13 7 10 15 10-3 18 0 25 7 7-5 13-9 20-14ZM80 178c28 5 43-4 48-25-3 10 0 15 7 17-10 2-13 7-10 15-10-3-18 0-25 7-7-5-13-9-20-14Z"/>'+
+      '<g stroke-width=".45" opacity=".7"><path d="M62 126c5 7 10 12 17 17M48 131c7 7 13 12 22 17M98 160c-5 7-10 12-17 17M112 165c-7 7-13 12-22 17"/></g></svg>',
+    campanula:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M80 244c2-52 2-102-2-148" stroke-width="1.5"/>'+
+      '<path d="M78 96c-12-5-21-3-26 4-5 9-2 22 7 31 7 7 17 9 24 3 5-7 7-19 2-27-2-5-5-9-7-11Z"/>'+
+      '<path d="M59 106c-7 2-12 0-15-5M84 134c-3 5-3 10 0 14M74 136c-2 5-3 9-7 10M92 128c2 5 3 9 7 10M78 96c-5-7-12-9-19-7"/>'+
+      '<g transform="translate(34,42) rotate(16 78 96) scale(.9)">'+
+      '<path d="M78 96c-12-5-21-3-26 4-5 9-2 22 7 31 7 7 17 9 24 3 5-7 7-19 2-27-2-5-5-9-7-11Z"/>'+
+      '<path d="M84 134c-3 5-3 10 0 14M74 136c-2 5-3 9-7 10M92 128c2 5 3 9 7 10"/></g>'+
+      '<path d="M80 108l32 20" stroke-width=".85"/>'+
+      '<path d="M80 168c-22-4-34-14-37-31 17 2 29 12 37 31ZM80 198c22-5 33-17 34-36-17 4-28 15-34 36Z"/>'+
+      '<path d="M78 244c-7 2-12 5-14 10M82 244c7 2 12 5 14 10" stroke-width=".7"/></svg>',
+    digitalis:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M78 244V22" stroke-width="1.6"/>'+
+      '<path d="M78 60c12-5 22-2 26 7 3 8-2 16-11 18-9 1-15-4-15-12Z"/><path d="M93 85c-2 5-5 7-9 7M100 82c0 5-2 8-5 10"/>'+
+      '<path d="M78 96c13-5 24-2 28 7 3 9-2 17-12 19-10 1-16-4-16-12Z"/><path d="M94 122c-2 5-5 7-9 7M102 119c0 5-2 8-5 10"/>'+
+      '<path d="M78 132c14-5 26-1 30 8 4 9-2 18-13 20-11 1-17-5-17-13Z"/><path d="M95 160c-2 5-5 7-10 7M104 157c0 5-2 8-6 10"/>'+
+      '<path d="M78 170c15-5 28-1 32 9 4 10-3 19-14 21-11 1-18-5-18-14Z"/><path d="M96 200c-2 5-6 7-11 7M106 197c0 5-2 8-6 10"/>'+
+      '<g fill="#3b2f22" stroke="none" opacity=".85"><circle cx="90" cy="72" r="1.4"/><circle cx="97" cy="76" r="1.4"/><circle cx="91" cy="108" r="1.4"/><circle cx="99" cy="112" r="1.4"/><circle cx="92" cy="145" r="1.4"/><circle cx="101" cy="149" r="1.4"/><circle cx="93" cy="183" r="1.4"/><circle cx="103" cy="187" r="1.4"/></g>'+
+      '<path d="M78 48c9-4 15-2 18 3M78 34c7-2 12-1 14 3"/>'+
+      '<path d="M78 216c-24 4-37 12-40 27M78 228c-20 5-31 12-34 23M78 210c22 4 34 12 37 26"/></svg>',
+    silene:'<svg viewBox="0 0 160 250" aria-hidden="true"'+K+
+      '<path d="M80 244c-2-34 0-78 2-114" stroke-width="1.5"/>'+
+      '<path d="M82 130c-1-18 3-33 10-46M82 130c0-16-6-30-15-41"/>'+
+      '<path d="M84 196c-25-5-38-20-42-43 22 2 37 17 42 43ZM82 172c25-8 38-24 39-47-22 4-35 20-39 47ZM83 148c-20-5-31-18-33-35 17 3 28 15 33 35Z"/>'+
+      '<g stroke-width=".95"><path d="M92 84c-12-7-17-16-13-25 3-10 12-15 15-23 3 8 12 12 15 22 3 10-3 19-14 26Z"/>'+
+      '<path d="M92 84c-7 4-10 10-9 17M92 84c8 3 12 9 12 16M81 63c1 8 3 15 6 20M92 60c0 9 1 16 2 22M103 62c-1 8-2 15-5 20"/>'+
+      '<path d="M68 90c-10-6-14-14-11-22 3-8 11-13 12-20 3 7 11 11 13 19 3 9-2 17-14 23Z"/>'+
+      '<path d="M68 90c-6 3-8 8-7 14M68 90c6 3 10 8 10 13"/>'+
+      '<path d="M108 108c-9-5-12-12-10-19 3-8 9-11 11-17 3 6 10 10 12 17 2 7-2 14-13 19Z"/></g>'+
+      '<g stroke-width=".4" opacity=".8"><path d="M74 76c2 7 5 12 10 15M96 74c-1 7-3 11-5 14"/></g>'+
+      '<path d="M82 244c-7 4-10 9-11 16M82 244c7 4 11 9 12 16" stroke-width=".7"/></svg>'
+  };
+
+  var SPECIES = {
+    polypodium:{name:'Polypodium fumarium', auth:'Renn', fam:'Polypodiaceae', acc:'HH.1377', plant:'polypodium',
+      hab:'Brick soffits and culverts, always in the wet, never in the light.',
+      diag:'The only fern keyed. Fronds simply pinnate, the pinnae blunt and slightly toothed; sori round, without an indusium, in a single row either side of the midrib. Fronds green through the winter and shed in the spring, which is the reverse of what the visitor expects.',
+      loc:'Smoke Alley culvert', date:'11 October 1951', coll:'T. Renn'},
+    carex:{name:'Carex lanternata', auth:'Lask', fam:'Cyperaceae', acc:'HH.1602', plant:'carex',
+      hab:'Standing water in the fen, in three to eight inches; never on the bank.',
+      diag:'Stem sharply triangular and rough on the angles. Spikes three to five, the terminal male, the rest female; utricles inflated, amber, abruptly beaked, and losing their colour within a week of pressing.',
+      loc:'Ninefoot Fen', date:'17 August 1973', coll:'M. Lask'},
+    festuca:{name:'Festuca cineraria', auth:'Fairweather-Coombes', fam:'Poaceae', acc:'HH.0641', plant:'festuca',
+      hab:'Ash tips and cinder ground; tolerant of a soil nothing else will hold.',
+      diag:'Densely tufted; leaves setaceous, greyish, rolled so tightly they feel round between the fingers. Ligule 0.4&ndash;0.6 mm, truncate. Panicle contracted, the spikelets 4&ndash;6 flowered, awns short or none.',
+      loc:'The Warping Field', date:'9 May 1903', coll:'E. Fairweather-Coombes'},
+    ophrys:{name:'Ophrys candela', auth:'Fairweather-Coombes', fam:'Orchidaceae', acc:'HH.0902', plant:'ophrys',
+      hab:'South-facing chalk scarp, in short turf grazed by nothing heavier than a rabbit.',
+      diag:'Flowers two to four, the lip velvety, three-lobed, dark with a pale H-shaped speculum; sepals greenish and spreading. Basal leaves withered by flowering, so that the spike appears to rise from bare chalk.',
+      loc:'Chalk scarp above Byle', date:'2 June 1917', coll:'E. Fairweather-Coombes'},
+    digitalis:{name:'Digitalis vesperalis', auth:'Lask', fam:'Plantaginaceae', acc:'HH.1855', plant:'digitalis',
+      hab:'Lime-pit spoil and coppice edges, on ground disturbed within the decade.',
+      diag:'Raceme one-sided, of eighteen to thirty tubular corollas, each spotted within on the lower lip. Opens after four in the afternoon and is over by ten the next morning; a specimen gathered at noon will show no open flower at all.',
+      loc:'Coppice Lane', date:'5 July 1988', coll:'M. Lask'},
+    pimpinella:{name:'Pimpinella umbratica', auth:'Marchmont', fam:'Apiaceae', acc:'HH.0212', plant:'pimpinella',
+      hab:'Ditch banks in shade; scarce where the hedge has been taken out.',
+      diag:'Umbels compound, of nine to fourteen rays, without bracts or bracteoles. Lower leaves pinnate with rounded, toothed segments; upper leaves reduced to a sheath. Fruit ovoid, ridged, sweet-smelling when crushed.',
+      loc:'Marl Ditch, north bank', date:'3 August 1874', coll:'S. Marchmont'},
+    carduus:{name:'Carduus vesperis', auth:'Marchmont', fam:'Asteraceae', acc:'HH.0388', plant:'carduus',
+      hab:'Headlands of arable fields; lost with the ploughing-out of Gallows Furlong in 1956.',
+      diag:'Heads solitary, nodding, the involucral bracts spine-tipped with eleven to thirteen spines apiece. Stem winged and spiny to the head. Florets purple; pappus of simple, not feathered, hairs &mdash; which is the point on which the genus turns.',
+      loc:'Gallows Furlong', date:'22 July 1881', coll:'S. Marchmont'},
+    campanula:{name:'Campanula tenebrosa', auth:'Renn', fam:'Campanulaceae', acc:'HH.1140', plant:'campanula',
+      hab:'Old mortared walls, north face only; nine rosettes remain on the church.',
+      diag:'Corolla bell-shaped, dark-throated, the five lobes fused for four-fifths of their length &mdash; deeper than in any other bellflower here. Flowers nodding, in a one-sided raceme; basal leaves cordate and long-stalked.',
+      loc:'Hollowdown church wall', date:'28 June 1938', coll:'T. Renn'},
+    silene:{name:'Silene hollowdownensis', auth:'Hollowdown ex Marchmont', fam:'Caryophyllaceae', acc:'HH.0001', plant:'silene',
+      hab:'One bank of dry calcareous turf. Endemic to the parish; about four hundred stems.',
+      diag:'Calyx inflated and ten-nerved, 9&ndash;11 mm. Petals five, free, the limb notched to two-fifths, with two minute coronal scales. Capsule opening by six recurved teeth on a short carpophore. Upper internodes viscid.',
+      loc:'Cold Ash Bank', date:'14 June 1846', coll:'A. V. Hollowdown', type:true}
+  };
+
+  var KEY = {
+    '1':{q:'Does the plant bear flowers?', sub:'Look for a perianth of any kind &mdash; petals, sepals, or a glume. A plant with none, and with spore-cases beneath the frond, is a fern.',
+      a:{lab:'1a', t:'Plant bearing flowers of some kind, however small or green.', go:'2'},
+      b:{lab:'1b', t:'Plant without flowers; fronds pinnate, bearing round spore-cases (sori) on the underside.', go:'#polypodium'}},
+    '2':{q:'What are the leaves like?', sub:'Take a middle leaf, not one from the base and not the topmost.',
+      a:{lab:'2a', t:'Leaves linear and grass-like, sheathing the stem at the base, with parallel veins.', go:'3'},
+      b:{lab:'2b', t:'Leaves broad, or if narrow then not sheathing; veins branching or netted.', go:'4'},
+      note:'Couplet 2 catches the two grass-like plants and sends them off together.'},
+    '3':{q:'Roll the stem between finger and thumb.', sub:'This is the oldest test in the key and still the quickest.',
+      a:{lab:'3a', t:'Stem sharply triangular in section, solid, rough on the angles; fruit a nutlet enclosed in an inflated sac.', go:'#carex'},
+      b:{lab:'3b', t:'Stem round and hollow, smooth, with swollen nodes; flowers in spikelets with two glumes.', go:'#festuca'}},
+    '4':{q:'Is the flower symmetrical all round, or only from side to side?', sub:'Turn the flower to face you and look for one plane of symmetry, or many.',
+      a:{lab:'4a', t:'Flower with one plane of symmetry only (zygomorphic); lower part forming a lip or a tube.', go:'5'},
+      b:{lab:'4b', t:'Flower symmetrical about its centre (actinomorphic); parts in fives or in a head.', go:'6'},
+      note:'Split at the eleventh edition, 2019.'},
+    '5':{q:'Look at the lip.', sub:'The orchid&rsquo;s lip is unlike anything else keyed here; the foxglove&rsquo;s corolla is a tube throughout.',
+      a:{lab:'5a', t:'Lip velvety, three-lobed, insect-like, with a pale marking; no green basal leaves at flowering.', go:'#ophrys'},
+      b:{lab:'5b', t:'Corolla a spotted tube, in a raceme all turned to one side; basal rosette present and green.', go:'#digitalis'}},
+    '6':{q:'How are the flowers gathered?', sub:'Look at the whole inflorescence rather than the single flower.',
+      a:{lab:'6a', t:'Flowers many and small, in a compound umbel &mdash; the stalks all rising from one point like the ribs of an umbrella.', go:'#pimpinella'},
+      b:{lab:'6b', t:'Flowers otherwise gathered: solitary, in a head, or in a loose cyme.', go:'7'}},
+    '7':{q:'Is there a spiny head?', sub:'Handle this couplet with care; the answer will make itself felt.',
+      a:{lab:'7a', t:'Flowers many, crowded into a dense head surrounded by spine-tipped bracts; stem winged and spiny.', go:'#carduus'},
+      b:{lab:'7b', t:'Flowers solitary or in a loose cyme, without spines; stem not winged.', go:'8'}},
+    '8':{q:'The last couplet: examine the corolla.', sub:'Both plants are of the wall and the bank; the difference is in whether the petals are joined.',
+      a:{lab:'8a', t:'Corolla bell-shaped, the lobes fused for most of their length; flowers nodding, dark in the throat.', go:'#campanula'},
+      b:{lab:'8b', t:'Petals five and free, each notched at the tip; calyx inflated and marked with ten raised nerves.', go:'#silene'}}
+  };
+
+  var stage = document.getElementById('stage');
+  var crumbsEl = document.getElementById('crumbs');
+  var trailEmpty = document.getElementById('trailEmpty');
+  var backBtn = document.getElementById('backBtn');
+  var restartBtn = document.getElementById('restartBtn');
+
+  var node = '1';
+  var path = [];   /* [{from:'1', lab:'1a', t:'...', to:'2'}] */
+
+  function isLeaf(id){ return id.charAt(0) === '#'; }
+
+  function choose(lead){
+    path.push({from:node, lab:lead.lab, t:lead.t, to:lead.go});
+    node = lead.go;
+    render();
+  }
+
+  function render(){
+    renderTrail();
+    stage.innerHTML = '';
+    if(isLeaf(node)) renderSpecies(SPECIES[node.slice(1)]);
+    else renderCouplet(KEY[node]);
+    backBtn.disabled = path.length === 0;
+  }
+
+  function renderCouplet(c){
+    var card = document.createElement('div');
+    card.className = 'card';
+    var n = node;
+    card.innerHTML = '<p class="cnum">COUPLET ' + n + (path.length ? ' &middot; from lead ' + path[path.length-1].lab : ' &middot; the beginning of the key') + '</p>' +
+      '<h2>' + c.q + '</h2><p class="csub">' + c.sub + '</p>';
+    var wrap = document.createElement('div');
+    wrap.className = 'leads';
+    [c.a, c.b].forEach(function(lead){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'lead-btn';
+      var dest = isLeaf(lead.go)
+        ? 'determines as <b><em>' + SPECIES[lead.go.slice(1)].name + '</em></b>'
+        : 'go to couplet <b>' + lead.go + '</b>';
+      b.innerHTML = '<span class="lb">' + lead.lab + '</span><span class="lt">' + lead.t + '</span><span class="lg">' + dest + '</span>';
+      b.addEventListener('click', function(){ choose(lead); });
+      wrap.appendChild(b);
+    });
+    card.appendChild(wrap);
+    if(c.note){
+      var p = document.createElement('p');
+      p.style.cssText = 'font-size:.8rem;color:var(--ink-soft);margin:16px 0 0;font-style:italic';
+      p.innerHTML = c.note;
+      card.appendChild(p);
+    }
+    stage.appendChild(card);
+  }
+
+  function renderSpecies(s){
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<p class="cnum">DETERMINATION &middot; ' + path.length + ' leads taken</p>' +
+      '<div class="det">' +
+        '<div>' +
+          (s.type ? '<span class="badge">Type material held</span>' : '<span class="badge">Sheet held</span>') +
+          '<h2>' + s.name + ' <span class="auth">' + s.auth + '</span></h2>' +
+          '<p class="csub">' + s.fam + ' &middot; accession ' + s.acc + '</p>' +
+          '<p style="margin:0">' + s.hab + '</p>' +
+          '<p class="diag"><strong style="font-variant:small-caps;letter-spacing:.1em">Confirm by.</strong> ' + s.diag + '</p>' +
+          '<dl><dt>Sheet</dt><dd>' + s.acc + '</dd>' +
+              '<dt>Collector</dt><dd>' + s.coll + '</dd>' +
+              '<dt>Locality</dt><dd>' + s.loc + '</dd>' +
+              '<dt>Gathered</dt><dd>' + s.date + '</dd></dl>' +
+          '<p style="margin:18px 0 0;font-size:.9rem">' +
+            '<a href="specimens.html" style="color:var(--stamp)">See the mounted sheet &rarr;</a>' +
+            (s.plant === 'silene' ? ' &nbsp;&middot;&nbsp; <a href="plate.html" style="color:var(--stamp)">Study Plate I under the loupe &rarr;</a>' : '') +
+          '</p>' +
+        '</div>' +
+        '<figure class="plate" style="margin:0">' + PLANT[s.plant] +
+          '<figcaption>' + s.acc + ' &middot; ' + s.name.toUpperCase() + '</figcaption></figure>' +
+      '</div>';
+    var acts = document.createElement('p');
+    acts.style.cssText = 'margin:22px 0 0;display:flex;gap:20px;flex-wrap:wrap';
+    var again = document.createElement('button');
+    again.type='button'; again.className='tbtn'; again.textContent = 'Start again at 1';
+    again.addEventListener('click', reset);
+    var back = document.createElement('button');
+    back.type='button'; back.className='tbtn'; back.textContent = '← Back one lead';
+    back.addEventListener('click', stepBack);
+    acts.appendChild(again); acts.appendChild(back);
+    card.appendChild(acts);
+    stage.appendChild(card);
+  }
+
+  function renderTrail(){
+    crumbsEl.innerHTML = '';
+    trailEmpty.hidden = path.length > 0;
+    path.forEach(function(step){
+      var li = document.createElement('li');
+      li.className = 'crumb';
+      var target = isLeaf(step.to) ? SPECIES[step.to.slice(1)].name : 'couplet ' + step.to;
+      if(isLeaf(step.to)) li.classList.add('term');
+      li.innerHTML = '<span class="lead">' + step.lab + '</span>' +
+        '<span class="txt"><b>' + (isLeaf(step.to) ? '&rarr; ' + target : '&rarr; ' + target) + '</b>' +
+        step.t.replace(/^(.{0,58}\S*).*$/, '$1') + (step.t.length > 60 ? '&hellip;' : '') + '</span>';
+      crumbsEl.appendChild(li);
+    });
+    if(!isLeaf(node)){
+      var li2 = document.createElement('li');
+      li2.className = 'crumb';
+      li2.innerHTML = '<span class="lead">' + node + '</span><span class="txt"><b>you are here</b>' +
+        (KEY[node] ? KEY[node].q : '') + '</span>';
+      crumbsEl.appendChild(li2);
+    }
+  }
+
+  function stepBack(){
+    if(!path.length) return;
+    var last = path.pop();
+    node = last.from;
+    render();
+  }
+  function reset(){ path = []; node = '1'; render(); }
+
+  backBtn.addEventListener('click', stepBack);
+  restartBtn.addEventListener('click', reset);
+
+  /* ---------- the printed key, generated from the same data ---------- */
+  var kt = document.getElementById('keytext');
+  Object.keys(KEY).forEach(function(n){
+    var c = KEY[n];
+    var box = document.createElement('div');
+    box.className = 'kc';
+    function line(l){
+      var dest = isLeaf(l.go)
+        ? '<em>' + SPECIES[l.go.slice(1)].name + '</em>'
+        : l.go;
+      return '<div><span class="ka">' + l.lab + '</span><span>' + l.t + '</span><span class="kg">' + dest + '</span></div>';
+    }
+    box.innerHTML = '<span class="kn">' + n + '.</span>' + line(c.a) + line(c.b);
+    kt.appendChild(box);
+  });
+  var tp = document.getElementById('togglePrinted');
+  tp.addEventListener('click', function(){
+    var hidden = kt.classList.toggle('hidden');
+    tp.setAttribute('aria-expanded', hidden ? 'false':'true');
+    tp.textContent = hidden ? 'Unfold the printed key' : 'Fold the printed key away';
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.matches('input,textarea,select')) return;
+    if(e.key === 'Backspace' && path.length){ e.preventDefault(); stepBack(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

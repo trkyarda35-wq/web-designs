@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KILNHOUSE — a wood-fired studio on the estuary</title>
+<meta name="description" content="Kilnhouse is a wood-fired ceramics studio on the Wren estuary. Anagama firings, throwing classes, and a glaze lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..800&family=Karla:ital,wght@0,300..700;1,300..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bisque:#f0e7dc; --bisque-lo:#e7dbcc; --oat:#e2d5c3; --oat-deep:#d0bda3;
+  --sage:#8b9c85; --sage-deep:#647557; --sage-pale:#c3ccbb;
+  --terra:#c2683f; --terra-deep:#93482a; --terra-pale:#e6b79b;
+  --ink:#3a2c23; --ink-soft:#6f5b4c; --ink-faint:#9c8878;
+  --cream:#faf5ee;
+  --s1:.5rem; --s2:1rem; --s3:1.75rem; --s4:3rem; --s5:5rem; --s6:8rem;
+  --shadow-soft:0 2px 4px rgba(58,44,35,.05), 0 8px 18px rgba(58,44,35,.06), 0 24px 48px rgba(58,44,35,.07);
+  --shadow-lift:0 3px 6px rgba(58,44,35,.07), 0 14px 30px rgba(58,44,35,.10), 0 40px 70px rgba(58,44,35,.10);
+  --ease:cubic-bezier(.22,1.2,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bisque);color:var(--ink);
+  font-family:Karla,"Segoe UI",system-ui,sans-serif;
+  font-size:clamp(15px,.55vw + 13.6px,17px);line-height:1.68;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:500;line-height:1.04;margin:0;letter-spacing:-.015em}
+p{margin:0 0 1.1em}
+a{color:inherit}
+::selection{background:var(--terra-pale);color:var(--ink)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--cream);padding:.6rem 1rem;z-index:300;border-radius:0 0 14px 14px}
+.skip:focus{left:1rem}
+:focus-visible{outline:2.5px dashed var(--terra-deep);outline-offset:3px;border-radius:4px}
+
+/* ---------- nav ---------- */
+.topbar{position:sticky;top:0;z-index:120;backdrop-filter:blur(6px);
+  background:linear-gradient(to bottom,rgba(240,231,220,.96),rgba(240,231,220,.82));
+  border-bottom:1px solid rgba(58,44,35,.10)}
+.topbar-in{max-width:1360px;margin:0 auto;padding:.7rem clamp(1rem,4vw,3rem);display:flex;align-items:center;gap:1.5rem;justify-content:space-between}
+.mark{display:flex;align-items:center;gap:.6rem;text-decoration:none;flex-shrink:0}
+.mark svg{display:block}
+.mark b{font-family:Fraunces;font-weight:600;font-size:1.16rem;letter-spacing:.13em;line-height:1}
+.mark i{display:block;font-style:normal;font-size:.6rem;letter-spacing:.28em;color:var(--ink-faint);text-transform:uppercase;margin-top:.22rem}
+nav ul{list-style:none;display:flex;gap:.35rem;margin:0;padding:0;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;padding:.5rem .85rem;
+  border-radius:999px;display:block;transition:background .35s var(--ease),color .35s var(--ease)}
+nav a:hover{background:var(--oat)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--cream)}
+.navtoggle{display:none;background:var(--oat);border:1px solid rgba(58,44,35,.15);border-radius:999px;
+  padding:.5rem .9rem;font:inherit;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;color:inherit}
+@media(max-width:880px){
+  .navtoggle{display:block}
+  nav{position:absolute;top:100%;left:0;right:0;background:var(--cream);border-bottom:1px solid rgba(58,44,35,.12);
+    box-shadow:var(--shadow-soft);padding:.6rem clamp(1rem,4vw,3rem) 1.2rem}
+  nav[hidden]{display:none}
+  nav ul{flex-direction:column;gap:.15rem}
+  nav a{padding:.75rem .9rem;font-size:.85rem}
+}
+
+/* ---------- hero / estuary ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(#efe6d9 0%,#e9dfd0 40%,#e3d7c6 100%)}
+.estuary{display:block;width:100%;height:auto}
+.hero-copy{position:relative;max-width:1360px;margin:0 auto;padding:0 clamp(1rem,4vw,3rem) var(--s4)}
+.hero-title{font-size:clamp(3.1rem,10.5vw,9.5rem);font-weight:300;letter-spacing:-.045em;
+  font-variation-settings:"SOFT" 60,"WONK" 1;margin-top:-.22em;position:relative;z-index:2}
+.hero-title em{font-style:italic;font-weight:400;color:var(--terra-deep)}
+.hero-sub{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);margin-top:var(--s3)}
+@media(min-width:820px){.hero-sub{grid-template-columns:1.15fr .85fr;align-items:end}}
+.lede{font-family:Fraunces;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.42;font-weight:300;max-width:30ch}
+.meta-strip{display:flex;flex-wrap:wrap;gap:1.4rem 2.2rem;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.meta-strip b{display:block;font-family:Fraunces;font-size:1.7rem;letter-spacing:-.02em;text-transform:none;color:var(--ink);font-weight:500}
+
+/* ---------- generic section ---------- */
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(1rem,4vw,3rem)}
+.sec{position:relative;padding:var(--s5) 0}
+.blobsec{position:relative;overflow:hidden}
+.blobsec > svg.blob{position:absolute;inset:auto;z-index:0;pointer-events:none}
+.sec > *{position:relative;z-index:1}
+.eyebrow{font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;color:var(--terra-deep);
+  display:flex;align-items:center;gap:.7rem;margin-bottom:1.1rem}
+.eyebrow::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--terra-pale),transparent)}
+h2.big{font-size:clamp(2.1rem,5.2vw,4rem);font-weight:300;font-variation-settings:"SOFT" 50;max-width:16ch}
+
+/* ---------- potters ---------- */
+.potters{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin-top:var(--s4)}
+.potter{background:var(--cream);border-radius:130px 130px 26px 26px;padding:1.4rem 1.4rem 1.6rem;
+  box-shadow:var(--shadow-soft);transition:transform .5s var(--ease),box-shadow .5s var(--ease);position:relative}
+.potter:nth-child(2n){transform:translateY(1.6rem) rotate(-.8deg)}
+.potter:nth-child(3n){transform:translateY(-.9rem) rotate(.7deg)}
+.potter:hover,.potter:focus-within{transform:translateY(-.5rem) rotate(0deg) scale(1.02);box-shadow:var(--shadow-lift);z-index:3}
+.potter svg{display:block;width:100%;height:auto;margin-bottom:.9rem}
+.potter h3{font-size:1.32rem;font-weight:500}
+.potter .role{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sage-deep);margin:.35rem 0 .7rem}
+.potter .bio{font-size:.87rem;color:var(--ink-soft);max-height:0;opacity:0;overflow:hidden;
+  transition:max-height .55s var(--ease),opacity .4s ease}
+.potter:hover .bio,.potter:focus-within .bio{max-height:14rem;opacity:1}
+.potter .hint{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+.potter:hover .hint,.potter:focus-within .hint{display:none}
+
+/* ---------- wheel ---------- */
+.wheelsec{background:var(--ink);color:var(--bisque);border-radius:0;position:relative;overflow:hidden}
+.wheelsec .eyebrow{color:var(--terra-pale)}
+.wheelsec .eyebrow::after{background:linear-gradient(90deg,rgba(230,183,155,.55),transparent)}
+.wheelgrid{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.wheelgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}}
+.wheelstage{background:radial-gradient(120% 90% at 50% 35%,#4d3b30,#2b2019 78%);border-radius:36px;
+  padding:1rem;box-shadow:inset 0 2px 40px rgba(0,0,0,.5);touch-action:none;position:relative;cursor:grab}
+.wheelstage.dragging{cursor:grabbing}
+.wheelstage svg{display:block;width:100%;height:auto;user-select:none}
+.wheelhud{display:flex;flex-wrap:wrap;gap:1.2rem 2rem;margin-top:1.2rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(240,231,220,.6)}
+.wheelhud b{display:block;font-family:Fraunces;font-size:1.55rem;letter-spacing:-.01em;text-transform:none;color:var(--bisque);font-weight:400;font-variant-numeric:tabular-nums}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.6rem}
+.btn{font:inherit;font-size:.76rem;letter-spacing:.15em;text-transform:uppercase;padding:.72rem 1.3rem;border-radius:999px;
+  border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;
+  transition:background .3s var(--ease),color .3s var(--ease),transform .3s var(--ease)}
+.btn:hover{background:var(--terra);border-color:var(--terra);color:var(--cream);transform:translateY(-2px)}
+.btn.solid{background:var(--terra);border-color:var(--terra);color:#fff2e8}
+.btn.solid:hover{background:var(--terra-deep);border-color:var(--terra-deep)}
+.wheelsec p{color:rgba(240,231,220,.78);max-width:44ch}
+.wheelsec h2.big{color:var(--bisque)}
+
+/* ---------- firing timetable ---------- */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:var(--s3);
+  border-radius:24px;background:var(--cream);box-shadow:var(--shadow-soft)}
+table.fire{border-collapse:collapse;width:100%;min-width:660px;font-size:.9rem}
+table.fire caption{text-align:left;padding:1.3rem 1.5rem .4rem;font-family:Fraunces;font-size:1.3rem;font-weight:500}
+table.fire th{text-align:left;font-weight:400;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-faint);padding:.9rem 1.2rem;border-bottom:1px solid var(--oat-deep)}
+table.fire td{padding:1rem 1.2rem;border-bottom:1px solid rgba(208,189,163,.5);vertical-align:top}
+table.fire tbody tr{cursor:pointer;transition:background .3s ease}
+table.fire tbody tr:hover{background:var(--bisque-lo)}
+table.fire tbody tr.open{background:linear-gradient(90deg,var(--bisque-lo),transparent)}
+.temp{font-family:Fraunces;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.phasetag{display:inline-block;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;padding:.25rem .6rem;border-radius:999px}
+.p-warm{background:var(--sage-pale);color:var(--sage-deep)}
+.p-body{background:var(--terra-pale);color:var(--terra-deep)}
+.p-peak{background:var(--terra-deep);color:#ffe9dc}
+.p-cool{background:var(--oat);color:var(--ink-soft)}
+tr.detail td{padding:0;border-bottom:1px solid rgba(208,189,163,.5)}
+tr.detail .inner{max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+tr.detail.open .inner{max-height:12rem}
+tr.detail .pad{padding:0 1.2rem 1.2rem;color:var(--ink-soft);font-size:.87rem;max-width:70ch}
+.ramp{margin-top:var(--s3);background:var(--cream);border-radius:24px;padding:1.4rem 1.5rem;box-shadow:var(--shadow-soft)}
+.ramp svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* ---------- footer ---------- */
+footer{background:var(--oat);margin-top:var(--s5);padding:var(--s4) 0 var(--s3);position:relative}
+.footgrid{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+footer h4{font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint);font-family:Karla;font-weight:600;margin-bottom:.8rem}
+footer ul{list-style:none;margin:0;padding:0;font-size:.9rem}
+footer li{margin-bottom:.4rem}
+footer a{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
+footer a:hover{border-color:var(--terra)}
+.colophon{margin-top:var(--s4);padding-top:1.2rem;border-top:1px solid var(--oat-deep);
+  font-size:.72rem;letter-spacing:.1em;color:var(--ink-faint);display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html" aria-label="Kilnhouse, home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <path d="M5 27.5c1.8-.6 4.6-1.1 12-1.1s10.3.5 12 1.1c-.6-3.4-2.4-6.1-5.4-8.2 1.4-2.1 1.9-4.6 1.2-7.3C24 8.6 21 6 17.2 6 13 6 9.7 8.9 9 12.6c-.5 2.6.1 4.9 1.5 6.8-3.1 2-5 4.7-5.5 8.1Z" fill="#c2683f"/>
+        <path d="M12.4 12.9c.4-2 2.3-3.5 4.6-3.5 2.4 0 4.3 1.6 4.6 3.7" stroke="#f0e7dc" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span><b>KILNHOUSE</b><i>Est. 2009 · Wren Estuary</i></span>
+    </a>
+    <button class="navtoggle" id="navToggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">The Studio</a></li>
+        <li><a href="catalogue.html">Catalogue</a></li>
+        <li><a href="glaze-lab.html">Glaze Lab</a></li>
+        <li><a href="classes.html">Classes</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <svg class="estuary" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of the Wren estuary at low tide with the Kilnhouse shed, its brick chimney smoking, and mudflats catching the light.">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6efe4"/><stop offset=".55" stop-color="#eee2d2"/><stop offset="1" stop-color="#e8d9c6"/>
+      </linearGradient>
+      <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b3bfae"/><stop offset="1" stop-color="#8b9c85"/>
+      </linearGradient>
+      <linearGradient id="mud" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d8c6ac"/><stop offset="1" stop-color="#c6b193"/>
+      </linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#f4d3ae" stop-opacity=".95"/><stop offset="1" stop-color="#f4d3ae" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    </defs>
+    <rect width="1440" height="620" fill="url(#sky)"/>
+    <circle cx="1105" cy="176" r="170" fill="url(#sun)"/>
+    <circle cx="1105" cy="176" r="42" fill="#eec9a3" opacity=".8"/>
+    <!-- far shore -->
+    <path d="M0 300c120-16 190 8 268 6 90-3 128-26 214-24 96 2 140 25 238 22 92-3 148-24 246-20 76 3 128 18 200 14 100-6 168-22 274-8v40H0Z" fill="#b9bfa9" opacity=".55" filter="url(#wob)"/>
+    <path d="M0 330c150-22 216 12 306 10 96-3 148-24 242-20 98 4 150 24 250 20 90-4 140-22 236-16 82 5 140 16 206 8v52H0Z" fill="#a5ae97" opacity=".62"/>
+    <!-- water -->
+    <path d="M0 372h1440v130H0Z" fill="url(#water)" opacity=".9"/>
+    <g stroke="#e6dcc9" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round">
+      <path d="M60 396c40-8 62 8 104 0s58-10 96-2"/><path d="M300 418c46-9 66 8 112 0s62-10 100-2"/>
+      <path d="M640 400c44-8 64 8 108 0s60-10 98-2"/><path d="M940 424c42-8 62 8 106 0s60-10 98-2"/>
+      <path d="M180 446c50-9 70 8 118 0s64-10 104-2"/><path d="M760 452c46-8 68 8 114 0s62-10 100-2"/>
+      <path d="M1080 392c40-8 60 8 102 0s56-10 92-2"/>
+    </g>
+    <!-- mudflat -->
+    <path d="M0 494c150-30 260-6 380-2 120 5 190-24 322-18 128 6 190 26 314 20 116-6 232-32 424-8v134H0Z" fill="url(#mud)"/>
+    <g stroke="#b09a7b" stroke-width="2.5" fill="none" opacity=".55" stroke-linecap="round">
+      <path d="M92 540c56 14 96-4 150 10s96 2 150 14"/><path d="M440 574c56 12 96-6 150 8s96 2 150 14"/>
+      <path d="M840 552c54 14 94-4 148 10s96 2 148 14"/><path d="M1120 590c50 10 88-6 140 6"/>
+      <path d="M40 596c60 8 100-8 158 4"/>
+    </g>
+    <!-- posts -->
+    <g stroke="#7a6244" stroke-width="5" stroke-linecap="round">
+      <path d="M214 512v56"/><path d="M256 520v50"/><path d="M300 508v62"/><path d="M1234 524v52"/><path d="M1278 516v58"/>
+    </g>
+    <!-- kiln shed -->
+    <g transform="translate(560 214)">
+      <path d="M8 172c0-4 2-6 6-6h236c4 0 6 2 6 6v10H8Z" fill="#6b5033"/>
+      <path d="M20 92c0-3 3-5 6-5h212c4 0 6 2 6 5v82H20Z" fill="#8d7250"/>
+      <path d="M20 92 132 34l112 58Z" fill="#5f4630"/>
+      <path d="M14 96 132 32l118 64" fill="none" stroke="#4c3826" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#3f2f21" opacity=".85">
+        <rect x="46" y="112" width="34" height="42" rx="4"/><rect x="112" y="112" width="40" height="62" rx="4"/><rect x="186" y="112" width="34" height="42" rx="4"/>
+      </g>
+      <rect x="118" y="128" width="28" height="46" rx="3" fill="#c2683f"/>
+      <!-- chimney -->
+      <path d="M196 30h30v66h-30Z" fill="#93482a"/><path d="M192 24h38v12h-38Z" fill="#7d3b21"/>
+      <g class="smoke" fill="#e8ddcc" opacity=".7">
+        <ellipse cx="211" cy="10" rx="16" ry="12"/>
+        <ellipse cx="196" cy="-30" rx="22" ry="16" opacity=".6"/>
+        <ellipse cx="222" cy="-78" rx="30" ry="21" opacity=".45"/>
+        <ellipse cx="192" cy="-134" rx="40" ry="27" opacity=".28"/>
+      </g>
+      <!-- woodpile -->
+      <g transform="translate(-92 128)" fill="#9d7f5a" stroke="#7a6244" stroke-width="2">
+        <rect x="0" y="26" width="70" height="9" rx="4"/><rect x="4" y="15" width="62" height="9" rx="4"/><rect x="10" y="4" width="52" height="9" rx="4"/>
+        <rect x="2" y="37" width="72" height="9" rx="4"/>
+      </g>
+    </g>
+    <!-- birds -->
+    <g stroke="#5d5140" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7">
+      <path d="M300 132c8-8 14-8 20 0M320 132c6-8 14-8 20 0"/>
+      <path d="M382 96c7-7 13-7 18 0M400 96c6-7 12-7 18 0"/>
+      <path d="M244 186c6-6 12-6 16 0M260 186c5-6 11-6 16 0"/>
+    </g>
+  </svg>
+  <div class="hero-copy">
+    <h1 class="hero-title">Kiln<em>house</em></h1>
+    <div class="hero-sub">
+      <p class="lede">A wood-fired studio on the tidal reach of the Wren, where four potters, sixteen tonnes of split ash and a forty-hour firing turn river clay into things you can hold.</p>
+      <div class="meta-strip">
+        <div><b>1,306</b>Peak °C, Anagama&nbsp;41</div>
+        <div><b>41</b>Firings since 2009</div>
+        <div><b>4</b>Potters at the wheel</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec blobsec">
+  <svg class="blob" viewBox="0 0 900 700" width="1000" height="780" style="left:-24rem;top:-6rem;opacity:.5" aria-hidden="true">
+    <path d="M448 34c122-14 238 52 300 156 62 105 50 244-24 336-74 92-210 138-326 118C282 624 178 552 122 452 66 352 70 218 148 132 226 46 326 48 448 34Z" fill="#e2d5c3"/>
+  </svg>
+  <div class="wrap">
+    <p class="eyebrow">01 — The house</p>
+    <h2 class="big">Everything here is made twice: once by hand, once by fire.</h2>
+    <div style="display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);margin-top:var(--s3)" class="introgrid">
+      <div style="max-width:56ch">
+        <p>Kilnhouse sits at the top of the saltings, half a mile past the last streetlight on Fettle Lane. The shed was a boat store until 2009; the brick anagama that runs down its spine was built the winter after, from 4,200 reclaimed firebricks and a great deal of optimism.</p>
+        <p>We fire four times a year. A firing takes between thirty-eight and forty-six hours of continuous stoking, done in four-hour shifts by whoever is awake, and consumes roughly six tonnes of seasoned ash, alder and pine. Nobody glazes the outsides. The ash does that, landing on the shoulders of the pots and melting into a skin that no spray booth has ever managed to imitate.</p>
+        <p>What comes out is not entirely up to us, which is the point. A shelf's worth of tumblers can go from oatmeal to olive to a slick, running amber in the space of forty centimetres. We price accordingly, and we don't apologise for the drips.</p>
+      </div>
+      <aside style="background:var(--cream);border-radius:34px;padding:1.8rem;box-shadow:var(--shadow-soft);align-self:start">
+        <p class="eyebrow" style="margin-bottom:.8rem">Open studio</p>
+        <p style="font-family:Fraunces;font-size:1.32rem;line-height:1.32;margin-bottom:1rem">Saturdays, 10&nbsp;–&nbsp;4. Kettle on. Dog friendly. Mud unavoidable.</p>
+        <p style="font-size:.88rem;color:var(--ink-soft);margin:0">Fettle Lane, Wrenmouth&nbsp;WR8&nbsp;2QD. Park on the hard standing by the sluice; the track floods at spring tides above 6.1m, in which case walk in from the church.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec wheelsec" id="wheel">
+  <div class="wrap">
+    <p class="eyebrow">02 — Try the wheel</p>
+    <div class="wheelgrid">
+      <div>
+        <div class="wheelstage" id="stage">
+          <svg id="wheelSvg" viewBox="0 0 400 460" role="img" aria-label="An interactive potter's wheel. Drag over the spinning clay to pull the wall up and shape the profile.">
+            <defs>
+              <linearGradient id="clayG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#5e422f"/><stop offset=".18" stop-color="#8c6244"/>
+                <stop offset=".42" stop-color="#c08b60"/><stop offset=".58" stop-color="#a9764f"/>
+                <stop offset="1" stop-color="#4e3626"/>
+              </linearGradient>
+              <linearGradient id="wheelHeadG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7b6a5c"/><stop offset="1" stop-color="#3b312a"/>
+              </linearGradient>
+              <clipPath id="clayClip"><path id="clipPath" d=""/></clipPath>
+            </defs>
+            <ellipse cx="200" cy="416" rx="168" ry="26" fill="#000" opacity=".28"/>
+            <ellipse cx="200" cy="404" rx="150" ry="24" fill="url(#wheelHeadG)"/>
+            <ellipse cx="200" cy="398" rx="150" ry="24" fill="#6a5a4c"/>
+            <g id="headRings" opacity=".35" stroke="#2c241d" fill="none">
+              <ellipse cx="200" cy="398" rx="118" ry="19"/><ellipse cx="200" cy="398" rx="82" ry="13"/>
+            </g>
+            <path id="vessel" d="" fill="url(#clayG)"/>
+            <g clip-path="url(#clayClip)">
+              <g id="rings" opacity=".33"></g>
+              <path id="spec" d="" fill="#ffe6c8" opacity=".18"/>
+            </g>
+            <path id="rim" d="" fill="none" stroke="#e2b48b" stroke-width="3" opacity=".65"/>
+            <ellipse id="rimEllipse" cx="200" cy="0" rx="0" ry="0" fill="#3a2a1e" opacity=".55"/>
+            <g id="hands" opacity="0">
+              <circle id="handDot" cx="0" cy="0" r="9" fill="#f0e7dc" opacity=".8"/>
+            </g>
+          </svg>
+        </div>
+        <div class="wheelhud">
+          <div><b id="hHeight">0</b>Height mm</div>
+          <div><b id="hWidest">0</b>Widest Ø mm</div>
+          <div><b id="hWall">0</b>Wall mm</div>
+          <div><b id="hVerdict">—</b>Reads as</div>
+        </div>
+      </div>
+      <div>
+        <h2 class="big">Pull the wall.</h2>
+        <p>Press on the clay and drag <b>upward</b> to lift the wall — the clay thins and rises, the way it does under a knuckle. Drag <b>outward or inward</b> to belly the form or collar it in. Let go and the pot keeps whatever you gave it.</p>
+        <p style="font-size:.86rem;color:rgba(240,231,220,.55)">Twelve pulls is a tumbler. Twenty and you are into bottle territory. Go too thin and it will tell you.</p>
+        <div class="btnrow">
+          <button class="btn solid" id="wCentre" type="button">Re-centre</button>
+          <button class="btn" id="wCollar" type="button">Collar in</button>
+          <button class="btn" id="wBelly" type="button">Belly out</button>
+          <button class="btn" id="wSpin" type="button" aria-pressed="true">Stop wheel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec blobsec">
+  <svg class="blob" viewBox="0 0 700 600" width="760" height="650" style="right:-16rem;top:2rem;opacity:.55" aria-hidden="true">
+    <path d="M356 20c112 6 214 84 258 186 44 102 22 226-56 296s-206 84-306 44C152 506 78 414 60 306 42 198 92 92 186 48 250 18 300 16 356 20Z" fill="#dfe2d6"/>
+  </svg>
+  <div class="wrap">
+    <p class="eyebrow">03 — The potters</p>
+    <h2 class="big">Four pairs of hands, one damp room.</h2>
+    <div class="potters">
+      <article class="potter" tabindex="0">
+        <svg viewBox="0 0 200 190" aria-label="Drawn portrait of Marren Ashby">
+          <path d="M100 18c34 0 56 24 56 58 0 30-14 48-26 58 22 8 40 22 46 44H24c6-22 24-36 46-44-12-10-26-28-26-58 0-34 22-58 56-58Z" fill="#e6c8ad"/>
+          <path d="M100 12c36 0 60 20 58 52-2 26-10 22-16 12-6-10-20-16-42-16s-36 6-42 16c-6 10-14 14-16-12-2-32 22-52 58-52Z" fill="#5a4335"/>
+          <circle cx="80" cy="76" r="4.5" fill="#3a2c23"/><circle cx="120" cy="76" r="4.5" fill="#3a2c23"/>
+          <path d="M88 100c6 6 18 6 24 0" stroke="#a5715a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M24 178c8-26 28-40 50-46 8 8 44 8 52 0 22 6 42 20 50 46Z" fill="#8b9c85"/>
+        </svg>
+        <h3>Marren Ashby</h3>
+        <p class="role">Kiln master · founder</p>
+        <p class="hint">Hover to read</p>
+        <p class="bio">Built the anagama over one very cold winter with a borrowed cement mixer. Does the peak shift, 02:00 to 06:00, every firing, and refuses to let anyone else read the cones. Throws bottles almost exclusively.</p>
+      </article>
+      <article class="potter" tabindex="0">
+        <svg viewBox="0 0 200 190" aria-label="Drawn portrait of Sunniva Roeg">
+          <path d="M100 20c32 0 54 22 54 56 0 28-14 46-26 56 24 8 42 24 48 46H24c6-22 24-38 48-46-12-10-26-28-26-56 0-34 22-56 54-56Z" fill="#f0d3ba"/>
+          <path d="M46 74c-4-38 18-58 54-58s58 20 54 58c-4-8-10-14-18-14 2-12-14-22-36-22s-38 10-36 22c-8 0-14 6-18 14Z" fill="#c2683f"/>
+          <path d="M40 60c-8 30-4 54 4 70-14-16-20-46-4-70ZM160 60c8 30 4 54-4 70 14-16 20-46 4-70Z" fill="#c2683f"/>
+          <circle cx="82" cy="80" r="4.5" fill="#3a2c23"/><circle cx="118" cy="80" r="4.5" fill="#3a2c23"/>
+          <path d="M90 104c6 4 14 4 20 0" stroke="#a5715a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M24 178c8-24 26-38 48-44 10 8 46 8 56 0 22 6 40 20 48 44Z" fill="#c26b3f"/>
+        </svg>
+        <h3>Sunniva Roeg</h3>
+        <p class="role">Glazes · slips</p>
+        <p class="hint">Hover to read</p>
+        <p class="bio">Keeps the glaze notebooks — eleven of them, all water-stained. Responsible for Estuary Ash and for the disastrous 2019 batch of Kelp Celadon that ran off eighty pots and onto the shelves.</p>
+      </article>
+      <article class="potter" tabindex="0">
+        <svg viewBox="0 0 200 190" aria-label="Drawn portrait of Ptolemy Grange">
+          <path d="M100 22c32 0 52 22 52 54 0 28-12 46-24 56 24 8 42 24 48 46H24c6-22 24-38 48-46-12-10-24-28-24-56 0-32 20-54 52-54Z" fill="#c9a184"/>
+          <path d="M50 62c6-26 26-40 50-40s44 14 50 40c-14-10-30-14-50-14s-36 4-50 14Z" fill="#3a2c23"/>
+          <circle cx="82" cy="80" r="4.5" fill="#2b201a"/><circle cx="118" cy="80" r="4.5" fill="#2b201a"/>
+          <path d="M84 108c10 8 22 8 32 0" stroke="#7d4f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M74 118c8 14 44 14 52 0 2 12-14 22-26 22s-28-10-26-22Z" fill="#5a4335" opacity=".65"/>
+          <path d="M24 178c8-24 26-38 48-44 10 8 46 8 56 0 22 6 40 20 48 44Z" fill="#647557"/>
+        </svg>
+        <h3>Ptolemy Grange</h3>
+        <p class="role">Throwing · teaching</p>
+        <p class="hint">Hover to read</p>
+        <p class="bio">Teaches every Tuesday and Thursday and can centre four kilos without appearing to try, which students find infuriating. Makes the plates and the very large serving bowls. Ex-signwriter; still letters all our stamps.</p>
+      </article>
+      <article class="potter" tabindex="0">
+        <svg viewBox="0 0 200 190" aria-label="Drawn portrait of Iyla Fen">
+          <path d="M100 20c32 0 54 22 54 54 0 28-14 46-26 56 24 8 42 24 48 48H24c6-24 24-40 48-48-12-10-26-28-26-56 0-32 22-54 54-54Z" fill="#8f6a52"/>
+          <path d="M44 78c-6-40 20-60 56-60s62 20 56 60c-6-14-10-26-18-26 0-14-16-20-38-20s-38 6-38 20c-8 0-12 12-18 26Z" fill="#241b16"/>
+          <path d="M56 30c14 22 74 22 88 0" stroke="#241b16" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="82" cy="82" r="4.5" fill="#1f1712"/><circle cx="118" cy="82" r="4.5" fill="#1f1712"/>
+          <path d="M90 106c6 4 14 4 20 0" stroke="#5e3d2c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M24 178c8-26 26-40 48-46 10 8 46 8 56 0 22 6 40 20 48 46Z" fill="#d0bda3"/>
+        </svg>
+        <h3>Iyla Fen</h3>
+        <p class="role">Wadding · packing · kiln repair</p>
+        <p class="hint">Hover to read</p>
+        <p class="bio">Packs the kiln, which is the actual art. Decides what sits in the flame path and what hides behind the bag wall, and therefore decides how half the firing turns out. Also the only one who will crawl into the firebox.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">04 — Firing 42</p>
+    <h2 class="big">The stoke sheet.</h2>
+    <p style="max-width:52ch;margin-top:1rem;color:var(--ink-soft)">Anagama 41 lights at dawn on Thursday 15 October 2026 and closes some time on Saturday. Shifts are four hours. Tap any row for the notes we keep pinned by the spy hole.</p>
+    <div class="tablewrap">
+      <table class="fire">
+        <caption>Firing 42 · Anagama 41 · 15–17 October 2026</caption>
+        <thead><tr><th scope="col">Shift</th><th scope="col">Phase</th><th scope="col">Target</th><th scope="col">Fuel</th><th scope="col">On the stoke</th></tr></thead>
+        <tbody id="fireBody"></tbody>
+      </table>
+    </div>
+    <div class="ramp">
+      <p class="eyebrow" style="margin-bottom:.4rem">Temperature ramp · hover the curve</p>
+      <svg id="rampSvg" viewBox="0 0 900 260" role="img" aria-label="Line chart of kiln temperature over 44 hours, rising from 20 to 1306 degrees Celsius and cooling.">
+        <g id="rampGrid" stroke="#d0bda3" stroke-width="1"></g>
+        <path id="rampLine" fill="none" stroke="#c2683f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="rampFill" fill="#c2683f" opacity=".1"/>
+        <g id="rampLabels" font-size="11" fill="#9c8878" font-family="Karla"></g>
+        <circle id="rampDot" r="6" fill="#93482a" opacity="0"/>
+        <text id="rampRead" font-family="Fraunces" font-size="18" fill="#3a2c23" opacity="0"></text>
+        <rect id="rampHit" x="0" y="0" width="900" height="260" fill="transparent"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footgrid">
+      <div>
+        <svg width="120" height="46" viewBox="0 0 120 46" aria-hidden="true">
+          <text x="0" y="22" font-family="Fraunces" font-size="17" letter-spacing="3" fill="#3a2c23">KILNHOUSE</text>
+          <path d="M2 32c22-5 40 4 62-1s34 3 54-2" stroke="#c2683f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <p style="font-size:.85rem;color:var(--ink-soft);max-width:26ch;margin-top:.6rem">Fettle Lane, Wrenmouth WR8&nbsp;2QD. Kettle from ten.</p>
+      </div>
+      <div><h4>Visit</h4><ul>
+        <li><a href="index.html">Open studio Saturdays</a></li>
+        <li><a href="classes.html">Courses &amp; day schools</a></li>
+        <li><a href="catalogue.html">Current shelf</a></li>
+      </ul></div>
+      <div><h4>Make</h4><ul>
+        <li><a href="glaze-lab.html">Glaze lab</a></li>
+        <li><a href="index.html#wheel">The wheel</a></li>
+        <li><a href="catalogue.html">Clay bodies</a></li>
+      </ul></div>
+      <div><h4>Words</h4><ul>
+        <li>studio@kilnhouse.example</li>
+        <li>01xxx 88 4102</li>
+        <li>Tide table pinned by the door</li>
+      </ul></div>
+    </div>
+    <div class="colophon"><span>© 2026 Kilnhouse Studio — a fictional pottery.</span><span>Everything on this page is drawn, not photographed.</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- nav ---------- */
+var nav=document.getElementById('mainnav'),tog=document.getElementById('navToggle');
+function syncNav(){ if(window.innerWidth<=880){ nav.hidden = tog.getAttribute('aria-expanded')!=='true'; } else { nav.hidden=false; } }
+tog.addEventListener('click',function(){ var open=tog.getAttribute('aria-expanded')==='true'; tog.setAttribute('aria-expanded',String(!open)); syncNav(); });
+window.addEventListener('resize',syncNav); syncNav();
+
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- firing table ---------- */
+var shifts=[
+ {t:"Thu 06:00–10:00",p:"Warming",cls:"p-warm",temp:"20 → 240 °C",fuel:"Softwood offcuts, small",who:"Marren + Iyla",note:"Doors cracked two fingers. This is all about water — anything that steams too fast will dunt at 573. We keep it boring for four hours on purpose."},
+ {t:"Thu 10:00–14:00",p:"Warming",cls:"p-warm",temp:"240 → 560 °C",fuel:"Alder, split thin",who:"Ptolemy",note:"Quartz inversion sits at 573 °C. Ease through it. Ptolemy plays the radio at the shed door and stokes every eleven minutes by the clock, not by feel."},
+ {t:"Thu 14:00–18:00",p:"Body reduction",cls:"p-body",temp:"560 → 880 °C",fuel:"Alder + pine mix",who:"Sunniva",note:"First proper reduction. Flame should lick a hand's width out of the side stoke. Iron in the Saltings body starts moving here — this is where the greys come from."},
+ {t:"Thu 18:00–22:00",p:"Body reduction",cls:"p-body",temp:"880 → 1,060 °C",fuel:"Pine, medium",who:"Marren",note:"Cone 010 down at about 900. Ash begins to accumulate on the shoulders of anything in the front chamber. Damper in one brick."},
+ {t:"Thu 22:00–02:00",p:"Climb",cls:"p-body",temp:"1,060 → 1,180 °C",fuel:"Pine + ash, seasoned",who:"Iyla + volunteers",note:"The long one. Stoke every four to six minutes. Somebody usually makes soup around midnight; there is a hotplate on the kiln shelf that has never been cleaned."},
+ {t:"Fri 02:00–06:00",p:"Peak",cls:"p-peak",temp:"1,180 → 1,306 °C",fuel:"Dry ash, thin split",who:"Marren (always)",note:"Cone 11 goes over at roughly 04:40. Side stoking both ports, alternating. This is the four hours the whole thing is for. Nobody talks much."},
+ {t:"Fri 06:00–10:00",p:"Soak",cls:"p-peak",temp:"Hold 1,290 °C",fuel:"Light, frequent",who:"Ptolemy + Sunniva",note:"Two-hour soak to let the ash glaze actually flow and find the throwing rings. Then we close the front, brick the ports and walk away."},
+ {t:"Fri 10:00 – Sun",p:"Cooling",cls:"p-cool",temp:"1,290 → 60 °C",fuel:"—",who:"Nobody. The kiln.",who2:true,note:"Forty-four hours of doing nothing, which is the hardest shift. Opening early cracks pots and hearts. We unbrick on Sunday afternoon with tea, and we do not touch anything until it is cool enough to hold."}
+];
+var body=document.getElementById('fireBody');
+shifts.forEach(function(s,i){
+  var tr=document.createElement('tr');
+  tr.tabIndex=0; tr.setAttribute('role','button'); tr.setAttribute('aria-expanded','false');
+  tr.innerHTML='<td style="white-space:nowrap">'+s.t+'</td><td><span class="phasetag '+s.cls+'">'+s.p+'</span></td>'+
+    '<td class="temp">'+s.temp+'</td><td>'+s.fuel+'</td><td>'+s.who+'</td>';
+  var dr=document.createElement('tr'); dr.className='detail';
+  dr.innerHTML='<td colspan="5"><div class="inner"><div class="pad">'+s.note+'</div></div></td>';
+  function toggle(){ var open=tr.classList.toggle('open'); dr.classList.toggle('open',open); tr.setAttribute('aria-expanded',String(open)); }
+  tr.addEventListener('click',toggle);
+  tr.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); }});
+  body.appendChild(tr); body.appendChild(dr);
+});
+
+/* ---------- ramp chart ---------- */
+(function(){
+  var pts=[[0,20],[2,120],[4,240],[6,380],[8,560],[10,690],[12,800],[14,880],[16,960],[18,1060],[20,1110],[22,1150],[24,1205],[26,1260],[28,1306],[30,1292],[32,1290],[34,1150],[36,940],[38,760],[40,600],[42,430],[44,300]];
+  var W=900,H=260,pad={l:52,r:16,t:18,b:30};
+  var x=function(h){return pad.l+(h/44)*(W-pad.l-pad.r);};
+  var y=function(t){return H-pad.b-(t/1350)*(H-pad.t-pad.b);};
+  var g=document.getElementById('rampGrid'),lab=document.getElementById('rampLabels');
+  [0,300,600,900,1200].forEach(function(v){
+    var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1',pad.l);ln.setAttribute('x2',W-pad.r);ln.setAttribute('y1',y(v));ln.setAttribute('y2',y(v));
+    ln.setAttribute('opacity',v===0?'.9':'.4'); g.appendChild(ln);
+    var tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+    tx.setAttribute('x',4);tx.setAttribute('y',y(v)+4);tx.textContent=v+'°'; lab.appendChild(tx);
+  });
+  [0,8,16,24,32,40].forEach(function(h){
+    var tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+    tx.setAttribute('x',x(h)-6);tx.setAttribute('y',H-8);tx.textContent='+'+h+'h'; lab.appendChild(tx);
+  });
+  var d='',fill='';
+  pts.forEach(function(p,i){ d+=(i?' L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1); });
+  fill=d+' L'+x(44)+' '+y(0)+' L'+x(0)+' '+y(0)+' Z';
+  document.getElementById('rampLine').setAttribute('d',d);
+  document.getElementById('rampFill').setAttribute('d',fill);
+  var dot=document.getElementById('rampDot'),read=document.getElementById('rampRead'),hit=document.getElementById('rampHit'),svg=document.getElementById('rampSvg');
+  function move(ev){
+    var r=svg.getBoundingClientRect();
+    var px=(ev.clientX-r.left)/r.width*W;
+    var h=Math.max(0,Math.min(44,(px-pad.l)/(W-pad.l-pad.r)*44));
+    var i=0; while(i<pts.length-2 && pts[i+1][0]<h) i++;
+    var a=pts[i],b=pts[i+1],f=(h-a[0])/(b[0]-a[0]);
+    var t=a[1]+(b[1]-a[1])*f;
+    dot.setAttribute('cx',x(h));dot.setAttribute('cy',y(t));dot.setAttribute('opacity','1');
+    read.setAttribute('x',Math.min(x(h)+12,W-140));read.setAttribute('y',Math.max(y(t)-14,26));
+    read.textContent=Math.round(t)+' °C at +'+h.toFixed(1)+'h'; read.setAttribute('opacity','1');
+  }
+  hit.addEventListener('pointermove',move);
+  hit.addEventListener('pointerleave',function(){dot.setAttribute('opacity','0');read.setAttribute('opacity','0');});
+})();
+
+/* ---------- THE WHEEL ---------- */
+(function(){
+  var N=44, BASE_Y=396, TOP_MARGIN=54;
+  var height=120;                 // svg units
+  var r=new Array(N);             // radius profile, index 0 = base
+  var wall=9.5;                   // notional wall thickness in mm
+  var spinning=!reduced, phase=0, raf=null, visible=true;
+  var svg=document.getElementById('wheelSvg'), stage=document.getElementById('stage');
+  var vessel=document.getElementById('vessel'), clip=document.getElementById('clipPath');
+  var rimPath=document.getElementById('rim'), rimEl=document.getElementById('rimEllipse');
+  var ringsG=document.getElementById('rings'), spec=document.getElementById('spec');
+  var handG=document.getElementById('hands'), handDot=document.getElementById('handDot');
+
+  function reset(){
+    height=118; wall=9.8;
+    for(var i=0;i<N;i++){ var u=i/(N-1); r[i]=62 - 8*u + 5*Math.sin(u*Math.PI); }
+    draw();
+  }
+  function profileD(){
+    var d='M'+(200-r[0]).toFixed(2)+' '+BASE_Y;
+    for(var i=1;i<N;i++){ var yy=BASE_Y-(i/(N-1))*height; d+=' L'+(200-r[i]).toFixed(2)+' '+yy.toFixed(2); }
+    for(var j=N-1;j>=0;j--){ var yy2=BASE_Y-(j/(N-1))*height; d+=' L'+(200+r[j]).toFixed(2)+' '+yy2.toFixed(2); }
+    return d+' Z';
+  }
+  function draw(){
+    var d=profileD();
+    vessel.setAttribute('d',d); clip.setAttribute('d',d);
+    // rim
+    var top=BASE_Y-height, rt=r[N-1];
+    rimEl.setAttribute('cy',top); rimEl.setAttribute('rx',rt); rimEl.setAttribute('ry',Math.max(4,rt*0.20));
+    rimPath.setAttribute('d','M'+(200-rt)+' '+top+' A '+rt+' '+(rt*0.2)+' 0 0 1 '+(200+rt)+' '+top);
+    // stats
+    var widest=0,minr=999;
+    for(var i=0;i<N;i++){ if(r[i]>widest) widest=r[i]; if(r[i]<minr) minr=r[i]; }
+    document.getElementById('hHeight').textContent=Math.round(height*1.55);
+    document.getElementById('hWidest').textContent=Math.round(widest*3.1);
+    document.getElementById('hWall').textContent=wall.toFixed(1);
+    var ratio=height/(widest*2);
+    var v;
+    if(wall<4.2) v='Too thin';
+    else if(ratio<0.55) v='Plate';
+    else if(ratio<0.95) v='Bowl';
+    else if(ratio<1.75) v='Tumbler';
+    else if(r[N-1]<widest*0.6) v='Bottle';
+    else v='Vase';
+    document.getElementById('hVerdict').textContent=v;
+    document.getElementById('hVerdict').style.color = (wall<4.2)?'#e79b78':'';
+    drawRings();
+  }
+  function drawRings(){
+    var out='';
+    for(var i=3;i<N-1;i+=3){
+      var u=i/(N-1), yy=BASE_Y-u*height, rr=r[i];
+      var op=(0.16+0.12*Math.abs(Math.sin(u*7+phase))).toFixed(3);
+      out+='<ellipse cx="200" cy="'+yy.toFixed(1)+'" rx="'+rr.toFixed(1)+'" ry="'+(rr*0.19).toFixed(1)+'" fill="none" stroke="#3d2a1c" stroke-width="1.6" opacity="'+op+'"/>';
+    }
+    ringsG.innerHTML=out;
+    // specular band sweeps with spin
+    var sx=200+Math.sin(phase)*22;
+    spec.setAttribute('d','M'+(sx-26)+' '+(BASE_Y-height-30)+' Q'+(sx)+' '+(BASE_Y-height/2)+' '+(sx-16)+' '+(BASE_Y+20)+' L'+(sx+16)+' '+(BASE_Y+20)+' Q'+(sx+30)+' '+(BASE_Y-height/2)+' '+(sx+22)+' '+(BASE_Y-height-30)+' Z');
+  }
+  function tick(){
+    raf=null;
+    if(!spinning||!visible) return;
+    phase+=0.09; drawRings();
+    raf=requestAnimationFrame(tick);
+  }
+  function startSpin(){ if(!raf&&spinning&&visible) raf=requestAnimationFrame(tick); }
+
+  /* pointer shaping */
+  var dragging=false,lastY=0,activeId=null;
+  function svgPoint(ev){
+    var rect=svg.getBoundingClientRect();
+    return { x:(ev.clientX-rect.left)/rect.width*400, y:(ev.clientY-rect.top)/rect.height*460 };
+  }
+  function shape(p,dy){
+    var top=BASE_Y-height;
+    var u=(BASE_Y-p.y)/height;              // 0 at base, 1 at rim
+    u=Math.max(0,Math.min(1.12,u));
+    var idx=u*(N-1);
+    var targetR=Math.abs(p.x-200);
+    targetR=Math.max(16,Math.min(150,targetR));
+    var sigma=6.2;
+    for(var i=0;i<N;i++){
+      var w=Math.exp(-Math.pow(i-idx,2)/(2*sigma*sigma));
+      if(w<0.004) continue;
+      // ease radius toward the finger
+      r[i]+= (targetR-r[i])*w*0.20;
+      // anchor the foot: base can't move much
+      if(i<3) r[i]+= (62-r[i])*0.35;
+      r[i]=Math.max(12,Math.min(152,r[i]));
+    }
+    // pulling up: upward motion lifts the wall and thins it (volume conservation)
+    if(dy<0){
+      var lift=Math.min(-dy*0.42, 5.5);
+      height=Math.min(300,height+lift);
+      var thin=1-lift/height*0.9;
+      for(var k=4;k<N;k++){ r[k]*=Math.pow(thin,0.35); }
+      wall=Math.max(2.4, wall*(1-lift/height*0.55));
+    } else if(dy>0.8){
+      // pressing down compresses: shorter, thicker
+      var comp=Math.min(dy*0.22,3.2);
+      height=Math.max(26,height-comp);
+      wall=Math.min(16,wall+comp*0.05);
+    }
+    draw();
+  }
+  function down(ev){
+    dragging=true; activeId=ev.pointerId; stage.classList.add('dragging');
+    if(stage.setPointerCapture) stage.setPointerCapture(ev.pointerId);
+    lastY=svgPoint(ev).y; handG.setAttribute('opacity','1');
+    ev.preventDefault();
+  }
+  function move(ev){
+    var p=svgPoint(ev);
+    handDot.setAttribute('cx',p.x); handDot.setAttribute('cy',p.y);
+    if(!dragging) return;
+    var dy=p.y-lastY; lastY=p.y;
+    shape(p,dy); ev.preventDefault();
+  }
+  function up(ev){ dragging=false; stage.classList.remove('dragging'); handG.setAttribute('opacity','0'); }
+  stage.addEventListener('pointerdown',down);
+  stage.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',up);
+  stage.addEventListener('pointercancel',up);
+  stage.addEventListener('pointerleave',function(){ handG.setAttribute('opacity','0'); });
+
+  /* buttons */
+  document.getElementById('wCentre').addEventListener('click',function(){ reset(); });
+  document.getElementById('wCollar').addEventListener('click',function(){
+    for(var i=Math.floor(N*0.6);i<N;i++){ var w=(i-N*0.6)/(N*0.4); r[i]*= (1-0.16*w); r[i]=Math.max(13,r[i]); }
+    draw();
+  });
+  document.getElementById('wBelly').addEventListener('click',function(){
+    for(var i=0;i<N;i++){ var u=i/(N-1); r[i]+= 13*Math.exp(-Math.pow(u-0.45,2)/0.045); r[i]=Math.min(150,r[i]); }
+    wall=Math.max(2.4,wall-0.5); draw();
+  });
+  var spinBtn=document.getElementById('wSpin');
+  spinBtn.addEventListener('click',function(){
+    spinning=!spinning; spinBtn.textContent=spinning?'Stop wheel':'Start wheel';
+    spinBtn.setAttribute('aria-pressed',String(spinning)); startSpin();
+  });
+  if(reduced){ spinning=false; spinBtn.textContent='Start wheel'; spinBtn.setAttribute('aria-pressed','false'); }
+
+  /* pause offscreen / hidden */
+  document.addEventListener('visibilitychange',function(){ visible=!document.hidden; if(visible) startSpin(); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ visible=es[0].isIntersecting && !document.hidden; if(visible) startSpin(); },{threshold:0.05}).observe(stage);
+  }
+  reset(); startSpin();
+})();
+})();
+</script>
+</body>
+</html>

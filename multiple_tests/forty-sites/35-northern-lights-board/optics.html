@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lens Hall — The Northern Lights Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f6f7; --paper-2:#e9edef; --navy:#0e2740; --navy-2:#17395c; --navy-3:#091b2d;
+  --brass:#b98f3e; --brass-2:#d8b36a; --amber:#e8a020; --warn:#bb4a1c;
+  --rule:#b9c4cb; --rule-2:#8d9ca6; --ink:#10202d;
+  --serif:"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans Condensed","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:15px;line-height:1.72}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.26;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+a{color:var(--navy-2)}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+
+.bar{background:var(--navy);color:#cfdae2;font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.bar .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding-top:7px;padding-bottom:7px}
+.bar b{color:var(--brass-2);font-weight:600}
+.mast{border-bottom:3px double var(--navy);background:#fff}
+.mast .wrap{padding:16px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.mark{font-size:clamp(15px,2.3vw,21px);font-weight:700;color:var(--navy);letter-spacing:.06em;margin:0}
+.mark small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.26em;color:var(--brass);font-weight:500;margin-top:3px}
+nav.primary{border-bottom:1px solid var(--rule);background:var(--paper-2)}
+nav.primary ul{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0}
+nav.primary a{display:block;padding:11px 20px;font-family:var(--sans);font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  text-decoration:none;color:var(--navy);border-right:1px solid var(--rule);position:relative}
+nav.primary li:first-child a{border-left:1px solid var(--rule)}
+nav.primary a:hover{background:#fff}
+nav.primary a[aria-current="page"]{color:#fff;background:var(--navy)}
+nav.primary a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--brass)}
+
+.hall{padding:38px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:40px;align-items:end}
+.hall h1{font-size:clamp(24px,4.4vw,44px);margin:0 0 10px;color:var(--navy)}
+.hall p{margin:0;max-width:62ch;font-style:italic;color:#3d5364}
+.hall .scalecmp{border:1px solid var(--rule);background:#fff;padding:10px}
+.hall .scalecmp svg{display:block;width:100%;height:auto}
+.hall .scalecmp figcaption{font-family:var(--sans);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--rule-2);margin-top:6px}
+
+/* plates */
+.plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:0;border:1px solid var(--navy);margin:34px 0 0;background:#fff}
+.plate{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:0;position:relative}
+.plate:last-child{border-right:0}
+.plate header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.plate h3{margin:0;font-size:14px;color:var(--navy);letter-spacing:.01em}
+.plate .pn{font-family:var(--mono);font-size:10.5px;color:var(--brass)}
+.plate figure{margin:0;padding:8px 6px 0}
+.plate svg.section{display:block;width:100%;height:auto}
+.plate .cap{padding:8px 12px 14px;font-family:var(--sans);font-size:12px;color:#3d5364;line-height:1.55}
+.plate .cap b{font-family:var(--mono);font-size:11px;color:var(--navy);font-weight:500}
+.plate .dims{opacity:0;transition:opacity .22s}
+.plate:hover .dims,.plate:focus-within .dims{opacity:1}
+.plate .togg{position:absolute;right:8px;bottom:8px;background:#fff;border:1px solid var(--rule);font-family:var(--sans);
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px;cursor:pointer;color:var(--navy-2)}
+.plate .togg:hover{background:var(--navy);color:#fff}
+.plate.lit{background:#fffaf0}
+.plate.lit .beamfan{opacity:1}
+.beamfan{opacity:0;transition:opacity .3s}
+
+/* ray lab */
+.lab{background:var(--navy-3);color:#cfdee8;margin-top:46px;border-top:4px solid var(--brass)}
+.lab .wrap{padding-top:34px;padding-bottom:40px}
+.lab h2{color:#fff;font-size:clamp(20px,3.4vw,32px);margin:0 0 8px}
+.lab .lede{color:#93aec2;font-style:italic;max-width:70ch;margin:0 0 22px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start}
+.stage{border:1px solid rgba(185,143,62,.4);background:#040d16;overflow:hidden;touch-action:none}
+.stage svg{display:block;width:100%;height:auto;cursor:grab}
+.stage svg.dragging{cursor:grabbing}
+.readbox{border:1px solid rgba(185,143,62,.4);background:rgba(255,255,255,.04)}
+.readbox h3{margin:0;font-family:var(--sans);font-size:11px;letter-spacing:.24em;text-transform:uppercase;background:var(--brass);color:#0b1f33;padding:8px 12px}
+.readbox .rb{padding:13px 12px}
+.readbox dl{margin:0 0 14px;font-family:var(--sans);font-size:12.5px}
+.readbox dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted rgba(255,255,255,.16);padding:5px 0}
+.readbox dt{color:#7f99ab;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding-top:3px}
+.readbox dd{margin:0;font-family:var(--mono);font-size:13px;color:var(--brass-2)}
+.verdict{font-family:var(--serif);font-style:italic;font-size:13.5px;line-height:1.6;border-left:2px solid var(--brass);padding-left:11px;color:#b6ccdb;min-height:4.4em}
+.labbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.lbtn{background:transparent;border:1px solid var(--brass);color:var(--brass-2);font-family:var(--sans);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;padding:8px 11px;cursor:pointer}
+.lbtn:hover{background:var(--brass);color:#17110a}
+.lbtn[aria-pressed="true"]{background:var(--brass);color:#17110a;font-weight:600}
+.hintline{font-family:var(--sans);font-size:11px;letter-spacing:.05em;color:#7f99ab;margin:12px 0 0;line-height:1.55}
+
+/* table */
+.tbl-scroll{overflow-x:auto;border:1px solid var(--navy);background:#fff;margin-top:26px}
+table.adm{border-collapse:collapse;width:100%;min-width:760px;font-family:var(--sans);font-size:13px}
+table.adm caption{caption-side:top;text-align:left;font-family:var(--sans);font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+  color:#fff;background:var(--navy);padding:9px 12px}
+table.adm th,table.adm td{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:9px 12px;text-align:left;vertical-align:top}
+table.adm thead th{background:var(--paper-2);font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--navy-2);border-bottom:2px solid var(--navy);white-space:nowrap}
+table.adm td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.adm tbody tr:nth-child(odd){background:#fafcfc}
+table.adm tbody tr:hover,table.adm tbody tr.hot{background:#fdf3e2}
+table.adm td:last-child,table.adm th:last-child{border-right:0}
+table.adm tfoot td{background:var(--navy);color:#c9d7e1;font-size:11.5px;border:0}
+
+section.notes{padding:44px 0 60px}
+.notecols{column-count:2;column-gap:38px;column-rule:1px solid var(--rule);margin-top:18px}
+.notecols p{margin:0 0 14px}
+.notecols h3{font-family:var(--sans);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass);margin:0 0 6px;break-after:avoid}
+
+footer{background:var(--navy-3);color:#7f96a8;font-family:var(--sans);font-size:12px;padding:28px 0 42px;border-top:4px solid var(--brass)}
+footer a{color:#a8bccb}
+footer .sig{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+
+@media (max-width:980px){
+  .hall{grid-template-columns:1fr;gap:24px;align-items:start}
+  .labgrid{grid-template-columns:1fr}
+  .notecols{column-count:1}
+}
+@media (max-width:600px){ nav.primary a{padding:10px 13px;font-size:11px;letter-spacing:.13em} }
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <span>Notes on Optical Apparatus &middot; <b>4th impression</b></span>
+  <span>Lens hall &amp; regrinding shop, Corrieburn</span>
+  <span>Candela figures measured, not claimed</span>
+</div></div>
+
+<header class="mast"><div class="wrap">
+  <h1 class="mark">THE NORTHERN LIGHTS BOARD<small>Keepers of forty-one lights and eleven buoys</small></h1>
+  <div style="font-family:var(--mono);font-size:11px;color:var(--rule-2);text-align:right">PLATES 1&ndash;4<br>SECTIONS ON THE VERTICAL AXIS</div>
+</div></header>
+
+<nav class="primary" aria-label="Primary"><div class="wrap" style="padding:0">
+  <ul>
+    <li><a href="index.html">The Board</a></li>
+    <li><a href="lights.html">The Register</a></li>
+    <li><a href="characteristic.html">Characteristic Simulator</a></li>
+    <li><a href="optics.html" aria-current="page">The Lens Hall</a></li>
+  </ul>
+</div></nav>
+
+<main>
+<div class="wrap">
+  <div class="hall">
+    <div>
+      <h1>The Lens Hall</h1>
+      <p>Four apparatus in section, drawn on the vertical axis through the focal point. The Board holds working examples of all four at Corrieburn, where the prism rings of the first-order lens are still reground by hand against a cast-iron lap.</p>
+      <p style="margin-top:12px;font-style:normal;font-family:var(--sans);font-size:12.5px;color:#4c6272">
+        Pass over a plate to bring up its dimensions; press <b>Exhibit</b> on any plate to throw its beam.</p>
+    </div>
+    <figure class="scalecmp">
+      <svg viewBox="0 0 300 150" role="img" aria-label="The four optics drawn to the same scale beside a keeper of 1.8 metres">
+        <line x1="0" y1="132" x2="300" y2="132" stroke="#0e2740" stroke-width="1"/>
+        <!-- keeper 1.8 m => 46px -->
+        <g fill="#0e2740" opacity=".85">
+          <circle cx="22" cy="92" r="5"/>
+          <path d="M22 98 q-7 2 -7 12 v14 h4 v8 h6 v-8 h4 v-14 q0-10 -7-12Z"/>
+        </g>
+        <text x="22" y="146" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#8d9ca6" text-anchor="middle">1.8 m</text>
+        <!-- 1st order 2.59m => 66px -->
+        <g><rect x="60" y="66" width="46" height="66" fill="none" stroke="#b98f3e" stroke-width="1.4"/>
+        <path d="M60 82 h46M60 96 h46M60 110 h46M60 124 h46" stroke="#b98f3e" stroke-width=".6"/>
+        <ellipse cx="83" cy="99" rx="17" ry="21" fill="none" stroke="#0e2740" stroke-width=".8"/>
+        <text x="83" y="146" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#8d9ca6" text-anchor="middle">2.59 m</text></g>
+        <!-- 4th order 0.61 m => 16px -->
+        <g><rect x="132" y="116" width="22" height="16" fill="none" stroke="#b98f3e" stroke-width="1.2"/>
+        <path d="M132 121 h22M132 127 h22" stroke="#b98f3e" stroke-width=".5"/>
+        <text x="143" y="146" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#8d9ca6" text-anchor="middle">0.61 m</text></g>
+        <!-- catoptric 1.1 m => 28px -->
+        <g><path d="M180 132 v-28 a14 14 0 0 1 28 0 v28" fill="none" stroke="#0e2740" stroke-width="1.2"/>
+        <path d="M182 128 a12 12 0 0 1 24 0" fill="none" stroke="#b98f3e" stroke-width=".8"/>
+        <text x="194" y="146" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#8d9ca6" text-anchor="middle">1.10 m</text></g>
+        <!-- LED 0.34 m => 9px -->
+        <g><rect x="240" y="123" width="18" height="9" fill="none" stroke="#0e2740" stroke-width="1.1"/>
+        <path d="M243 123 v9M249 123 v9M255 123 v9" stroke="#b98f3e" stroke-width=".5"/>
+        <text x="249" y="146" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#8d9ca6" text-anchor="middle">0.34 m</text></g>
+      </svg>
+      <figcaption>The four apparatus at one scale</figcaption>
+    </figure>
+  </div>
+
+  <!-- ============ PLATES ============ -->
+  <div class="plates">
+    <article class="plate" id="plate-1">
+      <header><h3>First-order Fresnel</h3><span class="pn">PL. 1</span></header>
+      <figure><svg class="section" viewBox="0 0 260 360" role="img" aria-label="Cross-section of a first-order Fresnel lens panel"></svg></figure>
+      <p class="cap"><b>F 920 mm &middot; 12 panels &middot; 1 450 000 cd</b><br>
+        Eight dioptric elements at the belt, with fourteen catadioptric prisms above and eight below, all standing at the focal distance from the burner. The whole turns on a mercury float.</p>
+      <button type="button" class="togg" aria-pressed="false">Exhibit</button>
+    </article>
+
+    <article class="plate" id="plate-2">
+      <header><h3>Fourth-order Fresnel</h3><span class="pn">PL. 2</span></header>
+      <figure><svg class="section" viewBox="0 0 260 360" role="img" aria-label="Cross-section of a fourth-order Fresnel drum lens"></svg></figure>
+      <p class="cap"><b>F 250 mm &middot; 8 panels &middot; 96 000 cd</b><br>
+        The harbour and sector size. A fixed drum: the rings run right round, so the light is thrown in every direction at once and the character must be made by an eclipsing screen.</p>
+      <button type="button" class="togg" aria-pressed="false">Exhibit</button>
+    </article>
+
+    <article class="plate" id="plate-3">
+      <header><h3>Catoptric reflector</h3><span class="pn">PL. 3</span></header>
+      <figure><svg class="section" viewBox="0 0 260 360" role="img" aria-label="Cross-section of a silvered parabolic catoptric reflector"></svg></figure>
+      <p class="cap"><b>F 300 mm &middot; 21 reflectors &middot; 38 000 cd</b><br>
+        Silvered copper struck to a parabola. Every ray from the focus leaves parallel, but half the lamp's output misses the bowl entirely &mdash; which is the whole argument for the lens.</p>
+      <button type="button" class="togg" aria-pressed="false">Exhibit</button>
+    </article>
+
+    <article class="plate" id="plate-4">
+      <header><h3>Modern LED array</h3><span class="pn">PL. 4</span></header>
+      <figure><svg class="section" viewBox="0 0 260 360" role="img" aria-label="Cross-section of a modern LED beacon array"></svg></figure>
+      <p class="cap"><b>F 78 mm &middot; 6 sectors &middot; 12 500 cd</b><br>
+        Thirty-six diodes behind moulded acrylic collimators, in six fixed sectors. No moving part, no mercury, and a character made by switching. It draws 41 W where the burner drew a gallon a night.</p>
+      <button type="button" class="togg" aria-pressed="false">Exhibit</button>
+    </article>
+  </div>
+</div>
+
+<!-- ============ RAY LAB ============ -->
+<section class="lab" aria-labelledby="lab-h">
+  <div class="wrap">
+    <h2 id="lab-h">Ray-tracing bench &mdash; the cost of a misplaced burner</h2>
+    <p class="lede">Each prism ring is ground to bend a ray arriving from the focal point into the horizontal, and can do nothing else. Move the burner off the focus and every ring still applies the same deviation &mdash; so the beam opens, tilts and is thrown away above and below the horizon. Drag the lamp; the rays are recomputed from its true position.</p>
+    <div class="labgrid">
+      <div class="stage">
+        <svg id="lab" viewBox="0 0 900 520" role="img" aria-label="Interactive ray-tracing diagram through a Fresnel panel">
+          <rect width="900" height="520" fill="#040d16"/>
+          <g id="labStatic"></g>
+          <g id="labRays"></g>
+          <g id="labLamp" tabindex="0" role="slider" aria-label="Lamp position — drag, or use the arrow keys"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="At the focus">
+            <circle id="lampGlow" cx="300" cy="260" r="26" fill="#ffe9bd" opacity=".22"/>
+            <circle id="lampDot" cx="300" cy="260" r="9" fill="#ffe9bd" stroke="#b98f3e" stroke-width="1.6"/>
+            <path id="lampCross" d="M300 244 v-12M300 276 v12M284 260 h-12M316 260 h12" stroke="#b98f3e" stroke-width="1.2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="readbox">
+        <h3>Bench readings</h3>
+        <div class="rb">
+          <dl>
+            <div><dt>Displacement, vertical</dt><dd id="rdY">0 mm</dd></div>
+            <div><dt>Displacement, axial</dt><dd id="rdX">0 mm</dd></div>
+            <div><dt>Beam divergence</dt><dd id="rdDiv">0.0&deg;</dd></div>
+            <div><dt>Beam tilt</dt><dd id="rdTilt">0.0&deg;</dd></div>
+            <div><dt>Light on the horizon</dt><dd id="rdUse">100%</dd></div>
+            <div><dt>Rings in section</dt><dd id="rdRings">23</dd></div>
+          </dl>
+          <p class="verdict" id="rdVerdict">The burner stands at the focus. Every ring throws its ray dead level and the panel does exactly what it was ground to do.</p>
+          <div class="labbtns">
+            <button type="button" class="lbtn" id="btnFocus">Return to focus</button>
+            <button type="button" class="lbtn" id="btnRings" aria-pressed="false">Show 11 rings</button>
+            <button type="button" class="lbtn" id="btnIn" aria-pressed="true">Incident rays</button>
+          </div>
+          <p class="hintline">Scale of the drawing: 1 mm of the real apparatus to 0.228 px. Focal distance 920 mm. Arrow keys nudge the lamp by 2 mm, with <b>Shift</b> by 10 mm.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="tbl-scroll">
+    <table class="adm" id="opticTable">
+      <caption>Table of apparatus in the Board's keeping</caption>
+      <thead><tr>
+        <th scope="col">Apparatus</th><th scope="col">Focal length</th><th scope="col">Panels / elements</th>
+        <th scope="col">Candela</th><th scope="col">Lens height</th><th scope="col">Mass</th>
+        <th scope="col">Rotation</th><th scope="col">Representative station</th>
+      </tr></thead>
+      <tbody>
+        <tr data-plate="plate-1"><td>First-order Fresnel, 1844</td><td class="n">920 mm</td><td class="n">12 panels / 30 rings</td><td class="n">1 450 000</td><td class="n">2.59 m</td><td class="n">4 100 kg</td><td class="n">1 rev / 60 s</td><td>Skerryvane Head</td></tr>
+        <tr data-plate="plate-2"><td>Fourth-order Fresnel, 1902</td><td class="n">250 mm</td><td class="n">8 panels / 14 rings</td><td class="n">96 000</td><td class="n">0.61 m</td><td class="n">180 kg</td><td class="n">fixed drum</td><td>Corrieburn Point</td></tr>
+        <tr data-plate="plate-3"><td>Catoptric reflector, 1858</td><td class="n">300 mm</td><td class="n">21 reflectors</td><td class="n">38 000</td><td class="n">1.10 m</td><td class="n">640 kg</td><td class="n">1 rev / 48 s</td><td>Muckle Gorse</td></tr>
+        <tr data-plate="plate-4"><td>LED array, 2011</td><td class="n">78 mm</td><td class="n">6 sectors / 36 diodes</td><td class="n">12 500</td><td class="n">0.34 m</td><td class="n">11 kg</td><td class="n">none</td><td>Varne Ledge</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="8">Candela measured on the bench at Corrieburn with a clean optic and a new lamp; the figure in service is customarily 6&ndash;9% lower. Hover a row to bring up its plate above.</td></tr></tfoot>
+    </table>
+  </div>
+
+  <section class="notes">
+    <h2 style="font-size:clamp(19px,3vw,27px);margin:0 0 4px;color:var(--navy)">Notes from the regrinding shop</h2>
+    <p class="lede" style="font-style:italic;color:#3d5364;margin:0">Kept by the shop foreman and copied into the Board's minute book each quarter.</p>
+    <div class="notecols">
+      <h3>On mercury</h3>
+      <p>The first-order apparatus at Skerryvane Head floats on 380 kg of mercury in an annular bath. It is turned by hand in eleven seconds from a standing start, which no one who has done it forgets. The bath is skimmed every third year and the skimmings are weighed, bottled and logged; the Board has never lost more than 40 g in a decade.</p>
+      <h3>On the lap</h3>
+      <p>A chipped prism ring is reground against a cast-iron lap charged with emery, and then with rouge, and the angle is checked against a brass template struck in 1851 from the original French drawings. A ring takes between nine and twenty days. There is no machine in the shop that can do it faster and the Board has stopped looking for one.</p>
+      <h3>On diodes</h3>
+      <p>The array at Varne Ledge has lost two diodes of thirty-six since 2011. The specification allows four. When the fifth fails the whole board is replaced, which takes forty minutes and a screwdriver, and is the entire difference between the two centuries represented in this hall.</p>
+      <h3>On the burner's place</h3>
+      <p>Every keeper was taught to set the burner by the shadow of a plumb bob on the pedestal mark, and to check it before every watch. A first-order panel, with its burner ten millimetres low, throws a third of its light into the sky. The bench on this page will show you exactly that.</p>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <p>Lens hall and regrinding shop, Corrieburn Yard &middot; visits by arrangement with the Clerk &middot; <a href="lights.html">register of lights</a> &middot; <a href="characteristic.html">characteristic simulator</a></p>
+  <p class="sig">A fictional authority &middot; the apparatus, figures and notes above are invented</p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= plate drawings ================= */
+function polar(cx, cy, r, degFromHoriz){
+  var a = degFromHoriz*Math.PI/180;
+  return [cx + r*Math.cos(a), cy - r*Math.sin(a)];
+}
+/* Build a Fresnel panel section: rings sit on an arc of radius R about the focus */
+function fresnelSection(opt){
+  var cx = opt.cx, cy = opt.cy, R = opt.R, s = "";
+  var up = opt.up, dn = opt.dn, belt = opt.belt, th = opt.th;
+  var list = [];
+  var i, ang;
+  var beltStep = opt.beltSpan/belt;
+  for (i=0;i<belt;i++){ list.push({a: -opt.beltSpan/2 + beltStep*(i+0.5), type:"d"}); }
+  for (i=0;i<up;i++){ list.push({a: opt.beltSpan/2 + opt.prismStep*(i+0.7), type:"c"}); }
+  for (i=0;i<dn;i++){ list.push({a: -opt.beltSpan/2 - opt.prismStep*(i+0.7), type:"c"}); }
+  list.forEach(function(ring){
+    var p0 = polar(cx, cy, R, ring.a);
+    var half = (ring.type === "d" ? beltStep : opt.prismStep) * 0.46;
+    var pA = polar(cx, cy, R, ring.a - half);
+    var pB = polar(cx, cy, R, ring.a + half);
+    /* prism apex pushed outward from the focus, angled by its deviation */
+    var depth = ring.type === "d" ? th*0.75 : th*1.25;
+    var apexA = ring.a + (ring.type === "d" ? 0 : (ring.a>0 ? -half*0.6 : half*0.6));
+    var pC = polar(cx, cy, R + depth, apexA);
+    s += '<path d="M'+pA[0].toFixed(1)+' '+pA[1].toFixed(1)
+       + ' L'+pB[0].toFixed(1)+' '+pB[1].toFixed(1)
+       + ' L'+pC[0].toFixed(1)+' '+pC[1].toFixed(1)+' Z" fill="'
+       + (ring.type==="d" ? "rgba(185,143,62,.16)" : "rgba(14,39,64,.08)")
+       + '" stroke="#0e2740" stroke-width=".8"/>';
+    /* thin inner face line */
+    s += '<line x1="'+pA[0].toFixed(1)+'" y1="'+pA[1].toFixed(1)+'" x2="'+pB[0].toFixed(1)+'" y2="'+pB[1].toFixed(1)+'" stroke="#b98f3e" stroke-width=".6"/>';
+  });
+  return s;
+}
+
+/* PLATE 1 — first order */
+(function(){
+  var svg = document.querySelector("#plate-1 svg");
+  var cx = 66, cy = 186, R = 128;
+  var s = '';
+  /* pedestal + frame */
+  s += '<g stroke="#0e2740" fill="none" stroke-width="1">';
+  s += '<path d="M20 330 h150 v-8 h-150Z" fill="rgba(14,39,64,.1)"/>';
+  s += '<path d="M52 322 v-22 h28 v22" />';
+  s += '<circle cx="66" cy="292" r="20" fill="none" stroke-dasharray="3 3" stroke-width=".7"/>';
+  s += '<text x="90" y="296" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#8d9ca6">MERCURY FLOAT</text>';
+  /* vertical axis */
+  s += '<line x1="66" y1="24" x2="66" y2="330" stroke="#b98f3e" stroke-width=".7" stroke-dasharray="12 4 3 4"/>';
+  s += '</g>';
+  s += fresnelSection({cx:cx, cy:cy, R:R, belt:8, up:14, dn:8, beltSpan:34, prismStep:4.6, th:11});
+  /* brass framing bars */
+  s += '<path d="M182 60 L196 60 L196 312 L182 312" fill="none" stroke="#b98f3e" stroke-width="2"/>';
+  s += '<path d="M170 62 L196 62M170 186 L196 186M170 310 L196 310" stroke="#b98f3e" stroke-width="1"/>';
+  /* focus + burner */
+  s += '<circle cx="66" cy="186" r="6" fill="#ffe9bd" stroke="#b98f3e" stroke-width="1.2"/>';
+  s += '<path d="M66 192 v22M58 214 h16" stroke="#0e2740" stroke-width="1.2"/>';
+  /* beams */
+  s += '<g class="beamfan">';
+  for (var k=-5;k<=5;k++){
+    s += '<line x1="66" y1="186" x2="252" y2="'+(186 + k*0.0)+'" stroke="#ffd98a" stroke-width="'+(k===0?1.4:0.8)+'" opacity="'+(0.75 - Math.abs(k)*0.09)+'" transform="translate(0,'+(k*7)+')"/>';
+  }
+  s += '</g>';
+  /* dims */
+  s += '<g class="dims" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#b98f3e" stroke="#b98f3e" stroke-width=".6">';
+  s += '<line x1="66" y1="186" x2="194" y2="186"/><text x="112" y="181" stroke="none">F 920 mm</text>';
+  s += '<line x1="226" y1="58" x2="226" y2="314"/><path d="M222 62 l4 -6 4 6M222 310 l4 6 4 -6" stroke="none" fill="#b98f3e"/>';
+  s += '<text x="234" y="192" stroke="none" transform="rotate(-90 234 192)" text-anchor="middle">2590 mm</text>';
+  s += '<text x="14" y="52" stroke="none">14 CATADIOPTRIC</text><text x="14" y="336" stroke="none">8 CATADIOPTRIC</text>';
+  s += '<text x="6" y="190" stroke="none">8 DIOPTRIC</text>';
+  s += '</g>';
+  svg.innerHTML = s;
+})();
+
+/* PLATE 2 — fourth order */
+(function(){
+  var svg = document.querySelector("#plate-2 svg");
+  var s = '';
+  s += '<line x1="130" y1="70" x2="130" y2="316" stroke="#b98f3e" stroke-width=".7" stroke-dasharray="12 4 3 4"/>';
+  s += '<g stroke="#0e2740" fill="none" stroke-width="1">';
+  s += '<path d="M62 316 h136 v-10 h-136Z" fill="rgba(14,39,64,.1)"/>';
+  s += '<path d="M100 306 v-14h60 v14"/>';
+  s += '</g>';
+  /* drum: mirrored sections either side of axis */
+  s += fresnelSection({cx:130, cy:200, R:62, belt:5, up:5, dn:3, beltSpan:40, prismStep:9, th:9});
+  s += '<g transform="translate(260,0) scale(-1,1)">' + fresnelSection({cx:130, cy:200, R:62, belt:5, up:5, dn:3, beltSpan:40, prismStep:9, th:9}) + '</g>';
+  /* top and bottom rings of the drum */
+  s += '<ellipse cx="130" cy="122" rx="58" ry="11" fill="none" stroke="#b98f3e" stroke-width="1.4"/>';
+  s += '<ellipse cx="130" cy="286" rx="58" ry="11" fill="none" stroke="#b98f3e" stroke-width="1.4"/>';
+  s += '<path d="M72 122 v164M188 122 v164" stroke="#b98f3e" stroke-width="1"/>';
+  s += '<circle cx="130" cy="200" r="5.5" fill="#ffe9bd" stroke="#b98f3e" stroke-width="1.2"/>';
+  s += '<path d="M130 206 v26M122 232 h16" stroke="#0e2740" stroke-width="1.2"/>';
+  /* eclipsing screen */
+  s += '<path d="M196 150 a70 70 0 0 1 0 100" fill="none" stroke="#0e2740" stroke-width="3" opacity=".55"/>';
+  s += '<text x="202" y="204" font-family="IBM Plex Sans Condensed,sans-serif" font-size="7.5" letter-spacing="1.2" fill="#8d9ca6">SCREEN</text>';
+  s += '<g class="beamfan">';
+  for (var k=-3;k<=3;k++) s += '<line x1="130" y1="200" x2="16" y2="'+(200+k*9)+'" stroke="#ffd98a" stroke-width=".9" opacity="'+(0.7-Math.abs(k)*0.13)+'"/>';
+  s += '</g>';
+  s += '<g class="dims" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#b98f3e" stroke="#b98f3e" stroke-width=".6">';
+  s += '<line x1="130" y1="200" x2="192" y2="200"/><text x="140" y="196" stroke="none">F 250</text>';
+  s += '<line x1="216" y1="122" x2="216" y2="286"/><text x="224" y="206" stroke="none" transform="rotate(-90 224 206)" text-anchor="middle">610 mm</text>';
+  s += '<text x="52" y="108" stroke="none">FIXED DRUM — 360&#176;</text>';
+  s += '</g>';
+  svg.innerHTML = s;
+})();
+
+/* PLATE 3 — catoptric */
+(function(){
+  var svg = document.querySelector("#plate-3 svg");
+  var s = '', i;
+  s += '<line x1="130" y1="40" x2="130" y2="330" stroke="#b98f3e" stroke-width=".7" stroke-dasharray="12 4 3 4"/>';
+  /* parabola y = x^2/(4f), opening to the left(up in drawing): draw as vertical section */
+  var f = 44, cxp = 130, cyp = 214, fy = cyp - f;   /* vertex at cyp, focus f above it */
+  function para(x){ return cyp - (x*x)/(4*f); }
+  var d = "";
+  for (i=-96;i<=96;i+=4){ d += (i===-96?"M":"L") + (cxp+i).toFixed(1) + " " + para(i).toFixed(1) + " "; }
+  s += '<path d="'+d+'" fill="none" stroke="#0e2740" stroke-width="2.2"/>';
+  /* silvering hatch */
+  var d2 = d + " L" + (cxp+96) + " " + (para(96)+12).toFixed(1) + " ";
+  for (i=96;i>=-96;i-=4){ d2 += "L" + (cxp+i).toFixed(1) + " " + (para(i)+12).toFixed(1) + " "; }
+  d2 += "Z";
+  s += '<path d="'+d2+'" fill="rgba(185,143,62,.18)" stroke="#b98f3e" stroke-width=".7"/>';
+  /* reflected rays */
+  s += '<g class="beamfan">';
+  for (i=-90;i<=90;i+=15){
+    var px = cxp+i, py = para(i);
+    s += '<line x1="'+cxp+'" y1="'+fy+'" x2="'+px.toFixed(1)+'" y2="'+py.toFixed(1)+'" stroke="#ffd98a" stroke-width=".7" opacity=".45"/>';
+    s += '<line x1="'+px.toFixed(1)+'" y1="'+py.toFixed(1)+'" x2="'+px.toFixed(1)+'" y2="40" stroke="#ffd98a" stroke-width="1" opacity=".8"/>';
+  }
+  s += '</g>';
+  /* burner at the focus of the parabola */
+  s += '<circle cx="'+cxp+'" cy="'+fy+'" r="6" fill="#ffe9bd" stroke="#b98f3e" stroke-width="1.2"/>';
+  s += '<path d="M130 176 v42M118 218 h24M126 218 v26M134 218 v26" stroke="#0e2740" stroke-width="1.2" fill="none"/>';
+  s += '<text x="140" y="'+(fy+4)+'" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#8d9ca6">FOCUS</text>';
+  /* carriage */
+  s += '<path d="M56 300 h148 v-14 h-148Z" fill="rgba(14,39,64,.1)" stroke="#0e2740" stroke-width="1"/>';
+  s += '<path d="M74 286 l18 -46M186 286 l-18 -46" stroke="#0e2740" stroke-width="1"/>';
+  s += '<g class="dims" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#b98f3e" stroke="#b98f3e" stroke-width=".6">';
+  s += '<line x1="152" y1="'+fy+'" x2="152" y2="'+cyp+'"/>';
+  s += '<path d="M148 '+(fy+5)+' l4 -6 4 6M148 '+(cyp-5)+' l4 6 4 -6" stroke="none" fill="#b98f3e"/>';
+  s += '<text x="158" y="'+(fy+26)+'" stroke="none">F 300 mm</text>';
+  s += '<text x="40" y="150" stroke="none">PARABOLA</text>';
+  s += '<line x1="34" y1="130" x2="226" y2="130"/><text x="130" y="124" stroke="none" text-anchor="middle">APERTURE 620 mm</text>';
+  s += '</g>';
+  svg.innerHTML = s;
+})();
+
+/* PLATE 4 — LED array */
+(function(){
+  var svg = document.querySelector("#plate-4 svg");
+  var s = '', i;
+  s += '<line x1="130" y1="46" x2="130" y2="330" stroke="#b98f3e" stroke-width=".7" stroke-dasharray="12 4 3 4"/>';
+  /* housing */
+  s += '<path d="M74 300 h112 v-190 h-112 Z" fill="#fff" stroke="#0e2740" stroke-width="1.4"/>';
+  s += '<path d="M70 110 h120 v-12 h-120Z M70 300 h120 v12 h-120Z" fill="rgba(14,39,64,.1)" stroke="#0e2740" stroke-width="1"/>';
+  /* heatsink fins */
+  for (i=0;i<9;i++){
+    var y = 124 + i*19;
+    s += '<path d="M74 '+y+' h-18" stroke="#0e2740" stroke-width="1.6"/>';
+    s += '<path d="M74 '+(y+6)+' h-12" stroke="#0e2740" stroke-width=".8" opacity=".6"/>';
+  }
+  s += '<text x="14" y="316" font-family="IBM Plex Sans Condensed,sans-serif" font-size="7.5" letter-spacing="1.2" fill="#8d9ca6">HEATSINK</text>';
+  /* six LED modules with collimators */
+  for (i=0;i<6;i++){
+    var yy = 128 + i*30;
+    s += '<rect x="112" y="'+(yy-7)+'" width="14" height="14" fill="rgba(14,39,64,.25)" stroke="#0e2740" stroke-width=".8"/>';
+    s += '<path d="M128 '+(yy-13)+' q28 6 28 13 q0 7 -28 13 Z" fill="rgba(185,143,62,.2)" stroke="#b98f3e" stroke-width="1"/>';
+    s += '<path d="M156 '+(yy-9)+' q10 9 0 18" fill="none" stroke="#b98f3e" stroke-width=".7"/>';
+    s += '<circle cx="119" cy="'+yy+'" r="3" fill="#ffe9bd"/>';
+  }
+  /* board + wiring */
+  s += '<path d="M104 118 v174" stroke="#0e2740" stroke-width="2"/>';
+  s += '<path d="M104 128 h8M104 158 h8M104 188 h8M104 218 h8M104 248 h8M104 278 h8" stroke="#b98f3e" stroke-width="1"/>';
+  s += '<g class="beamfan">';
+  for (i=0;i<6;i++){
+    var y2 = 128 + i*30;
+    s += '<line x1="156" y1="'+y2+'" x2="252" y2="'+(y2-3)+'" stroke="#ffd98a" stroke-width="1" opacity=".8"/>';
+    s += '<line x1="156" y1="'+y2+'" x2="252" y2="'+(y2+3)+'" stroke="#ffd98a" stroke-width="1" opacity=".8"/>';
+  }
+  s += '</g>';
+  s += '<g class="dims" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#b98f3e" stroke="#b98f3e" stroke-width=".6">';
+  s += '<line x1="119" y1="200" x2="156" y2="200"/><text x="136" y="196" stroke="none" text-anchor="middle">F 78</text>';
+  s += '<line x1="216" y1="98" x2="216" y2="312"/><text x="224" y="206" stroke="none" transform="rotate(-90 224 206)" text-anchor="middle">340 mm</text>';
+  s += '<text x="70" y="60" stroke="none">36 DIODES / 6 SECTORS &#183; 41 W</text>';
+  s += '</g>';
+  svg.innerHTML = s;
+})();
+
+/* plate exhibit toggles */
+Array.prototype.slice.call(document.querySelectorAll(".plate .togg")).forEach(function(b){
+  b.addEventListener("click", function(){
+    var p = b.closest(".plate");
+    var on = b.getAttribute("aria-pressed") === "true";
+    b.setAttribute("aria-pressed", on ? "false" : "true");
+    b.textContent = on ? "Exhibit" : "Extinguish";
+    p.classList.toggle("lit", !on);
+  });
+});
+/* table row ↔ plate */
+Array.prototype.slice.call(document.querySelectorAll("#opticTable tbody tr")).forEach(function(tr){
+  function on(v){
+    var p = document.getElementById(tr.getAttribute("data-plate"));
+    if (p) p.style.outline = v ? "3px solid #b98f3e" : "";
+    tr.classList.toggle("hot", v);
+  }
+  tr.addEventListener("mouseenter", function(){ on(true); });
+  tr.addEventListener("mouseleave", function(){ on(false); });
+  tr.addEventListener("focusin", function(){ on(true); });
+  tr.setAttribute("tabindex","0");
+  tr.addEventListener("blur", function(){ on(false); });
+});
+
+/* ================= ray-tracing bench ================= */
+var VB = {w:900, h:520};
+var FX = 300, FY = 260;      /* design focus */
+var RAD = 210;               /* focal distance in px */
+var MM_PER_PX = 920/RAD;     /* real millimetres per drawing pixel */
+var SPAN = 56;               /* half-angle of the panel, degrees */
+var ringCount = 23;
+var lamp = {x:FX, y:FY};
+var showIncident = true;
+
+var svgLab = document.getElementById("lab");
+var gStatic = document.getElementById("labStatic");
+var gRays = document.getElementById("labRays");
+var gLamp = document.getElementById("labLamp");
+
+function ringAngles(){
+  var out = [], i;
+  for (i=0;i<ringCount;i++){
+    var frac = ringCount === 1 ? 0.5 : i/(ringCount-1);
+    out.push(-SPAN + frac*2*SPAN);
+  }
+  return out;
+}
+function ringPoint(deg){
+  var a = deg*Math.PI/180;
+  return {x: FX + RAD*Math.cos(a), y: FY - RAD*Math.sin(a), a: a};
+}
+function drawStatic(){
+  var s = '', i;
+  /* grid */
+  for (i=0;i<=VB.w;i+=60) s += '<line x1="'+i+'" y1="0" x2="'+i+'" y2="520" stroke="rgba(255,255,255,.045)" stroke-width="1"/>';
+  for (i=0;i<=VB.h;i+=60) s += '<line x1="0" y1="'+i+'" x2="900" y2="'+i+'" stroke="rgba(255,255,255,.045)" stroke-width="1"/>';
+  /* horizon reference */
+  s += '<line x1="0" y1="'+FY+'" x2="900" y2="'+FY+'" stroke="rgba(185,143,62,.4)" stroke-dasharray="10 6" stroke-width="1"/>';
+  s += '<text x="874" y="'+(FY-9)+'" text-anchor="end" font-family="IBM Plex Sans Condensed,sans-serif" font-size="11" letter-spacing="2" fill="#b98f3e">THE HORIZON</text>';
+  /* focus mark */
+  s += '<circle cx="'+FX+'" cy="'+FY+'" r="4" fill="none" stroke="#7f99ab" stroke-width="1"/>';
+  s += '<text x="'+(FX-12)+'" y="'+(FY+22)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" fill="#7f99ab">FOCUS</text>';
+  /* panel body: arc */
+  var arc = "";
+  for (i=-SPAN;i<=SPAN;i+=2){ var p = ringPoint(i); arc += (i===-SPAN?"M":"L")+p.x.toFixed(1)+" "+p.y.toFixed(1)+" "; }
+  s += '<path d="'+arc+'" fill="none" stroke="rgba(185,143,62,.75)" stroke-width="2"/>';
+  /* prisms */
+  ringAngles().forEach(function(deg){
+    var p = ringPoint(deg);
+    var half = (2*SPAN/ringCount)*0.45;
+    var pA = ringPoint(deg-half), pB = ringPoint(deg+half);
+    var outward = 16 + Math.abs(deg)*0.22;
+    var ax = FX + (RAD+outward)*Math.cos((deg + (deg>0?-half*0.5:half*0.5))*Math.PI/180);
+    var ay = FY - (RAD+outward)*Math.sin((deg + (deg>0?-half*0.5:half*0.5))*Math.PI/180);
+    var isBelt = Math.abs(deg) < 16;
+    s += '<path d="M'+pA.x.toFixed(1)+' '+pA.y.toFixed(1)+' L'+pB.x.toFixed(1)+' '+pB.y.toFixed(1)
+       + ' L'+ax.toFixed(1)+' '+ay.toFixed(1)+' Z" fill="'+(isBelt?"rgba(216,179,106,.20)":"rgba(127,153,171,.13)")
+       + '" stroke="'+(isBelt?"rgba(216,179,106,.85)":"rgba(160,190,210,.6)")+'" stroke-width="1"/>';
+  });
+  /* frame bars */
+  var t1 = ringPoint(SPAN), t2 = ringPoint(-SPAN);
+  s += '<path d="M'+t1.x.toFixed(1)+' '+t1.y.toFixed(1)+' l24 -10 M'+t2.x.toFixed(1)+' '+t2.y.toFixed(1)+' l24 10" stroke="#b98f3e" stroke-width="3"/>';
+  s += '<text x="'+(t1.x+30)+'" y="'+(t1.y-14)+'" font-family="IBM Plex Sans Condensed,sans-serif" font-size="10.5" letter-spacing="2" fill="#7f99ab">PANEL, IN SECTION</text>';
+  gStatic.innerHTML = s;
+}
+
+function trace(){
+  var s = '', i, outs = [], useful = 0;
+  var angles = ringAngles();
+  angles.forEach(function(deg){
+    var p = ringPoint(deg);
+    /* design incoming direction, screen coords */
+    var designIn = Math.atan2(p.y - FY, p.x - FX);
+    /* actual incoming direction from the lamp */
+    var actualIn = Math.atan2(p.y - lamp.y, p.x - lamp.x);
+    /* the ring's deviation is fixed: it turns designIn into 0 (horizontal) */
+    var outAngle = actualIn - designIn;
+    outs.push(outAngle);
+    var len = 900;
+    var ex = p.x + Math.cos(outAngle)*len, ey = p.y + Math.sin(outAngle)*len;
+    var devDeg = Math.abs(outAngle*180/Math.PI);
+    if (devDeg < 0.6) useful++;
+    var alpha = Math.max(0.12, 0.85 - devDeg*0.06);
+    s += '<line x1="'+p.x.toFixed(1)+'" y1="'+p.y.toFixed(1)+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)
+       + '" stroke="#ffe9bd" stroke-width="'+(devDeg<0.6?1.8:1.1)+'" opacity="'+alpha.toFixed(2)+'"/>';
+    if (showIncident){
+      s += '<line x1="'+lamp.x.toFixed(1)+'" y1="'+lamp.y.toFixed(1)+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)
+         + '" stroke="#7f99ab" stroke-width=".7" opacity=".42"/>';
+    }
+  });
+  gRays.innerHTML = s;
+
+  var degs = outs.map(function(a){ return a*180/Math.PI; });
+  var mx = Math.max.apply(null, degs), mn = Math.min.apply(null, degs);
+  var div = mx - mn, tilt = (mx + mn)/2;
+  var dy = (FY - lamp.y)*MM_PER_PX;   /* up is positive */
+  var dx = (lamp.x - FX)*MM_PER_PX;
+  document.getElementById("rdY").textContent = (dy>=0?"+":"") + dy.toFixed(0) + " mm " + (Math.abs(dy)<0.5 ? "" : (dy>0 ? "high" : "low"));
+  document.getElementById("rdX").textContent = (dx>=0?"+":"") + dx.toFixed(0) + " mm " + (Math.abs(dx)<0.5 ? "" : (dx>0 ? "out" : "in"));
+  document.getElementById("rdDiv").textContent = div.toFixed(2) + "°";
+  document.getElementById("rdTilt").textContent = (tilt>=0?"+":"") + tilt.toFixed(2) + "°";
+  var pct = Math.round(useful/angles.length*100);
+  document.getElementById("rdUse").textContent = pct + "%";
+  document.getElementById("rdRings").textContent = String(ringCount);
+
+  var v;
+  if (div < 0.4 && Math.abs(tilt) < 0.4){
+    v = "The burner stands at the focus. Every ring throws its ray dead level and the panel does exactly what it was ground to do.";
+  } else if (Math.abs(dy) > 4 && Math.abs(dx) < 40){
+    v = "Burner " + Math.abs(dy).toFixed(0) + " mm " + (dy>0?"high":"low") + ". The beam is tilted " + Math.abs(tilt).toFixed(1) + "° "
+      + (tilt>0 ? "into the sky" : "into the sea") + " and only " + pct + "% of the rings still reach the horizon. A master at fifteen miles would see nothing at all.";
+  } else if (dx < -8){
+    v = "Burner drawn " + Math.abs(dx).toFixed(0) + " mm inside the focal distance. The rings now converge: the beam crosses itself and opens to "
+      + div.toFixed(1) + "°. The range falls away with the square of the spread.";
+  } else if (dx > 8){
+    v = "Burner pushed " + dx.toFixed(0) + " mm beyond the focus. The beam diverges " + div.toFixed(1)
+      + "° — bright close in, useless far out. This is the fault the plumb-bob mark was cut to prevent.";
+  } else {
+    v = "Beam divergence " + div.toFixed(1) + "°, tilt " + tilt.toFixed(1) + "°. Within the Board's tolerance of 1.5°, but the keeper would still be asked to set it truer.";
+  }
+  document.getElementById("rdVerdict").textContent = v;
+
+  gLamp.setAttribute("aria-valuenow", Math.max(0, Math.min(100, Math.round(50 + (FY-lamp.y)/2.4))));
+  gLamp.setAttribute("aria-valuetext", Math.abs(dy) < 1 && Math.abs(dx) < 1
+    ? "At the focus" : dy.toFixed(0) + " millimetres vertical, " + dx.toFixed(0) + " millimetres axial from the focus");
+  ["lampGlow","lampDot"].forEach(function(id){
+    var el = document.getElementById(id);
+    el.setAttribute("cx", lamp.x.toFixed(1)); el.setAttribute("cy", lamp.y.toFixed(1));
+  });
+  document.getElementById("lampCross").setAttribute("transform",
+    "translate(" + (lamp.x-FX).toFixed(1) + "," + (lamp.y-FY).toFixed(1) + ")");
+}
+
+function clampLamp(){
+  lamp.x = Math.max(FX-90, Math.min(FX+80, lamp.x));
+  lamp.y = Math.max(FY-120, Math.min(FY+120, lamp.y));
+}
+function toSvg(evt){
+  var r = svgLab.getBoundingClientRect();
+  return { x: (evt.clientX - r.left) / r.width * VB.w, y: (evt.clientY - r.top) / r.height * VB.h };
+}
+var dragging = false;
+svgLab.addEventListener("pointerdown", function(e){
+  var p = toSvg(e);
+  if (Math.hypot(p.x-lamp.x, p.y-lamp.y) < 200){
+    dragging = true; svgLab.classList.add("dragging");
+    svgLab.setPointerCapture(e.pointerId);
+    lamp.x = p.x; lamp.y = p.y; clampLamp(); trace();
+    e.preventDefault();
+  }
+});
+svgLab.addEventListener("pointermove", function(e){
+  if (!dragging) return;
+  var p = toSvg(e); lamp.x = p.x; lamp.y = p.y; clampLamp(); trace();
+});
+function endDrag(e){
+  if (!dragging) return;
+  dragging = false; svgLab.classList.remove("dragging");
+  try{ svgLab.releasePointerCapture(e.pointerId); }catch(err){}
+}
+svgLab.addEventListener("pointerup", endDrag);
+svgLab.addEventListener("pointercancel", endDrag);
+gLamp.addEventListener("keydown", function(e){
+  var step = (e.shiftKey ? 10 : 2) / MM_PER_PX;
+  var k = e.key;
+  if (k === "ArrowUp"){ lamp.y -= step; }
+  else if (k === "ArrowDown"){ lamp.y += step; }
+  else if (k === "ArrowLeft"){ lamp.x -= step; }
+  else if (k === "ArrowRight"){ lamp.x += step; }
+  else if (k === "Home"){ lamp.x = FX; lamp.y = FY; }
+  else return;
+  e.preventDefault(); clampLamp(); trace();
+});
+document.getElementById("btnFocus").addEventListener("click", function(){
+  lamp.x = FX; lamp.y = FY; trace();
+});
+document.getElementById("btnRings").addEventListener("click", function(){
+  var b = this, on = b.getAttribute("aria-pressed") === "true";
+  ringCount = on ? 23 : 11;
+  b.setAttribute("aria-pressed", on ? "false" : "true");
+  b.textContent = on ? "Show 11 rings" : "Show 23 rings";
+  drawStatic(); trace();
+});
+document.getElementById("btnIn").addEventListener("click", function(){
+  showIncident = !showIncident;
+  this.setAttribute("aria-pressed", showIncident ? "true" : "false");
+  this.textContent = showIncident ? "Incident rays" : "Incident rays off";
+  trace();
+});
+
+drawStatic();
+trace();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMMS — TERMINA//OS v3.4 · Intercept &amp; Decoder Bench</title>
+<meta name="description" content="Hadley Ridge intercept log and cipher bench. Eleven transmissions, three of them sealed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b08; --bg2:#0b110c; --grn:#7dff9b; --grn-d:#3f8f5b; --grn-dd:#1e4530;
+  --amb:#ffb347; --red:#ff6b5e; --scan:rgba(0,0,0,.30);
+  --mono:"Share Tech Mono",ui-monospace,"Courier New",monospace;
+  --disp:"VT323","Share Tech Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--grn);
+  font-family:var(--mono);font-size:15px;line-height:1.42;
+  text-shadow:0 0 5px rgba(125,255,155,.42),0 0 14px rgba(125,255,155,.14);
+  overflow:hidden;
+}
+#scanlines{position:fixed;inset:0;z-index:9000;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, var(--scan) 3px, var(--scan) 4px)}
+#vig{position:fixed;inset:0;z-index:9001;pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(125,255,155,.05) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%);
+  animation:flicker 5.5s infinite steps(1)}
+@keyframes flicker{0%,97%{opacity:1}97.5%{opacity:.86}98%{opacity:1}98.6%{opacity:.9}99.2%{opacity:1}}
+a{color:var(--amb);text-decoration:none;border-bottom:1px dotted currentColor}
+a:hover{color:var(--bg);background:var(--amb);text-shadow:none}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--grn);color:var(--bg);text-shadow:none}
+.amb{color:var(--amb)}.red{color:var(--red)}.dim{color:var(--grn-d)}
+@keyframes bl{50%{opacity:0}}
+.blink{animation:bl 1.05s steps(1) infinite}
+
+#rail{position:fixed;top:0;left:0;right:0;height:30px;z-index:500;
+  display:flex;align-items:center;gap:14px;padding:0 10px;
+  border-bottom:1px solid var(--grn-dd);background:linear-gradient(var(--bg2),#070a07);font-size:13px}
+#rail .os{color:var(--grn);letter-spacing:.06em}
+#rail .os b{color:var(--amb);font-weight:normal}
+#rail nav{display:flex;gap:2px;margin-left:auto}
+#rail nav a{border:1px solid transparent;padding:2px 9px;border-bottom:0;color:var(--grn-d);letter-spacing:.08em}
+#rail nav a:hover{color:var(--grn);background:none;border-color:var(--grn-dd)}
+#rail nav a[aria-current="page"]{color:var(--bg);background:var(--grn);text-shadow:none}
+@media(max-width:700px){#rail .sep{display:none}#rail nav a{padding:2px 6px;font-size:12px}}
+
+#page{position:absolute;top:30px;left:0;right:0;bottom:26px;overflow-y:auto;overflow-x:hidden;padding:0 0 34px}
+#page::-webkit-scrollbar{width:10px}
+#page::-webkit-scrollbar-thumb{background:var(--grn-dd)}
+
+/* ---------- band header + waterfall ---------- */
+#band{display:flex;align-items:stretch;gap:0;border-bottom:1px solid var(--grn-dd);background:#070a07}
+#bandinfo{padding:8px 12px;min-width:210px;border-right:1px solid var(--grn-dd)}
+#bandinfo .big{font-family:var(--disp);font-size:34px;line-height:.9;color:var(--amb);text-shadow:0 0 10px rgba(255,179,71,.4)}
+#bandinfo .sub{font-size:12px;color:var(--grn-dd);letter-spacing:.1em}
+#wfwrap{flex:1;position:relative;min-width:0}
+#wf{display:block;width:100%;height:74px}
+#wflabel{position:absolute;left:8px;top:5px;font-size:11.5px;color:var(--grn-dd);letter-spacing:.14em;pointer-events:none}
+#wfmark{position:absolute;right:8px;bottom:5px;font-size:11.5px;color:var(--grn-d);pointer-events:none}
+
+/* ---------- log ---------- */
+section{padding:0}
+h1,h2{font-weight:normal;margin:0}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:9px 12px 6px;border-bottom:1px solid var(--grn-dd)}
+.sechead h1,.sechead h2{font-family:var(--disp);font-size:27px;letter-spacing:.06em;line-height:1}
+.sechead .note{color:var(--grn-dd);font-size:12.5px;letter-spacing:.06em}
+.sechead .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+.grid{display:grid;grid-template-columns:82px minmax(150px,1.4fr) 78px 108px 118px 104px;gap:0;align-items:center}
+#loghead{border-bottom:1px solid var(--grn-dd);background:#090d09;font-size:11.5px;letter-spacing:.12em}
+#loghead button{width:100%;text-align:left;padding:4px 8px;color:var(--grn-dd)}
+#loghead button:hover{color:var(--grn)}
+#loghead button[data-active="1"]{color:var(--amb)}
+#loglist{list-style:none;margin:0;padding:0;max-height:37vh;overflow-y:auto}
+#loglist::-webkit-scrollbar{width:9px}
+#loglist::-webkit-scrollbar-thumb{background:var(--grn-dd)}
+.msg{width:100%;text-align:left;font-size:13px;border:0;border-bottom:1px dotted var(--grn-dd);padding:0;color:inherit}
+.msg>span{padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg:hover{background:rgba(125,255,155,.07)}
+.msg[aria-pressed="true"]{background:var(--grn);color:#061006;text-shadow:none}
+.msg[aria-pressed="true"] .st,.msg[aria-pressed="true"] .sig{color:#061006}
+.st.enc{color:var(--amb)}.st.unread{color:var(--amb)}.st.corrupt{color:var(--red)}
+.st.read,.st.sent{color:var(--grn-d)}
+.st.done{color:var(--grn)}
+.sig{color:var(--grn-d);letter-spacing:-.04em}
+
+/* ---------- bench ---------- */
+#bench{display:grid;grid-template-columns:286px minmax(0,1fr);gap:0;border-top:1px solid var(--grn-d)}
+#ctrl{border-right:1px solid var(--grn-dd);padding:10px 12px 20px;background:#070a07}
+.cgroup{margin:0 0 14px}
+.clab{font-size:11.5px;letter-spacing:.14em;color:var(--grn-dd);border-bottom:1px solid var(--grn-dd);padding-bottom:2px;margin-bottom:7px}
+.tabs{display:flex;gap:0}
+.tabs button{flex:1;border:1px solid var(--grn-dd);padding:3px 6px;color:var(--grn-d);font-size:12.5px;letter-spacing:.06em}
+.tabs button+button{border-left:0}
+.tabs button[aria-selected="true"]{background:var(--grn-d);color:#061006;text-shadow:none;border-color:var(--grn-d)}
+.dial{display:flex;align-items:center;gap:8px}
+.dial .n{font-family:var(--disp);font-size:46px;line-height:.85;color:var(--amb);min-width:2.4ch;text-align:center;text-shadow:0 0 12px rgba(255,179,71,.45)}
+.dial button{border:1px solid var(--grn-dd);width:26px;height:26px;line-height:22px;text-align:center;color:var(--grn-d)}
+.dial button:hover{color:var(--grn);border-color:var(--grn-d)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:none;margin:6px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--grn-dd)}
+input[type=range]::-moz-range-track{height:4px;background:var(--grn-dd)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:18px;margin-top:-7px;background:var(--amb);border:0}
+input[type=range]::-moz-range-thumb{width:11px;height:18px;background:var(--amb);border:0;border-radius:0}
+.keyin{display:flex;align-items:center;gap:6px;border:1px solid var(--grn-dd);padding:2px 8px}
+.keyin:focus-within{border-color:var(--grn)}
+.keyin input{flex:1;min-width:0;background:none;border:0;color:var(--amb);font:inherit;outline:none;letter-spacing:.18em;text-transform:uppercase;text-shadow:inherit;padding:2px 0}
+.keyin input::placeholder{color:var(--grn-dd);letter-spacing:.06em}
+#alphaview{font-size:11px;line-height:1.35;color:var(--grn-dd);margin-top:6px;white-space:pre;overflow-x:auto}
+#alphaview b{color:var(--grn-d);font-weight:normal}
+.abtn{display:block;width:100%;border:1px solid var(--grn-dd);padding:4px 8px;margin-top:6px;color:var(--grn-d);
+  letter-spacing:.08em;font-size:12.5px;text-align:left}
+.abtn:hover{color:var(--grn);border-color:var(--grn-d);background:rgba(125,255,155,.06)}
+.abtn.hot{color:var(--amb);border-color:var(--amb)}
+.abtn.hot:hover{background:var(--amb);color:#100b02;text-shadow:none}
+
+/* score meter */
+#scorewrap{border:1px solid var(--grn-dd);padding:7px 9px}
+#scoretop{display:flex;align-items:baseline;gap:8px}
+#scorenum{font-family:var(--disp);font-size:38px;line-height:.85;color:var(--grn)}
+#scoretag{font-size:11.5px;letter-spacing:.1em;color:var(--grn-dd)}
+#scorebar{height:10px;border:1px solid var(--grn-dd);margin-top:6px;position:relative;overflow:hidden}
+#scorefill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--grn-d);transition:width .12s linear}
+#scoremark{position:absolute;left:70%;top:-2px;bottom:-2px;width:1px;background:var(--amb);opacity:.8}
+#scorewrap.lock{border-color:var(--grn)}
+#scorewrap.lock #scorefill{background:var(--grn)}
+#scorewrap.warm #scorefill{background:var(--amb)}
+
+/* cracker table */
+#crack{margin-top:6px;font-size:12px;max-height:172px;overflow-y:auto;border:1px solid var(--grn-dd);display:none}
+#crack.on{display:block}
+#crack::-webkit-scrollbar{width:8px}
+#crack::-webkit-scrollbar-thumb{background:var(--grn-dd)}
+.crow{display:grid;grid-template-columns:44px 40px 1fr;gap:6px;width:100%;text-align:left;padding:2px 6px;
+  border-bottom:1px dotted var(--grn-dd);color:var(--grn-d);font-size:12px;align-items:center}
+.crow:hover{background:rgba(125,255,155,.09);color:var(--grn)}
+.crow .bar{display:block;height:7px;background:var(--grn-dd)}
+.crow .frag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.crow.best{color:var(--amb)}
+.crow.best .bar{background:var(--amb)}
+
+/* readout */
+#readout{padding:10px 14px 24px;min-width:0}
+#rhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--grn-dd);padding-bottom:6px;margin-bottom:9px}
+#rhead .id{font-family:var(--disp);font-size:30px;line-height:1;color:var(--amb)}
+#rhead .from{color:var(--grn-d);font-size:13px}
+#rhead .badge{margin-left:auto;border:1px solid var(--grn-dd);padding:1px 8px;font-size:11.5px;letter-spacing:.12em;color:var(--grn-dd)}
+#rhead .badge.enc{color:var(--amb);border-color:var(--amb)}
+#rhead .badge.done{color:#061006;background:var(--grn);border-color:var(--grn);text-shadow:none}
+#cfield{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.55;max-width:82ch;min-height:8em;letter-spacing:.02em}
+#cfield .ch{transition:color .18s linear}
+#cfield .ch.flip{color:var(--amb);text-shadow:0 0 9px rgba(255,179,71,.75)}
+#cfield.plain{color:var(--grn)}
+#cfield.cipher{color:var(--grn-d)}
+#hintbox{margin-top:12px;border-left:2px solid var(--amb);padding:2px 0 2px 10px;color:var(--amb);font-size:13px;max-width:74ch;display:none}
+#hintbox.on{display:block}
+#reveal{margin-top:16px;border:1px solid var(--grn);max-width:78ch;display:none}
+#reveal.on{display:block;animation:pop .5s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#reveal h3{margin:0;padding:4px 12px;background:var(--grn);color:#061006;text-shadow:none;font-size:13px;letter-spacing:.14em;font-weight:normal}
+#reveal .rb{padding:11px 14px 14px;font-size:13.5px}
+#reveal .rb p{margin:0 0 9px}
+#reveal .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#reveal .links a{border:1px solid var(--amb);padding:3px 10px;letter-spacing:.08em;font-size:12.5px}
+
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:26px;z-index:500;display:flex;align-items:center;gap:10px;
+  padding:0 8px;border-top:1px solid var(--grn-dd);background:linear-gradient(#070a07,var(--bg2));font-size:12.5px;overflow:hidden}
+#taskbar .k{color:var(--grn-dd)}
+#tele{margin-left:auto;display:flex;gap:14px;color:var(--grn-d);white-space:nowrap}
+#tele b{font-weight:normal;color:var(--grn)}
+@media(max-width:820px){#tele .opt{display:none}}
+
+@media(max-width:1000px){
+  #bench{grid-template-columns:1fr}
+  #ctrl{border-right:0;border-bottom:1px solid var(--grn-dd)}
+}
+@media(max-width:760px){
+  .grid{grid-template-columns:74px minmax(90px,1fr) 96px 92px}
+  .c-band,.c-recv{display:none}
+  #bandinfo{min-width:150px}
+  #bandinfo .big{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  #vig{animation:none}.blink{animation:none}
+  #reveal.on{animation:none}
+  #cfield .ch{transition:none}
+  *{transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div id="scanlines" aria-hidden="true"></div>
+<div id="vig" aria-hidden="true"></div>
+
+<header id="rail">
+  <span class="os">TERMINA<b>//</b>OS v3.4</span>
+  <span class="sep dim">│</span>
+  <span class="dim sep">COMMS &#183; P. REYES &#183; ANTENNA MAST 2</span>
+  <nav aria-label="Main">
+    <a href="index.html">DESKTOP</a>
+    <a href="files.html">FILES</a>
+    <a href="comms.html" aria-current="page">COMMS</a>
+    <a href="core.html">CORE</a>
+  </nav>
+</header>
+
+<main id="page">
+
+  <div id="band">
+    <div id="bandinfo">
+      <div class="big" id="b-freq">118.20</div>
+      <div class="sub">MHz &#183; ANTENNA MAST 2</div>
+      <div class="sub" style="margin-top:6px;color:var(--grn-d)">NOISE FLOOR &#8722;114 dBm</div>
+      <div class="sub" id="b-state" style="color:var(--grn-d)">LISTENING</div>
+    </div>
+    <div id="wfwrap">
+      <canvas id="wf" width="900" height="74" aria-hidden="true"></canvas>
+      <span id="wflabel">SPECTRUM 40.0 — 125.0 MHz</span>
+      <span id="wfmark">41.8 MHz &#183; UNLICENSED CARRIER PRESENT</span>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-log">
+    <div class="sechead">
+      <h1 id="h-log">INTERCEPT LOG</h1>
+      <span class="note">CYCLE 41 &#183; 06—13 NOV 2091 &#183; 11 FRAMES HELD</span>
+      <span class="note right" id="logstat">3 SEALED &#183; 1 UNREAD &#183; 1 CORRUPT</span>
+    </div>
+    <div id="loghead" class="grid">
+      <button data-sort="id" data-active="1">TX-ID</button>
+      <button data-sort="origin">ORIGIN</button>
+      <button data-sort="band" class="c-band">BAND</button>
+      <button data-sort="recv" class="c-recv">RECEIVED</button>
+      <button data-sort="sig">SIGNAL</button>
+      <button data-sort="state">STATE</button>
+    </div>
+    <ul id="loglist" aria-label="Intercepted transmissions"></ul>
+  </section>
+
+  <section id="bench" aria-labelledby="h-bench">
+    <div id="ctrl">
+      <h2 id="h-bench" style="font-family:var(--disp);font-size:24px;letter-spacing:.06em;margin:0 0 10px">DECODER BENCH</h2>
+
+      <div class="cgroup">
+        <div class="clab">CIPHER MODEL</div>
+        <div class="tabs" role="tablist" aria-label="Cipher model">
+          <button id="tab-rot" role="tab" aria-selected="true" aria-controls="pane-rot">ROT-N</button>
+          <button id="tab-key" role="tab" aria-selected="false" aria-controls="pane-key">KEYED SUB</button>
+        </div>
+      </div>
+
+      <div class="cgroup" id="pane-rot" role="tabpanel" aria-labelledby="tab-rot">
+        <div class="clab">ROTATION DIAL — N</div>
+        <div class="dial">
+          <button id="n-dn" aria-label="Decrease rotation">&#8722;</button>
+          <span class="n" id="n-val">0</span>
+          <button id="n-up" aria-label="Increase rotation">+</button>
+          <span class="dim" style="font-size:12px;line-height:1.2">shift every letter<br>back by N places</span>
+        </div>
+        <input type="range" id="n-range" min="0" max="25" value="0" aria-label="ROT-N rotation value">
+        <button class="abtn hot" id="b-crack">AUTO-CRACK &#183; TRY ALL 26 ROTATIONS</button>
+        <div id="crack"></div>
+      </div>
+
+      <div class="cgroup" id="pane-key" role="tabpanel" aria-labelledby="tab-key" hidden>
+        <div class="clab">KEYWORD</div>
+        <div class="keyin"><span class="dim">&gt;</span>
+          <input id="k-word" maxlength="14" placeholder="keyword" autocomplete="off" spellcheck="false" aria-label="Substitution keyword">
+        </div>
+        <div id="alphaview"></div>
+      </div>
+
+      <div class="cgroup">
+        <div class="clab">READABILITY</div>
+        <div id="scorewrap">
+          <div id="scoretop"><span id="scorenum">0</span><span id="scoretag">NO SIGNAL</span></div>
+          <div id="scorebar"><div id="scorefill"></div><div id="scoremark" title="lock threshold"></div></div>
+        </div>
+        <button class="abtn" id="b-hint">HINT &#183; ASK REYES</button>
+        <button class="abtn" id="b-reset">RESET FIELD</button>
+      </div>
+    </div>
+
+    <div id="readout">
+      <div id="rhead">
+        <span class="id" id="r-id">—</span>
+        <span class="from" id="r-from">select a frame from the log above</span>
+        <span class="badge" id="r-badge">IDLE</span>
+      </div>
+      <div id="cfield" class="plain">The bench is empty.
+
+Reyes keeps every frame the mast hears, licensed or not, and TERMINA holds
+them until somebody makes them mean something. Three of the eleven will not
+read as text. One of those three is the reason this station is quiet.
+
+Pick a frame. Then pick a cipher and turn the dial.</div>
+      <div id="hintbox"></div>
+      <div id="reveal"><h3 id="rev-h">■ TRANSMISSION RECOVERED</h3><div class="rb" id="rev-b"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer id="taskbar">
+  <span class="k">DIAL</span> <span class="dim">←/→ on the slider</span>
+  <div id="tele">
+    <span class="opt">MAST 2 <b>TRACKING</b></span>
+    <span class="opt">SEALED <b id="t-sealed">3</b></span>
+    <span>DECODED <b id="t-done">0</b></span>
+    <span><b id="t-clock">--:--:--</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ALPHA='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/* =========================================================
+   1. CIPHER PRIMITIVES  (rot() is byte-identical to index.html)
+   ========================================================= */
+function rot(s,n){
+  return s.replace(/[A-Za-z]/g,function(ch){
+    var base = ch<='Z' ? 65 : 97;
+    return String.fromCharCode((ch.charCodeAt(0)-base+(n%26)+26)%26+base);
+  });
+}
+function keyedAlphabet(word){
+  var w=String(word||'').toUpperCase().replace(/[^A-Z]/g,''), seen={}, out='';
+  for(var i=0;i<w.length;i++){ if(!seen[w[i]]){ seen[w[i]]=1; out+=w[i]; } }
+  for(var j=0;j<26;j++){ var c=ALPHA[j]; if(!seen[c]) out+=c; }
+  return out;
+}
+function keyEncodeChar(ch,ka){
+  var up=ch.toUpperCase(), i=ALPHA.indexOf(up);
+  if(i<0) return ch;
+  var o=ka[i];
+  return ch===up ? o : o.toLowerCase();
+}
+function keyDecodeChar(ch,ka){
+  var up=ch.toUpperCase(), i=ka.indexOf(up);
+  if(i<0) return ch;
+  var o=ALPHA[i];
+  return ch===up ? o : o.toLowerCase();
+}
+function keyEncode(s,ka){ return s.replace(/[A-Za-z]/g,function(c){ return keyEncodeChar(c,ka); }); }
+
+/* readability heuristic — English letter statistics */
+var BIG={TH:2,HE:2,IN:1.6,ER:1.4,AN:1.4,RE:1.2,ND:1.2,ON:1.2,EN:1.1,AT:1.1,
+         OU:1,ED:1,HA:1,TO:1,OR:1,IT:1,IS:1,ST:1,NG:1,OF:1,SE:.9,LE:.9,VE:.9,ES:.9};
+var COMMON=('THE AND NOT ARE FOR WITH THIS THAT FROM HAVE WILL YOU OUR ALL ONE WAS '+
+            'ON IN IT IS OF TO AT DO A I BE NO SO AN AS BY OR IF ME MY WE HE THEY THEM '+
+            'HERE THERE WHAT WHEN WHO NINE FOUR SEVEN CORE ICE STATION').split(' ');
+var COMMONSET={};
+COMMON.forEach(function(w){ COMMONSET[w]=1; });
+function readability(t){
+  var s=String(t).toUpperCase();
+  var letters=s.replace(/[^A-Z]/g,'');
+  if(letters.length<8) return 0;
+  var bs=0;
+  for(var i=0;i<letters.length-1;i++){ bs += BIG[letters.substr(i,2)]||0; }
+  var bigNorm=bs/letters.length;
+  var words=s.split(/[^A-Z]+/).filter(Boolean);
+  var hit=0;
+  words.forEach(function(w){ if(COMMONSET[w]) hit++; });
+  var wordRatio=words.length?hit/words.length:0;
+  var v=(letters.match(/[AEIOU]/g)||[]).length/letters.length;
+  var vScore=1-Math.min(1,Math.abs(v-0.385)/0.25);
+  var sc=100*(0.34*Math.min(1,bigNorm/0.32)+0.42*Math.min(1,wordRatio/0.52)+0.24*vScore);
+  return Math.max(0,Math.min(99,Math.round(sc)));
+}
+
+/* =========================================================
+   2. THE INTERCEPT LOG
+   ========================================================= */
+var KEYED_PLAIN=
+'HADLEY. THIS IS THE SAME HAND THAT SENT YOU FOUR FOUR SEVEN ONE.\n'+
+'I AM AT VOSS RIDGE AND THERE ARE NINE OF US IN THE GENERATOR HUT\n'+
+'WITH THE DOOR BARRED.\n\n'+
+'THE FLIGHT CAME HERE FIRST. THEY DID NOT BRING FUEL. THEY BROUGHT A\n'+
+'CUTTING RIG, A COLD BOX, AND FOUR PEOPLE WHO NEVER TOOK THEIR MASKS\n'+
+'OFF. WHEN THEY HAVE WHAT THEY WANT, THE STATION GOES ON THE BOARD AS\n'+
+'A FIRE.\n\n'+
+'PUT YOUR CORE SECTION SOMEWHERE THAT IS NOT ON A PLAN. THE KEYWORD IS\n'+
+'THE THING ITSELF. — HALVORSEN';
+
+var MSGS=[
+{id:'tx-4462',origin:'MERIDIAN CONTROL',band:'118.20',recv:'06 NOV 09:14',sig:92,state:'READ',
+ from:'MERIDIAN CONTROL — OPS  →  HADLEY RIDGE STN',
+ plain:'FROM: MERIDIAN CONTROL — OPS\nTO:   HADLEY RIDGE STN\n06 NOV 09:14\n\nWEATHER WINDOW 06—08 NOV: KATABATIC 40—55 KT OFF THE ICE DOME, GUSTING\n70 AT THE RIDGE. NO FLIGHT MOVEMENT. HOLD ALL SURFACE PARTIES INSIDE\nTHE FLAG LINE.\n\nPILE-3 QUARTERLY RETURN IS NINE DAYS OVERDUE. SEND IT.'},
+
+{id:'tx-4465',origin:'VOSS RIDGE STN',band:'118.20',recv:'07 NOV 20:31',sig:61,state:'READ',
+ from:'VOSS RIDGE STN — HALVORSEN  →  REYES',
+ plain:'FROM: VOSS RIDGE STN — HALVORSEN\nTO:   HADLEY RIDGE STN — REYES\n07 NOV 20:31\n\nPilar — our drill is at 1,790 m and the ice is beautiful, boring, and\nexactly as old as it ought to be. Bjarne has a bet on with the whole\nhut that we hit bedrock before you do.\n\nTell Anders the winch bearing he sent us is the wrong bore by 2 mm and\nhe owes us a bottle of something.\n\nNothing else out here but weather. — T.H.'},
+
+{id:'tx-4468',origin:'MERIDIAN CONTROL',band:'118.20',recv:'09 NOV 11:02',sig:94,state:'READ',
+ from:'MERIDIAN CONTROL — SCIENCE LIAISON  →  VANDENBERG',
+ plain:'FROM: MERIDIAN CONTROL — SCIENCE LIAISON\nTO:   HADLEY RIDGE STN — VANDENBERG\n09 NOV 11:02\n\nRE YOUR 0600 QUERY, BOREHOLE 7, 1,840 M SECTION.\n\nCLASSIFY THE INCLUSION AS MINERAL. LOG IT AS MINERAL. THERE IS NO\nADDITIONAL PROCEDURE BECAUSE THERE IS NO ADDITIONAL FINDING.\n\nDO NOT RAISE THIS ON THE OPEN CHANNEL AGAIN.'},
+
+{id:'tx-4469',origin:'HADLEY RIDGE (OUT)',band:'118.20',recv:'09 NOV 12:40',sig:100,state:'SENT',
+ from:'VANDENBERG  →  MERIDIAN CONTROL — SCIENCE LIAISON',
+ plain:'FROM: HADLEY RIDGE STN — VANDENBERG\nTO:   MERIDIAN CONTROL — SCIENCE LIAISON\n09 NOV 12:40\n\nIT IS 62 MM ACROSS. IT IS WELDED. THE ICE ABOVE IT HAS NEVER BEEN\nBROKEN AND IT COUNTS OUT AT 41,200 YEARS.\n\nI HAVE PHOTOGRAPHS AND AN XRF TRACE. I AM NOT LOGGING IT AS A MINERAL.\n\nADVISE.'},
+
+{id:'tx-4470',origin:'VOSS RIDGE STN',band:'118.20',recv:'09 NOV 18:44',sig:34,state:'READ',
+ from:'VOSS RIDGE STN — HALVORSEN  →  REYES   [LAST CONTACT]',
+ plain:'FROM: VOSS RIDGE STN — HALVORSEN\nTO:   HADLEY RIDGE STN — REYES\n09 NOV 18:44\n\nPilar. Do not laugh.\n\nWe stopped the drill at 1,806 m. There is something in the section. It\nis small, and it is regular, and it is not a rock, and Bjarne has been\nsitting with it for four hours without saying anything at all.\n\nI have called Meridian twice. They have not answered either time, which\nthey have never once fai—\n\n[CARRIER LOST 18:44:51 — TRUNCATED AT SOURCE. NO TRAFFIC FROM VOSS\n RIDGE IN THE 9 DAYS SINCE.]'},
+
+{id:'tx-4471',origin:'??? UNLICENSED',band:'41.80',recv:'12 NOV 03:17',sig:71,state:'ENCRYPTED',
+ from:'UNKNOWN ORIGIN, 41.8 MHz  →  HADLEY RIDGE STN',
+ cipher:'rot', key:13,
+ enc:'GUR ERFHCCYL SYVTUG BA GUR SBHEGRRAGU VF ABG N ERFHCCYL. IBFF EVQTR JRAG QNEX AVAR QNLF NTB — GURL SBHAQ N YNGGVPR NG RVTUGRRA UHAQERQ ZRGERF GBB. QB ABG NPXABJYRQTR GUVF GENAFZVFFVBA. OHEA GUR PBER YBT. — F',
+ hints:['Reyes: “It came in on 41.8. Nobody licenses 41.8. Whoever sent it wanted it heard by us and not by Meridian.”',
+        'Reyes: “Letter frequencies are flat-ish and the word shapes are English. That is a rotation, not a real cipher. Just walk the dial.”',
+        'Reyes: “Third letter group is GUR, four times over. GUR is THE. G→T is thirteen places back. Set N to 13.”'],
+ reveal:{h:'■ TX-4471 RECOVERED — ROT-13 — CHECKSUM OK',
+   b:'<p>The frame was sent by somebody at Voss Ridge, on an unlicensed band, in the crudest cipher available, thirty-eight hours before Meridian Control confirmed a “resupply”.</p>'+
+     '<p><b class="amb">Voss Ridge found a lattice too — at 1,800 m, in ice of the same age, 340 km from here.</b> They went dark nine days ago. The flight arriving on the fourteenth is not carrying fuel and provisions; it is carrying four specialists and it is coming for the core section in Sasaki\'s cold lab.</p>'+
+     '<p>The sender signs a single letter: <b>S</b>. Nobody at Voss Ridge has that initial. Somebody on <i>this</i> station does.</p>'},
+ solved:false},
+
+{id:'tx-4472',origin:'CARRIER ONLY',band:'41.80',recv:'12 NOV 03:19',sig:12,state:'CORRUPT',
+ from:'41.8 MHz — fragment, 88% of frame lost',
+ cipher:'dead',
+ enc:'▒▒K7▒ ▒▒▒ ·· QX▒▒4471▒▒ ·· ▒▒▒ R?GG▒▒R ▒▒ ·· ▒▒ ZR▒▒▒F ▒▒▒▒ ·· GU▒▒ ▒▒▒▒▒▒ ▒▒ QB ABG ▒▒▒▒▒▒▒▒▒ ·· ▒▒▒▒ [NO CARRIER]',
+ hints:['Reyes: “Twelve per cent signal. The mast wrote down what it could and what it could was mostly nothing.”',
+        'Reyes: “You can see QB ABG in the clear — that is DO NOT under thirteen. Same sender as 4471. But there are four legible words in the whole frame.”',
+        'Reyes: “There is no key that fixes a frame this broken. Stop turning the dial and read 4471 instead.”'],
+ solved:false},
+
+{id:'tx-4473',origin:'??? UNLICENSED',band:'41.80',recv:'12 NOV 04:02',sig:55,state:'ENCRYPTED',
+ from:'UNKNOWN ORIGIN, 41.8 MHz  →  HADLEY RIDGE STN',
+ cipher:'key', keyword:'LATTICE',
+ plainSrc:KEYED_PLAIN,
+ hints:['Reyes: “This one is not a rotation. I ran all twenty-six — the best of them scores worse than the raw frame. The letters have been substituted, not shifted.”',
+        'Reyes: “A keyed alphabet: write the keyword first, then the letters you have not used yet, and map A-to-Z onto that. Short keyword. English word.”',
+        'Reyes: “The last line tells you: THE KEYWORD IS THE THING ITSELF. Seven letters. It is what Sasaki pulled out of borehole 7.”'],
+ reveal:{h:'■ TX-4473 RECOVERED — KEYED SUBSTITUTION — KEY “LATTICE”',
+   b:'<p>Halvorsen was alive at 04:02 on the twelfth, barricaded in the Voss Ridge generator hut with eight other people, watching the flight that is due here on the fourteenth.</p>'+
+     '<p><b class="amb">It went to Voss Ridge first.</b> Cutting rig. Cold box. Four people who kept their masks on. Whatever Voss Ridge is written down as after this, it will not be written down as this.</p>'+
+     '<p>Read <a href="files.html">/station/maint/borehole-7.txt</a> again, then put the pile back on its feet in <a href="core.html">CORE</a> — the containment field is the only thing standing between this station and a very tidy accident report.</p>'},
+ solved:false},
+
+{id:'tx-4476',origin:'INTERNAL — BRANDT',band:'—',recv:'12 NOV 21:10',sig:100,state:'READ',
+ from:'K. BRANDT, MEDICAL  →  STN CHIEF (eyes only)',
+ plain:'INTERNAL — MEDICAL — K. BRANDT\nTO: STN CHIEF, EYES ONLY\n12 NOV 21:10\n\nI walked the hoist house with Moses at 14:00. The door was barred from\nthe inside. There is nobody in the hoist house.\n\nThe hoist ran down to 1,840 m at 22:16 on the 11th and came back up\nempty at 22:41. Anders\' parka is on the hook. His boots are not.\n\nI am not writing a conclusion. I am writing what is there. — K.B.'},
+
+{id:'tx-4478',origin:'MERIDIAN CONTROL',band:'118.20',recv:'13 NOV 07:55',sig:96,state:'UNREAD',
+ from:'MERIDIAN CONTROL — LOGISTICS  →  HADLEY RIDGE STN',
+ plain:'FROM: MERIDIAN CONTROL — LOGISTICS\nTO:   HADLEY RIDGE STN\n13 NOV 07:55\n\nRESUPPLY FLIGHT NL-2214 CONFIRMED FOR 14 NOV, WINDOW 06:00—08:00 LOCAL.\nMANIFEST: FUEL 4200L, PROVISIONS 11 CRATES, MEDICAL 2 CRATES,\nPERSONNEL 4 (SPECIALIST).\n\nCLEAR THE PAD. NO CREW ON THE APRON DURING APPROACH.\n\nQUERY FROM YOUR STATION RE: BOREHOLE 7 CORE SECTION IS ANSWERED IN\nTX-4471 ON THE SECURE CHANNEL. DO NOT DISCUSS ON OPEN VOICE.'},
+
+{id:'arc-0001',origin:'LOCAL ARCHIVE',band:'—',recv:'13 NOV 01:14',sig:100,state:'ENCRYPTED',
+ from:'/crew/vandenberg/sealed.enc  —  pulled from TFS-2',
+ cipher:'rot', key:11,
+ enc:'ESTD TD XJ ZHY LNNZFYE LYO YZE ESP DELETZY WZR. TQ TE HLD YZE, T HZFWO SLGP DLTO DZ. XPCTOTLY UFDE HZFWO YZE OTDNFDD MZCPSZWP DPGPY ZY LYJ NSLYYPW, LYO YZH ESPJ LCP DPYOTYR QZFC DAPNTLWTDED ZY L QFPW QWTRSE. T SLGP AFE ESP NZCP DPNETZY TY ESP NZWO WLM DLQP LYO T SLGP RTGPY DLDLVT ESP NZXMTYLETZY. TQ T LX YZE SPCP ZY ESP QTQEPPYES, ZAPY TE. — T.G.',
+ hints:['This is the chief\'s own file, not a transmission. She rotated it by hand at 01:14 and then went to bed.',
+        'The signature decodes to two initials with a full stop between them. Try rotations until — T.G. becomes — I.V.',
+        'T is the ninth letter after I. Eleven places back turns T into I and G into V. Set N to 11.'],
+ reveal:{h:'■ ARC-0001 RECOVERED — ROT-11 — I. VANDENBERG',
+   b:'<p>The station chief wrote a private account and rotated it eleven places so that a search of the volume would not turn it up as text.</p>'+
+     '<p><b class="amb">The core section is in the cold lab safe and Sasaki has the combination.</b> Vandenberg expected not to be here on the fifteenth, and left instructions for that case, thirteen hours before the resupply confirmation arrived.</p>'+
+     '<p>She wrote it before she had read TX-4471.</p>'},
+ solved:false}
+];
+
+/* build ciphertext for the keyed frame from its plaintext — guarantees the
+   frame and the key can never drift apart */
+MSGS.forEach(function(m){
+  if(m.cipher==='key'){ m.enc=keyEncode(m.plainSrc, keyedAlphabet(m.keyword)); }
+});
+
+/* =========================================================
+   3. LOG RENDERING + SORT
+   ========================================================= */
+var listEl=document.getElementById('loglist');
+var sortKey='id', sortDir=1, current=null;
+
+function sigBar(v){
+  var n=Math.round(v/10), s='';
+  for(var i=0;i<10;i++) s += i<n ? '█' : '░';
+  return s;
+}
+function stateOf(m){
+  if(m.solved) return 'DECODED';
+  return m.state;
+}
+function stateClass(m){
+  var s=stateOf(m);
+  if(s==='DECODED') return 'done';
+  if(s==='ENCRYPTED') return 'enc';
+  if(s==='UNREAD') return 'unread';
+  if(s==='CORRUPT') return 'corrupt';
+  if(s==='SENT') return 'sent';
+  return 'read';
+}
+function renderLog(){
+  var arr=MSGS.slice();
+  arr.sort(function(a,b){
+    var av,bv;
+    if(sortKey==='sig'){ av=a.sig; bv=b.sig; }
+    else if(sortKey==='state'){ av=stateOf(a); bv=stateOf(b); }
+    else av=a[sortKey], bv=b[sortKey];
+    if(av<bv) return -1*sortDir;
+    if(av>bv) return 1*sortDir;
+    return 0;
+  });
+  listEl.innerHTML='';
+  arr.forEach(function(m){
+    var li=document.createElement('li');
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='msg grid';
+    b.setAttribute('aria-pressed', String(current===m));
+    b.setAttribute('aria-label','Transmission '+m.id+' from '+m.origin+', '+stateOf(m));
+    b.innerHTML='<span>'+m.id+'</span>'+
+      '<span>'+m.origin+'</span>'+
+      '<span class="c-band dim">'+m.band+'</span>'+
+      '<span class="c-recv dim">'+m.recv+'</span>'+
+      '<span class="sig">'+sigBar(m.sig)+'</span>'+
+      '<span class="st '+stateClass(m)+'">'+stateOf(m)+'</span>';
+    b.addEventListener('click',function(){ select(m); });
+    li.appendChild(b);
+    listEl.appendChild(li);
+  });
+  var sealed=MSGS.filter(function(m){ return (m.cipher==='rot'||m.cipher==='key') && !m.solved; }).length;
+  var done=MSGS.filter(function(m){ return m.solved; }).length;
+  document.getElementById('t-sealed').textContent=String(sealed);
+  document.getElementById('t-done').textContent=String(done);
+  document.getElementById('logstat').textContent=sealed+' SEALED · 1 UNREAD · 1 CORRUPT';
+}
+document.querySelectorAll('#loghead button').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var k=btn.dataset.sort;
+    if(sortKey===k) sortDir=-sortDir; else { sortKey=k; sortDir=1; }
+    document.querySelectorAll('#loghead button').forEach(function(b){
+      b.removeAttribute('data-active');
+      b.textContent=b.textContent.replace(/[ ▲▼]+$/,'');
+    });
+    btn.setAttribute('data-active','1');
+    btn.textContent=btn.textContent+(sortDir>0?' ▲':' ▼');
+    renderLog();
+  });
+});
+
+/* =========================================================
+   4. THE FIELD — per-character transform
+   ========================================================= */
+var cfield=document.getElementById('cfield');
+var srcChars=[], spans=[], curChars=[], animTok=0;
+
+function mountField(text,cls){
+  animTok++;
+  cfield.className=cls;
+  cfield.textContent='';
+  srcChars=String(text).split('');
+  curChars=srcChars.slice();
+  spans=[];
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<srcChars.length;i++){
+    var s=document.createElement('span');
+    s.className='ch';
+    s.textContent=srcChars[i];
+    frag.appendChild(s);
+    spans.push(s);
+  }
+  cfield.appendChild(frag);
+}
+function setScore(v,locked){
+  var w=document.getElementById('scorewrap');
+  document.getElementById('scorenum').textContent=String(v);
+  document.getElementById('scorefill').style.width=v+'%';
+  var tag = v>=70 ? 'ENGLISH — LOCK' : (v>=45 ? 'SOMETHING THERE' : (v>=22 ? 'NOISE' : 'NO SIGNAL'));
+  document.getElementById('scoretag').textContent=locked?'KEY ACCEPTED':tag;
+  w.classList.toggle('lock', !!locked || v>=70);
+  w.classList.toggle('warm', !locked && v>=45 && v<70);
+}
+/* transform every character in place, left to right */
+function transform(fn, onDone){
+  var tok=++animTok, i=0, flipped=[];
+  var speed = reduce ? srcChars.length : Math.max(3,Math.ceil(srcChars.length/60));
+  function scoreNow(){ setScore(readability(curChars.join('')), false); }
+  (function step(){
+    if(tok!==animTok) return;
+    var end=Math.min(srcChars.length, i+speed);
+    for(; i<end; i++){
+      var c=fn(srcChars[i]);
+      curChars[i]=c;
+      spans[i].textContent=c;
+      if(c!==srcChars[i]){ spans[i].classList.add('flip'); flipped.push(i); }
+    }
+    while(flipped.length>speed*4){ spans[flipped.shift()].classList.remove('flip'); }
+    scoreNow();
+    if(i<srcChars.length){ setTimeout(step, reduce?0:16); }
+    else {
+      setTimeout(function(){
+        if(tok!==animTok) return;
+        flipped.forEach(function(k){ spans[k].classList.remove('flip'); });
+      }, reduce?0:260);
+      if(onDone) onDone(curChars.join(''));
+    }
+  })();
+}
+
+/* =========================================================
+   5. CONTROLS
+   ========================================================= */
+var mode='rot', nVal=0, hintIdx=-1;
+var nRange=document.getElementById('n-range'), nOut=document.getElementById('n-val');
+var kWord=document.getElementById('k-word'), alphaView=document.getElementById('alphaview');
+var revealEl=document.getElementById('reveal'), hintBox=document.getElementById('hintbox');
+var crackBox=document.getElementById('crack');
+
+function setMode(m){
+  mode=m;
+  document.getElementById('tab-rot').setAttribute('aria-selected',String(m==='rot'));
+  document.getElementById('tab-key').setAttribute('aria-selected',String(m==='key'));
+  document.getElementById('pane-rot').hidden = m!=='rot';
+  document.getElementById('pane-key').hidden = m!=='key';
+  apply();
+}
+document.getElementById('tab-rot').addEventListener('click',function(){ setMode('rot'); });
+document.getElementById('tab-key').addEventListener('click',function(){ setMode('key'); });
+
+function drawAlpha(){
+  var ka=keyedAlphabet(kWord.value);
+  alphaView.innerHTML='plain   <b>'+ALPHA+'</b>\ncipher  <b>'+ka+'</b>';
+}
+function setNSilent(v){
+  nVal=((v%26)+26)%26;
+  nRange.value=String(nVal);
+  nOut.textContent=String(nVal);
+}
+function setN(v){ setNSilent(v); apply(); }
+nRange.addEventListener('input',function(){ setN(parseInt(nRange.value,10)||0); });
+document.getElementById('n-up').addEventListener('click',function(){ setN(nVal+1); });
+document.getElementById('n-dn').addEventListener('click',function(){ setN(nVal-1); });
+kWord.addEventListener('input',function(){ drawAlpha(); apply(); });
+
+function isCipher(m){ return m && (m.cipher==='rot'||m.cipher==='key'||m.cipher==='dead'); }
+
+function apply(){
+  var m=current;
+  if(!m || !isCipher(m)) return;
+  var fn;
+  if(mode==='rot'){
+    var n=nVal;
+    fn=function(ch){ return /[A-Za-z]/.test(ch) ? rot(ch,-n) : ch; };
+  }else{
+    var ka=keyedAlphabet(kWord.value);
+    fn=function(ch){ return keyDecodeChar(ch,ka); };
+  }
+  transform(fn, function(result){
+    var correct=false;
+    if(m.cipher==='rot' && mode==='rot' && nVal===m.key) correct=true;
+    if(m.cipher==='key' && mode==='key' &&
+       keyedAlphabet(kWord.value)===keyedAlphabet(m.keyword) &&
+       kWord.value.replace(/[^A-Za-z]/g,'').length>=3) correct=true;
+    var sc=readability(result);
+    setScore(sc, correct);
+    if(correct && !m.solved){ unlock(m); }
+    else if(correct){ showReveal(m); }
+  });
+}
+function unlock(m){
+  m.solved=true;
+  renderLog();
+  showReveal(m);
+  cfield.classList.remove('cipher');
+  cfield.classList.add('plain');
+  document.getElementById('r-badge').textContent='DECODED';
+  document.getElementById('r-badge').className='badge done';
+  document.getElementById('b-state').textContent='FRAME RECOVERED';
+}
+function showReveal(m){
+  if(!m.reveal) return;
+  document.getElementById('rev-h').textContent=m.reveal.h;
+  document.getElementById('rev-b').innerHTML=m.reveal.b;
+  revealEl.classList.add('on');
+}
+
+document.getElementById('b-hint').addEventListener('click',function(){
+  var m=current;
+  if(!m || !m.hints){
+    hintBox.className='on';
+    hintBox.textContent='Reyes: “That frame came in as text. There is nothing to crack. Try one of the three the mast could not read.”';
+    return;
+  }
+  hintIdx=Math.min(m.hints.length-1, hintIdx+1);
+  hintBox.className='on';
+  hintBox.textContent='HINT '+(hintIdx+1)+'/'+m.hints.length+' — '+m.hints[hintIdx];
+});
+document.getElementById('b-reset').addEventListener('click',function(){
+  if(!current) return;
+  hintBox.className=''; hintIdx=-1;
+  crackBox.className='';
+  crackBox.innerHTML='';
+  if(isCipher(current)){
+    mountField(current.enc,'cipher');
+    setNSilent(0); kWord.value=''; drawAlpha();
+    setScore(readability(current.enc),false);
+  }
+});
+
+/* auto-crack: score all 26 rotations, rank them */
+document.getElementById('b-crack').addEventListener('click',function(){
+  var m=current;
+  if(!m || !isCipher(m)){
+    crackBox.className='on';
+    crackBox.innerHTML='<div class="crow"><span>—</span><span></span><span class="frag">no sealed frame selected</span></div>';
+    return;
+  }
+  var rows=[];
+  for(var n=0;n<26;n++){
+    var t=rot(m.enc,-n);
+    rows.push({n:n,s:readability(t),frag:t.replace(/\s+/g,' ').slice(0,60)});
+  }
+  rows.sort(function(a,b){ return b.s-a.s; });
+  var best=rows[0];
+  var html='<div class="crow" style="border-bottom:1px solid var(--grn-dd);color:var(--grn-dd)">'+
+           '<span>ROT-N</span><span>SCR</span><span class="frag">FIRST 60 CHARACTERS</span></div>';
+  rows.forEach(function(r,i){
+    html+='<button type="button" class="crow'+(i===0&&r.s>=70?' best':'')+'" data-n="'+r.n+'">'+
+          '<span>ROT-'+r.n+'</span>'+
+          '<span><i class="bar" style="width:'+Math.max(2,r.s)+'%"></i>'+r.s+'</span>'+
+          '<span class="frag">'+r.frag.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></button>';
+  });
+  crackBox.className='on';
+  crackBox.innerHTML=html;
+  crackBox.querySelectorAll('button.crow').forEach(function(b){
+    b.addEventListener('click',function(){ setMode('rot'); setN(parseInt(b.dataset.n,10)); });
+  });
+  hintBox.className='on';
+  if(best.s>=70) hintBox.textContent='AUTO-CRACK: ROT-'+best.n+' scores '+best.s+'/99 and reads as English. Applying it will unseal the frame.';
+  else if(m.cipher==='key') hintBox.textContent='AUTO-CRACK: 26 rotations exhausted. Best is ROT-'+best.n+' at '+best.s+'/99 — that is noise. This frame is not rotated, it is substituted. Switch the bench to KEYED SUB.';
+  else hintBox.textContent='AUTO-CRACK: 26 rotations exhausted. Best is ROT-'+best.n+' at '+best.s+'/99. There is not enough frame left to read.';
+});
+
+/* =========================================================
+   6. SELECTION
+   ========================================================= */
+function select(m){
+  current=m;
+  hintIdx=-1; hintBox.className='';
+  crackBox.className=''; crackBox.innerHTML='';
+  revealEl.classList.remove('on');
+  document.getElementById('r-id').textContent=m.id.toUpperCase();
+  document.getElementById('r-from').textContent=m.from;
+  document.getElementById('b-freq').textContent=m.band==='—'?'——.——':m.band;
+  document.getElementById('b-state').textContent=(m.band==='41.80')?'UNLICENSED CARRIER':'LISTENING';
+  var badge=document.getElementById('r-badge');
+  if(m.solved){ badge.textContent='DECODED'; badge.className='badge done'; }
+  else if(isCipher(m)){ badge.textContent=m.cipher==='dead'?'CORRUPT':'SEALED'; badge.className='badge enc'; }
+  else { badge.textContent=m.state; badge.className='badge'; }
+
+  if(isCipher(m)){
+    mountField(m.enc,'cipher');
+    setNSilent(0); kWord.value=''; drawAlpha();
+    setScore(readability(m.enc),false);
+    if(m.solved && m.cipher==='rot'){ setMode('rot'); setN(m.key); }
+    if(m.solved && m.cipher==='key'){ kWord.value=m.keyword; drawAlpha(); setMode('key'); }
+  }else{
+    mountField(m.plain,'plain');
+    setScore(readability(m.plain),false);
+  }
+  renderLog();
+  document.getElementById('readout').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+}
+
+/* =========================================================
+   7. SPECTRUM WATERFALL
+   ========================================================= */
+var wf=document.getElementById('wf'), wctx=wf.getContext('2d');
+var COLS=120, hist=[];
+for(var q=0;q<COLS;q++) hist.push(null);
+function sampleColumn(){
+  var col=new Array(48);
+  for(var i=0;i<48;i++){
+    var base=0.10+Math.random()*0.14;
+    if(i===9||i===10) base+= (current&&current.band==='41.80'?0.72:0.36)*(0.65+Math.random()*0.35); /* 41.8 MHz */
+    if(i===33) base+=0.52*(0.7+Math.random()*0.3);   /* 118.2 MHz meridian */
+    if(i===34) base+=0.24*Math.random();
+    col[i]=Math.min(1,base);
+  }
+  return col;
+}
+function drawWF(){
+  var w=wf.width, h=wf.height;
+  wctx.fillStyle='#070a07';
+  wctx.fillRect(0,0,w,h);
+  var cw=w/COLS;
+  for(var c=0;c<COLS;c++){
+    var col=hist[c];
+    if(!col) continue;
+    for(var i=0;i<48;i++){
+      var v=col[i];
+      if(v<0.14) continue;
+      var g=Math.min(1,v);
+      wctx.fillStyle = g>0.62 ? 'rgba(255,179,71,'+(0.35+g*0.6)+')' : 'rgba(125,255,155,'+(g*0.55)+')';
+      wctx.fillRect(c*cw, h-(i+1)*(h/48), Math.max(1,cw), h/48);
+    }
+  }
+}
+function stepWF(){
+  hist.shift(); hist.push(sampleColumn());
+  drawWF();
+}
+function sizeWF(){
+  var r=wf.getBoundingClientRect();
+  wf.width=Math.max(240,Math.round(r.width));
+  wf.height=74;
+  drawWF();
+}
+var wfTimer=null;
+function startWF(){ if(!wfTimer && !reduce) wfTimer=setInterval(stepWF,110); }
+function stopWF(){ clearInterval(wfTimer); wfTimer=null; }
+window.addEventListener('resize',sizeWF);
+document.addEventListener('visibilitychange',function(){ document.hidden?stopWF():startWF(); });
+
+/* =========================================================
+   8. CLOCK + BOOTSTRAP
+   ========================================================= */
+function clock(){
+  var d=new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  document.getElementById('t-clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+var ct=null;
+function startClock(){ if(!ct) ct=setInterval(clock,1000); }
+function stopClock(){ clearInterval(ct); ct=null; }
+document.addEventListener('visibilitychange',function(){ document.hidden?stopClock():startClock(); });
+clock(); startClock();
+
+drawAlpha();
+renderLog();
+sizeWF();
+for(var z=0;z<COLS;z++){ hist.shift(); hist.push(sampleColumn()); }  /* prime the history, draw once */
+drawWF();
+startWF();
+})();
+</script>
+</body>
+</html>

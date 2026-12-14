@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reading Table</title>
+<meta name="description" content="The deck of two-and-twenty shuffled, cut and dealt into three traditional spreads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1020;--gold:#c9a227;--gold-dim:#8a6f1c;--bone:#e8e2d0;--bone-dim:#a8a291;--copper:#5c9c86;
+ --rule:rgba(201,162,39,.42);
+ --serif:"IM Fell English","EB Garamond",Georgia,serif;--sc:"IM Fell English SC","IM Fell English",Georgia,serif;
+ --gar:"EB Garamond",Georgia,serif;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--serif);font-size:17px;line-height:1.58;
+ background-image:radial-gradient(ellipse at 34% 30%,#1c1f3c 0%,#0f1020 58%)}
+svg.grain{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:300;opacity:.07;mix-blend-mode:overlay}
+a{color:var(--gold);text-decoration:none}a:hover{color:#e6c65a}
+:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+header.masthead{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:120;background:rgba(15,16,32,.95)}
+.mast-in{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding:10px 20px;max-width:1460px;margin:0 auto}
+.sigil{font-family:var(--sc);letter-spacing:.13em;font-size:15px;color:var(--gold)}
+nav.primary{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+nav.primary a{font-family:var(--sc);font-size:13.5px;letter-spacing:.1em;padding:6px 12px;color:var(--bone-dim);border:1px solid transparent}
+nav.primary a:hover{color:var(--bone);border-color:var(--rule)}
+nav.primary a[aria-current="page"]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+
+.shell{max-width:1460px;margin:0 auto;padding:18px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;align-items:start}
+@media(max-width:1060px){.shell{grid-template-columns:1fr}}
+h1.ph{font-family:var(--sc);font-size:clamp(24px,3.6vw,38px);letter-spacing:.04em;margin:8px 0 0;line-height:1}
+.sub{font-family:var(--gar);font-style:italic;color:var(--gold);font-size:17px;margin:2px 0 12px}
+
+/* ---- the table ---- */
+.felt{position:relative;border:1px solid var(--rule);background:
+  radial-gradient(ellipse at 50% 44%,#1a1d3a 0%,#121428 62%,#0d0e1e 100%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.7),0 0 0 5px rgba(201,162,39,.07);
+  min-height:430px;height:min(62vh,620px);overflow:hidden;touch-action:none}
+.felt:before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,162,39,.18);pointer-events:none;z-index:3}
+.felt .cornorn{position:absolute;width:15px;height:15px;background:var(--gold);transform:rotate(45deg);opacity:.55;z-index:4}
+.slotlab{position:absolute;transform:translate(-50%,-50%);font-family:var(--sc);font-size:10.5px;letter-spacing:.09em;
+ color:rgba(201,162,39,.5);text-align:center;width:15%;pointer-events:none;line-height:1.2}
+.slotbox{position:absolute;transform:translate(-50%,-50%);border:1px dashed rgba(201,162,39,.24);
+ width:var(--cw);aspect-ratio:120/190;pointer-events:none}
+
+.card{position:absolute;width:var(--cw);aspect-ratio:120/190;perspective:900px;cursor:pointer;
+ transition:left .62s cubic-bezier(.22,.72,.2,1),top .62s cubic-bezier(.22,.72,.2,1),transform .62s cubic-bezier(.22,.72,.2,1);
+ transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:5}
+.card .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.4,.05,.2,1)}
+.card.flip .inner{transform:rotateY(180deg)}
+.card .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card .fc svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.card .front{transform:rotateY(180deg)}
+.card.sel .front svg{filter:drop-shadow(0 0 10px rgba(92,156,134,.8))}
+.card:hover{z-index:30}
+.card.stack{transition:transform .42s cubic-bezier(.3,.8,.3,1),left .42s,top .42s}
+text.cn{font-family:var(--sc);font-size:11px;fill:#c9a227;text-anchor:middle;letter-spacing:.1em}
+text.cnm{font-family:var(--sc);font-size:8.4px;fill:#e8e2d0;text-anchor:middle;letter-spacing:.06em}
+
+.caption{border:1px solid var(--rule);border-top:0;padding:8px 14px;min-height:44px;font-family:var(--gar);
+ font-size:15px;color:var(--bone-dim);background:rgba(201,162,39,.04)}
+.caption b{font-family:var(--sc);font-size:12px;letter-spacing:.12em;color:var(--gold);font-weight:400}
+
+/* ---- controls ---- */
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+button.pb{font-family:var(--sc);letter-spacing:.1em;font-size:12.5px;background:transparent;color:var(--bone);
+ border:1px solid var(--rule);padding:8px 14px;cursor:pointer}
+button.pb:hover:not(:disabled){background:var(--gold);color:var(--ink);border-color:var(--gold)}
+button.pb:disabled{opacity:.34;cursor:not-allowed}
+button.pb.go{border-color:var(--copper);color:var(--copper)}
+button.pb.go:hover:not(:disabled){background:var(--copper);color:var(--ink)}
+button.pb[aria-pressed="true"]{background:rgba(201,162,39,.18);border-color:var(--gold);color:var(--gold)}
+.seg{display:flex;border:1px solid var(--rule)}
+.seg button{border:0;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+
+/* cut widget */
+.cutwrap{border:1px solid var(--rule);padding:12px 14px;margin:14px 0 0}
+.cutwrap h3{font-family:var(--sc);font-size:12px;letter-spacing:.18em;color:var(--gold);margin:0 0 8px}
+.edge{position:relative;height:96px;margin:0 0 6px;cursor:grab;touch-action:none}
+.edge.dragging{cursor:grabbing}
+.edge .leaf{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,rgba(232,226,208,.75),rgba(201,162,39,.35));
+ border-radius:1px}
+.knife{position:absolute;left:-10px;right:-10px;height:2px;background:var(--copper);box-shadow:0 0 8px rgba(92,156,134,.9)}
+.knife:after{content:"";position:absolute;right:-2px;top:-6px;border-left:11px solid var(--copper);
+ border-top:7px solid transparent;border-bottom:7px solid transparent}
+.cutwrap p{margin:0;font-size:13.5px;color:var(--bone-dim);font-family:var(--gar);font-style:italic}
+
+/* right rail */
+.rail{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto;padding-right:4px}
+@media(max-width:1060px){.rail{position:static;max-height:none}}
+.panel{border:1px solid var(--rule);padding:15px 16px;margin:0 0 16px;background:rgba(255,255,255,.012)}
+.panel h2{font-family:var(--sc);font-size:12.5px;letter-spacing:.2em;color:var(--gold);margin:0 0 8px;
+ border-bottom:1px solid var(--rule);padding-bottom:5px}
+.rd .who{font-family:var(--sc);letter-spacing:.05em;font-size:18px;color:var(--bone);margin:0 0 2px}
+.rd .pos{font-family:var(--gar);font-style:italic;color:var(--copper);font-size:15px;margin:0 0 10px}
+.rd p{font-size:16px;margin:0 0 10px}
+.rd .orient{font-family:var(--sc);font-size:11px;letter-spacing:.15em;border:1px solid var(--rule);padding:2px 8px;color:var(--gold)}
+.rd .orient.r{border-color:rgba(92,156,134,.6);color:var(--copper)}
+.rd .waiting{font-family:var(--gar);font-style:italic;color:var(--bone-dim)}
+ol.log{list-style:none;margin:0;padding:0;counter-reset:l;font-size:14.5px}
+ol.log li{display:flex;gap:9px;padding:5px 2px;border-bottom:1px dotted rgba(201,162,39,.2)}
+ol.log .k{font-family:var(--sc);color:var(--gold-dim);font-size:11px;width:22px;flex:none;padding-top:3px}
+ol.log .nm{font-family:var(--sc);letter-spacing:.04em;color:var(--bone)}
+ol.log .mt{font-family:var(--gar);font-style:italic;color:var(--bone-dim);font-size:13.5px}
+ol.log .rv{color:var(--copper)}
+ol.log li.fresh{animation:inked .7s ease-out}
+@keyframes inked{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.meta{font-size:13.5px;color:var(--bone-dim);font-family:var(--gar)}
+.meta b{color:var(--gold);font-family:var(--sc);font-size:11.5px;letter-spacing:.12em;font-weight:400}
+.pnote{border:1px solid rgba(92,156,134,.4);background:rgba(92,156,134,.05);padding:11px 14px;font-size:14px;color:#bcc9c1;font-family:var(--gar)}
+.pnote b{font-family:var(--sc);letter-spacing:.14em;font-size:11px;color:var(--copper);font-weight:400;display:block;margin-bottom:3px}
+.statline{font-family:var(--sc);font-size:11.5px;letter-spacing:.11em;color:var(--gold-dim);margin:10px 0 0}
+footer.foot{border-top:1px solid var(--rule);max-width:1460px;margin:0 auto;padding:18px 20px 40px;font-size:13.5px;color:var(--bone-dim);display:flex;gap:16px;flex-wrap:wrap}
+@media (prefers-reduced-motion: reduce){
+ *{animation-duration:.001ms!important;transition-duration:.08s!important}
+}
+</style>
+
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+ <pattern id="hA" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <line x1="0" y1="0" x2="0" y2="6" stroke="#c9a227" stroke-width="1" opacity=".38"/></pattern>
+ <pattern id="hB" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <line x1="0" y1="0" x2="0" y2="5" stroke="#c9a227" stroke-width="1" opacity=".3"/>
+  <line x1="0" y1="0" x2="5" y2="0" stroke="#c9a227" stroke-width=".7" opacity=".22"/></pattern>
+ <pattern id="lat" width="14" height="14" patternUnits="userSpaceOnUse">
+  <path d="M7 0 L14 7 L7 14 L0 7 Z" fill="none" stroke="#c9a227" stroke-width=".55" opacity=".45"/>
+  <circle cx="7" cy="7" r="1" fill="#c9a227" opacity=".35"/></pattern>
+</defs></svg>
+
+<header class="masthead">
+  <div class="mast-in">
+    <span class="sigil">&#9670; THE ALMANAC OF HOURS &middot; MMXXVI</span>
+    <nav class="primary" aria-label="Primary">
+      <a href="index.html">Title Page</a>
+      <a href="arcana.html">The Arcana</a>
+      <a href="spread.html" aria-current="page">Reading Table</a>
+      <a href="moon.html">Lunar Calendar</a>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <main>
+    <h1 class="ph">The Reading Table</h1>
+    <p class="sub">Two-and-twenty leaves, shuffled by hand, cut where you please, and laid in one of three old figures.</p>
+
+    <div class="bar" role="group" aria-label="Choose a spread">
+      <span class="statline" style="margin:0 4px 0 0">THE FIGURE:</span>
+      <div class="seg" id="spreadSeg"></div>
+    </div>
+    <div class="bar">
+      <button class="pb" id="btnShuffle">Riffle the deck</button>
+      <button class="pb" id="btnDeal">Deal the figure</button>
+      <button class="pb go" id="btnAgain" disabled>Reshuffle &amp; deal again</button>
+      <button class="pb" id="btnLabels" aria-pressed="true">Show the place-names</button>
+    </div>
+
+    <div class="felt" id="felt" aria-label="The reading table">
+      <span class="cornorn" style="top:16px;left:16px"></span>
+      <span class="cornorn" style="top:16px;right:16px"></span>
+      <span class="cornorn" style="bottom:16px;left:16px"></span>
+      <span class="cornorn" style="bottom:16px;right:16px"></span>
+    </div>
+    <div class="caption" id="caption"><b>THE ENGRAVER&rsquo;S HAND &mdash;</b> pass the pointer over a face-up
+      card to have its symbols named.</div>
+
+    <div class="cutwrap">
+      <h3>CUT THE DECK</h3>
+      <div class="edge" id="edge" role="slider" tabindex="0" aria-label="Cut depth in leaves"
+           aria-valuemin="1" aria-valuemax="21" aria-valuenow="11" aria-valuetext="11 leaves from the top">
+        <div class="knife" id="knife" style="top:47%"></div>
+      </div>
+      <div class="bar" style="margin-top:8px">
+        <button class="pb" id="btnCut">Make the cut</button>
+        <p id="cutmsg">Drag the blade through the block &mdash; or use the arrow keys &mdash; then cut. The
+        leaves above the blade go beneath.</p>
+      </div>
+    </div>
+  </main>
+
+  <aside class="rail" aria-label="The reading">
+    <div class="panel rd" id="readPanel">
+      <h2>THE READING, AS THE ALMANAC SETS IT</h2>
+      <p class="waiting" id="readEmpty">Nothing is dealt. Choose a figure, riffle, cut if you like, and deal.
+      Then touch any card on the table to have its place read out.</p>
+      <div id="readBody" hidden>
+        <p class="who" id="rdWho"></p>
+        <p class="pos" id="rdPos"></p>
+        <p><span class="orient" id="rdOri"></span></p>
+        <p id="rdLore"></p>
+        <p id="rdText"></p>
+        <p class="meta" id="rdVerse"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>THE LOG OF THE DRAW</h2>
+      <ol class="log" id="log"></ol>
+      <p class="statline" id="stat">DECK SET IN PRINTED ORDER &middot; NO CUT MADE &middot; NOTHING DEALT</p>
+    </div>
+
+    <div class="panel">
+      <h2>HOW THE TABLE IS WORKED</h2>
+      <p class="meta"><b>THE RIFFLE.</b> The blocks are split and interleaved three times. The order really is
+      scrambled each pass &mdash; the shop uses the exchange method of Fisher and Yates, which is the only
+      shuffle that treats every arrangement alike.</p>
+      <p class="meta"><b>THE CUT.</b> Cutting rotates the block: the leaves above the blade pass underneath,
+      in order, exactly as at the table.</p>
+      <p class="meta"><b>THE TURN.</b> Cards are laid face down and turned one at a time. Roughly two in five
+      land inverted, as they do when a deck has been handled from both ends.</p>
+    </div>
+
+    <div class="pnote"><b>A PRINTER&rsquo;S NOTE</b>The readings below are composed from the almanac&rsquo;s
+    own lore &mdash; the meanings our forerunners set against each figure &mdash; and are offered as tradition
+    and entertainment. They describe the card, not the reader. Nothing here foretells anybody&rsquo;s health,
+    money or future.</div>
+  </aside>
+</div>
+
+<footer class="foot">
+  <span>THE BRAZEN HOUR, CRIPPLEGATE &middot; The Reading Table, section III</span>
+  <span style="margin-left:auto"><a href="moon.html">On to the Lunar Calendar &rarr;</a></span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ===== THE TWO-AND-TWENTY FIGURES — shop data, recut 1974, corrected this year ===== */
+var GRP={road:'The Road of Days',turn:'The Turning',deep:'The Deeps'};
+var ART={
+0:'<path d="M44 132 l10 -34 l14 2 l-4 34" /><path d="M52 98 l6 -14 a7 7 0 1 1 8 2 l-2 12 z"/><path d="M44 132 l-6 16 M68 134 l8 14"/><path d="M76 96 l-4 -44 M72 52 l12 8 l-14 6 z"/><path d="M30 150 q30 -8 60 0 l0 8 q-30 -6 -60 2 z" fill="url(#hA)"/><path d="M22 44 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 z"/><path d="M86 146 q6 -8 12 0 q-2 6 -6 6 q-4 0 -6 -6"/>',
+1:'<path d="M36 112 h48 v6 h-48 z" fill="url(#hB)"/><path d="M40 118 l4 22 M80 118 l-4 22"/><path d="M60 112 v-22"/><path d="M52 90 a8 8 0 0 1 16 0 z"/><path d="M60 68 l0 -22 M54 46 l12 0"/><path d="M42 104 a6 5 0 0 1 12 0 z M68 104 h10 v6 h-10 z"/><path d="M40 60 a7 7 0 1 1 0 .1 M54 60 a7 7 0 1 0 0 .1" stroke-dasharray="0"/><path d="M76 96 l6 10 l-12 0 z"/>',
+2:'<path d="M28 48 h10 v98 h-10 z" fill="url(#hA)"/><path d="M82 48 h10 v98 h-10 z" fill="url(#hB)"/><path d="M38 56 q22 10 44 0 l0 86 q-22 -10 -44 0 z" fill="url(#hA)"/><path d="M60 78 a14 14 0 0 1 0 28 a14 14 0 0 1 0 -28" /><path d="M50 134 a12 6 0 0 0 20 0"/><path d="M46 148 q14 -8 28 0"/><path d="M54 112 h14 v14 h-14 z"/>',
+3:'<path d="M40 150 h40 l-4 -44 h-32 z" fill="url(#hA)"/><path d="M60 106 a12 12 0 1 0 .1 0"/><path d="M60 94 l0 -12 M52 82 l16 0"/><path d="M32 146 l-6 -34 M88 146 l6 -34"/><path d="M26 112 q6 -14 12 -2 M94 112 q-6 -14 -12 -2"/><path d="M44 62 l6 -14 l6 14 l14 4 l-14 4 l-6 14 l-6 -14 l-14 -4 z"/><path d="M78 70 q8 -16 4 -28 M82 42 q6 12 -2 26"/>',
+4:'<path d="M34 148 h52 v-46 h-52 z" fill="url(#hB)"/><path d="M42 102 h36 v-18 h-36 z"/><path d="M60 84 a11 11 0 1 0 .1 0"/><path d="M60 73 l-8 -12 l16 0 z"/><path d="M34 102 l-6 -16 a8 8 0 0 1 14 -4 M86 102 l6 -16 a8 8 0 0 0 -14 -4"/><path d="M78 116 v26 M78 116 l-6 -8 l12 0 z"/><path d="M42 120 a8 8 0 1 0 .1 0 M42 112 v-8"/><path d="M46 44 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 z"/>',
+5:'<path d="M36 52 h12 v96 h-12 z" fill="url(#hA)"/><path d="M72 52 h12 v96 h-12 z" fill="url(#hA)"/><path d="M60 62 a10 10 0 0 1 0 20 a10 10 0 0 1 0 -20"/><path d="M50 82 q10 8 20 0 l6 56 q-16 -8 -32 0 z" fill="url(#hB)"/><path d="M50 54 a10 6 0 0 1 20 0 M52 46 a8 6 0 0 1 16 0 M54 38 a6 6 0 0 1 12 0"/><path d="M52 112 l16 16 M68 112 l-16 16"/><circle cx="52" cy="112" r="4"/><circle cx="68" cy="112" r="4"/>',
+6:'<path d="M40 150 l4 -38 a8 8 0 0 1 12 0 l4 38" fill="url(#hA)"/><path d="M62 150 l4 -38 a8 8 0 0 1 12 0 l4 38" fill="url(#hB)"/><circle cx="50" cy="100" r="7"/><circle cx="72" cy="100" r="7"/><path d="M60 74 a16 16 0 0 0 -32 0 M60 74 a16 16 0 0 1 32 0" /><path d="M60 40 l5 -14 l5 14 l14 5 l-14 5 l-5 14 l-5 -14 l-14 -5 z"/><path d="M26 148 q12 -18 0 -34 M94 148 q-12 -18 0 -34"/>',
+7:'<path d="M34 112 h52 v26 h-52 z" fill="url(#hB)"/><circle cx="42" cy="146" r="9"/><circle cx="78" cy="146" r="9"/><path d="M42 146 l0 -9 M42 146 l9 0 M78 146 l0 -9 M78 146 l9 0"/><path d="M46 112 v-18 h28 v18 M44 94 l32 0"/><path d="M60 94 v-16 M52 78 l16 0"/><path d="M34 126 q-12 -6 -18 6 M86 126 q12 -6 18 6"/><path d="M50 58 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 z"/><path d="M74 50 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z"/>',
+8:'<path d="M38 126 q10 -28 34 -22 q18 4 18 22 q0 14 -16 16 q-24 2 -36 -16 z" fill="url(#hA)"/><path d="M56 104 a10 10 0 1 0 .1 0"/><path d="M44 100 q-8 -12 2 -20 q8 -6 16 0"/><circle cx="80" cy="118" r="12"/><path d="M80 106 q-14 -10 -2 -20 M92 118 q12 -4 8 -16"/><path d="M52 40 a6 6 0 1 1 0 .1 M64 40 a6 6 0 1 0 0 .1"/><path d="M34 150 q26 -8 52 0"/>',
+9:'<path d="M54 46 q22 -4 24 22 l6 78 q-24 -8 -44 2 l6 -80 q0 -20 8 -22 z" fill="url(#hA)"/><circle cx="64" cy="64" r="9"/><path d="M84 96 l0 -12 M78 84 h12 v14 h-12 z"/><path d="M84 84 l0 -6 a4 4 0 0 1 8 0"/><path d="M84 91 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z" transform="translate(-3,-2) scale(0.9) translate(6,6)"/><path d="M36 78 v70"/><path d="M28 150 q32 -8 64 0"/>',
+10:'<circle cx="60" cy="98" r="40"/><circle cx="60" cy="98" r="30"/><circle cx="60" cy="98" r="8"/><path d="M60 58 v80 M20 98 h80 M32 70 l56 56 M88 70 l-56 56"/><path d="M96 82 q10 -8 14 2 q-6 10 -14 4 z"/><path d="M24 82 q-10 -8 -14 2 q6 10 14 4 z"/><path d="M52 42 h16 v12 h-16 z" fill="url(#hB)"/><path d="M50 150 q20 -8 40 0"/>',
+11:'<path d="M60 44 v34 M40 78 h40"/><path d="M40 78 l-12 20 h24 z" fill="url(#hA)"/><path d="M80 78 l-12 20 h24 z" fill="url(#hB)"/><path d="M28 98 q12 8 24 0 M68 98 q12 8 24 0"/><path d="M56 82 h8 v58 h-8 z" fill="url(#hA)"/><path d="M60 140 l-14 10 h28 z"/><path d="M98 60 v54 M94 114 h8 M98 60 l-4 8 l8 0 z"/>',
+12:'<path d="M24 40 h72 M40 40 v14"/><path d="M40 54 v48" /><circle cx="40" cy="112" r="10"/><path d="M40 122 v22 M40 132 l-14 10 M40 132 l14 10"/><path d="M40 144 l16 -14"/><circle cx="40" cy="112" r="17" stroke-dasharray="2 3"/><path d="M76 56 q12 18 0 36 q-12 -18 0 -36" fill="url(#hA)"/><path d="M84 128 q8 10 0 20 q-8 -10 0 -20"/>',
+13:'<path d="M44 96 a12 14 0 1 1 24 0 a12 14 0 1 1 -24 0"/><circle cx="51" cy="94" r="3.5" fill="#c9a227"/><circle cx="61" cy="94" r="3.5" fill="#c9a227"/><path d="M52 104 l4 -6 l4 6"/><path d="M48 106 h16 M50 110 h12"/><path d="M56 110 v30 M44 118 h24 M46 126 h20"/><path d="M86 46 q-24 6 -26 30 M86 46 l-14 2 M86 46 l2 14"/><path d="M86 60 v80"/><path d="M20 150 q40 -10 80 0"/><path d="M22 64 h10 v40 h-10 z M98 64 h10 v40 h-10 z" fill="url(#hB)"/>',
+14:'<path d="M52 62 a10 10 0 1 0 .1 0"/><path d="M42 82 q18 10 36 0 l6 60 q-24 -8 -48 0 z" fill="url(#hA)"/><path d="M36 78 q-14 6 -12 22 M84 78 q14 6 12 22"/><path d="M18 96 q10 -8 14 4 l-8 10 q-10 -4 -6 -14 z"/><path d="M88 92 q12 -6 14 8 l-10 8 q-10 -6 -4 -16 z"/><path d="M30 108 q20 14 56 -4" stroke-dasharray="3 3"/><path d="M60 146 l14 -22 l14 22 z" fill="url(#hB)"/><path d="M20 44 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 z"/>',
+15:'<path d="M44 66 a16 16 0 0 1 32 0 q0 14 -16 18 q-16 -4 -16 -18 z" fill="url(#hB)"/><path d="M44 62 l-10 -18 M76 62 l10 -18"/><circle cx="52" cy="68" r="3" fill="#c9a227"/><circle cx="68" cy="68" r="3" fill="#c9a227"/><path d="M46 84 q14 6 28 0 l6 34 h-40 z" fill="url(#hA)"/><path d="M40 118 h40 v10 h-40 z"/><path d="M52 128 v18 M68 128 v18"/><path d="M52 146 a5 5 0 1 0 .1 0 M68 146 a5 5 0 1 0 .1 0"/><path d="M52 138 q8 6 16 0" stroke-dasharray="2 2"/><path d="M86 96 l6 -10 l2 12 z"/>',
+16:'<path d="M42 150 v-70 h36 v70 z" fill="url(#hA)"/><path d="M42 80 q18 -12 36 0"/><path d="M40 70 q20 -10 40 0 l0 10 h-40 z" fill="url(#hB)"/><path d="M54 104 h12 v16 h-12 z"/><path d="M96 30 l-26 34 h14 l-22 34" /><path d="M40 60 l-14 -16 l10 18 z"/><path d="M84 96 q10 8 4 18 M30 104 q-10 8 -4 18"/><path d="M26 150 q34 -10 68 0"/><path d="M20 44 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/>',
+17:'<path d="M60 28 l7 -20 l7 20 l20 7 l-20 7 l-7 20 l-7 -20 l-20 -7 z" transform="translate(-7,26)"/><path d="M26 52 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/><path d="M94 52 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/><path d="M22 84 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z"/><path d="M98 84 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z"/><circle cx="56" cy="106" r="8"/><path d="M46 124 q10 8 20 0 l4 24 q-14 -6 -28 0 z" fill="url(#hA)"/><path d="M72 112 q10 4 8 14 q-4 8 -10 2" /><path d="M76 128 q-6 10 -2 20" stroke-dasharray="2 3"/><path d="M24 150 q36 -10 72 0"/>',
+18:'<path d="M60 40 a26 26 0 1 0 18 44 a30 30 0 0 1 -18 -44 z" fill="url(#hA)"/><path d="M52 56 a3 3 0 1 0 .1 0 M56 70 a2 2 0 1 0 .1 0"/><path d="M20 150 v-40 h14 v40 z M86 150 v-40 h14 v40 z" fill="url(#hB)"/><path d="M20 110 l7 -10 l7 10 M86 110 l7 -10 l7 10"/><path d="M46 150 q4 -22 14 -22 q10 0 14 22" /><path d="M52 128 q8 -10 16 0"/><path d="M40 96 q2 -8 4 0 M76 92 q2 -8 4 0 M60 88 q2 -8 4 0" stroke-dasharray="0"/><path d="M44 150 q16 -6 32 0"/>',
+19:'<circle cx="60" cy="70" r="24"/><circle cx="52" cy="66" r="2.5" fill="#c9a227"/><circle cx="68" cy="66" r="2.5" fill="#c9a227"/><path d="M52 78 q8 6 16 0"/><path d="M60 40 v-12 M60 100 v12 M30 70 h-12 M90 70 h12 M39 49 l-8 -8 M81 49 l8 -8 M39 91 l-8 8 M81 91 l8 8"/><path d="M24 124 h72 v10 h-72 z" fill="url(#hB)"/><path d="M34 134 v16 M50 134 v16 M66 134 v16 M82 134 v16"/><path d="M96 112 q10 6 4 14 l-10 -4 z"/>',
+20:'<path d="M60 34 a14 14 0 1 0 .1 0"/><path d="M46 54 q14 10 28 0 l8 34 q-22 -8 -44 0 z" fill="url(#hA)"/><path d="M74 62 l26 -12 l-4 10 l6 2 z"/><path d="M32 60 q-14 6 -10 22 M88 60 q14 6 10 22"/><path d="M28 150 v-26 h64 v26 z" fill="url(#hB)"/><path d="M44 124 v-14 a8 8 0 0 1 16 0 v14 M64 124 v-10 a6 6 0 0 1 12 0 v10"/><path d="M36 118 q-4 -10 2 -14"/><path d="M20 150 h80"/>',
+21:'<path d="M60 26 q34 0 34 62 q0 62 -34 62 q-34 0 -34 -62 q0 -62 34 -62 z" fill="none" stroke-dasharray="5 4"/><path d="M60 32 q28 0 28 56 q0 56 -28 56 q-28 0 -28 -56 q0 -56 28 -56 z"/><circle cx="60" cy="76" r="9"/><path d="M50 94 q10 8 20 0 l4 30 q-14 -6 -28 0 z" fill="url(#hA)"/><path d="M46 100 l-14 14 M74 100 l14 14"/><path d="M14 34 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/><path d="M100 34 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/><path d="M14 146 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/><path d="M100 146 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/>'
+};
+var CARDS=[
+{n:0,rn:'0',name:'The Traveller',alt:'commonly, the Fool',el:'Air',grp:'road',
+ sym:[{x:78,y:54,t:'The bundle',d:'All he owns, and it is tied in a cloth. The engraver made it small on purpose.'},
+      {x:26,y:44,t:'The sharp-rayed star',d:'Set at the top-left corner of every card of the Road; here it stands for a morning not yet spent.'},
+      {x:92,y:148,t:'The little dog',d:'The old cuts give him a companion who barks at the edge. Tradition reads him as ordinary sense.'},
+      {x:44,y:150,t:'The ledge',d:'Hatched, not shaded — the press cannot print a shadow it has not cut.'}],
+ up:'The first figure and the unnumbered one. Tradition sets him at the beginning because he carries nothing that would slow him, and at the end because a man who has finished a road looks much the same as a man who has not begun one. Read in the old books as departure, open questions, and the willingness to look ridiculous.',
+ rev:'Inverted, the commonplace book has him as the traveller who has packed too carefully: hesitation dressed as prudence, or a departure delayed until the road has changed. The 1802 preface adds, drily, that the reversed Traveller is usually reading an almanac.',
+ verse:'He goes out laughing with the sun behind, / and leaves the gate unlatched for those who mind.'},
+{n:1,rn:'I',name:'The Mountebank',alt:'the Magician, the Juggler',el:'Air',grp:'road',
+ sym:[{x:60,y:60,t:'The lemniscate',d:'A lazy eight above the head. Printers like it because it is two of the same sort turned against each other.'},
+      {x:46,y:112,t:'The four things on the table',d:'Cup, coin, blade, wand — the four suits laid out as a market stall.'},
+      {x:60,y:90,t:'The raised hand',d:'One hand up, one down. The gesture is older than the card.'}],
+ up:'A man at a folding table with all the world&rsquo;s instruments in front of him, and the confident manner of someone about to sell you one. The tradition reads him as skill, address, and the ability to make an ordinary thing look like a miracle by holding it correctly.',
+ rev:'Inverted: the table folds. The sources call this the figure of the trick explained — cleverness spent on small ends, or a promise made with more conviction than material behind it.',
+ verse:'Four things upon a board, and one good hand: / the rest is patter, and the patter stands.'},
+{n:2,rn:'II',name:'The Veiled Abbess',alt:'the High Priestess',el:'Water',grp:'road',
+ sym:[{x:33,y:98,t:'The black pillar',d:'Hatched close. Its twin is left open. Which is which changes between our 1731 and 1802 states.'},
+      {x:60,y:92,t:'The moon at the breast',d:'A crescent worn, not worshipped.'},
+      {x:61,y:119,t:'The closed book',d:'Shut, and the clasp drawn. She is not withholding; she is not finished reading.'}],
+ up:'She sits between the two pillars with a veil behind her that the cutter rendered in nine strokes. The old meaning is the knowledge that is held rather than spoken: patience, records, the thing remembered in a house where nobody wrote it down.',
+ rev:'Inverted, the veil is pulled aside too early. The commonplace book reads it as a confidence badly kept, or knowledge announced before it was understood. &#8258; Two sources instead give simple forgetfulness.',
+ verse:'Between two posts she keeps the middle dark, / and every answer waits behind the mark.'},
+{n:3,rn:'III',name:'The Harvest Throne',alt:'the Empress',el:'Earth',grp:'road',
+ sym:[{x:50,y:60,t:'The twelve-point star crown',d:'Twelve because the year has twelve; the engraver cut nine and hoped nobody counted.'},
+      {x:80,y:56,t:'The wheat',d:'Standing, not cut. The card is about the growing, not the storing.'},
+      {x:60,y:130,t:'The cushioned seat',d:'Soft where the fourth card is stone.'}],
+ up:'Increase of every quiet kind: crops, accounts, households, a manuscript that has begun to get longer without effort. The tradition insists she is generous rather than wealthy, which are different figures on different cards.',
+ rev:'Inverted: abundance that has gone past its use — hoarding, a garden left to run, or attention given so thickly that nothing under it can grow. Read gently; the sources do.',
+ verse:'She counts by sheaves and never by the coin, / and what she gathers, gathering shall join.'},
+{n:4,rn:'IV',name:'The Ashlar Throne',alt:'the Emperor',el:'Fire',grp:'road',
+ sym:[{x:60,y:126,t:'The squared block',d:'Ashlar: dressed stone, laid true. The whole card is a demonstration of straight lines.'},
+      {x:36,y:92,t:'The ram at the arm',d:'Two of them, one on each side of the seat.'},
+      {x:78,y:126,t:'The orb',d:'Held low and casually, like a paperweight.'}],
+ up:'Order made visible: boundaries, rules, the person who decides where the wall goes. The books are clear that his virtue is that things stay where he puts them, and that this is also his whole difficulty.',
+ rev:'Inverted: the wall built for its own sake. Rigidity, an authority that has outlived the reason for it, or an argument won by position rather than by being right.',
+ verse:'He sets the stone, and asks the stone to stay; / the stone obliges, and forgets the way.'},
+{n:5,rn:'V',name:'The Keybearer',alt:'the Hierophant',el:'Earth',grp:'road',
+ sym:[{x:60,y:114,t:'The crossed keys',d:'One of iron, one of gold. Only their crossing is important.'},
+      {x:59,y:46,t:'The triple crown',d:'Three tiers, lightly cut, so as not to weigh the head.'},
+      {x:42,y:100,t:'The two pillars',d:'Plainer than the Abbess&rsquo;s. Institutions prefer a plain column.'}],
+ up:'The keeper of the agreed thing: doctrine, apprenticeship, the way the trade has always done it. Our own shop, which has set this almanac in the same types for three centuries, is not in a position to be rude about him.',
+ rev:'Inverted: the form kept after the sense has left it. Ritual performed at the thing rather than for it; or, more kindly, a tradition that has earned the right to be questioned.',
+ verse:'Two keys are given, neither one is his: / he only knows which lock the other is.'},
+{n:6,rn:'VI',name:'The Choosing',alt:'the Lovers',el:'Air',grp:'road',
+ sym:[{x:60,y:70,t:'The arch above',d:'Not an angel in our states — an arch of light, cut in twenty strokes.'},
+      {x:50,y:112,t:'The two figures',d:'Of equal height. The 1731 block had them unequal; it was corrected in 1858.'},
+      {x:26,y:140,t:'The two trees',d:'One in leaf, one bare, at opposite corners.'}],
+ up:'Less about love than about the moment when two goods cannot both be had. The traditional reading is a choice that will define the chooser rather than merely suit them, and the old marginalia keep noting that the card shows the instant before, never after.',
+ rev:'Inverted: the choice avoided until it is made by the calendar. Or two things held at once that were never going to hold.',
+ verse:'The arch is lit, the trees stand one to one; / and choosing is the only thing not done.'},
+{n:7,rn:'VII',name:'The Chariot',alt:'the Car',el:'Water',grp:'road',
+ sym:[{x:60,y:86,t:'The canopy of stars',d:'Four sharp-rayed points over the driver.'},
+      {x:42,y:150,t:'The two wheels',d:'Turning at the same rate, which is the whole trick of the card.'},
+      {x:20,y:128,t:'The two beasts',d:'Pulling in slightly different directions. Always.'}],
+ up:'Motion held together by attention. The books read it as a journey under control, a campaign, an argument carried by momentum — with the standing note that nothing on the card is actually reined, and the driver is holding nothing at all.',
+ rev:'Inverted: the wheels at different rates. Effort scattered, a direction changed once too often, or a victory whose cost was left in another column.',
+ verse:'No rein is cut, no bridle and no bit: / he holds the road by looking hard at it.'},
+{n:8,rn:'VIII',name:'The Gentling',alt:'Strength, Fortitude',el:'Fire',grp:'turn',
+ sym:[{x:58,y:40,t:'The lemniscate again',d:'Shared with the Mountebank. The only symbol our states repeat.'},
+      {x:80,y:118,t:'The lion',d:'Not subdued. Leaning.'},
+      {x:52,y:96,t:'The open hands',d:'Both of them, and neither on a weapon.'}],
+ up:'Strength of the kind that does not announce itself. The old commentary is emphatic that the figure is not overpowering the beast but persuading it, and that the card takes longer than it looks.',
+ rev:'Inverted: force applied where patience was wanted, or patience stretched until it became avoidance. The sources are unusually gentle with the reversed card.',
+ verse:'She does not wrestle what she means to keep: / she waits until the great head learns to sleep.'},
+{n:9,rn:'IX',name:'The Lantern',alt:'the Hermit',el:'Earth',grp:'turn',
+ sym:[{x:88,y:90,t:'The lamp',d:'A six-pointed star inside the glass — the one place this deck admits a second kind of star.'},
+      {x:36,y:110,t:'The staff',d:'Longer than the figure is tall.'},
+      {x:62,y:62,t:'The cowl',d:'Drawn forward so that the face is a matter of report.'}],
+ up:'Withdrawal for the purpose of seeing. Tradition gives him the lamp not to find his own way — he knows it — but to be found by someone else. Read as study, counsel, a deliberate quiet.',
+ rev:'Inverted: quiet that has hardened into a habit. Or a lamp carried so high that nobody can see the face behind it.',
+ verse:'He lifts the glass and lets the small flame stand, / a fixed point in a slow and turning land.'},
+{n:10,rn:'X',name:'The Wheel',alt:'the Wheel of Fortune',el:'Fire',grp:'turn',
+ sym:[{x:60,y:98,t:'The hub',d:'Struck with a single punch. Every copy of the block shows the same burr.'},
+      {x:100,y:84,t:'The two creatures on the rim',d:'One rising, one going down; the cutter gave them identical faces.'},
+      {x:60,y:48,t:'The four letters',d:'Set round the rim in the shop&rsquo;s own founts, and read differently by everyone.'}],
+ up:'The figure of change that is nobody&rsquo;s doing. The old books read it as the turn of circumstance, the arrival of a season, and the excellent advice that the rim moves fastest and the hub not at all.',
+ rev:'Inverted: the turn resisted. Or, in the 1858 state, simply the same turn seen from the other side of the year.',
+ verse:'The rim runs quick, the hub is standing still; / and both are one wheel, turning as they will.'},
+{n:11,rn:'XI',name:'The Balance',alt:'Justice',el:'Air',grp:'turn',
+ sym:[{x:40,y:94,t:'The two pans',d:'Level in our states. Some houses print them tipped; we consider that editorialising.'},
+      {x:60,y:110,t:'The upright sword',d:'Point up, and blunt in the cut.'},
+      {x:98,y:88,t:'The measuring rod',d:'In the right margin, marked in sixteenths.'}],
+ up:'Weighing, not punishing. The tradition gives her an instrument rather than a verdict: accounts settled, a matter seen from both pans, the plain arithmetic of what was actually done.',
+ rev:'Inverted: the thumb on the scale, or a measurement refused. The commonplace book adds a third reading — the ledger correct, and nobody willing to read it.',
+ verse:'She holds the beam and lets the metal tell; / the sword is only there to keep it level.'},
+{n:12,rn:'XII',name:'The Suspended',alt:'the Hanged Man',el:'Water',grp:'turn',
+ sym:[{x:40,y:112,t:'The halo',d:'A ring of dashes — our engraver&rsquo;s way of printing light without printing a blot.'},
+      {x:40,y:40,t:'The living beam',d:'Cut with bark. It is a tree, not a gallows.'},
+      {x:48,y:140,t:'The crossed leg',d:'A figure of four. In this deck it is the only right angle a person makes.'}],
+ up:'The pause taken on purpose, and the world seen from the wrong end of it. Tradition gives him no distress at all: he is comfortable, and he is not coming down until he has finished looking.',
+ rev:'Inverted &mdash; which is to say the right way up &mdash; the books read a pause ended before it did its work, or a sacrifice made for the look of the thing.',
+ verse:'He hangs at ease and does not ask for ground; / the world turns over, and is rightly found.'},
+{n:13,rn:'XIII',name:'The Reaper',alt:'the Thirteenth, unnamed in the old states',el:'Water',grp:'turn',
+ sym:[{x:86,y:52,t:'The scythe',d:'Held loosely; the sources insist on this.'},
+      {x:24,y:82,t:'The two towers',d:'And the sun rising between them, at the horizon line.'},
+      {x:56,y:122,t:'The ribs',d:'Seven strokes. The engraver&rsquo;s mark is in the fourth.'}],
+ up:'The card the old broadsides left unnamed, printed in the middle of the deck where it belongs. Read in every source as ending and clearing: harvest, the closing of an account, the season turning whether asked or not. It is not printed here as an omen of anybody&rsquo;s death, and never was.',
+ rev:'Inverted: the ending drawn out. A thing kept past its season, or a clearing begun and abandoned halfway down the field.',
+ verse:'Between two towers, and a rising light: / the field is cut, and cut fields do come right.'},
+{n:14,rn:'XIV',name:'The Tempering',alt:'Temperance',el:'Fire',grp:'turn',
+ sym:[{x:22,y:100,t:'The two vessels',d:'One of them always higher. The stream between is cut as a dashed line.'},
+      {x:76,y:132,t:'The mountain path',d:'Zig-zag, to the right of the figure.'},
+      {x:52,y:62,t:'The plain head',d:'No crown, no cowl, no halo. The only bare head in the deck.'}],
+ up:'Proportion: the right quantity of one thing added to another over a length of time. The trade reading, which we prefer, is the mixing of ink — too thick and it will not take, too thin and it will not stand.',
+ rev:'Inverted: the mixture spoiled by impatience. Excess in either direction, or two good things combined that had no business meeting.',
+ verse:'She pours, and does not hurry at the pour: / the measure is the meaning, nothing more.'},
+{n:15,rn:'XV',name:'The Fetter',alt:'the Devil',el:'Earth',grp:'deep',
+ sym:[{x:60,y:70,t:'The horned head',d:'Cut broad and comic, in the manner of the chapbooks.'},
+      {x:60,y:138,t:'The slack chains',d:'Loose enough to be lifted over the head. This is the whole argument of the card.'},
+      {x:90,y:94,t:'The inverted torch',d:'Burning downward at the right edge.'}],
+ up:'Attachment that has become arrangement. The tradition is precise and unfrightening: the chains are slack, the figures are not struggling, and the card asks what is being held onto rather than who is doing the holding. Appetite, habit, a contract nobody re-reads.',
+ rev:'Inverted: the collar lifted off. The sources read release, a habit examined, or the plain discovery that the door was never locked.',
+ verse:'The chain is long, the collar wide and loose; / he keeps them for the comfort of the use.'},
+{n:16,rn:'XVI',name:'The Struck Tower',alt:'the House of Lightning',el:'Fire',grp:'deep',
+ sym:[{x:88,y:44,t:'The bolt',d:'Three strokes, from the top-right corner. It does not fork.'},
+      {x:38,y:64,t:'The falling crown',d:'Leaving the top of the tower before the stones do.'},
+      {x:60,y:112,t:'The one lit window',d:'Still burning. Every state keeps it.'}],
+ up:'The sudden correction. The old commentary is careful: the tower falls because of how it was built, and the lightning only arrives at the appointed time. Read as a structure revealed, a fact that will not be unlearned, a clearing that nobody chose.',
+ rev:'Inverted: the collapse delayed, propped, or survived. The 1802 note reads it as &ldquo;the same house, with scaffolding.&rdquo;',
+ verse:'The bolt came down the way the wall was made; / the window keeps its light, and is not afraid.'},
+{n:17,rn:'XVII',name:'The Star',alt:'the Waterbearer',el:'Air',grp:'deep',
+ sym:[{x:60,y:44,t:'The great star',d:'Eight sharp rays, four long and four short.'},
+      {x:26,y:56,t:'The seven lesser stars',d:'Set around the field; our states have only six, an error kept since 1731 for luck.'},
+      {x:72,y:126,t:'The two streams',d:'One to the pool, one to the ground.'}],
+ up:'The quiet card. Tradition reads it as replenishment after the tower: water poured back, a night clear enough to take a bearing by, and work resumed without ceremony. It is the almanac&rsquo;s favourite figure and always has been.',
+ rev:'Inverted: the sky overcast rather than starless. Bearings lost for a while, or a hope guarded so carefully it was never spent.',
+ verse:'She pours for ground that did not ask for rain, / and takes her bearing, and pours out again.'},
+{n:18,rn:'XVIII',name:'The Moon',alt:'the Two Towers',el:'Water',grp:'deep',
+ sym:[{x:60,y:60,t:'The face in the crescent',d:'Turned away. The only figure in this deck that will not look at the reader.'},
+      {x:24,y:120,t:'The two towers',d:'Shared with the Thirteenth; the same block was used until 1858.'},
+      {x:60,y:142,t:'The thing in the pool',d:'Named in the sources as a crayfish, a beetle and &ldquo;a small unpleasantness.&rdquo;'}],
+ up:'The road at night, with everything on it made larger. Read as uncertainty, imagination doing work that observation should be doing, and the useful counsel that things seen by this light should be looked at again in the morning.',
+ rev:'Inverted: the morning arrives. Confusion resolving, a fear named and thereby reduced, or simply a good night&rsquo;s sleep.',
+ verse:'Two towers and a road that will not end, / and every shadow borrowing a friend.'},
+{n:19,rn:'XIX',name:'The Sun',alt:'the Banner',el:'Fire',grp:'deep',
+ sym:[{x:60,y:70,t:'The sun&rsquo;s face',d:'The same cut as the title page, reduced by the pantograph in 1889.'},
+      {x:60,y:129,t:'The garden wall',d:'Low, and easily got over.'},
+      {x:96,y:118,t:'The banner',d:'Plain. No device. The shop has never printed one on it.'}],
+ up:'Plainness, warmth and things visible. The books give it clarity rather than triumph: the day when the work goes well, the answer that turns out to have been simple, the company of people who are not performing.',
+ rev:'Inverted: the light is still there and somebody has drawn the curtain. Delay rather than denial; or brightness turned up past the point of comfort.',
+ verse:'The wall is low, the banner has no sign: / the whole of it is light, and light is fine.'},
+{n:20,rn:'XX',name:'The Trumpet',alt:'Judgement, the Waking',el:'Aether',grp:'deep',
+ sym:[{x:98,y:50,t:'The horn',d:'Cut short and wide, like a shop bell.'},
+      {x:60,y:130,t:'The three rising',d:'Two grown, one small, arms raised.'},
+      {x:60,y:38,t:'The single figure above',d:'Rendered in outline only; no hatching anywhere on it.'}],
+ up:'The reckoning-up, and the call to answer it. Tradition reads a summing of accounts, a matter reopened by someone else, and a decision that has been waiting for a date. The old books stress that everybody on the card is standing up, not lying down.',
+ rev:'Inverted: the call heard and not answered. Or an account reopened for the pleasure of reopening it.',
+ verse:'One note, and all the lids come off at once; / the dead sit up and ask about accounts.'},
+{n:21,rn:'XXI',name:'The Garland',alt:'the World',el:'Aether',grp:'deep',
+ sym:[{x:60,y:26,t:'The wreath',d:'An oval, not a circle. Our press has always cut it slightly too tall.'},
+      {x:18,y:34,t:'The four corner marks',d:'Sharp-rayed stars in the four corners, one for each element of the deck.'},
+      {x:60,y:110,t:'The figure within',d:'Turning, with one foot behind the other.'}],
+ up:'Completion, and the small ceremony of it. The last figure and, by the commonplace book&rsquo;s account, the one the Traveller is walking toward on the first card — which is why our shop has always printed the two on the same forme.',
+ rev:'Inverted: the last stitch left out. A thing almost finished and put down; or a completion announced before the work was done.',
+ verse:'The wreath is oval, and it does not close: / a gap the width of one more step, it shows.'}
+];
+
+
+/* ---------- spreads ---------- */
+var SPREADS={
+ three:{name:'The Three Leaves',cw:'16%',
+  pos:[
+   {x:24,y:50,t:'What Stands Behind',g:'the ground the matter grew out of',
+    l:'The first leaf is always read as history rather than cause; the old tables are firm that a thing may stand behind an affair without having pushed it.'},
+   {x:50,y:50,t:'What Stands Now',g:'the affair as it is at the table',
+    l:'The middle leaf is the one the shop calls the plain card. Tradition gives it no weighting at all — it is simply the figure that turned up in the present place.'},
+   {x:76,y:50,t:'What the Road Turns Toward',g:'the direction, not the destination',
+    l:'The third leaf names a heading. Every source we hold is careful to say that a heading is not an arrival, and our 1802 preface adds that roads bend.'}]},
+ celtic:{name:'The Cross of Ten',cw:'10.5%',
+  pos:[
+   {x:36,y:50,t:'The Matter',g:'the affair itself, as brought to the table',
+    l:'The centre card is read first and last. The old hands hold that it should be looked at again once the rest are turned, because it usually changes.'},
+   {x:36,y:50,r:90,t:'What Lies Across',g:'the thing that complicates it',
+    l:'Laid crosswise. The tradition does not call this an obstacle: it calls it the second thing that is also true.'},
+   {x:36,y:78,t:'The Ground',g:'what the matter rests on, often unnoticed',
+    l:'Set below the cross. The commonplace book reads it as foundation — the part nobody thinks to mention because it has always been there.'},
+   {x:18,y:50,t:'What Has Passed',g:'what is going out of the affair',
+    l:'To the left, in the direction the old cuts take as behind. Read as a thing losing its hold rather than a thing finished.'},
+   {x:36,y:20,t:'The Crown',g:'what the matter is held up toward',
+    l:'Above the cross. The tables read the crown as the version of the affair that gets spoken aloud — the aim as stated, which is not always the aim.'},
+   {x:54,y:50,t:'What Approaches',g:'what is coming into the affair',
+    l:'To the right. Read as the next influence to arrive at the table, described in its own terms and not as a forecast of anybody&rsquo;s circumstances.'},
+   {x:78,y:86,t:'The Hand That Holds',g:'the posture taken toward the matter',
+    l:'First of the staff. The tradition gives this place to manner rather than motive: how the affair is being carried, well or badly.'},
+   {x:78,y:64,t:'The House About It',g:'the company, the room, the weather of others',
+    l:'Second of the staff. The old readings put family, trade and neighbours in this place, and note that the house is rarely as interested as one assumes.'},
+   {x:78,y:42,t:'Hopes and Fears',g:'the two that are usually the same card',
+    l:'Third of the staff, and the place our sources argue over most. The 1858 marginalia simply reads: &ldquo;both, generally.&rdquo;'},
+   {x:78,y:20,t:'The Sum',g:'what the figure adds to, read as a whole',
+    l:'Last of the staff. Read as the shape the ten cards make together — a summing of the figure on the table, not a statement about the reader.'}]},
+ horseshoe:{name:'The Horseshoe of Seven',cw:'11.5%',
+  pos:[
+   {x:12,y:66,t:'The Old Ground',g:'where the affair began',
+    l:'The left heel of the shoe. The horseshoe is read left to right like a line of type, and this is the first sort in the stick.'},
+   {x:23,y:40,t:'The Present Cast',g:'the arrangement as it stands',
+    l:'Rising toward the bend. Tradition treats the second place as a description, never a diagnosis.'},
+   {x:38,y:24,t:'What Is Not Seen',g:'the part of the affair out of the light',
+    l:'Approaching the crown of the shoe. The old tables put here what is true and unmentioned — which in most affairs is a good deal.'},
+   {x:54,y:19,t:'The Turn',g:'the pivot of the figure',
+    l:'The crown of the shoe, and the strongest place in it. Every source we hold gives this card double weight in the reading.'},
+   {x:70,y:24,t:'The House&rsquo;s Part',g:'what others bring to it',
+    l:'Descending. Read as the contribution of the company: a hand offered, a hand withheld, or a room that has not noticed.'},
+   {x:85,y:40,t:'The Counsel',g:'what the tradition would set against it',
+    l:'The right limb. Read as the old advice attached to the figure — general counsel out of the books, and nobody&rsquo;s instructions.'},
+   {x:94,y:66,t:'The Sum of the Shoe',g:'the whole figure, gathered',
+    l:'The right heel, and the last sort. The shoe is read as one sentence; this is its full stop.'}]}
+};
+
+/* ---------- state ---------- */
+var deck=[], dealt=[], spread='three', shuffles=0, cuts=0, labels=true, cutAt=11, busy=false;
+for(var i=0;i<22;i++)deck.push(i);
+var felt=document.getElementById('felt');
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var T=function(ms){return reduce?Math.min(ms,60):ms;};
+
+function rnd(n){ /* unbiased integer in [0,n) using crypto when present */
+  if(window.crypto&&window.crypto.getRandomValues){
+    var max=Math.floor(4294967296/n)*n, a=new Uint32Array(1);
+    do{window.crypto.getRandomValues(a);}while(a[0]>=max);
+    return a[0]%n;
+  }
+  return Math.floor(Math.random()*n);
+}
+function fisherYates(arr){
+  for(var i=arr.length-1;i>0;i--){var j=rnd(i+1),t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  return arr;
+}
+
+/* ---------- faces ---------- */
+function frontSVG(i){
+  var c=CARDS[i], hot='';
+  c.sym.forEach(function(s,k){
+    hot+='<circle class="hot" data-k="'+k+'" cx="'+s.x+'" cy="'+s.y+'" r="11" fill="transparent"/>';
+  });
+  return '<svg viewBox="0 0 120 190" role="img" aria-label="'+c.rn+', '+c.name+'">'+
+    '<rect x="1" y="1" width="118" height="188" fill="#12142a" stroke="#c9a227" stroke-width="1.1"/>'+
+    '<rect x="5" y="5" width="110" height="180" fill="none" stroke="#c9a227" stroke-width=".4" opacity=".55"/>'+
+    '<text class="cn" x="60" y="20">'+c.rn+'</text>'+
+    '<line x1="14" y1="25" x2="106" y2="25" stroke="#c9a227" stroke-width=".4" opacity=".5"/>'+
+    '<g fill="none" stroke="#c9a227" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">'+ART[i]+'</g>'+
+    '<line x1="14" y1="159" x2="106" y2="159" stroke="#c9a227" stroke-width=".4" opacity=".5"/>'+
+    '<text class="cnm" x="60" y="172">'+c.name.toUpperCase()+'</text>'+hot+'</svg>';
+}
+function backSVG(){
+  return '<svg viewBox="0 0 120 190" aria-hidden="true">'+
+   '<rect x="1" y="1" width="118" height="188" fill="#151834" stroke="#c9a227" stroke-width="1.1"/>'+
+   '<rect x="7" y="7" width="106" height="176" fill="url(#lat)" stroke="#c9a227" stroke-width=".4" opacity=".85"/>'+
+   '<path d="M60 60 L84 95 L60 130 L36 95 Z" fill="#151834" stroke="#c9a227" stroke-width="1"/>'+
+   '<path d="M60 70 L76 95 L60 120 L44 95 Z" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".7"/>'+
+   '<circle cx="60" cy="95" r="9" fill="none" stroke="#c9a227" stroke-width=".8"/>'+
+   '<g stroke="#c9a227" stroke-width=".7" opacity=".8">'+
+    '<path d="M60 82 v-5 M60 108 v5 M47 95 h-5 M73 95 h5 M51 86 l-3 -3 M69 86 l3 -3 M51 104 l-3 3 M69 104 l3 3"/></g>'+
+   '<circle cx="57" cy="93" r="1.2" fill="#c9a227"/><circle cx="63" cy="93" r="1.2" fill="#c9a227"/>'+
+   '<path d="M56 99 q4 3 8 0" fill="none" stroke="#c9a227" stroke-width=".7"/>'+
+   '<path d="M20 20 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 z" fill="#c9a227" opacity=".7"/>'+
+   '<path d="M96 20 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 z" fill="#c9a227" opacity=".7"/>'+
+   '<path d="M20 166 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 z" fill="#c9a227" opacity=".7"/>'+
+   '<path d="M96 166 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 z" fill="#c9a227" opacity=".7"/></svg>';
+}
+
+/* ---------- the stack ---------- */
+var stackEls=[];
+function buildStack(){
+  felt.querySelectorAll('.card,.slotlab,.slotbox').forEach(function(n){n.remove();});
+  stackEls=[];
+  for(var k=0;k<22;k++){
+    var b=document.createElement('div');
+    b.className='card stack';
+    b.style.left='50%'; b.style.top='50%';
+    b.style.zIndex=String(5+k);
+    b.style.transform='translate(-50%,-50%) translate('+(k*0.5-5)+'px,'+(-k*0.55)+'px) rotate('+((k%3)-1)*0.45+'deg)';
+    b.innerHTML='<div class="inner"><div class="fc back">'+backSVG()+'</div></div>';
+    b.setAttribute('aria-hidden','true');
+    felt.appendChild(b); stackEls.push(b);
+  }
+  felt.style.setProperty('--cw',SPREADS[spread].cw);
+}
+function stackTransform(k,dx,dy,rot){
+  return 'translate(-50%,-50%) translate('+(dx+k*0.5-5)+'px,'+(dy-k*0.55)+'px) rotate('+rot+'deg)';
+}
+
+/* ---------- riffle ---------- */
+function riffle(times,done){
+  if(times<=0){done();return;}
+  var half=11;
+  stackEls.forEach(function(el,k){
+    var left=k<half;
+    el.style.transform=stackTransform(k,left?-96:96,left?-6:6,left?-7:7);
+  });
+  setTimeout(function(){
+    stackEls.forEach(function(el,k){
+      var left=k<half, i=left?k:k-half;
+      el.style.transform=stackTransform(k,left?-18:18,-i*2.2,left?-2:2);
+    });
+    setTimeout(function(){
+      fisherYates(deck);
+      stackEls.forEach(function(el,k){
+        el.style.transform=stackTransform(k,0,0,((k%3)-1)*0.45);
+      });
+      setTimeout(function(){ riffle(times-1,done); },T(260));
+    },T(230));
+  },T(240));
+}
+
+/* ---------- cut widget ---------- */
+var edge=document.getElementById('edge'), knife=document.getElementById('knife');
+function drawEdge(){
+  edge.querySelectorAll('.leaf').forEach(function(n){n.remove();});
+  for(var k=0;k<22;k++){
+    var d=document.createElement('div');
+    d.className='leaf'; d.style.top=(3+k*4.1)+'px'; d.style.opacity=String(0.35+(k%4)*0.16);
+    edge.appendChild(d);
+  }
+  placeKnife();
+}
+function placeKnife(){
+  knife.style.top=(3+cutAt*4.1-1)+'px';
+  edge.setAttribute('aria-valuenow',String(cutAt));
+  edge.setAttribute('aria-valuetext',cutAt+' leaves from the top');
+}
+function setCutFromY(y){
+  var r=edge.getBoundingClientRect();
+  var k=Math.round((y-r.top-3)/4.1);
+  cutAt=Math.max(1,Math.min(21,k)); placeKnife();
+}
+var dragging=false;
+edge.addEventListener('pointerdown',function(e){dragging=true;edge.classList.add('dragging');
+  edge.setPointerCapture(e.pointerId);setCutFromY(e.clientY);e.preventDefault();});
+edge.addEventListener('pointermove',function(e){if(dragging)setCutFromY(e.clientY);});
+edge.addEventListener('pointerup',function(e){dragging=false;edge.classList.remove('dragging');});
+edge.addEventListener('pointercancel',function(){dragging=false;edge.classList.remove('dragging');});
+edge.addEventListener('keydown',function(e){
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft'){cutAt=Math.max(1,cutAt-1);placeKnife();e.preventDefault();}
+  else if(e.key==='ArrowDown'||e.key==='ArrowRight'){cutAt=Math.min(21,cutAt+1);placeKnife();e.preventDefault();}
+  else if(e.key==='Enter'||e.key===' '){doCut();e.preventDefault();}
+});
+function doCut(){
+  if(busy)return;
+  deck=deck.slice(cutAt).concat(deck.slice(0,cutAt));
+  cuts++;
+  document.getElementById('cutmsg').textContent='Cut at '+cutAt+
+    (cutAt===1?' leaf':' leaves')+'. Those leaves now lie beneath. ('+cuts+
+    (cuts===1?' cut made this sitting.)':' cuts made this sitting.)');
+  /* visual: top portion lifts and slides under */
+  var n=Math.min(cutAt,stackEls.length);
+  for(var k=21;k>=22-n&&k>=0;k--){
+    (function(el,idx){
+      el.style.transform=stackTransform(idx,120,-30,9);
+      setTimeout(function(){el.style.transform=stackTransform(idx,0,0,((idx%3)-1)*0.45);},T(330));
+    })(stackEls[k],k);
+  }
+  updateStat();
+}
+document.getElementById('btnCut').addEventListener('click',doCut);
+
+/* ---------- deal ---------- */
+function clearTable(){
+  felt.querySelectorAll('.card:not(.stack),.slotlab,.slotbox').forEach(function(n){n.remove();});
+  dealt=[];
+  document.getElementById('log').innerHTML='';
+  document.getElementById('readBody').hidden=true;
+  document.getElementById('readEmpty').hidden=false;
+}
+
+function labelOffset(){
+  var w=felt.getBoundingClientRect().width;
+  var cw=parseFloat(SPREADS[spread].cw)/100*w;
+  return cw*190/120/2+14;
+}
+function placeLabels(){
+  felt.querySelectorAll('.slotlab').forEach(function(n){n.remove();});
+  if(!labels)return;
+  var S=SPREADS[spread], off=labelOffset(), h=felt.getBoundingClientRect().height;
+  S.pos.forEach(function(p,k){
+    var lab=document.createElement('span');
+    lab.className='slotlab';
+    lab.style.left=p.x+'%';
+    var topPct=p.y+((p.r?off*0.62:off)/h)*100;
+    lab.style.top=Math.min(96,topPct)+'%';
+    lab.innerHTML=(k+1)+'. '+p.t;
+    felt.appendChild(lab);
+  });
+}
+
+function deal(){
+  if(busy)return;
+  busy=true; setButtons();
+  clearTable();
+  var S=SPREADS[spread];
+  felt.style.setProperty('--cw',S.cw);
+  S.pos.forEach(function(p){
+    var box=document.createElement('div');
+    box.className='slotbox';
+    box.style.left=p.x+'%'; box.style.top=p.y+'%';
+    box.style.transform='translate(-50%,-50%)'+(p.r?' rotate('+p.r+'deg)':'');
+    felt.appendChild(box);
+  });
+  placeLabels();
+
+  var n=S.pos.length;
+  for(var k=0;k<n;k++){
+    (function(k){
+      var ci=deck[k], rev=rnd(100)<38;
+      var el=document.createElement('button');
+      el.type='button'; el.className='card';
+      el.style.left='50%'; el.style.top='50%'; el.style.zIndex=String(40+k);
+      el.style.transform='translate(-50%,-50%)';
+      el.setAttribute('aria-label','Card in place '+(k+1)+', '+S.pos[k].t+' — face down');
+      el.innerHTML='<div class="inner"><div class="fc back">'+backSVG()+'</div>'+
+                   '<div class="fc front">'+frontSVG(ci)+'</div></div>';
+      el.dataset.k=String(k);
+      felt.appendChild(el);
+      dealt.push({k:k,ci:ci,rev:rev,el:el,shown:false});
+      setTimeout(function(){
+        var p=S.pos[k];
+        el.style.left=p.x+'%'; el.style.top=p.y+'%';
+        el.style.transform='translate(-50%,-50%) rotate('+(p.r||0)+'deg)';
+      },T(60+k*110));
+    })(k);
+  }
+  /* turn them one at a time */
+  var turnStart=T(60+n*110)+T(520);
+  for(var m=0;m<n;m++){
+    (function(m){
+      setTimeout(function(){
+        var d=dealt[m]; if(!d)return;
+        d.el.classList.add('flip'); d.shown=true;
+        var pp=S.pos[m];
+        d.el.style.transform='translate(-50%,-50%) rotate('+((pp.r||0)+(d.rev?180:0))+'deg)';
+        var c=CARDS[d.ci];
+        d.el.setAttribute('aria-label','Place '+(m+1)+', '+S.pos[m].t+': '+c.rn+' '+c.name+
+          (d.rev?', inverted':', upright')+'. Activate to read it.');
+        addLog(m);
+        if(m===0)showReading(0);
+        if(m===n-1){busy=false;setButtons();updateStat();}
+      },turnStart+T(m*470));
+    })(m);
+  }
+}
+
+function addLog(m){
+  var d=dealt[m], c=CARDS[d.ci], S=SPREADS[spread];
+  var li=document.createElement('li');
+  li.className='fresh';
+  li.innerHTML='<span class="k">'+(m+1)+'</span><span><span class="nm">'+c.rn+' &middot; '+c.name+'</span>'+
+    (d.rev?' <span class="rv">inverted</span>':'')+'<br><span class="mt">in '+S.pos[m].t+'</span></span>';
+  document.getElementById('log').appendChild(li);
+}
+
+function showReading(m){
+  var d=dealt[m]; if(!d||!d.shown)return;
+  var c=CARDS[d.ci], p=SPREADS[spread].pos[m];
+  document.getElementById('readEmpty').hidden=true;
+  document.getElementById('readBody').hidden=false;
+  document.getElementById('rdWho').textContent=c.rn+' · '+c.name;
+  document.getElementById('rdPos').innerHTML='in the '+ordinal(m+1)+' place — '+p.t+', '+p.g+'.';
+  var o=document.getElementById('rdOri');
+  o.textContent=d.rev?'LAID INVERTED':'LAID UPRIGHT';
+  o.className='orient'+(d.rev?' r':'');
+  document.getElementById('rdLore').innerHTML=p.l;
+  document.getElementById('rdText').innerHTML='<b style="font-family:var(--sc);font-size:11.5px;letter-spacing:.12em;color:var(--gold);font-weight:400">THE ALMANAC SETS AGAINST IT &mdash;</b> '+
+    (d.rev?c.rev:c.up);
+  document.getElementById('rdVerse').innerHTML='<i>'+c.verse+'</i>';
+  dealt.forEach(function(x){x.el.classList.remove('sel');});
+  d.el.classList.add('sel');
+}
+function ordinal(n){
+  var w=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+  return w[n-1]||(n+'th');
+}
+
+/* click a dealt card */
+felt.addEventListener('click',function(e){
+  var el=e.target.closest('.card'); if(!el||el.classList.contains('stack'))return;
+  showReading(parseInt(el.dataset.k,10));
+});
+/* hover names the symbols */
+var cap=document.getElementById('caption');
+felt.addEventListener('mouseover',function(e){
+  var hot=e.target.closest('circle.hot'); if(!hot)return;
+  var el=hot.closest('.card'); if(!el)return;
+  var d=dealt[parseInt(el.dataset.k,10)]; if(!d||!d.shown)return;
+  var s=CARDS[d.ci].sym[parseInt(hot.getAttribute('data-k'),10)];
+  cap.innerHTML='<b>'+s.t.toUpperCase()+' &mdash;</b> '+s.d;
+});
+felt.addEventListener('mouseout',function(e){
+  if(e.target.closest('circle.hot'))
+    cap.innerHTML='<b>THE ENGRAVER&rsquo;S HAND &mdash;</b> pass the pointer over a face-up card to have its symbols named.';
+});
+
+/* ---------- controls ---------- */
+function setButtons(){
+  document.getElementById('btnShuffle').disabled=busy;
+  document.getElementById('btnDeal').disabled=busy;
+  document.getElementById('btnCut').disabled=busy;
+  document.getElementById('btnAgain').disabled=busy||dealt.length===0;
+}
+function updateStat(){
+  document.getElementById('stat').textContent=
+    (shuffles?shuffles+(shuffles===1?' RIFFLE':' RIFFLES'):'DECK IN PRINTED ORDER')+' · '+
+    (cuts?cuts+(cuts===1?' CUT':' CUTS'):'NO CUT MADE')+' · '+
+    (dealt.length?dealt.length+' LEAVES ON THE TABLE':'NOTHING DEALT');
+}
+document.getElementById('btnShuffle').addEventListener('click',function(){
+  if(busy)return; busy=true; setButtons();
+  clearTable();
+  riffle(3,function(){shuffles+=3;busy=false;setButtons();updateStat();
+    document.getElementById('cutmsg').textContent='Three riffles made. Drag the blade and cut, or deal as it lies.';});
+});
+document.getElementById('btnDeal').addEventListener('click',deal);
+document.getElementById('btnAgain').addEventListener('click',function(){
+  if(busy)return; busy=true; setButtons();
+  clearTable(); buildStack();
+  riffle(3,function(){
+    shuffles+=3;
+    /* an honest extra cut at a random depth, as at the table */
+    var k=1+rnd(21); deck=deck.slice(k).concat(deck.slice(0,k)); cuts++;
+    cutAt=k; placeKnife();
+    document.getElementById('cutmsg').textContent='Reshuffled, and cut blind at '+k+' leaves.';
+    busy=false; setButtons(); deal();
+  });
+});
+document.getElementById('btnLabels').addEventListener('click',function(){
+  labels=!labels; this.setAttribute('aria-pressed',labels?'true':'false');
+  this.textContent=labels?'Show the place-names':'Place-names hidden';
+  placeLabels();
+});
+/* spread chooser */
+(function(){
+  var seg=document.getElementById('spreadSeg'), h='';
+  Object.keys(SPREADS).forEach(function(key){
+    h+='<button class="pb" data-s="'+key+'" aria-pressed="'+(key===spread)+'">'+SPREADS[key].name+
+       ' <span style="opacity:.6">('+SPREADS[key].pos.length+')</span></button>';
+  });
+  seg.innerHTML=h;
+  seg.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-s]'); if(!b||busy)return;
+    spread=b.getAttribute('data-s');
+    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(x){
+      x.setAttribute('aria-pressed', x.getAttribute('data-s')===spread?'true':'false');});
+    clearTable(); felt.style.setProperty('--cw',SPREADS[spread].cw); updateStat();
+  });
+})();
+
+var rz;
+window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(placeLabels,150);});
+
+buildStack(); drawEdge(); setButtons(); updateStat();
+})();
+</script>
+
+</body>
+</html>

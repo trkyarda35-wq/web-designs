@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Instrument Bench — Start the Engine | The Meridian Air Museum</title>
+<meta name="description" content="A working 1934 instrument panel: eight live gauges, throttle and mixture levers, magneto switches and a startup checklist that must be run in the right order.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#141c2e;--navy-d:#0a0f1c;--navy-l:#1e2a44;
+  --brass:#c9a227;--brass-l:#e8c85a;--brass-d:#8a6f16;
+  --cream:#f2e8d5;--cream-2:#d8caa9;--alarm:#d2542f;--go:#63c08a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#070b14;color:var(--cream);font-family:"Cormorant Garamond",Georgia,serif;font-size:1.05rem;line-height:1.6;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.13;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+h1,h2,h3,h4{font-family:"Josefin Sans",Futura,sans-serif;font-weight:400;letter-spacing:.22em;text-transform:uppercase;margin:0}
+.display{font-family:"Limelight","Josefin Sans",serif;letter-spacing:.05em;text-transform:uppercase}
+a{color:var(--brass-l)}
+:focus-visible{outline:2px solid var(--brass-l);outline-offset:3px}
+.wrap{width:min(1400px,94vw);margin-inline:auto}
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--navy-d),var(--navy-l) 70%,var(--navy-d));border-bottom:1px solid var(--brass-d);box-shadow:0 2px 0 rgba(201,162,39,.28)}
+.topbar .wrap{display:flex;align-items:center;gap:1rem;min-height:74px}
+.mono{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--cream)}
+.mono b{font-family:"Josefin Sans",sans-serif;font-weight:600;letter-spacing:.3em;font-size:.78rem;text-transform:uppercase;line-height:1.1}
+.mono i{display:block;font-style:normal;font-family:"Josefin Sans",sans-serif;font-weight:300;letter-spacing:.34em;font-size:.56rem;color:var(--brass)}
+nav.main{margin-left:auto}
+nav.main ul{list-style:none;display:flex;gap:.2rem;margin:0;padding:0}
+nav.main a{display:block;padding:.75rem 1.05rem;color:var(--cream);text-decoration:none;font-family:"Josefin Sans",sans-serif;font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;position:relative}
+nav.main a::after{content:"";position:absolute;left:50%;right:50%;bottom:.45rem;height:2px;background:var(--brass-l);transition:left .28s,right .28s}
+nav.main a:hover::after{left:1rem;right:1rem}
+nav.main a[aria-current="page"]{color:var(--brass-l)}
+nav.main a[aria-current="page"]::after{left:1rem;right:1rem;background:var(--brass)}
+nav.main a[aria-current="page"]::before{content:"";position:absolute;left:50%;top:.34rem;width:9px;height:9px;margin-left:-4.5px;background:var(--brass);transform:rotate(45deg)}
+.burger{display:none;background:none;border:1px solid var(--brass-d);color:var(--brass-l);padding:.5rem .7rem;font-family:"Josefin Sans",sans-serif;letter-spacing:.2em;font-size:.72rem;cursor:pointer}
+@media(max-width:940px){
+  nav.main{position:absolute;top:74px;left:0;right:0;background:var(--navy-d);border-bottom:2px solid var(--brass-d);display:none}
+  nav.main.open{display:block}nav.main ul{flex-direction:column}
+  nav.main a{padding:1rem 5vw;border-bottom:1px solid rgba(201,162,39,.2)}
+  .burger{display:block;margin-left:auto}
+}
+.chev{height:12px;background:repeating-linear-gradient(135deg,var(--brass) 0 2px,transparent 2px 9px);opacity:.6}
+
+.pagehead{padding:2rem 0 1.2rem;display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-end}
+.pagehead h1{font-size:clamp(1.5rem,4vw,2.6rem)}
+.pagehead p{margin:0;color:var(--cream-2);max-width:56ch}
+.soundbtn{margin-left:auto;font-family:"Josefin Sans",sans-serif;font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;background:#131c30;border:1px solid var(--brass-d);color:var(--cream-2);padding:.55rem .9rem;cursor:pointer}
+.soundbtn[aria-pressed="true"]{color:#171203;background:linear-gradient(180deg,var(--brass-l),var(--brass));font-weight:600}
+
+/* ---- the bench ---- */
+.deck{display:grid;grid-template-columns:1fr 320px;gap:1.2rem;align-items:start;padding-bottom:3rem}
+@media(max-width:1080px){.deck{grid-template-columns:1fr}}
+
+.panel{
+  position:relative;border:2px solid #2f3a55;border-radius:10px;
+  background:
+
+    linear-gradient(180deg,#28324a 0%,#1a2236 18%,#141b2c 60%,#0d1320 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.09),inset 0 -18px 40px rgba(0,0,0,.6),0 24px 60px rgba(0,0,0,.6);
+  padding:1.5rem 1.2rem 1.2rem;
+}
+.panel::before,.panel::after{content:"";position:absolute;left:14px;right:14px;height:12px;
+  background-image:radial-gradient(circle at 6px 6px,#66779e 0 2.3px,#0b1120 2.5px,transparent 3.4px);background-size:30px 12px;opacity:.9}
+.panel::before{top:6px}.panel::after{bottom:6px}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.6rem 0 1rem;border-bottom:1px solid rgba(201,162,39,.25);margin-bottom:1.1rem}
+.panelhead h2{font-size:.7rem;color:var(--brass)}
+.plate{font-family:"Josefin Sans",sans-serif;font-size:.56rem;letter-spacing:.24em;color:#8492b8;text-transform:uppercase}
+.state{font-family:"Josefin Sans",sans-serif;font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;border:1px solid var(--brass-d);padding:.3rem .7rem;color:var(--cream-2)}
+.state.run{color:#0d1a10;background:linear-gradient(180deg,#8fe0ac,var(--go));border-color:#2f6b46;font-weight:600}
+.state.crank{color:#2b1503;background:linear-gradient(180deg,#f0c060,#d08a12);border-color:#7a5410}
+
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:1250px){.gauges{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.inst{background:radial-gradient(circle at 40% 30%,#20293d,#0c1220 70%);border-radius:50%;padding:0;position:relative}
+.inst svg{display:block;width:100%;height:auto}
+
+/* readout strip */
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:#33405e;border:1px solid #33405e;margin-top:1.1rem}
+.ro{background:#080d18;padding:.5rem .6rem;text-align:center}
+.ro span{display:block;font-family:"Josefin Sans",sans-serif;font-size:.5rem;letter-spacing:.22em;color:#8492b8;text-transform:uppercase}
+.ro b{font-family:"Josefin Sans",sans-serif;font-size:1.02rem;color:var(--brass-l);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.ro.warn b{color:var(--alarm)}
+
+/* controls */
+.controls{display:grid;grid-template-columns:auto 1fr auto;gap:1.1rem;margin-top:1.2rem;padding-top:1.1rem;border-top:1px solid rgba(201,162,39,.25);align-items:start}
+@media(max-width:900px){.controls{grid-template-columns:1fr}}
+.quadrant{display:flex;gap:.9rem}
+.lever{width:56px;height:186px;position:relative;background:linear-gradient(180deg,#0a0f1c,#131b2c);border:1px solid #3a4867;border-radius:6px;touch-action:none;cursor:grab}
+.lever:active{cursor:grabbing}
+.lever .slot{position:absolute;left:50%;top:12px;bottom:12px;width:8px;margin-left:-4px;background:#05080f;border-radius:4px;box-shadow:inset 0 0 6px #000}
+.lever .knob{position:absolute;left:5px;right:5px;height:30px;border-radius:5px;
+  background:linear-gradient(180deg,#f0d47a,#c9a227 45%,#7d6113);border:1px solid #5d4a0e;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.5)}
+.lever .knob::after{content:"";position:absolute;left:8px;right:8px;top:13px;height:3px;background:rgba(0,0,0,.35);border-radius:2px}
+.lever.mix .knob{background:linear-gradient(180deg,#f0a08a,#c4553a 45%,#71281a);border-color:#5b1e12}
+.leverlab{text-align:center;font-family:"Josefin Sans",sans-serif;font-size:.56rem;letter-spacing:.2em;color:var(--cream-2);text-transform:uppercase;margin-top:.4rem}
+.leverlab b{display:block;color:var(--brass-l);font-size:.86rem;letter-spacing:.02em}
+.switchbank{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:.6rem;align-content:start}
+.sw{background:linear-gradient(180deg,#161f33,#0b1120);border:1px solid #39476a;border-radius:5px;padding:.55rem .4rem .45rem;cursor:pointer;text-align:center;color:var(--cream-2);font-family:"Josefin Sans",sans-serif;font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;transition:.14s}
+.sw:hover{border-color:var(--brass-d)}
+.sw .bat{display:block;width:20px;height:34px;margin:0 auto .38rem;position:relative;background:#05080f;border:1px solid #2b3652;border-radius:3px}
+.sw .bat i{position:absolute;left:2px;right:2px;height:14px;top:16px;background:linear-gradient(180deg,#c4ccdd,#7f8ba6);border-radius:2px;transition:top .12s ease-out;box-shadow:0 1px 2px rgba(0,0,0,.7)}
+.sw[aria-pressed="true"]{border-color:var(--brass);color:var(--brass-l);box-shadow:0 0 14px rgba(201,162,39,.25)}
+.sw[aria-pressed="true"] .bat i{top:2px;background:linear-gradient(180deg,#ffe9a8,#c9a227)}
+.sw .lamp{display:block;width:8px;height:8px;border-radius:50%;background:#28324a;margin:.35rem auto 0}
+.sw[aria-pressed="true"] .lamp{background:var(--brass-l);box-shadow:0 0 9px var(--brass-l)}
+.starter{grid-column:1/-1;background:linear-gradient(180deg,#3d1d14,#1d0d09);border:1px solid #7a2f1c;color:#ffd2b0;padding:.8rem;border-radius:5px;cursor:pointer;font-family:"Josefin Sans",sans-serif;letter-spacing:.26em;text-transform:uppercase;font-size:.66rem}
+.starter:hover{background:linear-gradient(180deg,#54281a,#28120c);color:#fff}
+.starter[disabled]{opacity:.45;cursor:not-allowed}
+.attitude{width:190px}
+.pad{width:190px;height:132px;background:radial-gradient(circle at 50% 50%,#16203a,#080d18);border:1px solid #39476a;border-radius:6px;position:relative;touch-action:none;cursor:crosshair}
+.pad .cross{position:absolute;inset:0;background:
+  linear-gradient(90deg,transparent calc(50% - 1px),rgba(201,162,39,.3) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),
+  linear-gradient(180deg,transparent calc(50% - 1px),rgba(201,162,39,.3) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+.pad .dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9a227);box-shadow:0 0 12px rgba(232,200,90,.6)}
+.smallbtn{margin-top:.5rem;width:100%;background:#131c30;border:1px solid var(--brass-d);color:var(--cream-2);font-family:"Josefin Sans",sans-serif;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;padding:.45rem;cursor:pointer}
+.smallbtn:hover{color:var(--brass-l)}
+
+/* checklist column */
+.side{display:flex;flex-direction:column;gap:1rem}
+.card{border:1px solid var(--brass-d);background:linear-gradient(180deg,#111a2c,#0a0f1c);padding:1rem 1.1rem}
+.card h3{font-size:.66rem;color:var(--brass);margin-bottom:.8rem;display:flex;justify-content:space-between;align-items:baseline}
+.card h3 em{font-style:normal;font-size:.58rem;color:var(--cream-2);letter-spacing:.16em}
+ol.check{list-style:none;margin:0;padding:0;counter-reset:c}
+ol.check li{counter-increment:c;display:flex;gap:.6rem;align-items:flex-start;padding:.4rem 0;border-bottom:1px dotted rgba(201,162,39,.18);font-family:"Josefin Sans",sans-serif;font-size:.7rem;letter-spacing:.08em;color:var(--cream-2);text-transform:uppercase;transition:color .2s}
+ol.check li .box{flex:none;width:15px;height:15px;border:1px solid #46557c;position:relative;margin-top:1px}
+ol.check li.done{color:var(--brass-l)}
+ol.check li.done .box{border-color:var(--brass)}
+ol.check li.done .box::after{content:"";position:absolute;left:3px;top:5px;width:7px;height:3px;border-left:2px solid var(--brass-l);border-bottom:2px solid var(--brass-l);transform:rotate(-45deg)}
+ol.check li.now{color:var(--cream)}
+ol.check li.now .box{box-shadow:0 0 0 2px rgba(201,162,39,.35)}
+.progress{height:5px;background:#0a1020;border:1px solid #2b3652;margin-top:.7rem}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brass-d),var(--brass-l));width:0;transition:width .3s}
+.log{min-height:120px;font-size:1.02rem}
+.log p{margin:0 0 .7rem;padding-left:.9rem;border-left:2px solid var(--brass-d);color:var(--cream-2)}
+.log p.bad{border-color:var(--alarm);color:#f0b8a4}
+.log p.good{border-color:var(--go);color:#bfe8cf}
+.log p b{font-family:"Josefin Sans",sans-serif;font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--brass);display:block;margin-bottom:.2rem}
+.secure{display:none;text-align:center;border:2px solid var(--go);color:var(--go);font-family:"Josefin Sans",sans-serif;letter-spacing:.3em;font-size:.7rem;padding:.7rem;text-transform:uppercase;transform:rotate(-2deg)}
+.secure.on{display:block}
+.hint{font-family:"Josefin Sans",sans-serif;font-size:.6rem;letter-spacing:.12em;color:#8492b8;text-transform:uppercase;line-height:1.7}
+footer{border-top:1px solid var(--brass-d);background:#050810;padding:2.2rem 0 3rem;font-family:"Josefin Sans",sans-serif;font-size:.72rem;letter-spacing:.16em;color:var(--cream-2)}
+footer a{color:var(--brass-l);text-decoration:none}
+.footgrid{display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="mono" href="index.html" aria-label="The Meridian Air Museum, home">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18.5" fill="none" stroke="#c9a227"/><circle cx="20" cy="20" r="15" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".6"/>
+        <path d="M20 5.5 L23 12 L20 10.6 L17 12 Z" fill="#c9a227"/><path d="M8 22 L20 17 L32 22 L20 20.4 Z" fill="#e8c85a"/>
+        <path d="M13 25.5h14l-7 6z" fill="#c9a227" opacity=".8"/><path d="M20 12v14" stroke="#f2e8d5"/>
+      </svg><span><b>The Meridian</b><i>Air Museum</i></span>
+    </a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Entrance</a></li>
+        <li><a href="hangar.html">Hangar</a></li>
+        <li><a href="cockpit.html" aria-current="page">Cockpit</a></li>
+        <li><a href="timeline.html">Timeline</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="chev" aria-hidden="true"></div>
+
+<main class="wrap">
+  <div class="pagehead">
+    <div>
+      <h1 class="display">The Instrument Bench</h1>
+      <p>Panel no. 4 — the Halloway works' own bench panel, built alongside the two H.3 airframes and wired to a simulator here in 1998. Eight live instruments, two levers, five switches and one starter. Run the checklist in order and she lights.</p>
+    </div>
+    <button class="soundbtn" id="soundbtn" aria-pressed="false">Panel sound</button>
+  </div>
+
+  <div class="deck">
+    <section class="panel" id="panel" aria-label="Working instrument panel">
+      <div class="panelhead">
+        <h2>Halloway H.3 — Panel No. 4</h2>
+        <p class="plate">Bench rig CF/BR/2 · 24 v · fuel 48 imp gal</p>
+        <p class="state" id="stateBadge">Cold &amp; dark</p>
+      </div>
+
+      <div class="gauges">
+        <div class="inst" id="g-asi"></div>
+        <div class="inst" id="g-ah"></div>
+        <div class="inst" id="g-alt"></div>
+        <div class="inst" id="g-rpm"></div>
+        <div class="inst" id="g-oil"></div>
+        <div class="inst" id="g-compass"></div>
+        <div class="inst" id="g-fuel"></div>
+        <div class="inst" id="g-boost"></div>
+      </div>
+
+      <div class="readouts">
+        <div class="ro"><span>Altitude ft</span><b id="ro-alt">0</b></div>
+        <div class="ro"><span>IAS mph</span><b id="ro-ias">0</b></div>
+        <div class="ro"><span>RPM</span><b id="ro-rpm">0</b></div>
+        <div class="ro"><span>Climb ft/min</span><b id="ro-vs">0</b></div>
+        <div class="ro"><span>Heading</span><b id="ro-hdg">000</b></div>
+        <div class="ro"><span>Oil psi</span><b id="ro-oil">0</b></div>
+        <div class="ro"><span>Fuel gal</span><b id="ro-fuel">48.0</b></div>
+        <div class="ro"><span>Flow gph</span><b id="ro-flow">0.0</b></div>
+      </div>
+
+      <div class="controls">
+        <div>
+          <div class="quadrant">
+            <div>
+              <div class="lever" id="throttle" role="slider" tabindex="0" aria-label="Throttle lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Closed">
+                <div class="slot"></div><div class="knob"></div>
+              </div>
+              <p class="leverlab">Throttle<b id="thrVal">0%</b></p>
+            </div>
+            <div>
+              <div class="lever mix" id="mixture" role="slider" tabindex="0" aria-label="Mixture lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Idle cut-off">
+                <div class="slot"></div><div class="knob"></div>
+              </div>
+              <p class="leverlab">Mixture<b id="mixVal">Cut</b></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="switchbank" id="switches">
+          <button class="sw" data-sw="master" aria-pressed="false"><span class="bat" aria-hidden="true"><i></i></span>Master<span class="lamp" aria-hidden="true"></span></button>
+          <button class="sw" data-sw="pump" aria-pressed="false"><span class="bat" aria-hidden="true"><i></i></span>Fuel pump<span class="lamp" aria-hidden="true"></span></button>
+          <button class="sw" data-sw="magL" aria-pressed="false"><span class="bat" aria-hidden="true"><i></i></span>Mag L<span class="lamp" aria-hidden="true"></span></button>
+          <button class="sw" data-sw="magR" aria-pressed="false"><span class="bat" aria-hidden="true"><i></i></span>Mag R<span class="lamp" aria-hidden="true"></span></button>
+          <button class="sw" data-sw="boost" aria-pressed="false"><span class="bat" aria-hidden="true"><i></i></span>Boost<span class="lamp" aria-hidden="true"></span></button>
+          <button class="starter" id="starter">Press to engage starter</button>
+        </div>
+
+        <div class="attitude">
+          <p class="leverlab" style="margin:0 0 .4rem">Control column</p>
+          <div class="pad" id="pad" role="application" tabindex="0" aria-label="Pitch and bank control. Use arrow keys or drag.">
+            <div class="cross" aria-hidden="true"></div><div class="dot" id="paddot" style="left:50%;top:50%"></div>
+          </div>
+          <p class="leverlab" id="attVal" style="margin-top:.4rem">Pitch 0° · Bank 0°</p>
+          <button class="smallbtn" id="levelBtn">Wings level</button>
+          <button class="smallbtn" id="resetBtn">Reset the bench</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h3>Start Checklist <em id="ckCount">0 / 7</em></h3>
+        <ol class="check" id="startlist"></ol>
+        <div class="progress"><i id="prog"></i></div>
+      </div>
+      <div class="card">
+        <h3>Shutdown <em>in order</em></h3>
+        <ol class="check" id="stoplist"></ol>
+        <p class="secure" id="secure">Panel secure</p>
+      </div>
+      <div class="card log" id="log" aria-live="polite">
+        <h3>Crew Chief Wilbraham <em>Bay 3</em></h3>
+        <p><b>Standing by</b>She's cold. Master switch when you're ready, and don't touch that starter until the checklist says so — I've seen what a flooded Vulcan does to a man's eyebrows.</p>
+      </div>
+      <div class="card">
+        <h3>Bench notes</h3>
+        <p class="hint">Levers: drag, or focus and use ↑ ↓.<br>Switches: click, or Tab and press Space.<br>Control column: drag the pad, or arrow keys.<br>Keyboard: <b>S</b> engages the starter.<br>Nothing here can be broken. Two of the gauges have been broken anyway.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footgrid">
+    <div><p style="margin:0 0 .4rem;color:var(--brass-l);letter-spacing:.3em">THE MERIDIAN AIR MUSEUM</p><p style="margin:0">Instrument Bench, between Galleries 2 and 3</p></div>
+    <div><a href="index.html">Entrance</a> · <a href="hangar.html">Hangar</a> · <a href="timeline.html">Timeline</a></div>
+    <div><p style="margin:0">Panel restored by G. Wilbraham &amp; the Tuesday Group, 1996–1998</p></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var burger=document.getElementById('burger'),nav=document.getElementById('mainnav');
+burger.addEventListener('click',function(){var o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',o?'true':'false');});
+var REDUCE=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ small audio (optional) ============ */
+var AC=null,soundOn=false;
+function beep(freq,dur,type,gain){
+  if(!soundOn)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'square';o.frequency.value=freq;
+    g.gain.setValueAtTime(gain||0.05,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0008,AC.currentTime+dur);
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+var sb=document.getElementById('soundbtn');
+sb.addEventListener('click',function(){soundOn=!soundOn;sb.setAttribute('aria-pressed',soundOn);if(soundOn)beep(880,.05,'square',.04);});
+
+/* ============ gauge factory ============ */
+var NS='http://www.w3.org/2000/svg';
+function polar(cx,cy,r,deg){var a=(deg-90)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arcPath(cx,cy,r,a0,a1){
+  var p0=polar(cx,cy,r,a0),p1=polar(cx,cy,r,a1),large=(a1-a0)>180?1:0;
+  return 'M'+p0[0].toFixed(2)+','+p0[1].toFixed(2)+' A'+r+','+r+' 0 '+large+' 1 '+p1[0].toFixed(2)+','+p1[1].toFixed(2);
+}
+function bezel(title,sub){
+  var s='';
+  s+='<circle cx="110" cy="110" r="107" fill="#141b2a" stroke="#3d4a6b" stroke-width="2"/>';
+  s+='<circle cx="110" cy="110" r="101" fill="none" stroke="#c9a227" stroke-width="3" opacity=".55"/>';
+  for(var i=0;i<16;i++){
+    var p=polar(110,110,104,i*22.5);
+    s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.1" fill="#7f8dae"/>';
+  }
+  s+='<circle cx="110" cy="110" r="94" fill="url(#face)"/>';
+  s+='<circle cx="110" cy="110" r="94" fill="none" stroke="#000" stroke-width="1" opacity=".7"/>';
+  s+='<text x="110" y="150" text-anchor="middle" font-family="Josefin Sans, sans-serif" font-size="11" letter-spacing="2.6" fill="#c9a227">'+title+'</text>';
+  if(sub)s+='<text x="110" y="164" text-anchor="middle" font-family="Josefin Sans, sans-serif" font-size="7.5" letter-spacing="1.8" fill="#7f8dae">'+sub+'</text>';
+  return s;
+}
+function defs(){
+  return '<defs><radialGradient id="face" cx="40%" cy="32%"><stop offset="0%" stop-color="#1d2639"/><stop offset="70%" stop-color="#0c1220"/><stop offset="100%" stop-color="#05080f"/></radialGradient>'+
+  '<linearGradient id="ndl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff4d0"/><stop offset="100%" stop-color="#c9a227"/></linearGradient>'+
+  '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f6ea8"/><stop offset="100%" stop-color="#7fb6dd"/></linearGradient>'+
+  '<linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8a5a20"/><stop offset="100%" stop-color="#42260c"/></linearGradient>'+
+  '<clipPath id="ahclip"><circle cx="110" cy="110" r="80"/></clipPath></defs>';
+}
+function dialGauge(cfg){
+  // cfg: title, sub, min, max, a0, a1, major, minor, labelStep, bands, needle2
+  var s='<svg viewBox="0 0 220 220" role="img" aria-label="'+cfg.aria+'">'+defs()+bezel(cfg.title,cfg.sub);
+  var span=cfg.a1-cfg.a0, rng=cfg.max-cfg.min;
+  (cfg.bands||[]).forEach(function(b){
+    var b0=cfg.a0+(b.from-cfg.min)/rng*span, b1=cfg.a0+(b.to-cfg.min)/rng*span;
+    s+='<path d="'+arcPath(110,110,84,b0,b1)+'" stroke="'+b.color+'" stroke-width="7" fill="none" opacity=".85"/>';
+  });
+  var v,ang,p1,p2;
+  for(v=cfg.min;v<=cfg.max+1e-6;v+=cfg.minor){
+    ang=cfg.a0+(v-cfg.min)/rng*span;
+    var isMaj=Math.abs(v/cfg.major-Math.round(v/cfg.major))<1e-6;
+    p1=polar(110,110,isMaj?88:88,ang);p2=polar(110,110,isMaj?72:80,ang);
+    s+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="#f2e8d5" stroke-width="'+(isMaj?2.4:1)+'" opacity="'+(isMaj?.95:.55)+'"/>';
+    if(isMaj){
+      var pl=polar(110,110,60,ang);
+      s+='<text x="'+pl[0].toFixed(1)+'" y="'+(pl[1]+4).toFixed(1)+'" text-anchor="middle" font-family="Josefin Sans, sans-serif" font-size="13" fill="#f2e8d5">'+(cfg.fmt?cfg.fmt(v):v)+'</text>';
+    }
+  }
+  if(cfg.needle2) s+='<g class="n2" style="transform-origin:110px 110px"><path d="M110,110 L104,116 L110,52 L116,116 Z" fill="#8fa6cc" opacity=".95"/></g>';
+  s+='<g class="n1" style="transform-origin:110px 110px"><path d="M110,124 L105,110 L110,26 L115,110 Z" fill="url(#ndl)"/><path d="M110,110 L110,134" stroke="#c9a227" stroke-width="4"/></g>';
+  s+='<circle cx="110" cy="110" r="9" fill="#0d1320"/><circle cx="110" cy="110" r="8" fill="#20293d" stroke="#c9a227" stroke-width="1.4"/><circle cx="110" cy="110" r="2.6" fill="#c9a227"/>';
+  if(cfg.digits)s+='<rect x="78" y="76" width="64" height="20" rx="2" fill="#05080f" stroke="#3d4a6b"/><text class="dig" x="110" y="91" text-anchor="middle" font-family="Josefin Sans, sans-serif" font-size="13" fill="#63c08a">0</text>';
+  s+='</svg>';
+  return {html:s,cfg:cfg};
+}
+function mount(id,g){
+  var el=document.getElementById(id); el.innerHTML=g.html;
+  return {el:el,n1:el.querySelector('.n1'),n2:el.querySelector('.n2'),dig:el.querySelector('.dig'),cfg:g.cfg};
+}
+function setNeedle(inst,val,which){
+  var c=inst.cfg,rng=c.max-c.min,span=c.a1-c.a0;
+  var v=Math.max(c.min,Math.min(c.max,val));
+  var ang=c.a0+(v-c.min)/rng*span;
+  (which===2?inst.n2:inst.n1).style.transform='rotate('+ang.toFixed(2)+'deg)';
+}
+
+var ASI=mount('g-asi',dialGauge({title:'AIR SPEED',sub:'MILES PER HOUR',aria:'Airspeed indicator',min:0,max:260,a0:-140,a1:140,major:40,minor:10,
+  bands:[{from:0,to:55,color:'#d2542f'},{from:70,to:200,color:'#63c08a'},{from:230,to:260,color:'#d2542f'}]}));
+var ALT=mount('g-alt',dialGauge({title:'ALTIMETER',sub:'FEET × 100',aria:'Altimeter',min:0,max:10,a0:0,a1:360,major:1,minor:0.5,needle2:true,fmt:function(v){return v===10?'':v}}));
+var RPM=mount('g-rpm',dialGauge({title:'ENGINE RPM',sub:'REV / MIN × 100',aria:'Engine tachometer',min:0,max:3000,a0:-140,a1:140,major:500,minor:100,
+  bands:[{from:2600,to:3000,color:'#d2542f'},{from:1800,to:2450,color:'#63c08a'}],fmt:function(v){return v/100}}));
+var OIL=mount('g-oil',dialGauge({title:'OIL PRESS',sub:'LB / SQ IN',aria:'Oil pressure gauge',min:0,max:100,a0:-125,a1:125,major:20,minor:10,
+  bands:[{from:0,to:25,color:'#d2542f'},{from:45,to:85,color:'#63c08a'}]}));
+var FUEL=mount('g-fuel',dialGauge({title:'FUEL FLOW',sub:'GALLONS / HOUR',aria:'Fuel flow gauge with contents readout',min:0,max:25,a0:-125,a1:125,major:5,minor:1,digits:true,
+  bands:[{from:0,to:2,color:'#3d4a6b'},{from:18,to:25,color:'#d2542f'}]}));
+var BOOST=mount('g-boost',dialGauge({title:'BOOST',sub:'LB / SQ IN GAUGE',aria:'Supercharger boost gauge',min:-4,max:10,a0:-125,a1:125,major:2,minor:1,
+  bands:[{from:6,to:10,color:'#d2542f'}]}));
+
+/* compass */
+(function(){
+  var s='<svg viewBox="0 0 220 220" role="img" aria-label="Compass card">'+defs()+bezel('COMPASS','MAGNETIC');
+  s+='<g class="card" style="transform-origin:110px 110px">';
+  var pts=['N','3','6','E','12','15','S','21','24','W','30','33'];
+  for(var i=0;i<36;i++){
+    var ang=i*10,p1=polar(110,110,88,ang),p2=polar(110,110,(i%3===0)?72:80,ang);
+    s+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="#f2e8d5" stroke-width="'+((i%3===0)?2.2:1)+'" opacity="'+((i%3===0)?.95:.5)+'"/>';
+    if(i%3===0){
+      var lab=pts[i/3],pl=polar(110,110,60,ang);
+      var isCard=('NESW'.indexOf(lab)>=0);
+      s+='<text x="'+pl[0].toFixed(1)+'" y="'+(pl[1]+5).toFixed(1)+'" text-anchor="middle" font-family="Josefin Sans, sans-serif" font-size="'+(isCard?17:12)+'" fill="'+(isCard?'#e8c85a':'#f2e8d5')+'" transform="rotate('+ang+' '+pl[0].toFixed(1)+' '+pl[1].toFixed(1)+')">'+lab+'</text>';
+    }
+  }
+  s+='</g>';
+  s+='<path d="M110,20 L104,34 L116,34 Z" fill="#d2542f"/><line x1="110" y1="34" x2="110" y2="186" stroke="#d2542f" stroke-width="1.2" opacity=".55"/>';
+  s+='<circle cx="110" cy="110" r="7" fill="#20293d" stroke="#c9a227"/></svg>';
+  document.getElementById('g-compass').innerHTML=s;
+})();
+var COMPASS=document.querySelector('#g-compass .card');
+
+/* artificial horizon */
+(function(){
+  var s='<svg viewBox="0 0 220 220" role="img" aria-label="Artificial horizon">'+defs()+bezel('HORIZON','PITCH / BANK');
+  s+='<g clip-path="url(#ahclip)">';
+  s+='<g class="ahroll" style="transform-origin:110px 110px"><g class="ahpitch">';
+  s+='<rect x="-90" y="-140" width="400" height="250" fill="url(#sky)"/>';
+  s+='<rect x="-90" y="110" width="400" height="260" fill="url(#grd)"/>';
+  s+='<line x1="-90" y1="110" x2="310" y2="110" stroke="#f2e8d5" stroke-width="2.4"/>';
+  for(var p=-30;p<=30;p+=10){ if(p===0)continue;
+    var y=110-p*2.2,w=(p%20===0)?34:20;
+    s+='<line x1="'+(110-w)+'" y1="'+y+'" x2="'+(110+w)+'" y2="'+y+'" stroke="#f2e8d5" stroke-width="1.4" opacity=".85"/>';
+    s+='<text x="'+(110+w+5)+'" y="'+(y+4)+'" font-family="Josefin Sans, sans-serif" font-size="9" fill="#f2e8d5" opacity=".8">'+Math.abs(p)+'</text>';
+  }
+  s+='</g></g></g>';
+  // bank scale + fixed aircraft
+  s+='<g stroke="#e8c85a" stroke-width="2" fill="#e8c85a">';
+  [-60,-45,-30,-20,-10,10,20,30,45,60].forEach(function(b){
+    var p1=polar(110,110,80,b),p2=polar(110,110,(Math.abs(b)%30===0?68:74),b);
+    s+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'"/>';
+  });
+  s+='</g>';
+  s+='<g class="ahptr" style="transform-origin:110px 110px"><path d="M110,34 L104,46 L116,46 Z" fill="#d2542f"/></g>';
+  s+='<g stroke="#e8c85a" stroke-width="3" fill="none"><path d="M62,110 L92,110 M128,110 L158,110"/><circle cx="110" cy="110" r="4" fill="#e8c85a"/><path d="M92,110 L100,118 M128,110 L120,118"/></g>';
+  s+='</svg>';
+  document.getElementById('g-ah').innerHTML=s;
+})();
+var AH={roll:document.querySelector('#g-ah .ahroll'),pitch:document.querySelector('#g-ah .ahpitch'),ptr:document.querySelector('#g-ah .ahptr')};
+
+/* ============ simulation state ============ */
+var S={
+  master:false,pump:false,magL:false,magR:false,boost:false,
+  throttle:0,mixture:0,
+  running:false,cranking:0,flooded:0,
+  rpm:0,oil:0,ias:0,alt:0,vs:0,hdg:0,fuel:48,flow:0,warm:0,mp:-3.5,
+  pitch:0,bank:0,padHeld:false,
+  stalled:false,starved:false,
+  startedOnce:false,shutdownDone:false
+};
+// displayed (needle) values
+var D={rpm:0,ias:0,alt:0,oil:0,flow:0,hdg:0,mp:-3.5,pitch:0,bank:0};
+
+/* ============ log ============ */
+var logEl=document.getElementById('log');
+function say(title,text,cls){
+  var p=document.createElement('p');
+  if(cls)p.className=cls;
+  p.innerHTML='<b>'+title+'</b>'+text;
+  var h=logEl.querySelector('h3');
+  h.insertAdjacentElement('afterend',p);
+  while(logEl.querySelectorAll('p').length>4)logEl.querySelector('p:last-of-type').remove();
+}
+
+/* ============ checklists ============ */
+var START=[
+  {t:'Master switch — ON',ok:function(){return S.master}},
+  {t:'Fuel pump — ON, pressure up',ok:function(){return S.master&&S.pump}},
+  {t:'Mixture — RICH (85% or more)',ok:function(){return S.mixture>=0.85}},
+  {t:'Throttle — cracked (8–20%)',ok:function(){return S.throttle>=0.08&&S.throttle<=0.20}},
+  {t:'Magneto L — ON',ok:function(){return S.magL}},
+  {t:'Magneto R — ON',ok:function(){return S.magR}},
+  {t:'Starter — engage, engine running',ok:function(){return S.running}}
+];
+var STOP=[
+  {t:'Throttle — idle (below 6%)',ok:function(){return S.startedOnce&&S.throttle<0.06}},
+  {t:'Mixture — idle CUT-OFF, engine stops',ok:function(){return S.startedOnce&&!S.running&&S.mixture<=0.05}},
+  {t:'Magnetos — both OFF',ok:function(){return S.startedOnce&&!S.running&&!S.magL&&!S.magR}},
+  {t:'Fuel pump — OFF',ok:function(){return S.startedOnce&&!S.running&&!S.pump&&!S.magL&&!S.magR}},
+  {t:'Master switch — OFF',ok:function(){return S.startedOnce&&!S.running&&!S.master&&!S.pump&&!S.magL&&!S.magR}}
+];
+function renderList(el,items){
+  el.innerHTML=items.map(function(i,n){return '<li data-i="'+n+'"><span class="box" aria-hidden="true"></span><span>'+i.t+'</span></li>';}).join('');
+}
+renderList(document.getElementById('startlist'),START);
+renderList(document.getElementById('stoplist'),STOP);
+function refreshLists(){
+  var doneCount=0,firstOpen=-1;
+  var lis=document.getElementById('startlist').children;
+  for(var i=0;i<START.length;i++){
+    var ok=START[i].ok();
+    if(ok)doneCount++; else if(firstOpen<0)firstOpen=i;
+    lis[i].classList.toggle('done',ok);
+    lis[i].classList.toggle('now',!ok&&firstOpen===i);
+  }
+  document.getElementById('ckCount').textContent=doneCount+' / '+START.length;
+  document.getElementById('prog').style.width=(doneCount/START.length*100)+'%';
+  var lis2=document.getElementById('stoplist').children,all=true;
+  for(var j=0;j<STOP.length;j++){var o=STOP[j].ok();lis2[j].classList.toggle('done',o);if(!o)all=false;}
+  document.getElementById('secure').classList.toggle('on',all);
+  if(all&&!S.shutdownDone){S.shutdownDone=true;say('Bay 3','Panel secure, chocks in, logbook signed. That is exactly how it was done in 1935, and exactly how we do it on a Saturday.','good');}
+}
+
+/* ============ switches ============ */
+document.getElementById('switches').addEventListener('click',function(e){
+  var b=e.target.closest('.sw'); if(!b)return;
+  var k=b.getAttribute('data-sw'),on=!S[k];
+  S[k]=on; b.setAttribute('aria-pressed',on);
+  beep(on?1400:900,.04,'square',.05);
+  if(k==='master'&&!on&&S.running){ killEngine('You have pulled the master with her running. Boost pump dead, gauges dead, and she winds down in front of you. On this rig that counts as a mishandling; in 1935 it counted as a written report.',true); }
+  if(k==='master'&&on)say('Master','Bus live. The fuel gauge twitches, the flow meter wakes up. Pump next.');
+  if(k==='pump'&&on&&S.master)say('Fuel pump','Whirring under the floor. Four and a half pounds at the carburettor — that will do.');
+  if(k==='boost'&&on&&S.running)say('Boost','Blower in. Watch that boost gauge; anything over six pounds and you are buying us a new cylinder head.');
+  if((k==='magL'||k==='magR')&&!on&&S.running&&!S.magL&&!S.magR){
+    killEngine('Both magnetos off with the engine running. She dies mid-turn with fuel still in the cylinders — that is how you crack an exhaust stub. Mixture to cut-off next time.',true);
+  }
+  refreshLists();
+});
+
+/* ============ levers ============ */
+function makeLever(el,key,fmt){
+  var knob=el.querySelector('.knob');
+  function set(v,announce){
+    v=Math.max(0,Math.min(1,v)); S[key]=v;
+    var h=el.clientHeight||186, kh=30, travel=h-24-kh;
+    knob.style.top=(12+(1-v)*travel)+'px';
+    el.setAttribute('aria-valuenow',Math.round(v*100));
+    el.setAttribute('aria-valuetext',fmt(v));
+    document.getElementById(key==='throttle'?'thrVal':'mixVal').textContent=fmt(v);
+    if(announce)refreshLists();
+  }
+  function fromEvent(e){
+    var r=el.getBoundingClientRect(), y=(e.clientY-r.top-12-15)/(r.height-24-30);
+    set(1-y,true);
+  }
+  el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);fromEvent(e);e.preventDefault();});
+  el.addEventListener('pointermove',function(e){if(el.hasPointerCapture&&el.hasPointerCapture(e.pointerId))fromEvent(e);});
+  el.addEventListener('keydown',function(e){
+    var step=e.shiftKey?0.01:0.05,v=S[key];
+    if(e.key==='ArrowUp'||e.key==='ArrowRight'){set(v+step,true);e.preventDefault();}
+    else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){set(v-step,true);e.preventDefault();}
+    else if(e.key==='Home'){set(0,true);e.preventDefault();}
+    else if(e.key==='End'){set(1,true);e.preventDefault();}
+  });
+  set(0,false);
+  return set;
+}
+var setThrottle=makeLever(document.getElementById('throttle'),'throttle',function(v){
+  return v<0.03?'Closed':(v<=0.22?Math.round(v*100)+'% (cracked)':Math.round(v*100)+'%');
+});
+var setMixture=makeLever(document.getElementById('mixture'),'mixture',function(v){
+  return v<=0.05?'Cut-off':(v>=0.85?'Rich '+Math.round(v*100)+'%':'Lean '+Math.round(v*100)+'%');
+});
+
+/* ============ control column pad ============ */
+var pad=document.getElementById('pad'),dot=document.getElementById('paddot');
+function padSet(px,py){
+  S.bank=Math.max(-45,Math.min(45,px*45));
+  S.pitch=Math.max(-15,Math.min(15,-py*15));
+  dot.style.left=(50+ (S.bank/45)*46)+'%';
+  dot.style.top=(50- (S.pitch/15)*44)+'%';
+  document.getElementById('attVal').textContent='Pitch '+S.pitch.toFixed(0)+'° · Bank '+S.bank.toFixed(0)+'°';
+}
+function padFrom(e){
+  var r=pad.getBoundingClientRect();
+  padSet(((e.clientX-r.left)/r.width-0.5)*2,((e.clientY-r.top)/r.height-0.5)*2);
+}
+pad.addEventListener('pointerdown',function(e){S.padHeld=true;pad.setPointerCapture(e.pointerId);padFrom(e);e.preventDefault();});
+pad.addEventListener('pointermove',function(e){if(S.padHeld)padFrom(e);});
+pad.addEventListener('pointerup',function(){S.padHeld=false;});
+pad.addEventListener('pointercancel',function(){S.padHeld=false;});
+pad.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='ArrowUp'){padSet(S.bank/45,-(S.pitch+2)/15);e.preventDefault();}
+  else if(k==='ArrowDown'){padSet(S.bank/45,-(S.pitch-2)/15);e.preventDefault();}
+  else if(k==='ArrowLeft'){padSet((S.bank-5)/45,-S.pitch/15);e.preventDefault();}
+  else if(k==='ArrowRight'){padSet((S.bank+5)/45,-S.pitch/15);e.preventDefault();}
+});
+document.getElementById('levelBtn').addEventListener('click',function(){padSet(0,0);});
+
+/* ============ starter ============ */
+var starterBtn=document.getElementById('starter');
+function killEngine(msg,bad){
+  S.running=false;S.cranking=0;
+  if(msg)say('Engine stopped',msg,bad?'bad':null);
+  refreshLists();
+}
+function engageStarter(){
+  if(S.running){say('Starter','She is already running. Let go of that button before you strip the Bendix.','bad');return;}
+  if(S.cranking>0)return;
+  if(!S.master){say('Nothing','Dead as a doornail. Not a click, not a flicker — the bus bar has no idea you are there. MASTER first, always.','bad');beep(120,.12,'sine',.04);return;}
+  if(S.flooded>0){say('Still flooded','She is still wet. Mixture to cut-off, throttle wide, and turn her over to clear it — or wait '+Math.ceil(S.flooded)+' seconds like a patient man.','bad');beep(150,.2,'sawtooth',.04);return;}
+  if(!S.pump){say('Turning, no fire','She swings and swings and gives you nothing. There is no petrol at the carburettor. Fuel pump.','bad');cranks(1.2);return;}
+  if(S.mixture<0.6){say('One cough, then sulk','You are running her lean enough to weld with. Mixture to RICH before you touch that button again.','bad');cranks(1.2);return;}
+  if(S.throttle<0.04){say('Nothing to run on','Throttle is hard against the stop. Crack it — a thumb\'s width off closed, no more.','bad');cranks(1.0);return;}
+  if(S.throttle>0.22){
+    S.flooded=14;
+    say('Flooded','A bark, a sheet of flame out of the stack, and now she is drowned in petrol. THROTTLE CRACKED means a thumb\'s width. Wait fourteen seconds and we shall pretend this never happened.','bad');
+    cranks(1.4);beep(90,.35,'sawtooth',.06);return;
+  }
+  if(!S.magL&&!S.magR){say('No ignition','The propeller swings and swings and swings. Both magneto switches are off. She has no spark to work with.','bad');cranks(1.6);return;}
+  if(!S.magL||!S.magR){say('One mag only','She will fire on a single magneto if she is feeling generous. She is not. Both switches, please.','bad');cranks(1.6);return;}
+  // success
+  cranks(1.8,function(){
+    S.running=true;S.startedOnce=true;S.shutdownDone=false;S.warm=0;
+    say('She lights','Four blades, a bang, and a cloud of blue smoke across Bay 3 — she is running. Oil pressure inside ten seconds or you shut her down again.','good');
+    beep(220,.5,'sawtooth',.05);
+    refreshLists();
+  });
+}
+function cranks(secs,after){
+  S.cranking=secs; S.crankDone=after||null;
+  starterBtn.disabled=true;
+  beep(70,Math.min(secs,.8),'square',.03);
+}
+starterBtn.addEventListener('click',engageStarter);
+document.addEventListener('keydown',function(e){
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if((e.key==='s'||e.key==='S')&&!e.metaKey&&!e.ctrlKey){engageStarter();}
+});
+document.getElementById('resetBtn').addEventListener('click',function(){
+  S.master=S.pump=S.magL=S.magR=S.boost=false;S.running=false;S.cranking=0;S.flooded=0;
+  S.rpm=0;S.oil=0;S.ias=0;S.alt=0;S.vs=0;S.hdg=0;S.fuel=48;S.flow=0;S.warm=0;S.startedOnce=false;S.shutdownDone=false;S.stalled=false;S.starved=false;
+  setThrottle(0,true);setMixture(0,true);padSet(0,0);
+  [].forEach.call(document.querySelectorAll('.sw'),function(b){b.setAttribute('aria-pressed','false');});
+  say('Bench reset','Fuel replenished to forty-eight gallons, switches down, levers back. Start again whenever you like.');
+  refreshLists();
+});
+
+/* ============ physics ============ */
+var last=performance.now(),running=true,visible=true;
+function ease(cur,target,rate,dt){return cur+(target-cur)*(1-Math.exp(-rate*dt));}
+function step(dt){
+  if(S.flooded>0)S.flooded=Math.max(0,S.flooded-dt);
+  if(S.cranking>0){
+    S.cranking-=dt;
+    if(S.cranking<=0){S.cranking=0;starterBtn.disabled=false;if(S.crankDone){var f=S.crankDone;S.crankDone=null;f();}}
+  }
+  // mixture efficiency
+  var mixEff=Math.max(0.25,1-Math.abs(S.mixture-0.9)*0.9);
+  if(S.running&&S.mixture<=0.05){
+    killEngine('Mixture to idle cut-off — she dies clean, no run-on. That is how you know the mixture was right all along.',false);
+  }
+  if(S.running&&S.fuel<=0){
+    S.fuel=0;S.starved=true;
+    killEngine('Fuel exhaustion. The flow needle drops, she coughs twice and the propeller windmills. Forty-eight gallons is not infinite.',true);
+  }
+  // rpm
+  var target=0;
+  if(S.running){
+    target=(640+S.throttle*(2380-640))*mixEff*(S.boost?1.09:1);
+    if(!S.magL||!S.magR)target*=0.94;
+  }else if(S.cranking>0&&S.master){target=250;}
+  S.rpm=ease(S.rpm,target,S.running?1.7:2.6,dt);
+  if(S.rpm<12&&!S.running&&S.cranking<=0)S.rpm=0;
+  // manifold / boost pressure
+  var mpTarget=S.running?(-3.5+S.throttle*(S.boost?11.5:8.2)):-3.5;
+  S.mp=ease(S.mp,mpTarget,2.2,dt);
+  // oil
+  if(S.running)S.warm=Math.min(1,S.warm+dt/45);
+  var oilT=S.running?(10+(S.rpm/2400)*70)*(0.55+S.warm*0.45):0;
+  S.oil=ease(S.oil,oilT,S.running?0.9:1.6,dt);
+  // airspeed
+  var thrust=Math.max(0,(S.rpm-620)/1760);
+  var vT=thrust*196-Math.max(0,S.pitch)*3.1+Math.min(0,S.pitch)*-2.2;
+  vT=Math.max(0,Math.min(245,vT));
+  S.ias=ease(S.ias,vT,0.32,dt);
+  // vertical speed
+  if(S.ias>62||S.alt>0){
+    S.vs=S.pitch*(Math.min(S.ias,190)/62)*105;
+    if(S.ias<58&&S.alt>0){S.vs=-1250;if(!S.stalled){S.stalled=true;say('Stall','The nose drops of its own accord and the whole panel starts to shake. You are below fifty-eight and going down. Nose forward, throttle up.','bad');}}
+    else if(S.ias>=64)S.stalled=false;
+  }else{S.vs=0;}
+  S.alt=Math.max(0,S.alt+S.vs/60*dt);
+  if(S.alt<=0&&S.vs<0)S.vs=0;
+  // heading from bank
+  if(S.ias>40)S.hdg=(S.hdg+S.bank*0.1*dt*(S.ias/110)+360)%360;
+  // fuel
+  S.flow=S.running?(1.2+(S.rpm/2400)*13.4+(S.boost?3.2:0))*(0.72+S.mixture*0.42):0;
+  S.fuel=Math.max(0,S.fuel-S.flow/3600*dt);
+  if(S.fuel<6&&S.fuel>0&&S.running&&!S.lowFuelSaid){S.lowFuelSaid=true;say('Fuel state','Under six gallons. On this rig that is twenty minutes at cruise and rather less if you keep that blower in.','bad');}
+  if(S.fuel>10)S.lowFuelSaid=false;
+  // pad self-centring
+  if(!S.padHeld){
+    var np=S.pitch*Math.exp(-0.7*dt), nb=S.bank*Math.exp(-0.9*dt);
+    if(Math.abs(np)<0.05)np=0; if(Math.abs(nb)<0.05)nb=0;
+    if(np!==S.pitch||nb!==S.bank)padSet(nb/45,-np/15);
+  }
+}
+function render(dt){
+  var jit=(REDUCE||!S.running)?0:1;
+  var n=function(a){return jit*(Math.random()-0.5)*a*(0.4+S.rpm/2400);};
+  D.rpm=ease(D.rpm,S.rpm,9,dt);
+  D.ias=ease(D.ias,S.ias,7,dt);
+  D.alt=ease(D.alt,S.alt,6,dt);
+  D.oil=ease(D.oil,S.oil,5,dt);
+  D.flow=ease(D.flow,S.flow,4,dt);
+  D.mp=ease(D.mp,S.mp,6,dt);
+  setNeedle(ASI,D.ias+n(2.4));
+  setNeedle(RPM,D.rpm+n(26));
+  setNeedle(OIL,D.oil+n(1.1));
+  setNeedle(FUEL,D.flow+n(0.32));
+  setNeedle(BOOST,D.mp+n(0.16));
+  setNeedle(ALT,(D.alt%1000)/100);
+  setNeedle(ALT,(D.alt%10000)/1000,2);
+  FUEL.dig.textContent=S.fuel.toFixed(1)+' gal';
+  FUEL.dig.setAttribute('fill',S.fuel<6?'#d2542f':'#63c08a');
+  // compass card
+  D.hdg=D.hdg+(((S.hdg-D.hdg+540)%360)-180)*Math.min(1,8*dt);
+  COMPASS.style.transform='rotate('+(-D.hdg).toFixed(2)+'deg)';
+  // horizon
+  D.pitch=ease(D.pitch,S.pitch,8,dt);D.bank=ease(D.bank,S.bank,8,dt);
+  AH.roll.style.transform='rotate('+(-D.bank).toFixed(2)+'deg)';
+  AH.pitch.style.transform='translateY('+(D.pitch*2.2).toFixed(2)+'px)';
+  AH.ptr.style.transform='rotate('+(-D.bank).toFixed(2)+'deg)';
+  // readouts
+  function put(id,v,warn){var e=document.getElementById(id);e.textContent=v;e.parentNode.classList.toggle('warn',!!warn);}
+  put('ro-alt',Math.round(S.alt).toLocaleString());
+  put('ro-ias',Math.round(S.ias),S.alt>0&&S.ias<58);
+  put('ro-rpm',Math.round(S.rpm/10)*10,S.rpm>2600);
+  put('ro-vs',(S.vs>0?'+':'')+Math.round(S.vs/10)*10);
+  put('ro-hdg',('00'+Math.round(S.hdg)).slice(-3)+'°');
+  put('ro-oil',Math.round(S.oil),S.running&&S.oil<25);
+  put('ro-fuel',S.fuel.toFixed(1),S.fuel<6);
+  put('ro-flow',S.flow.toFixed(1));
+  var badge=document.getElementById('stateBadge');
+  badge.classList.toggle('run',S.running);
+  badge.classList.toggle('crank',S.cranking>0&&!S.running);
+  badge.textContent=S.running?('Running · '+Math.round(S.rpm)+' rpm'):(S.cranking>0?'Cranking':(S.master?'Bus live · cold':'Cold & dark'));
+}
+var rafId=null;
+function loop(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;
+  step(dt);render(dt);
+  rafId=requestAnimationFrame(loop);
+}
+function start(){if(!rafId){last=performance.now();rafId=requestAnimationFrame(loop);}}
+function stop(){if(rafId){cancelAnimationFrame(rafId);rafId=null;}}
+document.addEventListener('visibilitychange',function(){document.hidden?stop():(visible&&start());});
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(es){
+    visible=es[0].isIntersecting;
+    if(visible&&!document.hidden)start(); else stop();
+  },{threshold:0.02}).observe(document.getElementById('panel'));
+}
+refreshLists();start();
+})();
+</script>
+</body>
+</html>

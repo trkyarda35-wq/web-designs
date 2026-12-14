@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1226">
+<meta name="description" content="Twenty-four featured arcade cabinets: title, year, manufacturer, genre, players and difficulty. Filter by decade and genre, sort by year or popularity.">
+<title>The Floor — 24 cabinets at Quarter Drop Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============ QUARTER DROP ARCADE — locked 16 colour ramp ============ */
+:root{
+  --void:#1a1226; --blue:#29366f; --teal:#3b7d8c; --lime:#8bd93b;
+  --yellow:#ffd93b; --orange:#f8813f; --red:#e0334a; --pink:#ff77a8;
+  --white:#fff1e8; --ink:#0e0a16;
+  --g1:#221a30; --g2:#2d2438; --g3:#4a4058; --g4:#6b6280; --g5:#948ba8; --g6:#c0b8d0;
+  --u:4px;                 /* the pixel unit. everything is a multiple of this */
+  --shell:1240px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--white); overflow-x:hidden;
+  font-family:'VT323','Courier New',ui-monospace,monospace;
+  font-size:21px; line-height:1.32; letter-spacing:.01em;
+  background-color:var(--void);
+  background-image:
+    linear-gradient(180deg,#241a34 0 25%,#1f1730 25% 50%,#1a1226 50% 75%,#150e20 75% 100%),
+    repeating-linear-gradient(90deg,rgba(255,241,232,.022) 0 4px,rgba(0,0,0,0) 4px 8px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 4px,rgba(0,0,0,0) 4px 8px);
+  background-size:100% 100%,8px 8px,8px 8px;
+  background-attachment:fixed;
+  image-rendering:pixelated;
+}
+img,svg{image-rendering:pixelated}
+svg{shape-rendering:crispEdges}
+::selection{background:var(--yellow);color:var(--void)}
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background:var(--ink);border-left:4px solid var(--g2)}
+::-webkit-scrollbar-thumb{background:var(--g3);border:4px solid var(--ink)}
+::-webkit-scrollbar-thumb:hover{background:var(--lime)}
+:focus-visible{outline:4px solid var(--lime);outline-offset:3px}
+a{color:var(--yellow);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:400}
+p{margin:0 0 1em}
+.pxtxt{display:block;width:100%;height:auto}
+[data-art]{display:inline-block;line-height:0}
+[data-art] svg{display:block;width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.shell{width:min(100% - 32px,var(--shell));margin-inline:auto}
+
+/* ---------- pixel type ---------- */
+.ps{font-family:'Press Start 2P','VT323',ui-monospace,monospace;letter-spacing:.02em;line-height:1.6;
+    font-variant-numeric:tabular-nums;text-transform:uppercase}
+.tag{font-family:'Press Start 2P',ui-monospace,monospace;font-size:9px;letter-spacing:.14em;line-height:1.9;text-transform:uppercase}
+.lbl{font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:var(--g5)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- pixel frames ---------- */
+.frame{position:relative;background:var(--g1);border:var(--u) solid var(--g3);box-shadow:8px 8px 0 0 rgba(6,4,10,.72)}
+.frame--lit{border-color:var(--yellow)}
+.frame--in{background:var(--ink)}
+.plate{background:var(--ink);border:var(--u) solid var(--g2);
+  background-image:repeating-linear-gradient(135deg,rgba(255,241,232,.03) 0 4px,rgba(0,0,0,0) 4px 8px)}
+.dither{background-image:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 4px,rgba(0,0,0,0) 4px 8px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.32) 0 4px,rgba(0,0,0,0) 4px 8px)}
+.rule{height:var(--u);background:repeating-linear-gradient(90deg,var(--g3) 0 8px,transparent 8px 16px);border:0;margin:0}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-block;font-family:'Press Start 2P',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--void);background:var(--yellow);border:0;padding:12px 16px;cursor:pointer;
+  box-shadow:0 4px 0 0 var(--orange),0 8px 0 0 rgba(6,4,10,.7);transition:none}
+.btn:hover{background:var(--white);box-shadow:0 4px 0 0 var(--pink),0 8px 0 0 rgba(6,4,10,.7)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 0 var(--orange),0 4px 0 0 rgba(6,4,10,.7)}
+.btn--gh{background:transparent;color:var(--g6);box-shadow:0 0 0 4px var(--g3) inset}
+.btn--gh:hover{background:var(--g2);color:var(--white);box-shadow:0 0 0 4px var(--lime) inset}
+.btn--sm{font-size:9px;padding:9px 11px}
+
+/* ---------- CRT treatment ---------- */
+.crt{position:fixed;inset:0;pointer-events:none;z-index:9000}
+.crt i{position:absolute;inset:0;display:block}
+.scan{background:repeating-linear-gradient(180deg,rgba(8,5,13,.5) 0 2px,rgba(8,5,13,0) 2px 4px)}
+.rgb{opacity:.14;mix-blend-mode:screen;
+  background:repeating-linear-gradient(90deg,#ff0040 0 1px,#00ff66 1px 2px,#0066ff 2px 3px)}
+.vig{background:radial-gradient(115% 125% at 50% 46%,
+  rgba(0,0,0,0) 0 46%,rgba(0,0,0,.10) 46% 58%,rgba(0,0,0,.22) 58% 68%,
+  rgba(0,0,0,.38) 68% 78%,rgba(0,0,0,.56) 78% 88%,rgba(0,0,0,.80) 88% 100%)}
+.flick{background:var(--white);opacity:0}
+.bloom{background:radial-gradient(90% 60% at 50% 0%,rgba(255,217,59,.06) 0 40%,rgba(0,0,0,0) 40% 100%)}
+
+/* ---------- marquee bulbs ---------- */
+.bulbs{display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 6px;
+  background:var(--ink);overflow:hidden;border-bottom:var(--u) solid var(--g2)}
+.bulbs--btm{border-bottom:0;border-top:var(--u) solid var(--g2)}
+.bulb{flex:0 0 auto;display:block;color:var(--g3)}
+.bulb svg{display:block}
+
+/* ---------- nav ---------- */
+.top{position:sticky;top:0;z-index:800;background:var(--ink);
+  border-bottom:var(--u) solid var(--g3);box-shadow:0 8px 0 0 rgba(6,4,10,.5)}
+.top__in{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;
+  width:min(100% - 16px,var(--shell));margin-inline:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:12px 14px 12px 0;margin-right:auto}
+.brand__c{display:block}
+.brand__t{font-family:'Press Start 2P',ui-monospace,monospace;font-size:11px;color:var(--yellow);
+  letter-spacing:.06em;line-height:1.5}
+.brand__s{display:block;font-family:'VT323',monospace;font-size:16px;color:var(--g5);letter-spacing:.2em}
+.nav{display:flex;flex-wrap:wrap}
+.nav__a{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:56px;
+  font-family:'Press Start 2P',ui-monospace,monospace;font-size:9px;letter-spacing:.08em;
+  color:var(--g5);border-left:var(--u) solid var(--g2);background:transparent}
+.nav__a:last-child{border-right:var(--u) solid var(--g2)}
+.nav__k{color:var(--g3);font-size:9px}
+.nav__a:hover{color:var(--white);background:var(--g2)}
+.nav__a:hover .nav__k{color:var(--lime)}
+.nav__a.on{color:var(--void);background:var(--yellow);box-shadow:inset 0 -8px 0 0 var(--orange)}
+.nav__a.on .nav__k{color:var(--red)}
+
+/* ---------- footer ---------- */
+.foot{margin-top:64px;background:var(--ink);border-top:var(--u) solid var(--g3)}
+.foot__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px;padding:36px 0 26px}
+.foot h4{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--lime);letter-spacing:.1em;margin-bottom:12px}
+.foot p,.foot li{color:var(--g5);margin:0 0 4px}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot a:hover{color:var(--white);text-decoration:underline}
+.foot__bar{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;
+  padding:14px 0;border-top:var(--u) solid var(--g2);color:var(--g5);font-size:18px}
+.foot__bar b{color:var(--g5);font-weight:400}
+
+/* ---------- shared bits ---------- */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:'Press Start 2P',monospace;font-size:9px;
+  letter-spacing:.16em;color:var(--void);background:var(--lime);padding:7px 10px;text-transform:uppercase}
+.kicker--y{background:var(--yellow)}
+.kicker--p{background:var(--pink)}
+.kicker--t{background:var(--teal);color:var(--white)}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.chase{animation:chase 1.2s steps(1) infinite}
+@keyframes chase{0%{color:var(--yellow)}16%{color:var(--orange)}32%{color:var(--g3)}100%{color:var(--g3)}}
+.rev{opacity:0;transform:translateY(12px)}
+.rev.in{opacity:1;transform:none;transition:opacity .001s steps(1),transform .24s steps(3)}
+@keyframes phos{0%,96%{opacity:0}96.5%{opacity:.05}97%{opacity:0}98%{opacity:.028}98.5%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .flick{animation:phos 6.5s steps(1) infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .blink,.chase{animation:none!important}
+  .rev{opacity:1!important;transform:none!important}
+  *{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+}
+@media (max-width:640px){
+  body{font-size:20px}
+  .brand__s{display:none}
+  .nav__a{min-height:46px;padding:0 9px;font-size:8px}
+  .foot{margin-top:44px}
+}
+/* ================= THE FLOOR ================= */
+.fhero{padding:44px 0 32px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:32px;align-items:end}
+.fhero__t{max-width:560px}
+.fhero__t .pxtxt{max-width:520px}
+.fhero p{color:var(--g6);max-width:46ch;margin-top:18px;font-size:22px}
+.fhero p b{color:var(--yellow);font-weight:400}
+.legend{background:var(--g1);border:var(--u) solid var(--g3);padding:18px;box-shadow:8px 8px 0 rgba(6,4,10,.7)}
+.legend h2{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--lime);letter-spacing:.12em;margin-bottom:14px}
+.legend ul{list-style:none;margin:0;padding:0}
+.legend li{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:4px solid var(--g2);color:var(--g6)}
+.legend li:last-child{border-bottom:0}
+.legend i{width:16px;height:16px;flex:0 0 auto;display:block}
+.legend b{margin-left:auto;color:var(--white);font-variant-numeric:tabular-nums}
+
+/* ---- filter rail ---- */
+.rail{background:var(--ink);border:var(--u) solid var(--g3);padding:14px;margin-bottom:26px;
+  box-shadow:0 8px 0 rgba(6,4,10,.55)}
+@media (min-width:861px){ .rail{position:sticky;top:60px;z-index:700} }
+.rail__row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:5px 0}
+.rail__row + .rail__row{border-top:4px solid var(--g2);margin-top:6px;padding-top:11px}
+.rail__lb{font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.14em;color:var(--g5);
+  width:74px;flex:0 0 auto}
+.chip{cursor:pointer;background:var(--g2);border:0;color:var(--g6);padding:9px 11px;
+  font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.08em;
+  box-shadow:0 4px 0 var(--ink)}
+.chip:hover{background:var(--g3);color:var(--white)}
+.chip[aria-pressed="true"]{background:var(--lime);color:var(--void);box-shadow:0 4px 0 var(--teal)}
+.chip--g[aria-pressed="true"]{background:var(--yellow);box-shadow:0 4px 0 var(--orange)}
+.rail__out{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--g5);font-size:20px}
+.rail__out b{color:var(--yellow);font-variant-numeric:tabular-nums}
+.sel{background:var(--g2);color:var(--white);border:4px solid var(--g3);padding:8px 10px;
+  font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.06em;cursor:pointer}
+.sel:hover{border-color:var(--lime)}
+
+/* ---- cabinet grid ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:22px;padding-bottom:20px}
+.cab{position:relative;background:var(--g1);border:var(--u) solid var(--g3);padding:14px 14px 16px;
+  display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 rgba(6,4,10,.6)}
+.cab:hover{border-color:var(--yellow);transform:translateY(-4px);transition:transform .001s steps(1)}
+.cab:hover .cab__art{filter:none}
+.cab__art{background:var(--ink);padding:10px 6px 6px;border-bottom:4px solid var(--g2)}
+.cab__art svg{display:block;width:100%;max-width:150px;margin:0 auto;height:auto}
+.cab h3{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--white);letter-spacing:.04em;line-height:1.5}
+.cab__meta{color:var(--lime);font-size:19px;letter-spacing:.1em;margin:-6px 0 0;text-transform:uppercase}
+.cab__spec{list-style:none;margin:0;padding:0;border-top:4px solid var(--g2)}
+.cab__spec li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:4px solid var(--g2);
+  color:var(--g5);font-size:19px;letter-spacing:.06em;text-transform:uppercase}
+.cab__spec b{color:var(--white);font-weight:400;font-variant-numeric:tabular-nums;text-align:right}
+.diff{display:flex;align-items:center;gap:8px}
+.diff .lbl{font-size:18px}
+.skulls{display:flex;gap:3px;margin-left:auto}
+.skulls svg{display:block;width:14px;height:14px}
+.cab__blurb{color:var(--g5);font-size:19px;margin:0;line-height:1.35}
+.cab.ooo{opacity:.94}
+.cab.ooo .cab__art{filter:grayscale(1) brightness(.6)}
+.tape{position:absolute;left:-6px;right:-6px;top:96px;background:#e8dfc9;color:#2a1f12;
+  font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.14em;text-align:center;
+  padding:9px 4px;box-shadow:0 6px 0 rgba(6,4,10,.5);z-index:3}
+.tape::before,.tape::after{content:"";position:absolute;left:0;right:0;height:4px;
+  background:repeating-linear-gradient(90deg,#e8dfc9 0 4px,transparent 4px 8px)}
+.tape::before{top:-4px}
+.tape::after{bottom:-4px}
+.tape i{position:absolute;top:-10px;width:26px;height:14px;background:rgba(255,241,232,.42);
+  box-shadow:0 0 0 2px rgba(255,241,232,.18)}
+.tape i:first-child{left:8px}
+.tape i:last-child{right:8px}
+.empty{grid-column:1/-1;padding:60px 20px;text-align:center;border:4px dashed var(--g3);color:var(--g5)}
+.empty b{display:block;font-family:'Press Start 2P',monospace;font-size:14px;color:var(--pink);margin-bottom:14px}
+.floornote{margin:30px 0 0;padding:20px;border:var(--u) solid var(--g2);background:var(--g1);color:var(--g5)}
+.floornote b{color:var(--yellow);font-weight:400}
+@media (max-width:860px){ .fhero{grid-template-columns:1fr;padding-top:28px} }
+</style>
+</head>
+<body data-page="cab">
+<div class="crt" aria-hidden="true"><i class="scan"></i><i class="rgb"></i><i class="vig"></i><i class="bloom"></i><i class="flick"></i></div>
+<a class="sr" href="#main">Skip to main content</a>
+<div class="bulbs" aria-hidden="true"></div>
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="./index.html">
+      <span class="brand__c" data-art="coin" data-size="34" aria-hidden="true"></span>
+      <span><span class="brand__t">QUARTER DROP</span><span class="brand__s">BELMONT AVE &middot; BASEMENT</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav__a" href="./index.html"><span class="nav__k">01</span>ATTRACT</a>
+      <a class="nav__a on" aria-current="page" href="./cabinets.html"><span class="nav__k">02</span>CABINETS</a>
+      <a class="nav__a" href="./highscores.html"><span class="nav__k">03</span>HI-SCORES</a>
+      <a class="nav__a" href="./tokens.html"><span class="nav__k">04</span>TOKENS</a>
+      <a class="nav__a" href="./play.html"><span class="nav__k">05</span>PLAY</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="shell">
+  <section class="fhero">
+    <div class="fhero__t">
+      <h1 class="sr">The floor &mdash; 24 featured cabinets at Quarter Drop Arcade</h1>
+      <span class="kicker kicker--t">24 of 60 &middot; rotated monthly</span>
+      <div style="margin-top:16px" data-pxtxt="THE FLOOR" data-ramp="#8bd93b,#3b7d8c,#29366f" data-sx="2" aria-hidden="true"></div>
+      <p>Everything below runs on original hardware, on original monitors, at <b>25&cent; a credit</b>.
+         Marv keeps the spares in the boiler room and a soldering iron permanently warm.
+         Two cabs are down this week &mdash; the tape doesn't lie.</p>
+    </div>
+    <aside class="legend" aria-label="Genre key">
+      <h2>Genre key</h2>
+      <ul id="legend"></ul>
+    </aside>
+  </section>
+
+  <section aria-label="Cabinet filters">
+    <div class="rail">
+      <div class="rail__row">
+        <span class="rail__lb">Decade</span>
+        <div class="chips" id="decChips" role="group" aria-label="Filter by decade">
+          <button class="chip" type="button" data-dec="all" aria-pressed="true">ALL</button>
+          <button class="chip" type="button" data-dec="70" aria-pressed="false">1970s</button>
+          <button class="chip" type="button" data-dec="80" aria-pressed="false">1980s</button>
+          <button class="chip" type="button" data-dec="90" aria-pressed="false">1990s</button>
+        </div>
+      </div>
+      <div class="rail__row">
+        <span class="rail__lb">Genre</span>
+        <div class="chips" id="genChips" role="group" aria-label="Filter by genre">
+          <button class="chip chip--g" type="button" data-gen="all" aria-pressed="true">ALL</button>
+          <button class="chip chip--g" type="button" data-gen="Shooter" aria-pressed="false">SHOOTER</button>
+          <button class="chip chip--g" type="button" data-gen="Platformer" aria-pressed="false">PLATFORM</button>
+          <button class="chip chip--g" type="button" data-gen="Fighter" aria-pressed="false">FIGHTER</button>
+          <button class="chip chip--g" type="button" data-gen="Puzzle" aria-pressed="false">PUZZLE</button>
+          <button class="chip chip--g" type="button" data-gen="Racer" aria-pressed="false">RACER</button>
+          <button class="chip chip--g" type="button" data-gen="Beat-em-up" aria-pressed="false">BEAT-EM-UP</button>
+        </div>
+      </div>
+      <div class="rail__row">
+        <span class="rail__lb">Sort</span>
+        <label class="sr" for="sortSel">Sort cabinets</label>
+        <select class="sel" id="sortSel">
+          <option value="pop">MOST PLAYED</option>
+          <option value="yeara">YEAR &mdash; OLDEST FIRST</option>
+          <option value="yeard">YEAR &mdash; NEWEST FIRST</option>
+          <option value="az">TITLE A &rarr; Z</option>
+          <option value="diff">HARDEST FIRST</option>
+        </select>
+        <button class="chip" type="button" id="reset">RESET</button>
+        <span class="rail__out" role="status" aria-live="polite">SHOWING <b id="count">24</b> / 24 CABS</span>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="floornote">The other <b>36 cabinets</b> rotate in from storage on the first Tuesday of the month.
+      If you want something specific pulled out &mdash; a cocktail table, the light-gun pair, the four-player
+      brawler with the broken coin door &mdash; leave a note in the jar by the change machine.
+      Marv reads them all. <b>He answers about half.</b></p>
+  </section>
+</main>
+<footer class="foot">
+  <div class="bulbs bulbs--btm" aria-hidden="true"></div>
+  <div class="shell">
+    <div class="foot__grid">
+      <div>
+        <h4>Quarter Drop</h4>
+        <p>1487 N Belmont Ave &mdash; basement level<br>Chicago, IL 60657</p>
+        <p>Buzzer marked <b>QD</b>. Two flights down, past the boiler.<br>Mind the low beam by the Pinball row.</p>
+      </div>
+      <div>
+        <h4>Hours</h4>
+        <ul>
+          <li>MON &mdash; closed (repair day)</li>
+          <li>TUE &ndash; THU &mdash; 4pm &rarr; midnight</li>
+          <li>FRI &ndash; SAT &mdash; 2pm &rarr; 2am</li>
+          <li>SUN &mdash; noon &rarr; 10pm</li>
+          <li>Kids welcome until 8pm sharp</li>
+        </ul>
+      </div>
+      <div>
+        <h4>The floor</h4>
+        <ul>
+          <li><a href="./index.html">Attract mode</a></li>
+          <li><a href="./cabinets.html">All 24 featured cabinets</a></li>
+          <li><a href="./highscores.html">Hall of fame</a></li>
+          <li><a href="./tokens.html">Tokens, parties &amp; tournaments</a></li>
+          <li><a href="./play.html">Play Nebula Warden</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>House rules</h4>
+        <ul>
+          <li>One quarter on the bezel = next game.</li>
+          <li>No sitting on the pinball glass. Ever.</li>
+          <li>Tilt is a skill issue, not a bug.</li>
+          <li>Stuck token? Find Marv. He has the key.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__bar">
+      <span>&copy; 1987&ndash;2026 <b>Quarter Drop Amusements</b></span>
+      <span>60 cabinets &middot; 4 pinballs &middot; 1 very loud change machine</span>
+      <span>Cash, card or tokens &middot; No refunds on a sticky stick &mdash; tell Marv, he'll fix it</span>
+    </div>
+  </div>
+</footer>
+<script>
+/* ============ QUARTER DROP — shared pixel engine ============ */
+var PAL={'0':'#1a1226','1':'#29366f','2':'#3b7d8c','3':'#8bd93b','4':'#ffd93b','5':'#f8813f',
+'6':'#e0334a','7':'#ff77a8','8':'#fff1e8','9':'#0e0a16','a':'#6b6280','b':'#c0b8d0',
+'c':'#4a4058','d':'#948ba8','e':'#2d2438'};
+
+/* 5x7 pixel font — hand-plotted */
+var FONT={
+'A':'.###./#...#/#...#/#####/#...#/#...#/#...#',
+'B':'####./#...#/#...#/####./#...#/#...#/####.',
+'C':'.###./#...#/#..../#..../#..../#...#/.###.',
+'D':'####./#...#/#...#/#...#/#...#/#...#/####.',
+'E':'#####/#..../#..../####./#..../#..../#####',
+'F':'#####/#..../#..../####./#..../#..../#....',
+'G':'.###./#...#/#..../#.###/#...#/#...#/.###.',
+'H':'#...#/#...#/#...#/#####/#...#/#...#/#...#',
+'I':'#####/..#../..#../..#../..#../..#../#####',
+'J':'..###/...#./...#./...#./...#./#..#./.##..',
+'K':'#...#/#..#./#.#../##.../#.#../#..#./#...#',
+'L':'#..../#..../#..../#..../#..../#..../#####',
+'M':'#...#/##.##/#.#.#/#...#/#...#/#...#/#...#',
+'N':'#...#/##..#/#.#.#/#..##/#...#/#...#/#...#',
+'O':'.###./#...#/#...#/#...#/#...#/#...#/.###.',
+'P':'####./#...#/#...#/####./#..../#..../#....',
+'Q':'.###./#...#/#...#/#...#/#.#.#/#..#./.##.#',
+'R':'####./#...#/#...#/####./#.#../#..#./#...#',
+'S':'.####/#..../#..../.###./....#/....#/####.',
+'T':'#####/..#../..#../..#../..#../..#../..#..',
+'U':'#...#/#...#/#...#/#...#/#...#/#...#/.###.',
+'V':'#...#/#...#/#...#/#...#/#...#/.#.#./..#..',
+'W':'#...#/#...#/#...#/#.#.#/#.#.#/##.##/#...#',
+'X':'#...#/#...#/.#.#./..#../.#.#./#...#/#...#',
+'Y':'#...#/#...#/.#.#./..#../..#../..#../..#..',
+'Z':'#####/....#/...#./..#../.#.../#..../#####',
+'0':'.###./#...#/#..##/#.#.#/##..#/#...#/.###.',
+'1':'..#../.##../..#../..#../..#../..#../.###.',
+'2':'.###./#...#/....#/...#./..#../.#.../#####',
+'3':'#####/...#./..##./....#/....#/#...#/.###.',
+'4':'...#./..##./.#.#./#..#./#####/...#./...#.',
+'5':'#####/#..../####./....#/....#/#...#/.###.',
+'6':'..##./.#.../#..../####./#...#/#...#/.###.',
+'7':'#####/....#/...#./..#../.#.../.#.../.#...',
+'8':'.###./#...#/#...#/.###./#...#/#...#/.###.',
+'9':'.###./#...#/#...#/.####/....#/...#./.##..',
+' ':'...../...../...../...../...../...../.....',
+'-':'...../...../...../#####/...../...../.....',
+'.':'...../...../...../...../...../.##../.##..',
+'!':'..#../..#../..#../..#../..#../...../..#..',
+"'":'..#../..#../...../...../...../...../.....',
+'&':'.##../#..#./.##../##.#./#..##/#..#./.##.#',
+'/':'....#/...#./...#./..#../.#.../.#.../#....',
+':':'...../.##../.##../...../.##../.##../.....',
+'?':'.###./#...#/....#/..##./..#../...../..#..'
+};
+
+/* build a boolean grid from lines of text */
+function textGrid(lines){
+  var w=0,i,j;
+  for(i=0;i<lines.length;i++) w=Math.max(w,lines[i].length*6-1);
+  var h=lines.length*9-2, g=[];
+  for(j=0;j<h;j++){ g.push(new Array(w).fill(0)); }
+  for(i=0;i<lines.length;i++){
+    var s=lines[i].toUpperCase(), oy=i*9;
+    var lw=s.length*6-1, off=Math.floor((w-lw)/2);
+    for(var c=0;c<s.length;c++){
+      var gl=FONT[s[c]]||FONT['?'], rows=gl.split('/'), ox=off+c*6;
+      for(var y=0;y<7;y++) for(var x=0;x<5;x++)
+        if(rows[y][x]==='#') g[oy+y][ox+x]=1;
+    }
+  }
+  return {g:g,w:w,h:h};
+}
+
+/* Render pixel text as a genuine outlined+shadowed pixel-art SVG */
+function pixelText(lines,opt){
+  opt=opt||{};
+  var ramp=opt.ramp||['#ffd93b','#ffd93b','#f8813f','#f8813f','#e0334a','#e0334a','#e0334a'];
+  var out=opt.outline||'#fff1e8', sh=opt.shadow||'#0e0a16', sx=opt.sx===undefined?2:opt.sx;
+  var t=textGrid(lines), g=t.g, W=t.w, H=t.h, x,y;
+  var pad=2+Math.abs(sx), vw=W+pad*2, vh=H+pad*2;
+  function on(x,y){ return y>=0&&y<H&&x>=0&&x<W&&g[y][x]===1; }
+  var shadow='',outline='',fill='';
+  for(y=0;y<H;y++)for(x=0;x<W;x++){
+    if(on(x,y)){
+      var col=ramp[Math.min(ramp.length-1,Math.floor(y/H*ramp.length))];
+      fill+='<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="1" height="1" fill="'+col+'"/>';
+      shadow+='<rect x="'+(x+pad+sx)+'" y="'+(y+pad+sx)+'" width="1" height="1" fill="'+sh+'"/>';
+    } else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)||on(x-1,y-1)||on(x+1,y-1)||on(x-1,y+1)||on(x+1,y+1)){
+      outline+='<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="1" height="1" fill="'+out+'"/>';
+    }
+  }
+  return '<svg class="pxtxt" viewBox="0 0 '+vw+' '+vh+'" width="100%" preserveAspectRatio="xMidYMid meet" '+
+    'shape-rendering="crispEdges" role="img" aria-label="'+lines.join(' ').replace(/"/g,'')+'">'+
+    shadow+outline+fill+'</svg>';
+}
+
+/* Render an art-string sprite (array of rows, chars index PAL) as SVG rects */
+function artSVG(art,opt){
+  opt=opt||{};
+  var w=art[0].length,h=art.length,r='',y,x,run,ch;
+  for(y=0;y<h;y++){
+    x=0;
+    while(x<w){
+      ch=art[y][x];
+      if(ch==='.'){x++;continue;}
+      run=1; while(x+run<w&&art[y][x+run]===ch) run++;
+      r+='<rect x="'+x+'" y="'+y+'" width="'+run+'" height="1" fill="'+(PAL[ch]||'#f0f')+'"/>';
+      x+=run;
+    }
+  }
+  var extra=opt.inner||'';
+  if(opt.raw) return r+extra;
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="display:block;width:100%;height:auto" shape-rendering="crispEdges" '+
+    (opt.label?'role="img" aria-label="'+opt.label+'"':'aria-hidden="true"')+
+    ' preserveAspectRatio="xMidYMid meet">'+(opt.bg?'<rect width="'+w+'" height="'+h+'" fill="'+opt.bg+'"/>':'')+r+extra+'</svg>';
+}
+
+/* draw an art-string sprite to a 2d canvas context */
+function drawArt(ctx,art,px,py,flip){
+  var h=art.length,w=art[0].length,y,x,ch;
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    ch=art[y][x]; if(ch==='.')continue;
+    ctx.fillStyle=PAL[ch]||'#f0f';
+    ctx.fillRect(px+(flip?w-1-x:x),py+y,1,1);
+  }
+}
+
+/* ---- marquee bulb strips ---- */
+var BULB='.###./#####/#####/#####/.###.';
+function bulbSVG(){
+  var rows=BULB.split('/'),r='',y,x;
+  for(y=0;y<5;y++)for(x=0;x<5;x++) if(rows[y][x]==='#')
+    r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="currentColor"/>';
+  return '<svg viewBox="0 0 5 5" width="15" height="15" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+}
+function fillBulbs(){
+  var strips=document.querySelectorAll('.bulbs'),i,k;
+  for(i=0;i<strips.length;i++){
+    var n=Math.max(9,Math.floor(strips[i].clientWidth/25)),html='';
+    for(k=0;k<n;k++) html+='<span class="bulb chase" style="animation-delay:'+(-(k%6)*0.2).toFixed(1)+'s">'+bulbSVG()+'</span>';
+    strips[i].innerHTML=html;
+  }
+}
+
+/* ---- scroll reveals ---- */
+function wireReveals(){
+  var els=document.querySelectorAll('.rev');
+  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in');}); return; }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
+  },{rootMargin:'0px 0px -8% 0px',threshold:.12});
+  els.forEach(function(e){io.observe(e);});
+}
+
+/* ---- mount page headline ---- */
+function mountPixelHeads(){
+  document.querySelectorAll('[data-pxtxt]').forEach(function(el){
+    var lines=el.getAttribute('data-pxtxt').split('|');
+    var ramp=el.getAttribute('data-ramp');
+    el.innerHTML=pixelText(lines,{ramp:ramp?ramp.split(','):undefined,
+      outline:el.getAttribute('data-out')||undefined,sx:+(el.getAttribute('data-sx')||2)});
+  });
+}
+function boot(){ fillBulbs(); mountPixelHeads(); mountArts(); wireReveals(); if(window.pageInit) pageInit(); }
+
+
+/* ---- named sprites used in chrome ---- */
+var ART={
+coin:['..55555..','.5544455.','554488455','544899845','544899845','544899845','554488455','.5544455.','..55555..'],
+skull:['.8888.','888888','8.88.8','888888','.8888.','.8..8.'],
+heart:['.6.6.','66666','66666','.666.','..6..'],
+joy:['..999..','.99999.','..666..','..666..','.99999.','9999999'],
+tok:['.4444.','488884','484484','484484','488884','.4444.']
+};
+function mountArts(){
+  document.querySelectorAll('[data-art]').forEach(function(el){
+    var a=ART[el.getAttribute('data-art')]; if(!a)return;
+    var sz=el.getAttribute('data-size');
+    if(sz) el.style.width=sz+'px';
+    el.innerHTML=artSVG(a,{});
+  });
+}
+
+function R(x,y,w,h,f){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'; }
+
+/* draw pixel-font text onto a canvas (no anti-aliasing anywhere) */
+function drawText(ctx,str,x,y,color,scale){
+  scale=scale||1; ctx.fillStyle=color; str=String(str).toUpperCase();
+  for(var i=0;i<str.length;i++){
+    var gl=FONT[str.charAt(i)]; if(!gl) continue;
+    var rows=gl.split('/');
+    for(var ry=0;ry<7;ry++)for(var rx=0;rx<5;rx++)
+      if(rows[ry].charAt(rx)==='#') ctx.fillRect(x+i*6*scale+rx*scale,y+ry*scale,scale,scale);
+  }
+}
+function pad0(n,w){ var s=String(Math.max(0,Math.floor(n))); while(s.length<w)s='0'+s; return s; }
+var CABS=[{"t":"NEBULA WARDEN","y":1979,"m":"Kyoto Vex","g":"Shooter","p":"1-2 ALT","d":3,"pl":412,"o":0,"a":["99999d9999999999","9d99999999999d99","979799797d979799","9979999799997999","9999999999994999","9994999999999999","99999998999d9999","9999998389999999","9999998989999999"],"b":"The one everybody starts on. Formation breaks at wave four and never forgives you after that."},{"t":"QUASAR PATROL","y":1978,"m":"Orbital Coin Co","g":"Shooter","p":"1P","d":2,"pl":188,"o":0,"a":["2002002002002002","0000002222000000","0000022222200000","0000220220220000","0000222222200000","0000020000200000","0000000888000000","1111111181111111","1111111111111111"],"b":"Original cocktail table, glass replaced in '09. Slowest game on the floor and somehow the tensest."},{"t":"VOID LANTERN","y":1985,"m":"Kyoto Vex","g":"Shooter","p":"1P","d":5,"pl":96,"o":1,"a":["1111111111111111","0000066666600000","0000068888600000","0000068998600000","0000068998600000","0000066666600000","0505050505050505","0000008888000000","0000000000000000"],"b":"Vertical scroller with a boss that fills the screen. Flyback transformer went out in March."},{"t":"STARFALL DUET","y":1982,"m":"Orbital Coin Co","g":"Shooter","p":"2P CO-OP","d":3,"pl":301,"o":0,"a":["9989999999899999","9999998999999999","9999999339999989","9999899999999999","9999999999998999","9999499999979999","9994449999777999","9994949999797999","1111111111111111"],"b":"Two ships, one shield meter. You will argue. That is the whole design."},{"t":"GRAVITY GULCH","y":1983,"m":"Redstone Amusements","g":"Platformer","p":"1P","d":4,"pl":266,"o":0,"a":["4444444444444444","4444444444444444","4444444444444444","5555855555555555","555333555ccccc55","66cc3cc666666666","6666666666666666","6666666666666666","6666666666666666"],"b":"Momentum platformer with no air control. Locals call the third canyon 'the divorce'."},{"t":"MOSS KING","y":1991,"m":"Fenlight Studio","g":"Platformer","p":"2P CO-OP","d":3,"pl":388,"o":0,"a":["0000000000000000","0000004040400000","0300004444400030","0300000444000030","0300000800000030","3030308880303030","3333333333333333","3333333333333333","3333333333333333"],"b":"Gorgeous green palette, secret vault under stage 2-3. Ask about the crown route."},{"t":"CANDY SCAFFOLD","y":1984,"m":"Sugarloaf Games","g":"Platformer","p":"1P","d":2,"pl":204,"o":0,"a":["8888888888888888","7777777777733377","8866688888833388","7766677777777777","8888888444888888","7777777444777777","8888888888888888","7777788877777777","8888888888888888"],"b":"Single-screen climber. Friendliest cab in the room and the reason kids stay past bedtime."},{"t":"LAVA MONK","y":1988,"m":"Fenlight Studio","g":"Platformer","p":"1P","d":5,"pl":143,"o":0,"a":["9999999999999999","9999999999999999","9999899999999999","9998889999cccc99","99cc8c9999999999","9599999959999959","5555555555555555","6666666666666666","6666666666666666"],"b":"Precision jumps over rising lava. The buttons are new because the old ones were destroyed."},{"t":"TITAN KNUCKLE","y":1992,"m":"Ganso Interactive","g":"Fighter","p":"2P VS","d":5,"pl":502,"o":0,"a":["1111111111111111","1111111111111111","0000000400000000","0666004440001110","0666604444011110","0666000440001110","0000000000000000","0000000000000000","cccccccccccccccc"],"b":"Six buttons, four-frame links, one very tired Player 2 stick. Ladder night is Thursdays."},{"t":"IRON PAGODA","y":1994,"m":"Ganso Interactive","g":"Fighter","p":"2P VS","d":5,"pl":447,"o":0,"a":["4444446666444444","4444666666664444","4444444444444444","4446666666666444","5555555555555555","5566666666666655","5555555995555555","5555555995555555","0000000000000000"],"b":"The sequel everyone claims to prefer. Sunset stage still the best backdrop ever drawn."},{"t":"SALT & THUNDER","y":1996,"m":"Hollowpoint","g":"Fighter","p":"2P VS","d":5,"pl":355,"o":0,"a":["cccccccccccccccc","0000000440000000","0000004444000000","0000000440000000","0000004400000000","0000000000000000","2111211121112111","1111111111111111","1111111111111111"],"b":"Late-era weapon fighter. Parries on a two-frame window. Absolutely brutal, absolutely loved."},{"t":"CHROME SENSEI","y":1995,"m":"Hollowpoint","g":"Fighter","p":"2P VS","d":4,"pl":289,"o":0,"a":["aaaaaaaaaaaaaaaa","ccccbbbbbbbbcccc","ccccb888888bcccc","cccc66666666cccc","ccccb888888bcccc","cccccbb88bbccccc","ccccccbbbbcccccc","cccccccccccccccc","9999999999999999"],"b":"Robot dojo, four characters, infinite trash talk. Restored marquee, original side art."},{"t":"BLOCKWORKS","y":1988,"m":"Meridian Logic","g":"Puzzle","p":"1P","d":2,"pl":478,"o":0,"a":["0000000000000000","0004444000000000","0004444006600000","0000000006600000","0000000000000000","0000000000000000","0222200003330000","0222255553337770","cccccccccccccccc"],"b":"Falling shapes, rising nerves. Our most-played cabinet eleven years running."},{"t":"HEXWELL","y":1990,"m":"Meridian Logic","g":"Puzzle","p":"2P VS","d":3,"pl":244,"o":0,"a":["1111111111111111","111cc11cc11cc111","11c33cc44cc55c11","111cc11cc11cc111","1cc11cc11cc11cc1","c44cc66cc77cc33c","1cc11cc11cc11cc1","1111111111111111","1111111111111111"],"b":"Match-three on a hex field with a versus mode that ruins friendships quietly."},{"t":"TILE ORACLE","y":1987,"m":"Meridian Logic","g":"Puzzle","p":"1P","d":3,"pl":167,"o":0,"a":["cccccccccccccccc","eeeeeeeeeeeeeeee","e2222e7777e4444e","e2882e7787e4844e","e2282e7887e4484e","e2222e7777e4444e","eeeeeeeeeeeeeeee","eeeeeeeeeeeeeeee","cccccccccccccccc"],"b":"Tile-matching with a fortune-telling frame story. The narrator is unhinged and we adore her."},{"t":"GLYPH CASCADE","y":1997,"m":"Meridian Logic","g":"Puzzle","p":"2P VS","d":4,"pl":198,"o":0,"a":["9339999559999669","9339999559999669","9999449999779999","9999449999779999","9339999559999669","9339999559999669","9999449999779999","9999449999779999","cccccccccccccccc"],"b":"The last board Meridian ever shipped. Six-colour cascades, absurd chain ceilings."},{"t":"ASPHALT COMET","y":1986,"m":"Velocidyne","g":"Racer","p":"1P","d":3,"pl":376,"o":0,"a":["0000000000000000","0000000000000000","0000000000000000","7777777777777777","ccccccc44ccccccc","cccccc4444cccccc","ccccc444444ccccc","cccccc5555cccccc","cccccc9559cccccc"],"b":"Sit-down cab with a working force-feedback wheel. Night stage is the reason people come back."},{"t":"MIDNIGHT COUPE","y":1979,"m":"Velocidyne","g":"Racer","p":"1P","d":2,"pl":131,"o":0,"a":["0000000000000000","8000080000800008","0000000000000000","0000000000000000","0000000000000000","9999998998999999","9999989999899999","9999916666199999","9999991991999999"],"b":"Upright, monochrome overlay, headlights painted on the glass. Charmingly slow."},{"t":"NITRO PRAIRIE","y":1993,"m":"Velocidyne","g":"Racer","p":"2P LINK","d":4,"pl":322,"o":0,"a":["4444444444444444","4444444444444444","4444444444444444","4444444444444444","2332332332332332","3533333333333333","3533333553333333","3333335555333333","3333393993933333"],"b":"Two cabs bolted together for split-screen. Both wheels calibrated last month."},{"t":"DUNE RALLY 88","y":1988,"m":"Velocidyne","g":"Racer","p":"2P LINK","d":3,"pl":109,"o":1,"a":["4444444444444444","4444444444444444","4444444444444444","4444555554444444","5555555555595555","5555556655595555","5555566665555555","5555596996555555","5555555555555555"],"b":"Buggy rally across eight stages. Steering pot on cab B is shot; part is on order."},{"t":"ALLEY WOLVES","y":1989,"m":"Bronco Bit","g":"Beat-em-up","p":"3P","d":4,"pl":341,"o":0,"a":["acccacccacccaccc","cccccccccccccccc","ccacccacccacccac","cccc6cccccc3cccc","acc666ccac333ccc","cccc6cccccc3cccc","cca6c6accc3c3cac","eeeeeeeeeeeeeeee","eeeeeeeeeeeeeeee"],"b":"Three-player brawler with a pizza pickup that heals more than it should. House favourite."},{"t":"DOCKSIDE FURY","y":1990,"m":"Bronco Bit","g":"Beat-em-up","p":"2P","d":4,"pl":275,"o":0,"a":["1111111111111111","1111111111cccccc","1111111111c11111","1555111111c11111","1555144411c11811","1555144411c18881","2222222222228282","2222222222222222","2222222222222222"],"b":"Harbour setting, crates you can throw, a crane boss that took us a year to beat."},{"t":"BOULEVARD BRAWL","y":1987,"m":"Bronco Bit","g":"Beat-em-up","p":"2P","d":3,"pl":229,"o":0,"a":["0004000000000000","0044400000000000","000c000000000000","000c000000000000","000c000070000500","0000000777005550","0000000070000500","ccccccc7c7cc5c5c","cccccccccccccccc"],"b":"The original. Grimy palette, perfect walk cycle, still the cleanest hit detection here."},{"t":"RIVET CITY","y":1992,"m":"Bronco Bit","g":"Beat-em-up","p":"4P","d":4,"pl":394,"o":0,"a":["aeeaeeaeeaeeaeea","aeeaeeaeeaeeaeea","aeeaeeaeeaeeaeea","aeeaeeaeeaeeaeea","abaabaabaabaabaa","aeeaeea8eaeeaeea","aeeaee888aeeaeea","aeeaee8e8aeeaeea","9999999999999999"],"b":"Four sticks, one girder-strewn skyline. Bring three friends or make some."}];
+
+var GC={'Shooter':'#3b7d8c','Platformer':'#8bd93b','Fighter':'#e0334a',
+        'Puzzle':'#ff77a8','Racer':'#ffd93b','Beat-em-up':'#f8813f'};
+
+/* an upright cabinet, drawn on a 44x62 pixel grid */
+function cabSVG(c){
+  var g=GC[c.g]||'#6b6280', s='',i;
+  s+=R(2,0,40,62,'#4a4058');            /* side panels */
+  s+=R(1,3,1,56,'#2d2438')+R(42,3,1,56,'#2d2438');
+  s+=R(4,1,36,60,'#221a30');            /* front face */
+  s+=R(3,1,1,60,'#6b6280');             /* left highlight */
+  /* marquee */
+  s+=R(5,2,34,8,g);
+  s+=R(5,2,34,1,'#fff1e8');
+  s+=R(5,9,34,1,'#0e0a16');
+  for(i=7;i<38;i+=5) s+=R(i,4,3,4,'rgba(14,10,22,.45)');
+  /* screen bezel + art */
+  s+=R(5,12,34,22,'#0e0a16');
+  s+=R(6,13,32,20,'#1a1226');
+  s+='<g transform="translate(6,14)">'+
+     '<g transform="scale(2)">'+artSVG(c.a,{raw:true})+'</g></g>';
+  s+=R(6,14,2,1,'rgba(255,241,232,.30)')+R(6,15,1,1,'rgba(255,241,232,.18)'); /* glass glare */
+  /* speaker grille */
+  for(i=8;i<36;i+=3) s+=R(i,35,2,1,'#4a4058');
+  /* control panel */
+  s+=R(5,38,34,9,'#6b6280');
+  s+=R(5,38,34,1,'#948ba8');
+  s+=R(11,41,3,3,'#e0334a')+R(12,40,1,1,'#ff77a8');   /* joystick ball */
+  s+=R(12,44,1,2,'#2d2438');
+  s+=R(19,42,3,2,'#ffd93b')+R(24,42,3,2,'#8bd93b')+R(29,42,3,2,'#3b7d8c');
+  /* coin door */
+  s+=R(4,48,36,9,'#2d2438');
+  s+=R(13,50,18,5,'#948ba8');
+  s+=R(20,51,4,1,'#0e0a16');
+  s+=R(15,53,3,1,'#4a4058')+R(26,53,3,1,'#4a4058');
+  /* base */
+  s+=R(2,57,40,5,'#0e0a16');
+  s+=R(2,57,40,1,'#2d2438');
+  return '<svg viewBox="0 0 44 62" shape-rendering="crispEdges" role="img" aria-label="Pixel-art arcade cabinet for '+
+    c.t+', a '+c.g.toLowerCase()+' from '+c.y+'">'+s+'</svg>';
+}
+
+var SKULL=['.8888.','888888','8.88.8','888888','.8888.','.8..8.'];
+function skullSVG(on){
+  var r='',y,x;
+  for(y=0;y<6;y++)for(x=0;x<6;x++) if(SKULL[y].charAt(x)==='8')
+    r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+(on?'#e0334a':'#4a4058')+'"/>';
+  return '<svg viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+}
+
+var state={dec:'all',gen:'all',sort:'pop'};
+function matches(c){
+  if(state.gen!=='all'&&c.g!==state.gen) return false;
+  if(state.dec!=='all'){
+    var d=Math.floor((c.y%100)/10)*10;
+    if(String(d)!==state.dec) return false;
+  }
+  return true;
+}
+function sorter(a,b){
+  switch(state.sort){
+    case 'yeara': return a.y-b.y||a.t.localeCompare(b.t);
+    case 'yeard': return b.y-a.y||a.t.localeCompare(b.t);
+    case 'az':    return a.t.localeCompare(b.t);
+    case 'diff':  return b.d-a.d||b.pl-a.pl;
+    default:      return b.pl-a.pl;
+  }
+}
+function cardHTML(c){
+  var sk='',i;
+  for(i=1;i<=5;i++) sk+=skullSVG(i<=c.d);
+  return '<article class="cab'+(c.o?' ooo':'')+'">'+
+    '<div class="cab__art">'+cabSVG(c)+'</div>'+
+    (c.o?'<div class="tape"><i></i>OUT OF ORDER<i></i></div>':'')+
+    '<h3>'+c.t+'</h3>'+
+    '<p class="cab__meta">'+c.y+' &middot; '+c.m+'</p>'+
+    '<ul class="cab__spec">'+
+      '<li><span>Genre</span><b style="color:'+GC[c.g]+'">'+c.g+'</b></li>'+
+      '<li><span>Players</span><b>'+c.p+'</b></li>'+
+      '<li><span>Plays / week</span><b>'+c.pl+'</b></li>'+
+    '</ul>'+
+    '<div class="diff"><span class="lbl">Difficulty</span><span class="skulls" role="img" aria-label="Difficulty '+c.d+' of 5">'+sk+'</span></div>'+
+    '<p class="cab__blurb">'+c.b+'</p>'+
+  '</article>';
+}
+function render(){
+  var list=CABS.filter(matches).sort(sorter),i,html='';
+  for(i=0;i<list.length;i++) html+=cardHTML(list[i]);
+  if(!list.length) html='<div class="empty"><b>NO CABS MATCH</b>'+
+    'Nothing on the floor fits that combination this month. Try another decade, or ask Marv what is in storage.</div>';
+  document.getElementById('grid').innerHTML=html;
+  document.getElementById('count').textContent=list.length;
+}
+function pageInit(){
+  var legend=document.getElementById('legend'),k,counts={};
+  CABS.forEach(function(c){ counts[c.g]=(counts[c.g]||0)+1; });
+  var lh='';
+  for(k in GC) lh+='<li><i style="background:'+GC[k]+'"></i>'+k+'<b>'+(counts[k]||0)+'</b></li>';
+  lh+='<li><i style="background:#4a4058"></i>Down for repair<b>'+CABS.filter(function(c){return c.o;}).length+'</b></li>';
+  legend.innerHTML=lh;
+
+  function wire(sel,key){
+    var box=document.getElementById(sel);
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('.chip'); if(!b) return;
+      state[key]=b.getAttribute('data-'+key);
+      [].forEach.call(box.querySelectorAll('.chip'),function(x){
+        x.setAttribute('aria-pressed',String(x===b)); });
+      render();
+    });
+  }
+  wire('decChips','dec'); wire('genChips','gen');
+  document.getElementById('sortSel').addEventListener('change',function(e){
+    state.sort=e.target.value; render(); });
+  document.getElementById('reset').addEventListener('click',function(){
+    state={dec:'all',gen:'all',sort:'pop'};
+    document.getElementById('sortSel').value='pop';
+    [].forEach.call(document.querySelectorAll('.chip[data-dec]'),function(x){
+      x.setAttribute('aria-pressed',String(x.getAttribute('data-dec')==='all')); });
+    [].forEach.call(document.querySelectorAll('.chip[data-gen]'),function(x){
+      x.setAttribute('aria-pressed',String(x.getAttribute('data-gen')==='all')); });
+    render();
+  });
+  render();
+}
+
+/* run everything only once the whole page script has been parsed */
+if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded',boot);
+var _rt; window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(fillBulbs,200);});
+</script>
+</body>
+</html>

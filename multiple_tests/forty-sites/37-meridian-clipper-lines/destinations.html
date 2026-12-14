@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destinations — Meridian Clipper Lines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oat:#f0e7d5; --oat-2:#e6d9c0; --teal:#00707a; --teal-dk:#004f56;
+  --orange:#e2622c; --mustard:#d8a326; --aub:#3a2036; --rule:#c9b894;
+  --f-disp:"Jost","Futura","Century Gothic","Trebuchet MS",sans-serif;
+  --f-mono:"Space Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--oat-2);color:var(--aub);font-family:var(--f-disp);font-size:17px;line-height:1.55;overflow-x:hidden}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.4;mix-blend-mode:multiply}
+.topbar{position:sticky;top:0;z-index:800;background:var(--oat);border-bottom:2px solid var(--aub)}
+.topbar .inner{max-width:1360px;margin:0 auto;padding:0 22px;display:flex;align-items:stretch;gap:18px;min-height:74px}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;padding:12px 0}
+.mark .globe{width:38px;height:38px;flex:0 0 auto}
+.mark .wm b{display:block;font-weight:600;letter-spacing:.30em;font-size:15px;text-transform:uppercase;line-height:1}
+.mark .wm span{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.24em;color:var(--teal);margin-top:4px}
+nav.main{margin-left:auto;display:flex;align-items:stretch}
+nav.main a{display:flex;align-items:center;padding:0 20px;text-decoration:none;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;border-left:1px solid var(--rule)}
+nav.main a:last-child{border-right:1px solid var(--rule)}
+nav.main a[aria-current="page"]{background:var(--teal);color:var(--oat)}
+nav.main a:not([aria-current]):hover{background:var(--mustard)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.navtoggle{display:none;margin-left:auto;align-self:center;background:none;border:2px solid var(--aub);padding:9px 13px;font-family:var(--f-mono);font-size:11px;letter-spacing:.18em;cursor:pointer;text-transform:uppercase}
+@media(max-width:900px){
+  nav.main{position:absolute;top:100%;left:0;right:0;background:var(--oat);border-bottom:2px solid var(--aub);flex-direction:column;display:none}
+  nav.main.open{display:flex}
+  nav.main a{border-left:none;border-top:1px solid var(--rule);padding:15px 22px}
+  .navtoggle{display:block}
+}
+/* masthead */
+.mast{background:var(--aub);color:var(--oat);border-bottom:2px solid var(--aub)}
+.mast .wrap{max-width:1360px;margin:0 auto;padding:34px 22px 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.mast h1{margin:0;font-size:clamp(32px,5.6vw,64px);font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:.98}
+.mast h1 em{font-style:normal;color:var(--mustard)}
+.mast p{margin:12px 0 0;max-width:62ch;color:#e0cfda;font-size:16.5px}
+.mast .seal{width:112px;height:112px}
+@media(max-width:760px){.mast .wrap{grid-template-columns:1fr}.mast .seal{width:84px;height:84px}}
+/* layout */
+.shell{max-width:1360px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:0}
+.rail{border-right:2px solid var(--aub);padding:24px 22px 60px 0;position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
+.rail h2{font-family:var(--f-mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.rail .grp{margin-bottom:26px}
+.fbtn{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px dotted var(--rule);padding:9px 4px;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.06em;cursor:pointer;color:var(--aub);display:flex;justify-content:space-between;gap:8px}
+.fbtn:hover{background:var(--mustard)}
+.fbtn[aria-pressed="true"]{background:var(--teal);color:var(--oat);font-weight:700}
+.fbtn .n{opacity:.7}
+.railnote{font-family:var(--f-mono);font-size:11px;line-height:1.7;color:var(--teal-dk);border:1px solid var(--rule);padding:10px;background:var(--oat)}
+.results{padding:24px 0 70px 26px}
+.resbar{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-dk);border-bottom:2px solid var(--aub);padding-bottom:10px;margin-bottom:22px}
+.resbar b{color:var(--orange);font-size:15px}
+.sortbtn{margin-left:auto;background:var(--oat);border:2px solid var(--aub);padding:7px 12px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.sortbtn:hover{background:var(--mustard)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:26px}
+@media(max-width:960px){.shell{grid-template-columns:1fr}.rail{position:static;border-right:none;border-bottom:2px solid var(--aub);padding:20px 0;max-height:none}.rail .grp{margin-bottom:18px}.results{padding-left:0}}
+/* card */
+.card{border:2px solid var(--aub);background:var(--oat);box-shadow:7px 7px 0 var(--aub);display:flex;flex-direction:column;transition:transform .14s,box-shadow .14s;overflow:hidden}
+.card:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--aub)}
+.card.hide{display:none}
+.poster{display:block;width:100%;height:auto;border-bottom:2px solid var(--aub)}
+.card .meta{padding:14px 15px 16px}
+.card h3{margin:0;font-size:23px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;line-height:1}
+.card .cc{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.2em;color:var(--teal);margin-top:6px;text-transform:uppercase}
+.card dl{display:grid;grid-template-columns:auto 1fr;margin:12px 0 0;font-family:var(--f-mono);font-size:11.5px}
+.card dt{color:var(--teal-dk);padding:4px 0;border-bottom:1px dotted var(--rule)}
+.card dd{margin:0;padding:4px 0 4px 10px;text-align:right;font-weight:700;border-bottom:1px dotted var(--rule)}
+.card .more{margin-top:12px;width:100%;background:var(--orange);color:var(--oat);border:2px solid var(--aub);padding:9px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.card .more:hover{background:var(--mustard);color:var(--aub)}
+.card .guide{display:none;margin-top:12px;border-top:2px solid var(--aub);padding-top:12px;font-size:15px;line-height:1.55}
+.card .guide.on{display:block}
+.card .guide p{margin:0 0 10px}
+.card .guide ul{margin:0;padding-left:0;list-style:none;font-family:var(--f-mono);font-size:11.5px}
+.card .guide li{padding:3px 0 3px 16px;position:relative}
+.card .guide li::before{content:"";position:absolute;left:0;top:11px;width:7px;height:7px;background:var(--teal);transform:rotate(45deg)}
+.tagrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.tag{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--teal);color:var(--teal-dk);padding:3px 6px}
+.tag.s{border-color:var(--orange);color:var(--orange)}
+/* empty */
+.empty{display:none;border:3px dashed var(--aub);padding:44px 26px;text-align:center;background:var(--oat)}
+.empty.on{display:block}
+.empty h3{margin:14px 0 8px;text-transform:uppercase;letter-spacing:.12em;font-size:22px}
+.empty p{margin:0 auto;max-width:44ch;font-family:var(--f-mono);font-size:12.5px;color:var(--teal-dk)}
+.empty svg{width:96px;height:96px}
+footer{background:var(--aub);color:var(--oat);padding:34px 0;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+footer .wrap{max-width:1360px;margin:0 auto;padding:0 22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--mustard)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)" opacity="0.5"/></svg>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="mark" href="index.html">
+      <svg class="globe" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#00707a"/><path d="M20 2a18 18 0 010 36M2 20h36M6 10h28M6 30h28" fill="none" stroke="#f0e7d5" stroke-width="1.4"/><circle cx="20" cy="20" r="18" fill="none" stroke="#3a2036" stroke-width="2"/><path d="M4 26l32-12" stroke="#e2622c" stroke-width="2.4"/></svg>
+      <span class="wm"><b>Meridian Clipper</b><span>Lines &nbsp;·&nbsp; est. mcmlii</span></span>
+    </a>
+    <button class="navtoggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <a href="index.html">The Airline</a>
+      <a href="destinations.html" aria-current="page">Destinations</a>
+      <a href="plan.html">Plan a Flight</a>
+      <a href="timetable.html">Timetable</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mast">
+  <div class="wrap">
+    <div>
+      <h1>Ten Cities,<br><em>One Book of Tickets</em></h1>
+      <p>Every Meridian station, with the flying time from New York aboard the Aurora 880, the one-way Clipper Club fare, the season we would choose, and the sort of advice a ticket agent gives when the office is quiet. Posters by the Meridian art room, printed four colours on oatmeal stock.</p>
+    </div>
+    <svg class="seal" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="none" stroke="#d8a326" stroke-width="3"/>
+      <circle cx="60" cy="60" r="47" fill="none" stroke="#e2622c" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="34" fill="#00707a"/>
+      <path d="M60 26a34 34 0 010 68M26 60h68M32 44h56M32 76h56" fill="none" stroke="#f0e7d5" stroke-width="1.4"/>
+      <path d="M22 82 L98 40" stroke="#e2622c" stroke-width="3"/>
+      <text x="60" y="113" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#d8a326" letter-spacing="3">MCL · 1963</text>
+    </svg>
+  </div>
+</div>
+
+<main class="shell">
+  <aside class="rail" aria-label="Filters">
+    <div class="grp">
+      <h2>Continent</h2>
+      <div id="contFilters"></div>
+    </div>
+    <div class="grp">
+      <h2>Best season</h2>
+      <div id="seasFilters"></div>
+    </div>
+    <div class="grp">
+      <button class="fbtn" id="clearBtn" style="border:2px solid var(--aub);background:var(--oat);justify-content:center;letter-spacing:.18em;text-transform:uppercase">Clear all</button>
+    </div>
+    <p class="railnote">Fares shown are one-way Clipper Club, New York origin, summer tariff 1963. First class adds 42 per cent; Voyager Coach subtracts 31 per cent. Children under twelve, half fare; infants in arms, ten per cent.</p>
+  </aside>
+
+  <div class="results">
+    <div class="resbar"><span>Showing <b id="count">10</b> of 10 stations</span><span id="filterEcho">No filter applied</span>
+      <button class="sortbtn" id="sortBtn" aria-label="Change sort order">Sort: A–Z</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="30" width="92" height="62" fill="none" stroke="#3a2036" stroke-width="3"/><path d="M14 30 L60 66 L106 30" fill="none" stroke="#e2622c" stroke-width="3"/><path d="M30 108 l6-14 14-6 -14-6 -6-14 -6 14 -14 6 14 6z" fill="#d8a326"/></svg>
+      <h3>No station answers that</h3>
+      <p>Meridian does not yet fly there in that season. Try a neighbouring continent, or write to the Route Development office at Clipper House — they read everything, eventually.</p>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>Meridian Clipper Lines · Destination Book 1963</span><span><a href="plan.html">Plot a route on the globe &rarr;</a></span></div></footer>
+
+<script>
+(function(){
+"use strict";
+var tog=document.querySelector(".navtoggle"), nav=document.getElementById("mainnav");
+tog.addEventListener("click",function(){var o=nav.classList.toggle("open");tog.setAttribute("aria-expanded",o?"true":"false");tog.textContent=o?"Close":"Menu";});
+
+/* ---------- poster artwork ---------- */
+var P={};
+function poster(body){return '<svg class="poster" viewBox="0 0 300 400" role="img" aria-label="Mid-century travel poster">'+body+'<rect x="8" y="8" width="284" height="384" fill="none" stroke="#f0e7d5" stroke-width="2.5"/><rect x="14" y="14" width="272" height="372" fill="none" stroke="#3a2036" stroke-width="1"/></svg>';}
+
+P.nyc=poster('<rect width="300" height="400" fill="#00707a"/>'+
+ '<circle cx="150" cy="120" r="60" fill="#e2622c"/>'+
+ '<g fill="#3a2036">'+
+ '<rect x="20" y="200" width="34" height="200"/><rect x="60" y="238" width="24" height="162"/>'+
+ '<rect x="92" y="150" width="38" height="250"/><rect x="136" y="196" width="26" height="204"/>'+
+ '<rect x="168" y="120" width="30" height="280"/><rect x="204" y="210" width="34" height="190"/>'+
+ '<rect x="244" y="176" width="36" height="224"/></g>'+
+ '<path d="M92 150 L111 116 L130 150z" fill="#3a2036"/><path d="M168 120 L183 78 L198 120z" fill="#3a2036"/>'+
+ '<rect x="181" y="60" width="4" height="20" fill="#3a2036"/>'+
+ '<g fill="#d8a326">'+
+ '<rect x="28" y="216" width="5" height="8"/><rect x="40" y="216" width="5" height="8"/><rect x="28" y="236" width="5" height="8"/><rect x="40" y="256" width="5" height="8"/>'+
+ '<rect x="100" y="170" width="5" height="8"/><rect x="112" y="170" width="5" height="8"/><rect x="100" y="192" width="5" height="8"/><rect x="112" y="214" width="5" height="8"/>'+
+ '<rect x="176" y="140" width="5" height="8"/><rect x="186" y="140" width="5" height="8"/><rect x="176" y="164" width="5" height="8"/><rect x="186" y="188" width="5" height="8"/>'+
+ '<rect x="252" y="196" width="5" height="8"/><rect x="264" y="196" width="5" height="8"/><rect x="252" y="220" width="5" height="8"/></g>'+
+ '<g stroke="#f0e7d5" stroke-width="2" fill="none" opacity=".8"><path d="M0 330h300"/></g>'+
+ '<path d="M232 52 l5 18 18 5 -18 5 -5 18 -5-18 -18-5 18-5z" fill="#f0e7d5"/>'+
+ '<g fill="#f0e7d5"><circle cx="52" cy="70" r="4"/><circle cx="70" cy="52" r="2.5"/></g>');
+
+P.rio=poster('<rect width="300" height="400" fill="#d8a326"/>'+
+ '<circle cx="150" cy="110" r="72" fill="#e2622c"/>'+
+ '<g stroke="#f0e7d5" stroke-width="3" fill="none" opacity=".75"><circle cx="150" cy="110" r="90"/><circle cx="150" cy="110" r="106"/></g>'+
+ '<path d="M0 210 C60 190 90 150 120 152 C150 154 160 210 190 208 C230 206 250 160 300 178 L300 240 L0 240z" fill="#3a2036"/>'+
+ '<path d="M96 152 C104 118 124 104 132 152z" fill="#3a2036"/>'+
+ '<path d="M196 206 C206 168 228 150 240 178 z" fill="#3a2036"/>'+
+ '<rect x="0" y="240" width="300" height="52" fill="#00707a"/>'+
+ '<g stroke="#f0e7d5" stroke-width="4" fill="none"><path d="M10 256h70M110 256h90M230 256h60"/><path d="M0 276h120M160 276h140"/></g>'+
+ '<path d="M0 292 C70 276 230 308 300 288 L300 400 L0 400z" fill="#f0e7d5"/>'+
+ '<g stroke="#e2622c" stroke-width="5" fill="none"><path d="M0 330 C70 318 230 348 300 328"/><path d="M0 356 C70 344 230 374 300 354"/></g>'+
+ '<g><rect x="228" y="300" width="7" height="76" fill="#3a2036"/>'+
+ '<path d="M232 302 C204 288 198 268 212 266 C222 265 228 284 232 302z" fill="#00707a"/>'+
+ '<path d="M232 302 C260 288 266 268 252 266 C242 265 236 284 232 302z" fill="#00707a"/>'+
+ '<path d="M232 300 C226 272 236 254 246 250 C244 268 238 282 232 300z" fill="#004f56"/></g>'+
+ '<circle cx="62" cy="352" r="14" fill="none" stroke="#3a2036" stroke-width="3"/><path d="M48 352h28M62 338v28" stroke="#3a2036" stroke-width="3"/>');
+
+P.lis=poster('<rect width="300" height="400" fill="#f0e7d5"/>'+
+ '<rect x="0" y="0" width="300" height="230" fill="#00a4b0"/>'+
+ '<circle cx="226" cy="74" r="40" fill="#d8a326"/>'+
+ '<g fill="#e2622c"><path d="M0 150 L46 90 L92 150z"/><path d="M70 160 L120 96 L170 160z"/></g>'+
+ '<g fill="#f0e7d5">'+
+ '<rect x="14" y="150" width="22" height="34"/><rect x="46" y="150" width="22" height="34"/><rect x="84" y="160" width="22" height="30"/><rect x="118" y="150" width="24" height="40"/><rect x="150" y="160" width="20" height="30"/></g>'+
+ '<g fill="#3a2036"><rect x="20" y="160" width="8" height="12"/><rect x="52" y="160" width="8" height="12"/><rect x="90" y="168" width="8" height="12"/><rect x="126" y="160" width="8" height="14"/><rect x="156" y="168" width="8" height="12"/></g>'+
+ '<rect x="180" y="120" width="46" height="70" fill="#3a2036"/><rect x="192" y="136" width="10" height="16" fill="#d8a326"/><rect x="208" y="136" width="10" height="16" fill="#d8a326"/>'+
+ '<path d="M180 120 L203 96 L226 120z" fill="#e2622c"/>'+
+ '<rect x="0" y="190" width="300" height="14" fill="#3a2036"/>'+
+ '<rect x="0" y="204" width="300" height="196" fill="#004f56"/>'+
+ '<g stroke="#00a4b0" stroke-width="5" fill="none"><path d="M0 232h110M150 232h150"/><path d="M20 264h180M240 264h60"/><path d="M0 296h80M120 296h180"/><path d="M40 328h240"/><path d="M0 360h150M190 360h110"/></g>'+
+ '<g><path d="M150 300 L150 216 L214 300z" fill="#f0e7d5" stroke="#3a2036" stroke-width="2.5"/>'+
+ '<path d="M142 300 L142 244 L100 300z" fill="#d8a326" stroke="#3a2036" stroke-width="2.5"/>'+
+ '<path d="M84 300 h146 l-16 20 h-114z" fill="#e2622c" stroke="#3a2036" stroke-width="2.5"/></g>'+
+ '<g fill="#f0e7d5"><circle cx="44" cy="48" r="5"/><circle cx="66" cy="30" r="3"/><circle cx="26" cy="76" r="3"/></g>');
+
+P.rom=poster('<rect width="300" height="400" fill="#e2622c"/>'+
+ '<g id="rom-rays" fill="#d8a326" opacity=".5">'+
+ '<path d="M150 150 L60 -30 L120 -30z"/><path d="M150 150 L150 -30 L200 -30z"/><path d="M150 150 L250 -30 L290 10z"/><path d="M150 150 L-10 40 L-10 90z"/><path d="M150 150 L310 60 L310 110z"/></g>'+
+ '<path d="M40 230 C40 140 260 140 260 230z" fill="#f0e7d5" stroke="#3a2036" stroke-width="3"/>'+
+ '<path d="M150 132 v-18 M143 114h14" stroke="#3a2036" stroke-width="4"/>'+
+ '<g stroke="#3a2036" stroke-width="2" fill="none"><path d="M96 210 C110 152 190 152 204 210"/><path d="M68 222 C86 130 214 130 232 222"/><path d="M150 140 v90"/></g>'+
+ '<rect x="30" y="230" width="240" height="16" fill="#3a2036"/>'+
+ '<g fill="#f0e7d5" stroke="#3a2036" stroke-width="2.5">'+
+ '<rect x="46" y="246" width="18" height="72"/><rect x="88" y="246" width="18" height="72"/><rect x="130" y="246" width="18" height="72"/><rect x="172" y="246" width="18" height="72"/><rect x="214" y="246" width="18" height="72"/></g>'+
+ '<g stroke="#e2622c" stroke-width="1.5"><path d="M52 250v66M94 250v66M136 250v66M178 250v66M220 250v66"/></g>'+
+ '<rect x="30" y="318" width="240" height="14" fill="#3a2036"/>'+
+ '<g fill="#00707a"><path d="M0 332 h300 v68 h-300z"/></g>'+
+ '<g stroke="#d8a326" stroke-width="3" fill="none"><path d="M0 350 C40 340 60 360 100 350 C140 340 160 360 200 350 C240 340 260 360 300 350"/><path d="M0 376 C40 366 60 386 100 376 C140 366 160 386 200 376 C240 366 260 386 300 376"/></g>'+
+ '<path d="M252 62 l6 22 22 6 -22 6 -6 22 -6-22 -22-6 22-6z" fill="#f0e7d5"/>');
+
+P.cas=poster('<rect width="300" height="400" fill="#f0e7d5"/>'+
+ '<rect x="0" y="0" width="300" height="256" fill="#3a2036"/>'+
+ '<circle cx="150" cy="92" r="48" fill="#d8a326"/>'+
+ '<g fill="#f0e7d5">'+
+ '<path d="M36 256 V176 a34 34 0 0168 0 v80z"/>'+
+ '<path d="M126 256 V150 a24 24 0 0148 0 v106z"/>'+
+ '<path d="M196 256 V176 a34 34 0 0168 0 v80z"/></g>'+
+ '<g fill="#00707a">'+
+ '<path d="M52 256 V182 a18 18 0 0136 0 v74z"/>'+
+ '<path d="M138 256 V156 a12 12 0 0124 0 v100z"/>'+
+ '<path d="M212 256 V182 a18 18 0 0136 0 v74z"/></g>'+
+ '<g fill="#e2622c"><rect x="66" y="212" width="8" height="44"/><rect x="146" y="196" width="8" height="60"/><rect x="226" y="212" width="8" height="44"/></g>'+
+ '<rect x="0" y="256" width="300" height="10" fill="#e2622c"/>'+
+ '<g id="tile" fill="#00707a">'+
+ '<g><path d="M20 300 l16-16 16 16 -16 16z"/><path d="M76 300 l16-16 16 16 -16 16z"/><path d="M132 300 l16-16 16 16 -16 16z"/><path d="M188 300 l16-16 16 16 -16 16z"/><path d="M244 300 l16-16 16 16 -16 16z"/></g>'+
+ '<g><path d="M48 340 l16-16 16 16 -16 16z"/><path d="M104 340 l16-16 16 16 -16 16z"/><path d="M160 340 l16-16 16 16 -16 16z"/><path d="M216 340 l16-16 16 16 -16 16z"/></g>'+
+ '<g><path d="M20 380 l16-16 16 16 -16 16z"/><path d="M76 380 l16-16 16 16 -16 16z"/><path d="M132 380 l16-16 16 16 -16 16z"/><path d="M188 380 l16-16 16 16 -16 16z"/><path d="M244 380 l16-16 16 16 -16 16z"/></g></g>'+
+ '<g fill="#d8a326"><circle cx="64" cy="300" r="5"/><circle cx="120" cy="300" r="5"/><circle cx="176" cy="300" r="5"/><circle cx="232" cy="300" r="5"/><circle cx="36" cy="340" r="5"/><circle cx="92" cy="340" r="5"/><circle cx="148" cy="340" r="5"/><circle cx="204" cy="340" r="5"/><circle cx="260" cy="340" r="5"/><circle cx="64" cy="380" r="5"/><circle cx="120" cy="380" r="5"/><circle cx="176" cy="380" r="5"/><circle cx="232" cy="380" r="5"/></g>');
+
+P.nai=poster('<rect width="300" height="400" fill="#d8a326"/>'+
+ '<circle cx="112" cy="128" r="66" fill="#e2622c"/>'+
+ '<g stroke="#f0e7d5" stroke-width="3"><path d="M0 96h300M0 116h300M0 136h300M0 156h300" opacity=".55"/></g>'+
+ '<path d="M0 232 L70 168 L112 206 L166 140 L220 200 L300 146 L300 250 L0 250z" fill="#00707a"/>'+
+ '<path d="M166 140 L196 174 L136 174z" fill="#004f56"/>'+
+ '<path d="M0 250 h300 v150 h-300z" fill="#3a2036"/>'+
+ '<g stroke="#d8a326" stroke-width="2" opacity=".55"><path d="M0 272h300M0 296h300M0 320h300M0 344h300M0 368h300"/></g>'+
+ '<g><rect x="196" y="252" width="9" height="96" fill="#f0e7d5"/>'+
+ '<path d="M130 256 C160 228 244 228 272 256 C244 244 158 244 130 256z" fill="#f0e7d5"/>'+
+ '<path d="M142 244 C170 214 236 214 262 244 C232 230 170 230 142 244z" fill="#f0e7d5"/></g>'+
+ '<g fill="#f0e7d5"><rect x="46" y="300" width="9" height="48"/>'+
+ '<path d="M14 302 C32 286 76 286 92 302 C72 294 34 294 14 302z"/></g>'+
+ '<g fill="#e2622c">'+
+ '<path d="M96 372 c10-10 22-10 30 0 l-8 12 h-14z"/>'+
+ '<path d="M132 372 c10-10 22-10 30 0 l-8 12 h-14z"/></g>'+
+ '<path d="M254 56 l6 22 22 6 -22 6 -6 22 -6-22 -22-6 22-6z" fill="#f0e7d5"/>'+
+ '<g fill="#3a2036"><circle cx="40" cy="52" r="5"/><circle cx="60" cy="34" r="3"/></g>');
+
+P.ist=poster('<rect width="300" height="400" fill="#004f56"/>'+
+ '<rect x="0" y="0" width="300" height="150" fill="#3a2036"/>'+
+ '<circle cx="242" cy="58" r="28" fill="#f0e7d5"/><circle cx="230" cy="52" r="24" fill="#3a2036"/>'+
+ '<g fill="#d8a326"><circle cx="60" cy="44" r="3"/><circle cx="96" cy="30" r="2"/><circle cx="140" cy="56" r="2.5"/><circle cx="40" cy="80" r="2"/></g>'+
+ '<g fill="#e2622c">'+
+ '<path d="M60 230 C60 160 150 148 150 148 C150 148 240 160 240 230z"/></g>'+
+ '<path d="M96 230 C96 186 150 178 150 178 C150 178 204 186 204 230z" fill="#c44f1f"/>'+
+ '<g fill="#f0e7d5">'+
+ '<rect x="40" y="140" width="14" height="90"/><path d="M47 112 l10 28 h-20z" /><rect x="42" y="166" width="10" height="4" fill="#3a2036"/>'+
+ '<rect x="246" y="140" width="14" height="90"/><path d="M253 112 l10 28 h-20z"/><rect x="248" y="166" width="10" height="4" fill="#3a2036"/>'+
+ '<rect x="86" y="158" width="11" height="72"/><path d="M91.5 134 l8 24 h-16z"/>'+
+ '<rect x="204" y="158" width="11" height="72"/><path d="M209.5 134 l8 24 h-16z"/></g>'+
+ '<rect x="0" y="230" width="300" height="12" fill="#3a2036"/>'+
+ '<rect x="0" y="242" width="300" height="158" fill="#00707a"/>'+
+ '<g stroke="#004f56" stroke-width="5" fill="none"><path d="M0 268h120M170 268h130"/><path d="M30 300h150M220 300h80"/><path d="M0 364h200M240 364h60"/></g>'+
+ '<g><path d="M70 330 h120 l-10 26 h-100z" fill="#f0e7d5" stroke="#3a2036" stroke-width="2.5"/>'+
+ '<rect x="96" y="306" width="66" height="24" fill="#d8a326" stroke="#3a2036" stroke-width="2.5"/>'+
+ '<rect x="140" y="288" width="9" height="20" fill="#3a2036"/>'+
+ '<g fill="#3a2036"><rect x="104" y="314" width="9" height="9"/><rect x="122" y="314" width="9" height="9"/><rect x="140" y="314" width="9" height="9"/></g></g>');
+
+P.bkk=poster('<rect width="300" height="400" fill="#00707a"/>'+
+ '<circle cx="150" cy="330" r="120" fill="#004f56"/>'+
+ '<g fill="#d8a326"><path d="M150 40 l8 34 -8 14 -8-14z"/><path d="M150 88 l16 22 -16 10 -16-10z"/></g>'+
+ '<g fill="#e2622c" stroke="#3a2036" stroke-width="2.5">'+
+ '<path d="M150 112 L206 152 L94 152z"/>'+
+ '<path d="M150 152 L236 206 L64 206z"/>'+
+ '<path d="M150 206 L272 272 L28 272z"/></g>'+
+ '<g fill="#d8a326"><path d="M94 152 l-14-16 6 16z"/><path d="M206 152 l14-16 -6 16z"/>'+
+ '<path d="M64 206 l-16-18 6 18z"/><path d="M236 206 l16-18 -6 18z"/>'+
+ '<path d="M28 272 l-18-20 6 20z"/><path d="M272 272 l18-20 -6 20z"/></g>'+
+ '<rect x="60" y="272" width="180" height="60" fill="#f0e7d5" stroke="#3a2036" stroke-width="2.5"/>'+
+ '<g fill="#3a2036"><rect x="78" y="288" width="20" height="44"/><rect x="140" y="288" width="20" height="44"/><rect x="202" y="288" width="20" height="44"/></g>'+
+ '<g fill="#d8a326"><rect x="112" y="292" width="14" height="14"/><rect x="174" y="292" width="14" height="14"/></g>'+
+ '<rect x="40" y="332" width="220" height="12" fill="#3a2036"/>'+
+ '<g stroke="#f0e7d5" stroke-width="3" fill="none" opacity=".7"><path d="M0 360h300M0 378h300"/></g>'+
+ '<g fill="#f0e7d5"><circle cx="46" cy="70" r="5"/><circle cx="66" cy="50" r="3"/><circle cx="254" cy="94" r="4"/></g>'+
+ '<path d="M250 44 l5 18 18 5 -18 5 -5 18 -5-18 -18-5 18-5z" fill="#e2622c"/>');
+
+P.tyo=poster('<rect width="300" height="400" fill="#f0e7d5"/>'+
+ '<rect x="0" y="0" width="300" height="260" fill="#e2622c"/>'+
+ '<circle cx="212" cy="80" r="44" fill="#f0e7d5"/>'+
+ '<g stroke="#f0e7d5" stroke-width="2" opacity=".6"><path d="M0 40h140M0 60h170M0 80h120"/></g>'+
+ '<path d="M14 260 L150 92 L286 260z" fill="#3a2036"/>'+
+ '<path d="M106 146 L150 92 L194 146 L176 138 L164 152 L150 134 L134 152 L122 138z" fill="#f0e7d5"/>'+
+ '<rect x="0" y="260" width="300" height="12" fill="#d8a326"/>'+
+ '<rect x="0" y="272" width="300" height="128" fill="#00707a"/>'+
+ '<g stroke="#004f56" stroke-width="4" fill="none"><path d="M0 300h90M130 300h170M40 330h220M0 362h120M160 362h140"/></g>'+
+ '<g>'+
+ '<rect x="132" y="290" width="10" height="80" fill="#3a2036"/><rect x="158" y="290" width="10" height="80" fill="#3a2036"/>'+
+ '<path d="M108 284 h84 l6 10 h-96z" fill="#3a2036"/>'+
+ '<path d="M100 272 C130 264 170 264 200 272 l-6 10 h-88z" fill="#3a2036"/>'+
+ '<rect x="126" y="308" width="48" height="8" fill="#3a2036"/></g>'+
+ '<g fill="#3a2036"><circle cx="46" cy="326" r="14"/><path d="M32 326 a14 14 0 0028 0z" fill="#d8a326"/></g>'+
+ '<path d="M46 44 l6 20 20 6 -20 6 -6 20 -6-20 -20-6 20-6z" fill="#d8a326"/>');
+
+P.syd=poster('<rect width="300" height="400" fill="#00a4b0"/>'+
+ '<circle cx="82" cy="88" r="50" fill="#d8a326"/>'+
+ '<g stroke="#f0e7d5" stroke-width="2.5" opacity=".7"><path d="M150 30h150M170 54h130M190 78h110"/></g>'+
+ '<path d="M0 232 h300 v168 h-300z" fill="#004f56"/>'+
+ '<g stroke="#00707a" stroke-width="5" fill="none"><path d="M0 264h130M180 264h120"/><path d="M30 296h180M250 296h50"/><path d="M0 330h100M150 330h150"/><path d="M60 364h220"/></g>'+
+ '<g stroke="#3a2036" stroke-width="7" fill="none"><path d="M0 232 C70 130 190 130 260 232"/></g>'+
+ '<g fill="#3a2036"><rect x="22" y="150" width="16" height="82"/><rect x="220" y="150" width="16" height="82"/>'+
+ '<path d="M0 224h260v8h-260z"/></g>'+
+ '<g stroke="#3a2036" stroke-width="3"><path d="M40 224 V186M80 224 V166M120 224 V156M160 224 V160M200 224 V176"/></g>'+
+ '<g fill="#f0e7d5" stroke="#3a2036" stroke-width="2.5">'+
+ '<path d="M150 232 C150 190 186 164 214 160 C196 186 190 214 192 232z"/>'+
+ '<path d="M192 232 C192 198 220 174 246 170 C226 194 222 216 224 232z"/>'+
+ '<path d="M224 232 C224 206 248 188 268 186 C252 204 250 220 252 232z"/></g>'+
+ '<rect x="140" y="232" width="140" height="10" fill="#3a2036"/>'+
+ '<g><path d="M40 330 h76 l-8 18 h-60z" fill="#e2622c" stroke="#3a2036" stroke-width="2.5"/>'+
+ '<rect x="62" y="312" width="34" height="18" fill="#f0e7d5" stroke="#3a2036" stroke-width="2.5"/></g>'+
+ '<path d="M258 88 l6 22 22 6 -22 6 -6 22 -6-22 -22-6 22-6z" fill="#f0e7d5"/>');
+
+/* ---------- data ---------- */
+var D=[
+ {k:"nyc",n:"New York",cc:"Idlewild · MCL Hub · NYC",cont:"North America",seas:["Spring","Autumn"],hrs:"— hub —",mi:0,fare:"—",
+  g:"Meridian's home field and the only station where the company owns the ground it stands on. Flights leave from the octagonal Clipper Pavilion at the eastern end of the field; the walk from taxi to seat is measured annually and has never exceeded four minutes.",
+  pts:["Clipper Pavilion, Gate 1–9","Ticket office: 18 Gantry Row","Airport coach from the Terminal, 55&cent;","Onward rail connections to Boston"]},
+ {k:"lis",n:"Lisbon",cc:"Portela · LIS · Atlantic sector",cont:"Europe",seas:["Spring","Summer","Autumn"],hrs:"6 h 50 m",mi:3363,fare:"$319",
+  g:"The shortest crossing on the book and the one the crews ask for. MC 001 leaves Idlewild at 19:40 and is on the ground at Portela in time for a second breakfast. Take the funicular up to the Bairro and look back down at the river; the light off the Tagus at ten in the morning is the reason this poster is printed in two blues.",
+  pts:["Best morning: Alfama, before nine","Custard tarts, Rua do Farol","Tram 28 climbs faster than you will","Meridian office open Sundays"]},
+ {k:"rom",n:"Rome",cc:"Ciampino · ROM · Europe sector",cont:"Europe",seas:["Spring","Autumn"],hrs:"8 h 35 m",mi:4272,fare:"$406",
+  g:"Meridian has flown into Ciampino since 1957 and has kept the 08:15 onward departure to Istanbul since the first week, which makes Rome the most useful connecting point on the network. Come in April or late September; in August the city belongs to the heat and to nobody else.",
+  pts:["Connects to Istanbul, daily 08:15","Hotel Fontanella, Meridian rate","Avoid August — everything shuts","Airport bus 40 min to Termini"]},
+ {k:"ist",n:"Istanbul",cc:"Ye&#351;ilk&ouml;y · IST · Europe sector",cont:"Europe",seas:["Spring","Autumn"],hrs:"10 h 05 m",mi:5009,fare:"$476",
+  g:"Where the network turns east. The Bosphorus ferry from Karak&ouml;y costs less than a postcard and buys you the best twenty minutes in the city. Meridian's agent, Mr Demirel, keeps a standing reservation at a fish restaurant under the bridge and will give it up to any passenger who asks nicely.",
+  pts:["Ferry Karak&ouml;y–&Uuml;sk&uuml;dar, 20 min","Spice market, mornings only","Onward Bangkok service, Mo/We/Fr/Sa","Bring a coat in April"]},
+ {k:"cas",n:"Casablanca",cc:"Anfa · CAS · Africa sector",cont:"Africa",seas:["Winter","Spring"],hrs:"7 h 25 m",mi:3607,fare:"$343",
+  g:"A working port with a white city behind it, and Meridian's staging post for the whole African sector. The 06:55 to Nairobi leaves before the heat does. If you have a day, the medina at the northern end will take all of it and leave you with a rug you did not plan to buy.",
+  pts:["Winter is the season — 19&deg;C in January","Medina, north end, from 08:00","Staging point for Nairobi service","Fuel stop for MC 340"]},
+ {k:"nai",n:"Nairobi",cc:"Embakasi · NBO · Africa sector",cont:"Africa",seas:["Winter","Summer"],hrs:"14 h 40 m",mi:7359,fare:"$699",
+  g:"Seven thousand miles from New York by way of Casablanca, and 5,300 feet above the sea when you land, which is why the first evening feels like a long one. The Meridian coach to the game lodges leaves the field at 07:00 and there is no second coach, a fact the office prints in red.",
+  pts:["Field elevation 5,327 ft","Game lodge coach, 07:00 sharp","Dry season Jan–Mar, Jul–Oct","Yellow fever certificate required"]},
+ {k:"bkk",n:"Bangkok",cc:"Don Muang · BKK · Orient sector",cont:"Asia",seas:["Winter","Spring"],hrs:"19 h 15 m",mi:8646,fare:"$821",
+  g:"The longest single itinerary Meridian sells from New York, routed Lisbon–Rome–Istanbul–Bangkok with two crew changes and a proper night's sleep in the Clipper Club chair. Arrive in the cool season. The klong boats run at dawn and the temple roofs are laid in a green and orange that the Meridian art room has spent four years trying to match in ink.",
+  pts:["Cool season Nov–Feb","Klong boats from 06:00","Onward Tokyo service, daily 16:20","Two crew changes en route"]},
+ {k:"tyo",n:"Tokyo",cc:"Haneda · TYO · Orient sector",cont:"Asia",seas:["Spring","Autumn"],hrs:"22 h 10 m",mi:6737,fare:"$755",
+  g:"Meridian reaches Tokyo eastbound over the pole in winter and westbound by way of Bangkok in summer, and the company will sell you either. Come for the first week of April if you can arrange it; come in late October if you cannot. The airport coach runs to the Marunouchi terminal every twenty minutes and is the most punctual vehicle on the network.",
+  pts:["Polar routing Nov–Mar","Cherry season: first week of April","Marunouchi coach every 20 min","Meridian desk, Haneda north hall"]},
+ {k:"rio",n:"Rio de Janeiro",cc:"Gale&atilde;o · RIO · South sector",cont:"South America",seas:["Winter","Spring"],hrs:"9 h 45 m",mi:4801,fare:"$456",
+  g:"MC 077 leaves Idlewild at 22:05 and crosses the equator at about four in the morning, at which point the steward serves coffee to anybody who is awake for it — a Meridian custom since the first southbound in 1955. Our winter is their summer; the poster is printed for January and means it.",
+  pts:["Equator coffee, approx. 04:00","Southern summer Dec–Mar","Beach at Copacabana, 25 min","Customs at Gale&atilde;o: allow 40 min"]},
+ {k:"syd",n:"Sydney",cc:"Kingsford · SYD · Pacific sector",cont:"Oceania",seas:["Spring","Autumn"],hrs:"27 h 30 m",mi:9930,fare:"$943",
+  g:"The far end of the book: New York to Sydney by way of Bangkok, twenty-seven and a half hours of flying and one night in a bed at the Clipper House if you want it, which Meridian includes in the fare and quietly hopes you will take. The harbour ferries leave from the quay every ten minutes and cost fourpence.",
+  pts:["Stopover night included in fare","Harbour ferry, 4d, every 10 min","Southern spring Sep–Nov","Longest sector: 12 h 40 m"]}
+];
+
+/* ---------- render ---------- */
+var grid=document.getElementById("grid");
+function render(list){
+  grid.innerHTML=list.map(function(d,i){
+    return '<article class="card" data-cont="'+d.cont+'" data-seas="'+d.seas.join("|")+'">'+
+      P[d.k]+
+      '<div class="meta"><h3>'+d.n+'</h3><div class="cc">'+d.cc+'</div>'+
+      '<dl><dt>Flying time</dt><dd>'+d.hrs+'</dd>'+
+      '<dt>Great-circle</dt><dd>'+(d.mi?d.mi.toLocaleString()+' mi':'&mdash;')+'</dd>'+
+      '<dt>Club fare, o/w</dt><dd>'+d.fare+'</dd></dl>'+
+      '<div class="tagrow"><span class="tag">'+d.cont+'</span>'+d.seas.map(function(s){return '<span class="tag s">'+s+'</span>';}).join("")+'</div>'+
+      '<button class="more" aria-expanded="false">Agent&rsquo;s note &darr;</button>'+
+      '<div class="guide"><p>'+d.g+'</p><ul>'+d.pts.map(function(p){return "<li>"+p+"</li>";}).join("")+'</ul></div>'+
+      '</div></article>';
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll(".more"),function(b){
+    b.addEventListener("click",function(){
+      var g=b.nextElementSibling, on=g.classList.toggle("on");
+      b.setAttribute("aria-expanded",on?"true":"false");
+      b.innerHTML=on?"Close note &uarr;":"Agent&rsquo;s note &darr;";
+    });
+  });
+}
+
+/* ---------- filters ---------- */
+var conts=["North America","South America","Europe","Africa","Asia","Oceania"];
+var seasons=["Spring","Summer","Autumn","Winter"];
+var fCont=null, fSeas=null, sortMode=0;
+function chip(label,count,group){
+  return '<button class="fbtn" data-group="'+group+'" data-val="'+label+'" aria-pressed="false">'+label+' <span class="n">'+count+'</span></button>';
+}
+document.getElementById("contFilters").innerHTML=conts.map(function(c){
+  return chip(c,D.filter(function(d){return d.cont===c;}).length,"cont");}).join("");
+document.getElementById("seasFilters").innerHTML=seasons.map(function(s){
+  return chip(s,D.filter(function(d){return d.seas.indexOf(s)>-1;}).length,"seas");}).join("");
+
+function apply(){
+  var shown=0;
+  Array.prototype.forEach.call(grid.querySelectorAll(".card"),function(c){
+    var okC=!fCont||c.getAttribute("data-cont")===fCont;
+    var okS=!fSeas||c.getAttribute("data-seas").split("|").indexOf(fSeas)>-1;
+    var ok=okC&&okS;
+    c.classList.toggle("hide",!ok);
+    if(ok)shown++;
+  });
+  document.getElementById("count").textContent=shown;
+  var parts=[];
+  if(fCont)parts.push(fCont);
+  if(fSeas)parts.push(fSeas+" season");
+  document.getElementById("filterEcho").textContent=parts.length?("Filter: "+parts.join(" + ")):"No filter applied";
+  document.getElementById("empty").classList.toggle("on",shown===0);
+}
+document.querySelector(".rail").addEventListener("click",function(e){
+  var b=e.target.closest(".fbtn"); if(!b)return;
+  if(b.id==="clearBtn"){
+    fCont=null;fSeas=null;
+    Array.prototype.forEach.call(document.querySelectorAll(".fbtn[data-group]"),function(x){x.setAttribute("aria-pressed","false");});
+    apply();return;
+  }
+  var g=b.getAttribute("data-group"), v=b.getAttribute("data-val");
+  var cur=(g==="cont")?fCont:fSeas;
+  var next=(cur===v)?null:v;
+  if(g==="cont")fCont=next; else fSeas=next;
+  Array.prototype.forEach.call(document.querySelectorAll('.fbtn[data-group="'+g+'"]'),function(x){
+    x.setAttribute("aria-pressed",(x.getAttribute("data-val")===next)?"true":"false");
+  });
+  apply();
+});
+
+/* sort */
+var sortBtn=document.getElementById("sortBtn");
+var labels=["Sort: A–Z","Sort: Distance","Sort: Fare"];
+sortBtn.addEventListener("click",function(){
+  sortMode=(sortMode+1)%3;
+  sortBtn.textContent=labels[sortMode];
+  var list=D.slice();
+  if(sortMode===0)list.sort(function(a,b){return a.n<b.n?-1:1;});
+  if(sortMode===1)list.sort(function(a,b){return a.mi-b.mi;});
+  if(sortMode===2)list.sort(function(a,b){
+    var fa=parseInt((a.fare||"0").replace(/[^0-9]/g,""),10)||0, fb=parseInt((b.fare||"0").replace(/[^0-9]/g,""),10)||0;
+    return fa-fb;});
+  render(list); apply();
+});
+
+render(D.slice().sort(function(a,b){return a.n<b.n?-1:1;}));
+apply();
+})();
+</script>
+</body>
+</html>

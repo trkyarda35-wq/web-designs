@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dive logs — BATHYAL</title>
+<meta name="description" content="Selected dive logs of the submersible Nykta II, with depth-versus-time profiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@200;300;400;500&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sans:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --ink:#dff3f0; --dim:#7fa8a6; --faint:#3d5f63;
+  --bio:#5ffbe0; --bio2:#4bb8ff; --mag:#ff3fa4;
+  --line:rgba(120,190,190,.15);
+}
+*{box-sizing:border-box}
+body{margin:0; background:#01090d; color:var(--ink); font-family:var(--sans); font-weight:300; letter-spacing:.04em;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--bio); outline-offset:2px}
+
+header.top{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:14px 22px; background:rgba(1,9,13,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.brand{display:flex; align-items:baseline; gap:12px; text-decoration:none}
+.brand b{font-weight:400; font-size:15px; letter-spacing:.62em; text-indent:.62em}
+.brand span{font-family:var(--mono); font-size:9.5px; color:var(--faint); letter-spacing:.28em}
+nav.main{display:flex; gap:2px; align-items:center}
+nav.main a{font-family:var(--mono); font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+  text-decoration:none; color:var(--dim); padding:8px 12px; border:1px solid transparent}
+nav.main a:hover{color:var(--bio); border-color:rgba(95,251,224,.28)}
+nav.main a[aria-current="page"]{color:#02131a; background:var(--bio); border-color:var(--bio)}
+.navtoggle{display:none}
+
+.wrap{max-width:1420px; margin:0 auto; padding:0 clamp(14px,3vw,30px) 100px}
+.head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:18px; padding:40px 0 20px}
+h1{margin:0; font-size:clamp(26px,4.6vw,48px); font-weight:200; letter-spacing:.16em; text-transform:uppercase; line-height:1}
+h1 i{display:block; font-style:normal; font-family:var(--mono); font-size:10px; letter-spacing:.4em; color:var(--bio); margin-bottom:11px}
+.tot{display:flex; gap:26px; flex-wrap:wrap}
+.tot div{font-family:var(--mono)}
+.tot b{display:block; font-size:24px; font-weight:300; color:var(--bio); line-height:1.1}
+.tot span{font-size:8.5px; letter-spacing:.22em; color:var(--faint); text-transform:uppercase}
+
+/* chart */
+.chartbox{border:1px solid var(--line); background:linear-gradient(180deg,rgba(4,26,34,.6),rgba(1,9,13,.6))}
+.chartbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:11px 14px; border-bottom:1px solid var(--line)}
+.chartbar>span{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; color:var(--faint); text-transform:uppercase; margin-right:4px}
+.dchip{all:unset; cursor:pointer; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--dim);
+  border:1px solid var(--line); padding:5px 9px}
+.dchip:hover{color:var(--bio); border-color:rgba(95,251,224,.4)}
+.dchip[aria-pressed="true"]{background:var(--bio); color:#02131a; border-color:var(--bio)}
+.readout{margin-left:auto; font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--bio)}
+.chartwrap{overflow-x:auto; padding:6px}
+.chartwrap svg{display:block; width:100%; min-width:620px; height:auto}
+.eventrow{display:flex; flex-wrap:wrap; gap:0 22px; padding:10px 14px; border-top:1px solid var(--line)}
+.eventrow div{font-family:var(--mono); font-size:9.5px; color:var(--dim); letter-spacing:.08em}
+.eventrow div b{color:var(--mag); font-weight:400}
+
+/* filters */
+.filters{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:34px 0 12px}
+.filters>span{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; color:var(--faint); text-transform:uppercase}
+.filters .dchip.on{background:var(--mag); color:#fff; border-color:var(--mag)}
+
+/* log table */
+.logs{border-top:1px solid var(--line)}
+.lrow{border-bottom:1px solid var(--line)}
+.ltrig{
+  all:unset; display:grid; width:100%; box-sizing:border-box; cursor:pointer;
+  grid-template-columns:96px 108px minmax(0,1fr) 96px 92px 104px 26px;
+  gap:14px; align-items:center; padding:13px 10px; font-family:var(--mono); font-size:11px; letter-spacing:.06em;
+}
+.ltrig:hover{background:rgba(95,251,224,.05)}
+.ltrig:focus-visible{outline:2px solid var(--bio); outline-offset:-2px}
+.ltrig .id{color:var(--bio); letter-spacing:.14em}
+.ltrig .dt{color:var(--faint)}
+.ltrig .ti{font-family:var(--sans); font-size:15px; letter-spacing:.05em; color:var(--ink); font-weight:300; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ltrig .dp{text-align:right; color:var(--ink)}
+.ltrig .du{text-align:right; color:var(--dim)}
+.ltrig .st{text-align:right; font-size:9px; letter-spacing:.16em; text-transform:uppercase}
+.st.ok{color:var(--bio)} .st.ab{color:var(--mag)} .st.pt{color:#ffd84b}
+.ltrig .cv{justify-self:center; color:var(--faint); transition:transform .25s}
+.ltrig[aria-expanded="true"] .cv{transform:rotate(90deg); color:var(--bio)}
+.ltrig[aria-expanded="true"]{background:rgba(95,251,224,.06)}
+.panel{overflow:hidden; height:0; transition:height .32s cubic-bezier(.3,.8,.3,1)}
+.panelin{padding:6px 10px 26px; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:30px}
+.panelin p{margin:0 0 14px; font-size:15px; line-height:1.95; color:#b6d8d5; max-width:66ch}
+.panelin p.q{font-family:var(--mono); font-size:11.5px; line-height:2.1; color:#9dc4c1; border-left:1px solid var(--mag); padding-left:14px; letter-spacing:.04em}
+.side dl{margin:0; border-top:1px solid var(--line)}
+.side div{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(120,190,190,.08)}
+.side dt{font-family:var(--mono); font-size:8.5px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase}
+.side dd{margin:0; font-family:var(--mono); font-size:11.5px; color:var(--ink); text-align:right}
+.spark{margin-top:14px}
+.spark svg{width:100%; height:64px; display:block}
+.obs{display:flex; flex-wrap:wrap; gap:5px; margin-top:14px}
+.obs span{font-family:var(--mono); font-size:8px; letter-spacing:.14em; color:var(--dim); border:1px solid var(--line); padding:3px 7px; text-transform:uppercase}
+
+.emptyrow{padding:60px 10px; text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--faint)}
+
+footer{margin-top:60px; padding-top:34px; border-top:1px solid var(--line)}
+footer p{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--faint); line-height:2.2; margin:0}
+footer a{color:var(--dim); text-decoration:none; border-bottom:1px solid rgba(120,190,190,.25)}
+footer a:hover{color:var(--bio)}
+
+@media (max-width:1040px){
+  .ltrig{grid-template-columns:80px minmax(0,1fr) 84px 24px; gap:10px}
+  .ltrig .dt,.ltrig .du{display:none}
+  .panelin{grid-template-columns:1fr; gap:20px}
+}
+@media (max-width:760px){
+  .navtoggle{display:block; all:unset; cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.2em;
+    color:var(--bio); border:1px solid rgba(95,251,224,.35); padding:8px 11px}
+  nav.main{position:absolute; top:54px; right:10px; left:10px; flex-direction:column; align-items:stretch;
+    background:rgba(1,12,18,.97); border:1px solid var(--line); padding:6px; gap:2px}
+  nav.main[hidden]{display:none}
+  .ltrig .st{display:none}
+  .ltrig{grid-template-columns:76px minmax(0,1fr) 76px 20px}
+}
+@media (prefers-reduced-motion: reduce){ .panel{transition:none} .ltrig .cv{transition:none} }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><b>BATHYAL</b><span>DIVE LOG · SEASONS 1–7 · 214 DIVES</span></a>
+  <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="mainnav">MENU</button>
+  <nav class="main" id="mainnav" aria-label="Primary">
+    <a href="index.html">Descent</a>
+    <a href="creatures.html">Organisms</a>
+    <a href="vessel.html">Nykta II</a>
+    <a href="log.html" aria-current="page">Dive logs</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="head">
+    <h1><i>STATION KERANE · WESTERN PACIFIC</i>Dive logs</h1>
+    <div class="tot">
+      <div><b>214</b><span>dives logged</span></div>
+      <div><b>10 928</b><span>deepest metres</span></div>
+      <div><b>1 943</b><span>hours submerged</span></div>
+      <div><b>44</b><span>aborted</span></div>
+    </div>
+  </div>
+
+  <section class="chartbox" aria-label="Depth versus time profile">
+    <div class="chartbar" id="chartbar">
+      <span>Profile</span>
+      <span class="readout" id="readout">HOVER THE TRACE</span>
+    </div>
+    <div class="chartwrap">
+      <svg id="chart" viewBox="0 0 1120 420" role="img" aria-label="Depth against time for the selected dive"></svg>
+    </div>
+    <div class="eventrow" id="eventrow"></div>
+  </section>
+
+  <div class="filters" role="group" aria-label="Filter dives">
+    <span>Filter</span>
+    <button class="dchip" data-f="all" aria-pressed="true">All 14</button>
+    <button class="dchip" data-f="hadal" aria-pressed="false">Hadal only</button>
+    <button class="dchip" data-f="abort" aria-pressed="false">Aborted</button>
+    <button class="dchip" data-f="night" aria-pressed="false">Night dives</button>
+    <button class="dchip" id="sortd" aria-pressed="false">Sort by depth</button>
+    <button class="dchip" id="expandall" aria-pressed="false">Expand all</button>
+  </div>
+
+  <section class="logs" id="logs"></section>
+
+  <footer>
+    <p>Log extracts are abridged; full instrument records are held at Station Kerane · BATHYAL is a fictional programme<br>
+    <a href="index.html">Return to the descent</a> · <a href="creatures.html">Organism catalogue</a> · <a href="vessel.html">Vessel cutaway</a></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+var DIVES=[
+ {id:'KRN-004', date:'2021-04-18', t:'First open-water descent',           max:1214,  bot:52,  st:'ok', night:false,
+  pilots:'Aro / Halvard', vis:'18 m', temp:'4.1 °C', cur:'0.12 kn', pay:'CTD-9, still stack',
+  obs:['Lanternfish','Salps','Marine snow dense'],
+  body:'Shakedown to a quarter of rated depth. Everything worked and nobody trusted it. Descent held 41 m/min without adjustment; trim pump cycled four times in the first hour and then behaved. Aro logged the first entry in what became the standing house style — depth, then one sentence, then nothing.',
+  q:'11:04 — 1 214 m. The lamps make a room about nine metres across and outside it there is no evidence of anything. — A. ARO'},
+ {id:'KRN-011', date:'2021-06-02', t:'Oxygen-minimum transect',            max:900,   bot:186, st:'ok', night:false,
+  pilots:'Aro / Sena', vis:'22 m', temp:'6.8 °C', cur:'0.31 kn', pay:'O₂ optode, 6 bottles',
+  obs:['Cloak squid','Siphonophore','Hatchetfish'],
+  body:'Held between 640 and 880 m for three hours to profile the oxygen minimum. Dissolved oxygen bottomed at 0.28 mL/L — low enough that the water is effectively uninhabitable for anything with a normal metabolic demand, and yet the layer was busy. First cloak squid on video, at 742 m, holding station in the worst of it for eleven minutes.',
+  q:'The animals in the oxygen minimum are not surviving it. They are using it. Nothing large enough to eat them can follow. — E. SENA'},
+ {id:'KRN-019', date:'2021-08-27', t:'Aborted — trim pump overpressure',   max:2410,  bot:0,   st:'ab', night:false,
+  pilots:'Halvard / Sena', vis:'—', temp:'2.9 °C', cur:'0.08 kn', pay:'Aborted before deployment',
+  obs:['Abort at 2 410 m'],
+  body:'Trim pump inlet pressure spiked to 1 240 bar equivalent on a blocked strainer at 2 410 m. Descent halted, ballast released, ascent nominal. Total dive 71 minutes. The strainer was full of syntactic-foam dust from a block that had been machined the previous week and not washed. It is the least glamorous failure in the programme and the one we have quoted at every safety briefing since.',
+  q:'ABORT 09:12:44. Cause: 400 g of glass powder. — ENGINEERING LOG'},
+ {id:'KRN-031', date:'2021-11-14', t:'Dusk migration hold',               max:512,   bot:214, st:'ok', night:true,
+  pilots:'Aro / Bett',   vis:'26 m', temp:'11.2 °C', cur:'0.22 kn', pay:'Low-light 4K, hydrophone',
+  obs:['Deep scattering layer','Lanternfish','Krill'],
+  body:'Positioned at 512 m at 17:40 and waited. The layer began to move at 18:26 and passed the vessel for nine continuous minutes: lanternfish first, then krill, then everything that eats them, all rising together at about 3 cm per second. Hydrophone picked up a broadband hiss for the duration that we still cannot attribute.',
+  q:'Like watching a city commute sideways, at walking pace, in the dark, forever. — A. ARO'},
+ {id:'KRN-052', date:'2022-02-09', t:'Bathypelagic dark hold',            max:2860,  bot:168, st:'ok', night:true,
+  pilots:'Sena / Bett',  vis:'n/a (lamps off)', temp:'2.4 °C', cur:'0.05 kn', pay:'Photometer array',
+  obs:['1 400+ luminous events','Anglerfish','Gulper'],
+  body:'All external lamps off for thirty minutes by protocol, eyes dark-adapted. The photometer counted 1 411 discrete luminous events on the starboard hemisphere alone. Two of them, at 02:41 and 02:44, registered at 610 nm — red, which almost nothing down here can produce or see. The instrument was calibrated on deck the same morning and again on recovery.',
+  q:'Two red flashes. Both from roughly the same bearing. We have not seen another in 162 subsequent dives. — PHOTOMETER LOG'},
+ {id:'KRN-063', date:'2022-03-30', t:'Uncommanded ballast release',       max:2100,  bot:0,   st:'ab', night:false,
+  pilots:'Halvard / Aro',vis:'14 m', temp:'2.7 °C', cur:'0.10 kn', pay:'Aborted',
+  obs:['Abort at 2 100 m'],
+  body:'Both drop-weight magnets released without command at 2 100 m on a soft short in junction box J4. The vessel behaved exactly as designed and surfaced. This is the only occasion the fail-safe has fired unintentionally, and it is the reason the crew describe the fail-safe as trustworthy rather than theoretical.',
+  q:'A very loud noise, then up. The system worked; my nerves less so. — B. HALVARD'},
+ {id:'KRN-088', date:'2022-07-21', t:'Whale fall — first survey',         max:3350,  bot:242, st:'ok', night:false,
+  pilots:'Aro / Sena',   vis:'11 m', temp:'2.2 °C', cur:'0.14 kn', pay:'Corer, 6 bottles, macro rig',
+  obs:['Hagfish','Grenadier','Osedax','Sleeper shark'],
+  body:'A minke-sized skeleton at 3 350 m, discovered by following a grenadier that would not leave. Soft tissue mostly gone; bones already carpeted in Osedax, the bone-eating worm that has no mouth or gut and drills into the skeleton with acid-secreting roots. Estimated 14 to 20 months on the bottom. Sampled and marked for return.',
+  q:'A carcass this size will feed the seabed for fifty years. There is nothing else down here that generous. — E. SENA'},
+ {id:'KRN-104', date:'2022-10-05', t:'Whale fall — return survey',        max:3350,  bot:198, st:'ok', night:false,
+  pilots:'Bett / Halvard',vis:'13 m', temp:'2.2 °C', cur:'0.16 kn', pay:'Macro rig, 4 bottles',
+  obs:['Osedax','Bacterial mat','Squat lobsters'],
+  body:'Return to the KRN-088 site 76 days later. Osedax density up by roughly a third; first white bacterial mats on the vertebral column, which marks the start of the sulphophilic stage — the point where the fall stops being a food pile and becomes a chemosynthetic habitat that can run for decades on the lipids inside the bone.',
+  q:'The whale has stopped being a whale and started being a place. — J. BETT'},
+ {id:'KRN-119', date:'2023-01-17', t:'Carbonate compensation crossing',   max:4820,  bot:174, st:'ok', night:false,
+  pilots:'Sena / Aro',   vis:'16 m', temp:'1.9 °C', cur:'0.06 kn', pay:'Corer ×2, pH stack',
+  obs:['Sea pigs (herd, 140+)','Tripod fish','Red clay'],
+  body:'Crossed the carbonate compensation depth at approximately 4 510 m and watched the sediment change colour on the video feed within a vertical span of forty metres — white foraminiferal ooze above, red clay below. Two cores taken either side. Sea pigs in a herd of at least 140, all facing the same way.',
+  q:'Above 4 510 m the seafloor is made of shells. Below it, the shells dissolve before they land. — CORE LOG 119-A'},
+ {id:'KRN-140', date:'2023-05-28', t:'First abyssal plain landing',       max:5214,  bot:311, st:'ok', night:false,
+  pilots:'Aro / Bett',   vis:'20 m', temp:'1.74 °C', cur:'0.04 kn', pay:'Corer, carousel, bait frame',
+  obs:['Tripod fish','Grenadier','Amphipods','Sea cucumber'],
+  body:'Contact at 5 214 m, plume cleared in ninety seconds. Water at contact read 1.74 °C — within 0.03 °C of a sample taken at the same coordinate four years earlier by a moored instrument. Bait frame deployed; grenadier on station at eleven minutes, amphipods in numbers by nineteen.',
+  q:'Five hours on the bottom and the only thing that changed was what came to look at us. — A. ARO'},
+ {id:'KRN-166', date:'2023-11-08', t:'Trench wall traverse',              max:7480,  bot:126, st:'pt', night:false,
+  pilots:'Halvard / Sena',vis:'9 m', temp:'1.9 °C', cur:'0.28 kn', pay:'Push cores ×4, macro rig',
+  obs:['Hadal snailfish','Amphipods','Slumped sediment'],
+  body:'Traverse of the northern trench wall from 7 480 m upslope. Partial objective: two of four push cores lost when the manipulator wrist stalled at 7 210 m and the arm was stowed for the remainder. Snailfish observed at 7 340 m, unbothered, feeding on amphipods that were feeding on our bait.',
+  q:'The deepest fish in the world was eating the crustaceans that were eating our lunch. — E. SENA'},
+ {id:'KRN-181', date:'2024-02-23', t:'Night hold at 8 100 m',            max:8100,  bot:96,  st:'ok', night:true,
+  pilots:'Sena / Bett',  vis:'lamps off', temp:'2.0 °C', cur:'0.11 kn', pay:'Photometer, hydrophone',
+  obs:['No luminescence recorded','Amphipods'],
+  body:'Ninety-six minutes at 8 100 m with all lamps extinguished. The photometer recorded nothing at all — not a single event above threshold, for an hour and a half, at a depth where the mesopelagic would have produced several hundred. Below about 7 000 m the light appears simply to stop being worth making.',
+  q:'The first genuinely dark place any of us had ever been in. — J. BETT'},
+ {id:'KRN-198', date:'2024-09-12', t:'Snailfish limit survey',            max:8410,  bot:143, st:'ok', night:false,
+  pilots:'Aro / Halvard',vis:'12 m', temp:'2.1 °C', cur:'0.09 kn', pay:'Bait frame ×2, macro rig',
+  obs:['Hadal snailfish (8 336 m)','Amphipods (dense)'],
+  body:'Bait frames at 8 200 and 8 410 m. Snailfish present at the upper frame in numbers; at the lower frame, over four hours, none — only amphipods, in thousands. The deepest individual filmed on this programme sits at 8 336 m, which is within a few tens of metres of the theoretical TMAO ceiling and is, we think, not a coincidence.',
+  q:'There is a line down there. It is chemical, not physical, and the fish know exactly where it is. — E. SENA (shore analysis)'},
+ {id:'KRN-207', date:'2025-01-30', t:'Trench floor — deepest point',      max:10928, bot:287, st:'ok', night:false,
+  pilots:'Aro / Sena',   vis:'22 m', temp:'2.41 °C', cur:'0.03 kn', pay:'Corer ×3, carousel, bait frame',
+  obs:['Trench amphipods (swarm)','Holothurian','Xenophyophore'],
+  body:'Floor at 10 928 m, 1 098 bar, sphere shrunk an estimated 2.5 mm on the radius. Amphipods on the bait frame within four minutes and in the hundreds within twenty. Three push cores and six water samples recovered. Sediment analysis at Kerane later returned persistent organic pollutant concentrations higher, per gram, than the industrial estuary samples they were compared against.',
+  q:'The deepest place we can reach is not the cleanest place we have been. Somebody should have told us that before we went. — A. ARO'}
+];
+
+/* ---------- profile synthesis ---------- */
+function profile(d){
+  var down = d.max/42;                 /* 42 m/min descent */
+  var up   = d.max/38;                 /* 38 m/min ascent */
+  var pts=[], t=0, i;
+  pts.push([0,0]);
+  var steps=26;
+  for(i=1;i<=steps;i++){ pts.push([down*i/steps, d.max*(i/steps)]); }
+  t=down;
+  if(d.st==='ab'){
+    for(i=1;i<=steps;i++){ pts.push([t+ up*i/steps, d.max*(1-i/steps)]); }
+    return pts;
+  }
+  var bs=Math.max(2,Math.round(d.bot/12));
+  for(i=1;i<=bs;i++){
+    var wob = Math.sin(i*1.7)*Math.min(90,d.max*0.012) + Math.cos(i*0.9)*Math.min(50,d.max*0.006);
+    pts.push([t + d.bot*i/bs, Math.max(0,d.max - Math.abs(wob))]);
+  }
+  t+=d.bot;
+  for(i=1;i<=steps;i++){ pts.push([t+ up*i/steps, d.max*(1-i/steps)]); }
+  return pts;
+}
+function dur(d){ var p=profile(d); return p[p.length-1][0]; }
+function hhmm(m){ var h=Math.floor(m/60), mm=Math.round(m%60); return h+'h '+(mm<10?'0':'')+mm+'m'; }
+function nf(n){ return n.toLocaleString('en-US').replace(/,/g,' '); }
+
+/* ---------- chart ---------- */
+var chart=document.getElementById('chart'), readout=document.getElementById('readout'),
+    eventrow=document.getElementById('eventrow'), chartbar=document.getElementById('chartbar');
+var CW=1120, CH=420, PL=64, PR=22, PT=20, PB=42;
+var current=DIVES.length-1;
+
+(function buildChips(){
+  var picks=[0,3,4,6,8,9,10,11,12,13];
+  var h='';
+  picks.forEach(function(i){ h+='<button class="dchip" data-d="'+i+'" aria-pressed="false">'+DIVES[i].id+'</button>'; });
+  chartbar.querySelector('span').insertAdjacentHTML('afterend', h);
+})();
+
+function drawChart(idx){
+  current=idx;
+  var d=DIVES[idx], pts=profile(d), total=pts[pts.length-1][0], maxd=d.max;
+  var X=function(t){ return PL + t/total*(CW-PL-PR); };
+  var Y=function(z){ return PT + z/maxd*(CH-PT-PB); };
+  var g='';
+  /* water band gradient */
+  g+='<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">'+
+     '<stop offset="0" stop-color="#0e7a80" stop-opacity=".30"/>'+
+     '<stop offset=".35" stop-color="#083b60" stop-opacity=".26"/>'+
+     '<stop offset="1" stop-color="#000205" stop-opacity=".5"/></linearGradient>'+
+     '<linearGradient id="tg" x1="0" y1="0" x2="1" y2="0">'+
+     '<stop offset="0" stop-color="#5ffbe0"/><stop offset="1" stop-color="#4bb8ff"/></linearGradient></defs>';
+  g+='<rect x="'+PL+'" y="'+PT+'" width="'+(CW-PL-PR)+'" height="'+(CH-PT-PB)+'" fill="url(#wg)"/>';
+  /* depth gridlines */
+  var steps=6;
+  for(var i=0;i<=steps;i++){
+    var z=maxd*i/steps, y=Y(z);
+    g+='<line x1="'+PL+'" y1="'+y.toFixed(1)+'" x2="'+(CW-PR)+'" y2="'+y.toFixed(1)+'" stroke="rgba(120,190,190,.13)" stroke-width="1"/>';
+    g+='<text x="'+(PL-9)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" fill="rgba(127,168,166,.75)" font-family="ui-monospace,monospace" font-size="9" letter-spacing="1">'+nf(Math.round(z))+'</text>';
+  }
+  /* time gridlines */
+  var tsteps=Math.min(9,Math.max(4,Math.round(total/60)));
+  for(var j=0;j<=tsteps;j++){
+    var tt=total*j/tsteps, x=X(tt);
+    g+='<line x1="'+x.toFixed(1)+'" y1="'+PT+'" x2="'+x.toFixed(1)+'" y2="'+(CH-PB)+'" stroke="rgba(120,190,190,.08)" stroke-width="1"/>';
+    g+='<text x="'+x.toFixed(1)+'" y="'+(CH-PB+20)+'" text-anchor="middle" fill="rgba(61,95,99,.95)" font-family="ui-monospace,monospace" font-size="9" letter-spacing="1">'+hhmm(tt)+'</text>';
+  }
+  /* zone markers */
+  var ZL=[[200,'EPI / MESO'],[1000,'MESO / BATHY'],[4000,'BATHY / ABYSSO'],[6000,'ABYSSO / HADAL']];
+  ZL.forEach(function(z){
+    if(z[0]<maxd*0.985){
+      var y=Y(z[0]);
+      g+='<line x1="'+PL+'" y1="'+y.toFixed(1)+'" x2="'+(CW-PR)+'" y2="'+y.toFixed(1)+'" stroke="rgba(255,63,164,.30)" stroke-width="1" stroke-dasharray="3 6"/>';
+      g+='<text x="'+(CW-PR-6)+'" y="'+(y-5).toFixed(1)+'" text-anchor="end" fill="rgba(255,63,164,.62)" font-family="ui-monospace,monospace" font-size="8" letter-spacing="2">'+z[1]+'</text>';
+    }
+  });
+  /* trace */
+  var dstr='', astr='';
+  pts.forEach(function(p,k){ dstr+=(k?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)+' '; });
+  astr='M'+X(0).toFixed(1)+' '+Y(0).toFixed(1)+' '+dstr.slice(1)+'L'+X(total).toFixed(1)+' '+Y(0).toFixed(1)+'Z';
+  g+='<path d="'+astr+'" fill="rgba(95,251,224,.07)"/>';
+  g+='<path d="'+dstr+'" fill="none" stroke="url(#tg)" stroke-width="2.2" stroke-linejoin="round" id="trace"/>';
+  /* max depth marker */
+  var mi=0; pts.forEach(function(p,k){ if(p[1]>pts[mi][1]) mi=k; });
+  g+='<circle cx="'+X(pts[mi][0]).toFixed(1)+'" cy="'+Y(pts[mi][1]).toFixed(1)+'" r="4" fill="#ff3fa4"/>';
+  g+='<text x="'+(X(pts[mi][0])+9).toFixed(1)+'" y="'+(Y(pts[mi][1])+4).toFixed(1)+'" fill="#ff3fa4" font-family="ui-monospace,monospace" font-size="10" letter-spacing="1">'+nf(d.max)+' m</text>';
+  /* crosshair */
+  g+='<g id="cross" opacity="0"><line id="cx" y1="'+PT+'" y2="'+(CH-PB)+'" stroke="#5ffbe0" stroke-width="1" stroke-dasharray="2 3"/>'+
+     '<circle id="cdot" r="4" fill="#02131a" stroke="#5ffbe0" stroke-width="1.6"/></g>';
+  g+='<rect id="hit" x="'+PL+'" y="'+PT+'" width="'+(CW-PL-PR)+'" height="'+(CH-PT-PB)+'" fill="transparent" style="cursor:crosshair"/>';
+  g+='<text x="'+PL+'" y="'+(CH-6)+'" fill="rgba(61,95,99,.9)" font-family="ui-monospace,monospace" font-size="8" letter-spacing="3">ELAPSED TIME →</text>';
+  g+='<text x="14" y="'+(PT+10)+'" fill="rgba(61,95,99,.9)" font-family="ui-monospace,monospace" font-size="8" letter-spacing="3" transform="rotate(90 14 '+(PT+10)+')">DEPTH / M →</text>';
+  chart.innerHTML=g;
+  chart.setAttribute('aria-label','Depth against time for dive '+d.id+', maximum '+d.max+' metres over '+hhmm(total));
+
+  document.querySelectorAll('.dchip[data-d]').forEach(function(b){
+    b.setAttribute('aria-pressed', String(+b.getAttribute('data-d')===idx));
+  });
+  readout.textContent = d.id+' · '+nf(d.max)+' M · '+hhmm(total);
+  eventrow.innerHTML =
+    '<div>PILOTS <b>'+d.pilots+'</b></div>'+
+    '<div>BOTTOM TIME <b>'+d.bot+' MIN</b></div>'+
+    '<div>WATER TEMP <b>'+d.temp+'</b></div>'+
+    '<div>CURRENT <b>'+d.cur+'</b></div>'+
+    '<div>PAYLOAD <b>'+d.pay+'</b></div>';
+
+  /* hover */
+  var hit=chart.querySelector('#hit'), cross=chart.querySelector('#cross'),
+      cx=chart.querySelector('#cx'), cdot=chart.querySelector('#cdot');
+  function at(evt){
+    var r=chart.getBoundingClientRect();
+    var sx=(evt.clientX-r.left)/r.width*CW;
+    var t=Math.max(0,Math.min(total,(sx-PL)/(CW-PL-PR)*total));
+    var z=0;
+    for(var k=1;k<pts.length;k++){
+      if(pts[k][0]>=t){ var a=pts[k-1],b2=pts[k],f=(t-a[0])/Math.max(.0001,(b2[0]-a[0])); z=a[1]+(b2[1]-a[1])*f; break; }
+    }
+    cross.setAttribute('opacity','1');
+    cx.setAttribute('x1',X(t).toFixed(1)); cx.setAttribute('x2',X(t).toFixed(1));
+    cdot.setAttribute('cx',X(t).toFixed(1)); cdot.setAttribute('cy',Y(z).toFixed(1));
+    readout.textContent = 'T+'+hhmm(t)+' · '+nf(Math.round(z))+' M · '+(1+z/9.9425).toFixed(0)+' BAR';
+  }
+  hit.addEventListener('mousemove', at);
+  hit.addEventListener('touchmove', function(e){ if(e.touches[0]){ at(e.touches[0]); } }, {passive:true});
+  hit.addEventListener('mouseleave', function(){
+    cross.setAttribute('opacity','0');
+    readout.textContent = d.id+' · '+nf(d.max)+' M · '+hhmm(total);
+  });
+}
+chartbar.addEventListener('click', function(e){
+  var b=e.target.closest('.dchip[data-d]'); if(b) drawChart(+b.getAttribute('data-d'));
+});
+
+/* ---------- sparkline for an expanded entry ---------- */
+function spark(d){
+  var pts=profile(d), total=pts[pts.length-1][0], w=300,h=64,p='';
+  pts.forEach(function(q,k){
+    p+=(k?'L':'M')+(4+q[0]/total*(w-8)).toFixed(1)+' '+(4+q[1]/d.max*(h-12)).toFixed(1)+' ';
+  });
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="Profile sparkline for '+d.id+'">'+
+    '<rect x="0" y="0" width="'+w+'" height="'+h+'" fill="rgba(95,251,224,.04)"/>'+
+    '<path d="'+p+'" fill="none" stroke="#5ffbe0" stroke-width="1.4"/>'+
+    '<text x="4" y="'+(h-3)+'" fill="rgba(61,95,99,.95)" font-family="ui-monospace,monospace" font-size="7" letter-spacing="2">'+hhmm(total)+' TOTAL</text></svg>';
+}
+
+/* ---------- log list ---------- */
+var logs=document.getElementById('logs');
+var filter='all', bydepth=false;
+function stLabel(s){ return s==='ok'?'complete':(s==='ab'?'aborted':'partial'); }
+function render(){
+  var list=DIVES.map(function(d,i){ d._i=i; return d; });
+  if(filter==='hadal') list=list.filter(function(d){ return d.max>=6000; });
+  if(filter==='abort') list=list.filter(function(d){ return d.st!=='ok'; });
+  if(filter==='night') list=list.filter(function(d){ return d.night; });
+  if(bydepth) list=list.slice().sort(function(a,b){ return b.max-a.max; });
+  if(!list.length){ logs.innerHTML='<div class="emptyrow">NO DIVES MATCH · THE WATER IS EMPTY AND SO IS THIS TABLE</div>'; return; }
+  logs.innerHTML=list.map(function(d){
+    return '<div class="lrow">'+
+      '<button class="ltrig" type="button" aria-expanded="false" aria-controls="p-'+d.id+'">'+
+        '<span class="id">'+d.id+'</span>'+
+        '<span class="dt">'+d.date+'</span>'+
+        '<span class="ti">'+d.t+'</span>'+
+        '<span class="dp">'+nf(d.max)+' m</span>'+
+        '<span class="du">'+hhmm(dur(d))+'</span>'+
+        '<span class="st '+d.st+'">'+stLabel(d.st)+'</span>'+
+        '<span class="cv" aria-hidden="true">›</span>'+
+      '</button>'+
+      '<div class="panel" id="p-'+d.id+'" role="region" aria-label="Log entry '+d.id+'">'+
+        '<div class="panelin">'+
+          '<div><p>'+d.body+'</p><p class="q">'+d.q+'</p>'+
+            '<div class="obs">'+d.obs.map(function(o){ return '<span>'+o+'</span>'; }).join('')+'</div></div>'+
+          '<div class="side"><dl>'+
+            '<div><dt>Pilots</dt><dd>'+d.pilots+'</dd></div>'+
+            '<div><dt>Max depth</dt><dd>'+nf(d.max)+' m</dd></div>'+
+            '<div><dt>Pressure at max</dt><dd>'+Math.round(1+d.max/9.9425)+' bar</dd></div>'+
+            '<div><dt>Bottom time</dt><dd>'+d.bot+' min</dd></div>'+
+            '<div><dt>Total dive</dt><dd>'+hhmm(dur(d))+'</dd></div>'+
+            '<div><dt>Water temp</dt><dd>'+d.temp+'</dd></div>'+
+            '<div><dt>Visibility</dt><dd>'+d.vis+'</dd></div>'+
+            '<div><dt>Current</dt><dd>'+d.cur+'</dd></div>'+
+            '<div><dt>Payload</dt><dd>'+d.pay+'</dd></div>'+
+          '</dl><div class="spark">'+spark(d)+'</div></div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+logs.addEventListener('click', function(e){
+  var b=e.target.closest('.ltrig'); if(!b) return;
+  var panel=b.nextElementSibling, open=b.getAttribute('aria-expanded')==='true';
+  b.setAttribute('aria-expanded', String(!open));
+  if(open){ panel.style.height=panel.scrollHeight+'px'; requestAnimationFrame(function(){ panel.style.height='0px'; }); }
+  else { panel.style.height=panel.scrollHeight+'px';
+         setTimeout(function(){ if(b.getAttribute('aria-expanded')==='true') panel.style.height='auto'; }, RM.matches?0:330); }
+});
+document.querySelectorAll('.dchip[data-f]').forEach(function(b){
+  b.addEventListener('click', function(){
+    filter=b.getAttribute('data-f');
+    document.querySelectorAll('.dchip[data-f]').forEach(function(o){ o.setAttribute('aria-pressed',String(o===b)); });
+    render();
+  });
+});
+var sortd=document.getElementById('sortd');
+sortd.addEventListener('click', function(){
+  bydepth=!bydepth; sortd.setAttribute('aria-pressed',String(bydepth));
+  sortd.textContent = bydepth?'Sort by date':'Sort by depth'; render();
+});
+var exp=document.getElementById('expandall');
+exp.addEventListener('click', function(){
+  var open=exp.getAttribute('aria-pressed')!=='true';
+  exp.setAttribute('aria-pressed',String(open));
+  exp.textContent = open?'Collapse all':'Expand all';
+  logs.querySelectorAll('.ltrig').forEach(function(b){
+    var panel=b.nextElementSibling;
+    b.setAttribute('aria-expanded',String(open));
+    panel.style.height = open ? 'auto' : '0px';
+  });
+});
+
+var nt=document.getElementById('navtoggle'), mn=document.getElementById('mainnav');
+function syncNav(){ if(window.innerWidth<=760){ if(nt.getAttribute('aria-expanded')!=='true') mn.hidden=true; } else mn.hidden=false; }
+nt.addEventListener('click', function(){ var o=nt.getAttribute('aria-expanded')==='true'; nt.setAttribute('aria-expanded',String(!o)); mn.hidden=o; });
+window.addEventListener('resize', syncNav); syncNav();
+
+render(); drawChart(DIVES.length-1);
+})();
+</script>
+</body>
+</html>

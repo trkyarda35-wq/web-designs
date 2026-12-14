@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sekki Dial — 月影旅館</title>
+<meta name="description" content="Turn the dial through the twenty-four micro-seasons and watch the valley, the menu, the bath and the rate change with it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ea;--sky:#f3efe4;--hill:#d5d2c2;--water:#cdd4d3;
+  --sumi:#1c1a17;--sumi-60:rgba(28,26,23,.62);--sumi-38:rgba(28,26,23,.40);--sumi-16:rgba(28,26,23,.16);
+  --shu:#b8402f;
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --rail:84px;--ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--sumi);font-family:var(--serif);font-size:17px;line-height:1.75;
+  padding-right:var(--rail);overflow-x:hidden;transition:background-color .35s linear}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.45;
+  background-image:radial-gradient(circle at 17% 42%,rgba(28,26,23,.045) 0 1px,transparent 1.4px),radial-gradient(circle at 63% 8%,rgba(28,26,23,.035) 0 1px,transparent 1.4px),radial-gradient(circle at 88% 71%,rgba(28,26,23,.04) 0 1px,transparent 1.4px);
+  background-size:37px 41px,53px 47px,61px 59px;mix-blend-mode:multiply}
+a{color:inherit}
+::selection{background:rgba(184,64,47,.18)}
+:focus-visible{outline:2px solid var(--shu);outline-offset:4px}
+
+.rail{position:fixed;top:0;right:0;bottom:0;width:var(--rail);z-index:50;border-left:1px solid var(--sumi-16);
+  background:linear-gradient(180deg,var(--bg) 0%,rgba(0,0,0,.03) 100%);display:flex;flex-direction:column;align-items:center;padding:26px 0 30px;transition:background-color .35s linear}
+.rail__seal{writing-mode:vertical-rl;font-family:var(--mincho);font-size:15px;letter-spacing:.34em;text-decoration:none;color:var(--shu);border:1px solid var(--shu);padding:11px 6px;border-radius:2px;line-height:1}
+.rail__seal:hover{background:var(--shu);color:var(--bg)}
+.rail nav{margin:auto 0}
+.rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:34px;align-items:center}
+.rail a.lk{writing-mode:vertical-rl;text-decoration:none;display:flex;align-items:center;gap:12px;padding:6px 4px;color:var(--sumi-60);transition:color .5s var(--ease);position:relative}
+.rail a.lk .jp{font-family:var(--mincho);font-size:19px;letter-spacing:.3em}
+.rail a.lk .en{font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;font-variant:small-caps}
+.rail a.lk:hover{color:var(--sumi)}
+.rail a.lk[aria-current="page"]{color:var(--shu)}
+.rail a.lk[aria-current="page"]::after{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:1px;height:26px;background:var(--shu)}
+.rail__year{writing-mode:vertical-rl;font-size:10.5px;letter-spacing:.3em;color:var(--sumi-38)}
+
+/* ---------- stage ---------- */
+.stage{position:relative;min-height:100vh;min-height:100svh;overflow:hidden}
+.stage__scene{position:absolute;inset:0}
+.stage__scene svg,.stage__scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage__grad{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 40%,var(--bg) 96%);opacity:.72;transition:background .35s linear}
+
+.stage__inner{position:relative;min-height:100vh;min-height:100svh;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:min(5vw,60px);
+  align-items:center;padding:96px 6vw 60px 8vw}
+
+.legend{max-width:40ch}
+.legend .eyebrow{font-size:11px;letter-spacing:.36em;text-transform:uppercase;color:var(--shu);margin:0 0 22px}
+.legend h1{font-family:var(--mincho);font-weight:600;font-size:clamp(38px,6vw,70px);letter-spacing:.1em;line-height:1.15;margin:0 0 6px}
+.legend .rom{font-style:italic;font-size:clamp(19px,2.4vw,27px);color:var(--sumi-60);margin:0 0 2px}
+.legend .en{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--sumi-38);margin:0 0 26px}
+.legend .dates{display:inline-block;border-top:1px solid var(--sumi-16);border-bottom:1px solid var(--sumi-16);
+  padding:8px 0;font-size:14px;letter-spacing:.14em;color:var(--sumi-60);font-variant-numeric:oldstyle-nums;margin-bottom:26px}
+.legend .gloss{color:var(--sumi-60);font-size:16px;line-height:1.95;min-height:5.6em}
+.swap{transition:opacity .42s var(--ease),transform .42s var(--ease)}
+.swap.out{opacity:0;transform:translateY(7px)}
+
+.haiku{margin-top:34px;display:flex;gap:16px}
+.haiku p{writing-mode:vertical-rl;font-family:var(--mincho);font-size:clamp(17px,2vw,22px);letter-spacing:.22em;line-height:1.9;margin:0;height:11.5em}
+.haiku .attr{writing-mode:vertical-rl;font-size:10.5px;letter-spacing:.28em;color:var(--sumi-38);font-family:var(--serif);height:auto;align-self:flex-end}
+
+/* ---------- dial ---------- */
+.dialwrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.dial{width:min(420px,74vw);aspect-ratio:1;position:relative;touch-action:none;cursor:grab;user-select:none}
+.dial.dragging{cursor:grabbing}
+.dial svg{width:100%;height:100%;display:block;overflow:visible}
+.dial__hint{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--sumi-38);text-align:center;max-width:30ch}
+.dial__hint kbd{font-family:var(--serif);border:1px solid var(--sumi-16);padding:0 5px;border-radius:2px;font-size:11px;letter-spacing:.06em}
+
+/* ---------- panels ---------- */
+.panels{position:relative;padding:clamp(60px,9vh,110px) 8vw clamp(50px,8vh,90px);
+  border-top:1px solid var(--sumi-16);display:grid;gap:min(5vw,64px);
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.9fr)}
+.panel h2{font-family:var(--mincho);font-weight:400;font-size:19px;letter-spacing:.18em;margin:0 0 4px}
+.panel .sub{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--sumi-38);margin:0 0 24px}
+.course{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;padding:13px 0;border-bottom:1px dotted var(--sumi-16)}
+.course dt{font-family:var(--mincho);font-size:13.5px;letter-spacing:.16em;color:var(--shu);margin:0}
+.course dt small{display:block;font-family:var(--serif);letter-spacing:.16em;font-size:9.5px;text-transform:uppercase;color:var(--sumi-38)}
+.course dd{margin:0;font-size:15.5px;line-height:1.7}
+.course dd em{display:block;font-size:13.5px;color:var(--sumi-60);font-style:italic}
+.bathnote{font-size:15.5px;line-height:1.95;color:var(--sumi-60)}
+.bathnote strong{color:var(--sumi);font-weight:500}
+.thermo{display:flex;align-items:baseline;gap:10px;margin:18px 0 0}
+.thermo b{font-family:var(--mincho);font-size:30px;font-weight:400;font-variant-numeric:tabular-nums}
+.thermo span{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--sumi-38)}
+.ratebox{border:1px solid var(--sumi-16);padding:24px 22px;background:rgba(255,255,255,.28)}
+.ratebox .big{font-family:var(--mincho);font-size:clamp(30px,4vw,44px);font-weight:400;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin:0;line-height:1.2}
+.ratebox .who{font-size:13px;color:var(--sumi-60);margin:6px 0 0}
+.ratebox .bar{height:3px;background:var(--sumi-16);margin:20px 0 8px;position:relative}
+.ratebox .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--shu);width:0}
+.ratebox .scale{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.2em;color:var(--sumi-38);text-transform:uppercase}
+.ratebox a{display:inline-block;margin-top:20px;color:var(--shu);text-decoration:none;border-bottom:1px solid var(--sumi-16);font-size:14px;letter-spacing:.12em}
+.ratebox a:hover{border-color:var(--shu)}
+
+/* ---------- index table ---------- */
+.indexwrap{padding:clamp(60px,9vh,110px) 8vw 110px;border-top:1px solid var(--sumi-16)}
+.indexwrap h2{font-family:var(--mincho);font-weight:400;font-size:clamp(22px,3vw,32px);letter-spacing:.06em;margin:0 0 8px}
+.indexwrap .lead{color:var(--sumi-60);max-width:60ch;margin:0 0 34px;font-size:15.5px}
+.tblscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+th{text-align:left;font-weight:400;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--sumi-38);
+  padding:0 14px 12px 0;border-bottom:1px solid var(--sumi-16)}
+td{padding:11px 14px 11px 0;border-bottom:1px dotted var(--sumi-16);vertical-align:baseline}
+tbody tr{cursor:pointer;transition:background-color .4s var(--ease)}
+tbody tr:hover{background:rgba(184,64,47,.055)}
+tbody tr.now{background:rgba(184,64,47,.1)}
+tbody tr.now td:first-child{box-shadow:inset 3px 0 0 var(--shu)}
+td.k{font-family:var(--mincho);font-size:17px;letter-spacing:.12em;white-space:nowrap}
+td.r{font-style:italic;color:var(--sumi-60)}
+td.n{font-variant-numeric:oldstyle-nums;white-space:nowrap}
+.quart{font-family:var(--mincho);color:var(--shu);font-size:15px}
+
+footer{padding:60px 8vw 90px;border-top:1px solid var(--sumi-16);color:var(--sumi-38);font-size:13px;letter-spacing:.06em;
+  display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between}
+footer a{color:var(--shu);text-decoration:none;border-bottom:1px solid var(--sumi-16)}
+
+@media (max-width:1100px){
+  .stage__inner{grid-template-columns:1fr;justify-items:center;text-align:left;gap:36px;padding:86px 7vw 60px}
+  .legend{max-width:52ch}
+  .panels{grid-template-columns:1fr 1fr}
+  .panel:first-child{grid-column:1/-1}
+}
+@media (max-width:880px){
+  :root{--rail:0px}
+  body{padding-right:0;padding-top:52px}
+  .rail{inset:0 0 auto 0;width:auto;height:52px;flex-direction:row;justify-content:space-between;padding:0 16px;border-left:0;border-bottom:1px solid var(--sumi-16);background:rgba(247,243,234,.95);backdrop-filter:blur(6px)}
+  .rail__seal{writing-mode:horizontal-tb;padding:5px 9px;font-size:13px;letter-spacing:.2em;align-self:center}
+  .rail nav{margin:0;align-self:center}
+  .rail ul{flex-direction:row;gap:18px}
+  .rail a.lk{writing-mode:horizontal-tb;gap:7px}
+  .rail a.lk .jp{font-size:15px;letter-spacing:.12em}
+  .rail a.lk .en{display:none}
+  .rail a.lk[aria-current="page"]::after{display:none}
+  .rail__year{display:none}
+}
+@media (max-width:700px){
+  .panels{grid-template-columns:1fr}
+  .haiku p{height:9em}
+}
+@media (prefers-reduced-motion:reduce){
+  .swap{transition-duration:.001ms}
+  body,.rail{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <a class="rail__seal" href="index.html" aria-label="Tsukikage Ryokan, home">月影</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a class="lk" href="index.html"><span class="jp">庵</span><span class="en">Arrival</span></a></li>
+      <li><a class="lk" href="rooms.html"><span class="jp">室</span><span class="en">Nine Rooms</span></a></li>
+      <li><a class="lk" href="seasons.html" aria-current="page"><span class="jp">節</span><span class="en">Sekki</span></a></li>
+      <li><a class="lk" href="reserve.html"><span class="jp">宿</span><span class="en">Reserve</span></a></li>
+    </ul>
+  </nav>
+  <span class="rail__year">二十四節気</span>
+</div>
+
+<section class="stage" id="stage">
+  <div class="stage__scene" aria-hidden="true">
+    <svg id="land" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">
+          <stop id="sky0" offset="0" stop-color="#f3efe4"/>
+          <stop id="sky1" offset="62%" stop-color="#f7f3ea"/>
+          <stop id="sky2" offset="100%" stop-color="#f0ebdd"/>
+        </linearGradient>
+        <radialGradient id="orb" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#skyg)"/>
+
+      <g id="orbG">
+        <circle id="orbGlow" cx="960" cy="140" r="120" fill="url(#orb)"/>
+        <circle id="orbBody" cx="960" cy="140" r="46" fill="#fdfaf2"/>
+      </g>
+
+      <!-- far ridge -->
+      <path id="far" d="M-20 320 C120 268 200 292 280 258 C356 226 410 254 486 288 C552 318 604 302 672 328 C744 356 806 328 862 292 C932 246 1000 268 1064 306 C1128 344 1170 326 1220 296 L1220 700 L-20 700 Z" fill="#d5d2c2" opacity=".55"/>
+      <!-- mid ridge -->
+      <path id="mid" d="M-20 420 C110 336 200 268 288 330 C352 375 404 430 490 408 C552 392 596 410 650 438 C712 470 780 452 830 414 C900 360 966 386 1030 424 C1100 465 1160 442 1220 410 L1220 700 L-20 700 Z" fill="#c9c6b4" opacity=".8"/>
+      <!-- ridge ink line -->
+      <path id="midline" d="M-20 420 C110 336 200 268 288 330 C352 375 404 430 490 408 C552 392 596 410 650 438 C712 470 780 452 830 414 C900 360 966 386 1030 424 C1100 465 1160 442 1220 410" fill="none" stroke="#1c1a17" stroke-width="1.4" opacity=".45"/>
+      <!-- snow caps -->
+      <path id="caps" d="M232 318 C258 288 276 274 288 330 C266 336 248 330 232 318 Z M792 448 C846 384 894 356 920 372 C880 400 838 434 792 448 Z" fill="#ffffff" opacity="0"/>
+
+      <!-- the pine + the deciduous tree -->
+      <g id="trees">
+        <path d="M170 610 C176 546 164 496 176 448 C182 420 172 396 180 372" fill="none" stroke="#1c1a17" stroke-width="2.6" stroke-linecap="round"/>
+        <g id="needles" stroke="#3f4a34" stroke-width="1.2" fill="none" opacity=".85" stroke-linecap="round">
+          <path d="M62 460 q24 -14 48 -6 q24 8 46 -2 M74 476 q22 -10 44 -4 M206 414 q24 -14 50 -8 q22 6 42 -4 M214 430 q26 -12 48 -6 M80 522 q24 -12 46 -6 M152 366 q20 -14 44 -10 q18 4 32 -4 M158 382 q20 -10 40 -6"/>
+        </g>
+        <!-- maple -->
+        <path d="M980 620 C986 570 974 540 986 504 C992 486 984 470 990 452" fill="none" stroke="#1c1a17" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M986 512 C960 500 942 500 922 486 M988 476 C1012 464 1030 464 1050 450 M984 548 C962 540 948 542 930 532" fill="none" stroke="#1c1a17" stroke-width="1.4" stroke-linecap="round"/>
+        <g id="canopy">
+          <ellipse cx="986" cy="452" rx="76" ry="46" fill="#7f9459" opacity=".75"/>
+          <ellipse cx="936" cy="478" rx="46" ry="30" fill="#7f9459" opacity=".6"/>
+          <ellipse cx="1038" cy="472" rx="50" ry="32" fill="#7f9459" opacity=".62"/>
+        </g>
+      </g>
+
+      <!-- the inn -->
+      <g id="inn" opacity=".95">
+        <path d="M596 470 l62 -34 l62 34" fill="none" stroke="#1c1a17" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M586 472 l144 0" stroke="#1c1a17" stroke-width="1.8"/>
+        <path d="M612 472 l0 42 l92 0 l0 -42" fill="#efe9dc" stroke="#1c1a17" stroke-width="1.3"/>
+        <path d="M634 476 l0 38 M658 476 l0 38 M682 476 l0 38 M612 494 l92 0" stroke="#1c1a17" stroke-width=".7" opacity=".45"/>
+        <rect id="win" x="650" y="492" width="18" height="22" fill="#e8a13a" opacity=".5"/>
+        <path id="smoke" d="M700 436 C706 418 694 408 702 392 C708 380 700 372 706 360" fill="none" stroke="#1c1a17" stroke-width="1.1" opacity="0"/>
+      </g>
+
+      <!-- water -->
+      <path id="waterbody" d="M-20 520 C160 506 340 540 540 520 C740 500 950 534 1220 508 L1220 700 L-20 700 Z" fill="#cdd4d3" opacity=".85"/>
+      <g id="waterlines" fill="none" stroke="#1c1a17" stroke-linecap="round">
+        <path class="fl" d="M-30 546 C180 528 330 562 520 544 C712 526 892 560 1230 538" stroke-width="1.2" opacity=".3"/>
+        <path class="fl" d="M-30 578 C200 560 356 592 556 574 C748 556 930 588 1230 566" stroke-width=".9" opacity=".24"/>
+        <path class="fl" d="M-30 612 C160 596 340 626 540 606 C740 586 950 618 1230 594" stroke-width="1.4" opacity=".32"/>
+        <path class="fl" d="M-30 650 C210 634 380 662 590 642 C790 624 980 652 1230 630" stroke-width="1" opacity=".22"/>
+      </g>
+      <g id="rocks" stroke="#1c1a17" stroke-width="1.4" fill="#e3ded0">
+        <path d="M330 592 q20 -26 46 -18 q24 8 28 22 q-38 10 -74 -4 Z"/>
+        <path d="M424 624 q13 -16 30 -11 q16 5 18 15 q-24 7 -48 -4 Z"/>
+      </g>
+      <g id="icefilm" fill="#ffffff" opacity="0">
+        <path d="M-20 560 C200 548 420 574 640 556 C860 538 1040 566 1220 546 L1220 700 L-20 700 Z"/>
+      </g>
+    </svg>
+    <canvas id="fx"></canvas>
+    <div class="stage__grad"></div>
+  </div>
+
+  <div class="stage__inner">
+    <div class="legend">
+      <p class="eyebrow">二十四節気 · The twenty-four sekki</p>
+      <div class="swap" id="nameBlock">
+        <h1 id="kanji">立春</h1>
+        <p class="rom" id="romaji">Risshun</p>
+        <p class="en" id="english">Beginning of Spring</p>
+      </div>
+      <p class="dates swap" id="dates">4 – 18 February · day 1 of the year</p>
+      <p class="gloss swap" id="gloss">Ice on the shallows for one more week.</p>
+      <div class="haiku swap" id="haikuBlock">
+        <p id="hk1">春立つや</p>
+        <p id="hk2">氷のこゑの</p>
+        <p id="hk3">やはらかき</p>
+        <p class="attr">Tsukikage house book · 節気之句</p>
+      </div>
+    </div>
+
+    <div class="dialwrap">
+      <div class="dial" id="dial" role="slider" tabindex="0"
+           aria-label="Sekki dial — turn to change the season"
+           aria-valuemin="1" aria-valuemax="24" aria-valuenow="1" aria-valuetext="Risshun, Beginning of Spring">
+        <svg viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="186" fill="none" stroke="rgba(28,26,23,.10)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="152" fill="none" stroke="rgba(28,26,23,.13)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="92" fill="rgba(255,255,255,.30)" stroke="rgba(28,26,23,.13)" stroke-width="1"/>
+          <g id="quads"></g>
+          <g id="ticks"></g>
+          <g id="labels"></g>
+          <g id="needle">
+            <path d="M200 8 l9 20 l-18 0 Z" fill="#b8402f"/>
+            <line x1="200" y1="28" x2="200" y2="60" stroke="#b8402f" stroke-width="1.2"/>
+          </g>
+          <text id="hubK" x="200" y="192" text-anchor="middle" font-family="Shippori Mincho, serif" font-size="42" fill="#1c1a17">立春</text>
+          <text id="hubN" x="200" y="222" text-anchor="middle" font-family="EB Garamond, serif" font-size="14" letter-spacing="3" fill="rgba(28,26,23,.45)">01 / 24</text>
+          <text id="hubS" x="200" y="248" text-anchor="middle" font-family="Shippori Mincho, serif" font-size="15" letter-spacing="6" fill="#b8402f">春</text>
+        </svg>
+      </div>
+      <p class="dial__hint">Drag the ring · <kbd>←</kbd><kbd>→</kbd> step · scroll to turn</p>
+    </div>
+  </div>
+</section>
+
+<section class="panels" aria-label="What changes with the season">
+  <div class="panel">
+    <h2>献立</h2>
+    <p class="sub">Kaiseki for this sekki · four of the nine courses</p>
+    <dl id="menu" class="swap"></dl>
+  </div>
+  <div class="panel">
+    <h2>湯</h2>
+    <p class="sub">The bathhouse note</p>
+    <p class="bathnote swap" id="bath"></p>
+    <p class="thermo"><b id="temp">44.1</b><span>°C at source</span></p>
+    <p class="thermo" style="margin-top:6px"><b id="air">3.2</b><span>°C mean air, valley floor</span></p>
+  </div>
+  <div class="panel">
+    <h2>室料</h2>
+    <p class="sub">Tonight, room 瀬音 Seoto</p>
+    <div class="ratebox">
+      <p class="big" id="rate">¥38,000</p>
+      <p class="who">per person · two meals · before tax</p>
+      <div class="bar"><i id="ratebar"></i></div>
+      <div class="scale"><span>¥36,000</span><span>¥72,000</span></div>
+      <a href="reserve.html">Take a date at this rate →</a>
+    </div>
+  </div>
+</section>
+
+<section class="indexwrap">
+  <h2>The whole year, in twenty-four steps</h2>
+  <p class="lead">The sekki are fifteen-day divisions of the solar year, older than the inn by about a thousand years. We rewrite the menu at each one, move the bath hours twice, and change the rate four times. Click any row to turn the dial to it.</p>
+  <div class="tblscroll">
+    <table>
+      <thead><tr><th>№</th><th>節気</th><th>Romaji</th><th>English</th><th>Dates</th><th>Season</th><th>Seoto rate</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <span>月影旅館 · Kiyotaki-mura 41, Ukyō-ku, Kyoto</span>
+  <span><a href="rooms.html">The nine rooms</a> · <a href="reserve.html">Reserve</a></span>
+  <span>A fictional inn. Nothing here can be booked.</span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= data ================= */
+/* env weights: snow, blossom, haze, maple, green, mist, fire(flies), bare */
+function S(k,r,e,d,pal,env,gloss,menu,bath,rate,temp,air,haiku,quad){
+  return {k:k,r:r,e:e,d:d,pal:pal,env:env,gloss:gloss,menu:menu,bath:bath,rate:rate,temp:temp,air:air,haiku:haiku,quad:quad};
+}
+var SEKKI = [
+S("立春","Risshun","Beginning of Spring","4 – 18 February",
+  {bg:"#f1f1ec",sky:"#eceee9",hill:"#cfd2cb",water:"#c8d1d2",fol:"#5e6b4e"},
+  {snow:.75,blossom:0,haze:0,maple:0,green:.10,mist:.25,fire:0,bare:.9},
+  "Spring on paper only. The shallows still carry a rim of ice at dawn and the road above the bridge is white until noon. The first fuki-no-tō came up on the third day, behind the kitchen, and went straight into the pot.",
+  ["Fuki-no-tō miso, warmed on a river stone","Clear broth, grilled mochi, one seri leaf","Ayu preserved in salt since August, grilled hard","Hassaku peel candied in December"],
+  "Both baths at 44.1 °C and nobody argues. The rock bath is cleared of snow at 05:30; if the steam is thick enough you will not see the far bank, which is the correct condition for it.",
+  38000, 44.1, 3.2,
+  ["春立つや","氷のこゑの","やはらかき"], "春"),
+
+S("雨水","Usui","Rainwater","19 February – 4 March",
+  {bg:"#f0f0ea",sky:"#ebece5",hill:"#ccd0c6",water:"#c9d2d2",fol:"#5f6d4e"},
+  {snow:.35,blossom:0,haze:0,maple:0,green:.18,mist:.62,fire:0,bare:.85},
+  "The snow gives up and becomes water. For a fortnight the valley is louder than at any other time of year — the weir doubles, then triples, and the sound comes up through the floor of the upper room.",
+  ["Steamed turnip, white miso, mustard","Clam and wakame, a thread of yuzu","Char from the upper pools, salt-grilled","Amazake, unsweetened, still warm"],
+  "The bore runs a little cooler as meltwater loads the aquifer — 43.6 °C on the worst mornings. We heat the second tub by hand. The rock bath closes when the river passes the second mark on the stone.",
+  38000, 43.6, 5.1,
+  ["雪解けの","音ばかりなり","宿の夜"], "春"),
+
+S("啓蟄","Keichitsu","Insects Awaken","5 – 19 March",
+  {bg:"#f2f1e7",sky:"#eeeee2",hill:"#c9cfba",water:"#c9d4d0",fol:"#5c7048"},
+  {snow:.08,blossom:.04,haze:0,maple:0,green:.34,mist:.42,fire:0,bare:.6},
+  "Something moves in the moss garden and the gardener stops using tweezers for a fortnight. Kogomi and taranome come off the slope behind the kitchen faster than the kitchen can use them.",
+  ["Taranome, tempura, mountain salt","Bamboo shoot, first cut, in clear broth","Trout with kinome, grilled over binchō","Sakura mochi, leaf left on"],
+  "Back to 44.1 °C. Bath hours extend: 05:30 to 10:00 and 15:00 to 23:30. The plum by the rock bath opens around the eighth day and drops petals into the water, which we do not skim.",
+  38000, 44.1, 7.8,
+  ["土のなか","なにかめざめし","春の音"], "春"),
+
+S("春分","Shunbun","Spring Equinox","20 March – 3 April",
+  {bg:"#f4f1e8",sky:"#f1ede2",hill:"#c6ceb0",water:"#cbd6d1",fol:"#5b7444"},
+  {snow:0,blossom:.22,haze:0,maple:0,green:.52,mist:.3,fire:0,bare:.35},
+  "Day and night are the same length and the valley cannot decide. Mornings are March, afternoons are May. The cherry on the far bank is at two-tenths and everyone in the house is watching it.",
+  ["Rape blossom, mustard dressing","Clam soup, the shells kept in the bowl","Sea bream, cherry-wood smoked, thin","Kusa-mochi, mugwort cut that morning"],
+  "The rock bath comes into its best two weeks: warm enough to sit in, cold enough that the steam still shows. Booked privately in forty-minute slots from 15:00; ask at breakfast, not at dinner.",
+  40000, 44.1, 10.4,
+  ["彼岸から","水のぬるみて","石の色"], "春"),
+
+S("清明","Seimei","Pure and Bright","4 – 19 April",
+  {bg:"#f7f0ea",sky:"#f6ebe5",hill:"#cdccae",water:"#d0d7d2",fol:"#61793f"},
+  {snow:0,blossom:1,haze:0,maple:0,green:.62,mist:.2,fire:0,bare:.1},
+  "Eleven days, and the whole far bank is white-pink. Guests stop mid-sentence at the window; we have learned to serve the first course slowly. On the ninth day the wind takes it and the river carries petals past the weir for an hour.",
+  ["Sakura-shrimp and new onion, vinegared","Clear broth, cherry petal, one shoot of udo","Ayu, first of the season, whole and salted","Sakura ice, made with the fallen blossom"],
+  "Petals reach the rock bath by the second day and stay in it for a week. We stop skimming entirely and apologise to nobody. Best time: 18:40, when the light goes and the water turns the colour of the sky.",
+  46000, 44.1, 14.2,
+  ["花のなか","湯の面にも","花のあり"], "春"),
+
+S("穀雨","Kokuu","Grain Rain","20 April – 4 May",
+  {bg:"#f4f2e5",sky:"#f0f1e0",hill:"#c2cda6",water:"#cad7cf",fol:"#5d7a3d"},
+  {snow:0,blossom:.3,haze:0,maple:0,green:.8,mist:.55,fire:0,bare:0},
+  "Soft rain that falls all day and does not inconvenience anybody. The moss garden reaches the exact colour it spends the rest of the year trying to remember. Everything on the slope is edible for about three weeks.",
+  ["Warabi and udo, dashi-soaked, cold","New potato and wakame, thin miso","Ayu, two, with tade vinegar","Strawberry from Kameoka, unsweetened"],
+  "Rain days are the quietest days in the bath, because everybody stays in their room. We keep the indoor cypress at 43.8 °C and leave the shutters open on the river side; the sound is worth the draught.",
+  42000, 43.8, 16.0,
+  ["雨の粒","苔にとどまり","動かざる"], "春"),
+
+S("立夏","Rikka","Beginning of Summer","5 – 20 May",
+  {bg:"#f3f4e4",sky:"#eff3e1",hill:"#b2c48e",water:"#c4d5cd",fol:"#4f7734"},
+  {snow:0,blossom:.05,haze:.08,maple:0,green:1,mist:.2,fire:0,bare:0},
+  "Green arrives all at once, from the valley floor upward, and takes about nine days to reach the ridge. The shōji come off the river side and stay off until Hakuro. The house changes shape.",
+  ["Broad bean, skin on, grilled in the pod","Clear broth, junsai, one sanshō leaf","Ayu, salt-grilled, head first","Biwa from Nagasaki, chilled in the well"],
+  "First morning bathers of the year at 05:00. The rock bath at that hour is 44.1 °C with an air temperature of 11 °C, which is the single best forty minutes the inn can offer and costs nothing extra.",
+  42000, 44.1, 19.4,
+  ["青きこと","山より下りて","川に着く"], "夏"),
+
+S("小満","Shōman","Lesser Ripening","21 May – 5 June",
+  {bg:"#f2f4e2",sky:"#edf2de",hill:"#a9bd85",water:"#c0d3cb",fol:"#4a7330"},
+  {snow:0,blossom:0,haze:.2,maple:0,green:1,mist:.18,fire:.1,bare:0},
+  "Everything that is going to grow has decided to. The bamboo behind Chikufū puts on a metre in a fortnight and keeps the room in shadow after two o'clock. The ayu nets go in on the last day.",
+  ["Sansho-boiled chirimen, cold rice underneath","Winter melon, chilled, in clear dashi","Ayu, two, with a bowl of tade","Loquat and kanten, in the shape of a stone"],
+  "Bath hours move to 05:00–10:00 and 15:00–23:30 and stay there until Hakuro. On hot nights we fill the outer stone basin with river water for people who want to alternate; it is 17 °C and it hurts.",
+  42000, 44.1, 22.1,
+  ["竹のびて","部屋のくらさに","風とほる"], "夏"),
+
+S("芒種","Bōshu","Grain in Ear","6 – 20 June",
+  {bg:"#f0f2df",sky:"#ebf0da",hill:"#a3b87e",water:"#bcd0c8",fol:"#477030"},
+  {snow:0,blossom:0,haze:.3,maple:0,green:1,mist:.7,fire:.35,bare:0},
+  "The rains proper. Nine days out of fifteen it falls, and the valley holds cloud at the height of the upper road. Ayu season opens; the fish are small, clean and better than they will be in August.",
+  ["Ayu-no-uruka, one spoon, on cold tofu","Hamo and plum, in a clear broth","Ayu, three, salt only, over charcoal","Green plum, simmered whole, cold"],
+  "Humidity makes the cypress bath feel hotter than it is; we drop it to 43.4 °C for the fortnight. Umbrellas of oiled paper by the door, in three sizes, all of them older than the youngest member of staff.",
+  44000, 43.4, 24.0,
+  ["雨のなか","鮎のにほひの","立ちのぼる"], "夏"),
+
+S("夏至","Geshi","Summer Solstice","21 June – 6 July",
+  {bg:"#eff2dc",sky:"#e9efd6",hill:"#9db67a",water:"#b8cec6",fol:"#436c2c"},
+  {snow:0,blossom:0,haze:.35,maple:0,green:1,mist:.45,fire:1,bare:0},
+  "The longest light, and then the fireflies. From about the fourth day, at ten past eight, the genji-botaru come out of the grass at the willow bend in numbers that make people whisper without deciding to.",
+  ["Chilled eggplant, sesame, a little ice","Hamo, lightly boiled, plum and shiso","Ayu, three, and the small bitter ones fried","Mizu-manjū, water-clear, on a leaf"],
+  "Lights out along the river path from 20:00 to 21:30 for the fireflies — bring a lantern from the entrance and keep the shutter down. The rock bath in the dark, with the lights off, is the reason some guests come.",
+  46000, 43.4, 26.2,
+  ["ひとつ飛び","ふたつになりて","草の闇"], "夏"),
+
+S("小暑","Shōsho","Lesser Heat","7 – 22 July",
+  {bg:"#f3f0dc",sky:"#f0ecd3",hill:"#9db47a",water:"#bdd0c6",fol:"#4a6c2e"},
+  {snow:0,blossom:0,haze:.7,maple:0,green:.95,mist:.2,fire:.35,bare:0},
+  "Heat begins to accumulate and does not leave the valley at night. The cicadas start on the eighth or ninth day, all at once, and the air above the rocks starts to shimmer by eleven in the morning.",
+  ["Kamo-nasu, grilled, dengaku miso","Cold somen in the water of the well","Ayu, four, the largest of the season","Watermelon, salt, nothing else"],
+  "Nobody bathes between 11:00 and 15:00 and we do not pretend otherwise. Cold barley tea in the changing room from now until Shosho. The stone basin is refilled with river water twice a day.",
+  44000, 43.4, 28.4,
+  ["蝉のこゑ","石にあたりて","かへりくる"], "夏"),
+
+S("大暑","Taisho","Greater Heat","23 July – 7 August",
+  {bg:"#f5efd7",sky:"#f3ebcd",hill:"#9bb175",water:"#c0d0c4",fol:"#4d6c2f"},
+  {snow:0,blossom:0,haze:1,maple:0,green:.9,mist:.15,fire:.15,bare:0},
+  "The top of the year's heat. The valley traps it; the ridge holds it in. The only cool hours are 04:30 to 07:00 and we serve breakfast at the earlier end for anyone who asks. The cicada noise is a physical object.",
+  ["Hamo skin and cucumber, vinegared, iced","Winter melon and shrimp, cold, thickened","Ayu, four, and the roe of one","Shaved ice, sanshō syrup, made to order"],
+  "Cypress bath dropped to 42.8 °C, the lowest of the year. The rock bath is unusable from 10:00 to 16:00 and we say so on a wooden board at the top of the steps rather than let anyone find out.",
+  42000, 42.8, 30.1,
+  ["日のひかり","水にも石にも","のこりをり"], "夏"),
+
+S("立秋","Risshū","Beginning of Autumn","8 – 22 August",
+  {bg:"#f5f0da",sky:"#f2ecd2",hill:"#a3b479",water:"#c1d0c6",fol:"#54702f"},
+  {snow:0,blossom:0,haze:.78,maple:.03,green:.85,mist:.28,fire:.05,bare:0},
+  "Autumn by the calendar and nobody believes it. But the cicada chorus changes species around the eleventh day, from higurashi at dusk, and that is the first honest sign. Evenings drop two degrees.",
+  ["Edamame from Tanba, boiled in the pod","Corn and shrimp shinjo, clear broth","Ayu, four, the last of the good ones","Fig, simmered in white wine, cold"],
+  "The rock bath returns to usable in the afternoon around the tenth day. Higurashi at 18:40 while you are in it — a thin, falling sound. Guests reliably ask what the bird is. It is not a bird.",
+  44000, 43.0, 29.0,
+  ["ひぐらしや","湯の面に日の","落ちてゆく"], "秋"),
+
+S("処暑","Shosho","Heat Subsides","23 August – 7 September",
+  {bg:"#f6f1de",sky:"#f2edd6",hill:"#adb87e",water:"#c4d2c8",fol:"#5a7233"},
+  {snow:0,blossom:0,haze:.42,maple:.08,green:.75,mist:.4,fire:0,bare:0},
+  "The heat lets go, one afternoon, usually around the fifth day, and the whole house exhales. The first matsutake question of the year is asked at dinner and the kitchen refuses to answer it.",
+  ["Steamed abalone, liver sauce, cold","Pike conger and matsutake, if the rain allowed it","Ayu, two, roasted long and eaten bones and all","Kyoho grape, peeled, in its own juice"],
+  "Back to 44.1 °C and it feels correct again. Evening bathing resumes properly: 15:00 to 23:30, and the last hour is the best it has been since May.",
+  46000, 44.1, 26.0,
+  ["風の色","かはりし夜の","湯のあつさ"], "秋"),
+
+S("白露","Hakuro","White Dew","8 – 22 September",
+  {bg:"#f6f2e4",sky:"#f1eddb",hill:"#bcbb8a",water:"#c8d2cd",fol:"#63723a"},
+  {snow:0,blossom:0,haze:.12,maple:.16,green:.6,mist:.85,fire:0,bare:0},
+  "Dew on everything before six, and mist in the weir pool that holds until nine. This is the fortnight room 川霧 is named for and the only reason to prefer it to a river-view room in June.",
+  ["Chestnut, steamed and salted, nothing else","Matsutake in a clear broth, the lid kept on","Sanma, salt-grilled, sudachi","Muscat, chilled, four grapes"],
+  "The shōji go back on the river side. Morning bath at 06:00 with the mist at chest height is the photograph everyone tries to take and nobody gets. The scroll in room 石苔 changes today.",
+  50000, 44.1, 22.4,
+  ["露の玉","苔にひとつづつ","朝の音"], "秋"),
+
+S("秋分","Shūbun","Autumn Equinox","23 September – 7 October",
+  {bg:"#f6f2e2",sky:"#f2ecd8",hill:"#c1b781",water:"#cbd2cb",fol:"#6d7439"},
+  {snow:0,blossom:0,haze:.05,maple:.3,green:.45,mist:.5,fire:0,bare:.05},
+  "Balance again, tipping the other way. The maples on the far bank show their first red at the very top, and from here it takes about five weeks to reach the water. Guests begin asking for November dates.",
+  ["Ginkgo nuts, roasted, five on a skewer","Matsutake dobin-mushi, the pot brought whole","Duck breast, seared, sanshō","Persimmon, hoshigaki begun today"],
+  "The rock bath in the early dark is the best it will be until spring: 44.1 °C, air at 13 °C, and no insects. Bath hours shorten to 06:00–10:00 and 15:00–23:00.",
+  52000, 44.1, 18.6,
+  ["秋分や","紅のはじめの","一枝"], "秋"),
+
+S("寒露","Kanro","Cold Dew","8 – 22 October",
+  {bg:"#f7f1de",sky:"#f4ead0",hill:"#c7ab73",water:"#cfd0c6",fol:"#8a7136"},
+  {snow:0,blossom:0,haze:0,maple:.62,green:.25,mist:.4,fire:0,bare:.2},
+  "The dew is cold enough to feel wrong on the hand. Colour is now halfway down the far bank and the light in room 楓影 between half past three and twenty past four is the entire argument for that room.",
+  ["Sesame tofu, wasabi, one drop of soy","Matsutake and hamo, the last of both","Beef from Tanba, three slices, charcoal","Chestnut kinton, made this morning"],
+  "The cypress bath is raised to 44.6 °C for the cold fortnight. Yukata are exchanged for the padded tanzen at turn-down. Private booking of the rock bath is now in demand; ask at check-in.",
+  58000, 44.6, 14.1,
+  ["露さむし","紅葉は水に","近づきぬ"], "秋"),
+
+S("霜降","Sōkō","Frost Falls","23 October – 6 November",
+  {bg:"#f8efdc",sky:"#f6e7cd",hill:"#cf9f6b",water:"#d4cbbb",fol:"#a45f2b"},
+  {snow:0,blossom:0,haze:0,maple:1,green:.1,mist:.35,fire:0,bare:.35},
+  "The nine maples go over completely, top to bottom, in about nine days. The reflected light turns the inside of room 楓影 red for an hour every afternoon and we keep the lamps off. First frost on the bridge on the eleventh day.",
+  ["Persimmon and white dressing, chrysanthemum","Turnip steamed with crab, thick clear sauce","Duck, charcoal-grilled, the fat kept","Chestnut and black bean, one of each"],
+  "Highest demand of the year for the rock bath: leaves on the surface, steam, and the last of the colour on the far bank at 16:30. We ask guests to keep to their forty minutes and most of them do.",
+  72000, 44.6, 10.9,
+  ["紅葉して","水に紅葉の","もう一度"], "秋"),
+
+S("立冬","Rittō","Beginning of Winter","7 – 21 November",
+  {bg:"#f4f1e6",sky:"#efeade",hill:"#c3b193",water:"#ccd1cf",fol:"#8b6b3a"},
+  {snow:.05,blossom:0,haze:0,maple:.5,green:.05,mist:.35,fire:0,bare:.75},
+  "The hearths are lit — room 瀬音, 石苔, 楓影 and the suite, on the first day, and they stay lit until Risshun. The leaves come down; the ridge goes bare and the valley suddenly has more sky in it than anyone remembers.",
+  ["Sea cucumber in vinegar, tiny, cold","Kabura-mushi, grated turnip, one crab claw","Salt-grilled amago, hot through","Yuzu and honey, in a cup"],
+  "Yuzu go into the cypress bath from today — about forty, replaced every third day. The smell reaches the corridor. Bath hours 06:00–10:00, 15:00–23:00.",
+  50000, 44.6, 7.4,
+  ["炉のひらく","日や川音の","とほくなる"], "冬"),
+
+S("小雪","Shōsetsu","Lesser Snow","22 November – 6 December",
+  {bg:"#f2f1ea",sky:"#edeee7",hill:"#c6c4b6",water:"#cbd3d4",fol:"#6f6446"},
+  {snow:.3,blossom:0,haze:0,maple:.12,green:0,mist:.45,fire:0,bare:1},
+  "The first snow that means it, usually in the last third. It does not lie for more than a morning, but it makes the far bank look like a sheet of paper somebody has not written on yet.",
+  ["Ankimo, steamed, with grated daikon","Crab and turnip, the shell used as the bowl","Duck hotpot, brought to the room","Persimmon dried since Kanro, one half"],
+  "Snow-viewing from the cypress bath: the shutter on the north side is opened by hand and closed again after. 44.6 °C, and the difference with the air is around forty degrees, which is felt in the scalp.",
+  46000, 44.6, 3.9,
+  ["初雪や","向かうの岸の","まだ白き"], "冬"),
+
+S("大雪","Taisetsu","Greater Snow","7 – 21 December",
+  {bg:"#eff1ef",sky:"#eaeeee",hill:"#c9ced0",water:"#c9d3d6",fol:"#5e6752"},
+  {snow:.85,blossom:0,haze:0,maple:0,green:0,mist:.35,fire:0,bare:1},
+  "Real snow. The upper road closes perhaps twice this fortnight and the 62 bus turns around at the shrine. Guests who get here have the valley to themselves and we make rather a lot of fuss over them.",
+  ["Fugu skin in jelly, cold, thin","Crab, whole, steamed, one per person","Wild boar hotpot, miso, burdock","Sake-steamed pear, warm"],
+  "Snow on the rocks around the outdoor bath is left where it lands. If the upper road is closed we run the hearths in every room and the corridor is genuinely cold; this is not an oversight, it is a building from 1687.",
+  46000, 44.6, 1.6,
+  ["雪の道","来る人ひとり","湯を沸かす"], "冬"),
+
+S("冬至","Tōji","Winter Solstice","22 December – 4 January",
+  {bg:"#eef0f0",sky:"#e9edef",hill:"#c6cccf",water:"#c7d2d7",fol:"#5c6552"},
+  {snow:.7,blossom:0,haze:0,maple:0,green:0,mist:.3,fire:0,bare:1},
+  "The shortest day, and the moon is at its highest and hardest. On the fourteenth and fifteenth nights of the old eleventh month it crosses the round window of room 円窓 dead centre, in about eleven minutes.",
+  ["Kabocha simmered with azuki, warm","Ozoni of the house: white miso, round mochi","Yellowtail, salt-grilled, daikon underneath","Yuzu, hollowed, filled with its own jelly"],
+  "Yuzu bath on the solstice — the whole fruit, not slices, and about a hundred and twenty of them. The smell is in the corridor for three days. Both baths 44.6 °C.",
+  48000, 44.6, 0.4,
+  ["冬至の夜","円き窓ゆく","月十一分"], "冬"),
+
+S("小寒","Shōkan","Lesser Cold","5 – 19 January",
+  {bg:"#eef1f1",sky:"#e8edee",hill:"#c8ced1",water:"#c6d2d7",fol:"#5b6552"},
+  {snow:.88,blossom:0,haze:0,maple:0,green:0,mist:.25,fire:0,bare:1},
+  "The cold sets its jaw. Ice at the edges of the pools, and on three or four mornings a thin plate across the shallows that the current works at all day and takes until dusk to remove.",
+  ["Salt-cured trout, thin, with sake lees","Seven-herb gruel on the seventh day","Duck and leek, charcoal, the fat kept","Azuki and mochi, warm, one bowl"],
+  "The rock bath is at its best and its most dangerous: 44.6 °C water, air at minus one, steps that ice over. We salt them at 05:00 and again at 16:00 and still ask people to hold the rope.",
+  40000, 44.6, -0.8,
+  ["こほりても","瀬はうごきをり","石のした"], "冬"),
+
+S("大寒","Daikan","Greater Cold","20 January – 3 February",
+  {bg:"#edf0f1",sky:"#e7ecee",hill:"#c5ccd0",water:"#c4d1d7",fol:"#586152"},
+  {snow:1,blossom:0,haze:0,maple:0,green:0,mist:.2,fire:0,bare:1},
+  "The coldest fifteen days of the year, and the emptiest. Sometimes nobody comes up the road for two days together. The snow on the far bank goes untouched until the herons land on it, and then it is untouched again.",
+  ["Sea urchin on grated yam, very cold","Kani-suri-nagashi, thick, scalding","Amadai, scale-grilled, crisp","Kanzarashi, ice-water rice flour, sweet"],
+  "Coldest source reading of the year is still 44.1 °C, because the aquifer does not care. The winter rate is the lowest we charge, on the grounds that you are doing us a favour by coming.",
+  36000, 44.1, -1.6,
+  ["大寒や","鷺の来るまで","雪しづか"], "冬")
+];
+var COURSES = [["先付","Sakizuke"],["椀物","Wanmono"],["焼物","Yakimono"],["水菓子","Mizugashi"]];
+
+/* ================= colour helpers ================= */
+function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
+function mix(a,b,f){
+  var A = hex(a), B = hex(b);
+  return "rgb(" + Math.round(A[0]+(B[0]-A[0])*f) + "," + Math.round(A[1]+(B[1]-A[1])*f) + "," + Math.round(A[2]+(B[2]-A[2])*f) + ")";
+}
+function lerp(a,b,f){ return a + (b-a)*f; }
+
+/* ================= state ================= */
+var N = SEKKI.length;
+var t = 0;             // continuous position, 0..24
+var vel = 0;
+var tweenTo = null, tweenFrom = 0, tweenT0 = 0, tweenDur = 480;
+var dragging = false, lastAng = 0, acc = 0, startT = 0;
+var lastNearest = -1;
+
+function wrap(x){ return ((x % N) + N) % N; }
+function pieces(){
+  var w = wrap(t), a = Math.floor(w), f = w - a, b = (a+1) % N;
+  return {a:SEKKI[a], b:SEKKI[b], f:f, ai:a, bi:b, w:w};
+}
+
+/* ================= DOM ================= */
+var root = document.documentElement.style;
+var dial = document.getElementById("dial");
+var labelsG = document.getElementById("labels");
+var ticksG = document.getElementById("ticks");
+var quadsG = document.getElementById("quads");
+var hubK = document.getElementById("hubK"), hubN = document.getElementById("hubN"), hubS = document.getElementById("hubS");
+var elK = document.getElementById("kanji"), elR = document.getElementById("romaji"), elE = document.getElementById("english");
+var elD = document.getElementById("dates"), elG = document.getElementById("gloss");
+var elMenu = document.getElementById("menu"), elBath = document.getElementById("bath");
+var elRate = document.getElementById("rate"), elBar = document.getElementById("ratebar");
+var elTemp = document.getElementById("temp"), elAir = document.getElementById("air");
+var hk = [document.getElementById("hk1"),document.getElementById("hk2"),document.getElementById("hk3")];
+var swaps = [document.getElementById("nameBlock"), elD, elG, document.getElementById("haikuBlock"), elMenu, elBath];
+
+/* build dial ticks + labels */
+var SVGNS = "http://www.w3.org/2000/svg";
+var labelNodes = [];
+for (var i=0;i<N;i++){
+  var tk = document.createElementNS(SVGNS,"line");
+  var ang = i * (360/N) * Math.PI/180;
+  var r1 = 154, r2 = (i % 6 === 0) ? 178 : 168;
+  tk.setAttribute("x1", 200 + Math.sin(ang)*r1); tk.setAttribute("y1", 200 - Math.cos(ang)*r1);
+  tk.setAttribute("x2", 200 + Math.sin(ang)*r2); tk.setAttribute("y2", 200 - Math.cos(ang)*r2);
+  tk.setAttribute("stroke", i % 6 === 0 ? "#b8402f" : "#1c1a17");
+  tk.setAttribute("stroke-width", i % 6 === 0 ? "1.6" : "0.9");
+  tk.setAttribute("stroke-opacity", i % 6 === 0 ? ".8" : ".33");
+  ticksG.appendChild(tk);
+
+  var g = document.createElementNS(SVGNS,"text");
+  g.setAttribute("text-anchor","middle");
+  g.setAttribute("font-family","Shippori Mincho, serif");
+  g.setAttribute("font-size","15");
+  g.setAttribute("fill","#1c1a17");
+  g.textContent = SEKKI[i].k;
+  labelsG.appendChild(g);
+  labelNodes.push(g);
+}
+/* four quadrant arcs */
+var QC = ["春","夏","秋","冬"];
+for (var q=0;q<4;q++){
+  var a0 = (q*6 - 0.5) * 15, a1 = ((q+1)*6 - 0.5) * 15;
+  var p = document.createElementNS(SVGNS,"path");
+  var R = 190;
+  var x0 = 200 + Math.sin(a0*Math.PI/180)*R, y0 = 200 - Math.cos(a0*Math.PI/180)*R;
+  var x1 = 200 + Math.sin(a1*Math.PI/180)*R, y1 = 200 - Math.cos(a1*Math.PI/180)*R;
+  p.setAttribute("d","M"+x0.toFixed(1)+" "+y0.toFixed(1)+" A"+R+" "+R+" 0 0 1 "+x1.toFixed(1)+" "+y1.toFixed(1));
+  p.setAttribute("fill","none"); p.setAttribute("stroke","#b8402f");
+  p.setAttribute("stroke-width", q % 2 ? "1.2" : "2.4");
+  p.setAttribute("stroke-opacity", q % 2 ? ".22" : ".38");
+  quadsG.appendChild(p);
+}
+
+/* index table */
+var tbody = document.getElementById("tbody");
+SEKKI.forEach(function(s,i){
+  var tr = document.createElement("tr");
+  tr.innerHTML = '<td class="n">' + (i+1<10?"0":"") + (i+1) + '</td>' +
+    '<td class="k">' + s.k + '</td><td class="r">' + s.r + '</td><td>' + s.e + '</td>' +
+    '<td class="n">' + s.d + '</td><td class="quart">' + s.quad + '</td>' +
+    '<td class="n">¥' + s.rate.toLocaleString("en-US") + '</td>';
+  tr.tabIndex = 0;
+  tr.addEventListener("click", function(){ goTo(i); });
+  tr.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); goTo(i); } });
+  tbody.appendChild(tr);
+});
+var rows = tbody.querySelectorAll("tr");
+
+/* ================= text update on nearest change ================= */
+function setText(i){
+  var s = SEKKI[i];
+  elK.textContent = s.k; elR.textContent = s.r; elE.textContent = s.e;
+  elD.textContent = s.d + " · " + (i+1) + " of 24";
+  elG.textContent = s.gloss;
+  hk[0].textContent = s.haiku[0]; hk[1].textContent = s.haiku[1]; hk[2].textContent = s.haiku[2];
+  elMenu.innerHTML = s.menu.map(function(d,j){
+    var parts = d.split(", ");
+    var head = parts.shift();
+    return '<div class="course"><dt>' + COURSES[j][0] + '<small>' + COURSES[j][1] + '</small></dt>' +
+           '<dd>' + head + (parts.length ? '<em>' + parts.join(", ") + '</em>' : '') + '</dd></div>';
+  }).join("");
+  elBath.innerHTML = s.bath;
+  hubK.textContent = s.k;
+  hubN.textContent = (i+1<10?"0":"") + (i+1) + " / 24";
+  hubS.textContent = s.quad;
+  dial.setAttribute("aria-valuenow", i+1);
+  dial.setAttribute("aria-valuetext", s.r + ", " + s.e + ", " + s.d);
+  for (var r=0;r<rows.length;r++) rows[r].classList.toggle("now", r === i);
+}
+function flip(i){
+  if (reduce){ setText(i); return; }
+  swaps.forEach(function(n){ n.classList.add("out"); });
+  window.setTimeout(function(){
+    setText(i);
+    swaps.forEach(function(n){ n.classList.remove("out"); });
+  }, 190);
+}
+
+/* ================= particles ================= */
+var cv = document.getElementById("fx"), ctx = cv.getContext("2d");
+var DPR = Math.min(window.devicePixelRatio || 1, 2);
+var CW = 0, CH = 0;
+function sizeCanvas(){
+  var r = cv.getBoundingClientRect();
+  CW = Math.max(1, r.width); CH = Math.max(1, r.height);
+  cv.width = Math.round(CW*DPR); cv.height = Math.round(CH*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+var KINDS = ["snow","blossom","maple","fire"];
+var parts = [];
+function seed(){
+  parts = [];
+  var counts = {snow:52, blossom:40, maple:26, fire:22};
+  KINDS.forEach(function(k){
+    for (var i=0;i<counts[k];i++){
+      parts.push({k:k, x:Math.random(), y:Math.random(), s:Math.random(), ph:Math.random()*Math.PI*2,
+                  sp:0.45+Math.random()*0.9, sw:0.5+Math.random()*1.2, rot:Math.random()*Math.PI});
+    }
+  });
+}
+seed();
+
+function drawParticles(env, dt, time){
+  ctx.clearRect(0,0,CW,CH);
+  var i, p, x, y, a;
+  for (i=0;i<parts.length;i++){
+    p = parts[i];
+    a = env[p.k] || 0;
+    if (p.k === "snow"){
+      p.y += dt * 0.045 * p.sp * (0.5 + a);
+      p.x += dt * 0.006 * Math.sin(time*0.0004 + p.ph) * p.sw;
+    } else if (p.k === "blossom"){
+      p.y += dt * 0.03 * p.sp;
+      p.x += dt * 0.012 * Math.sin(time*0.0007 + p.ph);
+      p.rot += dt * 0.002;
+    } else if (p.k === "maple"){
+      p.y += dt * 0.036 * p.sp;
+      p.x += dt * 0.016 * Math.sin(time*0.0005 + p.ph);
+      p.rot += dt * 0.0026;
+    } else {
+      p.x += dt * 0.004 * Math.sin(time*0.0009 + p.ph);
+      p.y += dt * 0.003 * Math.cos(time*0.0007 + p.ph*1.7);
+    }
+    if (p.y > 1.05){ p.y -= 1.12; p.x = Math.random(); }
+    if (p.x > 1.05) p.x -= 1.1; if (p.x < -0.05) p.x += 1.1;
+    if (a < 0.03) continue;
+    x = p.x * CW; y = p.y * CH;
+    if (p.k === "snow"){
+      ctx.globalAlpha = a * (0.35 + p.s*0.5);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(x, y, 1 + p.s*2.1, 0, 6.2832); ctx.fill();
+    } else if (p.k === "blossom"){
+      ctx.globalAlpha = a * (0.4 + p.s*0.45);
+      ctx.fillStyle = "#f4d9dd";
+      ctx.save(); ctx.translate(x,y); ctx.rotate(p.rot);
+      ctx.beginPath(); ctx.ellipse(0,0, 3.2+p.s*2.2, 1.7+p.s*1.1, 0, 0, 6.2832); ctx.fill(); ctx.restore();
+    } else if (p.k === "maple"){
+      ctx.globalAlpha = a * (0.45 + p.s*0.45);
+      ctx.fillStyle = p.s > 0.55 ? "#c0442a" : "#d8863a";
+      ctx.save(); ctx.translate(x,y); ctx.rotate(p.rot);
+      ctx.beginPath();
+      var R2 = 3 + p.s*3.4;
+      for (var k=0;k<5;k++){
+        var an = k * 1.2566 - 1.5708;
+        ctx.lineTo(Math.cos(an)*R2, Math.sin(an)*R2);
+        ctx.lineTo(Math.cos(an+0.628)*R2*0.42, Math.sin(an+0.628)*R2*0.42);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    } else {
+      var pulse = 0.45 + 0.55*Math.sin(time*0.003 + p.ph*4);
+      ctx.globalAlpha = a * pulse * 0.9;
+      ctx.fillStyle = "#e8d66a";
+      ctx.beginPath(); ctx.arc(x, y*0.55 + CH*0.42, 1.4 + p.s*1.4, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = a * pulse * 0.16;
+      ctx.beginPath(); ctx.arc(x, y*0.55 + CH*0.42, 6 + p.s*6, 0, 6.2832); ctx.fill();
+    }
+  }
+  // cicada haze: shimmering bands over the middle distance
+  if (env.haze > 0.03){
+    for (var b=0;b<5;b++){
+      var yy = CH*0.44 + b*10 + Math.sin(time*0.0011 + b)*3.5;
+      ctx.globalAlpha = env.haze * 0.075;
+      ctx.fillStyle = "#fff3cf";
+      ctx.fillRect(0, yy, CW, 5.5);
+    }
+  }
+  // mist: soft horizontal veils low over the water
+  if (env.mist > 0.03){
+    for (var m=0;m<3;m++){
+      var my = CH*(0.52 + m*0.09) + Math.sin(time*0.00025 + m*2)*7;
+      var gr = ctx.createLinearGradient(0,my-26,0,my+26);
+      gr.addColorStop(0,"rgba(255,255,255,0)");
+      gr.addColorStop(0.5,"rgba(255,255,255," + (env.mist*0.42).toFixed(3) + ")");
+      gr.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.globalAlpha = 1; ctx.fillStyle = gr;
+      ctx.fillRect(0, my-26, CW, 52);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ================= scene refs ================= */
+var sky0 = document.getElementById("sky0"), sky1 = document.getElementById("sky1"), sky2 = document.getElementById("sky2");
+var farP = document.getElementById("far"), midP = document.getElementById("mid"), waterB = document.getElementById("waterbody");
+var canopy = document.getElementById("canopy"), needles = document.getElementById("needles");
+var caps = document.getElementById("caps"), icefilm = document.getElementById("icefilm");
+var orbBody = document.getElementById("orbBody"), orbGlow = document.getElementById("orbGlow"), orbG = document.getElementById("orbG");
+var smoke = document.getElementById("smoke"), win = document.getElementById("win");
+var flows = document.querySelectorAll("#waterlines .fl");
+var canopyEls = canopy.querySelectorAll("ellipse");
+
+/* ================= render ================= */
+function render(time){
+  var p = pieces(), A = p.a, B = p.b, f = p.f;
+  // palette
+  var bg = mix(A.pal.bg, B.pal.bg, f);
+  var sky = mix(A.pal.sky, B.pal.sky, f);
+  var hill = mix(A.pal.hill, B.pal.hill, f);
+  var water = mix(A.pal.water, B.pal.water, f);
+  var fol = mix(A.pal.fol, B.pal.fol, f);
+  root.setProperty("--bg", bg);
+  root.setProperty("--hill", hill);
+  root.setProperty("--water", water);
+  sky0.setAttribute("stop-color", sky);
+  sky1.setAttribute("stop-color", bg);
+  sky2.setAttribute("stop-color", mix(A.pal.bg, B.pal.bg, f));
+  farP.setAttribute("fill", hill);
+  midP.setAttribute("fill", mix(A.pal.hill, B.pal.hill, f));
+  waterB.setAttribute("fill", water);
+  needles.setAttribute("stroke", fol);
+
+  // env
+  var env = {};
+  ["snow","blossom","haze","maple","green","mist","fire","bare"].forEach(function(key){
+    env[key] = lerp(A.env[key], B.env[key], f);
+  });
+
+  caps.setAttribute("opacity", (env.snow * 0.85).toFixed(3));
+  icefilm.setAttribute("opacity", (Math.max(0, env.snow - 0.6) * 0.5).toFixed(3));
+  smoke.setAttribute("opacity", (Math.max(0, env.snow*0.8 + (1-env.green)*0.2 - 0.15) * 0.6).toFixed(3));
+  win.setAttribute("opacity", (0.28 + (1 - env.green) * 0.34).toFixed(3));
+
+  // maple canopy: green → red → bare
+  var leafCol = env.maple > 0.02 ? mix("#7f9459", "#b8402f", Math.min(1, env.maple)) : "#7f9459";
+  var leafAlpha = Math.max(0, 1 - env.bare) * 0.78 + env.maple * 0.2;
+  for (var c=0;c<canopyEls.length;c++){
+    canopyEls[c].setAttribute("fill", leafCol);
+    canopyEls[c].setAttribute("opacity", (leafAlpha * (c===0?1:0.82)).toFixed(3));
+  }
+  // orb: high pale moon in winter, low warm sun in summer
+  var summer = 1 - Math.abs(((p.w + 12) % 24) - 12) / 12; // peaks near Geshi
+  var oy = lerp(120, 210, summer), ocol = mix("#fdfaf2", "#ffe9b8", summer);
+  orbBody.setAttribute("cy", oy.toFixed(1)); orbGlow.setAttribute("cy", oy.toFixed(1));
+  orbBody.setAttribute("fill", ocol);
+  orbBody.setAttribute("r", (46 - summer*8).toFixed(1));
+  orbG.setAttribute("transform", "translate(" + (-summer*140).toFixed(1) + ",0)");
+
+  // water lines drift
+  for (var w=0;w<flows.length;w++){
+    flows[w].setAttribute("transform","translate(" + (Math.sin(time*0.00018 + w)* (4 + w*1.4)).toFixed(2) + ",0)");
+  }
+
+  // dial
+  for (var i=0;i<N;i++){
+    var ang = (i * (360/N) - p.w * (360/N)) * Math.PI/180;
+    var R = 128;
+    var x = 200 + Math.sin(ang)*R, y = 200 - Math.cos(ang)*R + 5;
+    var near = Math.cos(ang);              // 1 at the marker
+    var node = labelNodes[i];
+    node.setAttribute("x", x.toFixed(1));
+    node.setAttribute("y", y.toFixed(1));
+    node.setAttribute("opacity", (0.20 + Math.max(0, near) * 0.8).toFixed(3));
+    node.setAttribute("font-size", (12.5 + Math.max(0, near) * 5.5).toFixed(2));
+    node.setAttribute("fill", near > 0.985 ? "#b8402f" : "#1c1a17");
+  }
+  ticksG.setAttribute("transform", "rotate(" + (-p.w * 15).toFixed(2) + " 200 200)");
+  quadsG.setAttribute("transform", "rotate(" + (-p.w * 15).toFixed(2) + " 200 200)");
+
+  // numbers that interpolate
+  var rate = lerp(A.rate, B.rate, f);
+  elRate.textContent = "¥" + (Math.round(rate/100)*100).toLocaleString("en-US");
+  elBar.style.width = Math.max(0, Math.min(100, (rate - 36000) / (72000 - 36000) * 100)).toFixed(1) + "%";
+  elTemp.textContent = lerp(A.temp, B.temp, f).toFixed(1);
+  elAir.textContent = lerp(A.air, B.air, f).toFixed(1);
+
+  // text swap at the nearest sekki
+  var nearest = wrap(Math.round(t)) % N;
+  if (nearest !== lastNearest){ lastNearest = nearest; flip(nearest); }
+
+  return env;
+}
+
+/* ================= loop ================= */
+var raf = 0, prev = 0, onscreen = true, awake = true;
+function loop(ts){
+  var dt = Math.min(50, ts - (prev || ts)); prev = ts;
+  if (tweenTo !== null){
+    var k = Math.min(1, (ts - tweenT0) / tweenDur);
+    var ek = 1 - Math.pow(1 - k, 3);
+    t = tweenFrom + (tweenTo - tweenFrom) * ek;
+    if (k >= 1){ t = tweenTo; tweenTo = null; }
+  } else if (!dragging){
+    if (Math.abs(vel) > 0.0004){
+      t += vel * dt;
+      vel *= Math.pow(0.9, dt/16);
+    } else if (vel !== 0){
+      vel = 0;
+      snap();
+    }
+  }
+  var env = render(ts);
+  if (!reduce) drawParticles(env, dt, ts);
+  raf = requestAnimationFrame(loop);
+}
+function start(){ if (!raf && onscreen && awake){ prev = 0; raf = requestAnimationFrame(loop); } }
+function stop(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+document.addEventListener("visibilitychange", function(){ awake = !document.hidden; awake ? start() : stop(); });
+if ("IntersectionObserver" in window){
+  new IntersectionObserver(function(es){ onscreen = es[0].isIntersecting; onscreen ? start() : stop(); },{threshold:0})
+    .observe(document.getElementById("stage"));
+}
+window.addEventListener("resize", sizeCanvas);
+
+/* ================= input ================= */
+function angleAt(ev){
+  var r = dial.getBoundingClientRect();
+  var cx = r.left + r.width/2, cy = r.top + r.height/2;
+  return Math.atan2(ev.clientX - cx, -(ev.clientY - cy)) * 180 / Math.PI;
+}
+function norm(a){ while (a > 180) a -= 360; while (a < -180) a += 360; return a; }
+function snap(){
+  tweenFrom = t; tweenTo = Math.round(t); tweenT0 = performance.now(); tweenDur = reduce ? 1 : 420;
+}
+function goTo(i){
+  var cur = wrap(t);
+  var d = norm((i - cur) * 15) / 15;   // shortest way round
+  tweenFrom = t; tweenTo = t + d; tweenT0 = performance.now(); tweenDur = reduce ? 1 : 900;
+  vel = 0;
+  document.getElementById("stage").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
+}
+dial.addEventListener("pointerdown", function(ev){
+  dragging = true; vel = 0; tweenTo = null; acc = 0; startT = t;
+  lastAng = angleAt(ev);
+  dial.classList.add("dragging");
+  dial.setPointerCapture(ev.pointerId);
+  ev.preventDefault();
+});
+dial.addEventListener("pointermove", function(ev){
+  if (!dragging) return;
+  var a = angleAt(ev), d = norm(a - lastAng);
+  lastAng = a; acc += d;
+  var nt = startT - acc/15;
+  vel = (nt - t) / 16;
+  t = nt;
+});
+function endDrag(ev){
+  if (!dragging) return;
+  dragging = false;
+  dial.classList.remove("dragging");
+  try { dial.releasePointerCapture(ev.pointerId); } catch(e){}
+  vel = Math.max(-0.02, Math.min(0.02, vel));
+  if (Math.abs(vel) < 0.0008){ vel = 0; snap(); }
+}
+dial.addEventListener("pointerup", endDrag);
+dial.addEventListener("pointercancel", endDrag);
+dial.addEventListener("lostpointercapture", endDrag);
+
+dial.addEventListener("keydown", function(e){
+  var step = 0;
+  if (e.key === "ArrowRight" || e.key === "ArrowUp") step = 1;
+  else if (e.key === "ArrowLeft" || e.key === "ArrowDown") step = -1;
+  else if (e.key === "Home") { goTo(0); e.preventDefault(); return; }
+  else if (e.key === "End") { goTo(N-1); e.preventDefault(); return; }
+  else if (e.key === "PageUp") step = 6;
+  else if (e.key === "PageDown") step = -6;
+  if (!step) return;
+  e.preventDefault();
+  vel = 0;
+  tweenFrom = t; tweenTo = Math.round(t) + step; tweenT0 = performance.now(); tweenDur = reduce ? 1 : 460;
+});
+dial.addEventListener("wheel", function(e){
+  e.preventDefault();
+  tweenTo = null; vel = 0;
+  t += (e.deltaY > 0 ? 1 : -1) * 0.16;
+  clearTimeout(dial._wt);
+  dial._wt = setTimeout(snap, 260);
+}, {passive:false});
+
+/* whole-page shortcut */
+document.addEventListener("keydown", function(e){
+  if (e.target === dial || e.target.matches("input,textarea,select,tr")) return;
+  if (e.key === "[" || e.key === "]"){
+    vel = 0; tweenFrom = t; tweenTo = Math.round(t) + (e.key === "]" ? 1 : -1);
+    tweenT0 = performance.now(); tweenDur = reduce ? 1 : 460;
+  }
+});
+
+/* ================= go ================= */
+/* open on the sekki that matches today's date */
+(function openOnToday(){
+  var now = new Date();
+  var md = (now.getMonth()+1) * 100 + now.getDate();
+  var STARTS = [204,219,305,320,404,420,505,521,606,621,707,723,808,823,908,923,1008,1023,1107,1122,1207,1222,105,120];
+  var found = 0;
+  for (var i=0;i<STARTS.length;i++){
+    var s = STARTS[i], e = STARTS[(i+1)%STARTS.length];
+    if (s < e ? (md >= s && md < e) : (md >= s || md < e)) { found = i; break; }
+  }
+  t = found; lastNearest = -1;
+})();
+sizeCanvas();
+setText(wrap(Math.round(t)));
+lastNearest = wrap(Math.round(t));
+start();
+})();
+</script>
+</body>
+</html>

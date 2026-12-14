@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The double slit, one particle at a time — The Interference Institute</title>
+<meta name="description" content="A working two-slit bench: particles emitted singly, accumulating into an interference pattern sampled from I(θ) = I₀cos²(πd sinθ/λ)·sinc²(πa sinθ/λ), with a which-path detector that takes the fringes away.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d1424; --ink-2:#131c30; --ink-3:#1b2740; --rule:#2c3a58;
+  --parch:#e9e2d0; --parch-2:#c8c2b0; --parch-3:#8e8b7e;
+  --cyan:#5fc6d8; --cyan-dim:#2f7c8c; --red:#d1523f; --amber:#c9a227;
+  --measure:34rem;
+  --serif:Spectral,"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--parch);font-family:var(--serif);
+  font-size:clamp(16px,.35vw+15px,18px);line-height:1.72;font-weight:300;overflow-x:hidden;
+  background-image:radial-gradient(1100px 600px at 78% -8%,rgba(95,198,216,.07),transparent 62%),
+                   radial-gradient(800px 500px at 8% 108%,rgba(209,82,63,.05),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.32;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+h1,h2,h3,h4{font-weight:400;line-height:1.2;margin:0;letter-spacing:.005em}
+p{margin:0 0 1.15em}
+a{color:var(--parch);text-decoration:none;border-bottom:1px solid var(--cyan-dim);transition:border-color .3s,color .3s}
+a:hover{color:var(--cyan);border-color:var(--cyan)}
+::selection{background:rgba(95,198,216,.28)}
+:focus-visible{outline:1px solid var(--cyan);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--parch);color:var(--ink);padding:.5rem 1rem;z-index:300}
+.skip:focus{left:1rem}
+.sc{font-variant:small-caps;letter-spacing:.14em}
+.mono{font-family:var(--mono);font-weight:300}
+
+/* ---------- masthead nav ---------- */
+.top{position:sticky;top:0;z-index:80;background:rgba(13,20,36,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule)}
+.top-in{max-width:1240px;margin:0 auto;padding:.55rem clamp(1rem,4vw,2.6rem);display:flex;align-items:center;gap:1.4rem;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.7rem;border:0;text-decoration:none}
+.brand svg{display:block;flex-shrink:0}
+.brand span{font-family:var(--mono);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--parch);line-height:1.3}
+.brand span i{display:block;font-style:normal;color:var(--parch-3);letter-spacing:.18em;font-size:.6rem}
+nav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0;flex-wrap:wrap}
+nav a{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;border:0;
+  padding-bottom:2px;border-bottom:1px solid transparent;color:var(--parch-2)}
+nav a:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+nav a[aria-current="page"]{color:var(--parch);border-color:var(--red)}
+.navtoggle{display:none;background:transparent;border:1px solid var(--rule);color:var(--parch);
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;padding:.45rem .8rem;cursor:pointer}
+@media(max-width:820px){
+  .navtoggle{display:block}
+  nav{position:absolute;top:100%;left:0;right:0;background:var(--ink-2);border-bottom:1px solid var(--rule);padding:.8rem clamp(1rem,4vw,2.6rem) 1.1rem}
+  nav[hidden]{display:none}
+  nav ul{flex-direction:column;gap:.7rem}
+  nav a{font-size:.78rem}
+}
+
+/* ---------- page frame ---------- */
+.page{max-width:1240px;margin:0 auto;padding:0 clamp(1rem,4vw,2.6rem) 5rem}
+.leaf{display:grid;grid-template-columns:minmax(0,var(--measure));gap:0 2.6rem;justify-content:start}
+@media(min-width:1000px){ .leaf{grid-template-columns:minmax(0,var(--measure)) minmax(0,16rem)} }
+.col-main{grid-column:1}
+.col-marg{grid-column:1;margin:0 0 2rem}
+@media(min-width:1000px){ .col-marg{grid-column:2;margin:0} }
+.wide{grid-column:1/-1}
+
+/* ---------- lab head (distinct from front matter title block) ---------- */
+.labhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 clamp(1.2rem,3vw,2.6rem);
+  align-items:end;padding:clamp(2.2rem,5vw,4rem) 0 1.4rem;border-bottom:1px solid var(--rule)}
+.bignum{font-family:var(--mono);font-weight:300;font-size:clamp(3.4rem,10vw,7.6rem);line-height:.74;
+  color:transparent;-webkit-text-stroke:1px var(--rule);letter-spacing:-.02em;user-select:none}
+.labhead h1{font-size:clamp(1.7rem,4.2vw,3rem);font-weight:300;line-height:1.08;letter-spacing:-.012em;max-width:20ch}
+.labhead h1 em{font-style:italic;color:var(--cyan)}
+.labhead .kicker{font-family:var(--mono);font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--red);margin-bottom:.7rem}
+.stripmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.2rem 2.2rem;margin-top:1.5rem;
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--parch-3)}
+.stripmeta b{color:var(--parch-2);font-weight:400}
+
+/* ---------- bench ---------- */
+.bench{margin:2rem 0 0;border:1px solid var(--rule);background:
+  linear-gradient(180deg,rgba(27,39,64,.55),rgba(13,20,36,.2));position:relative}
+.bench::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(44,58,88,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(44,58,88,.35) 1px,transparent 1px);
+  background-size:44px 44px}
+.bench canvas{display:block;width:100%;height:auto;position:relative;z-index:1}
+.benchbar{display:flex;flex-wrap:wrap;gap:.7rem 1.1rem;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--rule);padding:.55rem .9rem;position:relative;z-index:2;background:rgba(13,20,36,.55)}
+.benchbar .lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--parch-3)}
+.pill{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--parch-2);
+  border:1px solid var(--rule);padding:.22rem .55rem}
+.pill.live{color:var(--cyan);border-color:var(--cyan-dim)}
+.pill.halt{color:var(--red);border-color:var(--red)}
+.pill.wp{color:var(--red);border-color:var(--red)}
+
+.tinybtn{background:transparent;border:1px solid var(--rule);color:var(--parch-2);font-family:var(--mono);
+  font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;padding:.35rem .7rem;cursor:pointer;transition:all .3s}
+.tinybtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.tinybtn[aria-pressed="true"]{border-color:var(--red);color:var(--red)}
+.tinybtn.primary{border-color:var(--cyan-dim);color:var(--cyan)}
+.tinybtn.primary:hover{background:rgba(95,198,216,.1)}
+
+/* ---------- console: controls / readouts / log ---------- */
+.rig{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);border-top:0;margin-bottom:2.6rem}
+@media(min-width:820px){ .rig{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)} }
+.panel{background:var(--ink);padding:1.1rem 1.1rem 1.3rem}
+.panel > h3{font-family:var(--mono);font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--red);margin-bottom:1rem}
+.ctl{margin-bottom:1.05rem}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.ctl label{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--parch-3);cursor:pointer}
+.ctl output{font-family:var(--mono);font-size:.8rem;color:var(--cyan);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:1px;background:var(--rule);
+  outline:none;margin:.7rem 0 0;display:block;cursor:pointer}
+.ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--cyan);cursor:pointer}
+.ctl input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--cyan);border:0;cursor:pointer}
+.ctl.lit label{color:var(--parch)}
+.ctl.lit input[type=range]{background:var(--cyan-dim)}
+.btnrow{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.2rem;padding-top:1.1rem;border-top:1px solid var(--rule)}
+.ro{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.5rem 0;border-bottom:1px dotted var(--rule)}
+.ro:last-of-type{border-bottom:0}
+.ro .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--parch-3)}
+.ro .k i{display:block;font-style:normal;letter-spacing:.02em;text-transform:none;font-size:.62rem;color:var(--rule)}
+.ro .v{font-family:var(--mono);font-size:.98rem;color:var(--parch);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .v.cy{color:var(--cyan)} .ro .v.rd{color:var(--red)}
+.ro .v.flash{animation:flick .5s}
+@keyframes flick{0%{color:var(--amber)}100%{}}
+.log{list-style:none;margin:0;padding:0;max-height:15rem;overflow:auto;font-family:var(--mono);font-size:.65rem;line-height:1.55}
+.log li{padding:.35rem 0;border-bottom:1px solid rgba(44,58,88,.5);color:var(--parch-3);display:grid;grid-template-columns:4.6rem 1fr;gap:.6rem}
+.log li:first-child{color:var(--parch-2)}
+.log .t{color:var(--cyan-dim);letter-spacing:.06em}
+.log em{font-style:normal;color:var(--red)}
+.log b{font-weight:400;color:var(--cyan)}
+
+/* ---------- histogram figure ---------- */
+figure{margin:0 0 3rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1.2rem 0 1rem}
+figure canvas{display:block;width:100%;height:auto;background:transparent;cursor:crosshair}
+figcaption{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--parch-3);line-height:1.6;margin-top:.9rem;
+  display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+figcaption b{color:var(--parch-2);font-weight:400;letter-spacing:.18em;text-transform:uppercase}
+.legend{display:flex;gap:1.1rem;flex-wrap:wrap;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--parch-3);margin-bottom:.7rem}
+.legend i{display:inline-block;width:16px;height:0;border-top:1px solid;vertical-align:middle;margin-right:.4rem}
+
+/* ---------- essay & marginalia ---------- */
+.sect{padding:clamp(2rem,5vw,3.4rem) 0 0}
+.secnum{font-family:var(--mono);font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--red);margin-bottom:.8rem}
+h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:300;letter-spacing:-.005em;margin-bottom:1.4rem}
+.dropcap::first-letter{float:left;font-size:4.6em;line-height:.78;padding:.06em .1em 0 0;font-weight:400;color:var(--cyan)}
+.essay .q{font-style:italic;color:var(--parch-2)}
+sup.note{font-family:var(--mono);font-size:.62em;letter-spacing:.02em;color:var(--cyan);cursor:pointer;
+  padding:0 .12em;vertical-align:super;border:0;background:transparent;transition:color .25s}
+sup.note:hover,sup.note.on{color:var(--red)}
+.marg{border-top:1px solid var(--rule);padding-top:.6rem;margin-bottom:1.6rem;font-size:.79rem;line-height:1.6;
+  color:var(--parch-3);transition:color .35s,border-color .35s,background .35s;padding-left:.6rem;margin-left:-.6rem}
+.marg .n{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;color:var(--cyan-dim);display:block;margin-bottom:.3rem}
+.marg.on{color:var(--parch);border-color:var(--red);background:rgba(209,82,63,.07)}
+.marg.on .n{color:var(--red)}
+.marg code{font-family:var(--mono);font-size:.92em;color:var(--cyan)}
+.pull{border-left:1px solid var(--red);padding-left:1.4rem;margin:2rem 0;font-style:italic;font-size:1.08rem;color:var(--parch-2)}
+.eq{font-family:var(--mono);font-size:.9rem;text-align:center;color:var(--cyan);margin:1.8rem 0;letter-spacing:.02em;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1rem 0;overflow-x:auto}
+.eq span{color:var(--parch-3);float:right;font-size:.72rem;letter-spacing:.16em}
+.kbd{font-family:var(--mono);font-size:.66rem;border:1px solid var(--rule);padding:.1rem .34rem;color:var(--parch-2)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--rule);margin-top:4rem;padding:2.4rem 0 3rem;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--parch-3);line-height:1.9}
+.footgrid{display:grid;gap:1.6rem;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+footer b{display:block;color:var(--parch-2);letter-spacing:.2em;text-transform:uppercase;font-weight:400;margin-bottom:.4rem;font-size:.62rem}
+footer a{border-bottom-color:var(--rule)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the bench</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html" aria-label="The Interference Institute, front matter">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="14" fill="none" stroke="#2c3a58"/>
+        <g stroke="#5fc6d8" stroke-width="1.1" fill="none">
+          <path d="M15 3v24M9 5.2v19.6M21 5.2v19.6"/>
+        </g>
+        <g stroke="#d1523f" stroke-width="1.1" fill="none" opacity=".85"><path d="M4.4 9.6v10.8M25.6 9.6v10.8"/></g>
+      </svg>
+      <span>The Interference Institute<i>A public course · Michaelmas 2026</i></span>
+    </a>
+    <button class="navtoggle" id="navToggle" aria-expanded="false" aria-controls="mainnav">Contents</button>
+    <nav id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Front matter</a></li>
+        <li><a href="double-slit.html" aria-current="page">Double slit</a></li>
+        <li><a href="entanglement.html">Entanglement</a></li>
+        <li><a href="glossary.html">Glossary</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="page">
+
+<section class="labhead">
+  <div class="bignum" aria-hidden="true">III</div>
+  <div>
+    <p class="kicker">Lecture III · Bench apparatus · Room B annexe</p>
+    <h1>One particle at a time, and the pattern <em>still</em> appears.</h1>
+  </div>
+  <div class="stripmeta">
+    <span><b>Source</b> thermionic gun, 40 kV</span>
+    <span><b>Mask</b> gold-on-nitride, two apertures</span>
+    <span><b>Screen</b> 200 mm CCD, 300 columns</span>
+    <span><b>Sampling</b> rejection, exact I(θ)</span>
+    <span><b>Built</b> by A. Kestenbaum, 2024</span>
+  </div>
+</section>
+
+<div class="bench">
+  <div class="benchbar">
+    <span class="lbl">Bench I — apparatus, plan view</span>
+    <span style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <span class="pill live" id="statePill">Emitting</span>
+      <span class="pill" id="wpPill">Which-path: off</span>
+      <span class="pill" id="cntPill">n = 0</span>
+    </span>
+  </div>
+  <canvas id="bench" width="1200" height="420" aria-label="Plan view of a two-slit apparatus: an electron gun at the left, a mask with two apertures in the middle, and a detection screen at the right on which individual detections accumulate into interference fringes."></canvas>
+</div>
+
+<div class="rig">
+
+  <div class="panel">
+    <h3>Controls</h3>
+    <div class="ctl" data-n="1">
+      <div class="row"><label for="cD">Slit separation d</label><output id="oD">60 µm</output></div>
+      <input type="range" id="cD" min="10" max="200" step="1" value="60">
+    </div>
+    <div class="ctl" data-n="2">
+      <div class="row"><label for="cA">Slit width a</label><output id="oA">24 µm</output></div>
+      <input type="range" id="cA" min="2" max="60" step="1" value="24">
+    </div>
+    <div class="ctl" data-n="3">
+      <div class="row"><label for="cL">Wavelength λ</label><output id="oL">550 nm</output></div>
+      <input type="range" id="cL" min="380" max="750" step="1" value="550">
+    </div>
+    <div class="ctl" data-n="4">
+      <div class="row"><label for="cS">Screen distance L</label><output id="oS">1.50 m</output></div>
+      <input type="range" id="cS" min="50" max="400" step="1" value="150">
+    </div>
+    <div class="ctl" data-n="5">
+      <div class="row"><label for="cR">Emission rate</label><output id="oR">40 /s</output></div>
+      <input type="range" id="cR" min="0" max="600" step="1" value="40">
+    </div>
+    <div class="btnrow">
+      <button class="tinybtn primary" type="button" id="bPause" aria-pressed="false">Pause</button>
+      <button class="tinybtn" type="button" id="bStep">Step ×1</button>
+      <button class="tinybtn" type="button" id="bBurst">Burst ×500</button>
+      <button class="tinybtn" type="button" id="bBurstK">×5000</button>
+      <button class="tinybtn" type="button" id="bReset">Reset screen</button>
+    </div>
+    <div class="btnrow" data-n="6" id="wpWrap">
+      <button class="tinybtn" type="button" id="bWhich" aria-pressed="false">Which-path detector</button>
+      <button class="tinybtn" type="button" id="bTheory" aria-pressed="true">Theory curve</button>
+    </div>
+    <p style="font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--parch-3);margin:1.1rem 0 0">
+      Keys: <span class="kbd">Space</span> run · <span class="kbd">S</span> step · <span class="kbd">B</span> burst · <span class="kbd">W</span> which-path · <span class="kbd">R</span> reset
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3>Computed</h3>
+    <div class="ro"><span class="k">Fringe spacing<i>Δy = λL / d</i></span><span class="v cy" id="rDy">13.75 mm</span></div>
+    <div class="ro"><span class="k">Envelope half-width<i>y₁ = λL / a</i></span><span class="v" id="rEnv">34.4 mm</span></div>
+    <div class="ro"><span class="k">Visible fringes<i>maxima above 3% of envelope</i></span><span class="v" id="rN">5</span></div>
+    <div class="ro"><span class="k">Missing orders<i>m where d/a is whole</i></span><span class="v" id="rMiss">none</span></div>
+    <div class="ro"><span class="k">Particles detected<i>one at a time, always</i></span><span class="v" id="rCount">0</span></div>
+    <div class="ro"><span class="k">Measured visibility<i>modulation depth at Δy</i></span><span class="v rd" id="rVis">—</span></div>
+    <div class="ro"><span class="k">Predicted visibility<i>1 with no record, 0 with one</i></span><span class="v" id="rVisP">1.00</span></div>
+    <div class="ro"><span class="k">Cursor<i>hover the plot below</i></span><span class="v" id="rCur">—</span></div>
+  </div>
+
+  <div class="panel">
+    <h3>Log of what changed</h3>
+    <ul class="log" id="log" aria-live="polite" aria-label="Log of parameter changes"></ul>
+  </div>
+
+</div>
+
+<figure>
+  <div class="legend">
+    <span><i style="border-color:#5fc6d8"></i>Detections per bin</span>
+    <span><i style="border-color:#d1523f"></i>I(θ) scaled to n</span>
+    <span><i style="border-color:#2c3a58;border-top-style:dashed"></i>Single-slit envelope</span>
+    <span><i style="border-color:#c9a227;border-top-style:dotted"></i>Predicted maxima</span>
+  </div>
+  <canvas id="hist" width="1200" height="360" aria-label="Histogram of detections across the 200 millimetre screen with the analytic intensity curve drawn over it."></canvas>
+  <figcaption>
+    <span><b>Figure III.</b> The histogram is built one detection at a time; the red curve is <span class="mono">I(θ) = I₀cos²(πd sinθ/λ)·sinc²(πa sinθ/λ)</span> multiplied by the current count and the bin width — not fitted, not scaled to taste. Where the two disagree, you have not waited long enough.</span>
+    <span class="mono" id="histReadout" style="min-width:16ch;color:var(--parch-2)">bins 300 · 0.667 mm</span>
+  </figcaption>
+</figure>
+
+<div class="leaf">
+  <section class="sect col-main essay">
+    <p class="secnum">§ III.1 — What the machine is doing</p>
+    <h2>It is not drawing a picture of a wave.</h2>
+    <p class="dropcap">Every dot on that screen is placed by drawing a random number and testing it against the intensity function above.<sup class="note" data-n="7">7</sup> Nothing in the code knows what the finished pattern looks like; there is no image being faded in, no curve being traced. The bench emits a particle, samples a landing position from I(θ), and puts one mark on the plate. Fringes are what a few thousand independent draws from that distribution happen to look like.</p>
+    <p>This is the whole pedagogical point, and it is worth being stubborn about. Run the rate down to a few per second and watch the first hundred detections. They look like nothing — scattered, plausibly random, no structure a reasonable person would bet on. Somewhere past three hundred the dark bands start to be visible as an absence. Past two thousand the thing is unmistakable, and the red theory curve has been sitting there, unchanged, the entire time.</p>
+    <div class="eq">I(θ) = I₀ · cos²(πd sinθ/λ) · sinc²(πa sinθ/λ)<span>3.1</span></div>
+    <p>The two factors do different jobs. The cosine-squared is the <span class="q">two-slit</span> term: it is the interference proper, and it depends only on the separation <span class="mono">d</span>. It produces evenly spaced maxima at <span class="mono">y = mλL/d</span> and it does not care how wide the slits are. The sinc-squared is the <span class="q">single-slit</span> term, the envelope: it depends only on the width <span class="mono">a</span>, it has its first zero at <span class="mono">y = λL/a</span>, and it decides how many of those maxima you can actually see.<sup class="note" data-n="8">8</sup></p>
+    <p>Push <span class="mono">d</span> up and the fringes crowd together. Push <span class="mono">a</span> up and the envelope narrows until only two or three fringes survive. Make <span class="mono">d</span> an exact whole multiple of <span class="mono">a</span> and something quietly strange happens: certain fringes are missing entirely, because an envelope zero lands exactly on an interference maximum.<sup class="note" data-n="9">9</sup> The <span class="mono">Missing orders</span> readout will tell you which.</p>
+
+    <p class="secnum" style="margin-top:2.6rem">§ III.2 — The which-path detector</p>
+    <h2>Ask which slit, and pay for the answer.</h2>
+    <p>The red toggle puts an ideal detector at each aperture. It does not block anything, it does not slow anything down, it does not touch the particle in any way the classical imagination would recognise as an interaction. It only makes a <em>record</em>: a fact, somewhere in the world, about which hole this one went through.</p>
+    <p class="pull">"Turn it on and the fringes go. Turn it off and they come back. There is no third option, and there is no arrangement in which you get both."</p>
+    <p>With the record present, the screen shows the sum of two single-slit patterns rather than the square of a sum of amplitudes: <span class="mono">P = P₁ + P₂</span>, which is the arithmetic your intuition wanted all along and which is simply wrong when there is no record.<sup class="note" data-n="10">10</sup> The measured visibility drops toward zero, the predicted visibility snaps to zero, and the fringe-spacing readout stays exactly where it was — the geometry has not changed, only what is knowable about it.</p>
+    <p>Read on to <a href="entanglement.html">the correlation bench</a>, where the same lesson is put in a form that can be tested against a number rather than against a photograph, or check any term you are unsure of in <a href="glossary.html">the glossary</a>.</p>
+  </section>
+
+  <aside class="col-marg" aria-label="Marginal notes on the controls">
+    <div class="marg" data-n="1"><span class="n">Control · d</span><b style="font-weight:400;color:var(--parch-2)">Slit separation.</b> How far apart the two holes are, in millionths of a metre. Bigger <code>d</code> means the two paths differ in length more quickly as you move across the screen, so the fringes are <em>closer together</em>. It is the only thing that sets fringe spacing.</div>
+    <div class="marg" data-n="2"><span class="n">Control · a</span><b style="font-weight:400;color:var(--parch-2)">Slit width.</b> How wide each hole is. A narrow hole spreads the beam a lot, giving a wide, gentle envelope and many visible fringes. A wide hole barely spreads at all, so you get a narrow bright band with only two or three fringes in it. The bench holds <code>a</code> below <code>d</code>, since two slits wider than their separation are one slit.</div>
+    <div class="marg" data-n="3"><span class="n">Control · λ</span><b style="font-weight:400;color:var(--parch-2)">Wavelength.</b> The size of one oscillation of the amplitude. Longer wavelength, wider everything — fringes and envelope both. On this bench it is drawn as visible light, from violet at 380 nm to deep red at 750 nm, purely so you have something to look at.</div>
+    <div class="marg" data-n="4"><span class="n">Control · L</span><b style="font-weight:400;color:var(--parch-2)">Screen distance.</b> How far the plate sits behind the mask. The whole pattern is a projection, so doubling <code>L</code> doubles every distance on the screen and changes nothing about the physics.</div>
+    <div class="marg" data-n="5"><span class="n">Control · rate</span><b style="font-weight:400;color:var(--parch-2)">Emission rate.</b> Particles per second. At the far left the gun stops. At one or two per second you can follow individual arrivals; at six hundred you are just filling the histogram. Nothing about the pattern depends on this — that is the point.</div>
+    <div class="marg" data-n="6"><span class="n">Control · record</span><b style="font-weight:400;color:var(--parch-2)">Which-path detector.</b> Turns on a record of which slit was used. The accumulation collapses to two single-slit bands. Their separation is drawn at ×1200 the true geometric offset, so that you can see there are two of them; at true scale they would sit on top of one another, and the lesson would be the same.</div>
+    <div class="marg" data-n="7"><span class="n">Note 7</span>Rejection sampling: propose a uniformly random position on the plate, accept it with probability equal to the normalised intensity there, otherwise throw it away and propose again. The accepted positions are distributed exactly as <code>I(y)</code>, to machine precision.</div>
+    <div class="marg" data-n="8"><span class="n">Note 8</span><code>sinc(x) = sin(x)/x</code>, and <code>sinc(0) = 1</code> by the limit. Its square is the diffraction pattern of one aperture — the thing you would see if you covered either slit.</div>
+    <div class="marg" data-n="9"><span class="n">Note 9</span>Set <code>d = 48 µm</code> and <code>a = 24 µm</code>: the second order vanishes, because <code>d/a = 2</code>. A textbook calls this a missing order. It is the most direct evidence that the two factors in 3.1 are genuinely independent.</div>
+    <div class="marg" data-n="10"><span class="n">Note 10</span>Visibility <code>V</code> and distinguishability <code>D</code> obey <code>V² + D² ≤ 1</code>. This bench uses an ideal detector, so <code>D = 1</code> and <code>V = 0</code>. A leaky detector would give you a partial answer and partial fringes, which is a lecture in itself.</div>
+  </aside>
+</div>
+
+</main>
+
+<footer class="page">
+  <div class="footgrid">
+    <div><b>The Institute</b>14 Fenner Row, second floor<br>Lecture theatre B, through the courtyard<br>Doors 17:40, we start at 18:00 sharp</div>
+    <div><b>Machinery</b><a href="index.html">Front matter</a><br><a href="entanglement.html">Correlation bench</a><br><a href="glossary.html">Glossary of terms</a></div>
+    <div><b>This bench</b>Sampling: rejection against exact I(θ)<br>Screen: 200 mm, 300 bins of 0.667 mm<br>No data is stored between visits.</div>
+    <div><b>Colophon</b>Set in Spectral and IBM Plex Mono.<br>All figures computed in the browser.<br>A fictional institute; no real body is meant.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- nav ---------------- */
+var nav=document.getElementById('mainnav'),tog=document.getElementById('navToggle');
+function syncNav(){ if(window.innerWidth<=820){ nav.hidden=tog.getAttribute('aria-expanded')!=='true'; } else nav.hidden=false; }
+tog.addEventListener('click',function(){ tog.setAttribute('aria-expanded',String(tog.getAttribute('aria-expanded')!=='true')); syncNav(); });
+window.addEventListener('resize',syncNav); syncNav();
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- marginalia linking ---------------- */
+var margs={};
+Array.prototype.forEach.call(document.querySelectorAll('.marg'),function(m){ margs[m.dataset.n]=m; });
+function lightOn(k,host){ var m=margs[k]; if(m) m.classList.add('on'); if(host) host.classList.add('lit'); }
+function lightOff(k,host){ var m=margs[k]; if(m) m.classList.remove('on'); if(host) host.classList.remove('lit'); }
+Array.prototype.forEach.call(document.querySelectorAll('sup.note'),function(s){
+  s.setAttribute('tabindex','0'); s.setAttribute('role','button');
+  s.setAttribute('aria-label','Marginal note '+s.dataset.n);
+  function on(){ lightOn(s.dataset.n); s.classList.add('on'); }
+  function off(){ lightOff(s.dataset.n); s.classList.remove('on'); }
+  s.addEventListener('mouseenter',on); s.addEventListener('mouseleave',off);
+  s.addEventListener('focus',on); s.addEventListener('blur',off);
+  s.addEventListener('click',function(){ var m=margs[s.dataset.n]; if(m) m.scrollIntoView({behavior:'smooth',block:'center'}); });
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-n].ctl,[data-n].btnrow'),function(host){
+  var k=host.dataset.n;
+  host.addEventListener('mouseenter',function(){ lightOn(k,host); });
+  host.addEventListener('mouseleave',function(){ lightOff(k,host); });
+  host.addEventListener('focusin',function(){ lightOn(k,host); });
+  host.addEventListener('focusout',function(){ lightOff(k,host); });
+});
+Object.keys(margs).forEach(function(k){
+  var m=margs[k];
+  m.addEventListener('mouseenter',function(){ m.classList.add('on'); });
+  m.addEventListener('mouseleave',function(){ m.classList.remove('on'); });
+});
+
+/* ================= the bench ================= */
+var YMAX=100;            /* screen half-width, mm */
+var NB=300;              /* histogram bins */
+var BINW=2*YMAX/NB;      /* 0.667 mm */
+var GEO=1200;            /* which-path band separation, exaggerated for legibility */
+
+var S={lam:550,d:60,a:24,L:1.5,rate:40,running:true,which:false,theory:true};
+var bins=new Float64Array(NB);
+var count=0;
+var flight=[];
+var emitAcc=0;
+
+/* ---- physics ---- */
+function sinTheta(ymm){ var y=ymm/1000; return y/Math.sqrt(y*y+S.L*S.L); }
+function sinc2(x){ if(Math.abs(x)<1e-9) return 1; var s=Math.sin(x)/x; return s*s; }
+function singleSlit(ymm){
+  var st=sinTheta(ymm);
+  return sinc2(Math.PI*(S.a*1e-6)*st/(S.lam*1e-9));
+}
+/* normalised so the maximum of the no-record pattern is exactly 1 */
+function intensity(ymm){
+  if(S.which){
+    var off=GEO*(S.d*1e-6)/2*1000;    /* mm, exaggerated image separation */
+    return 0.5*(singleSlit(ymm-off)+singleSlit(ymm+off));
+  }
+  var st=sinTheta(ymm);
+  var c=Math.cos(Math.PI*(S.d*1e-6)*st/(S.lam*1e-9));
+  return c*c*singleSlit(ymm);
+}
+function sampleY(){
+  for(var i=0;i<400;i++){
+    var y=(Math.random()*2-1)*YMAX;
+    if(Math.random()<intensity(y)) return y;
+  }
+  return (Math.random()*2-1)*YMAX*0.02;
+}
+function binOf(y){ var b=Math.floor((y+YMAX)/BINW); return b<0?0:(b>=NB?NB-1:b); }
+
+/* ---- speckle buffer (fixed pixel size, blitted and scaled) ---- */
+var SPW=64,SPH=1024;
+var spk=document.createElement('canvas'); spk.width=SPW; spk.height=SPH;
+var sctx=spk.getContext('2d');
+function speckle(y){
+  var py=(1-(y+YMAX)/(2*YMAX))*SPH;
+  var px=Math.random()*SPW;
+  sctx.fillStyle='rgba(120,214,230,0.5)';
+  sctx.fillRect(px,py,1.4,1.4);
+}
+function clearSpeckle(){ sctx.clearRect(0,0,SPW,SPH); }
+
+/* ---- deposit ---- */
+function deposit(y){ bins[binOf(y)]+=1; count++; speckle(y); dirtyReadouts=true; }
+function emit(animate){
+  var y=sampleY();
+  if(animate && !reduced && flight.length<150){
+    flight.push({t:0,y:y,slit:Math.random()<0.5?-1:1,sp:0.010+Math.random()*0.006});
+  } else deposit(y);
+}
+function burst(n){
+  for(var i=0;i<n;i++) emit(false);
+  log('burst','fired <b>'+n.toLocaleString('en-GB')+'</b> particles straight at the plate');
+}
+
+/* ---- readouts ---- */
+var dirtyReadouts=true;
+function fringeSpacing(){ return S.lam*1e-9*S.L/(S.d*1e-6)*1000; }   /* mm */
+function envelopeZero(){ return S.lam*1e-9*S.L/(S.a*1e-6)*1000; }    /* mm */
+function visibleFringes(){
+  if(S.which) return 0;
+  var dy=fringeSpacing(), n=0, m;
+  for(m=-2000;m<=2000;m++){
+    var y=m*dy;
+    if(Math.abs(y)>YMAX) continue;
+    if(singleSlit(y)>0.03) n++;
+  }
+  return n;
+}
+function missingOrders(){
+  var r=S.d/S.a, out=[], k;
+  for(k=1;k<=6;k++){
+    var m=k*r;
+    if(Math.abs(m-Math.round(m))<0.02 && Math.round(m)>0) out.push('m = ±'+Math.round(m));
+  }
+  return out.length?out.slice(0,3).join(', '):'none';
+}
+/* Fringe visibility measured the way an experimenter would: the depth of the
+   modulation at the predicted fringe frequency, Hann-windowed over the central
+   region and debiased for shot noise. Returns {v:…} or {why:…}.              */
+function measuredVisibility(){
+  if(count<400) return {why:'n < 400'};
+  var dy=fringeSpacing(), env=envelopeZero();
+  if(dy<3*BINW) return {why:'fringes < bin'};
+  var half=Math.min(YMAX,Math.max(1.5*dy,0.6*env));
+  if(half<1.2*dy) return {why:'fringes off screen'};
+  var lo=binOf(-half), hi=binOf(half), span=hi-lo;
+  if(span<16) return {why:'window too narrow'};
+  var W=0,C=0,Sn=0,P0=0,i;
+  for(i=lo;i<=hi;i++){
+    var y=-YMAX+(i+0.5)*BINW;
+    var w=0.5-0.5*Math.cos(2*Math.PI*(i-lo)/span);   /* Hann, kills edge leakage */
+    var ph=2*Math.PI*y/dy;
+    var b=bins[i];
+    W+=w*b; C+=w*b*Math.cos(ph); Sn+=w*b*Math.sin(ph); P0+=w*w*b*0.5;
+  }
+  if(W<200) return {why:'region empty'};
+  var P=C*C+Sn*Sn-P0;                                 /* subtract the shot-noise floor */
+  if(P<0) P=0;
+  var v=2*Math.sqrt(P)/W;
+  return {v:v>1?1:v};
+}
+function fmt(x,n){ return x.toFixed(n); }
+function setRO(id,txt,flash){
+  var el=document.getElementById(id);
+  if(el.textContent===txt) return;
+  el.textContent=txt;
+  if(flash){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+function paintReadouts(){
+  setRO('rDy',fmt(fringeSpacing(),2)+' mm');
+  setRO('rEnv',fmt(envelopeZero(),1)+' mm');
+  setRO('rN',S.which?'0 (record present)':String(visibleFringes()));
+  setRO('rMiss',missingOrders());
+  setRO('rCount',count.toLocaleString('en-GB'));
+  var v=measuredVisibility();
+  setRO('rVis',v.why?('—  ('+v.why+')'):fmt(v.v,3));
+  setRO('rVisP',S.which?'0.00':'1.00');
+  document.getElementById('cntPill').textContent='n = '+count.toLocaleString('en-GB');
+  dirtyReadouts=false;
+}
+
+/* ---- log ---- */
+var logEl=document.getElementById('log');
+function stamp(){
+  var d=new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function log(kind,html){
+  var li=document.createElement('li');
+  li.innerHTML='<span class="t">'+stamp()+'</span><span>'+html+'</span>';
+  logEl.insertBefore(li,logEl.firstChild);
+  while(logEl.children.length>40) logEl.removeChild(logEl.lastChild);
+}
+
+/* ---- drawing: bench ---- */
+var bc=document.getElementById('bench'), bx=bc.getContext('2d');
+var BW=1200,BH=420;
+function resizeBench(){
+  var r=bc.getBoundingClientRect();
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  BW=Math.max(320,Math.round(r.width));
+  BH=Math.round(Math.min(460,Math.max(260,r.width*0.36)));
+  bc.width=BW*dpr; bc.height=BH*dpr; bc.style.height=BH+'px';
+  bx.setTransform(dpr,0,0,dpr,0,0);
+}
+function lamColour(l,alpha){
+  /* crude but pleasant visible-spectrum ramp */
+  var r,g,b;
+  if(l<440){ r=(440-l)/60; g=0; b=1; }
+  else if(l<490){ r=0; g=(l-440)/50; b=1; }
+  else if(l<510){ r=0; g=1; b=(510-l)/20; }
+  else if(l<580){ r=(l-510)/70; g=1; b=0; }
+  else if(l<645){ r=1; g=(645-l)/65; b=0; }
+  else { r=1; g=0; b=0; }
+  var f=l>700?0.35+0.65*(750-l)/50:(l<420?0.35+0.65*(l-380)/40:1);
+  return 'rgba('+Math.round(255*r*f)+','+Math.round(255*g*f)+','+Math.round(255*b*f)+','+alpha+')';
+}
+function drawBench(){
+  bx.clearRect(0,0,BW,BH);
+  var padL=Math.min(72,BW*0.06), padR=Math.min(96,BW*0.09);
+  var srcX=padL, maskX=BW*0.46, scrX=BW-padR;
+  var midY=BH/2;
+  var beam=lamColour(S.lam,0.9);
+
+  /* centre axis */
+  bx.strokeStyle='rgba(44,58,88,.9)'; bx.setLineDash([3,6]); bx.lineWidth=1;
+  bx.beginPath(); bx.moveTo(srcX,midY+.5); bx.lineTo(scrX,midY+.5); bx.stroke(); bx.setLineDash([]);
+
+  /* source */
+  bx.strokeStyle='#2c3a58'; bx.lineWidth=1;
+  bx.beginPath(); bx.moveTo(srcX-16,midY-26); bx.lineTo(srcX-16,midY+26); bx.stroke();
+  bx.beginPath(); bx.arc(srcX-16,midY,10,-Math.PI/2,Math.PI/2); bx.closePath();
+  bx.fillStyle='rgba(95,198,216,.16)'; bx.fill(); bx.strokeStyle=beam; bx.stroke();
+  bx.fillStyle='#8e8b7e'; bx.font='10px "IBM Plex Mono",monospace'; bx.textAlign='left';
+  bx.fillText('SOURCE',srcX-30,midY+44);
+  bx.fillText('λ '+S.lam+' nm',srcX-30,midY+57);
+
+  /* illumination cone */
+  var grd=bx.createLinearGradient(srcX,0,maskX,0);
+  grd.addColorStop(0,lamColour(S.lam,0.10)); grd.addColorStop(1,lamColour(S.lam,0.02));
+  bx.beginPath(); bx.moveTo(srcX-6,midY); bx.lineTo(maskX,midY-70); bx.lineTo(maskX,midY+70); bx.closePath();
+  bx.fillStyle=grd; bx.fill();
+
+  /* mask with two slits — visual separation scaled, not to scale */
+  var sep=Math.max(10,Math.min(BH*0.30,S.d*0.42));
+  var slitH=Math.max(4,Math.min(30,S.a*0.55));
+  var topY=midY-sep/2, botY=midY+sep/2;
+  bx.strokeStyle='#c8c2b0'; bx.lineWidth=2;
+  bx.beginPath();
+  bx.moveTo(maskX,midY-BH*0.42); bx.lineTo(maskX,topY-slitH/2);
+  bx.moveTo(maskX,topY+slitH/2); bx.lineTo(maskX,botY-slitH/2);
+  bx.moveTo(maskX,botY+slitH/2); bx.lineTo(maskX,midY+BH*0.42);
+  bx.stroke();
+  /* dimension marks */
+  bx.strokeStyle='rgba(201,162,39,.55)'; bx.lineWidth=1; bx.setLineDash([2,3]);
+  bx.beginPath(); bx.moveTo(maskX-26,topY); bx.lineTo(maskX-4,topY);
+  bx.moveTo(maskX-26,botY); bx.lineTo(maskX-4,botY);
+  bx.moveTo(maskX-20,topY); bx.lineTo(maskX-20,botY); bx.stroke(); bx.setLineDash([]);
+  bx.fillStyle='#c9a227'; bx.textAlign='right';
+  bx.fillText('d '+S.d+' µm',maskX-30,midY+3);
+  bx.textAlign='left';
+  bx.fillStyle='#8e8b7e';
+  bx.fillText('a '+S.a+' µm',maskX+8,midY-BH*0.42+14);
+
+  /* which-path rings */
+  if(S.which){
+    var pulse=0.55+0.45*Math.abs(Math.sin(Date.now()/520));
+    bx.strokeStyle='rgba(209,82,63,'+pulse.toFixed(2)+')'; bx.lineWidth=1.2;
+    [topY,botY].forEach(function(yy){
+      bx.beginPath(); bx.arc(maskX,yy,13,0,Math.PI*2); bx.stroke();
+      bx.beginPath(); bx.arc(maskX,yy,20,0,Math.PI*2); bx.globalAlpha=.4; bx.stroke(); bx.globalAlpha=1;
+    });
+    bx.fillStyle='#d1523f'; bx.textAlign='center';
+    bx.fillText('WHICH-PATH RECORD ON',maskX,midY-BH*0.42-2 < 12 ? 12 : midY-BH*0.42-4);
+    bx.textAlign='left';
+  }
+
+  /* screen frame */
+  bx.strokeStyle='#2c3a58'; bx.lineWidth=1;
+  bx.beginPath(); bx.moveTo(scrX,BH*0.06); bx.lineTo(scrX,BH*0.94);
+  bx.moveTo(scrX+30,BH*0.06); bx.lineTo(scrX+30,BH*0.94); bx.stroke();
+  /* speckle blit */
+  bx.save();
+  bx.globalCompositeOperation='lighter';
+  bx.drawImage(spk,scrX+1,BH*0.06,29,BH*0.88);
+  bx.restore();
+  /* live profile to the left of the screen, hairline */
+  var mx=1;
+  for(var i=0;i<NB;i++) if(bins[i]>mx) mx=bins[i];
+  bx.strokeStyle='rgba(95,198,216,.55)'; bx.lineWidth=1;
+  bx.beginPath();
+  for(var k=0;k<NB;k++){
+    var yy=BH*0.06+(1-(k+0.5)/NB)*BH*0.88;
+    var xx=scrX-4-(bins[k]/mx)*Math.min(120,BW*0.13);
+    if(k===0) bx.moveTo(xx,yy); else bx.lineTo(xx,yy);
+  }
+  bx.stroke();
+  bx.fillStyle='#8e8b7e'; bx.textAlign='right';
+  bx.fillText('SCREEN  L = '+S.L.toFixed(2)+' m',scrX-6,BH*0.06-4>10?BH*0.06-4:10);
+  bx.textAlign='left';
+  bx.fillText('+100 mm',scrX+34,BH*0.06+9);
+  bx.fillText('−100 mm',scrX+34,BH*0.94-1);
+  bx.fillText('0',scrX+34,midY+3);
+
+  /* particles in flight */
+  for(var f=0;f<flight.length;f++){
+    var p=flight[f], t=p.t, px,py;
+    var slitY=p.slit<0?topY:botY;
+    var landY=midY-(p.y/YMAX)*(BH*0.44);
+    if(t<0.5){
+      var u=t/0.5;
+      px=srcX-6+(maskX-srcX+6)*u;
+      py=midY+(slitY-midY)*u;
+    } else {
+      var u2=(t-0.5)/0.5;
+      px=maskX+(scrX-maskX)*u2;
+      py=slitY+(landY-slitY)*u2;
+    }
+    var a=t<0.5?0.5:0.9;
+    bx.fillStyle=S.which?'rgba(209,82,63,'+a+')':'rgba(160,230,242,'+a+')';
+    bx.beginPath(); bx.arc(px,py,1.9,0,Math.PI*2); bx.fill();
+    bx.strokeStyle=S.which?'rgba(209,82,63,.18)':'rgba(95,198,216,.18)'; bx.lineWidth=1;
+    bx.beginPath(); bx.moveTo(px-9,py); bx.lineTo(px,py); bx.stroke();
+  }
+}
+
+/* ---- drawing: histogram ---- */
+var hc=document.getElementById('hist'), hx=hc.getContext('2d');
+var HW=1200,HH=360, hover=null;
+function resizeHist(){
+  var r=hc.getBoundingClientRect();
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  HW=Math.max(320,Math.round(r.width));
+  HH=Math.round(Math.min(380,Math.max(220,r.width*0.29)));
+  hc.width=HW*dpr; hc.height=HH*dpr; hc.style.height=HH+'px';
+  hx.setTransform(dpr,0,0,dpr,0,0);
+}
+function drawHist(){
+  hx.clearRect(0,0,HW,HH);
+  var padB=30, padT=14, padX=6;
+  var W=HW-padX*2, base=HH-padB;
+  /* theory, normalised over the bins */
+  var th=new Float64Array(NB), sum=0,i;
+  for(i=0;i<NB;i++){ th[i]=intensity(-YMAX+(i+0.5)*BINW); sum+=th[i]; }
+  var expMax=0, obsMax=0;
+  for(i=0;i<NB;i++){
+    var e=sum>0?count*th[i]/sum:0;
+    if(e>expMax) expMax=e;
+    if(bins[i]>obsMax) obsMax=bins[i];
+  }
+  var top=Math.max(expMax,obsMax,6)*1.14;
+  var H=base-padT;
+
+  /* grid */
+  hx.strokeStyle='rgba(44,58,88,.55)'; hx.lineWidth=1;
+  for(var g=1;g<=4;g++){
+    var gy=base-H*g/4;
+    hx.beginPath(); hx.moveTo(padX,gy+.5); hx.lineTo(HW-padX,gy+.5); hx.stroke();
+  }
+  hx.strokeStyle='#2c3a58';
+  hx.beginPath(); hx.moveTo(padX,base+.5); hx.lineTo(HW-padX,base+.5); hx.stroke();
+  hx.font='10px "IBM Plex Mono",monospace'; hx.fillStyle='#5c6480'; hx.textAlign='right';
+  hx.fillText(Math.round(top),HW-padX-2,padT+9);
+
+  /* x ticks in mm */
+  hx.textAlign='center'; hx.fillStyle='#8e8b7e';
+  for(var t=-100;t<=100;t+=20){
+    var tx=padX+((t+YMAX)/(2*YMAX))*W;
+    hx.strokeStyle='#2c3a58';
+    hx.beginPath(); hx.moveTo(tx+.5,base); hx.lineTo(tx+.5,base+5); hx.stroke();
+    hx.fillText(t===0?'0':(t>0?'+'+t:String(t)),tx,base+18);
+  }
+  hx.textAlign='left';
+  hx.fillText('SCREEN POSITION y / mm',padX,base+18+12>HH?HH-2:base+30);
+
+  /* bars */
+  var bw=W/NB;
+  hx.fillStyle='rgba(95,198,216,.30)';
+  for(i=0;i<NB;i++){
+    if(bins[i]<=0) continue;
+    var h=bins[i]/top*H;
+    hx.fillRect(padX+i*bw,base-h,Math.max(bw-0.4,0.6),h);
+  }
+  /* observed silhouette */
+  hx.strokeStyle='rgba(120,214,230,.85)'; hx.lineWidth=1;
+  hx.beginPath();
+  for(i=0;i<NB;i++){
+    var xx=padX+(i+0.5)*bw, yy=base-bins[i]/top*H;
+    if(i===0) hx.moveTo(xx,yy); else hx.lineTo(xx,yy);
+  }
+  hx.stroke();
+
+  /* single-slit envelope, dashed */
+  if(S.theory){
+    hx.strokeStyle='rgba(44,58,88,1)'; hx.setLineDash([3,4]); hx.lineWidth=1;
+    hx.beginPath();
+    for(var e2=0;e2<=W;e2+=2){
+      var ymm=-YMAX+(e2/W)*2*YMAX;
+      /* the envelope carries the same normalisation as the theory curve */
+      var env=(S.which?intensity(ymm):singleSlit(ymm));
+      var scaled=(sum>0? count*env/sum : 0);
+      var yy2=base-Math.min(scaled,top)/top*H;
+      if(e2===0) hx.moveTo(padX+e2,yy2); else hx.lineTo(padX+e2,yy2);
+    }
+    hx.stroke(); hx.setLineDash([]);
+
+    /* predicted maxima */
+    if(!S.which){
+      var dy=fringeSpacing();
+      hx.strokeStyle='rgba(201,162,39,.35)'; hx.setLineDash([1,4]);
+      for(var m=-40;m<=40;m++){
+        var ym=m*dy;
+        if(Math.abs(ym)>YMAX) continue;
+        if(singleSlit(ym)<0.03) continue;
+        var mxp=padX+((ym+YMAX)/(2*YMAX))*W;
+        hx.beginPath(); hx.moveTo(mxp+.5,padT); hx.lineTo(mxp+.5,base); hx.stroke();
+      }
+      hx.setLineDash([]);
+    }
+
+    /* theory curve */
+    hx.strokeStyle='#d1523f'; hx.lineWidth=1.2;
+    hx.beginPath();
+    for(var c2=0;c2<=W;c2+=1.5){
+      var ym2=-YMAX+(c2/W)*2*YMAX;
+      var ex=sum>0?count*intensity(ym2)/sum:0;
+      var yy3=base-Math.min(ex,top*1.4)/top*H;
+      if(c2===0) hx.moveTo(padX+c2,yy3); else hx.lineTo(padX+c2,yy3);
+    }
+    hx.stroke();
+  }
+
+  /* hover crosshair */
+  if(hover!==null){
+    var hxp=padX+((hover+YMAX)/(2*YMAX))*W;
+    hx.strokeStyle='rgba(233,226,208,.45)'; hx.lineWidth=1;
+    hx.beginPath(); hx.moveTo(hxp+.5,padT-6); hx.lineTo(hxp+.5,base); hx.stroke();
+  }
+  document.getElementById('histReadout').textContent='bins '+NB+' · '+BINW.toFixed(3)+' mm · peak '+Math.round(obsMax);
+}
+hc.addEventListener('pointermove',function(e){
+  var r=hc.getBoundingClientRect();
+  var frac=(e.clientX-r.left-6)/(r.width-12);
+  frac=Math.max(0,Math.min(1,frac));
+  hover=-YMAX+frac*2*YMAX;
+  var b=binOf(hover);
+  document.getElementById('rCur').textContent=hover.toFixed(1)+' mm · '+bins[b]+' hits · I '+intensity(hover).toFixed(3);
+});
+hc.addEventListener('pointerleave',function(){ hover=null; document.getElementById('rCur').textContent='—'; });
+
+/* ---- controls ---- */
+function unit(id,v){ document.getElementById(id).textContent=v; }
+function pushLog(name,val){ log('set','<em>'+name+'</em> → <b>'+val+'</b>'); }
+var logTimer=null, pending={};
+function lazyLog(name,val){
+  pending[name]=val;
+  clearTimeout(logTimer);
+  logTimer=setTimeout(function(){
+    Object.keys(pending).forEach(function(k){ pushLog(k,pending[k]); });
+    pending={};
+  },480);
+}
+function bindRange(id,outId,apply){
+  var el=document.getElementById(id);
+  el.addEventListener('input',function(){ apply(+el.value); dirtyReadouts=true; });
+}
+/* two slits cannot be wider than they are apart, so a is held below d */
+function clampA(announce){
+  var maxA=Math.max(2,S.d-2), el=document.getElementById('cA');
+  el.max=String(maxA);
+  if(S.a>maxA){
+    S.a=maxA; el.value=String(maxA); unit('oA',maxA+' µm');
+    if(announce) lazyLog('slit width a','held at '+maxA+' µm — a must stay under d');
+  }
+}
+bindRange('cD','oD',function(v){ S.d=v; unit('oD',v+' µm'); clampA(true); lazyLog('slit separation d',v+' µm'); });
+bindRange('cA','oA',function(v){ S.a=v; clampA(false); unit('oA',S.a+' µm'); lazyLog('slit width a',S.a+' µm'); });
+bindRange('cL','oL',function(v){ S.lam=v; unit('oL',v+' nm'); lazyLog('wavelength λ',v+' nm'); });
+bindRange('cS','oS',function(v){ S.L=v/100; unit('oS',(v/100).toFixed(2)+' m'); lazyLog('screen distance L',(v/100).toFixed(2)+' m'); });
+bindRange('cR','oR',function(v){ S.rate=v; unit('oR',v+' /s'); lazyLog('emission rate',v+' /s'); });
+
+var bPause=document.getElementById('bPause');
+function setRunning(r){
+  S.running=r;
+  bPause.textContent=r?'Pause':'Resume';
+  bPause.setAttribute('aria-pressed',String(!r));
+  var p=document.getElementById('statePill');
+  p.textContent=r?'Emitting':'Halted';
+  p.className='pill '+(r?'live':'halt');
+  log('run',r?'gun <b>running</b>':'gun <em>halted</em>');
+}
+bPause.addEventListener('click',function(){ setRunning(!S.running); });
+document.getElementById('bStep').addEventListener('click',function(){ emit(true); log('step','stepped <b>one</b> particle'); });
+document.getElementById('bBurst').addEventListener('click',function(){ burst(500); });
+document.getElementById('bBurstK').addEventListener('click',function(){ burst(5000); });
+document.getElementById('bReset').addEventListener('click',function(){ resetScreen(); });
+function resetScreen(){
+  bins=new Float64Array(NB); count=0; flight.length=0; clearSpeckle(); dirtyReadouts=true;
+  log('reset','plate wiped — <em>n back to zero</em>');
+}
+var bWhich=document.getElementById('bWhich');
+function setWhich(w){
+  S.which=w;
+  bWhich.setAttribute('aria-pressed',String(w));
+  bWhich.textContent=w?'Which-path: ON':'Which-path detector';
+  var wp=document.getElementById('wpPill');
+  wp.textContent='Which-path: '+(w?'on':'off');
+  wp.className='pill '+(w?'wp':'');
+  bins=new Float64Array(NB); count=0; flight.length=0; clearSpeckle();
+  dirtyReadouts=true;
+  log('which',w?'which-path record <em>engaged</em> — plate wiped, fringes will not return'
+              :'record <b>erased</b> — plate wiped, fringes will return');
+}
+bWhich.addEventListener('click',function(){ setWhich(!S.which); });
+var bTheory=document.getElementById('bTheory');
+bTheory.addEventListener('click',function(){
+  S.theory=!S.theory; bTheory.setAttribute('aria-pressed',String(S.theory));
+  bTheory.textContent=S.theory?'Theory curve':'Theory: hidden';
+  log('view',S.theory?'theory overlay <b>shown</b>':'theory overlay <em>hidden</em>');
+});
+
+document.addEventListener('keydown',function(e){
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  var k=e.key.toLowerCase();
+  if(k===' '||e.code==='Space'){ e.preventDefault(); setRunning(!S.running); }
+  else if(k==='s'){ emit(true); log('step','stepped <b>one</b> particle'); }
+  else if(k==='b'){ burst(500); }
+  else if(k==='w'){ setWhich(!S.which); }
+  else if(k==='r'){ resetScreen(); }
+});
+
+/* ---- loop ---- */
+var raf=null, last=0, visible=true, roTick=0;
+function frame(ts){
+  raf=null;
+  if(!visible) return;
+  var dt=last?Math.min(0.1,(ts-last)/1000):0.016;
+  last=ts;
+  if(S.running && S.rate>0){
+    emitAcc+=S.rate*dt;
+    var n=Math.floor(emitAcc);
+    if(n>400) n=400;
+    emitAcc-=n;
+    for(var i=0;i<n;i++) emit(true);
+  }
+  for(var f=flight.length-1;f>=0;f--){
+    flight[f].t+=flight[f].sp*(60*dt);
+    if(flight[f].t>=1){ deposit(flight[f].y); flight.splice(f,1); }
+  }
+  drawBench();
+  drawHist();
+  roTick++;
+  if(dirtyReadouts && roTick%6===0) paintReadouts();
+  raf=requestAnimationFrame(frame);
+}
+function start(){ if(!raf){ last=0; raf=requestAnimationFrame(frame); } }
+function stop(){ if(raf){ cancelAnimationFrame(raf); raf=null; } }
+
+window.addEventListener('resize',function(){ resizeBench(); resizeHist(); drawBench(); drawHist(); });
+document.addEventListener('visibilitychange',function(){
+  visible=!document.hidden;
+  if(visible) start(); else stop();
+});
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(es){
+    visible=es[0].isIntersecting && !document.hidden;
+    if(visible) start(); else stop();
+  },{threshold:0.01}).observe(document.querySelector('.bench'));
+}
+resizeBench(); resizeHist(); clampA(false);
+log('boot','bench initialised — <b>d 60 µm · a 24 µm · λ 550 nm · L 1.50 m</b>');
+if(reduced){ S.rate=0; document.getElementById('cR').value=0; unit('oR','0 /s'); burst(4000); }
+paintReadouts(); drawBench(); drawHist();
+start();
+})();
+</script>
+</body>
+</html>

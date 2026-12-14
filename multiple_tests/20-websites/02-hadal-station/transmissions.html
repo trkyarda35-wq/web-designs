@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmissions — Hadal Station Aurelia</title>
+<meta name="description" content="Field journal from 6,400 metres: research log entries, hydrophone spectrograms and marginalia from the crew of Aurelia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss-0:#03080e; --abyss-1:#06121c; --abyss-2:#0a1f2c;
+  --ink:#dbe8ef; --ink-dim:#8ba0ac; --ink-faint:#57707e;
+  --cyan:#4ff0d0; --violet:#8b6cff; --amber:#ffb95e;
+  --hair:rgba(180,220,232,.15); --hair-soft:rgba(180,220,232,.07);
+  --sans:'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace;
+  --gut:clamp(18px,4vw,64px);
+}
+*{box-sizing:border-box}
+body{margin:0; background:#03090f; color:var(--ink); font-family:var(--sans); font-weight:300;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  background-image:radial-gradient(65% 40% at 78% 4%, rgba(139,108,255,.10), transparent 62%),
+    radial-gradient(50% 40% at 8% 40%, rgba(79,240,208,.06), transparent 68%);
+  background-attachment:fixed;}
+::selection{background:rgba(255,185,94,.28); color:#fff3e0}
+::-webkit-scrollbar{width:9px; height:9px}
+::-webkit-scrollbar-track{background:#03090f}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1d4b52,#2a2f6b); border-radius:9px}
+a{color:inherit; text-decoration:none}
+:focus-visible{outline:1px solid var(--cyan); outline-offset:3px}
+h1,h2,h3{font-weight:400; margin:0; letter-spacing:-.02em}
+p{margin:0}
+button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
+.tag{font-family:var(--mono); font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-faint)}
+
+#snow{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.38}
+.vignette{position:fixed; inset:0; z-index:2; pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 45%, transparent 40%, rgba(0,0,0,.55) 100%)}
+.grain{position:fixed; inset:-50%; z-index:2; pointer-events:none; opacity:.032; mix-blend-mode:screen}
+
+/* NAV */
+.nav{position:fixed; top:0; left:0; right:0; z-index:60; display:flex; align-items:center;
+  gap:clamp(10px,2vw,28px); padding:14px var(--gut); border-bottom:1px solid var(--hair-soft);
+  background:linear-gradient(180deg,rgba(3,8,14,.94),rgba(3,8,14,.4) 70%,transparent); backdrop-filter:blur(7px)}
+.brand{display:flex; align-items:center; gap:10px; margin-right:auto}
+.brand svg{filter:drop-shadow(0 0 6px rgba(79,240,208,.7))}
+.brand b{font-weight:500; font-size:13px; letter-spacing:.22em; text-transform:uppercase}
+.brand span span{display:block; font-family:var(--mono); font-size:9px; letter-spacing:.24em; color:var(--ink-faint)}
+.nav a.n{font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-dim); padding:6px 2px; position:relative; transition:color .3s}
+.nav a.n::after{content:''; position:absolute; left:0; right:100%; bottom:0; height:1px;
+  background:var(--cyan); box-shadow:0 0 8px var(--cyan); transition:right .35s cubic-bezier(.2,.8,.2,1)}
+.nav a.n:hover{color:var(--ink)} .nav a.n:hover::after{right:0}
+.nav a.n[aria-current="page"]{color:var(--cyan)} .nav a.n[aria-current="page"]::after{right:0}
+@media(max-width:820px){.nav{flex-wrap:wrap; padding:10px 16px; gap:8px 14px} .nav a.n{font-size:9.5px; letter-spacing:.14em}}
+
+main{position:relative; z-index:5}
+
+/* ---- MASTHEAD ---- */
+.thead{padding:clamp(108px,16vh,172px) var(--gut) clamp(30px,5vh,60px); max-width:1560px; margin:0 auto;
+  border-bottom:1px solid var(--hair)}
+.thead .tline{display:flex; gap:16px; flex-wrap:wrap; align-items:baseline; margin-bottom:22px}
+.thead h1{font-size:clamp(42px,9.6vw,142px); line-height:.84; letter-spacing:-.055em; text-transform:uppercase; font-weight:300}
+.thead h1 span{color:transparent; -webkit-text-stroke:1px rgba(255,185,94,.5)}
+.thead .strap{display:grid; grid-template-columns:1.2fr 1fr; gap:clamp(20px,4vw,60px); margin-top:34px; align-items:end}
+.thead .strap p{font-size:clamp(13.5px,1.5vw,16px); line-height:1.85; color:var(--ink-dim); max-width:58ch}
+.thead .strap .rt{font-family:var(--mono); font-size:10.5px; line-height:2.2; letter-spacing:.14em;
+  color:var(--ink-faint); text-transform:uppercase; text-align:right}
+@media(max-width:860px){.thead .strap{grid-template-columns:1fr} .thead .strap .rt{text-align:left}}
+
+/* ---- LAYOUT: rail / column / marginalia ---- */
+.wrap{max-width:1560px; margin:0 auto; padding:0 var(--gut) 60px;
+  display:grid; grid-template-columns:180px minmax(0,1fr) 260px; gap:clamp(20px,3.4vw,60px)}
+@media(max-width:1240px){.wrap{grid-template-columns:150px minmax(0,1fr)} .marg-col{display:none}}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+
+.rail{position:sticky; top:96px; align-self:start; height:max-content; padding-top:44px}
+@media(max-width:860px){.rail{position:static; padding-top:34px; display:flex; gap:14px; flex-wrap:wrap; overflow-x:auto}}
+.rail h4{font-family:var(--mono); font-size:9px; letter-spacing:.26em; text-transform:uppercase;
+  color:var(--ink-faint); margin:0 0 16px; font-weight:400}
+.rail a{display:block; padding:9px 0 9px 14px; border-left:1px solid var(--hair-soft);
+  font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--ink-faint);
+  transition:color .35s, border-color .35s}
+.rail a b{display:block; font-weight:400; color:var(--ink-dim); font-size:10.5px; margin-top:4px; letter-spacing:.06em}
+.rail a:hover{color:var(--ink-dim); border-color:rgba(79,240,208,.4)}
+.rail a.on{color:var(--cyan); border-color:var(--cyan); box-shadow:-1px 0 12px rgba(79,240,208,.35)}
+.rail a.on b{color:var(--ink)}
+
+/* ---- ENTRIES ---- */
+.col{padding-top:44px}
+.entry{padding:0 0 clamp(56px,9vh,104px); position:relative}
+.dateline{display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; padding-bottom:14px;
+  border-bottom:1px solid var(--hair-soft); margin-bottom:26px}
+.dateline .d{font-family:var(--mono); font-size:11px; letter-spacing:.22em; color:var(--amber); text-transform:uppercase}
+.dateline .loc{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--ink-faint); text-transform:uppercase}
+.dateline .by{margin-left:auto; font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--ink-faint)}
+.entry h2{font-size:clamp(24px,3.6vw,44px); line-height:1.06; letter-spacing:-.035em; margin-bottom:22px; max-width:22ch}
+.entry p{font-size:clamp(14.5px,1.45vw,16.5px); line-height:1.92; color:#b9cbd4; max-width:66ch}
+.entry p + p{margin-top:19px}
+.entry p.lead::first-letter{float:left; font-size:3.4em; line-height:.82; padding:6px 12px 0 0;
+  color:var(--cyan); font-weight:300; text-shadow:0 0 26px rgba(79,240,208,.4)}
+.entry .quote{margin:34px 0; padding-left:24px; border-left:1px solid var(--cyan);
+  font-size:clamp(18px,2.3vw,27px); line-height:1.46; letter-spacing:-.02em; color:var(--ink); max-width:26ch}
+.entry .quote cite{display:block; margin-top:14px; font-family:var(--mono); font-size:10px;
+  letter-spacing:.2em; color:var(--ink-faint); font-style:normal; text-transform:uppercase}
+.entry .figure{margin:32px 0 8px; border:1px solid var(--hair-soft); background:rgba(255,255,255,.012); padding:12px}
+.entry .figure figcaption{font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; color:var(--ink-faint);
+  margin-top:10px; line-height:1.7; text-transform:uppercase}
+.spec-svg{width:100%; height:auto; display:block}
+
+/* marginalia */
+.marg-col{padding-top:44px; position:relative}
+.marg{border-top:1px solid var(--hair-soft); padding:14px 0 20px; margin-bottom:26px}
+.marg .mk{font-family:var(--mono); font-size:8.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--violet); margin-bottom:9px}
+.marg p{font-family:var(--mono); font-size:11px; line-height:1.85; color:var(--ink-faint); letter-spacing:.02em}
+.marg p em{font-style:normal; color:var(--ink-dim)}
+.marg.hand p{font-family:var(--sans); font-size:13px; line-height:1.75; color:#a8bcc6; font-style:italic}
+/* inline marginalia for narrow screens */
+.marg-inline{display:none}
+@media(max-width:1240px){
+  .marg-inline{display:block; margin:26px 0; padding:14px 16px; border-left:1px solid var(--violet);
+    background:rgba(139,108,255,.05)}
+  .marg-inline .mk{font-family:var(--mono); font-size:8.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--violet); margin-bottom:8px}
+  .marg-inline p{font-family:var(--mono); font-size:11px; line-height:1.8; color:var(--ink-faint); max-width:none}
+}
+
+/* ---- EERIE ENTRY ---- */
+.entry.eerie{border-top:1px solid rgba(255,185,94,.28); padding-top:34px; margin-top:20px;
+  background:linear-gradient(180deg, rgba(255,185,94,.035), transparent 42%)}
+.entry.eerie .dateline .d{color:#ff9d4d}
+.entry.eerie h2{color:#f4dcbd}
+.entry.eerie p{color:#c4c0b6}
+.entry.eerie .mono-block{font-family:var(--mono); font-size:12.5px; line-height:2; letter-spacing:.05em;
+  border:1px solid rgba(255,185,94,.25); padding:18px 20px; margin:28px 0; color:#e3c79f;
+  background:rgba(255,185,94,.03); overflow-x:auto; white-space:pre-wrap}
+.redact{background:#1b2027; color:transparent; user-select:none; border-radius:1px; padding:0 3px;
+  transition:color .5s, background .5s}
+.redact:hover{background:rgba(255,185,94,.14); color:#8a6a45}
+.glitch{position:relative; display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+  .glitch{animation:gl 7s steps(1) infinite}
+  @keyframes gl{0%,96%{opacity:1;transform:none}97%{opacity:.6;transform:translateX(1.5px)}98%{transform:translateX(-1.5px)}99%{opacity:.85}}
+  .breathe{animation:breathe 6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important} .rv{opacity:1!important;transform:none!important}}
+
+/* ---- HYDROPHONE ARCHIVE (interactive) ---- */
+.hydro{border-top:1px solid var(--hair-soft); padding:clamp(50px,8vh,90px) var(--gut) 96px;
+  background:linear-gradient(180deg,rgba(6,18,28,.6),transparent)}
+.hydro-in{max-width:1560px; margin:0 auto}
+.hsec{display:flex; align-items:baseline; gap:20px; flex-wrap:wrap; margin-bottom:30px}
+.hsec h2{font-size:clamp(24px,4.2vw,52px); letter-spacing:-.035em; text-transform:uppercase; font-weight:300}
+.hsec p{font-size:13.5px; line-height:1.8; color:var(--ink-dim); max-width:46ch; margin-left:auto}
+.hcontrols{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.hcontrols button{font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+  border:1px solid var(--hair-soft); padding:7px 12px; color:var(--ink-dim); transition:all .3s}
+.hcontrols button:hover{border-color:rgba(79,240,208,.5); color:var(--ink)}
+.hcontrols button[aria-pressed="true"]{border-color:var(--cyan); color:#06131a; background:var(--cyan);
+  box-shadow:0 0 20px rgba(79,240,208,.3)}
+.scope{border:1px solid var(--hair-soft); background:#020a10; position:relative; overflow-x:auto; cursor:crosshair}
+.scope svg{display:block; min-width:660px; width:100%; height:auto}
+.playhead{position:absolute; top:0; bottom:0; width:1px; background:var(--cyan); box-shadow:0 0 12px var(--cyan);
+  pointer-events:none; opacity:0; transition:opacity .25s}
+.scope.live .playhead{opacity:1}
+.readout{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--hair-soft);
+  border:1px solid var(--hair-soft); border-top:0}
+.readout div{background:#04101a; padding:12px 14px}
+.readout .k{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-faint)}
+.readout .v{font-family:var(--mono); font-size:15px; margin-top:6px; font-variant-numeric:tabular-nums}
+@media(max-width:700px){.readout{grid-template-columns:repeat(2,1fr)}}
+.marks{margin-top:20px; border:1px solid var(--hair-soft); padding:16px 18px}
+.marks h4{font-family:var(--mono); font-size:9px; letter-spacing:.24em; text-transform:uppercase;
+  color:var(--ink-faint); margin:0 0 12px; font-weight:400}
+.marks ol{list-style:none; margin:0; padding:0; display:grid; gap:8px; font-family:var(--mono); font-size:11px;
+  color:var(--ink-dim); letter-spacing:.05em}
+.marks li{display:flex; gap:14px; align-items:baseline; padding-bottom:8px; border-bottom:1px solid var(--hair-soft)}
+.marks li i{font-style:normal; color:var(--amber)}
+.marks li b{font-weight:400; color:var(--ink)}
+.marks .none{color:var(--ink-faint); font-family:var(--mono); font-size:11px; letter-spacing:.12em}
+.marks li button{margin-left:auto; color:var(--ink-faint); font-family:var(--mono); font-size:10px; letter-spacing:.14em}
+.marks li button:hover{color:#ff7b7b}
+
+.rv{opacity:0; transform:translateY(22px); transition:opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1; transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}
+
+/* FOOTER */
+.foot{position:relative; z-index:10; border-top:1px solid var(--hair-soft);
+  padding:56px var(--gut) 40px; background:linear-gradient(180deg,transparent,rgba(2,6,10,.9))}
+.foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:36px; max-width:1400px; margin:0 auto}
+.foot h4{font-family:var(--mono); font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px; font-weight:400}
+.foot ul{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+.foot li a{font-size:13.5px; color:var(--ink-dim); transition:color .3s, transform .3s; display:inline-block}
+.foot li a:hover{color:var(--cyan); transform:translateX(4px)}
+.foot .lede{font-size:14px; line-height:1.7; color:var(--ink-dim); max-width:38ch}
+.foot .coord{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:18px; line-height:2}
+.foot-base{max-width:1400px; margin:44px auto 0; padding-top:18px; border-top:1px solid var(--hair-soft);
+  display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--ink-faint); text-transform:uppercase}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Hadal Station Aurelia, home">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <circle cx="13" cy="13" r="6.5" fill="none" stroke="#4ff0d0" stroke-width="1"/>
+      <circle cx="13" cy="13" r="2.2" fill="#4ff0d0"/>
+      <path d="M13 1.5v4M13 20.5v4M1.5 13h4M20.5 13h4" stroke="#4ff0d0" stroke-width=".8" opacity=".7"/>
+      <circle cx="13" cy="13" r="11.5" fill="none" stroke="#8b6cff" stroke-width=".6" opacity=".55"/>
+    </svg>
+    <span><b>Aurelia</b><span>Hadal Station · KRM-6400</span></span>
+  </a>
+  <nav aria-label="Primary">
+    <a class="n" href="./index.html">Descent</a>
+    <a class="n" href="./dives.html">Dives</a>
+    <a class="n" href="./species.html">Catalogue</a>
+    <a class="n" href="./vessel.html">Station</a>
+    <a class="n" href="./transmissions.html" aria-current="page">Transmissions</a>
+  </nav>
+</header>
+
+<main>
+<section class="thead">
+  <div class="tline">
+    <span class="tag">Section 05 · Record</span>
+    <span class="tag" style="color:var(--amber)">Uplink 2.4 kb/s · 4.3 s latency</span>
+  </div>
+  <h1>Trans<span>missions</span></h1>
+  <div class="strap">
+    <p>The station journal is written by whoever is awake. It goes up the acoustic chain in
+      compressed text, arrives on the ship in pieces, and is reassembled by a script that
+      occasionally guesses wrong. What follows is unedited apart from those guesses.</p>
+    <div class="rt">
+      Entries 2033 – 2036<br>
+      Hydrophone archive 13 months<br>
+      One entry unresolved
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <!-- RAIL -->
+  <nav class="rail" id="rail" aria-label="Journal entries">
+    <h4>Log index</h4>
+    <a href="#e1" data-t="e1">01 · 12 Nov 2033<b>The Settling</b></a>
+    <a href="#e2" data-t="e2">02 · 04 May 2034<b>Paper-Coloured Ground</b></a>
+    <a href="#e3" data-t="e3">03 · 19 Jan 2035<b>Sixty Millimetres</b></a>
+    <a href="#e4" data-t="e4">04 · 11 Aug 2035<b>41 Hz</b></a>
+    <a href="#e5" data-t="e5">05 · 28 Jul 2036<b>What We Feed</b></a>
+  </nav>
+
+  <!-- COLUMN -->
+  <div class="col">
+
+    <article class="entry rv" id="e1">
+      <div class="dateline">
+        <span class="d">12 Nov 2033 · 02:41</span>
+        <span class="loc">Habitat sphere, deck 2</span>
+        <span class="by">I. Okonkwo</span>
+      </div>
+      <h2>The settling, and other sounds the hull makes at night</h2>
+      <p class="lead">Nobody warns you about the noise. You are told about the dark, the cold, the
+        pressure — the enormous quiet number that is 646 bar — and you brace for silence. What you
+        get instead is a building that talks.</p>
+      <p>The sphere shrinks on the way down. Eleven millimetres of diameter, taken out of a
+        titanium shell 91 mm thick, distributed as strain through every weld and every bolted
+        frame point. It does not happen smoothly. It happens in increments, at unpredictable
+        intervals, for the first six hours on the bottom, and each increment is a single dry
+        percussive sound somewhere in the structure. Tick. Then nothing for forty minutes.
+        Then tick, from a different direction.</p>
+      <div class="marg-inline">
+        <div class="mk">Margin · N. Sarraf</div>
+        <p>Strain gauge 11 records these as 2–4 µε steps. They are real. They are also
+          completely benign, which is not the same as reassuring at 03:00.</p>
+      </div>
+      <p>We call it the settling. Yusuf, who has been down here longer than anyone, says the
+        trick is to stop assigning it meaning. It is a structure finding its shape. It is not a
+        warning. It is not a countdown. He says this with total conviction and he still counts
+        them, and he still writes the count on the whiteboard by the galley, and nobody has
+        ever asked him to stop.</p>
+      <blockquote class="quote">Every sound in here is either the building or one of us.
+        There is no third category, and you learn to hear that as comfort.
+        <cite>Yusuf Adeyemi, medical officer</cite></blockquote>
+      <p>Around 02:00 the hydrophone array picks up something different: a low broadband hiss
+        that rises for ninety seconds and falls away. That is not us. That is sediment moving
+        somewhere on the north wall, two kilometres of slope shedding a few tonnes of mud in the
+        dark, which it has done roughly every eleven days since we started listening.</p>
+      <figure class="figure">
+        <div class="spec-holder" data-spec="wall" data-label="North wall sediment event"></div>
+        <figcaption>Hydrophone A · 12 Nov 2033, 02:04:11 – 02:07:40 · broadband slope event, 8–210 Hz</figcaption>
+      </figure>
+    </article>
+
+    <article class="entry rv" id="e2">
+      <div class="dateline">
+        <span class="d">04 May 2034 · 01:30</span>
+        <span class="loc">Post-dive, KRM-058</span>
+        <span class="by">H. Lindqvist</span>
+      </div>
+      <h2>Paper-coloured ground, and clams where no clams should be</h2>
+      <p class="lead">We put people on the seep today and I have been trying for four hours to
+        write down what it looked like without reaching for the word <em>meadow</em>, because
+        it was not a meadow, it was chemistry.</p>
+      <p>The bacterial mats run in strips along the fissures, the exact colour of old typing
+        paper, and they are thick — centimetres, not a film. Between the strips there are beds
+        of a small white vesicomyid clam, thousands of them, half-buried, filter-feeding on
+        nothing because they do not feed. They farm sulphide-oxidising bacteria in their gills
+        and they get everything they need from a gas that would kill us at a tenth of the
+        concentration.</p>
+      <p>Nadia held the gas-tight probe at full arm extension for eleven minutes while the
+        vehicle drifted forty centimetres, and did not once swear on the open channel, which
+        those of you who have flown with her will recognise as a considerable act of discipline.
+        The samples came back at 34 millimolar methane. That is not a seep. That is a vent
+        without the heat.</p>
+      <div class="marg-inline">
+        <div class="mk">Margin · R. Ferreira</div>
+        <p>Under 470 nm excitation the mats fluoresce a dull green. Nobody expected it and nobody
+          has explained it. I have three hypotheses and no way to test any of them from here.</p>
+      </div>
+      <p>The thing I keep returning to is how <em>local</em> it all is. Twenty metres outside the
+        fissure field the seafloor is the same grey clay as everywhere else in this trench, with
+        the same four animals per square metre. Inside it there is more living tissue per square
+        metre than in most of the sunlit ocean. The boundary is about a metre wide. You can put
+        the manipulator on one side of it and the other.</p>
+      <blockquote class="quote">Life down here is not spread thin. It is concentrated,
+        in places the size of a tennis court, separated by hundreds of kilometres of almost nothing.
+        <cite>Dr Halla Lindqvist, chief scientist</cite></blockquote>
+    </article>
+
+    <article class="entry rv" id="e3">
+      <div class="dateline">
+        <span class="d">19 Jan 2035 · 23:58</span>
+        <span class="loc">RV Kaikōura Dawn, surface</span>
+        <span class="by">T. Mahuika</span>
+      </div>
+      <h2>Sixty millimetres</h2>
+      <p class="lead">At 6,984 metres the starboard viewport made a sound like a knuckle cracking
+        and I called the dive in eleven seconds. Ines will tell you it was nine. The recorder
+        says eleven.</p>
+      <p>Here is what a crazing arc looks like from the inside: a thin bright curve, about as long
+        as your index finger, appearing in acrylic that was completely clear a moment ago. It
+        catches the cabin light. It is, objectively, beautiful. It is also 164 tonnes of seawater
+        deciding whether today is the day, and the entire discipline of deep submergence engineering
+        standing between you and the answer.</p>
+      <p>We came up in four hours twenty. Nobody talked much. Ines did the checklist out loud the
+        whole way, item by item, including the ones that do not need saying, and I understood
+        exactly why she was doing it and was grateful.</p>
+      <div class="marg-inline">
+        <div class="mk">Margin · Engineering follow-up</div>
+        <p>Post-dive analysis: manufacturing inclusion at 14 mm depth in the acrylic blank.
+          Not a design margin failure. Port replaced 2035-03. The arc is still on the board as amber.</p>
+      </div>
+      <p>The hydrophone we dropped before ascent is still down there, still recording, and has
+        been for thirteen months. In a sense we left the dive running. That was not the plan but
+        it is the best thing that came out of the day.</p>
+      <figure class="figure">
+        <div class="spec-holder" data-spec="abort" data-label="Ascent, hull noise"></div>
+        <figcaption>Hull hydrophone · 19 Jan 2035, 16:02 – 16:09 · ballast release and ascent transient</figcaption>
+      </figure>
+    </article>
+
+    <!-- ---- EERIE ---- -->
+    <article class="entry eerie rv" id="e4">
+      <div class="dateline">
+        <span class="d">11 Aug 2035 · 03:12</span>
+        <span class="loc">Axis hydrophone · 6,984 m</span>
+        <span class="by">Recovered 02 Feb 2036 · analyst R. Ferreira</span>
+      </div>
+      <h2 class="glitch">Twenty-two minutes at forty-one hertz</h2>
+      <p class="lead">This entry is not a journal entry. It was assembled afterwards, from a file,
+        by someone who was not there, because nobody was there.</p>
+      <p>The axis hydrophone recorded continuously for thirteen months at 6,984 metres, alone, in
+        a part of the trench that no vehicle has visited since. The record is exactly as dull as
+        we expected for 396 days of it. Ice noise from the south. Three seismic swarms. Ship
+        propellers, faint, wrong-season. The slow grind of the wall shedding itself.</p>
+      <p>On 11 August 2035, beginning at 03:12:04 local, the record contains twenty-two minutes
+        of a repeating narrowband signal at 41 Hz.</p>
+      <figure class="figure">
+        <div class="spec-holder breathe" data-spec="anomaly" data-label="41 Hz anomaly"></div>
+        <figcaption>Axis hydrophone · 11 Aug 2035, 03:12:04 – 03:34:11 · narrowband 41 Hz, 94 pulses</figcaption>
+      </figure>
+      <p>The pulses are 1.4 seconds long. The interval between them is 12.7 seconds, and it does
+        not vary by more than forty milliseconds across all ninety-four of them. Source level is
+        estimated at 166 dB re 1 µPa at 1 m, which is loud — louder than a blue whale, quieter
+        than an airgun. There is no shipping within four hundred kilometres in the AIS record.
+        There was no seismic survey. There was no earthquake.</p>
+      <div class="mono-block">SIGNAL     41.02 Hz ± 0.06
+DURATION   1.402 s / pulse
+INTERVAL   12.71 s ± 0.04
+COUNT      94
+BEARING    <span class="redact">███ ° drifting ███</span>
+RANGE      <span class="redact">estimate withheld pending review</span>
+CLASS      biological, unassigned
+NOTE       amplitude increases monotonically across the first 61 pulses,
+           then holds. bearing changes by 34° over the sequence.
+           whatever produced it was moving, and it was moving toward
+           the instrument.</div>
+      <p>I want to be careful here, because I am the person who wrote the classification, and I
+        chose the word <em>biological</em> deliberately and I am not entirely sure I can defend it.
+        No animal we know makes a signal that regular. Nothing biological holds an interval to
+        forty milliseconds for twenty-two minutes. Machines do that. There was no machine.</p>
+      <p>The bearing drift is the part I have stopped showing people. It is a smooth arc, and if
+        you project it forward past the end of the recording, it passes within a few hundred
+        metres of the instrument at about 03:41. The recording continues past 03:41. There is
+        nothing there. Ninety-four pulses, then the ordinary noise of the deepest place in this
+        ocean, uninterrupted, for another one hundred and forty-two days.</p>
+      <blockquote class="quote">It got closer, and then it did not arrive.
+        <cite>Analyst's note, appended 04 Feb 2036</cite></blockquote>
+      <p>We have not heard it again. The instrument is now in a rack in the lab module, four
+        metres from where I am writing this, and it is not recording, and I check that it is not
+        recording more often than I would like to admit in a document that goes to the ship.</p>
+    </article>
+
+    <article class="entry rv" id="e5">
+      <div class="dateline">
+        <span class="d">28 Jul 2036 · 16:55</span>
+        <span class="loc">Habitat sphere, deck 1</span>
+        <span class="by">H. Lindqvist</span>
+      </div>
+      <h2>What we feed, and what that makes us</h2>
+      <p class="lead">Pillar-3 came back this morning after nine days sitting forty metres from
+        the moon pool, and the answer to the question we should have asked in 2029 is: yes,
+        obviously, of course we are changing it.</p>
+      <p>Amphipod density within fifty metres of the hull is 4.1 times the control site three
+        kilometres east. The respirometer says the community around us is metabolising roughly
+        sixty grams of organic carbon per square metre per year that would not otherwise be
+        here. It comes from us: galley waste that we are permitted to macerate and discharge,
+        biofilm sloughing off the hull, the slow leaching of everything a station made of
+        plastics and metals leaches in seven years.</p>
+      <p>We are a food fall that never finishes falling. In a place organised entirely around
+        the arithmetic of scarce, unpredictable meals, we have installed a permanent one, and
+        the trench has responded the way it responds to a dead whale — by concentrating around
+        it.</p>
+      <div class="marg-inline">
+        <div class="mk">Margin · I. Okonkwo</div>
+        <p>Consortium science committee has this. Discharge policy under review for rotation 43.
+          Maceration may go. Nobody is pretending that fixes the hull biofilm.</p>
+      </div>
+      <p>I do not think this invalidates the science. Every observation we have made within a
+        hundred metres of the station now carries an asterisk, and we can put that asterisk on
+        it honestly, and the north wall transects and the seep work are far enough away to be
+        clean. But it is a strange thing to have learned in year seven: that the most
+        significant biological effect of the deepest permanently crewed station in history is
+        the station.</p>
+      <blockquote class="quote">You cannot observe the trench from inside it without becoming
+        part of what the trench is doing.
+        <cite>Dr Halla Lindqvist, cycle 41</cite></blockquote>
+      <p>Cycle 41 ends in three weeks. The sphere is still ticking, less often now — the settling
+        has mostly finished, seven years in, which the engineers said would take eighteen months.
+        Yusuf's count on the galley whiteboard stands at 11,402.</p>
+    </article>
+  </div>
+
+  <!-- MARGINALIA -->
+  <aside class="marg-col" aria-label="Marginalia and annotations">
+    <div class="marg rv">
+      <div class="mk">Margin · N. Sarraf</div>
+      <p>Strain gauge 11 records the settling as 2–4 <em>µε</em> steps. They are real. They are
+        also completely benign, which is not the same as reassuring at 03:00.</p>
+    </div>
+    <div class="marg hand rv">
+      <div class="mk">Whiteboard, galley</div>
+      <p>“Settling count: 11,402. Do not erase. — Y.A.”</p>
+    </div>
+    <div class="marg rv">
+      <div class="mk">Margin · R. Ferreira</div>
+      <p>Mats fluoresce dull green under 470 nm. Nobody expected it, nobody has explained it.
+        Three hypotheses, no way to test any of them from here.</p>
+    </div>
+    <div class="marg rv">
+      <div class="mk">Ops note · 2035-03</div>
+      <p>Stbd viewport: crazing arc <em>60 mm</em>, manufacturing inclusion at 14 mm depth.
+        Not a margin failure. Board stays amber until replacement.</p>
+    </div>
+    <div class="marg rv" style="border-top-color:rgba(255,185,94,.3)">
+      <div class="mk" style="color:var(--amber)">Analyst · unresolved</div>
+      <p>41.02 Hz · 94 pulses · interval held to <em>±40 ms</em> for 22 minutes.
+        Bearing drifted 34°, closing. Classification <em>biological, unassigned</em> stands
+        because no better box exists.</p>
+    </div>
+    <div class="marg hand rv">
+      <div class="mk">Pencil, in the margin of the printout</div>
+      <p>“It got closer and then it did not arrive. What does that leave?”</p>
+    </div>
+    <div class="marg rv">
+      <div class="mk">Margin · I. Okonkwo</div>
+      <p>Discharge policy under review for rotation 43. Maceration may go. That does not
+        fix the hull biofilm and everyone knows it.</p>
+    </div>
+    <div class="marg hand rv">
+      <div class="mk">Last line of the cycle-41 handover</div>
+      <p>“Leave the light on in the moon pool. It is not for us.”</p>
+    </div>
+  </aside>
+</div>
+
+<!-- ---- HYDROPHONE ARCHIVE ---- -->
+<section class="hydro" id="hydro">
+  <div class="hydro-in">
+    <div class="hsec rv">
+      <h2>Hydrophone Archive</h2>
+      <p>Thirteen months of continuous audio from three instruments, rendered as spectrograms.
+        Move across a trace to read it; click to drop a marker. Markers are held in memory for
+        this session only.</p>
+    </div>
+    <div class="hcontrols" id="hControls" role="group" aria-label="Choose archive trace"></div>
+    <div class="scope" id="scope">
+      <div id="scopeSvg"></div>
+      <div class="playhead" id="playhead"></div>
+    </div>
+    <div class="readout">
+      <div><div class="k">Trace</div><div class="v" id="rTrace">—</div></div>
+      <div><div class="k">Elapsed</div><div class="v" id="rTime">00:00</div></div>
+      <div><div class="k">Frequency</div><div class="v" id="rFreq">— Hz</div></div>
+      <div><div class="k">Level</div><div class="v" id="rLvl">— dB</div></div>
+    </div>
+    <div class="marks">
+      <h4>Session markers</h4>
+      <ol id="markList"><li class="none">No markers. Click anywhere on the trace above.</li></ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div>
+      <h4>Hadal Station Aurelia</h4>
+      <p class="lede">Journal entries are transmitted as written and archived unedited. Where the
+        reassembly script guessed, the guess is retained and marked in the source file.</p>
+      <p class="coord">31°06′14″S · 177°42′51″W<br>Axis hydrophone recovered 02 Feb 2036<br>Archive: 396 days, 3 instruments</p>
+    </div>
+    <div>
+      <h4>Sections</h4>
+      <ul>
+        <li><a href="./index.html">Descent</a></li>
+        <li><a href="./dives.html">Dive Log</a></li>
+        <li><a href="./species.html">Species Catalogue</a></li>
+        <li><a href="./vessel.html">The Station</a></li>
+        <li><a href="./transmissions.html">Transmissions</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Record</h4>
+      <ul>
+        <li><a href="#hydro">Hydrophone archive</a></li>
+        <li><a href="#e4">Unresolved: 41 Hz</a></li>
+        <li><a href="./dives.html">Related dives</a></li>
+        <li><a href="./vessel.html#crew">Who was aboard</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© 2036 Southern Trench Consortium</span>
+    <span>Ninety-four pulses, then nothing</span>
+    <span>Cycle 41 · Day 27</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- deterministic noise ---------- */
+  function mk(seed){ return function(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }; }
+
+  /* ---------- spectrogram builder ---------- */
+  function spectrogram(opts){
+    var cols = opts.cols || 150, rows = opts.rows || 30, seed = opts.seed || 7;
+    var W = 900, H = 220, cw = W/cols, rh = H/rows;
+    var r = mk(seed), cells = '', x, y, i, j;
+    var field = [];
+    for(i=0;i<cols;i++){
+      field[i] = [];
+      for(j=0;j<rows;j++){
+        /* base: low frequencies louder, decaying with height */
+        var lowBias = Math.pow(j/rows, 1.5);
+        var v = 0.10 + lowBias*0.42 + r()*0.20;
+        /* drifting broadband events */
+        if(opts.events){
+          opts.events.forEach(function(e){
+            var d = Math.abs(i - e.at)/e.w;
+            if(d < 1) v += (1-d)*(1-d)*e.amp*(0.5 + 0.5*(1 - j/rows));
+          });
+        }
+        field[i][j] = v;
+      }
+    }
+    /* narrowband tone rows */
+    if(opts.tone){
+      var toneRow = Math.round(rows*(1 - opts.tone.norm));
+      for(i=0;i<cols;i++){
+        var pulse = (i % opts.tone.period) < opts.tone.on;
+        if(pulse && i >= opts.tone.from && i <= opts.tone.to){
+          var ramp = opts.tone.ramp ? Math.min(1, 0.35 + (i-opts.tone.from)/(opts.tone.to-opts.tone.from)*1.1) : 1;
+          field[i][toneRow] = Math.max(field[i][toneRow], 0.95*ramp);
+          if(toneRow>0) field[i][toneRow-1] = Math.max(field[i][toneRow-1], 0.5*ramp);
+          if(toneRow<rows-1) field[i][toneRow+1] = Math.max(field[i][toneRow+1], 0.55*ramp);
+        }
+      }
+    }
+    for(i=0;i<cols;i++){
+      for(j=0;j<rows;j++){
+        var v2 = Math.min(1, field[i][j]);
+        if(v2 < 0.14) continue;
+        var col;
+        if(v2 > 0.82)      col = 'rgba(255,185,94,'+(v2*0.95).toFixed(2)+')';
+        else if(v2 > 0.58) col = 'rgba(139,108,255,'+(v2*0.72).toFixed(2)+')';
+        else               col = 'rgba(79,240,208,'+(v2*0.5).toFixed(2)+')';
+        cells += '<rect x="'+(i*cw).toFixed(2)+'" y="'+(j*rh).toFixed(2)+'" width="'+(cw+0.6).toFixed(2)+
+                 '" height="'+(rh+0.6).toFixed(2)+'" fill="'+col+'"/>';
+      }
+    }
+    var axes = '';
+    for(i=0;i<=4;i++){
+      var yy = (H/4*i).toFixed(1);
+      axes += '<line x1="0" y1="'+yy+'" x2="'+W+'" y2="'+yy+'" stroke="rgba(180,220,232,.09)" stroke-width=".6"/>';
+      axes += '<text x="4" y="'+(Number(yy)+9)+'" font-family="IBM Plex Mono" font-size="8" fill="#4a636f">'+
+              Math.round(opts.fmax - opts.fmax/4*i)+' Hz</text>';
+    }
+    return '<svg viewBox="0 0 '+W+' '+H+'" class="spec-svg" role="img" aria-label="Spectrogram: '+
+      (opts.label||'hydrophone recording')+'"><rect width="'+W+'" height="'+H+'" fill="#020a10"/>'+
+      cells + axes + '</svg>';
+  }
+
+  var SPECS = {
+    wall:{ seed:3391, fmax:240, cols:150, rows:30, label:'north wall sediment event',
+      events:[{at:48,w:26,amp:0.75},{at:96,w:14,amp:0.4}] },
+    abort:{ seed:8123, fmax:400, cols:150, rows:30, label:'ballast release and ascent transient',
+      events:[{at:26,w:8,amp:0.95},{at:34,w:5,amp:0.7},{at:70,w:40,amp:0.35}] },
+    anomaly:{ seed:4102, fmax:120, cols:180, rows:30, label:'41 hertz narrowband anomaly',
+      tone:{norm:41/120, period:9, on:2, from:14, to:168, ramp:true},
+      events:[{at:6,w:6,amp:0.3}] }
+  };
+
+  document.querySelectorAll('.spec-holder').forEach(function(h){
+    var cfg = SPECS[h.dataset.spec];
+    if(cfg) h.innerHTML = spectrogram(cfg);
+  });
+
+  /* ---------- archive scope (interactive) ---------- */
+  var TRACES = [
+    {id:'axis', name:'Axis hydrophone · 6,984 m', spec:{seed:4102, fmax:120, cols:190, rows:32,
+      label:'axis hydrophone, 41 hertz anomaly',
+      tone:{norm:41/120, period:9, on:2, from:20, to:176, ramp:true}, events:[{at:8,w:7,amp:0.32}]},
+      dur:1327, base:88},
+    {id:'hull', name:'Hull hydrophone · 6,400 m', spec:{seed:7715, fmax:400, cols:190, rows:32,
+      label:'hull hydrophone, station machinery',
+      events:[{at:30,w:10,amp:0.8},{at:88,w:22,amp:0.5},{at:150,w:12,amp:0.62}]}, dur:900, base:81},
+    {id:'wall', name:'Wall array node 2 · 5,180 m', spec:{seed:3391, fmax:240, cols:190, rows:32,
+      label:'wall array, slope events',
+      events:[{at:55,w:30,amp:0.78},{at:120,w:16,amp:0.42},{at:170,w:9,amp:0.55}]}, dur:1140, base:76}
+  ];
+  var curTrace = TRACES[0];
+  var hc=document.getElementById('hControls'), scope=document.getElementById('scope'),
+      scopeSvg=document.getElementById('scopeSvg'), ph=document.getElementById('playhead'),
+      rTrace=document.getElementById('rTrace'), rTime=document.getElementById('rTime'),
+      rFreq=document.getElementById('rFreq'), rLvl=document.getElementById('rLvl'),
+      markList=document.getElementById('markList');
+  var marks = [];
+
+  function drawTrace(t){
+    curTrace = t;
+    scopeSvg.innerHTML = spectrogram(t.spec);
+    rTrace.textContent = t.id.toUpperCase();
+    hc.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.id===t.id)); });
+  }
+  TRACES.forEach(function(t){
+    var b=document.createElement('button'); b.textContent=t.name; b.dataset.id=t.id;
+    b.setAttribute('aria-pressed', String(t===curTrace));
+    b.addEventListener('click', function(){ drawTrace(t); });
+    hc.appendChild(b);
+  });
+  drawTrace(TRACES[0]);
+
+  function readAt(ev){
+    var box = scope.getBoundingClientRect();
+    var svgEl = scopeSvg.querySelector('svg');
+    var sbox = svgEl.getBoundingClientRect();
+    var px = Math.min(Math.max(ev.clientX - sbox.left, 0), sbox.width);
+    var py = Math.min(Math.max(ev.clientY - sbox.top, 0), sbox.height);
+    var fx = px/sbox.width, fy = py/sbox.height;
+    var secs = Math.round(fx*curTrace.dur);
+    var freq = (1-fy)*curTrace.spec.fmax;
+    /* level model: louder low, plus a bump near the tone row if present */
+    var lvl = curTrace.base + (1-fy)*(-14) + Math.sin(fx*31)*2.1;
+    if(curTrace.spec.tone){
+      var tf = curTrace.spec.tone.norm*curTrace.spec.fmax;
+      if(Math.abs(freq - tf) < 4 && fx > 0.1 && fx < 0.93) lvl += 26;
+    }
+    return {left: sbox.left - box.left + px, secs:secs, freq:freq, lvl:lvl};
+  }
+  function fmt(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+
+  scope.addEventListener('pointermove', function(e){
+    var r = readAt(e);
+    scope.classList.add('live');
+    ph.style.left = r.left+'px';
+    rTime.textContent = fmt(r.secs);
+    rFreq.textContent = r.freq.toFixed(1)+' Hz';
+    rLvl.textContent = r.lvl.toFixed(1)+' dB';
+  });
+  scope.addEventListener('pointerleave', function(){ scope.classList.remove('live'); });
+  scope.addEventListener('click', function(e){
+    var r = readAt(e);
+    marks.unshift({t:fmt(r.secs), f:r.freq.toFixed(1), l:r.lvl.toFixed(1), tr:curTrace.id.toUpperCase()});
+    if(marks.length>8) marks.pop();
+    renderMarks();
+  });
+  function renderMarks(){
+    if(!marks.length){ markList.innerHTML = '<li class="none">No markers. Click anywhere on the trace above.</li>'; return; }
+    markList.innerHTML = marks.map(function(m,i){
+      return '<li><i>'+m.tr+'</i><b>'+m.t+'</b><span>'+m.f+' Hz</span><span>'+m.l+' dB</span>'+
+             '<button data-k="'+i+'" aria-label="Remove marker '+(i+1)+'">remove</button></li>';
+    }).join('');
+  }
+  markList.addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    marks.splice(Number(b.dataset.k),1); renderMarks();
+  });
+
+  /* ---------- rail scroll-spy ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+  var spy = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(l){ l.classList.toggle('on', l.dataset.t === e.target.id); });
+      }
+    });
+  },{rootMargin:'-30% 0px -55% 0px', threshold:0});
+  document.querySelectorAll('.entry').forEach(function(a){ spy.observe(a); });
+
+  /* ---------- reveal ---------- */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.06, rootMargin:'0px 0px -5% 0px'});
+  document.querySelectorAll('.rv').forEach(function(n){ io.observe(n); });
+
+  /* ---------- marine snow ---------- */
+  var cv=document.getElementById('snow'), ctx=cv.getContext('2d'), parts=[], W=0,H=0, dpr=Math.min(2,devicePixelRatio||1);
+  function resize(){
+    W=cv.width=Math.floor(innerWidth*dpr); H=cv.height=Math.floor(innerHeight*dpr);
+    cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+    var n=Math.round(Math.min(120, innerWidth*innerHeight/14000)); parts=[];
+    for(var i=0;i<n;i++) parts.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.2+.3)*dpr,
+      v:(Math.random()*.22+.05)*dpr, d:(Math.random()-.5)*.08*dpr, a:Math.random()*.38+.1, ph:Math.random()*6.28});
+  }
+  resize(); addEventListener('resize', resize);
+  function loop(ts){
+    var t=ts/1000; ctx.clearRect(0,0,W,H);
+    for(var i=0;i<parts.length;i++){ var p=parts[i];
+      if(!reduce){ p.y+=p.v; p.x+=p.d+Math.sin(t*.3+p.ph)*.08*dpr; }
+      if(p.y>H+4){p.y=-4;p.x=Math.random()*W;}
+      ctx.beginPath(); ctx.fillStyle='rgba(198,232,240,'+(p.a*(.7+Math.sin(t*.7+p.ph)*.3)*.45)+')';
+      ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Interference Institute — a public course in quantum mechanics</title>
+<meta name="description" content="Front matter for a six-lecture public course in quantum mechanics: the argument, the syllabus, and a wave packet that will not stay still.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d1424; --ink-2:#131c30; --ink-3:#1b2740; --rule:#2c3a58;
+  --parch:#e9e2d0; --parch-2:#c8c2b0; --parch-3:#8e8b7e;
+  --cyan:#5fc6d8; --cyan-dim:#2f7c8c; --red:#d1523f; --amber:#c9a227;
+  --measure:34rem;
+  --serif:Spectral,"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--parch);font-family:var(--serif);
+  font-size:clamp(16px,.35vw+15px,18px);line-height:1.72;font-weight:300;overflow-x:hidden;
+  background-image:radial-gradient(1100px 600px at 78% -8%,rgba(95,198,216,.07),transparent 62%),
+                   radial-gradient(800px 500px at 8% 108%,rgba(209,82,63,.05),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.32;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+h1,h2,h3,h4{font-weight:400;line-height:1.2;margin:0;letter-spacing:.005em}
+p{margin:0 0 1.15em}
+a{color:var(--parch);text-decoration:none;border-bottom:1px solid var(--cyan-dim);transition:border-color .3s,color .3s}
+a:hover{color:var(--cyan);border-color:var(--cyan)}
+::selection{background:rgba(95,198,216,.28)}
+:focus-visible{outline:1px solid var(--cyan);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--parch);color:var(--ink);padding:.5rem 1rem;z-index:300}
+.skip:focus{left:1rem}
+.sc{font-variant:small-caps;letter-spacing:.14em}
+.mono{font-family:var(--mono);font-weight:300}
+
+/* ---------- masthead nav ---------- */
+.top{position:sticky;top:0;z-index:80;background:rgba(13,20,36,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule)}
+.top-in{max-width:1240px;margin:0 auto;padding:.55rem clamp(1rem,4vw,2.6rem);display:flex;align-items:center;gap:1.4rem;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.7rem;border:0;text-decoration:none}
+.brand svg{display:block;flex-shrink:0}
+.brand span{font-family:var(--mono);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--parch);line-height:1.3}
+.brand span i{display:block;font-style:normal;color:var(--parch-3);letter-spacing:.18em;font-size:.6rem}
+nav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0;flex-wrap:wrap}
+nav a{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;border:0;
+  padding-bottom:2px;border-bottom:1px solid transparent;color:var(--parch-2)}
+nav a:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+nav a[aria-current="page"]{color:var(--parch);border-color:var(--red)}
+.navtoggle{display:none;background:transparent;border:1px solid var(--rule);color:var(--parch);
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;padding:.45rem .8rem;cursor:pointer}
+@media(max-width:820px){
+  .navtoggle{display:block}
+  nav{position:absolute;top:100%;left:0;right:0;background:var(--ink-2);border-bottom:1px solid var(--rule);padding:.8rem clamp(1rem,4vw,2.6rem) 1.1rem}
+  nav[hidden]{display:none}
+  nav ul{flex-direction:column;gap:.7rem}
+  nav a{font-size:.78rem}
+}
+
+/* ---------- page frame: measure + margin ---------- */
+.page{max-width:1240px;margin:0 auto;padding:0 clamp(1rem,4vw,2.6rem) 5rem}
+.leaf{display:grid;grid-template-columns:minmax(0,var(--measure));gap:0 2.6rem;justify-content:start}
+@media(min-width:1000px){ .leaf{grid-template-columns:minmax(0,var(--measure)) minmax(0,16rem)} }
+.col-main{grid-column:1}
+.col-marg{grid-column:1;margin:0 0 2rem}
+@media(min-width:1000px){ .col-marg{grid-column:2;margin:0} }
+.wide{grid-column:1/-1}
+
+/* ---------- title page ---------- */
+.titleblock{padding:clamp(3rem,8vw,6.5rem) 0 clamp(2rem,5vw,3.4rem);border-bottom:1px solid var(--rule)}
+.titleblock .rulepair{border-top:1px solid var(--rule);border-bottom:3px double var(--rule);height:5px;margin:0 0 2rem}
+h1{font-size:clamp(2.1rem,5.4vw,4rem);font-weight:300;line-height:1.06;letter-spacing:-.012em;max-width:16ch}
+h1 em{font-style:italic;color:var(--cyan)}
+.subtitle{font-family:var(--mono);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--parch-3);margin-top:1.6rem}
+.frontmeta{display:grid;gap:.9rem 2.4rem;margin-top:2.4rem;font-size:.86rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));max-width:64rem}
+.frontmeta dt{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--parch-3)}
+.frontmeta dd{margin:.2rem 0 0}
+
+/* ---------- figure / canvas ---------- */
+figure{margin:2.6rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1.2rem 0 1rem}
+figure canvas{display:block;width:100%;height:auto;background:transparent}
+figcaption{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--parch-3);line-height:1.6;margin-top:.9rem;
+  display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+figcaption b{color:var(--parch-2);font-weight:400;letter-spacing:.18em;text-transform:uppercase}
+.figctl{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.9rem;
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--parch-3)}
+.figctl input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:1px;background:var(--rule);outline:none}
+.figctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--cyan);cursor:pointer}
+.figctl input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--cyan);border:0;cursor:pointer}
+.tinybtn{background:transparent;border:1px solid var(--rule);color:var(--parch-2);font-family:var(--mono);
+  font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;padding:.35rem .7rem;cursor:pointer;transition:all .3s}
+.tinybtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.tinybtn[aria-pressed="true"]{border-color:var(--red);color:var(--red)}
+
+/* ---------- essay ---------- */
+.sect{padding:clamp(2.4rem,6vw,4.4rem) 0 0}
+.secnum{font-family:var(--mono);font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--red);margin-bottom:.8rem}
+h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:300;letter-spacing:-.005em;margin-bottom:1.4rem}
+.dropcap::first-letter{float:left;font-size:4.6em;line-height:.78;padding:.06em .1em 0 0;font-weight:400;color:var(--cyan)}
+.essay p{max-width:100%}
+.essay .q{font-style:italic;color:var(--parch-2)}
+sup.note{font-family:var(--mono);font-size:.62em;letter-spacing:.02em;color:var(--cyan);cursor:pointer;
+  padding:0 .12em;vertical-align:super;border:0;background:transparent;transition:color .25s}
+sup.note:hover,sup.note.on{color:var(--red)}
+.marg{border-top:1px solid var(--rule);padding-top:.6rem;margin-bottom:1.6rem;font-size:.79rem;line-height:1.6;
+  color:var(--parch-3);transition:color .35s,border-color .35s,background .35s;padding-left:.6rem;margin-left:-.6rem}
+.marg .n{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;color:var(--cyan-dim);display:block;margin-bottom:.3rem}
+.marg.on{color:var(--parch);border-color:var(--red);background:rgba(209,82,63,.07)}
+.marg.on .n{color:var(--red)}
+.marg code{font-family:var(--mono);font-size:.92em;color:var(--cyan)}
+.pull{border-left:1px solid var(--red);padding-left:1.4rem;margin:2rem 0;font-style:italic;font-size:1.08rem;color:var(--parch-2)}
+.eq{font-family:var(--mono);font-size:.9rem;text-align:center;color:var(--cyan);margin:1.8rem 0;letter-spacing:.02em;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1rem 0;overflow-x:auto}
+.eq span{color:var(--parch-3);float:right;font-size:.72rem;letter-spacing:.16em}
+
+/* ---------- syllabus ---------- */
+.syl{border-top:1px solid var(--rule)}
+.lec{border-bottom:1px solid var(--rule)}
+.lec > button{display:grid;grid-template-columns:3.4rem 1fr auto;gap:1rem;align-items:baseline;width:100%;
+  background:transparent;border:0;color:inherit;font:inherit;text-align:left;padding:1.1rem 0;cursor:pointer;transition:color .3s}
+.lec > button:hover{color:var(--cyan)}
+.lec .ln{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;color:var(--parch-3);padding-top:.35em}
+.lec h3{font-size:1.12rem;font-weight:400}
+.lec .when{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;color:var(--parch-3);white-space:nowrap;padding-top:.4em}
+.lec .drawer{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.3,1,.4,1)}
+.lec.open .drawer{max-height:34rem}
+.lec .inner{padding:0 0 1.6rem;display:grid;gap:1.2rem}
+@media(min-width:760px){.lec .inner{grid-template-columns:3.4rem minmax(0,1fr) minmax(0,15rem);gap:1rem 1rem}}
+.lec .inner p{font-size:.92rem;color:var(--parch-2);margin:0 0 .8em;grid-column:2}
+@media(max-width:759px){.lec .inner p,.lec .inner .reading{grid-column:1}}
+.lec .reading{grid-column:3;font-family:var(--mono);font-size:.68rem;line-height:1.7;color:var(--parch-3);letter-spacing:.02em}
+.lec .reading b{display:block;color:var(--parch-2);letter-spacing:.18em;text-transform:uppercase;font-weight:400;margin-bottom:.4rem;font-size:.62rem}
+.lec ul{margin:0;padding:0;list-style:none;grid-column:2;font-size:.88rem;color:var(--parch-2)}
+.lec li{padding-left:1.3rem;position:relative;margin-bottom:.25rem}
+.lec li::before{content:"—";position:absolute;left:0;color:var(--cyan-dim)}
+.lec .chev{transition:transform .4s}
+.lec.open .chev{transform:rotate(90deg)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--rule);margin-top:4rem;padding:2.4rem 0 3rem;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--parch-3);line-height:1.9}
+.footgrid{display:grid;gap:1.6rem;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+footer b{display:block;color:var(--parch-2);letter-spacing:.2em;text-transform:uppercase;font-weight:400;margin-bottom:.4rem;font-size:.62rem}
+footer a{border-bottom-color:var(--rule)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html" aria-label="The Interference Institute, front matter">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="14" fill="none" stroke="#2c3a58"/>
+        <g stroke="#5fc6d8" stroke-width="1.1" fill="none">
+          <path d="M15 3v24M9 5.2v19.6M21 5.2v19.6"/>
+        </g>
+        <g stroke="#d1523f" stroke-width="1.1" fill="none" opacity=".85"><path d="M4.4 9.6v10.8M25.6 9.6v10.8"/></g>
+      </svg>
+      <span>The Interference Institute<i>A public course · Michaelmas 2026</i></span>
+    </a>
+    <button class="navtoggle" id="navToggle" aria-expanded="false" aria-controls="mainnav">Contents</button>
+    <nav id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Front matter</a></li>
+        <li><a href="double-slit.html">Double slit</a></li>
+        <li><a href="entanglement.html">Entanglement</a></li>
+        <li><a href="glossary.html">Glossary</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="page">
+
+<section class="titleblock">
+  <div class="rulepair"></div>
+  <p class="subtitle">Public course · Michaelmas term 2026 · Lecture theatre B</p>
+  <h1>A public course in <em>quantum mechanics</em>, taught without apology.</h1>
+  <dl class="frontmeta">
+    <div><dt>Lecturer</dt><dd>Dr. Ilse Vantorre, Reader in Foundations</dd></div>
+    <div><dt>Demonstrator</dt><dd>Aurel Kestenbaum</dd></div>
+    <div><dt>Meetings</dt><dd>Six Thursdays, 18:00, from 8 October</dd></div>
+    <div><dt>Prerequisite</dt><dd>Trigonometry, and a tolerance for being wrong</dd></div>
+    <div><dt>Assessment</dt><dd>None. Attend or do not.</dd></div>
+    <div><dt>Fee</dt><dd>Free; the coffee is not</dd></div>
+  </dl>
+</section>
+
+<div class="leaf">
+
+<figure class="wide">
+  <canvas id="packet" width="1200" height="300" aria-label="Animated plot of a Gaussian wave packet spreading as it travels: the probability density flattens and widens while the underlying oscillation runs faster than the envelope."></canvas>
+  <div class="figctl">
+    <label for="sig0">Initial width σ₀</label>
+    <input type="range" id="sig0" min="8" max="60" step="1" value="20" aria-label="Initial packet width">
+    <output class="mono" id="sig0v" style="color:var(--cyan)">20</output>
+    <label for="k0" style="margin-left:.6rem">Mean momentum k₀</label>
+    <input type="range" id="k0" min="0" max="60" step="1" value="26" aria-label="Mean momentum">
+    <output class="mono" id="k0v" style="color:var(--cyan)">26</output>
+    <button class="tinybtn" id="pktRe" type="button" aria-pressed="true">Show Re ψ</button>
+    <button class="tinybtn" id="pktRewind" type="button">Rewind</button>
+  </div>
+  <figcaption>
+    <span><b>Figure I.</b> A free Gaussian packet, |ψ|² in cyan, Re ψ in red. The envelope obeys σ(t) = σ₀√(1 + (ħt/2mσ₀²)²); it is not friction, and nothing is being lost. The packet simply contains a spread of momenta, and the fast components leave.</span>
+    <span class="mono" id="pktReadout" style="min-width:14ch;color:var(--parch-2)">t = 0.00</span>
+  </figcaption>
+</figure>
+
+<section class="sect col-main essay" id="argument">
+  <p class="secnum">§ I — The argument of the course</p>
+  <h2>Six evenings on the only experiment that matters.</h2>
+  <p class="dropcap">There is a version of this subject taught as a list of postulates, and it is a perfectly respectable version, and it is not the one we are going to teach. We are going to spend six evenings on a single experiment — light, or electrons, or buckyballs, sent one at a time at a card with two cuts in it<sup class="note" data-n="1">1</sup> — and we are going to ask, each week, what has to be true about the world for the observed pattern to appear.</p>
+  <p>The answer is uncomfortable, which is why the course exists. Every attempt to describe the individual particle as having gone through one slit or the other, and to describe the pattern as the sum of two independent stories, gives the wrong arithmetic.<sup class="note" data-n="2">2</sup> Not slightly wrong: wrong in a way you can measure with a ruler on a photographic plate. The correct arithmetic adds amplitudes, which are complex numbers, and then squares. Adding first and squaring second is the entire difference between the classical world and this one.</p>
+  <p class="pull">"You will not understand it, in the sense of having a mechanical picture that satisfies you. You will come to be able to compute it, and to stop expecting the picture." — from the first lecture, transcribed by a student who wished to remain anonymous.</p>
+  <p>We will resist two temptations. The first is to say the electron is "a wave and a particle", which is a sentence that sounds like an explanation and is not one.<sup class="note" data-n="3">3</sup> The second is to reach for the word <span class="q">observer</span> as though the universe cared about consciousness. What matters is whether a record exists — anywhere, in any degree of freedom, recoverable in principle — of which path was taken. If such a record exists, the fringes go. If it does not, they stay. You can build the apparatus and check.<sup class="note" data-n="4">4</sup></p>
+  <div class="eq">ψ(x) = ψ₁(x) + ψ₂(x)&nbsp;&nbsp;⟹&nbsp;&nbsp;P(x) = |ψ₁|² + |ψ₂|² + 2·Re(ψ₁*ψ₂)<span>1.1</span></div>
+  <p>That last term — the cross term, the interference term — is the entire subject. It vanishes when the two paths become distinguishable, and everything classical about the world is the story of how, in a warm and crowded universe, it usually does.<sup class="note" data-n="5">5</sup> The final two lectures are about that: decoherence, why a chair does not diffract, and why the boundary between the quantum and the classical is a matter of bookkeeping rather than of law.</p>
+  <p>Between the lectures there is machinery on this site. The <a href="double-slit.html">double-slit simulator</a> emits particles one at a time and accumulates them into a histogram, with the analytic intensity curve drawn over the top so you can watch the two agree. The <a href="entanglement.html">correlation bench</a> fires entangled pairs at two detectors whose axes you choose, and plots the running correlation against the bound that any classical account must respect.<sup class="note" data-n="6">6</sup> Neither is a cartoon; both compute what they display.</p>
+</section>
+
+<aside class="col-marg" id="margins" aria-label="Marginal notes">
+  <div class="marg" data-n="1"><span class="n">Note 1</span>Buckminsterfullerene — sixty carbon atoms, about 0.7 nm across — has been sent through a grating and shown to interfere. The de Broglie wavelength involved is roughly <code>2.5 pm</code>, some four hundred times smaller than the molecule itself.</div>
+  <div class="marg" data-n="2"><span class="n">Note 2</span>Specifically: the sum of the two single-slit patterns is a broad hump with one maximum. The observed pattern has many maxima, and has points of exact zero where either slit alone would deposit particles. Closing a slit makes a place on the screen <em>brighter</em>.</div>
+  <div class="marg" data-n="3"><span class="n">Note 3</span>The phrase is a historical artefact of the 1920s, when both words meant something and neither fitted. What propagates is an amplitude; what is detected is a discrete event. There is no contradiction, only a shortage of vocabulary.</div>
+  <div class="marg" data-n="4"><span class="n">Note 4</span>See Lecture IV. The quantum eraser makes this vivid: the which-path record can be destroyed <em>after</em> the particle has hit the screen, and the fringes reappear in the correlated subset. Causality survives; intuition does not.</div>
+  <div class="marg" data-n="5"><span class="n">Note 5</span>An estimate we will do together: a dust grain of 10 μm in air at room temperature loses its interference terms in about <code>10⁻³¹ s</code>. Nothing forbids a diffracting chair. The universe simply keeps a very good record of where chairs are.</div>
+  <div class="marg" data-n="6"><span class="n">Note 6</span>The bound is <code>|S| ≤ 2</code> for any theory in which outcomes are fixed in advance and detectors do not signal to one another. Quantum mechanics predicts <code>2√2 ≈ 2.828</code>. Experiment has agreed with quantum mechanics, in ever more loophole-free forms, since 1982.</div>
+</aside>
+
+<section class="sect wide" id="syllabus">
+  <p class="secnum">§ II — Syllabus</p>
+  <h2>Six lectures.</h2>
+  <p style="max-width:var(--measure);color:var(--parch-2);font-size:.95rem">Each meeting is fifty minutes of talk and forty of argument. Reading is optional and never examined. Click a lecture for its contents.</p>
+  <div class="syl" id="syl"></div>
+</section>
+
+</div>
+</main>
+
+<footer class="page">
+  <div class="footgrid">
+    <div><b>The Institute</b>14 Fenner Row, second floor<br>Lecture theatre B, through the courtyard<br>Doors 17:40, we start at 18:00 sharp</div>
+    <div><b>Machinery</b><a href="double-slit.html">Double-slit simulator</a><br><a href="entanglement.html">Correlation bench</a><br><a href="glossary.html">Glossary of terms</a></div>
+    <div><b>Corrections</b>Errata are posted on the board outside B.<br>Two so far this term, both mine.<br>— I.V.</div>
+    <div><b>Colophon</b>Set in Spectral and IBM Plex Mono.<br>All figures computed in the browser.<br>A fictional institute; no real body is meant.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var nav=document.getElementById('mainnav'),tog=document.getElementById('navToggle');
+function syncNav(){ if(window.innerWidth<=820){ nav.hidden=tog.getAttribute('aria-expanded')!=='true'; } else nav.hidden=false; }
+tog.addEventListener('click',function(){ tog.setAttribute('aria-expanded',String(tog.getAttribute('aria-expanded')!=='true')); syncNav(); });
+window.addEventListener('resize',syncNav); syncNav();
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- marginalia linking ---------------- */
+var margs={};
+Array.prototype.forEach.call(document.querySelectorAll('.marg'),function(m){ margs[m.dataset.n]=m; });
+Array.prototype.forEach.call(document.querySelectorAll('sup.note'),function(s){
+  s.setAttribute('tabindex','0'); s.setAttribute('role','button');
+  s.setAttribute('aria-label','Marginal note '+s.dataset.n);
+  function on(){ var m=margs[s.dataset.n]; if(m){ m.classList.add('on'); } s.classList.add('on'); }
+  function off(){ var m=margs[s.dataset.n]; if(m){ m.classList.remove('on'); } s.classList.remove('on'); }
+  s.addEventListener('mouseenter',on); s.addEventListener('mouseleave',off);
+  s.addEventListener('focus',on); s.addEventListener('blur',off);
+  s.addEventListener('click',function(){ var m=margs[s.dataset.n]; if(m) m.scrollIntoView({behavior:'smooth',block:'center'}); });
+});
+Object.keys(margs).forEach(function(k){
+  var m=margs[k];
+  m.addEventListener('mouseenter',function(){ m.classList.add('on'); });
+  m.addEventListener('mouseleave',function(){ m.classList.remove('on'); });
+});
+
+/* ---------------- syllabus ---------------- */
+var LECTURES=[
+{n:"I",  t:"Amplitudes, and why they are added before they are squared", d:"Thu 8 Oct",
+ p:"We start where the trouble starts. Two paths, two complex numbers, one detection event. The cross term is introduced on the board in the first ten minutes and never leaves.",
+ pts:["Complex amplitudes as bookkeeping, not metaphysics","The Born rule, stated and not derived","Adding then squaring versus squaring then adding","A first pass at the two-slit arithmetic"],
+ r:"Feynman, Lectures III, ch. 1. Read it twice; the second time is the useful one."},
+{n:"II", t:"The wave packet, and the price of knowing where something is", d:"Thu 15 Oct",
+ p:"Localisation costs momentum spread. We build a Gaussian packet out of plane waves, watch it spread, and derive the uncertainty relation as a property of Fourier transforms rather than of clumsy instruments.",
+ pts:["Superposing plane waves into a localised bump","σₓσ_p ≥ ħ/2 as a theorem about any wave","Group velocity, phase velocity, and which one carries the news","Why spreading is not friction"],
+ r:"Any book on Fourier analysis. Honestly, any of them."},
+{n:"III",t:"The double slit, done properly, with numbers", d:"Thu 22 Oct",
+ p:"The full intensity distribution: the two-slit cosine multiplied by the single-slit envelope. We compute fringe spacings for a real geometry and then check them against the simulator on this site.",
+ pts:["I(θ) = I₀ cos²(πd sinθ/λ) · sinc²(πa sinθ/λ)","Fringe spacing Δy = λL/d, and how big d has to be","Missing orders, and why some fringes are simply not there","Electrons, neutrons, and molecules of increasing embarrassment"],
+ r:"Jönsson 1961, for the first real electron two-slit experiment."},
+{n:"IV", t:"Which path? Records, erasure, and the death of the fringes", d:"Thu 5 Nov",
+ p:"What destroys interference is not observation but the existence of a record. We build a which-path detector on paper, show the fringes vanish, then destroy the record and watch them come back in the correlated subset.",
+ pts:["Distinguishability and visibility: V² + D² ≤ 1","The quantum eraser, and why it does not send signals backwards","Complementarity as a theorem rather than a slogan","Delayed choice, carefully"],
+ r:"Scully & Drühl 1982. Short, and much less mystical than its reputation."},
+{n:"V",  t:"Two particles, one state: correlation without communication", d:"Thu 12 Nov",
+ p:"Entangled pairs, measured on axes we choose independently. The correlation is −cos θ, which is more than any pre-agreed strategy can manage. We derive the classical bound in fifteen minutes with no physics at all.",
+ pts:["The singlet state and its rotational invariance","Bell's inequality from counting, not from quantum theory","CHSH: four settings, one number, |S| ≤ 2","Why the correlations cannot be used to send a message"],
+ r:"Bell 1964, six pages. Mermin 1981, for the version with coloured lights."},
+{n:"VI", t:"Decoherence, and why the chair does not diffract", d:"Thu 19 Nov",
+ p:"The last evening. Interference terms do not disappear; they leak into the environment, which keeps a record whether or not anybody reads it. We estimate the timescales and find them absurd.",
+ pts:["Tracing out the environment: the off-diagonals decay","Scattering estimates for dust, viruses and furniture","What decoherence does and does not solve","Where the honest disagreements still are"],
+ r:"Zurek 1991. Then argue with it in the pub afterwards."}
+];
+var syl=document.getElementById('syl');
+LECTURES.forEach(function(L,i){
+  var d=document.createElement('div'); d.className='lec';
+  var id='lec'+i;
+  d.innerHTML='<button type="button" aria-expanded="false" aria-controls="'+id+'">'+
+      '<span class="ln">'+L.n+'</span>'+
+      '<span><h3>'+L.t+'</h3></span>'+
+      '<span class="when">'+L.d+' <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="display:inline-block;vertical-align:0"><path d="m3 1 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>'+
+    '</button>'+
+    '<div class="drawer" id="'+id+'"><div class="inner"><span></span>'+
+      '<div style="grid-column:2"><p>'+L.p+'</p><ul style="grid-column:1">'+L.pts.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul></div>'+
+      '<div class="reading"><b>Reading</b>'+L.r+'</div>'+
+    '</div></div>';
+  var btn=d.querySelector('button');
+  btn.addEventListener('click',function(){
+    var open=d.classList.toggle('open');
+    btn.setAttribute('aria-expanded',String(open));
+  });
+  syl.appendChild(d);
+});
+
+/* ---------------- wave packet canvas ---------------- */
+(function(){
+  var cv=document.getElementById('packet'), ctx=cv.getContext('2d');
+  var sig0=20, k0=26, showRe=true, t=0, raf=null, visible=true;
+  var W=1200,H=300;
+  function resize(){
+    var r=cv.getBoundingClientRect();
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    W=Math.max(320,Math.round(r.width)); H=Math.round(Math.min(300,Math.max(180,r.width*0.26)));
+    cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function frame(){
+    raf=null;
+    if(!visible) return;
+    draw();
+    t+=0.026;
+    if(t>1.9){ t=0; }
+    raf=requestAnimationFrame(frame);
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var base=H*0.78;
+    /* axis */
+    ctx.strokeStyle='#2c3a58'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,base+.5); ctx.lineTo(W,base+.5); ctx.stroke();
+    /* ticks */
+    ctx.fillStyle='#5c5a50'; ctx.font='10px "IBM Plex Mono",monospace';
+    for(var g=0;g<=10;g++){
+      var gx=g/10*W;
+      ctx.beginPath(); ctx.moveTo(gx+.5,base); ctx.lineTo(gx+.5,base+5); ctx.stroke();
+    }
+    /* physics: free Gaussian packet, hbar = m = 1 in plot units */
+    var x0=W*0.14, v=k0*0.42, s0=sig0;
+    var tau=2*s0*s0;                        // 2 m σ₀² / ħ
+    var st=s0*Math.sqrt(1+Math.pow(t*W*0.5/tau,2));
+    var centre=x0+v*t*W/26;
+    var amp=(H*0.52)*(s0/st);               // area conserved
+    /* |psi|^2 filled */
+    ctx.beginPath();
+    ctx.moveTo(0,base);
+    for(var x=0;x<=W;x+=2){
+      var dx=x-centre;
+      var y=base-amp*Math.exp(-dx*dx/(2*st*st));
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(W,base); ctx.closePath();
+    var grad=ctx.createLinearGradient(0,base-amp,0,base);
+    grad.addColorStop(0,'rgba(95,198,216,.30)'); grad.addColorStop(1,'rgba(95,198,216,.02)');
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.strokeStyle='#5fc6d8'; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    for(var x2=0;x2<=W;x2+=2){
+      var dx2=x2-centre;
+      var y2=base-amp*Math.exp(-dx2*dx2/(2*st*st));
+      if(x2===0) ctx.moveTo(x2,y2); else ctx.lineTo(x2,y2);
+    }
+    ctx.stroke();
+    /* Re psi, oscillating under the envelope */
+    if(showRe){
+      ctx.strokeStyle='rgba(209,82,63,.85)'; ctx.lineWidth=1;
+      ctx.beginPath();
+      var kk=k0*0.055, om=kk*kk/2;
+      for(var x3=0;x3<=W;x3+=1.5){
+        var dx3=x3-centre;
+        var env=Math.exp(-dx3*dx3/(4*st*st));
+        var ph=kk*(x3-x0)-om*t*W*0.5;
+        var y3=base-amp*0.62*env*Math.cos(ph);
+        if(x3===0) ctx.moveTo(x3,y3); else ctx.lineTo(x3,y3);
+      }
+      ctx.stroke();
+    }
+    /* sigma marker */
+    ctx.strokeStyle='rgba(233,226,208,.35)'; ctx.setLineDash([2,4]); ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(centre-st,base); ctx.lineTo(centre-st,base-amp*0.61);
+    ctx.moveTo(centre+st,base); ctx.lineTo(centre+st,base-amp*0.61);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#8e8b7e';
+    ctx.fillText('σ(t) = '+st.toFixed(1),Math.min(centre+st+6,W-90),base-amp*0.62-4);
+    document.getElementById('pktReadout').textContent='t = '+t.toFixed(2)+'  σ/σ₀ = '+(st/s0).toFixed(2);
+  }
+  document.getElementById('sig0').addEventListener('input',function(e){
+    sig0=+e.target.value; document.getElementById('sig0v').textContent=sig0; if(!raf) draw();
+  });
+  document.getElementById('k0').addEventListener('input',function(e){
+    k0=+e.target.value; document.getElementById('k0v').textContent=k0; if(!raf) draw();
+  });
+  var reBtn=document.getElementById('pktRe');
+  reBtn.addEventListener('click',function(){ showRe=!showRe; reBtn.setAttribute('aria-pressed',String(showRe));
+    reBtn.textContent=showRe?'Show Re ψ':'Hide Re ψ'; if(!raf) draw(); });
+  document.getElementById('pktRewind').addEventListener('click',function(){ t=0; draw(); });
+  window.addEventListener('resize',function(){ resize(); draw(); });
+  document.addEventListener('visibilitychange',function(){ visible=!document.hidden&&!reduced; if(visible&&!raf) raf=requestAnimationFrame(frame); });
+  resize();
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      visible=es[0].isIntersecting&&!document.hidden&&!reduced;
+      if(visible&&!raf) raf=requestAnimationFrame(frame);
+    },{threshold:0.02}).observe(cv);
+  }
+  if(reduced){ t=0.9; draw(); } else { visible=true; raf=requestAnimationFrame(frame); }
+})();
+})();
+</script>
+</body>
+</html>

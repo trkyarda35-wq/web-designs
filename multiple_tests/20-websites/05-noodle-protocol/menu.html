@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bowl Configurator — NOODLE//PROTOCOL</title>
+<meta name="description" content="Build a bowl: four broths, four noodle gauges, eight toppings, six heat levels. Live spec readout and flavour radar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@300;400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08070c; --ink2:#0d0c15; --panel:#111019; --panel2:#16151f;
+  --line:#241f36; --line2:#332a4a;
+  --mag:#ff2e88; --cyan:#00e5ff; --acid:#d4ff3f;
+  --bone:#eae7f2; --smoke:#8d89a6; --dim:#5b5773;
+  --snap:cubic-bezier(.7,0,.2,1); --ease:cubic-bezier(.16,1,.3,1); --t:120ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--bone);font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  font-size:14px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--mag);color:#08070c}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0b0a11}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--mag),var(--cyan));border:2px solid #0b0a11}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+h1,h2,h3,.disp{font-family:'Chakra Petch',Impact,sans-serif;font-weight:700;letter-spacing:.02em;line-height:.95}
+.jp{font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif}
+.wrap{width:min(1440px,94vw);margin-inline:auto}
+.scan,.noise{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.30) 0 1px,rgba(0,0,0,0) 1px 3px);mix-blend-mode:multiply;opacity:.9}
+.noise{z-index:9997;opacity:.055;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+@media(prefers-reduced-motion:no-preference){.noise{animation:grain 700ms steps(3) infinite}}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-4%,3%)}66%{transform:translate(3%,-2%)}100%{transform:translate(0,0)}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:9990;background:rgba(8,7,12,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:22px;height:56px;width:min(1440px,96vw);margin-inline:auto}
+.brand{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:15px;letter-spacing:.14em;white-space:nowrap;
+  text-shadow:-1px 0 var(--mag),1px 0 var(--cyan)}
+.brand b{color:var(--acid)}
+.nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:11px;letter-spacing:.16em;padding:7px 11px;color:var(--smoke);border:1px solid transparent;
+  transition:all var(--t) var(--snap);white-space:nowrap;text-transform:uppercase}
+.nav-links a:hover{color:var(--bone);border-color:var(--line2);background:var(--panel)}
+.nav-links a[aria-current]{color:var(--acid);border-color:var(--acid);box-shadow:0 0 14px rgba(212,255,63,.25) inset}
+.nav-stat{display:none;font-size:10px;color:var(--dim);letter-spacing:.1em;gap:16px}
+@media(min-width:1180px){.nav-stat{display:flex}}
+.nav-stat b{color:var(--cyan);font-weight:400}
+@media(max-width:640px){.nav-in{height:auto;padding:8px 0;flex-wrap:wrap;gap:8px}.nav-links{margin-left:0;width:100%}}
+
+.lbl{font-size:10px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.lbl::before{content:"[ ";color:var(--mag)}
+.lbl::after{content:" ]";color:var(--mag)}
+
+/* page head strip */
+.strip{margin-top:56px;border-bottom:1px solid var(--line);background:
+  linear-gradient(90deg,rgba(255,46,136,.09),transparent 38%,rgba(0,229,255,.07))}
+.strip-in{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;flex-wrap:wrap;padding:34px 0 26px}
+.strip h1{font-size:clamp(34px,7vw,86px);text-transform:uppercase;
+  text-shadow:-2px 0 rgba(255,46,136,.55),2px 0 rgba(0,229,255,.5)}
+.strip h1 em{font-style:normal;color:var(--acid);-webkit-text-stroke:0}
+.strip .meta{display:flex;gap:26px;flex-wrap:wrap;font-size:10.5px;letter-spacing:.16em;color:var(--dim);padding-bottom:8px}
+.strip .meta b{display:block;color:var(--cyan);font-weight:400;font-size:13px;letter-spacing:.05em;margin-top:4px}
+
+/* workbench */
+.bench{display:grid;gap:0;grid-template-columns:1fr;padding-bottom:70px}
+@media(min-width:1040px){.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.stage{position:relative;border-right:1px solid var(--line);padding:26px 0}
+@media(min-width:1040px){.stage{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding-right:28px}}
+@media(max-width:1039px){.stage{border-right:none;border-bottom:1px solid var(--line)}}
+.controls{padding:26px 0 0}
+@media(min-width:1040px){.controls{padding:26px 0 0 30px}}
+
+.stage-frame{position:relative;border:1px solid var(--line);background:
+  radial-gradient(ellipse at 50% 30%,rgba(255,46,136,.10),transparent 62%),
+  linear-gradient(180deg,#0e0d16,#08070c);
+  padding:10px}
+.stage-frame::before,.stage-frame::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--cyan);opacity:.7}
+.stage-frame::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.stage-frame::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+#bowl{width:100%;height:auto;display:block}
+.stage-cap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:10px;letter-spacing:.18em;
+  color:var(--dim);padding:12px 4px 0}
+.stage-cap b{color:var(--acid);font-weight:400}
+@media(prefers-reduced-motion:no-preference){
+  .stm{animation:stm 3.4s ease-in-out infinite}
+  #bowl{transition:filter var(--t) linear}
+  .stage-frame:hover #bowl{filter:drop-shadow(-2px 0 rgba(255,46,136,.5)) drop-shadow(2px 0 rgba(0,229,255,.5))}
+}
+@keyframes stm{0%,100%{opacity:.22;transform:translateY(2px)}50%{opacity:.75;transform:translateY(-8px)}}
+
+/* readout */
+.readout{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-top:none;background:#0a0910}
+.readout div{padding:14px 12px;border-right:1px solid var(--line)}
+.readout div:last-child{border-right:none}
+.readout .v{font-family:'Chakra Petch',sans-serif;font-size:clamp(19px,2.4vw,29px);line-height:1;font-variant-numeric:tabular-nums;
+  transition:color var(--t) linear}
+.readout .k{font-size:9px;letter-spacing:.16em;color:var(--dim);margin-top:7px;text-transform:uppercase}
+.readout .v.up{color:var(--acid)}
+.readout .v.dn{color:var(--cyan)}
+
+.radar-row{display:grid;gap:16px;grid-template-columns:1fr;margin-top:18px}
+@media(min-width:560px){.radar-row{grid-template-columns:minmax(0,220px) 1fr}}
+.radar-box{border:1px solid var(--line);background:#0a0910;padding:8px}
+#radar{width:100%;height:auto;display:block}
+.axes{border:1px solid var(--line);background:#0a0910;padding:14px 16px}
+.axes h4{font-size:10px;letter-spacing:.24em;color:var(--dim);margin-bottom:12px;text-transform:uppercase}
+.ax{display:grid;grid-template-columns:76px 1fr 30px;gap:10px;align-items:center;font-size:10.5px;padding:3px 0;color:var(--smoke)}
+.ax .bar{height:6px;background:#191723;position:relative;overflow:hidden}
+.ax .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cyan),var(--mag));
+  transition:width 240ms var(--ease)}
+.ax b{font-weight:400;color:var(--bone);text-align:right;font-variant-numeric:tabular-nums}
+
+/* control groups */
+.grp{border-top:1px solid var(--line);padding:26px 0 30px}
+.grp:first-child{border-top:none;padding-top:0}
+.grp-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.grp-head h2{font-size:19px;text-transform:uppercase;letter-spacing:.06em}
+.grp-head h2 i{font-style:normal;color:var(--mag)}
+.grp-head .jp{font-size:10px;letter-spacing:.3em;color:var(--dim)}
+
+fieldset{border:0}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opt-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.opt{position:relative;cursor:pointer;display:block}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .face{border:1px solid var(--line);background:linear-gradient(150deg,var(--panel),#0b0a12);padding:14px 14px 13px;
+  transition:all var(--t) var(--snap);height:100%;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.opt:hover .face{border-color:var(--line2);transform:translateY(-2px)}
+.opt input:focus-visible + .face{outline:2px solid var(--acid);outline-offset:2px}
+.opt input:checked + .face{border-color:var(--mag);background:linear-gradient(150deg,#1c1020,#0d0a12);
+  box-shadow:inset 0 0 26px rgba(255,46,136,.16)}
+.opt .nm{font-family:'Chakra Petch',sans-serif;font-size:14.5px;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.opt input:checked + .face .nm{color:var(--mag)}
+.opt .jp{font-size:10px;color:var(--dim);letter-spacing:.24em;margin:3px 0 8px}
+.opt .ds{font-size:11px;color:var(--smoke);line-height:1.45}
+.opt .tag{font-size:9px;letter-spacing:.14em;color:var(--dim);margin-top:9px;display:flex;gap:12px;flex-wrap:wrap}
+.opt .tag b{color:var(--cyan);font-weight:400}
+.opt .swatch{width:14px;height:14px;border:1px solid rgba(255,255,255,.25);flex:0 0 auto}
+.opt .gsvg{display:block;margin:6px 0 2px}
+
+/* toppings */
+.top-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(158px,1fr))}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip .face{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);padding:9px 11px;
+  transition:all var(--t) var(--snap)}
+.chip:hover .face{border-color:var(--line2);background:var(--panel2)}
+.chip input:focus-visible + .face{outline:2px solid var(--acid);outline-offset:2px}
+.chip input:checked + .face{border-color:var(--acid);background:#151a08;box-shadow:inset 0 0 20px rgba(212,255,63,.14)}
+.chip .box{width:13px;height:13px;border:1px solid var(--line2);flex:0 0 auto;position:relative;transition:all var(--t) linear}
+.chip input:checked + .face .box{background:var(--acid);border-color:var(--acid)}
+.chip input:checked + .face .box::after{content:"";position:absolute;inset:3px;background:#08070c}
+.chip .tn{font-size:11.5px;letter-spacing:.04em;line-height:1.25}
+.chip .tn small{display:block;font-size:9px;color:var(--dim);letter-spacing:.1em;margin-top:2px}
+.chip input:checked + .face .tn{color:var(--acid)}
+.chip .ic{flex:0 0 auto;opacity:.85}
+
+/* spice */
+.spice-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:min(320px,100%);cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--cyan),var(--mag),var(--acid))}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--cyan),var(--mag),var(--acid))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;background:var(--bone);margin-top:-9px;
+  border:1px solid #08070c;transition:transform var(--t) var(--snap)}
+input[type=range]::-moz-range-thumb{width:14px;height:22px;background:var(--bone);border:1px solid #08070c;border-radius:0}
+input[type=range]:hover::-webkit-slider-thumb{transform:scaleY(1.15);background:var(--acid)}
+.pips{display:flex;gap:5px}
+.pips i{width:22px;height:12px;background:#191723;display:block;transition:background var(--t) linear;
+  clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.pips i.on{background:var(--mag);box-shadow:0 0 12px rgba(255,46,136,.6)}
+.spice-name{font-family:'Chakra Petch',sans-serif;font-size:16px;letter-spacing:.08em;color:var(--acid);text-transform:uppercase;min-width:150px}
+
+/* presets + commit */
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.pbtn{font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:8px 12px;border:1px solid var(--line2);
+  background:transparent;color:var(--smoke);cursor:pointer;transition:all var(--t) var(--snap);font-family:inherit}
+.pbtn:hover{color:#08070c;background:var(--cyan);border-color:var(--cyan)}
+.commit{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  border:1px solid var(--line2);color:var(--bone);background:var(--panel);cursor:pointer;font-family:inherit;
+  transition:all var(--t) var(--snap);
+  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.btn:hover{background:var(--acid);color:#08070c;border-color:var(--acid);transform:translate(-2px,-2px);box-shadow:4px 4px 0 rgba(255,46,136,.85)}
+.receipt{margin-top:18px;border:1px solid var(--line2);background:#0a0910;padding:18px;display:none}
+.receipt.show{display:block;animation:pop 200ms var(--snap)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.receipt h4{font-family:'Chakra Petch',sans-serif;font-size:15px;letter-spacing:.14em;color:var(--acid);margin-bottom:10px;text-transform:uppercase}
+.receipt .rl{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--smoke);padding:3px 0;border-bottom:1px dotted var(--line)}
+.receipt .rl b{color:var(--bone);font-weight:400;text-align:right}
+.barcode{height:32px;display:flex;gap:2px;margin-top:14px;overflow:hidden}
+.barcode i{background:var(--bone);opacity:.7;display:block}
+
+footer{border-top:1px solid var(--line);background:#0a0910;padding:40px 0 28px}
+.foot-grid{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:30px}
+.foot-grid h5{font-size:10px;letter-spacing:.24em;color:var(--dim);margin-bottom:14px;text-transform:uppercase}
+.foot-grid a,.foot-grid p{display:block;font-size:12px;color:var(--smoke);padding:3px 0}
+.foot-grid a:hover{color:var(--acid)}
+.foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);
+  padding-top:18px;font-size:10.5px;color:var(--dim);letter-spacing:.1em}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="./index.html">NOODLE<b>//</b>PROTOCOL</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./index.html">[01] Network</a>
+      <a href="./menu.html" aria-current="page">[02] Configurator</a>
+      <a href="./couriers.html">[03] Fleet</a>
+      <a href="./zones.html">[04] Coverage</a>
+      <a href="./terminal.html">[05] Terminal</a>
+    </nav>
+    <div class="nav-stat"><span>KITCHEN <b>9-C</b></span><span>QUEUE <b id="q">14</b></span><span>UPTIME <b id="up">00:00:00</b></span></div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap strip-in">
+    <h1>Bowl <em>Configurator</em></h1>
+    <div class="meta">
+      <span>MODE<b>INTERACTIVE</b></span>
+      <span>NODE<b>KITCHEN 9-C</b></span>
+      <span>BROTH TEMP<b>94.2 °C</b></span>
+      <span class="jp" style="letter-spacing:.3em">構成端末<b class="jp">丼設計</b></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap bench">
+  <!-- ═══ STAGE ═══ -->
+  <section class="stage" aria-label="Bowl preview and specification">
+    <p class="lbl" style="margin-bottom:12px">Live render · assembly view</p>
+    <div class="stage-frame">
+      <svg id="bowl" viewBox="0 0 420 330" role="img" aria-label="Bowl preview">
+        <defs>
+          <clipPath id="surface"><ellipse cx="210" cy="158" rx="146" ry="40"/></clipPath>
+          <clipPath id="vessel"><path d="M60 158 H360 Q352 292 210 296 Q68 292 60 158 Z"/></clipPath>
+          <radialGradient id="brothG" cx="45%" cy="35%" r="75%">
+            <stop id="bg0" offset="0" stop-color="#3b2630"/>
+            <stop id="bg1" offset="1" stop-color="#150f14"/>
+          </radialGradient>
+          <linearGradient id="ceramic" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1d1b28"/><stop offset=".6" stop-color="#141220"/><stop offset="1" stop-color="#0b0a11"/>
+          </linearGradient>
+          <linearGradient id="yolk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e0651a"/>
+          </linearGradient>
+          <filter id="nglow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6"/>
+          </filter>
+        </defs>
+        <g id="bowlRoot"></g>
+      </svg>
+    </div>
+    <div class="stage-cap">
+      <span>RENDER <b id="rcount">0</b> LAYERS · GAUGE <b id="rg">MEDIUM</b></span>
+      <span>SPEC HASH <b id="hash">0x0000</b></span>
+    </div>
+
+    <div class="readout" aria-live="polite">
+      <div><div class="v" id="v-kcal">—</div><div class="k">kcal</div></div>
+      <div><div class="v" id="v-pro">—</div><div class="k">protein g</div></div>
+      <div><div class="v" id="v-price">—</div><div class="k">price ¤</div></div>
+      <div><div class="v" id="v-prep">—</div><div class="k">prep m:ss</div></div>
+    </div>
+
+    <div class="radar-row">
+      <div class="radar-box">
+        <svg id="radar" viewBox="0 0 220 220" role="img" aria-label="Flavour profile radar chart"></svg>
+      </div>
+      <div class="axes">
+        <h4>Flavour profile · live</h4>
+        <div id="axlist"></div>
+        <p style="font-size:10px;color:var(--dim);margin-top:12px;letter-spacing:.08em">Scores normalised against the Sector 9 reference bowl (Shoyu Neon, medium gauge, no additions).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTROLS ═══ -->
+  <section class="controls" aria-label="Bowl controls">
+    <div class="grp">
+      <div class="grp-head">
+        <h2><i>01</i> Broth base</h2><span class="jp">スープ選択</span>
+      </div>
+      <fieldset>
+        <legend>Broth base</legend>
+        <div class="opt-grid" id="brothGrid"></div>
+      </fieldset>
+    </div>
+
+    <div class="grp">
+      <div class="grp-head"><h2><i>02</i> Noodle gauge</h2><span class="jp">麺の太さ</span></div>
+      <fieldset>
+        <legend>Noodle gauge</legend>
+        <div class="opt-grid" id="gaugeGrid"></div>
+      </fieldset>
+    </div>
+
+    <div class="grp">
+      <div class="grp-head">
+        <h2><i>03</i> Toppings</h2>
+        <span class="jp">具材 · <span id="topCount">0</span>/8</span>
+      </div>
+      <fieldset>
+        <legend>Toppings</legend>
+        <div class="top-grid" id="topGrid"></div>
+      </fieldset>
+    </div>
+
+    <div class="grp">
+      <div class="grp-head"><h2><i>04</i> Heat index</h2><span class="jp">辛さ 0–5</span></div>
+      <div class="spice-row">
+        <span class="spice-name" id="spiceName">MILD</span>
+        <input type="range" id="spice" min="0" max="5" step="1" value="2" aria-label="Heat index, 0 to 5">
+        <div class="pips" id="pips" aria-hidden="true"></div>
+      </div>
+      <p style="font-size:11px;color:var(--smoke);margin-top:14px;max-width:52ch" id="spiceDesc">
+        Two spoons of chili membrane, stirred through. Warms the back of the throat and nothing worse.
+      </p>
+    </div>
+
+    <div class="grp">
+      <div class="grp-head"><h2><i>05</i> Dispatch</h2><span class="jp">発注</span></div>
+      <p class="lbl" style="margin-bottom:10px">Presets</p>
+      <div class="presets">
+        <button class="pbtn" data-preset="operator">Operator's pick</button>
+        <button class="pbtn" data-preset="standard">Sector standard</button>
+        <button class="pbtn" data-preset="reactor">Reactor special</button>
+        <button class="pbtn" data-preset="circuit">Full circuit</button>
+        <button class="pbtn" data-preset="random">Randomise</button>
+      </div>
+      <div class="commit">
+        <button class="btn" id="commitBtn">Commit order</button>
+        <span style="font-size:11px;color:var(--dim)" id="commitHint">Signs the spec and books a courier.</span>
+      </div>
+      <div class="receipt" id="receipt" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h5>Network</h5><a href="./index.html">Landing</a><a href="./zones.html">Coverage map</a><a href="./couriers.html">Fleet roster</a></div>
+      <div><h5>Order</h5><a href="./menu.html">Bowl configurator</a><a href="./terminal.html">Operator terminal</a><a href="./index.html">Service tiers</a></div>
+      <div><h5>Node</h5><p>Kitchen 9-C · Sublevel 4</p><p>Canal Row, Sector 9</p><p>Open 24h · always has been</p></div>
+      <div><h5>Allergens</h5><p>Every spec is logged. Ask the terminal for a full breakdown before you drink it.</p></div>
+    </div>
+    <div class="foot-bottom">
+      <span>NOODLE//PROTOCOL · A SECTOR 9 COOPERATIVE · EST. 2081</span>
+      <span>CONFIGURATOR v2.9.4</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ══ chrome ══ */
+(function(){
+  var t0=Date.now()-41*3600e3-12*60e3, up=document.getElementById('up'), q=document.getElementById('q');
+  function p(n){return String(n).padStart(2,'0');}
+  setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);
+    up.textContent=p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60);},1000);
+  setInterval(function(){q.textContent=8+Math.floor(Math.random()*17);},3400);
+})();
+
+/* ══ DATA ══════════════════════════════════════════════════ */
+var BROTHS = [
+  { id:'tonkotsu', name:'Tonkotsu Black', jp:'とんこつ', sw:'#3b2630',
+    g:['#4a2f3c','#140e13'], accent:'#ff2e88',
+    ds:'Pork bone driven twelve hours past collapse, blackened with burnt garlic. Opaque enough to hide a spoon.',
+    kcal:520, pro:26, price:16, prep:520,
+    prof:{umami:9,heat:1,fat:10,salt:7,texture:6,aroma:8} },
+  { id:'shoyu', name:'Shoyu Neon', jp:'醤油', sw:'#1d6f7d',
+    g:['#1d7080','#08282f'], accent:'#00e5ff',
+    ds:'Clear chicken-and-kombu base cut with a four-year tare. The house reference bowl — everything else is measured against it.',
+    kcal:380, pro:21, price:14, prep:410,
+    prof:{umami:8,heat:1,fat:4,salt:8,texture:5,aroma:7} },
+  { id:'miso', name:'Miso Reactor', jp:'味噌', sw:'#8a4a16',
+    g:['#8a4a16','#2a1408'], accent:'#d4ff3f',
+    ds:'Red miso from vat three, day 214, whisked into pork stock and hit with a ladle of screaming sesame oil.',
+    kcal:610, pro:28, price:18, prep:600,
+    prof:{umami:10,heat:3,fat:8,salt:9,texture:7,aroma:9} },
+  { id:'vegan', name:'Vegan Circuit', jp:'精進', sw:'#1d5a34',
+    g:['#1f6b3c','#082014'], accent:'#d4ff3f',
+    ds:'Kombu, dried shiitake, roasted soy and charred leek. Zero animal input, and it still coats the lip of the bowl.',
+    kcal:290, pro:14, price:13, prep:350,
+    prof:{umami:7,heat:1,fat:3,salt:6,texture:5,aroma:8} }
+];
+var GAUGES = [
+  { id:'thin',  name:'Thin',   jp:'細麺', strands:15, w:2.0, amp:5,  ds:'1.2 mm straight cut. Drinks broth fast — eat quickly.', kcal:0,  pro:0, price:0, prep:0,  prof:{texture:-1,aroma:1} },
+  { id:'med',   name:'Medium', jp:'中細', strands:12, w:3.0, amp:8,  ds:'1.6 mm. The default. Holds a minute longer than thin.',  kcal:20, pro:1, price:0, prep:20, prof:{texture:0} },
+  { id:'thick', name:'Thick',  jp:'太麺', strands:8,  w:4.6, amp:9,  ds:'2.4 mm slab cut. Chew-forward, built for heavy broth.',  kcal:60, pro:3, price:2, prep:60, prof:{texture:2,fat:1} },
+  { id:'wavy',  name:'Wavy',   jp:'縮れ', strands:10, w:3.2, amp:16, ds:'Crimped 1.8 mm. Traps oil in every kink of the wave.',    kcal:40, pro:2, price:2, prep:40, prof:{texture:3,fat:1,aroma:1} }
+];
+var TOPPINGS = [
+  { id:'chashu', name:'Chashu Slab',   jp:'チャーシュー', kcal:190, pro:16, price:5,   prep:70, prof:{umami:2,fat:3,texture:1} },
+  { id:'egg',    name:'Ajitama',       jp:'味玉',        kcal:80,  pro:7,  price:3,   prep:30, prof:{umami:1,fat:1,salt:1,aroma:1} },
+  { id:'nori',   name:'Nori Sheet',    jp:'海苔',        kcal:12,  pro:1,  price:1.5, prep:10, prof:{umami:1,salt:1,aroma:2} },
+  { id:'menma',  name:'Menma',         jp:'メンマ',      kcal:26,  pro:1,  price:2,   prep:15, prof:{texture:2,salt:1} },
+  { id:'negi',   name:'Scallion Ash',  jp:'葱',          kcal:14,  pro:1,  price:1,   prep:10, prof:{aroma:2,heat:1} },
+  { id:'corn',   name:'Sweet Corn',    jp:'コーン',      kcal:60,  pro:2,  price:2,   prep:12, prof:{texture:1,aroma:1} },
+  { id:'garlic', name:'Black Garlic Oil', jp:'黒マー油', kcal:95,  pro:0,  price:3,   prep:14, prof:{fat:3,aroma:3,umami:1} },
+  { id:'chili',  name:'Chili Membrane',jp:'辣油',        kcal:70,  pro:0,  price:2.5, prep:12, prof:{heat:4,fat:1,aroma:1} }
+];
+var SPICE = [
+  ['NULL',  'No capsaicin. The broth speaks for itself and you listen.'],
+  ['TRACE', 'A single ribbon of chili oil floated on the surface for colour.'],
+  ['MILD',  'Two spoons of chili membrane, stirred through. Warms the back of the throat and nothing worse.'],
+  ['HOT',   'Ground sector-grown bird chili. Your ears will register this before your tongue does.'],
+  ['SEVERE','Reactor-grade paste. Kitchen 9-C logs a heat waiver against your order ID.'],
+  ['MELTDOWN','Undiluted membrane extract. We have delivered forty-one of these. Nine were finished.']
+];
+var AXES = ['umami','heat','fat','salt','texture','aroma'];
+var AXLABEL = {umami:'UMAMI',heat:'HEAT',fat:'RICHNESS',salt:'SALT',texture:'TEXTURE',aroma:'AROMA'};
+
+/* ══ STATE ══ */
+var S = { broth:'shoyu', gauge:'med', tops:{chashu:true,egg:true,negi:true,nori:false,menma:false,corn:false,garlic:false,chili:false}, spice:2 };
+var byId = function(a,id){ for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return a[0]; };
+
+/* ══ BUILD CONTROLS ══════════════════════════════════════ */
+(function(){
+  var bg = document.getElementById('brothGrid');
+  bg.innerHTML = BROTHS.map(function(b){
+    return '<label class="opt"><input type="radio" name="broth" value="'+b.id+'"'+(b.id===S.broth?' checked':'')+'>'+
+      '<span class="face"><span class="nm">'+b.name+'<span class="swatch" style="background:'+b.sw+'"></span></span>'+
+      '<span class="jp" style="display:block">'+b.jp+'</span>'+
+      '<span class="ds" style="display:block">'+b.ds+'</span>'+
+      '<span class="tag"><span>KCAL <b>'+b.kcal+'</b></span><span>¤ <b>'+b.price+'</b></span><span>PREP <b>'+Math.round(b.prep/60)+'m</b></span></span>'+
+      '</span></label>';
+  }).join('');
+
+  var gg = document.getElementById('gaugeGrid');
+  gg.innerHTML = GAUGES.map(function(g){
+    var pv='';
+    for(var i=0;i<4;i++){
+      var y=10+i*9, a=g.amp/2.2;
+      pv += '<path d="M4 '+y+' q14 -'+a+' 28 0 t28 0 t28 0" fill="none" stroke="#e8dcbf" stroke-width="'+(g.w*0.8)+'" opacity="'+(0.9-i*0.13)+'" stroke-linecap="round"/>';
+    }
+    return '<label class="opt"><input type="radio" name="gauge" value="'+g.id+'"'+(g.id===S.gauge?' checked':'')+'>'+
+      '<span class="face"><span class="nm">'+g.name+'</span><span class="jp" style="display:block">'+g.jp+'</span>'+
+      '<svg class="gsvg" viewBox="0 0 120 46" width="100%" height="40" aria-hidden="true">'+pv+'</svg>'+
+      '<span class="ds" style="display:block">'+g.ds+'</span></span></label>';
+  }).join('');
+
+  var icons = {
+    chashu:'<circle cx="9" cy="9" r="8" fill="#7d3f3a"/><circle cx="9" cy="9" r="4.5" fill="#a35a4e"/><circle cx="9" cy="9" r="1.8" fill="#5d2a28"/>',
+    egg:'<circle cx="9" cy="9" r="8" fill="#f3ece0"/><ellipse cx="9" cy="9" rx="4" ry="4.4" fill="#e8a03a"/>',
+    nori:'<rect x="2" y="2" width="14" height="14" fill="#101c1a"/><path d="M4 5h10M4 9h10M4 13h10" stroke="#26433c" stroke-width="1"/>',
+    menma:'<rect x="3" y="4" width="12" height="3" fill="#c9a24a"/><rect x="3" y="9" width="12" height="3" fill="#b8913f"/><rect x="3" y="14" width="9" height="2" fill="#c9a24a"/>',
+    negi:'<circle cx="6" cy="7" r="2.6" fill="none" stroke="#7bc94a" stroke-width="1.4"/><circle cx="12" cy="11" r="2.2" fill="none" stroke="#9ade63" stroke-width="1.4"/><circle cx="7" cy="13" r="1.7" fill="none" stroke="#7bc94a" stroke-width="1.2"/>',
+    corn:'<circle cx="6" cy="7" r="2.4" fill="#f2c33d"/><circle cx="12" cy="8" r="2.4" fill="#e0ae2c"/><circle cx="9" cy="13" r="2.4" fill="#f2c33d"/>',
+    garlic:'<ellipse cx="8" cy="8" rx="5" ry="3.4" fill="#0d0a10"/><ellipse cx="12" cy="12" rx="3" ry="2" fill="#161020"/>',
+    chili:'<path d="M4 13 q6 -8 11 -9 q-2 8 -11 9z" fill="#d0273f"/><circle cx="6" cy="11" r="1" fill="#ff5b6e"/>'
+  };
+  var tg = document.getElementById('topGrid');
+  tg.innerHTML = TOPPINGS.map(function(t){
+    return '<label class="chip"><input type="checkbox" name="top" value="'+t.id+'"'+(S.tops[t.id]?' checked':'')+'>'+
+      '<span class="face"><span class="box" aria-hidden="true"></span>'+
+      '<svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">'+icons[t.id]+'</svg>'+
+      '<span class="tn">'+t.name+'<small class="jp">'+t.jp+' · ¤'+t.price.toFixed(1)+'</small></span></span></label>';
+  }).join('');
+
+  document.getElementById('pips').innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>';
+})();
+
+/* ══ COMPUTE ══════════════════════════════════════════════ */
+function compute(){
+  var b = byId(BROTHS,S.broth), g = byId(GAUGES,S.gauge);
+  var kcal = b.kcal + g.kcal + S.spice*8;
+  var pro  = b.pro + g.pro;
+  var price= b.price + g.price + S.spice*0.4;
+  var prep = b.prep + g.prep + S.spice*6;
+  var prof = {}; AXES.forEach(function(a){ prof[a] = b.prof[a]||0; });
+  Object.keys(g.prof).forEach(function(k){ prof[k] = (prof[k]||0) + g.prof[k]; });
+  var n = 0;
+  TOPPINGS.forEach(function(t){
+    if(!S.tops[t.id]) return; n++;
+    kcal += t.kcal; pro += t.pro; price += t.price; prep += t.prep;
+    Object.keys(t.prof).forEach(function(k){ prof[k] = (prof[k]||0) + t.prof[k]; });
+  });
+  prof.heat = (prof.heat||0) + S.spice*1.7;
+  AXES.forEach(function(a){ prof[a] = Math.max(0, Math.min(10, prof[a])); });
+  return { b:b, g:g, n:n, kcal:Math.round(kcal), pro:Math.round(pro), price:price, prep:Math.round(prep), prof:prof };
+}
+
+/* ══ BOWL RENDER ══════════════════════════════════════════ */
+function rnd(seed){ var x = Math.sin(seed*12.9898)*43758.5453; return x - Math.floor(x); }
+function drawBowl(c){
+  var out = '', b = c.b, g = c.g;
+  document.getElementById('bg0').setAttribute('stop-color', b.g[0]);
+  document.getElementById('bg1').setAttribute('stop-color', b.g[1]);
+
+  /* vessel body */
+  out += '<path d="M60 158 H360 Q352 292 210 296 Q68 292 60 158 Z" fill="url(#ceramic)" stroke="'+b.accent+'" stroke-width="1.4" opacity=".95"/>';
+  out += '<path d="M74 176 Q86 262 210 272" fill="none" stroke="'+b.accent+'" stroke-width="2" opacity=".28"/>';
+  /* wave-pattern band on vessel */
+  var band='';
+  for(var w=0;w<9;w++){ band += '<path d="M'+(72+w*32)+' 214 q8 -9 16 0 t16 0" fill="none" stroke="'+b.accent+'" stroke-width="1.6" opacity=".22"/>'; }
+  out += '<g clip-path="url(#vessel)">'+band+'</g>';
+
+  /* broth */
+  out += '<ellipse cx="210" cy="158" rx="146" ry="40" fill="url(#brothG)"/>';
+  out += '<g clip-path="url(#surface)">';
+  /* broth sheen */
+  out += '<ellipse cx="160" cy="146" rx="66" ry="14" fill="#ffffff" opacity=".05"/>';
+
+  /* noodles */
+  for(var i=0;i<g.strands;i++){
+    var t = i/(g.strands-1), y = 138 + t*36, sx = 76 + rnd(i+1)*24, ex = 344 - rnd(i+7)*24;
+    var a = g.amp*(0.55+rnd(i+3)*0.7), seg=(ex-sx)/4;
+    var d = 'M'+sx.toFixed(1)+' '+y.toFixed(1);
+    for(var k=0;k<4;k++){ d += ' q'+(seg/2).toFixed(1)+' '+((k%2?a:-a)).toFixed(1)+' '+seg.toFixed(1)+' 0'; }
+    var sh = 0.55 + rnd(i+11)*0.4;
+    out += '<path d="'+d+'" fill="none" stroke="rgba('+Math.round(238*sh)+','+Math.round(224*sh)+','+Math.round(184*sh)+',0.95)" stroke-width="'+g.w+'" stroke-linecap="round"/>';
+  }
+  /* toppings, layered */
+  if(S.tops.garlic){
+    for(var q=0;q<9;q++){
+      out += '<ellipse cx="'+(96+rnd(q+21)*228).toFixed(0)+'" cy="'+(136+rnd(q+31)*42).toFixed(0)+'" rx="'+(5+rnd(q+41)*11).toFixed(1)+'" ry="'+(2.6+rnd(q+51)*4).toFixed(1)+'" fill="#07060a" opacity=".82"/>';
+    }
+    out += '<ellipse cx="150" cy="150" rx="18" ry="6" fill="#1a1424" opacity=".7"/>';
+  }
+  if(S.tops.menma){
+    out += '<g transform="translate(252,132) rotate(-14)">'+
+      '<rect x="0" y="0" width="46" height="9" rx="2" fill="#c9a24a"/>'+
+      '<rect x="4" y="11" width="44" height="9" rx="2" fill="#b8913f"/>'+
+      '<rect x="-4" y="22" width="40" height="8" rx="2" fill="#d3ad57"/>'+
+      '<path d="M2 4h42M6 15h40" stroke="#8d6c28" stroke-width="1" opacity=".7"/></g>';
+  }
+  if(S.tops.corn){
+    for(var cc=0;cc<14;cc++){
+      var cx2 = 250 + rnd(cc+61)*72, cy2 = 140 + rnd(cc+71)*34;
+      out += '<circle cx="'+cx2.toFixed(0)+'" cy="'+cy2.toFixed(0)+'" r="5" fill="#f2c33d"/><circle cx="'+(cx2-1.4).toFixed(0)+'" cy="'+(cy2-1.4).toFixed(0)+'" r="2" fill="#fce39a" opacity=".8"/>';
+    }
+  }
+  if(S.tops.chashu){
+    out += '<g transform="translate(104,128) rotate(-8)">'+
+      '<ellipse cx="34" cy="26" rx="36" ry="24" fill="#0a0810" opacity=".5"/>'+
+      '<ellipse cx="32" cy="24" rx="36" ry="24" fill="#8a4a42"/>'+
+      '<ellipse cx="32" cy="24" rx="26" ry="17" fill="#a9615318"/>'+
+      '<ellipse cx="32" cy="24" rx="22" ry="14" fill="#b1685a" opacity=".85"/>'+
+      '<ellipse cx="32" cy="24" rx="9" ry="6" fill="#6d332f"/>'+
+      '<path d="M-2 22 q34 -20 68 2" fill="none" stroke="#e7d3c6" stroke-width="3" opacity=".55"/>'+
+      '</g>';
+    out += '<g transform="translate(150,150) rotate(9)">'+
+      '<ellipse cx="26" cy="18" rx="30" ry="19" fill="#7e433c"/>'+
+      '<ellipse cx="26" cy="18" rx="18" ry="11" fill="#a4605322"/>'+
+      '<ellipse cx="26" cy="18" rx="7" ry="4.5" fill="#63302c"/></g>';
+  }
+  if(S.tops.egg){
+    out += '<g transform="translate(276,120)">'+
+      '<ellipse cx="30" cy="32" rx="30" ry="27" fill="#0a0810" opacity=".45"/>'+
+      '<ellipse cx="28" cy="30" rx="30" ry="27" fill="#f4ece0"/>'+
+      '<ellipse cx="28" cy="30" rx="30" ry="27" fill="none" stroke="#c9a888" stroke-width="1.6" opacity=".7"/>'+
+      '<ellipse cx="28" cy="31" rx="16" ry="15" fill="url(#yolk)"/>'+
+      '<ellipse cx="23" cy="26" rx="5" ry="4" fill="#ffd9a0" opacity=".7"/></g>';
+  }
+  if(S.tops.chili || S.spice>0){
+    var flecks = (S.tops.chili?18:0) + S.spice*7;
+    out += '<ellipse cx="210" cy="158" rx="146" ry="40" fill="#ff2440" opacity="'+(0.035*S.spice + (S.tops.chili?0.09:0)).toFixed(3)+'"/>';
+    for(var f=0;f<flecks;f++){
+      out += '<circle cx="'+(70+rnd(f+81)*280).toFixed(0)+'" cy="'+(126+rnd(f+91)*62).toFixed(0)+'" r="'+(1+rnd(f+101)*2.4).toFixed(1)+'" fill="#ff3a4e" opacity=".85"/>';
+    }
+  }
+  if(S.tops.negi){
+    for(var s2=0;s2<20;s2++){
+      var nx = 74+rnd(s2+111)*272, ny = 128+rnd(s2+121)*58, r2 = 2+rnd(s2+131)*2.6;
+      out += '<circle cx="'+nx.toFixed(0)+'" cy="'+ny.toFixed(0)+'" r="'+r2.toFixed(1)+'" fill="none" stroke="#8fd94f" stroke-width="1.6"/>';
+    }
+  }
+  out += '</g>'; /* end surface clip */
+
+  if(S.tops.nori){
+    out += '<g transform="translate(66,88) rotate(-6)">'+
+      '<rect x="0" y="0" width="62" height="84" fill="#0c1614" stroke="#2c4a42" stroke-width="1.2"/>'+
+      '<path d="M6 10h50M6 24h50M6 38h50M6 52h50M6 66h50" stroke="#24413a" stroke-width="1.4"/>'+
+      '<path d="M0 0 L62 0" stroke="#3d6b5f" stroke-width="2" opacity=".6"/>'+
+      '<text x="31" y="50" font-family="Noto Sans JP, sans-serif" font-size="15" fill="#00e5ff" opacity=".42" text-anchor="middle">九</text></g>';
+  }
+
+  /* steam */
+  var steam='';
+  for(var st=0;st<3;st++){
+    var sx2 = 150+st*60;
+    steam += '<path class="stm" style="animation-delay:'+(-st*0.9)+'s" d="M'+sx2+' 112 q13 -19 0 -34 q-13 -17 0 -34" fill="none" stroke="'+b.accent+'" stroke-width="2.4" opacity=".4" stroke-linecap="round" filter="url(#nglow)"/>';
+  }
+  out += steam;
+
+  /* chopsticks */
+  out += '<g transform="rotate(-16 360 120)">'+
+    '<rect x="248" y="86" width="150" height="6" rx="2" fill="#1a1622" stroke="'+b.accent+'" stroke-width="1" opacity=".9"/>'+
+    '<rect x="252" y="98" width="150" height="6" rx="2" fill="#1a1622" stroke="'+b.accent+'" stroke-width="1" opacity=".9"/>'+
+    '<rect x="368" y="86" width="30" height="6" fill="'+b.accent+'" opacity=".55"/>'+
+    '<rect x="372" y="98" width="30" height="6" fill="'+b.accent+'" opacity=".55"/></g>';
+
+  /* base ring + label plate */
+  out += '<ellipse cx="210" cy="298" rx="62" ry="10" fill="#0a0910" stroke="'+b.accent+'" stroke-width="1" opacity=".7"/>';
+  out += '<text x="210" y="322" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4" fill="#5b5773">'+b.name.toUpperCase()+' · '+g.name.toUpperCase()+' GAUGE</text>';
+
+  document.getElementById('bowlRoot').innerHTML = out;
+  document.getElementById('bowl').setAttribute('aria-label',
+    'Bowl preview: '+b.name+' broth, '+g.name+' noodle gauge, '+(c.n||'no')+' toppings, heat level '+S.spice+' of 5.');
+}
+
+/* ══ RADAR ═══════════════════════════════════════════════ */
+var radarCur = AXES.map(function(){return 0;}), radarTgt = AXES.map(function(){return 0;}), raf=null;
+function radarPoints(vals){
+  var cx=110, cy=110, R=78;
+  return vals.map(function(v,i){
+    var ang = -Math.PI/2 + i*(Math.PI*2/6), r = (v/10)*R;
+    return (cx+Math.cos(ang)*r).toFixed(1)+','+(cy+Math.sin(ang)*r).toFixed(1);
+  }).join(' ');
+}
+function radarStatic(){
+  var cx=110,cy=110,R=78,out='';
+  for(var ring=1;ring<=4;ring++){
+    var pts = AXES.map(function(_,i){
+      var ang=-Math.PI/2+i*(Math.PI*2/6), r=R*ring/4;
+      return (cx+Math.cos(ang)*r).toFixed(1)+','+(cy+Math.sin(ang)*r).toFixed(1);
+    }).join(' ');
+    out += '<polygon points="'+pts+'" fill="none" stroke="#241f36" stroke-width="1"/>';
+  }
+  AXES.forEach(function(a,i){
+    var ang=-Math.PI/2+i*(Math.PI*2/6);
+    out += '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(ang)*R).toFixed(1)+'" y2="'+(cy+Math.sin(ang)*R).toFixed(1)+'" stroke="#241f36"/>';
+    var lx = cx+Math.cos(ang)*(R+18), ly = cy+Math.sin(ang)*(R+18)+3;
+    out += '<text x="'+lx.toFixed(0)+'" y="'+ly.toFixed(0)+'" fill="#5b5773" font-size="8" font-family="JetBrains Mono, monospace" letter-spacing="1.2" text-anchor="middle">'+AXLABEL[a]+'</text>';
+  });
+  out += '<polygon id="rpoly" points="" fill="rgba(255,46,136,.22)" stroke="#ff2e88" stroke-width="2"/>';
+  out += '<polygon id="rpoly2" points="" fill="none" stroke="#00e5ff" stroke-width="1" opacity=".55"/>';
+  out += '<g id="rdots"></g>';
+  document.getElementById('radar').innerHTML = out;
+}
+function radarTick(){
+  var moving=false;
+  for(var i=0;i<radarCur.length;i++){
+    var d = radarTgt[i]-radarCur[i];
+    if(Math.abs(d)>0.01){ radarCur[i]+= d*0.22; moving=true; } else radarCur[i]=radarTgt[i];
+  }
+  var poly=document.getElementById('rpoly'), poly2=document.getElementById('rpoly2'), dots=document.getElementById('rdots');
+  if(poly){
+    poly.setAttribute('points', radarPoints(radarCur));
+    poly2.setAttribute('points', radarPoints(radarCur.map(function(v){return v*1.12;})));
+    var d2='';
+    radarCur.forEach(function(v,i){
+      var ang=-Math.PI/2+i*(Math.PI*2/6), r=(v/10)*78;
+      d2 += '<circle cx="'+(110+Math.cos(ang)*r).toFixed(1)+'" cy="'+(110+Math.sin(ang)*r).toFixed(1)+'" r="3" fill="#d4ff3f"/>';
+    });
+    dots.innerHTML = d2;
+  }
+  if(moving) raf = requestAnimationFrame(radarTick); else raf = null;
+}
+
+/* ══ PAINT ═══════════════════════════════════════════════ */
+var lastPrice = null;
+function paint(){
+  var c = compute();
+  drawBowl(c);
+  var pv = document.getElementById('v-price');
+  document.getElementById('v-kcal').textContent = c.kcal;
+  document.getElementById('v-pro').textContent = c.pro;
+  pv.textContent = '¤ ' + c.price.toFixed(2);
+  document.getElementById('v-prep').textContent = Math.floor(c.prep/60)+':'+String(c.prep%60).padStart(2,'0');
+  if(lastPrice!==null && c.price!==lastPrice){
+    pv.classList.remove('up','dn'); void pv.offsetWidth;
+    pv.classList.add(c.price>lastPrice?'up':'dn');
+  }
+  lastPrice = c.price;
+
+  document.getElementById('rcount').textContent = 3 + c.n + (S.spice>0?1:0);
+  document.getElementById('rg').textContent = c.g.name.toUpperCase();
+  document.getElementById('topCount').textContent = c.n;
+  var h = (c.b.id.charCodeAt(0)*31 + c.g.id.charCodeAt(0)*17 + c.n*257 + S.spice*4093 + Math.round(c.price*10)*7) % 65536;
+  document.getElementById('hash').textContent = '0x'+h.toString(16).toUpperCase().padStart(4,'0');
+
+  radarTgt = AXES.map(function(a){ return c.prof[a]; });
+  if(!raf) raf = requestAnimationFrame(radarTick);
+
+  document.getElementById('axlist').innerHTML = AXES.map(function(a){
+    var v = c.prof[a];
+    return '<div class="ax"><span>'+AXLABEL[a]+'</span><span class="bar"><i style="width:'+(v*10)+'%"></i></span><b>'+v.toFixed(1)+'</b></div>';
+  }).join('');
+
+  document.getElementById('spiceName').textContent = SPICE[S.spice][0];
+  document.getElementById('spiceDesc').textContent = SPICE[S.spice][1];
+  var pips = document.getElementById('pips').children;
+  for(var i=0;i<pips.length;i++) pips[i].className = i<=S.spice ? 'on' : '';
+}
+
+/* ══ EVENTS ══════════════════════════════════════════════ */
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(t.name==='broth'){ S.broth = t.value; paint(); }
+  else if(t.name==='gauge'){ S.gauge = t.value; paint(); }
+  else if(t.name==='top'){ S.tops[t.value] = t.checked; paint(); }
+  else if(t.id==='spice'){ S.spice = +t.value; paint(); }
+});
+document.getElementById('spice').addEventListener('input', function(){ S.spice = +this.value; paint(); });
+
+function syncInputs(){
+  document.querySelectorAll('input[name=broth]').forEach(function(i){ i.checked = (i.value===S.broth); });
+  document.querySelectorAll('input[name=gauge]').forEach(function(i){ i.checked = (i.value===S.gauge); });
+  document.querySelectorAll('input[name=top]').forEach(function(i){ i.checked = !!S.tops[i.value]; });
+  document.getElementById('spice').value = S.spice;
+}
+var PRESETS = {
+  operator:{broth:'tonkotsu',gauge:'thick',tops:{chashu:1,egg:1,garlic:1,negi:1,menma:1},spice:3},
+  standard:{broth:'shoyu',gauge:'med',tops:{chashu:1,egg:1,nori:1,negi:1},spice:1},
+  reactor:{broth:'miso',gauge:'wavy',tops:{corn:1,chili:1,negi:1,menma:1,egg:1},spice:5},
+  circuit:{broth:'vegan',gauge:'thin',tops:{nori:1,menma:1,negi:1,corn:1,garlic:1},spice:2}
+};
+document.querySelectorAll('.pbtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var k = btn.dataset.preset, p;
+    if(k==='random'){
+      p = { broth: BROTHS[Math.floor(Math.random()*4)].id, gauge: GAUGES[Math.floor(Math.random()*4)].id,
+            tops:{}, spice: Math.floor(Math.random()*6) };
+      TOPPINGS.forEach(function(t){ if(Math.random()<.5) p.tops[t.id]=1; });
+    } else p = PRESETS[k];
+    S.broth = p.broth; S.gauge = p.gauge; S.spice = p.spice;
+    TOPPINGS.forEach(function(t){ S.tops[t.id] = !!p.tops[t.id]; });
+    syncInputs(); paint();
+  });
+});
+
+document.getElementById('commitBtn').addEventListener('click', function(){
+  var c = compute();
+  var id = 'S9-'+Math.floor(1000+Math.random()*8999)+'-'+String.fromCharCode(65+Math.floor(Math.random()*26))+String.fromCharCode(65+Math.floor(Math.random()*26));
+  var courier = ['KX-04 MAGPIE','TR-11 SUMP','HV-02 KITE','QD-07 VESPER','KX-09 ORACLE'][Math.floor(Math.random()*5)];
+  var eta = Math.max(3, Math.round(c.prep/60) + 2 + Math.floor(Math.random()*7));
+  var tops = TOPPINGS.filter(function(t){return S.tops[t.id];}).map(function(t){return t.name;});
+  var bar=''; for(var i=0;i<96;i++) bar += '<i style="width:'+(1+Math.floor(Math.random()*4))+'px;opacity:'+(0.2+Math.random()*0.7).toFixed(2)+'"></i>';
+  var r = document.getElementById('receipt');
+  r.innerHTML = '<h4>Order signed · '+id+'</h4>'+
+    '<div class="rl"><span>BROTH</span><b>'+c.b.name+' / '+c.b.jp+'</b></div>'+
+    '<div class="rl"><span>GAUGE</span><b>'+c.g.name+'</b></div>'+
+    '<div class="rl"><span>TOPPINGS ('+c.n+')</span><b>'+(tops.length?tops.join(', '):'none')+'</b></div>'+
+    '<div class="rl"><span>HEAT INDEX</span><b>'+S.spice+'/5 · '+SPICE[S.spice][0]+'</b></div>'+
+    '<div class="rl"><span>ENERGY</span><b>'+c.kcal+' kcal · '+c.pro+' g protein</b></div>'+
+    '<div class="rl"><span>COURIER ASSIGNED</span><b>'+courier+'</b></div>'+
+    '<div class="rl"><span>ETA</span><b>'+eta+' min · Canal Row drop</b></div>'+
+    '<div class="rl"><span>TOTAL</span><b style="color:var(--acid)">¤ '+(c.price*1.08).toFixed(2)+' incl. 8% node levy</b></div>'+
+    '<div class="barcode" aria-hidden="true">'+bar+'</div>'+
+    '<p style="font-size:10px;color:var(--dim);margin-top:10px;letter-spacing:.1em">TRACK THIS ID FROM THE OPERATOR TERMINAL · <a href="./terminal.html" style="color:var(--cyan)">track '+id+'</a></p>';
+  r.classList.add('show');
+  document.getElementById('commitHint').textContent = 'Spec locked. Kitchen 9-C acknowledged.';
+});
+
+radarStatic(); paint();
+</script>
+</body>
+</html>

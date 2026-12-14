@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual — LADDERLINE modular synthesis instruments</title>
+<meta name="description" content="The Ladderline manual: eight patch recipes that load straight into the browser patchbay, a CV and gate primer, 1V/oct calibration notes and a troubleshooting table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --case:#111213; --case-2:#191a1c;
+  --al-edge:#0b0c0d;
+  --silk:#edebe5; --silk-2:#a7a9ab; --silk-3:#6d7073;
+  --yellow:#f2c211; --yellow-dim:#8e740c;
+  --ox:#7d1f27; --ox-hi:#b4343f;
+  --led:#ffd23a; --led-red:#ff5a46; --led-grn:#63e08a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+body{margin:0;background:var(--case);color:var(--silk);
+  font-family:"Saira Semi Condensed","Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5;
+  background-image:radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.05),transparent 60%)}
+h1,h2,h3,h4{margin:0;font-family:"Saira Condensed",Arial,sans-serif;font-weight:600;letter-spacing:.02em}
+a{color:var(--yellow);text-decoration:none} a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+p{max-width:68ch}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.spec6{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.05em;color:var(--silk-3);line-height:1.6}
+.panel{position:relative;background:
+    linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.16) 45%,rgba(0,0,0,.3)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.03) 1px 2px,transparent 2px 4px),
+    linear-gradient(104deg,#3e4245,#2c2f32 52%,#383c3f);
+  border:1px solid var(--al-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.5)}
+.panel.ox{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.2) 45%,rgba(0,0,0,.34)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),
+    linear-gradient(104deg,#4a2226,#2b1417 52%,#40202a)}
+.panel.ylw{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.18) 45%,rgba(0,0,0,.32)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(104deg,#4a4226,#2f2b18 52%,#42391f)}
+.screw{width:11px;height:11px;border-radius:50%;display:inline-block;position:relative;flex:0 0 auto;
+  background:radial-gradient(circle at 34% 28%,#9aa0a4,#4b5053 58%,#1e2123);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),0 1px 1px rgba(255,255,255,.1)}
+.screw::after{content:"";position:absolute;inset:1px;border-radius:50%;
+  background:linear-gradient(90deg,transparent 43%,#15181a 43% 57%,transparent 57%);transform:rotate(var(--r,32deg))}
+.screws{position:absolute;inset:6px;pointer-events:none}
+.screws .screw{position:absolute}
+.screws .s1{left:0;top:0} .screws .s2{right:0;top:0} .screws .s3{left:0;bottom:0} .screws .s4{right:0;bottom:0}
+.led{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto;background:#3a2e10;box-shadow:inset 0 0 2px rgba(0,0,0,.9)}
+.led.on{background:var(--led);box-shadow:0 0 7px 2px rgba(255,210,58,.5)}
+.led.red.on{background:var(--led-red);box-shadow:0 0 7px 2px rgba(255,90,70,.5)}
+.led.grn.on{background:var(--led-grn);box-shadow:0 0 7px 2px rgba(99,224,138,.5)}
+
+/* nav */
+.topstrip{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#26292c,#141517);
+  border-bottom:1px solid #000;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.topstrip .in{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:8px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px}
+.brand svg{display:block}
+.brand .nm{font-family:"Saira Condensed",Arial,sans-serif;font-weight:700;font-size:19px;letter-spacing:.3em;color:var(--silk)}
+.brand .sub{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.22em;color:var(--silk-3);display:block;margin-top:-3px}
+nav.main{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{font-family:"Saira Condensed",Arial,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--silk-2);padding:7px 12px;border:1px solid #0b0c0d;background:linear-gradient(180deg,#33373a,#222527);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+nav.main a:hover{color:var(--silk);background:linear-gradient(180deg,#3d4245,#2a2e30);text-decoration:none}
+nav.main a[aria-current="page"]{color:#1b1300;background:linear-gradient(180deg,#ffd94a,#d7a406);border-color:#000;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px rgba(242,194,17,.35)}
+
+/* ===== rack frame, manual layout ===== */
+.rack{display:flex;max-width:1440px;margin:0 auto;background:var(--case-2);box-shadow:0 0 0 1px #000,0 30px 80px rgba(0,0,0,.6)}
+.rail{width:26px;flex:0 0 26px;position:relative;background:linear-gradient(90deg,#1b1d1f,#42464a 42%,#26292c)}
+.rail::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle 3.4px at 13px 14px,#08090a 97%,transparent 100%);background-size:26px 30px}
+@media (max-width:700px){.rail{width:12px;flex:0 0 12px}.rail::after{background-size:12px 26px;background-image:radial-gradient(circle 2.4px at 6px 12px,#08090a 97%,transparent 100%)}}
+.book{flex:1;min-width:0;display:grid;grid-template-columns:230px minmax(0,1fr)}
+@media (max-width:980px){.book{grid-template-columns:minmax(0,1fr)}}
+.toc,.toc-in{min-width:0}
+
+/* index column */
+.toc{border-right:1px solid #000;background:linear-gradient(180deg,#1d1f21,#141516);padding:22px 0}
+.toc-in{position:sticky;top:66px}
+.toc h2{font-size:10px;letter-spacing:.3em;color:var(--silk-3);text-transform:uppercase;padding:0 18px 10px;font-family:"IBM Plex Mono",monospace;font-weight:500}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.toc li a{display:grid;grid-template-columns:34px 1fr;align-items:baseline;padding:9px 18px;color:var(--silk-2);
+  border-left:3px solid transparent;font-family:"Saira Condensed",sans-serif;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.toc li a span{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--silk-3);letter-spacing:.1em}
+.toc li a:hover{background:rgba(255,255,255,.04);text-decoration:none;color:var(--silk)}
+.toc li a.cur{border-left-color:var(--yellow);color:var(--silk);background:linear-gradient(90deg,rgba(242,194,17,.12),transparent)}
+.toc li a.cur span{color:var(--yellow)}
+.toc .docid{margin:18px 18px 0;padding-top:12px;border-top:1px solid #2a2d2f}
+@media (max-width:980px){
+  .toc{padding:0;border-right:0;border-bottom:1px solid #000}
+  .toc-in{position:static}
+  .toc h2,.toc .docid{display:none}
+  .toc ol{display:flex;overflow-x:auto}
+  .toc li{flex:0 0 auto}
+  .toc li a{border-left:0;border-bottom:3px solid transparent;padding:10px 14px;grid-template-columns:auto auto;gap:6px}
+  .toc li a.cur{border-bottom-color:var(--yellow)}
+}
+.content{min-width:0}
+.pagehead{padding:26px 26px 22px;border-bottom:1px solid #000}
+@media (max-width:700px){.pagehead{padding:20px 14px}}
+.pagehead .kick{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.26em;color:var(--yellow);margin-bottom:10px}
+.pagehead h1{font-size:clamp(30px,5.4vw,64px);line-height:.92;font-weight:700;text-transform:uppercase}
+.pagehead h1 em{font-style:normal;color:var(--yellow)}
+.pagehead .lede{font-size:17px;color:#cfd1d2;margin:14px 0 0}
+.headgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px;align-items:end}
+@media (max-width:900px){.headgrid{grid-template-columns:1fr}}
+.docplate{padding:16px 18px}
+.docplate dl{margin:0;font-family:"IBM Plex Mono",monospace;font-size:10px}
+.docplate dl div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #45494c}
+.docplate dt{color:var(--silk-3)} .docplate dd{margin:0;color:var(--silk)}
+
+.chapter{padding:30px 26px;border-bottom:1px solid #000}
+@media (max-width:700px){.chapter{padding:24px 14px}}
+.section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid #000;
+  padding-bottom:9px;margin-bottom:18px;box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.section-head h2{font-size:clamp(20px,3vw,32px);text-transform:uppercase;letter-spacing:.06em}
+.section-head .n{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--yellow);letter-spacing:.2em}
+.section-head .r{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--silk-3);letter-spacing:.14em}
+.intro{color:#b4b7b9;font-size:14.5px;margin:0 0 18px}
+
+/* ===== recipes ===== */
+.filters{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
+.fbtn{font-family:"Saira Condensed",sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(180deg,#33373a,#212426);color:var(--silk-2);border:1px solid #000;padding:7px 12px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.fbtn:hover{color:var(--silk)}
+.fbtn[aria-pressed="true"]{background:linear-gradient(180deg,#ffd94a,#c99a06);color:#1b1300}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:14px}
+.recipe{padding:18px 20px 16px;display:flex;flex-direction:column;gap:12px}
+.recipe[hidden]{display:none}
+.recipe .rh{display:flex;align-items:flex-start;gap:12px}
+.recipe .pno{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;color:#1b1300;background:var(--yellow);
+  padding:3px 6px;flex:0 0 auto;margin-top:3px}
+.recipe.ox .pno{background:var(--ox-hi);color:#ffe7e4}
+.recipe h3{font-size:22px;text-transform:uppercase;letter-spacing:.06em;line-height:1}
+.recipe h3 small{display:block;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.18em;color:var(--silk-3);font-weight:400;margin-top:5px}
+.recipe p.what{margin:0;font-size:13.5px;color:#c6c8ca}
+.conns{list-style:none;margin:0;padding:0;counter-reset:c;border-top:1px solid rgba(0,0,0,.6)}
+.conns li{counter-increment:c;display:grid;grid-template-columns:26px 12px minmax(0,1fr);gap:8px;align-items:center;
+  padding:5px 0;border-bottom:1px dotted #45494c;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--silk-2)}
+.conns li::before{content:counter(c,decimal-leading-zero);color:var(--silk-3);font-size:10px}
+.conns .sw{width:12px;height:5px;box-shadow:0 0 4px rgba(0,0,0,.6)}
+.conns b{color:var(--yellow);font-weight:500}
+.conns i{font-style:normal;color:var(--silk)}
+.conns .arr{color:var(--silk-3);padding:0 4px}
+.dials{display:flex;flex-wrap:wrap;gap:6px 4px}
+.dial{width:54px;display:flex;flex-direction:column;align-items:center}
+.dial svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.dial .l{font-family:"Saira Condensed",sans-serif;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--silk-2);text-align:center;line-height:1.1}
+.dial .v{font-family:"IBM Plex Mono",monospace;font-size:8px;color:var(--yellow)}
+.recipe .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.loadbtn{display:inline-flex;align-items:center;gap:8px;font-family:"Saira Condensed",sans-serif;font-size:12px;letter-spacing:.2em;
+  text-transform:uppercase;background:linear-gradient(180deg,#8f2b34,#5c161d);color:#ffe7e4;border:1px solid #000;padding:9px 14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 14px rgba(180,52,63,.2)}
+.loadbtn:hover{background:linear-gradient(180deg,#a3333d,#6b1a22);text-decoration:none}
+.play{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.1em;color:var(--silk-3)}
+
+/* ===== primer ===== */
+.waves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.scope{border:1px solid #000;background:#0b0d0c;padding:10px}
+.scope svg{display:block;width:100%;height:auto;background:#080a09;border:1px solid #000}
+.scope h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--silk);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.scope h4 span{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.1em;color:var(--led-grn);font-weight:400}
+.scope p{font-size:12.5px;color:#aeb1b3;margin:8px 0 0}
+.wctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.primer2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
+@media (max-width:1100px){.primer2{grid-template-columns:1fr}}
+.adsrbox{padding:16px 18px}
+.adsrbox svg{display:block;width:100%;height:auto;background:#080a09;border:1px solid #000;touch-action:none}
+.adsrbox .h{cursor:grab}
+.adsrbox .h:focus{outline:none}
+.adsrbox .h:focus-visible circle.ring{stroke:#fff;stroke-width:2.5}
+.adsr-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.adsr-read div{background:rgba(0,0,0,.35);border:1px solid #000;padding:6px 8px;font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--silk-3);letter-spacing:.1em}
+.adsr-read b{display:block;font-family:"Saira Condensed",sans-serif;font-size:20px;color:var(--yellow);letter-spacing:.02em;font-weight:600}
+.adsr-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.gatebox{border:1px solid #000;background:linear-gradient(180deg,#1c1e20,#141516);padding:16px}
+.gatebox h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--silk-2);margin-bottom:8px}
+.gatebox svg{display:block;width:100%;height:auto;background:#080a09;border:1px solid #000;margin:6px 0 10px}
+.gatebox p{font-size:13px;color:#b4b7b9;margin:0 0 10px}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{display:flex;gap:10px;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--silk-2);padding:5px 0;border-bottom:1px dotted #3b3f42}
+.facts li span:last-child{color:var(--silk);text-align:right}
+
+/* ===== calibration ===== */
+.calgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media (max-width:1100px){.calgrid{grid-template-columns:1fr}}
+.tblwrap{overflow-x:auto;border:1px solid #000;background:rgba(0,0,0,.3)}
+table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+.cal table{min-width:560px}
+.trouble table{min-width:760px}
+thead th{background:linear-gradient(180deg,#33373a,#212426);color:var(--silk);text-align:left;
+  font-family:"Saira Condensed",sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  padding:9px 10px;border-bottom:1px solid #000;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.06);color:#c9cbcc;vertical-align:top}
+tbody tr:hover{background:rgba(242,194,17,.07)}
+td.num{text-align:right;white-space:nowrap}
+td .led{vertical-align:-1px;margin-right:6px}
+.trimmer{padding:16px 18px}
+.trimmer h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--silk-2);margin-bottom:10px}
+.trim-row{margin-bottom:14px}
+.trim-row label{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--silk-3);letter-spacing:.1em;margin-bottom:4px}
+.trim-row label b{color:var(--yellow);font-weight:500}
+input[type=range]{width:100%;accent-color:#f2c211;background:transparent;margin:0}
+.verdict{border:1px solid #2f5f42;background:rgba(99,224,138,.1);color:#a8e8c1;padding:9px 10px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;line-height:1.5}
+.verdict.bad{border-color:var(--led-red);background:rgba(255,90,70,.12);color:#ffb0a5}
+.steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px dotted #3b3f42;font-size:13.5px;color:#c6c8ca;max-width:78ch}
+.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#1b1300;
+  background:radial-gradient(circle at 35% 30%,#ffe27a,#c99a06);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.steps b{color:var(--silk)}
+
+/* ===== troubleshooting ===== */
+.tctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:#0c0d0e;border:1px solid #000;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.8);padding:0 10px}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--silk);font-family:"IBM Plex Mono",monospace;font-size:12px;padding:10px 0}
+.search input:focus{outline:none}
+.search:focus-within{outline:2px solid var(--yellow);outline-offset:2px}
+.tcount{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--silk-3);letter-spacing:.12em}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.12em;padding:2px 6px;border:1px solid #4a4e51;color:var(--silk-2);white-space:nowrap}
+td.sym{color:var(--silk);font-family:"Saira Semi Condensed",sans-serif;font-size:14px;min-width:200px}
+td.fix{min-width:240px}
+mark{background:rgba(242,194,17,.3);color:var(--silk);padding:0 1px}
+.nores{display:none;padding:26px 14px;text-align:center}
+.nores.on{display:block}
+.nores svg{display:block;margin:0 auto 10px}
+.nores p{margin:0 auto;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--silk-3);letter-spacing:.1em}
+
+footer.plate{padding:20px 26px;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;background:linear-gradient(180deg,#232629,#17191b)}
+footer.plate div{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--silk-3);letter-spacing:.08em;line-height:1.8}
+footer.plate b{color:var(--silk-2);font-weight:500}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important;scroll-behavior:auto !important}}
+@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="knobFace" cx="34%" cy="26%"><stop offset="0" stop-color="#71767a"/><stop offset="52%" stop-color="#34383b"/><stop offset="100%" stop-color="#131517"/></radialGradient>
+  <radialGradient id="handleFace" cx="36%" cy="30%"><stop offset="0" stop-color="#ffe27a"/><stop offset="60%" stop-color="#d7a406"/><stop offset="100%" stop-color="#6d5304"/></radialGradient>
+</defs></svg>
+
+<div class="topstrip">
+  <div class="in">
+    <span class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="Ladderline mark">
+        <rect x="4" y="2" width="3" height="22" fill="#f2c211"/><rect x="19" y="2" width="3" height="22" fill="#f2c211"/>
+        <rect x="7" y="6" width="12" height="2.6" fill="#edebe5"/><rect x="7" y="12" width="12" height="2.6" fill="#edebe5"/>
+        <rect x="7" y="18" width="12" height="2.6" fill="#edebe5"/>
+      </svg>
+      <span><span class="nm">LADDERLINE</span><span class="sub">MODULAR INSTRUMENTS · SHEFFIELD</span></span>
+    </span>
+    <nav class="main" aria-label="Main">
+      <a href="index.html">Workshop</a>
+      <a href="modules.html">Modules</a>
+      <a href="patchbay.html">Patchbay</a>
+      <a href="manual.html" aria-current="page">Manual</a>
+    </nav>
+  </div>
+</div>
+
+<div class="rack">
+  <div class="rail" aria-hidden="true"></div>
+  <div class="book">
+    <nav class="toc" aria-label="Manual contents">
+      <div class="toc-in">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#recipes" data-sec="recipes"><span>01</span>Patch recipes</a></li>
+          <li><a href="#primer" data-sec="primer"><span>02</span>CV &amp; gate</a></li>
+          <li><a href="#calibration" data-sec="calibration"><span>03</span>Calibration</a></li>
+          <li><a href="#trouble" data-sec="trouble"><span>04</span>Troubleshooting</a></li>
+        </ol>
+        <div class="docid spec6">DOC LL-MAN-26.2<br>REV C · SEP 2026<br>APPLIES TO LL-115, 201, 310,<br>330, 420, 800, 900<br><br>PRESS 1–4 TO JUMP</div>
+      </div>
+    </nav>
+
+    <main class="content">
+      <header class="pagehead">
+        <div class="headgrid">
+          <div>
+            <div class="kick">OPERATOR'S MANUAL · PRINTED COPY SHIPS IN EVERY LID</div>
+            <h1>Read the panel.<br>Then read <em>this</em>.</h1>
+            <p class="lede">Eight patches written out cable by cable, a primer on what the voltages are actually doing, the calibration sheet we fill in at the bench, and a list of everything that has gone wrong for somebody since 2011.</p>
+          </div>
+          <div class="panel docplate">
+            <div class="screws"><span class="screw s1"></span><span class="screw s2" style="--r:70deg"></span><span class="screw s3" style="--r:12deg"></span><span class="screw s4" style="--r:50deg"></span></div>
+            <dl>
+              <div><dt>STANDARD</dt><dd>1 V / OCTAVE</dd></div>
+              <div><dt>GATE HIGH</dt><dd>+5 V (&gt; 2.5 V)</dd></div>
+              <div><dt>LFO RANGE</dt><dd>±5 V</dd></div>
+              <div><dt>ENV PEAK</dt><dd>+8 V</dd></div>
+              <div><dt>AUDIO</dt><dd>10 V p-p</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+
+      <!-- 01 recipes -->
+      <section class="chapter" id="recipes" aria-labelledby="h-rec">
+        <div class="section-head"><span class="n">01</span><h2 id="h-rec">Patch recipes</h2><span class="r">8 PATCHES · EACH LOADS INTO THE PATCHBAY</span></div>
+        <p class="intro">Patch in the order given: sources last, output first is how people get their ears blown off. Each recipe lists the cables as the patchbay names the jacks, then the panel settings that matter. Anything not drawn stays where the patchbay leaves it. <b>Load this patch</b> opens the patchbay with every cable already in, and knobs turned; press <b>Enable audio</b> there to hear it.</p>
+        <div class="filters" role="group" aria-label="Filter recipes">
+          <button class="fbtn" type="button" data-f="all" aria-pressed="true">All eight</button>
+          <button class="fbtn" type="button" data-f="seq" aria-pressed="false">Sequenced</button>
+          <button class="fbtn" type="button" data-f="keys" aria-pressed="false">Played from keys</button>
+          <button class="fbtn" type="button" data-f="drone" aria-pressed="false">Self-playing drone</button>
+        </div>
+        <div class="recipes" id="recipes-grid"></div>
+      </section>
+
+      <!-- 02 primer -->
+      <section class="chapter" id="primer" aria-labelledby="h-pri">
+        <div class="section-head"><span class="n">02</span><h2 id="h-pri">A primer on CV &amp; gate</h2><span class="r">WHAT THE VOLTAGES ARE DOING</span></div>
+        <p class="intro">Everything in the rack is a voltage, and every jack will accept any of them. The only differences are how fast the voltage moves and what the receiving module decides it means. Audio is just control voltage that moves more than twenty times a second.</p>
+        <div class="wctl">
+          <button class="fbtn" type="button" id="polar" aria-pressed="false">Show unipolar (0 – 10 V)</button>
+          <button class="fbtn" type="button" id="cyc" aria-label="Change number of cycles shown">Cycles: <span id="cycN">2</span></button>
+          <span class="spec6">GRID: 2.5 V / DIV VERTICAL · ONE CYCLE = ONE PERIOD, WHATEVER THE RATE</span>
+        </div>
+        <div class="waves" id="waves"></div>
+
+        <div class="primer2">
+          <div class="panel adsrbox">
+            <div class="screws"><span class="screw s1"></span><span class="screw s2" style="--r:70deg"></span><span class="screw s3" style="--r:12deg"></span><span class="screw s4" style="--r:50deg"></span></div>
+            <div class="section-head" style="margin-bottom:10px"><h2 style="font-size:20px">LL-420 envelope, drawn</h2><span class="r">DRAG THE FOUR HANDLES · OR FOCUS ONE AND USE ARROWS</span></div>
+            <svg id="adsr" viewBox="0 0 640 260" role="group" aria-label="ADSR envelope editor"></svg>
+            <div class="adsr-read">
+              <div>ATTACK<b id="rA">—</b></div>
+              <div>DECAY<b id="rD">—</b></div>
+              <div>SUSTAIN<b id="rS">—</b></div>
+              <div>RELEASE<b id="rR">—</b></div>
+            </div>
+            <div class="adsr-foot">
+              <a class="loadbtn" id="adsrLoad" href="patchbay.html">Load as Patch 01 with this envelope</a>
+              <span class="spec6" id="adsrKnobs">KNOB POSITIONS —</span>
+            </div>
+          </div>
+          <aside class="gatebox">
+            <h3>Gate, trigger, pitch</h3>
+            <svg viewBox="0 0 320 170" role="img" aria-label="Sequencer CV staircase above its gate pulses" id="stair"></svg>
+            <p>The <b>gate</b> is high for as long as a key is held or a step lasts (55&nbsp;% of each step on the LL-800). The envelope rises when it goes high and releases when it falls. A <b>trigger</b> is a gate too short to hold anything open, about 5&nbsp;ms.</p>
+            <p>The <b>CV</b> line above is the sequencer's default pattern, quantised to a minor pentatonic scale. Each twelfth of a volt is one semitone.</p>
+            <ul class="facts">
+              <li><span>1 semitone</span><span>83.33 mV</span></li>
+              <li><span>1 cent</span><span>0.833 mV</span></li>
+              <li><span>Gate threshold</span><span>2.5 V rising</span></li>
+              <li><span>Input impedance</span><span>100 kΩ</span></li>
+              <li><span>Output impedance</span><span>1 kΩ</span></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 03 calibration -->
+      <section class="chapter cal" id="calibration" aria-labelledby="h-cal">
+        <div class="section-head"><span class="n">03</span><h2 id="h-cal">Calibration notes</h2><span class="r">LL-201 · 1V/OCT · TOLERANCE ±3 CENTS</span></div>
+        <p class="intro">At the centre of its OCTAVE switch the LL-201 plays A1 = 55.00&nbsp;Hz with nothing in 1V/O. Every volt added doubles the frequency. The table is the sheet we fill in at the bench; the trimmer on the right shows what a small scaling error does to it. A scale error is a percentage, so it gets worse the higher you play. An offset error stays the same size everywhere.</p>
+        <div class="calgrid">
+          <div class="tblwrap">
+            <table>
+              <caption class="spec6" style="text-align:left;padding:9px 10px;caption-side:top">1V/OCT TUNING TABLE · REFERENCE A1 = 55.00 Hz AT 0 V · MEASURED COLUMN FOLLOWS THE TRIMMERS</caption>
+              <thead><tr><th scope="col">CV in</th><th scope="col">Note</th><th scope="col">Target Hz</th><th scope="col">Measured Hz</th><th scope="col">Error</th><th scope="col">Bench</th></tr></thead>
+              <tbody id="calBody"></tbody>
+            </table>
+          </div>
+          <aside class="panel trimmer">
+            <div class="screws"><span class="screw s1"></span><span class="screw s2" style="--r:70deg"></span><span class="screw s3" style="--r:12deg"></span><span class="screw s4" style="--r:50deg"></span></div>
+            <h3>Simulated trimmers</h3>
+            <div class="trim-row">
+              <label for="tScale">TR1 SCALE ERROR <b id="tScaleV">+0.40 %</b></label>
+              <input type="range" id="tScale" min="-150" max="150" value="40" step="1">
+            </div>
+            <div class="trim-row">
+              <label for="tOff">TR2 OFFSET <b id="tOffV">+0.0 mV</b></label>
+              <input type="range" id="tOff" min="-40" max="40" value="0" step="1">
+            </div>
+            <div class="trim-row">
+              <label for="tRange">CHECK RANGE <b id="tRangeV">6 oct</b></label>
+              <input type="range" id="tRange" min="3" max="8" value="6" step="1">
+            </div>
+            <div class="verdict" id="verdict" role="status">—</div>
+            <div class="spec6" style="margin-top:10px">A new LL-201 leaves the bench trimmed to under 0.05&nbsp;%. Scale error drifts about 0.02&nbsp;% per year after the first six months, mostly in the first winter.</div>
+          </aside>
+        </div>
+        <ol class="steps">
+          <li>Power the case and <b>leave it twenty minutes</b>. The exponential converter's matched pair is temperature-compensated, not temperature-proof.</li>
+          <li>Set OCTAVE to centre and FINE to 12 o'clock. Patch a precision source (not a sequencer) into <b>1V/O</b>; set it to exactly 0.000&nbsp;V.</li>
+          <li>Take the SQR output to a tuner or frequency counter. Adjust <b>TR2 OFFSET</b> until it reads 55.00&nbsp;Hz.</li>
+          <li>Step the source to 1.000&nbsp;V, then 5.000&nbsp;V. Adjust <b>TR1 SCALE</b> until 5&nbsp;V reads 1760.0&nbsp;Hz. Scale and offset interact, so go back to step 3.</li>
+          <li>Repeat 3 and 4 until both hold without touching either trimmer. Three passes is normal; seven means the pair is not matched and the module should come home.</li>
+          <li>Fill in the card. We keep a copy against the serial, so if it ever comes back we know what it was.</li>
+        </ol>
+      </section>
+
+      <!-- 04 trouble -->
+      <section class="chapter trouble" id="trouble" aria-labelledby="h-tr">
+        <div class="section-head"><span class="n">04</span><h2 id="h-tr">Troubleshooting</h2><span class="r">FILTER BY SYMPTOM, MODULE OR WORD</span></div>
+        <div class="tctl">
+          <label class="search" for="tq">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#a7a9ab" stroke-width="1.4"/><path d="M9.4 9.4 13 13" stroke="#a7a9ab" stroke-width="1.6"/></svg>
+            <input id="tq" type="search" placeholder="e.g. out of tune, silent, clicks, LL-310" autocomplete="off" aria-label="Filter troubleshooting by symptom">
+          </label>
+          <div class="filters" role="group" aria-label="Filter by category" id="tcat" style="margin:0"></div>
+          <span class="tcount" id="tcount" role="status"></span>
+        </div>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th scope="col">Symptom</th><th scope="col">Module</th><th scope="col">Usual cause</th><th scope="col">What to do</th></tr></thead>
+            <tbody id="tBody"></tbody>
+          </table>
+          <div class="nores" id="nores">
+            <svg width="96" height="54" viewBox="0 0 96 54" aria-hidden="true">
+              <path d="M6 40 C30 40 30 12 48 12 C66 12 66 40 90 40" fill="none" stroke="#3a3e41" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="6" cy="40" r="6" fill="#b4343f"/><circle cx="90" cy="40" r="6" fill="#4a4e51"/>
+              <path d="M84 34 L96 46 M96 34 L84 46" stroke="#ff5a46" stroke-width="1.6"/>
+            </svg>
+            <p>NOTHING PATCHED TO THAT SYMPTOM. TRY FEWER WORDS, OR WRITE TO THE BENCH.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="plate">
+        <div><b>LADDERLINE INSTRUMENTS LTD</b><br>Unit 6, Bardwell Works<br>Neepsend, Sheffield S3 8AF</div>
+        <div><b>THIS MANUAL</b><br>LL-MAN-26.2 rev C<br>Printed on 120 gsm, stapled, not glued</div>
+        <div><b>BENCH SUPPORT</b><br>Tue–Thu 10:00–17:00<br>Repairs for any unit ever built</div>
+        <div><b>SEE ALSO</b><br><a href="patchbay.html">Try a patch in the browser</a><br><a href="modules.html">Module specifications</a></div>
+      </footer>
+    </main>
+  </div>
+  <div class="rail" aria-hidden="true"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var SVGNS='http://www.w3.org/2000/svg';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---------- jack names, exactly as the patchbay labels them ---------- */
+var JN={'seq.cv':['SEQ','CV'],'seq.gate':['SEQ','GATE'],'seq.clk':['SEQ','CLK'],
+  'vco.pitch':['VCO','1V/O'],'vco.fm':['VCO','FM'],'vco.saw':['VCO','SAW'],'vco.sqr':['VCO','SQR'],
+  'vcf.in':['VCF','IN'],'vcf.cv':['VCF','CV'],'vcf.out':['VCF','OUT'],
+  'vca.in':['VCA','IN'],'vca.cv':['VCA','CV'],'vca.out':['VCA','OUT'],
+  'env.gate':['ENV','GATE'],'env.out':['ENV','ENV'],'lfo.tri':['LFO','TRI'],'lfo.sqr':['LFO','SQR'],'out.in':['OUT','IN']};
+var COLOURS=['#f2c211','#b4343f','#8d9297','#2f6fb0','#e4e1d8','#63e08a','#c06a1f','#7d4fa8'];
+/* knob labels and the same value mapping the patchbay uses */
+var KN={'seq.tempo':['TEMPO','bpm'],'vco.oct':['OCTAVE','oct'],'vco.fine':['FINE','cents'],'vco.det':['DETUNE','cents2'],'vco.fm':['FM AMT','pct'],
+  'vcf.cut':['CUTOFF','cut'],'vcf.res':['RESONANCE','q'],'vcf.fcv':['CV AMT','pct'],'vca.gain':['GAIN','db'],'vca.bias':['OFFSET','pct'],
+  'env.a':['ATTACK','ms'],'env.d':['DECAY','ms'],'env.s':['SUSTAIN','pct'],'env.r':['RELEASE','ms'],
+  'lfo.rate':['RATE','lfo'],'lfo.depth':['DEPTH','pct'],'out.trim':['TRIM','db2']};
+function fmt(kind,v){
+  switch(kind){
+    case 'bpm': return Math.round(40+v*200)+' BPM';
+    case 'oct': var o=Math.round((v-0.5)*4); return (o>=0?'+':'')+o;
+    case 'cents': return ((v-0.5)*100).toFixed(0)+' ct';
+    case 'cents2': return (v*45).toFixed(0)+' ct';
+    case 'pct': return Math.round(v*100)+' %';
+    case 'cut': return Math.round(40*Math.pow(2,v*8.2))+' Hz';
+    case 'q': return 'Q '+(0.7+v*16).toFixed(1);
+    case 'ms': return (2*Math.pow(2,v*10.5)).toFixed(0)+' ms';
+    case 'lfo': return (0.05*Math.pow(2,v*8.3)).toFixed(2)+' Hz';
+    case 'db': return v<=0.001?'-inf':(-40+v*40).toFixed(1)+' dB';
+    case 'db2': return (-20+v*26).toFixed(1)+' dB';
+    default: return Math.round(v*100);
+  }
+}
+
+/* ---------- the eight recipes ---------- */
+var R=[
+ {n:'01',id:'bass',name:'Sequenced bass',sub:'THE FIRST PATCH IN EVERY BOOK',tags:['seq'],fin:'',run:1,
+  what:'Sequencer plays the oscillator, the envelope opens the VCA once per step. Low cutoff and a short decay keep it round rather than buzzy.',
+  c:[['seq.cv','vco.pitch'],['seq.gate','env.gate'],['vco.saw','vcf.in'],['vcf.out','vca.in'],['env.out','vca.cv'],['vca.out','out.in']],
+  k:{'vcf.cut':0.34,'vcf.res':0.42,'vco.oct':0.25,'env.a':0.02,'env.d':0.3,'env.s':0.2,'env.r':0.25,'vca.gain':0.8,'seq.tempo':0.36},
+  play:'SELF-PLAYING · 112 BPM'},
+ {n:'02',id:'drone',name:'Beating drone',sub:'TWO WAVES, ONE SLOW FILTER',tags:['drone'],fin:'ox',run:0,
+  what:'Saw and square into the same filter, detuned by 22 cents so they beat against each other. The LFO breathes the cutoff over about eleven seconds.',
+  c:[['vco.saw','vcf.in'],['vco.sqr','vcf.in'],['lfo.tri','vcf.cv'],['vcf.out','vca.in'],['vca.out','out.in']],
+  k:{'vcf.cut':0.48,'vcf.res':0.55,'vcf.fcv':0.6,'lfo.rate':0.12,'lfo.depth':0.7,'vca.gain':0.5,'vco.det':0.5,'vco.oct':0.35},
+  play:'SELF-PLAYING · NO GATE NEEDED'},
+ {n:'03',id:'bleep',name:'Bleep sequence',sub:'HIGH, SHORT, SLIGHTLY WRONG',tags:['seq'],fin:'',run:1,
+  what:'The square an octave up, zero sustain, and a fast LFO wobbling the pitch through FM so no two bleeps are quite the same.',
+  c:[['seq.cv','vco.pitch'],['seq.gate','env.gate'],['vco.sqr','vcf.in'],['lfo.tri','vco.fm'],['vcf.out','vca.in'],['env.out','vca.cv'],['vca.out','out.in']],
+  k:{'vcf.cut':0.72,'vcf.res':0.2,'vco.oct':0.75,'vco.fm':0.22,'lfo.rate':0.62,'lfo.depth':0.3,'env.a':0,'env.d':0.18,'env.s':0,'env.r':0.1,'vca.gain':0.7,'seq.tempo':0.52},
+  play:'SELF-PLAYING · 144 BPM'},
+ {n:'04',id:'acid',name:'Squelch line',sub:'ONE ENVELOPE, TWO JOBS',tags:['seq'],fin:'ox',run:1,
+  what:'The envelope goes to the VCA and the filter cutoff at the same time. Push RESONANCE up and the cutoff sweep starts to sing on every step.',
+  c:[['seq.cv','vco.pitch'],['seq.gate','env.gate'],['vco.saw','vcf.in'],['env.out','vcf.cv'],['vcf.out','vca.in'],['env.out','vca.cv'],['vca.out','out.in']],
+  k:{'vcf.cut':0.2,'vcf.res':0.78,'vcf.fcv':0.72,'vco.oct':0.5,'env.a':0,'env.d':0.32,'env.s':0.08,'env.r':0.2,'vca.gain':0.8,'seq.tempo':0.46},
+  play:'SELF-PLAYING · 132 BPM'},
+ {n:'05',id:'trem',name:'Tremolo organ',sub:'LFO ON THE VCA, NOTHING ELSE MOVING',tags:['drone','keys'],fin:'',run:0,
+  what:'The square wave, filtered soft, with the triangle LFO nodding the VCA at about five times a second. Play the keyboard to change the note; it never stops sounding.',
+  c:[['vco.sqr','vcf.in'],['vcf.out','vca.in'],['lfo.tri','vca.cv'],['vca.out','out.in']],
+  k:{'vcf.cut':0.58,'vcf.res':0.1,'lfo.rate':0.8,'lfo.depth':0.55,'vca.gain':0.55,'vca.bias':0.9,'vco.oct':0.5},
+  play:'DRONES · KEYS A–K CHANGE THE NOTE'},
+ {n:'06',id:'pluck',name:'Keyboard pluck',sub:'NO SEQUENCER AT ALL',tags:['keys'],fin:'',run:0,
+  what:'Nothing sounds until you press a key. The computer keyboard gates the envelope, which snaps the filter and the VCA open and lets them fall away together.',
+  c:[['vco.saw','vcf.in'],['vcf.out','vca.in'],['env.out','vca.cv'],['env.out','vcf.cv'],['vca.out','out.in']],
+  k:{'vcf.cut':0.3,'vcf.res':0.35,'vcf.fcv':0.6,'env.a':0,'env.d':0.36,'env.s':0,'env.r':0.34,'vca.gain':0.8,'vco.oct':0.5},
+  play:'SILENT UNTIL PLAYED · KEYS A–K'},
+ {n:'07',id:'clang',name:'FM clang',sub:'THE ENVELOPE BENDS THE PITCH',tags:['seq'],fin:'ox',run:1,
+  what:'Sending the envelope into FM makes each note start sharp and fall into tune. At high FM AMT it stops being a pitch and becomes a struck piece of metal.',
+  c:[['seq.cv','vco.pitch'],['seq.gate','env.gate'],['env.out','vco.fm'],['vco.sqr','vcf.in'],['vcf.out','vca.in'],['env.out','vca.cv'],['vca.out','out.in']],
+  k:{'vco.fm':0.62,'vco.oct':0.5,'vcf.cut':0.66,'vcf.res':0.3,'env.a':0,'env.d':0.26,'env.s':0,'env.r':0.22,'vca.gain':0.7,'seq.tempo':0.3},
+  play:'SELF-PLAYING · 100 BPM'},
+ {n:'08',id:'siren',name:'Two-tone siren',sub:'NO VCA · MIND THE LEVEL',tags:['drone'],fin:'',run:0,
+  what:'The LFO square jumps the pitch between two notes while the triangle sweeps the filter. There is no VCA in the path, so this one is loud: bring LEVEL down first.',
+  c:[['vco.saw','vcf.in'],['lfo.sqr','vco.fm'],['lfo.tri','vcf.cv'],['vcf.out','out.in']],
+  k:{'lfo.rate':0.46,'lfo.depth':0.6,'vco.fm':0.3,'vcf.cut':0.5,'vcf.res':0.4,'vcf.fcv':0.4,'vco.oct':0.5,'out.trim':0.55},
+  play:'SELF-PLAYING · TURN LEVEL DOWN'}
+];
+function hashFor(r,over){
+  var k={},key; for(key in r.k) k[key]=r.k[key];
+  if(over) for(key in over) k[key]=over[key];
+  return 'patchbay.html#c='+r.c.map(function(p){return p[0]+'-'+p[1];}).join(',')+
+    '&k='+Object.keys(k).map(function(x){return x+':'+(+k[x]).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');}).join(',')+
+    '&run='+r.run+'&name='+encodeURIComponent('P-'+r.n+' '+r.name);
+}
+function dialSVG(v){
+  var s=34,r=17,out='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">',i;
+  for(i=0;i<=10;i++){
+    var a=(-135+i*27)*Math.PI/180,o=(i%5===0)?r-1:r-3;
+    out+='<path d="M'+(r+Math.sin(a)*r*0.74).toFixed(1)+' '+(r-Math.cos(a)*r*0.74).toFixed(1)+'L'+(r+Math.sin(a)*o).toFixed(1)+' '+(r-Math.cos(a)*o).toFixed(1)+'" stroke="'+(i%5===0?'#d8d6d0':'#83888c')+'" stroke-width="1.1"/>';
+  }
+  out+='<circle cx="17" cy="17" r="10.7" fill="url(#knobFace)" stroke="#07080a" stroke-width="1.3"/>';
+  out+='<path d="M17 7.5V16" stroke="#f2c211" stroke-width="2.3" stroke-linecap="round" transform="rotate('+(-135+v*270).toFixed(1)+' 17 17)"/>';
+  return out+'</svg>';
+}
+var grid=document.getElementById('recipes-grid');
+grid.innerHTML=R.map(function(r){
+  var li=r.c.map(function(p,i){
+    var a=JN[p[0]],b=JN[p[1]];
+    return '<li><span class="sw" style="background:'+COLOURS[i%COLOURS.length]+'"></span><span><b>'+a[0]+' '+a[1]+'</b><span class="arr">→</span><i>'+b[0]+' '+b[1]+'</i></span></li>';
+  }).join('');
+  var dials=Object.keys(r.k).filter(function(k){return k!=='seq.tempo';}).slice(0,7).map(function(k){
+    return '<div class="dial">'+dialSVG(r.k[k])+'<span class="l">'+k.split('.')[0].toUpperCase()+' '+KN[k][0]+'</span><span class="v">'+fmt(KN[k][1],r.k[k])+'</span></div>';
+  }).join('');
+  return '<article class="panel recipe '+r.fin+'" data-tags="'+r.tags.join(' ')+'" id="p-'+r.id+'">'+
+    '<div class="rh"><span class="pno">P-'+r.n+'</span><h3>'+esc(r.name)+'<small>'+r.sub+'</small></h3></div>'+
+    '<p class="what">'+esc(r.what)+'</p>'+
+    '<ol class="conns" aria-label="Connections for '+esc(r.name)+'">'+li+'</ol>'+
+    '<div class="dials">'+dials+'</div>'+
+    '<div class="foot"><a class="loadbtn" href="'+hashFor(r)+'"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg>Load this patch</a>'+
+    '<span class="play">'+r.c.length+' CABLES · '+r.play+'</span></div></article>';
+}).join('');
+Array.prototype.forEach.call(document.querySelectorAll('#recipes .fbtn'),function(b){
+  b.addEventListener('click',function(){
+    var f=b.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll('#recipes .fbtn'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    Array.prototype.forEach.call(grid.children,function(card){
+      card.hidden=!(f==='all'||card.dataset.tags.split(' ').indexOf(f)>=0);
+    });
+  });
+});
+
+/* ---------- waveform scopes ---------- */
+var WAVES=[
+ ['Sine','LFO-SMOOTH','The purest movement: no harmonics at audio rate, a smooth swing at LFO rate. The LL-115 does not make one; its triangle through the ladder filter comes close.',function(p){return Math.sin(p*2*Math.PI);}],
+ ['Saw','VCO SAW','Rises steadily, drops at once. Every harmonic present, falling at 6 dB per octave. The brightest thing in the rack and the reason filters exist.',function(p){return 1-2*p;}],
+ ['Square','VCO SQR · LFO SQR','Two states, instant switching. Odd harmonics only, hollow at audio rate. Slowed down, it is a two-note trill or a clock.',function(p){return p<0.5?1:-1;}],
+ ['Triangle','LFO TRI','Linear up, linear down. As a modulator it sweeps at a constant speed, which is why filter wobbles sound even on it.',function(p){return p<0.25?p*4:p<0.75?2-p*4:p*4-4;}]
+];
+var unipolar=false,cycles=2;
+function drawWaves(){
+  var W=260,H=130,out='';
+  WAVES.forEach(function(w){
+    var g='',i,x,y;
+    for(i=1;i<8;i++) g+='<path d="M'+(W/8*i)+' 0V'+H+'" stroke="rgba(99,224,138,.12)"/>';
+    for(i=1;i<4;i++) g+='<path d="M0 '+(H/4*i)+'H'+W+'" stroke="rgba(99,224,138,'+(i===2?'.3':'.12')+')"/>';
+    var d='',n=240,lo=16,hi=H-16;
+    for(i=0;i<=n;i++){
+      var p=(i/n*cycles)%1; if(i===n) p=cycles%1===0?1-1e-9:p;
+      var v=w[3](p); if(unipolar) v=(v+1)/2;
+      x=i/n*W;
+      y=unipolar? hi-v*(hi-lo) : H/2-v*(H/2-lo);
+      /* keep square edges vertical */
+      d+=(i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    var lab=unipolar?['+10V','+5V','0V']:['+5V','0V','−5V'];
+    out+='<figure class="scope" style="margin:0"><h4>'+w[0]+'<span>'+w[1]+'</span></h4>'+
+      '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+w[0]+' wave, '+cycles+' cycles, '+(unipolar?'0 to 10 volts':'plus and minus 5 volts')+'">'+g+
+      '<path d="'+d+'" fill="none" stroke="#63e08a" stroke-width="2" stroke-linejoin="round"/>'+
+      '<text x="4" y="'+(lo+3)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="8">'+lab[0]+'</text>'+
+      '<text x="4" y="'+(H/2-3)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="8">'+lab[1]+'</text>'+
+      '<text x="4" y="'+(hi+10)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="8">'+lab[2]+'</text>'+
+      '</svg><p>'+w[2]+'</p></figure>';
+  });
+  document.getElementById('waves').innerHTML=out;
+}
+drawWaves();
+document.getElementById('polar').addEventListener('click',function(){
+  unipolar=!unipolar; this.setAttribute('aria-pressed',unipolar?'true':'false');
+  this.textContent=unipolar?'Show bipolar (±5 V)':'Show unipolar (0 – 10 V)'; drawWaves();
+});
+document.getElementById('cyc').addEventListener('click',function(){
+  cycles=cycles>=4?1:cycles+1; document.getElementById('cycN').textContent=cycles; drawWaves();
+});
+
+/* ---------- sequencer staircase (patchbay default steps) ---------- */
+(function(){
+  var SCALE=[0,3,5,7,10,12,15,17,19,22,24], steps=[0,0.25,0.5,0.15,0.6,0.3,0.8,0.45];
+  var semis=steps.map(function(v){return SCALE[Math.min(10,Math.round(v*10))];});
+  var W=320,sw=(W-30)/8,top=14,cvH=90,out='',i,d='';
+  for(i=1;i<=2;i++) out+='<path d="M28 '+(top+cvH-cvH*i/2)+'H'+W+'" stroke="rgba(99,224,138,.12)"/>';
+  out+='<text x="2" y="'+(top+4)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="8">2V</text>';
+  out+='<text x="2" y="'+(top+cvH/2+3)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="8">1V</text>';
+  out+='<text x="2" y="'+(top+cvH+3)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="8">0V</text>';
+  semis.forEach(function(s,k){
+    var v=s/12, y=top+cvH-v/2*cvH, x=28+k*sw;
+    d+=(k===0?'M'+x+' '+y:'V'+y.toFixed(1))+'H'+(x+sw).toFixed(1);
+    out+='<text x="'+(x+sw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" fill="#a7a9ab" font-family="IBM Plex Mono,monospace" font-size="7" text-anchor="middle">'+v.toFixed(2)+'</text>';
+    var gy=150; out+='<path d="M'+x.toFixed(1)+' '+(gy+14)+'V'+gy+'H'+(x+sw*0.55).toFixed(1)+'V'+(gy+14)+'" fill="none" stroke="#f2c211" stroke-width="1.6"/>';
+  });
+  out+='<path d="'+d+'" fill="none" stroke="#63e08a" stroke-width="2"/>';
+  out+='<text x="2" y="160" fill="#f2c211" font-family="IBM Plex Mono,monospace" font-size="8">GATE</text>';
+  document.getElementById('stair').innerHTML=out;
+})();
+
+/* ---------- ADSR editor ---------- */
+var adsr={a:180,d:420,s:0.55,r:900}; /* ms, ms, 0..1, ms */
+var HOLD=400, X0=40, XW=580, YT=24, YB=210, MSMAX=3900;
+var pxms=XW/MSMAX;
+var svgA=document.getElementById('adsr');
+function msToKnob(ms){ return Math.max(0,Math.min(1,Math.log(Math.max(2,ms)/2)/Math.LN2/10.5)); }
+function drawADSR(){
+  var xa=X0+adsr.a*pxms, xd=xa+adsr.d*pxms, xs=xd+HOLD*pxms, xr=xs+adsr.r*pxms;
+  var ys=YB-adsr.s*(YB-YT);
+  var g='',i;
+  for(i=0;i*250<=MSMAX;i++) g+='<path d="M'+(X0+i*250*pxms).toFixed(1)+' '+YT+'V'+YB+'" stroke="rgba(99,224,138,'+(i%4===0?'.22':'.08')+')"/>';
+  for(i=0;i<=4;i++) g+='<path d="M'+X0+' '+(YT+(YB-YT)*i/4)+'H'+(X0+XW)+'" stroke="rgba(99,224,138,.1)"/>';
+  g+='<text x="4" y="'+(YT+3)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="9">+8V</text>';
+  g+='<text x="4" y="'+(YB+3)+'" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="9">0V</text>';
+  for(i=0;i<=3;i++) g+='<text x="'+(X0+i*1000*pxms).toFixed(1)+'" y="252" fill="#6d7073" font-family="IBM Plex Mono,monospace" font-size="9">'+i+'s</text>';
+  /* gate */
+  g+='<path d="M'+X0+' 238V226H'+xs.toFixed(1)+'V238" fill="none" stroke="#f2c211" stroke-width="1.4" opacity=".8"/>';
+  g+='<text x="'+(X0+4)+'" y="222" fill="#f2c211" font-family="IBM Plex Mono,monospace" font-size="8">GATE HIGH</text>';
+  var curve='M'+X0+' '+YB+'L'+xa.toFixed(1)+' '+YT+'L'+xd.toFixed(1)+' '+ys.toFixed(1)+'L'+xs.toFixed(1)+' '+ys.toFixed(1)+'L'+xr.toFixed(1)+' '+YB;
+  g+='<path d="'+curve+'V'+YB+'Z" fill="rgba(242,194,17,.08)"/>';
+  g+='<path d="'+curve+'" fill="none" stroke="#f2c211" stroke-width="2.4" stroke-linejoin="round"/>';
+  /* segment labels */
+  [['A',X0,xa],['D',xa,xd],['S',xd,xs],['R',xs,xr]].forEach(function(s){
+    if(s[2]-s[1]>14) g+='<text x="'+((s[1]+s[2])/2).toFixed(1)+'" y="'+(YB-6)+'" fill="#a7a9ab" font-family="Saira Condensed,Arial,sans-serif" font-size="12" text-anchor="middle">'+s[0]+'</text>';
+  });
+  var H=[['a',xa,YT,'Attack'],['d',xd,ys,'Decay'],['s',xs,ys,'Sustain'],['r',xr,YB,'Release']];
+  H.forEach(function(h){
+    g+='<g class="h" tabindex="0" role="slider" data-h="'+h[0]+'" aria-label="'+h[3]+' handle" aria-valuetext="'+valText(h[0])+'">'+
+      '<circle cx="'+h[1].toFixed(1)+'" cy="'+h[2].toFixed(1)+'" r="16" fill="transparent"/>'+
+      '<circle class="ring" cx="'+h[1].toFixed(1)+'" cy="'+h[2].toFixed(1)+'" r="8" fill="url(#handleFace)" stroke="#07080a" stroke-width="1.5"/>'+
+      '<text x="'+h[1].toFixed(1)+'" y="'+(h[2]+3).toFixed(1)+'" fill="#1b1300" font-family="IBM Plex Mono,monospace" font-size="8" text-anchor="middle" pointer-events="none">'+h[0].toUpperCase()+'</text></g>';
+  });
+  var focusH=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-h');
+  svgA.innerHTML=g;
+  if(focusH){ var f=svgA.querySelector('[data-h="'+focusH+'"]'); if(f) f.focus(); }
+  document.getElementById('rA').textContent=Math.round(adsr.a)+' ms';
+  document.getElementById('rD').textContent=Math.round(adsr.d)+' ms';
+  document.getElementById('rS').textContent=Math.round(adsr.s*100)+' %';
+  document.getElementById('rR').textContent=Math.round(adsr.r)+' ms';
+  var kv={'env.a':msToKnob(adsr.a),'env.d':msToKnob(adsr.d),'env.s':adsr.s,'env.r':msToKnob(adsr.r)};
+  document.getElementById('adsrKnobs').textContent='KNOBS A '+Math.round(kv['env.a']*100)+' · D '+Math.round(kv['env.d']*100)+' · S '+Math.round(kv['env.s']*100)+' · R '+Math.round(kv['env.r']*100)+' (OF 100)';
+  document.getElementById('adsrLoad').href=hashFor(R[0],kv);
+}
+function valText(k){ return k==='s'?Math.round(adsr.s*100)+' percent':Math.round(adsr[k])+' milliseconds'; }
+function clampAll(){
+  adsr.a=Math.max(2,Math.min(1000,adsr.a));
+  adsr.d=Math.max(4,Math.min(1000,adsr.d));
+  adsr.s=Math.max(0,Math.min(1,adsr.s));
+  adsr.r=Math.max(10,Math.min(1500,adsr.r));
+}
+var dragH=null;
+function svgPt(e){
+  var r=svgA.getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width*640,(e.clientY-r.top)/r.height*260];
+}
+svgA.addEventListener('pointerdown',function(e){
+  var h=e.target.closest('.h'); if(!h) return;
+  dragH=h.getAttribute('data-h'); svgA.setPointerCapture(e.pointerId); e.preventDefault(); h.focus();
+});
+svgA.addEventListener('pointermove',function(e){
+  if(!dragH) return;
+  var p=svgPt(e), x=p[0], y=p[1];
+  var xa=X0+adsr.a*pxms, xd=xa+adsr.d*pxms, xs=xd+HOLD*pxms;
+  var lvl=(YB-y)/(YB-YT);
+  if(dragH==='a') adsr.a=(x-X0)/pxms;
+  else if(dragH==='d'){ adsr.d=(x-xa)/pxms; adsr.s=lvl; }
+  else if(dragH==='s') adsr.s=lvl;
+  else if(dragH==='r') adsr.r=(x-xs)/pxms;
+  clampAll(); drawADSR();
+});
+function endH(){ dragH=null; }
+svgA.addEventListener('pointerup',endH); svgA.addEventListener('pointercancel',endH);
+svgA.addEventListener('keydown',function(e){
+  var h=e.target.closest('.h'); if(!h) return;
+  var k=h.getAttribute('data-h'), big=e.shiftKey?5:1, done=true;
+  if(k==='s'){
+    if(e.key==='ArrowUp'||e.key==='ArrowRight') adsr.s+=0.02*big;
+    else if(e.key==='ArrowDown'||e.key==='ArrowLeft') adsr.s-=0.02*big;
+    else done=false;
+  } else {
+    if(e.key==='ArrowRight'||e.key==='ArrowUp') adsr[k]+=20*big;
+    else if(e.key==='ArrowLeft'||e.key==='ArrowDown') adsr[k]-=20*big;
+    else done=false;
+  }
+  if(done){ e.preventDefault(); clampAll(); drawADSR(); }
+});
+drawADSR();
+
+/* ---------- calibration table ---------- */
+var NOTE=['A','A♯','B','C','C♯','D','D♯','E','F','F♯','G','G♯'];
+function calDraw(){
+  var sc=+document.getElementById('tScale').value/100;    /* percent */
+  var off=+document.getElementById('tOff').value;          /* mV */
+  var rng=+document.getElementById('tRange').value;
+  document.getElementById('tScaleV').textContent=(sc>=0?'+':'')+sc.toFixed(2)+' %';
+  document.getElementById('tOffV').textContent=(off>=0?'+':'')+off.toFixed(1)+' mV';
+  document.getElementById('tRangeV').textContent=rng+' oct';
+  var rows='',worst=0,fails=0,v;
+  for(v=0;v<=rng;v+=0.5){
+    var semi=Math.round(v*12);
+    var name=NOTE[semi%12]+(1+Math.floor((semi+9)/12));
+    var target=55*Math.pow(2,v);
+    var eff=(v+off/1000)*(1+sc/100);
+    var meas=55*Math.pow(2,eff);
+    var cents=1200*Math.log(meas/target)/Math.LN2;
+    var inRange=v<=rng, ok=Math.abs(cents)<=3;
+    if(Math.abs(cents)>Math.abs(worst)) worst=cents;
+    if(!ok) fails++;
+    rows+='<tr><td class="num">'+v.toFixed(3)+' V</td><td>'+name+'</td><td class="num">'+target.toFixed(2)+'</td><td class="num">'+meas.toFixed(2)+'</td>'+
+      '<td class="num" style="color:'+(ok?'#a8e8c1':'#ffb0a5')+'">'+(cents>=0?'+':'')+cents.toFixed(1)+' ct</td>'+
+      '<td><span class="led '+(ok?'grn':'red')+' on"></span>'+(ok?'PASS':'TRIM')+'</td></tr>';
+  }
+  document.getElementById('calBody').innerHTML=rows;
+  var vd=document.getElementById('verdict');
+  vd.classList.toggle('bad',fails>0);
+  vd.textContent=fails?('FAIL · '+fails+' POINT'+(fails>1?'S':'')+' OUTSIDE ±3 ct · WORST '+(worst>=0?'+':'')+worst.toFixed(1)+' ct AT THE TOP. '+(Math.abs(sc)>Math.abs(off)/100?'Adjust TR1 first.':'Adjust TR2 first.')):
+    ('PASS · WORST '+(worst>=0?'+':'')+worst.toFixed(1)+' ct ACROSS '+rng+' OCTAVES. Fill in the card.');
+}
+['tScale','tOff','tRange'].forEach(function(id){ document.getElementById(id).addEventListener('input',calDraw); });
+calDraw();
+
+/* ---------- troubleshooting ---------- */
+var T=[
+ ['Pitch goes flat the higher you play','LL-201','Pitch','Scale trim drifted; the exponential pair is reading low.','Recalibrate TR1 against the table in section 03. If it drifts again within a month, send it back: the pair wants rematching.'],
+ ['Whole oscillator is out of tune by the same amount everywhere','LL-201','Pitch','Offset, not scale. Often just the FINE knob knocked off centre.','Centre FINE first. Only then touch TR2 OFFSET.'],
+ ['Pitch wanders for the first quarter of an hour','LL-201','Pitch','Normal warm-up. The case is still coming up to temperature.','Leave it twenty minutes before a take. Keep the lid on; it warms faster and more evenly.'],
+ ['Nothing comes out at all','LL-900','Silence','Nothing reaches OUT IN. There are no normalled connections on the patchbay or the Terrace.','Follow the signal backwards from OUT IN. Every stage must be patched, including the last cable.'],
+ ['Sound only when the sequencer is stopped, or never stops','LL-330','Silence','VCA GAIN is up with nothing on its CV input, so it is simply open.','Patch ENV into VCA CV and bring GAIN to where the envelope sets the level. With CV patched, GAIN becomes CV depth.'],
+ ['Envelope never fires','LL-420','Timing','No gate. A CV cable into GATE by mistake is the usual one.','SEQ GATE → ENV GATE, not SEQ CV. The GATE jack wants a signal above 2.5 V.'],
+ ['Every note clicks at the start','LL-420','Noise','Attack at minimum on a bright waveform: the level jumps in under 2 ms.','Raise ATTACK to 4–6 ms, or lower the cutoff. The click is real; it is not a fault.'],
+ ['Filter whistles on its own with no input','LL-310','Noise','Resonance past about 85 %. The ladder self-oscillates, as designed.','Back RESONANCE off, or play it: it tracks 1V/oct well enough for two octaves.'],
+ ['Filter sweep does nothing','LL-310','Timing','CV AMT at zero, or the modulator is patched to IN rather than CV.','Check the cable goes to CV, then raise CV AMT. Start around 60 %.'],
+ ['Hum at 50 Hz with the level up','LL-900','Noise','Ground loop between the case and the mixing desk.','Use the balanced output, or lift the ground on the desk side with a DI. Never lift the mains earth.'],
+ ['Sequencer skips steps','LL-800','Timing','LENGTH set shorter than you thought, or an external clock with a short pulse.','Check LENGTH first. External clocks need at least 1 ms high.'],
+ ['Two modules reset when a third is patched','LL-800','Power','The +12 V rail is over budget and sagging.','Add up current in the rack planner on the modules page. Everything we quote is at full load.'],
+ ['LED on the output module flickers','LL-900','Power','Loose ribbon cable, usually the red stripe fitted the wrong way at one end.','Power off. Reseat the ribbon with the stripe at −12 V on both ends. Our boards are keyed; some buses are not.'],
+ ['LFO square causes clicks in the VCA','LL-115','Noise','Square edges are instant; into a VCA that is a click by definition.','Use TRI, or filter the square through the LL-310 before it reaches the VCA CV.'],
+ ['Detuned drone sounds like one flat oscillator','LL-201','Pitch','DETUNE too high: past about 30 cents the beating becomes a chord.','Bring DETUNE to 8–22 ct. The drone in patch P-02 uses 22.']
+];
+var CATS=['All','Pitch','Silence','Timing','Noise','Power'], cat='All';
+var tcat=document.getElementById('tcat');
+tcat.innerHTML=CATS.map(function(c){return '<button class="fbtn" type="button" data-c="'+c+'" aria-pressed="'+(c==='All')+'">'+c+'</button>';}).join('');
+tcat.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  cat=b.dataset.c;
+  Array.prototype.forEach.call(tcat.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+  drawT();
+});
+function hl(text,words){
+  var s=esc(text);
+  words.forEach(function(w){
+    if(w.length<2) return;
+    var re=new RegExp('('+esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+    s=s.replace(re,'<mark>$1</mark>');
+  });
+  return s;
+}
+function drawT(){
+  var q=document.getElementById('tq').value.trim().toLowerCase();
+  var words=q.split(/\s+/).filter(Boolean);
+  var rows=T.filter(function(t){
+    if(cat!=='All'&&t[2]!==cat) return false;
+    var hay=(t.join(' ')).toLowerCase();
+    return words.every(function(w){return hay.indexOf(w)>=0;});
+  });
+  document.getElementById('tBody').innerHTML=rows.map(function(t){
+    return '<tr><td class="sym">'+hl(t[0],words)+'</td><td><span class="tag">'+hl(t[1],words)+'</span><br><span class="spec6">'+t[2].toUpperCase()+'</span></td><td>'+hl(t[3],words)+'</td><td class="fix">'+hl(t[4],words)+'</td></tr>';
+  }).join('');
+  document.getElementById('nores').classList.toggle('on',rows.length===0);
+  document.getElementById('tcount').textContent=rows.length+' / '+T.length+' SYMPTOMS';
+}
+document.getElementById('tq').addEventListener('input',drawT);
+drawT();
+
+/* ---------- contents highlighting + 1-4 shortcuts ---------- */
+var links=document.querySelectorAll('.toc a');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(ents){
+    ents.forEach(function(en){
+      if(en.isIntersecting){
+        Array.prototype.forEach.call(links,function(a){ a.classList.toggle('cur',a.dataset.sec===en.target.id); });
+      }
+    });
+  },{rootMargin:'-30% 0px -60% 0px'});
+  ['recipes','primer','calibration','trouble'].forEach(function(id){ io.observe(document.getElementById(id)); });
+}
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey) return;
+  var i='1234'.indexOf(e.key);
+  if(i>=0){ var id=['recipes','primer','calibration','trouble'][i]; document.getElementById(id).scrollIntoView(); links[i].focus({preventScroll:true}); }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAVOC/FORM — THE BUILDER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --con:#e7e5e0; --blk:#000; --volt:#d9ff00; --alarm:#ff4a00;
+  --grot:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"Space Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--con);color:var(--blk);font-family:var(--grot);font-size:15px;line-height:1.45;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.wrap{max-width:1560px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+
+nav.top{position:sticky;top:0;z-index:60;background:var(--blk);color:var(--con);border-bottom:3px solid var(--volt)}
+nav.top .in{display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:20px;padding:13px 20px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--volt)}
+nav.top ul{list-style:none;display:flex;margin:0;padding:0;flex-wrap:wrap}
+nav.top ul a{display:block;padding:15px 18px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-left:1px solid #242424}
+nav.top ul a:hover{background:#161616;color:var(--volt)}
+nav.top ul a[aria-current="page"]{background:var(--volt);color:#000}
+
+.strip{background:var(--blk);color:var(--con);padding:26px 0 30px;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),0 100%)}
+.strip h1{margin:0;font-weight:900;letter-spacing:-.055em;line-height:.8;text-transform:uppercase;font-size:clamp(40px,11vw,150px)}
+.strip h1 span{color:var(--volt)}
+.strip p{font-family:var(--mono);font-size:12.5px;color:#9a9a97;letter-spacing:.06em;max-width:70ch;margin:14px 0 0;line-height:1.75}
+
+.build{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:26px;padding:26px 0 40px;align-items:start}
+
+.stage{border:3px solid var(--blk);background:repeating-linear-gradient(135deg,#dedbd5 0 14px,#e7e5e0 14px 28px);position:relative}
+.stage .bar{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--blk);color:var(--con);
+  padding:8px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;flex-wrap:wrap}
+.stage .bar b{color:var(--volt)}
+#sideSvg{display:block;width:100%;height:auto}
+#sideSvg .base{cursor:pointer}
+#sideSvg .base:hover{filter:brightness(1.22)}
+.pg{transition:transform .3s cubic-bezier(.2,.9,.25,1);transform-box:fill-box;transform-origin:center}
+.pg.pop{animation:pop .42s cubic-bezier(.2,.9,.25,1) 1}
+@keyframes pop{0%{transform:translateY(-26px) scale(1.06);opacity:.25}60%{transform:translateY(3px) scale(1)}100%{transform:none}}
+
+.under{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.topview{border:3px solid var(--blk);background:#fff;padding:8px}
+.topview svg{display:block;width:100%;height:auto}
+.topview figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#5b5b57;margin-top:6px;text-align:center}
+
+.plate{border:3px solid var(--blk);background:var(--blk);color:var(--con)}
+.plate .nm{padding:16px 18px 12px}
+.plate .nm .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#7a7a7a}
+.plate .nm h2{margin:4px 0 0;font-size:clamp(24px,3.6vw,44px);font-weight:900;letter-spacing:-.045em;line-height:.9;text-transform:uppercase;color:var(--volt)}
+.plate .nm .sub{font-family:var(--mono);font-size:11.5px;color:#9a9a97;margin-top:8px;letter-spacing:.06em}
+.pricebar{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-top:1px solid #262626;padding:14px 18px}
+.pricebar .p{font-size:clamp(30px,5vw,56px);font-weight:900;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+.pricebar .p small{font-size:.4em;letter-spacing:.1em;color:#7a7a7a;font-weight:700}
+.pricebar .bd{font-family:var(--mono);font-size:11px;color:#8a8a87;line-height:1.85;text-align:right}
+.pricebar .bd b{color:var(--con)}
+.meter{border-top:1px solid #262626;padding:14px 18px 18px}
+.meter .lb{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#7a7a7a}
+.meter .track{height:12px;background:#161616;border:1px solid #2a2a2a;margin-top:7px;position:relative;overflow:hidden}
+.meter .track i{display:block;height:100%;transition:width .35s ease,background .35s ease}
+.meter .verdict{font-family:var(--grot);font-size:14px;line-height:1.5;margin-top:10px;color:#b6b6b3}
+.meter .verdict b{color:var(--volt)}
+.meter .verdict.bad b{color:var(--alarm)}
+
+/* RAIL */
+.rail{border:3px solid var(--blk);background:#fff;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}
+.rail h3{margin:0;background:var(--blk);color:var(--volt);font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;
+  text-transform:uppercase;padding:9px 14px;position:sticky;top:0;z-index:3}
+.sect{padding:14px;border-bottom:2px solid var(--blk)}
+.sect h4{margin:0 0 9px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#5b5b57}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.plist button{display:flex;align-items:center;gap:8px;background:#f2f0eb;border:1px solid #c9c6bd;padding:6px 8px;cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:#000}
+.plist button:hover{border-color:#000}
+.plist button[aria-pressed="true"]{background:var(--blk);color:var(--volt);border-color:#000}
+.plist .chip{width:15px;height:15px;border:1px solid #000;flex:none}
+.swgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.swgrid button{aspect-ratio:1;border:2px solid #c9c6bd;cursor:pointer;position:relative;padding:0;background:none}
+.swgrid button:hover{border-color:#000;transform:scale(1.08)}
+.swgrid button[aria-pressed="true"]{border-color:var(--alarm);box-shadow:0 0 0 2px #000 inset}
+.swgrid button .prem{position:absolute;right:1px;top:0;font-family:var(--mono);font-size:8px;font-weight:700;color:#000;background:var(--volt);padding:0 2px;line-height:1.3}
+.btnrow{display:flex;flex-wrap:wrap;gap:4px}
+.btnrow button{flex:1 1 auto;background:#f2f0eb;border:1px solid #c9c6bd;padding:8px 9px;cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#000}
+.btnrow button:hover{border-color:#000}
+.btnrow button[aria-pressed="true"]{background:var(--blk);color:var(--volt);border-color:#000}
+.btnrow button:disabled{opacity:.35;cursor:not-allowed}
+.actions button{background:var(--blk);color:var(--volt);border:0;padding:11px 10px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;cursor:pointer;flex:1 1 auto}
+.actions button:hover{background:var(--alarm);color:#000}
+.actions button:disabled{background:#c9c6bd;color:#6f6f6f;cursor:not-allowed}
+.presets{display:grid;gap:4px}
+.presets button{display:flex;align-items:center;gap:9px;background:#f2f0eb;border:1px solid #c9c6bd;padding:7px 9px;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#000;text-align:left}
+.presets button:hover{border-color:#000;background:#fff}
+.presets .mini{display:flex;flex:none}
+.presets .mini i{width:11px;height:16px;display:block;border-right:1px solid #fff}
+.hint{font-family:var(--mono);font-size:10.5px;color:#6f6f6f;line-height:1.7;margin:9px 0 0}
+
+/* build sheet */
+.sheet{border-top:6px solid var(--blk);background:var(--blk);color:var(--con);padding:34px 0 56px}
+.sheet h2{margin:0 0 4px;font-size:clamp(24px,5vw,54px);font-weight:900;letter-spacing:-.05em;text-transform:uppercase;line-height:.86}
+.sheet p.k{font-family:var(--mono);font-size:11.5px;color:#8a8a87;letter-spacing:.1em;text-transform:uppercase;margin:0 0 18px}
+.tscroll{overflow-x:auto;border:1px solid #262626}
+table.bs{border-collapse:collapse;width:100%;min-width:720px;font-family:var(--mono);font-size:12px}
+table.bs th,table.bs td{border-bottom:1px solid #1e1e1e;border-right:1px solid #1e1e1e;padding:9px 12px;text-align:left;white-space:nowrap}
+table.bs th{background:#0d0d0d;color:var(--volt);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+table.bs td:last-child,table.bs th:last-child{border-right:0}
+table.bs tbody tr:hover{background:#0f0f0f}
+table.bs tbody tr.sel{background:#151500}
+table.bs .sw{display:inline-block;width:13px;height:13px;border:1px solid #444;vertical-align:-2px;margin-right:7px}
+table.bs td.n{text-align:right}
+table.bs tfoot td{background:#0d0d0d;color:var(--con);font-weight:700}
+
+footer{background:var(--blk);color:#6f6f6f;padding:0 0 46px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+footer a{color:#b9b9b6;text-decoration:none}footer a:hover{color:var(--volt)}
+
+@media (max-width:1140px){
+  .build{grid-template-columns:1fr}
+  .rail{position:static;max-height:none}
+  .swgrid{grid-template-columns:repeat(10,1fr)}
+}
+@media (max-width:700px){
+  .under{grid-template-columns:1fr}
+  .plist{grid-template-columns:1fr}
+  .swgrid{grid-template-columns:repeat(7,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pg,.pg.pop{animation:none !important;transition:none !important}
+  *{transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Primary"><div class="wrap"><div class="in">
+  <a class="logo" href="index.html">HAVOC<b>/</b>FORM</a>
+  <ul>
+    <li><a href="index.html">Drop 09</a></li>
+    <li><a href="archive.html">Archive</a></li>
+    <li><a href="customizer.html" aria-current="page">Builder</a></li>
+    <li><a href="raffle.html">Raffle</a></li>
+  </ul>
+</div></div></nav>
+
+<header class="strip"><div class="wrap">
+  <h1>BUILD IT<br><span>YOURSELF</span></h1>
+  <p>Ten panels, fourteen colours, five materials, four finishes. Click a panel on the shoe or pick it from the rail, then
+     set it. Price moves as you go, the colourway names itself, and the meter will tell you plainly when you have made a mess.</p>
+</div></header>
+
+<main class="wrap">
+<div class="build">
+  <div>
+    <div class="stage">
+      <div class="bar">
+        <span>MERIDIAN RUNNER &middot; SIDE, OUTBOARD</span>
+        <span>SELECTED: <b id="selName">TOE CAP</b></span>
+        <span id="stageHint">CLICK A PANEL &middot; TAB TO IT &middot; ENTER TO SELECT</span>
+      </div>
+      <svg id="sideSvg" viewBox="0 0 660 300" role="group" aria-label="Side profile of the Meridian Runner — ten selectable panels"></svg>
+    </div>
+
+    <div class="under">
+      <figure class="topview" style="margin:0">
+        <svg id="topSvg" viewBox="0 0 260 560" role="img" aria-label="Top-down view of the shoe, recoloured in sync"></svg>
+        <figcaption>Top-down &middot; in sync</figcaption>
+      </figure>
+
+      <div class="plate">
+        <div class="nm">
+          <div class="k">Colourway generated from your choices</div>
+          <h2 id="cwName">VOLT DUSK</h2>
+          <div class="sub" id="cwSub">Drop 09 &middot; Meridian Runner &middot; made to order</div>
+        </div>
+        <div class="pricebar">
+          <div class="p" id="price">USD 190<small> / PAIR</small></div>
+          <div class="bd" id="breakdown"></div>
+        </div>
+        <div class="meter">
+          <div class="lb"><span>Contrast &amp; harmony</span><span id="mScore">100 / 100</span></div>
+          <div class="track"><i id="mBar" style="width:100%;background:#d9ff00"></i></div>
+          <p class="verdict" id="mVerdict"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RAIL ============ -->
+  <div class="rail">
+    <h3>The builder</h3>
+
+    <div class="sect">
+      <h4>Panel</h4>
+      <div class="plist" id="plist"></div>
+      <p class="hint">Arrow keys move between panels once one is focused.</p>
+    </div>
+
+    <div class="sect">
+      <h4 id="colH">Colour — toe cap</h4>
+      <div class="swgrid" id="swgrid"></div>
+      <p class="hint" id="colHint"></p>
+    </div>
+
+    <div class="sect" id="matSect">
+      <h4>Material</h4>
+      <div class="btnrow" id="matrow"></div>
+      <p class="hint" id="matHint"></p>
+    </div>
+
+    <div class="sect">
+      <h4>Finish</h4>
+      <div class="btnrow" id="finrow"></div>
+      <p class="hint" id="finHint"></p>
+    </div>
+
+    <div class="sect">
+      <h4>Stitch colour</h4>
+      <div class="swgrid" id="stitchgrid" style="grid-template-columns:repeat(7,1fr)"></div>
+      <p class="hint">Stitching is run on every panel seam. Contrast stitch is +USD 3.</p>
+    </div>
+
+    <div class="sect">
+      <h4>Preset colourways</h4>
+      <div class="presets" id="presets"></div>
+      <p class="hint">Presets drop the panels in one at a time, back to front.</p>
+    </div>
+
+    <div class="sect actions">
+      <div class="btnrow">
+        <button type="button" id="btnRand">Randomise</button>
+        <button type="button" id="btnUndo" disabled>Undo</button>
+        <button type="button" id="btnReset">Reset</button>
+      </div>
+      <p class="hint" id="undoHint">Nothing to undo yet.</p>
+    </div>
+  </div>
+</div>
+</main>
+
+<section class="sheet" aria-labelledby="bs-h">
+  <div class="wrap">
+    <h2 id="bs-h">BUILD SHEET</h2>
+    <p class="k">Live &mdash; this is what goes to the cutting table</p>
+    <div class="tscroll">
+      <table class="bs">
+        <thead><tr>
+          <th scope="col">#</th><th scope="col">Panel</th><th scope="col">Colour</th>
+          <th scope="col">Material</th><th scope="col">Finish</th><th scope="col">Area</th><th scope="col">Cost</th>
+        </tr></thead>
+        <tbody id="bsBody"></tbody>
+        <tfoot id="bsFoot"></tfoot>
+      </table>
+    </div>
+    <p class="mono" style="color:#6f6f6f;font-size:11px;letter-spacing:.1em;margin-top:16px;line-height:1.8">
+      MADE-TO-ORDER PAIRS ARE FINAL SALE &middot; 18 WORKING DAYS FROM CONFIRMATION &middot; SEE THE
+      <a href="index.html" style="color:#d9ff00">TERMS</a> &middot; ALL PRICES INVENTED FOR THIS FICTIONAL LABEL
+    </p>
+  </div>
+</section>
+
+<footer><div class="wrap" style="padding-top:26px;border-top:3px solid #d9ff00">
+  HAVOC/FORM &middot; BUILDER &middot; <a href="index.html">DROP 09</a> &middot; <a href="archive.html">ARCHIVE</a> &middot; <a href="raffle.html">RAFFLE</a>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= data ================= */
+var PANELS = [
+ {k:"outsole", n:"Outsole",      area:0.9, d:"M48,232 C34,238 36,252 56,254 L548,254 C578,254 596,242 598,222 L572,216 C568,232 556,240 538,240 L68,240 C54,240 46,238 48,232 Z",
+  td:"M130,22 C170,22 198,54 202,100 C206,150 198,196 192,244 C186,292 180,326 182,368 C184,420 198,452 198,486 C198,526 170,546 130,546 C90,546 62,526 62,486 C62,452 76,420 78,368 C80,326 74,292 68,244 C62,196 54,150 58,100 C62,54 90,22 130,22 Z"},
+ {k:"midsole", n:"Midsole",      area:1.0, d:"M44,230 C40,214 52,202 70,198 L180,184 L340,178 L470,184 L560,196 C584,200 598,210 598,222 L572,216 C568,232 556,240 538,240 L68,240 C52,240 44,238 44,230 Z",
+  td:"M130,30 C166,30 190,60 194,102 C198,150 190,196 184,242 C178,290 172,326 174,368 C176,418 190,450 190,486 C190,520 166,538 130,538 C94,538 70,520 70,486 C70,450 84,418 86,368 C88,326 82,290 76,242 C70,196 62,150 66,102 C70,60 94,30 130,30 Z"},
+ {k:"quarter", n:"Quarter",      area:1.2, d:"M306,145 L412,132 L452,120 L466,186 L312,178 Z",
+  td:"M130,44 C160,44 182,70 186,106 C190,150 182,194 176,240 C170,288 165,326 167,366 C169,414 182,446 182,484 C182,514 160,530 130,530 C100,530 78,514 78,484 C78,446 91,414 93,366 C95,326 90,288 84,240 C78,194 70,150 74,106 C78,70 100,44 130,44 Z"},
+ {k:"vamp",    n:"Vamp",         area:1.0, d:"M166,168 L250,152 L306,145 L312,178 L180,186 Z",
+  td:"M76,158 L184,158 C182,176 179,194 177,212 L83,212 C81,194 78,176 76,158 Z"},
+ {k:"toecap",  n:"Toe cap",      area:0.8, d:"M64,199 C58,174 76,156 104,146 L152,134 L176,186 L80,197 Z",
+  td:"M130,44 C160,44 182,70 186,106 C188,126 186,142 184,158 L76,158 C74,142 72,126 74,106 C78,70 100,44 130,44 Z"},
+ {k:"flash",   n:"Flash",        area:0.6, d:"M212,180 L218,162 C300,154 378,130 450,100 L462,132 C382,168 298,182 216,180 Z",
+  td:"M93,366 C95,326 90,288 84,240 L96,238 C102,288 107,326 105,366 Z M167,366 C165,326 170,288 176,240 L164,238 C158,288 153,326 155,366 Z"},
+ {k:"eyestay", n:"Eyestay",      area:0.7, d:"M152,132 L240,118 L330,109 L410,101 L452,94 L452,120 L412,132 L336,142 L250,152 L166,168 Z",
+  td:"M83,212 L112,212 L112,392 L96,392 C94,340 88,270 83,212 Z M148,212 L177,212 C172,270 166,340 164,392 L148,392 Z"},
+ {k:"collar",  n:"Collar",       area:0.6, d:"M440,112 C452,92 480,74 520,66 L566,66 C582,72 590,84 592,100 L566,92 C520,88 480,98 458,122 Z",
+  td:"M130,382 C156,382 172,404 172,440 C172,486 154,512 130,512 C106,512 88,486 88,440 C88,404 104,382 130,382 Z M130,398 C150,398 162,416 162,444 C162,480 148,500 130,500 C112,500 98,480 98,444 C98,416 110,398 130,398 Z"},
+ {k:"heel",    n:"Heel counter", area:0.8, d:"M452,120 L470,104 L520,90 L570,92 L590,120 L592,170 L584,196 L560,196 L466,186 Z",
+  td:"M78,470 C84,506 104,530 130,530 C156,530 176,506 182,470 C174,502 156,518 130,518 C104,518 86,502 78,470 Z"},
+ {k:"lace",    n:"Lace",         area:0.3, lace:true,
+  d:"M176,137 L238,154 M188,163 L227,129 M227,129 L288,145 M238,154 L278,121 M278,121 L338,137 M288,145 L328,113 M328,113 L388,128 M338,137 L379,105 M379,105 L438,119 M388,128 L430,97 M430,97 L452,84 M438,119 L460,104",
+  td:"M112,230 L148,262 M148,230 L112,262 M112,262 L148,294 M148,262 L112,294 M112,294 L148,326 M148,294 L112,326 M112,326 L148,358 M148,326 L112,358"}
+];
+
+var COLOURS = [
+ {k:"BLACKOUT", hex:"#0c0c0c"}, {k:"ASPHALT", hex:"#2b2b2b"}, {k:"CONCRETE", hex:"#e7e5e0"},
+ {k:"BONE",     hex:"#f4f2ed"}, {k:"ASH",     hex:"#b8b1a4"}, {k:"SAND",     hex:"#d8c9a3"},
+ {k:"KILN",     hex:"#6b4f23"}, {k:"MOSS",    hex:"#4a5d3a"}, {k:"ICE",      hex:"#cfe8ef"},
+ {k:"VOLT",     hex:"#d9ff00", prem:true}, {k:"ALARM", hex:"#ff4a00", prem:true},
+ {k:"FLARE",    hex:"#ff2d55", prem:true}, {k:"COLDWIRE", hex:"#2b6cff", prem:true},
+ {k:"OXBLOOD",  hex:"#5a1420", prem:true}
+];
+var MATERIALS = [
+ {k:"mesh",    n:"Mesh",    add:0, sheen:0.10, word:"BREATH", note:"Engineered knit. Lightest, cheapest, least forgiving in rain."},
+ {k:"ripstop", n:"Ripstop", add:2, sheen:0.15, word:"SIGNAL", note:"Nylon grid. Slight sheen, holds a hard colour better than anything else here."},
+ {k:"suede",   n:"Suede",   add:4, sheen:0.05, word:"DUSK",   note:"Pig suede, 1.2 mm. Matte nap that eats light — best under a bright flash."},
+ {k:"leather", n:"Leather", add:6, sheen:0.26, word:"CHURCH", note:"Full-grain, tumbled. Heaviest panel and the one that ages properly."},
+ {k:"patent",  n:"Patent",  add:5, sheen:0.62, word:"MIRROR", note:"Coated patent. Loud, cold and shows every crease. Use it on one panel, not six."}
+];
+var FINISHES = [
+ {k:"matte",  n:"Matte",      add:0, mul:0.35, note:"Dead flat. Nothing bounces off it."},
+ {k:"satin",  n:"Satin",      add:1, mul:0.70, note:"A low sheen at the shoulder of each panel."},
+ {k:"gloss",  n:"Gloss",      add:2, mul:1.15, note:"Wet look. Doubles down on whatever the material already does."},
+ {k:"refl",   n:"3M Reflect", add:4, mul:1.00, note:"Glass-bead lamination. Grey in daylight, white in a flash.", bead:true}
+];
+var STITCH = ["#0c0c0c","#f4f2ed","#d9ff00","#ff4a00","#2b6cff","#6b4f23","#b8b1a4"];
+
+var PRESETS = [
+ {n:"VOLT DUSK", cols:{outsole:"#0c0c0c",midsole:"#0c0c0c",quarter:"#2b2b2b",vamp:"#2b2b2b",toecap:"#d9ff00",
+   flash:"#d9ff00",eyestay:"#0c0c0c",collar:"#2b2b2b",heel:"#0c0c0c",lace:"#d9ff00"},
+  mat:{quarter:"suede",vamp:"suede",toecap:"leather",flash:"patent",eyestay:"mesh",collar:"suede",heel:"leather",midsole:"mesh",outsole:"mesh"},
+  fin:"matte", stitch:"#d9ff00"},
+ {n:"ALARM STATE", cols:{outsole:"#0c0c0c",midsole:"#f4f2ed",quarter:"#e7e5e0",vamp:"#ff4a00",toecap:"#ff4a00",
+   flash:"#0c0c0c",eyestay:"#2b2b2b",collar:"#e7e5e0",heel:"#ff4a00",lace:"#0c0c0c"},
+  mat:{quarter:"leather",vamp:"ripstop",toecap:"ripstop",flash:"patent",eyestay:"mesh",collar:"leather",heel:"leather",midsole:"mesh",outsole:"mesh"},
+  fin:"gloss", stitch:"#0c0c0c"},
+ {n:"KILN BLACK", cols:{outsole:"#0c0c0c",midsole:"#d8c9a3",quarter:"#6b4f23",vamp:"#6b4f23",toecap:"#2b2b2b",
+   flash:"#d8c9a3",eyestay:"#0c0c0c",collar:"#6b4f23",heel:"#2b2b2b",lace:"#d8c9a3"},
+  mat:{quarter:"suede",vamp:"suede",toecap:"suede",flash:"leather",eyestay:"suede",collar:"suede",heel:"leather",midsole:"mesh",outsole:"mesh"},
+  fin:"matte", stitch:"#d8c9a3"},
+ {n:"COLDWIRE", cols:{outsole:"#2b2b2b",midsole:"#cfe8ef",quarter:"#2b6cff",vamp:"#cfe8ef",toecap:"#f4f2ed",
+   flash:"#f4f2ed",eyestay:"#2b6cff",collar:"#cfe8ef",heel:"#2b6cff",lace:"#f4f2ed"},
+  mat:{quarter:"ripstop",vamp:"mesh",toecap:"patent",flash:"patent",eyestay:"ripstop",collar:"mesh",heel:"ripstop",midsole:"mesh",outsole:"mesh"},
+  fin:"refl", stitch:"#f4f2ed"}
+];
+
+var DEFAULT = {
+  cols:{outsole:"#0c0c0c",midsole:"#f4f2ed",quarter:"#2b2b2b",vamp:"#2b2b2b",toecap:"#d9ff00",
+        flash:"#ff4a00",eyestay:"#0c0c0c",collar:"#2b2b2b",heel:"#0c0c0c",lace:"#f4f2ed"},
+  mat:{outsole:"mesh",midsole:"mesh",quarter:"suede",vamp:"mesh",toecap:"leather",
+       flash:"patent",eyestay:"mesh",collar:"suede",heel:"leather"},
+  fin:{outsole:"matte",midsole:"matte",quarter:"matte",vamp:"matte",toecap:"satin",
+       flash:"gloss",eyestay:"matte",collar:"matte",heel:"satin"},
+  stitch:"#f4f2ed"
+};
+
+/* ================= state ================= */
+var S = clone(DEFAULT);
+var sel = "toecap";
+var undoStack = [];
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function pushUndo(){
+  undoStack.push(clone(S));
+  if (undoStack.length > 40) undoStack.shift();
+  var b = document.getElementById("btnUndo");
+  b.disabled = false;
+  document.getElementById("undoHint").textContent = undoStack.length + " step" + (undoStack.length>1?"s":"") + " you can take back.";
+}
+function panel(k){ for (var i=0;i<PANELS.length;i++) if (PANELS[i].k === k) return PANELS[i]; return PANELS[0]; }
+function material(k){ for (var i=0;i<MATERIALS.length;i++) if (MATERIALS[i].k === k) return MATERIALS[i]; return MATERIALS[0]; }
+function finish(k){ for (var i=0;i<FINISHES.length;i++) if (FINISHES[i].k === k) return FINISHES[i]; return FINISHES[0]; }
+function colourOf(hex){ for (var i=0;i<COLOURS.length;i++) if (COLOURS[i].hex.toLowerCase() === String(hex).toLowerCase()) return COLOURS[i]; return {k:"CUSTOM",hex:hex}; }
+
+/* ================= svg build ================= */
+var DEFS = '<defs>'
+ + '<pattern id="tex-mesh" width="7" height="7" patternUnits="userSpaceOnUse">'
+ +   '<circle cx="3.5" cy="3.5" r="1.3" fill="#000" opacity=".26"/><circle cx="3.5" cy="2.4" r=".5" fill="#fff" opacity=".2"/></pattern>'
+ + '<pattern id="tex-ripstop" width="12" height="12" patternUnits="userSpaceOnUse">'
+ +   '<path d="M0 0 h12 M0 0 v12" stroke="#000" stroke-width=".7" opacity=".2"/>'
+ +   '<path d="M0 6 h12 M6 0 v12" stroke="#fff" stroke-width=".5" opacity=".12"/></pattern>'
+ + '<pattern id="tex-suede" width="9" height="9" patternUnits="userSpaceOnUse">'
+ +   '<path d="M1 7 l2 -4 M5 8 l1.6 -5 M7 4 l1.4 -3 M2 3 l1 -2.4" stroke="#000" stroke-width=".9" opacity=".17" stroke-linecap="round"/>'
+ +   '<path d="M3 6 l1.4 -3" stroke="#fff" stroke-width=".7" opacity=".11" stroke-linecap="round"/></pattern>'
+ + '<pattern id="tex-leather" width="14" height="14" patternUnits="userSpaceOnUse">'
+ +   '<path d="M3 4 q3 -2 5 0 q2 2 -1 3 q-4 1 -4 -3Z" fill="#000" opacity=".13"/>'
+ +   '<path d="M9 10 q3 -2 4 1 q1 3 -3 2 q-3 -1 -1 -3Z" fill="#000" opacity=".1"/>'
+ +   '<path d="M1 11 q2 -1 3 1" stroke="#fff" stroke-width=".6" fill="none" opacity=".14"/></pattern>'
+ + '<pattern id="tex-patent" width="10" height="10" patternUnits="userSpaceOnUse"></pattern>'
+ + '<pattern id="bead" width="5" height="5" patternUnits="userSpaceOnUse">'
+ +   '<circle cx="2.5" cy="2.5" r="1" fill="#fff" opacity=".3"/></pattern>'
+ + '<linearGradient id="sheen" x1="0" y1="0" x2=".25" y2="1">'
+ +   '<stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".38" stop-color="#fff" stop-opacity=".35"/>'
+ +   '<stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+ + '</defs>';
+
+function buildSide(){
+  var s = DEFS;
+  PANELS.forEach(function(p, i){
+    s += '<g class="pg" data-g="'+p.k+'">';
+    if (p.lace){
+      s += '<path class="base lacep" data-p="'+p.k+'" d="'+p.d+'" fill="none" stroke="#f4f2ed" stroke-width="5" stroke-linecap="round"'
+         + ' tabindex="0" role="button" aria-label="'+p.n+' panel"></path>';
+    } else {
+      s += '<path class="base" data-p="'+p.k+'" d="'+p.d+'" fill="#000"'+(p.k==="collar"?' fill-rule="evenodd"':'')
+         + ' tabindex="0" role="button" aria-label="'+p.n+' panel"></path>'
+         + '<path class="tex" data-tex="'+p.k+'" d="'+p.d+'" fill="url(#tex-mesh)" pointer-events="none"></path>'
+         + '<path class="bead" data-bead="'+p.k+'" d="'+p.d+'" fill="url(#bead)" opacity="0" pointer-events="none"></path>'
+         + '<path class="sheen" data-sheen="'+p.k+'" d="'+p.d+'" fill="url(#sheen)" opacity=".1" pointer-events="none"></path>'
+         + '<path class="stitch" data-stitch="'+p.k+'" d="'+p.d+'" fill="none" stroke="#f4f2ed" stroke-width="1.3" stroke-dasharray="5 4" opacity=".85" pointer-events="none"></path>';
+    }
+    s += '</g>';
+  });
+  /* eyelets + heel number, decorative */
+  s += '<g pointer-events="none" fill="#000" opacity=".9">'
+    + '<circle cx="176" cy="137" r="2.6"/><circle cx="227" cy="129" r="2.6"/><circle cx="278" cy="121" r="2.6"/>'
+    + '<circle cx="328" cy="113" r="2.6"/><circle cx="379" cy="105" r="2.6"/><circle cx="430" cy="97" r="2.6"/>'
+    + '<circle cx="188" cy="163" r="2.6"/><circle cx="238" cy="154" r="2.6"/><circle cx="288" cy="145" r="2.6"/>'
+    + '<circle cx="338" cy="137" r="2.6"/><circle cx="388" cy="128" r="2.6"/><circle cx="438" cy="119" r="2.6"/></g>';
+  s += '<text id="heelNo" x="502" y="162" font-family="Archivo, sans-serif" font-weight="900" font-size="20" '
+    + 'letter-spacing="-1" fill="#d9ff00" pointer-events="none">09</text>';
+  s += '<path id="selRing" d="" fill="none" stroke="#d9ff00" stroke-width="3" stroke-dasharray="9 6" pointer-events="none"></path>';
+  document.getElementById("sideSvg").innerHTML = s;
+}
+function buildTop(){
+  var s = DEFS.replace(/id="/g, 'id="t-');
+  PANELS.forEach(function(p){
+    if (p.k === "lace"){
+      s += '<path class="tbase" data-tp="'+p.k+'" d="'+p.td+'" fill="none" stroke="#f4f2ed" stroke-width="4" stroke-linecap="round"></path>';
+    } else {
+      s += '<g><path class="tbase" data-tp="'+p.k+'" d="'+p.td+'" fill="#000"'+(p.k==="collar"?' fill-rule="evenodd"':'')+'></path>'
+         + '<path class="ttex" data-ttex="'+p.k+'" d="'+p.td+'" fill="url(#t-tex-mesh)"'+(p.k==="collar"?' fill-rule="evenodd"':'')+'></path></g>';
+    }
+  });
+  document.getElementById("topSvg").innerHTML = s;
+}
+
+/* ================= colour maths ================= */
+function hexToRgb(h){
+  h = h.replace("#","");
+  var n = parseInt(h,16);
+  return [(n>>16)&255, (n>>8)&255, n&255];
+}
+function lum(h){
+  var c = hexToRgb(h).map(function(v){
+    v /= 255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+  });
+  return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+}
+function hsl(h){
+  var c = hexToRgb(h).map(function(v){ return v/255; });
+  var mx = Math.max.apply(null,c), mn = Math.min.apply(null,c), d = mx-mn;
+  var hh = 0;
+  if (d){
+    if (mx === c[0]) hh = ((c[1]-c[2])/d) % 6;
+    else if (mx === c[1]) hh = (c[2]-c[0])/d + 2;
+    else hh = (c[0]-c[1])/d + 4;
+    hh *= 60; if (hh < 0) hh += 360;
+  }
+  var l = (mx+mn)/2;
+  var s = d === 0 ? 0 : d/(1 - Math.abs(2*l-1));
+  return [hh, s, l];
+}
+function hueWord(h){
+  var v = hsl(h), H = v[0], sat = v[1], L = v[2];
+  if (sat < 0.16) return L > 0.8 ? "BLEACH" : (L < 0.16 ? "BLACKOUT" : "CONCRETE");
+  if (H < 14 || H >= 345) return "FLARE";
+  if (H < 45) return "ALARM";
+  if (H < 68) return "SAND";
+  if (H < 100) return "VOLT";
+  if (H < 165) return "MOSS";
+  if (H < 200) return "ICE";
+  if (H < 260) return "COLDWIRE";
+  if (H < 300) return "VIOLENT";
+  return "RIOT";
+}
+
+/* ================= price ================= */
+function priceParts(){
+  var base = 190, mats = 0, fins = 0, prem = 0;
+  PANELS.forEach(function(p){
+    if (!p.lace){
+      mats += material(S.mat[p.k]).add * p.area;
+      fins += finish(S.fin[p.k]).add * p.area;
+    }
+    if (colourOf(S.cols[p.k]).prem) prem += 4;
+  });
+  if (colourOf(S.stitch).prem) prem += 3;
+  return {base:base, mats:Math.round(mats), fins:Math.round(fins), prem:prem,
+          total: base + Math.round(mats) + Math.round(fins) + prem};
+}
+
+/* ================= harmony ================= */
+function harmony(){
+  var hues = [], sats = 0, lums = [];
+  PANELS.forEach(function(p){
+    var v = hsl(S.cols[p.k]);
+    lums.push(lum(S.cols[p.k]));
+    if (v[1] > 0.22){ hues.push(v[0]); if (v[1] > 0.62) sats++; }
+  });
+  /* cluster hues at 32 degrees */
+  var clusters = [];
+  hues.sort(function(a,b){return a-b;}).forEach(function(h){
+    var found = clusters.some(function(c){ return Math.abs(c-h) < 32 || Math.abs(c-h) > 328; });
+    if (!found) clusters.push(h);
+  });
+  var nH = clusters.length;
+  var lo = Math.min.apply(null,lums), hi = Math.max.apply(null,lums);
+  var range = hi - lo;
+  var pen = 0, flags = [];
+  if (nH > 3){ pen += (nH-3)*17; flags.push(nH + " separate hues fighting each other"); }
+  if (range < 0.14){ pen += 26; flags.push("no light-dark separation — the panels melt into one blob"); }
+  if (sats > 3){ pen += (sats-3)*11; flags.push(sats + " panels at full saturation"); }
+  if (range > 0.72 && nH <= 2) pen -= 4;
+  var score = Math.max(0, Math.min(100, Math.round(100 - pen)));
+  var verdict, bad = false;
+  if (score >= 85) verdict = "<b>Reads clean.</b> " + (nH === 0 ? "A monochrome build — it will live or die on the materials, so make one panel patent."
+      : "One idea, stated once, with enough contrast to read at twenty paces.");
+  else if (score >= 65) verdict = "<b>Holds together.</b> Busy, but the eye still finds a route through it. Watch the "
+      + (range < 0.3 ? "contrast — it is getting flat." : "hue count before you add another.");
+  else if (score >= 40){ bad = true; verdict = "<b>Getting loud.</b> " + flags.join("; ") + ". Kill one of them and it snaps back."; }
+  else { bad = true; verdict = "<b>This is a mess.</b> " + flags.join("; ") + ". We will still cut it — you are paying — but nobody here will sign it off."; }
+  return {score:score, verdict:verdict, bad:bad, hues:nH, range:range};
+}
+
+/* ================= render ================= */
+var FOCUS_ATTRS = ["data-sel","data-col","data-mat","data-fin","data-stitch","data-pre"];
+function grabFocus(){
+  var a = document.activeElement;
+  if (!a || !a.getAttribute) return null;
+  for (var i=0;i<FOCUS_ATTRS.length;i++){
+    var v = a.getAttribute(FOCUS_ATTRS[i]);
+    if (v !== null) return {k:FOCUS_ATTRS[i], v:v};
+  }
+  return null;
+}
+function restoreFocus(f){
+  if (!f) return;
+  var el = document.querySelector('.rail ['+f.k+'="'+f.v+'"]');
+  if (el && el !== document.activeElement) el.focus();
+}
+function render(){
+  var _f = grabFocus();
+  /* side view */
+  PANELS.forEach(function(p){
+    var col = S.cols[p.k];
+    var base = document.querySelector('[data-p="'+p.k+'"]');
+    if (!base) return;
+    if (p.lace){ base.setAttribute("stroke", col); }
+    else {
+      base.setAttribute("fill", col);
+      var m = material(S.mat[p.k]), f = finish(S.fin[p.k]);
+      var tex = document.querySelector('[data-tex="'+p.k+'"]');
+      tex.setAttribute("fill", "url(#tex-" + m.k + ")");
+      var sh = document.querySelector('[data-sheen="'+p.k+'"]');
+      sh.setAttribute("opacity", Math.min(0.85, m.sheen * f.mul).toFixed(3));
+      var bd = document.querySelector('[data-bead="'+p.k+'"]');
+      bd.setAttribute("opacity", f.bead ? "0.55" : "0");
+      var st = document.querySelector('[data-stitch="'+p.k+'"]');
+      st.setAttribute("stroke", S.stitch);
+    }
+    var tb = document.querySelector('[data-tp="'+p.k+'"]');
+    if (tb){
+      if (p.lace) tb.setAttribute("stroke", col);
+      else {
+        tb.setAttribute("fill", col);
+        var tt = document.querySelector('[data-ttex="'+p.k+'"]');
+        if (tt) tt.setAttribute("fill", "url(#t-tex-" + material(S.mat[p.k]).k + ")");
+      }
+    }
+  });
+  var hn = document.getElementById("heelNo");
+  hn.setAttribute("fill", lum(S.cols.heel) > 0.45 ? "#0c0c0c" : "#d9ff00");
+
+  /* selection ring */
+  var sp = panel(sel);
+  var ring = document.getElementById("selRing");
+  ring.setAttribute("d", sp.d);
+  ring.setAttribute("stroke", lum(S.cols[sel]) > 0.5 ? "#ff4a00" : "#d9ff00");
+  document.getElementById("selName").textContent = sp.n.toUpperCase();
+
+  /* rail: panel list */
+  document.getElementById("plist").innerHTML = PANELS.map(function(p,i){
+    return '<button type="button" data-sel="'+p.k+'" aria-pressed="'+(p.k===sel)+'">'
+      + '<span class="chip" style="background:'+S.cols[p.k]+'"></span>'
+      + '<span>'+String(i+1).padStart(2,"0")+' '+p.n+'</span></button>';
+  }).join("");
+
+  /* rail: colours */
+  document.getElementById("colH").textContent = "Colour — " + sp.n.toLowerCase();
+  document.getElementById("swgrid").innerHTML = COLOURS.map(function(c){
+    return '<button type="button" data-col="'+c.hex+'" aria-pressed="'+(c.hex.toLowerCase()===String(S.cols[sel]).toLowerCase())+'"'
+      + ' style="background:'+c.hex+'" aria-label="'+c.k+(c.prem?" — premium, plus 4 dollars":"")+'" title="'+c.k+'">'
+      + (c.prem ? '<span class="prem">+4</span>' : '') + '</button>';
+  }).join("");
+  var cc = colourOf(S.cols[sel]);
+  document.getElementById("colHint").textContent = cc.k + " " + cc.hex.toUpperCase()
+    + (cc.prem ? " · premium dye lot, +USD 4 on this panel" : " · standard dye lot, no surcharge");
+
+  /* rail: material + finish */
+  var isLace = !!sp.lace;
+  document.getElementById("matSect").style.opacity = isLace ? ".42" : "1";
+  document.getElementById("matrow").innerHTML = MATERIALS.map(function(m){
+    return '<button type="button" data-mat="'+m.k+'" '+(isLace?'disabled':'')
+      + ' aria-pressed="'+(!isLace && S.mat[sel]===m.k)+'">'+m.n+'</button>';
+  }).join("");
+  document.getElementById("matHint").textContent = isLace
+    ? "Laces come in one material — flat woven cotton, 130 cm. Colour only."
+    : material(S.mat[sel]).note + " +USD " + (material(S.mat[sel]).add * sp.area).toFixed(0) + " on this panel.";
+  document.getElementById("finrow").innerHTML = FINISHES.map(function(f){
+    return '<button type="button" data-fin="'+f.k+'" '+(isLace?'disabled':'')
+      + ' aria-pressed="'+(!isLace && S.fin[sel]===f.k)+'">'+f.n+'</button>';
+  }).join("");
+  document.getElementById("finHint").textContent = isLace
+    ? "No finish option on laces."
+    : finish(S.fin[sel]).note + " +USD " + (finish(S.fin[sel]).add * sp.area).toFixed(0) + " on this panel.";
+
+  /* stitch */
+  document.getElementById("stitchgrid").innerHTML = STITCH.map(function(h){
+    var c = colourOf(h);
+    return '<button type="button" data-stitch="'+h+'" aria-pressed="'+(h.toLowerCase()===S.stitch.toLowerCase())+'"'
+      + ' style="background:'+h+'" aria-label="Stitch in '+c.k+'" title="'+c.k+'"></button>';
+  }).join("");
+
+  /* name */
+  var first = hueWord(S.cols.quarter);
+  var second = material(S.mat.quarter).word;
+  var accent = hueWord(S.cols.flash);
+  var nm = (first === accent || accent === "CONCRETE") ? first + " " + second : first + " " + accent;
+  if (finish(S.fin.flash).bead) nm += " 3M";
+  document.getElementById("cwName").textContent = nm;
+  document.getElementById("cwSub").textContent =
+    "Drop 09 · Meridian Runner · " + material(S.mat.quarter).n.toLowerCase() + " quarter, "
+    + material(S.mat.toecap).n.toLowerCase() + " toe · made to order";
+
+  /* price */
+  var pp = priceParts();
+  document.getElementById("price").innerHTML = "USD " + pp.total + "<small> / PAIR</small>";
+  document.getElementById("breakdown").innerHTML =
+      "Base <b>190</b><br>Materials <b>+" + pp.mats + "</b><br>Finishes <b>+" + pp.fins + "</b><br>Premium colour <b>+" + pp.prem + "</b>";
+
+  /* meter */
+  var h = harmony();
+  document.getElementById("mScore").textContent = h.score + " / 100";
+  var bar = document.getElementById("mBar");
+  bar.style.width = h.score + "%";
+  bar.style.background = h.score >= 75 ? "#d9ff00" : h.score >= 45 ? "#ffb100" : "#ff4a00";
+  var vd = document.getElementById("mVerdict");
+  vd.innerHTML = h.verdict;
+  vd.className = "verdict" + (h.bad ? " bad" : "");
+
+  /* build sheet */
+  var rows = "", i = 0;
+  PANELS.forEach(function(p){
+    i++;
+    var c = colourOf(S.cols[p.k]);
+    var cost = p.lace ? 0 : (material(S.mat[p.k]).add + finish(S.fin[p.k]).add) * p.area;
+    rows += '<tr class="'+(p.k===sel?"sel":"")+'"><td>'+String(i).padStart(2,"0")+'</td><td>'+p.n+'</td>'
+      + '<td><span class="sw" style="background:'+c.hex+'"></span>'+c.k+(c.prem?' <span style="color:#d9ff00">+4</span>':'')+'</td>'
+      + '<td>'+(p.lace ? "woven cotton" : material(S.mat[p.k]).n)+'</td>'
+      + '<td>'+(p.lace ? "—" : finish(S.fin[p.k]).n)+'</td>'
+      + '<td class="n">'+p.area.toFixed(1)+'</td>'
+      + '<td class="n">'+(cost ? "+"+cost.toFixed(0) : "—")+'</td></tr>';
+  });
+  document.getElementById("bsBody").innerHTML = rows;
+  document.getElementById("bsFoot").innerHTML =
+    '<tr><td colspan="2">STITCH</td><td><span class="sw" style="background:'+S.stitch+'"></span>'+colourOf(S.stitch).k+'</td>'
+    + '<td colspan="2">Harmony ' + h.score + '/100</td><td class="n">TOTAL</td><td class="n">USD ' + pp.total + '</td></tr>';
+
+  restoreFocus(_f);
+}
+
+/* ================= interactions ================= */
+function select(k, quiet){
+  sel = k;
+  render();
+  if (!quiet){
+    var el = document.querySelector('.plist [data-sel="'+k+'"]');
+    if (el) el.focus();
+  }
+}
+document.getElementById("sideSvg").addEventListener("click", function(e){
+  var t = e.target.closest("[data-p]"); if (!t) return;
+  select(t.getAttribute("data-p"), true);
+});
+document.getElementById("sideSvg").addEventListener("keydown", function(e){
+  var t = e.target.closest("[data-p]"); if (!t) return;
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); select(t.getAttribute("data-p"), true); }
+});
+document.getElementById("sideSvg").addEventListener("focusin", function(e){
+  var t = e.target.closest("[data-p]"); if (!t) return;
+  document.getElementById("stageHint").textContent = "FOCUSED: " + panel(t.getAttribute("data-p")).n.toUpperCase() + " — PRESS ENTER";
+});
+
+document.getElementById("plist").addEventListener("click", function(e){
+  var b = e.target.closest("[data-sel]"); if (!b) return;
+  select(b.getAttribute("data-sel"));
+});
+document.getElementById("plist").addEventListener("keydown", function(e){
+  var b = e.target.closest("[data-sel]"); if (!b) return;
+  var i = PANELS.map(function(p){return p.k;}).indexOf(b.getAttribute("data-sel"));
+  var n = null;
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") n = (i+1) % PANELS.length;
+  if (e.key === "ArrowUp"   || e.key === "ArrowLeft")  n = (i-1+PANELS.length) % PANELS.length;
+  if (n === null) return;
+  e.preventDefault();
+  select(PANELS[n].k);
+});
+document.getElementById("swgrid").addEventListener("click", function(e){
+  var b = e.target.closest("[data-col]"); if (!b) return;
+  pushUndo(); S.cols[sel] = b.getAttribute("data-col"); pop(sel); render();
+});
+document.getElementById("matrow").addEventListener("click", function(e){
+  var b = e.target.closest("[data-mat]"); if (!b || b.disabled) return;
+  pushUndo(); S.mat[sel] = b.getAttribute("data-mat"); pop(sel); render();
+});
+document.getElementById("finrow").addEventListener("click", function(e){
+  var b = e.target.closest("[data-fin]"); if (!b || b.disabled) return;
+  pushUndo(); S.fin[sel] = b.getAttribute("data-fin"); pop(sel); render();
+});
+document.getElementById("stitchgrid").addEventListener("click", function(e){
+  var b = e.target.closest("[data-stitch]"); if (!b) return;
+  pushUndo(); S.stitch = b.getAttribute("data-stitch"); render();
+});
+
+function pop(k){
+  if (reduced) return;
+  var g = document.querySelector('[data-g="'+k+'"]');
+  if (!g) return;
+  g.classList.remove("pop"); void g.getBoundingClientRect();
+  g.classList.add("pop");
+  setTimeout(function(){ g.classList.remove("pop"); }, 500);
+}
+
+/* presets */
+var presetTimers = [];
+function clearTimers(){ presetTimers.forEach(clearTimeout); presetTimers = []; }
+function applyPreset(p){
+  pushUndo();
+  clearTimers();
+  S.stitch = p.stitch;
+  var order = ["outsole","midsole","heel","quarter","vamp","toecap","flash","eyestay","collar","lace"];
+  order.forEach(function(k, i){
+    presetTimers.push(setTimeout(function(){
+      S.cols[k] = p.cols[k];
+      if (!panel(k).lace){ S.mat[k] = p.mat[k] || S.mat[k]; S.fin[k] = p.fin || p.finish || S.fin[k]; }
+      pop(k);
+      render();
+    }, reduced ? 0 : i * 115));
+  });
+  /* finish applies to all non-lace panels */
+  PANELS.forEach(function(pl){ if (!pl.lace) S.fin[pl.k] = p.fin; });
+}
+document.getElementById("presets").innerHTML = PRESETS.map(function(p, i){
+  var mini = ["toecap","quarter","flash","midsole","lace"].map(function(k){
+    return '<i style="background:'+p.cols[k]+'"></i>';
+  }).join("");
+  return '<button type="button" data-pre="'+i+'"><span class="mini">'+mini+'</span><span>'+p.n+'</span></button>';
+}).join("");
+document.getElementById("presets").addEventListener("click", function(e){
+  var b = e.target.closest("[data-pre]"); if (!b) return;
+  applyPreset(PRESETS[parseInt(b.getAttribute("data-pre"),10)]);
+});
+
+/* randomise / undo / reset */
+document.getElementById("btnRand").addEventListener("click", function(){
+  pushUndo();
+  clearTimers();
+  var pool = COLOURS.slice();
+  PANELS.forEach(function(p){
+    S.cols[p.k] = pool[Math.floor(Math.random()*pool.length)].hex;
+    if (!p.lace){
+      S.mat[p.k] = MATERIALS[Math.floor(Math.random()*MATERIALS.length)].k;
+      S.fin[p.k] = FINISHES[Math.floor(Math.random()*FINISHES.length)].k;
+    }
+  });
+  S.stitch = STITCH[Math.floor(Math.random()*STITCH.length)];
+  PANELS.forEach(function(p,i){
+    presetTimers.push(setTimeout(function(){ pop(p.k); }, reduced ? 0 : i*55));
+  });
+  render();
+});
+document.getElementById("btnUndo").addEventListener("click", function(){
+  if (!undoStack.length) return;
+  clearTimers();
+  S = undoStack.pop();
+  render();
+  this.disabled = undoStack.length === 0;
+  document.getElementById("undoHint").textContent = undoStack.length
+    ? undoStack.length + " step" + (undoStack.length>1?"s":"") + " you can take back."
+    : "Nothing to undo yet.";
+});
+document.getElementById("btnReset").addEventListener("click", function(){
+  pushUndo(); clearTimers();
+  S = clone(DEFAULT);
+  PANELS.forEach(function(p,i){ presetTimers.push(setTimeout(function(){ pop(p.k); }, reduced ? 0 : i*45)); });
+  render();
+});
+
+/* ================= boot ================= */
+buildSide();
+buildTop();
+render();
+})();
+</script>
+</body>
+</html>

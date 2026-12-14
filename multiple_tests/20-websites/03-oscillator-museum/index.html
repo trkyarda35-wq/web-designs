@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Oscillator Museum — Analogue Synthesis 1964–1984</title>
+<meta name="description" content="A working museum of analogue synthesizers, 1964 to 1984. Unit 7, Bellhouse Works, Sheffield.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Martian+Mono:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ SHARED SYSTEM ============ */
+:root{
+  --ink:#241a12; --ink-2:#4a382a;
+  --cream:#ece4d0; --cream-2:#d9d0b7;
+  --alu-1:#d9d6cf; --alu-2:#b5b1a8; --alu-3:#918d85;
+  --orange:#e0620f; --avocado:#7d8c34; --gold:#d3991c; --rust:#9d3a12;
+  --lamp:#ff7a2f;
+  --disp:'Bricolage Grotesque','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'Martian Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --bevel: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.30);
+  --lift: 0 1px 0 rgba(255,255,255,.30), 0 6px 18px rgba(0,0,0,.42);
+  --rail-h:74px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:#2c1c10; color:var(--cream);
+  font-family:var(--disp); font-optical-sizing:auto; font-size:17px; line-height:1.55;
+  overflow-x:hidden;
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:9999; pointer-events:none; opacity:.24; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='.55'/></svg>");
+}
+.wood{
+  background-color:#4b2c19;
+  background-image:
+    repeating-linear-gradient(89deg, rgba(0,0,0,.24) 0 1px, rgba(255,220,180,.06) 1px 2px, transparent 2px 6px),
+    repeating-linear-gradient(91.4deg, rgba(0,0,0,.14) 0 1px, transparent 1px 15px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 3px, transparent 3px 10px),
+    radial-gradient(140% 70% at 18% -10%, rgba(255,196,124,.16), transparent 62%),
+    linear-gradient(180deg,#5e3821 0%,#3f2412 55%,#573320 100%);
+}
+.alu{
+  background-image:
+    repeating-linear-gradient(96deg, rgba(255,255,255,.11) 0 1px, rgba(0,0,0,.07) 1px 2px, transparent 2px 5px),
+    linear-gradient(177deg,#dbd8d1 0%,#bab6ae 20%,#d2cfc8 46%,#a9a59d 72%,#c8c5be 100%);
+  color:var(--ink);
+}
+.bakelite{
+  background-image:
+    radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.5), transparent 55%),
+    linear-gradient(180deg,#efe7d3,#ddd3ba);
+  color:var(--ink);
+}
+a{color:inherit}
+::selection{background:var(--orange); color:#fff}
+:focus-visible{outline:3px solid var(--lamp); outline-offset:3px}
+body{scrollbar-color:#7a4a28 #2c1c10; scrollbar-width:thin}
+body::-webkit-scrollbar{width:13px}
+body::-webkit-scrollbar-track{background:#241609}
+body::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#8a5730,#4e2e18);border:2px solid #241609;border-radius:8px}
+
+/* --- hardware primitives --- */
+.screw{
+  position:absolute; width:15px; height:15px; border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #f2efe8, #9a968e 46%, #625e57 78%, #3a3733 100%);
+  box-shadow:0 1px 2px rgba(0,0,0,.55), inset 0 -1px 2px rgba(0,0,0,.4);
+}
+.screw::after{
+  content:""; position:absolute; inset:4px; border-radius:1px;
+  background:linear-gradient(180deg,transparent 44%,#4a463f 44%,#4a463f 56%,transparent 56%);
+  transform:rotate(var(--sc,28deg));
+}
+.screw.tl{top:11px;left:11px} .screw.tr{top:11px;right:11px}
+.screw.bl{bottom:11px;left:11px} .screw.br{bottom:11px;right:11px}
+
+.dymo{
+  display:inline-block; position:relative; padding:.5em 1.1em .45em;
+  background:linear-gradient(180deg,#1f5f4a,#123c2f);
+  color:#eaf3ee; font-family:var(--mono); font-weight:500; font-size:12px;
+  letter-spacing:.22em; text-transform:uppercase; border-radius:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.45), 0 3px 7px rgba(0,0,0,.4);
+  text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+.dymo::before,.dymo::after{
+  content:""; position:absolute; top:0; bottom:0; width:9px;
+  background:radial-gradient(circle at 50% 50%, rgba(0,0,0,.55) 38%, transparent 40%);
+  background-size:9px 9px;
+}
+.dymo::before{left:0} .dymo::after{right:0}
+.dymo.orange{background:linear-gradient(180deg,#b8481a,#7e2d0c)}
+.dymo.gold{background:linear-gradient(180deg,#a97c15,#6f4f08)}
+
+.led{
+  width:11px;height:11px;border-radius:50%;display:inline-block;
+  background:radial-gradient(circle at 36% 32%, #ffd7b0, var(--lamp) 42%, #8a2f06 100%);
+  box-shadow:0 0 9px 1px rgba(255,110,30,.75), inset 0 -1px 2px rgba(0,0,0,.6);
+}
+.led.green{background:radial-gradient(circle at 36% 32%, #d6ffcf, #74c34a 42%, #23590f 100%); box-shadow:0 0 9px 1px rgba(120,200,80,.6), inset 0 -1px 2px rgba(0,0,0,.6)}
+.led.off{background:radial-gradient(circle at 36% 32%, #6d5a4d, #3d3129 60%); box-shadow:inset 0 -1px 2px rgba(0,0,0,.6)}
+
+.knob{
+  --rot:-150deg;
+  width:var(--k,60px); height:var(--k,60px); border-radius:50%; position:relative;
+  cursor:grab; touch-action:none; flex:none;
+  background-image:
+    repeating-conic-gradient(from 0deg,#3b352e 0 5deg,#221e1a 5deg 10deg),
+    radial-gradient(circle at 50% 40%, #5a534a, #2a251f 70%);
+  box-shadow:0 4px 9px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.10);
+}
+.knob:active{cursor:grabbing}
+.knob::before{
+  content:""; position:absolute; inset:16%; border-radius:50%;
+  background:
+    radial-gradient(circle at 38% 26%, #f3ecdd, #cfc5ae 48%, #8c8371 100%);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.4);
+  transform:rotate(var(--rot)); transition:transform .05s linear;
+}
+.knob::after{
+  content:""; position:absolute; left:calc(50% - 1.5px); top:18%; width:3px; height:22%;
+  border-radius:2px; background:var(--ink); box-shadow:0 0 0 1px rgba(255,255,255,.25);
+  transform-origin:50% 145%; transform:rotate(var(--rot)); transition:transform .05s linear;
+}
+.knob.small{--k:40px}
+
+.rocker{
+  width:52px;height:30px;border-radius:5px;position:relative;border:0;padding:0;cursor:pointer;
+  background:linear-gradient(180deg,#1b1712,#312a22);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.2);
+}
+.rocker::before{
+  content:""; position:absolute; inset:3px; border-radius:3px;
+  background:linear-gradient(180deg,#e6dcc4 0 52%, #b3a88d 52% 100%);
+  box-shadow:inset 0 -3px 5px rgba(0,0,0,.3);
+  transition:background .18s ease, box-shadow .18s ease;
+}
+.rocker[aria-pressed="true"]::before{
+  background:linear-gradient(180deg,#8d8168 0 48%, #efe4cb 48% 100%);
+  box-shadow:inset 0 3px 5px rgba(0,0,0,.35);
+}
+.rocker[aria-pressed="true"]{box-shadow:inset 0 0 0 2px rgba(0,0,0,.5), 0 0 12px rgba(224,98,15,.5)}
+
+.slot{ /* engraved legend */
+  font-family:var(--mono); font-size:9.5px; font-weight:500; letter-spacing:.2em;
+  text-transform:uppercase; color:#4d4740;
+  text-shadow:0 1px 0 rgba(255,255,255,.6);
+}
+
+/* --- rail nav --- */
+.rail{
+  position:sticky; top:0; z-index:200; min-height:var(--rail-h);
+  display:flex; align-items:center; gap:20px; padding:10px 18px;
+  border-bottom:3px solid #1d130a;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.brandmark{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+.bm-mark{width:34px;height:34px;flex:none}
+.bm-name{
+  font-family:var(--mono); font-size:10.5px; font-weight:700; line-height:1.25;
+  letter-spacing:.24em; text-transform:uppercase; color:#3a352e;
+  text-shadow:0 1px 0 rgba(255,255,255,.6);
+}
+.rail nav{flex:1; overflow-x:auto; scrollbar-width:none}
+.rail nav::-webkit-scrollbar{display:none}
+.rail ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;justify-content:flex-end}
+.rail a{
+  display:block; padding:9px 14px; border-radius:4px; text-decoration:none; white-space:nowrap;
+  font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.16em; text-transform:uppercase;
+  color:#3d3830; text-shadow:0 1px 0 rgba(255,255,255,.55);
+  transition:background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.rail a:hover{background:rgba(255,255,255,.28); box-shadow:var(--bevel)}
+.rail a.is-current{
+  background:linear-gradient(180deg,#1f5f4a,#123c2f); color:#eaf3ee; text-shadow:0 1px 0 rgba(0,0,0,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 4px rgba(0,0,0,.4);
+}
+.rail-power{display:flex;align-items:center;gap:8px;flex:none}
+.rail-power .slot{font-size:8.5px}
+
+/* --- footer --- */
+.plinth{position:relative; padding:56px 22px 34px; border-top:5px solid #1d130a; margin-top:0}
+.plinth-in{max-width:1180px;margin:0 auto;display:grid;gap:34px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.plinth h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+.plinth p,.plinth li{margin:0 0 6px;font-size:14.5px;color:#e2d6bf;opacity:.92}
+.plinth ul{list-style:none;padding:0;margin:0}
+.plinth a{text-decoration:none;border-bottom:1px solid rgba(226,98,15,.55);padding-bottom:1px}
+.plinth a:hover{color:var(--lamp)}
+.plate{
+  margin-top:34px; max-width:1180px; margin-inline:auto; padding:14px 18px; border-radius:5px;
+  display:flex; flex-wrap:wrap; gap:10px 26px; align-items:center; justify-content:space-between;
+  font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+  box-shadow:var(--lift), var(--bevel); position:relative;
+}
+.plate span{color:#3f3a33}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+h1,h2,h3{font-weight:800; letter-spacing:-.02em; line-height:.98; margin:0}
+
+/* ============ PAGE: FRONT PANEL ============ */
+.hero{padding:34px 14px 10px; position:relative}
+.cabinet{
+  max-width:1240px; margin:0 auto; position:relative; border-radius:14px;
+  padding:20px; box-shadow:0 34px 70px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,220,180,.22);
+}
+.cabinet::before{
+  content:""; position:absolute; inset:0; border-radius:14px; pointer-events:none;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.35), inset 0 0 40px rgba(0,0,0,.35);
+}
+.faceplate{
+  position:relative; border-radius:7px; padding:34px 30px 26px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5), 0 10px 26px rgba(0,0,0,.5);
+}
+.fp-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 30px;justify-content:space-between;border-bottom:2px solid rgba(0,0,0,.25);padding-bottom:20px}
+.fp-title{max-width:640px}
+.fp-title h1{
+  font-size:clamp(38px,7.4vw,96px); color:#2b241c; letter-spacing:-.035em;
+  text-shadow:0 1px 0 rgba(255,255,255,.75), 0 -1px 0 rgba(0,0,0,.28);
+}
+.fp-title h1 em{font-style:normal;color:var(--rust)}
+.fp-sub{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#5a534a;margin:14px 0 0}
+
+.vu{width:210px;flex:none}
+.vu-box{
+  border-radius:6px; padding:8px; position:relative;
+  background:linear-gradient(180deg,#f6e9c1,#e2cf9d);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.35), inset 0 6px 14px rgba(120,90,30,.35), 0 2px 5px rgba(0,0,0,.4);
+}
+.vu svg{display:block;width:100%;height:auto}
+#needle{transform-origin:100px 88px; transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:0;margin-top:22px}
+.mod{
+  padding:20px 18px 22px; position:relative;
+  border-right:1px solid rgba(0,0,0,.18); box-shadow:1px 0 0 rgba(255,255,255,.5);
+}
+.mod:last-child{border-right:0;box-shadow:none}
+.mod h2{
+  font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.26em; text-transform:uppercase;
+  color:#2f2a24; margin:0 0 4px; text-shadow:0 1px 0 rgba(255,255,255,.65);
+}
+.mod .mod-no{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:#7d766c;display:block;margin-bottom:16px}
+.knobrow{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.kc{display:flex;flex-direction:column;align-items:center;gap:7px;width:66px}
+.kc .slot{text-align:center;line-height:1.3}
+.kval{font-family:var(--mono);font-size:10px;font-weight:700;color:#39332c;background:rgba(0,0,0,.07);border-radius:3px;padding:1px 5px;font-variant-numeric:tabular-nums}
+.faders{display:flex;gap:18px;align-items:flex-end;justify-content:center;padding-top:4px}
+.fader{display:flex;flex-direction:column;align-items:center;gap:8px}
+.fader-track{
+  width:26px;height:104px;border-radius:4px;position:relative;
+  background:linear-gradient(90deg,#8f887c,#5d574d 30%,#4a453c 50%,#5d574d 70%,#8f887c);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.6);
+}
+.fader-cap{
+  position:absolute;left:-6px;width:38px;height:20px;border-radius:3px;
+  background:linear-gradient(180deg,#efe6d0 0 46%,#9d9483 46% 100%);
+  box-shadow:0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.fader-cap::after{content:"";position:absolute;left:4px;right:4px;top:9px;height:2px;background:var(--rust);border-radius:2px}
+.lampbank{display:flex;gap:11px;align-items:center;justify-content:center;padding:10px 0 4px}
+.switchrow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:7px}
+.jackrow{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.jack-s{
+  width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 40% 34%, #6a6259, #24201b 58%, #100e0c 100%);
+  box-shadow:inset 0 0 0 3px #b6b1a7, inset 0 2px 5px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.5);
+}
+.hint{
+  margin:20px auto 0; max-width:1240px; padding:0 6px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#c6b295;opacity:.8;
+  display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;
+}
+
+/* ticker */
+.ticker{
+  margin:44px 0 0; border-top:3px solid #1d130a; border-bottom:3px solid #1d130a;
+  background:linear-gradient(180deg,#1a1109,#2b1d10); overflow:hidden; padding:11px 0;
+}
+.ticker-in{display:flex;gap:38px;width:max-content;animation:slide 44s linear infinite}
+.ticker span{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#c99a5e;white-space:nowrap}
+.ticker b{color:var(--lamp);font-weight:700}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* display cards */
+.display{padding:78px 0 20px}
+.display-head{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;margin-bottom:38px}
+.display-head h2{font-size:clamp(30px,5vw,58px);color:var(--cream)}
+.rackcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px}
+.rcard{
+  position:relative;border-radius:9px;padding:16px;text-decoration:none;display:block;
+  box-shadow:0 18px 34px rgba(0,0,0,.48), inset 0 2px 0 rgba(255,220,180,.2);
+  transform:translateY(0); transition:transform .34s cubic-bezier(.2,.9,.3,1), box-shadow .34s ease;
+}
+.rcard:hover,.rcard:focus-visible{transform:translateY(-7px);box-shadow:0 28px 46px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,220,180,.28)}
+.rface{position:relative;border-radius:5px;padding:22px 18px 18px;min-height:198px;display:flex;flex-direction:column;justify-content:space-between}
+.rface h3{font-size:25px;color:#2a231b;letter-spacing:-.02em}
+.rface .yr{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:#6d665c;display:block;margin-bottom:9px}
+.rface p{font-size:13.5px;color:#4b443b;margin:9px 0 0;line-height:1.5}
+.rgrille{display:flex;gap:5px;margin-top:16px;align-items:flex-end;height:34px}
+.rgrille i{flex:1;background:linear-gradient(180deg,#8d857a,#524b42);border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.rcard-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 4px 2px}
+.rcard-foot .slot{color:#e8d6b8;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.reveal{opacity:0;transform:translateY(26px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .7s ease, transform .7s cubic-bezier(.2,.9,.3,1)}
+
+/* hours */
+.hours{padding:80px 0 90px}
+.hours-grid{display:grid;gap:34px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.hours-panel{position:relative;border-radius:8px;padding:34px 30px;box-shadow:var(--lift),inset 0 0 0 1px rgba(255,255,255,.45)}
+.hours-panel h2{font-size:clamp(26px,3.6vw,40px);color:#2a231b;margin-bottom:6px}
+.dymolist{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.hours-note{font-size:15px;color:#4c453c;margin:24px 0 0;max-width:46ch}
+.marq{
+  border-radius:8px;padding:28px 26px;box-shadow:var(--lift);position:relative;overflow:hidden;
+}
+.marq h3{font-size:20px;color:var(--cream);margin-bottom:12px}
+.marq p{font-size:14.5px;color:#dfd2ba;margin:0 0 14px}
+.tempcurve{width:100%;height:auto;display:block;margin-top:8px}
+@media (max-width:860px){
+  .hours-grid{grid-template-columns:minmax(0,1fr)}
+  .fp-head{flex-direction:column;align-items:flex-start}
+  .vu{width:100%;max-width:260px}
+  .mod{border-right:0;box-shadow:none;border-bottom:1px solid rgba(0,0,0,.18)}
+}
+@media (prefers-reduced-motion: reduce){
+  .ticker-in{animation:none}
+  #needle{transition:none}
+  .reveal{opacity:1;transform:none}
+  *{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="rail alu">
+  <a class="brandmark" href="./index.html" aria-label="The Oscillator Museum, home">
+    <svg class="bm-mark" viewBox="0 0 40 40" role="img" aria-label="Museum mark: a sine wave inside a rounded panel">
+      <rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#2b241c"/>
+      <path d="M5 20c3-11 6-11 9 0s6 11 9 0 6-11 9 0" fill="none" stroke="#e0620f" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="20" cy="32" r="2.2" fill="#d3991c"/>
+    </svg>
+    <span class="bm-name">Oscillator<br>Museum</span>
+  </a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="./index.html" class="is-current" aria-current="page">Front Panel</a></li>
+      <li><a href="./collection.html">Collection</a></li>
+      <li><a href="./patchbay.html">Patchbay</a></li>
+      <li><a href="./history.html">History</a></li>
+      <li><a href="./restoration.html">Restoration</a></li>
+    </ul>
+  </nav>
+  <span class="rail-power">
+    <span class="led" aria-hidden="true"></span>
+    <span class="slot">Mains</span>
+  </span>
+</header>
+
+<main>
+  <!-- ================= HERO PANEL ================= -->
+  <section class="hero" aria-labelledby="mainTitle">
+    <div class="cabinet wood">
+      <span class="screw tl" aria-hidden="true"></span><span class="screw tr" style="--sc:63deg" aria-hidden="true"></span>
+      <span class="screw bl" style="--sc:12deg" aria-hidden="true"></span><span class="screw br" style="--sc:78deg" aria-hidden="true"></span>
+      <div class="faceplate alu">
+        <div class="fp-head">
+          <div class="fp-title">
+            <p class="eyebrow" style="color:#7a6b4c">Est. 1998 · Unit 7, Bellhouse Works</p>
+            <h1 id="mainTitle">The Oscillator <em>Museum</em></h1>
+            <p class="fp-sub">Analogue synthesis · 1964 → 1984 · 214 instruments · 189 powered on</p>
+          </div>
+          <div class="vu">
+            <div class="vu-box">
+              <svg viewBox="0 0 200 108" role="img" aria-label="VU meter reading gallery activity, currently around minus three decibels">
+                <defs>
+                  <linearGradient id="vuglass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+                    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M22 82 A82 82 0 0 1 178 82" fill="none" stroke="#3a3226" stroke-width="1.6"/>
+                <path d="M104 20 A72 72 0 0 1 172 74" fill="none" stroke="#a8331a" stroke-width="4" opacity=".85"/>
+                <g stroke="#3a3226" stroke-width="1.4">
+                  <line x1="30" y1="72" x2="36" y2="66"/><line x1="52" y1="52" x2="57" y2="59"/>
+                  <line x1="80" y1="39" x2="82" y2="47"/><line x1="110" y1="37" x2="109" y2="45"/>
+                  <line x1="140" y1="47" x2="136" y2="54"/><line x1="164" y1="66" x2="158" y2="70"/>
+                </g>
+                <text x="30" y="90" font-family="monospace" font-size="9" fill="#4b4234">-20</text>
+                <text x="92" y="33" font-family="monospace" font-size="9" fill="#4b4234">-3</text>
+                <text x="160" y="90" font-family="monospace" font-size="9" fill="#8c2a14">+3</text>
+                <text x="100" y="103" font-family="monospace" font-size="10" fill="#4b4234" text-anchor="middle" letter-spacing="2">VU · GALLERY</text>
+                <g id="needle">
+                  <line x1="100" y1="88" x2="100" y2="30" stroke="#241a12" stroke-width="2.2"/>
+                  <circle cx="100" cy="88" r="5" fill="#241a12"/>
+                </g>
+                <rect x="10" y="8" width="180" height="46" rx="20" fill="url(#vuglass)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="modules">
+          <div class="mod">
+            <h2>Oscillator</h2><span class="mod-no">MOD. 01 / VCO-A</span>
+            <div class="knobrow">
+              <div class="kc"><div class="knob" data-knob data-min="16" data-max="8000" data-unit=" Hz" data-init="34" tabindex="0" role="slider" aria-label="Oscillator frequency" aria-valuemin="16" aria-valuemax="8000" aria-valuenow="2740"></div><span class="slot">Freq</span><span class="kval">2740 Hz</span></div>
+              <div class="kc"><div class="knob" data-knob data-min="0" data-max="100" data-unit="%" data-init="58" tabindex="0" role="slider" aria-label="Pulse width" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58"></div><span class="slot">Width</span><span class="kval">58%</span></div>
+            </div>
+            <div class="lampbank" aria-hidden="true"><span class="led"></span><span class="led off"></span><span class="led off"></span></div>
+            <div class="switchrow"><div class="sw"><button class="rocker" data-rocker aria-pressed="true" aria-label="Sawtooth waveform"></button><span class="slot">Saw</span></div><div class="sw"><button class="rocker" data-rocker aria-pressed="false" aria-label="Square waveform"></button><span class="slot">Sqr</span></div></div>
+          </div>
+
+          <div class="mod">
+            <h2>Filter</h2><span class="mod-no">MOD. 02 / 24 dB LADDER</span>
+            <div class="knobrow">
+              <div class="kc"><div class="knob" data-knob data-min="20" data-max="16000" data-unit=" Hz" data-init="72" tabindex="0" role="slider" aria-label="Filter cutoff" aria-valuemin="20" aria-valuemax="16000" aria-valuenow="11540"></div><span class="slot">Cutoff</span><span class="kval">11540 Hz</span></div>
+              <div class="kc"><div class="knob" data-knob data-min="0" data-max="10" data-unit="" data-init="41" tabindex="0" role="slider" aria-label="Filter resonance" aria-valuemin="0" aria-valuemax="10" aria-valuenow="4.1"></div><span class="slot">Res</span><span class="kval">4.1</span></div>
+            </div>
+            <div class="faders">
+              <div class="fader"><div class="fader-track" data-fader><span class="fader-cap" style="bottom:52%"></span></div><span class="slot">Env</span></div>
+              <div class="fader"><div class="fader-track" data-fader><span class="fader-cap" style="bottom:24%"></span></div><span class="slot">Key</span></div>
+            </div>
+          </div>
+
+          <div class="mod">
+            <h2>Envelope</h2><span class="mod-no">MOD. 03 / ADSR</span>
+            <div class="faders">
+              <div class="fader"><div class="fader-track" data-fader><span class="fader-cap" style="bottom:14%"></span></div><span class="slot">A</span></div>
+              <div class="fader"><div class="fader-track" data-fader><span class="fader-cap" style="bottom:46%"></span></div><span class="slot">D</span></div>
+              <div class="fader"><div class="fader-track" data-fader><span class="fader-cap" style="bottom:68%"></span></div><span class="slot">S</span></div>
+              <div class="fader"><div class="fader-track" data-fader><span class="fader-cap" style="bottom:32%"></span></div><span class="slot">R</span></div>
+            </div>
+            <div class="lampbank" aria-hidden="true"><span class="led green"></span><span class="led off"></span></div>
+          </div>
+
+          <div class="mod">
+            <h2>Modulation</h2><span class="mod-no">MOD. 04 / LFO + NOISE</span>
+            <div class="knobrow">
+              <div class="kc"><div class="knob small" data-knob data-min="0" data-max="30" data-unit=" Hz" data-init="22" tabindex="0" role="slider" aria-label="LFO rate" aria-valuemin="0" aria-valuemax="30" aria-valuenow="6.6"></div><span class="slot">Rate</span><span class="kval">6.6 Hz</span></div>
+              <div class="kc"><div class="knob small" data-knob data-min="0" data-max="100" data-unit="%" data-init="18" tabindex="0" role="slider" aria-label="LFO depth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="18"></div><span class="slot">Depth</span><span class="kval">18%</span></div>
+              <div class="kc"><div class="knob small" data-knob data-min="0" data-max="100" data-unit="%" data-init="9" tabindex="0" role="slider" aria-label="Noise level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="9"></div><span class="slot">Noise</span><span class="kval">9%</span></div>
+            </div>
+            <div class="jackrow" aria-hidden="true"><span class="jack-s"></span><span class="jack-s"></span><span class="jack-s"></span><span class="jack-s"></span></div>
+          </div>
+
+          <div class="mod">
+            <h2>Output</h2><span class="mod-no">MOD. 05 / MAIN OUT</span>
+            <div class="knobrow" style="justify-content:center">
+              <div class="kc" style="width:86px"><div class="knob" style="--k:76px" data-knob data-min="0" data-max="11" data-unit="" data-init="64" tabindex="0" role="slider" aria-label="Master volume" aria-valuemin="0" aria-valuemax="11" aria-valuenow="7.0"></div><span class="slot">Volume</span><span class="kval">7.0</span></div>
+            </div>
+            <div class="switchrow"><div class="sw"><button class="rocker" data-rocker aria-pressed="true" aria-label="Power"></button><span class="slot">Power</span></div></div>
+            <div class="lampbank" aria-hidden="true"><span class="led"></span><span class="led"></span><span class="led green"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="hint"><span class="led green" aria-hidden="true"></span> Drag any knob · arrow keys also work · nothing here is a picture</p>
+  </section>
+
+  <div class="ticker" role="marquee" aria-label="Museum status ticker">
+    <div class="ticker-in" id="tick">
+      <span><b>Bench 3</b> — Kaskade Poly-6 voice card 4 back in tune</span>
+      <span>Gallery temp <b>21.4 °C</b> · humidity 43%</span>
+      <span><b>Now playing:</b> Winter Aerial — “Longwave Rooms” (1971)</span>
+      <span>Tannoy: the Vostok is warm, please queue</span>
+      <span><b>Bench 3</b> — Kaskade Poly-6 voice card 4 back in tune</span>
+      <span>Gallery temp <b>21.4 °C</b> · humidity 43%</span>
+      <span><b>Now playing:</b> Winter Aerial — “Longwave Rooms” (1971)</span>
+      <span>Tannoy: the Vostok is warm, please queue</span>
+    </div>
+  </div>
+
+  <!-- ================= NOW ON DISPLAY ================= -->
+  <section class="display wrap" aria-labelledby="displayHead">
+    <div class="display-head reveal">
+      <div>
+        <p class="eyebrow">Rack A · Ground floor</p>
+        <h2 id="displayHead">Now on display</h2>
+      </div>
+      <p style="max-width:38ch;font-size:15px;color:#d9c9ad;margin:0">Three instruments are powered, tuned and playable this month. Ask at the desk for a fifteen-minute slot; we supply the headphones and the patience.</p>
+    </div>
+
+    <div class="rackcards">
+      <a class="rcard wood reveal" href="./collection.html">
+        <span class="screw tl" style="width:11px;height:11px;top:7px;left:7px" aria-hidden="true"></span>
+        <span class="screw tr" style="width:11px;height:11px;top:7px;right:7px;--sc:55deg" aria-hidden="true"></span>
+        <div class="rface alu" style="background-image:repeating-linear-gradient(96deg,rgba(255,255,255,.11) 0 1px,rgba(0,0,0,.07) 1px 2px,transparent 2px 5px),linear-gradient(177deg,#ded9cd,#b9b3a4)">
+          <div>
+            <span class="yr">1968 · Serial 3C-0114</span>
+            <h3>Meridian 3C</h3>
+            <p>Three oscillators, a ladder filter that bites, and a keyboard that smells permanently of solder flux. The museum's most-played mono.</p>
+          </div>
+          <div class="rgrille" aria-hidden="true"><i style="height:70%"></i><i style="height:100%"></i><i style="height:52%"></i><i style="height:86%"></i><i style="height:38%"></i><i style="height:64%"></i></div>
+        </div>
+        <div class="rcard-foot"><span class="dymo orange">Playable</span><span class="slot">Cond. 4 / 5</span></div>
+      </a>
+
+      <a class="rcard wood reveal" href="./collection.html">
+        <span class="screw tl" style="width:11px;height:11px;top:7px;left:7px" aria-hidden="true"></span>
+        <span class="screw tr" style="width:11px;height:11px;top:7px;right:7px;--sc:31deg" aria-hidden="true"></span>
+        <div class="rface bakelite">
+          <div>
+            <span class="yr">1972 · Serial RK-0871</span>
+            <h3>Arden Rhythm King</h3>
+            <p>Eighteen preset patterns, one bossa nova nobody has ever needed, and a snare built from a single transistor doing its absolute best.</p>
+          </div>
+          <div class="rgrille" aria-hidden="true"><i style="height:44%;background:linear-gradient(180deg,#d3991c,#7a5709)"></i><i style="height:90%"></i><i style="height:66%"></i><i style="height:100%;background:linear-gradient(180deg,#d3991c,#7a5709)"></i><i style="height:30%"></i><i style="height:74%"></i></div>
+        </div>
+        <div class="rcard-foot"><span class="dymo">Demonstration</span><span class="slot">Cond. 4 / 5</span></div>
+      </a>
+
+      <a class="rcard wood reveal" href="./patchbay.html">
+        <span class="screw tl" style="width:11px;height:11px;top:7px;left:7px" aria-hidden="true"></span>
+        <span class="screw tr" style="width:11px;height:11px;top:7px;right:7px;--sc:70deg" aria-hidden="true"></span>
+        <div class="rface" style="background-image:repeating-linear-gradient(96deg,rgba(255,255,255,.08) 0 1px,rgba(0,0,0,.10) 1px 2px,transparent 2px 5px),linear-gradient(177deg,#8d8a80,#6a675e);color:#f0ead9">
+          <div>
+            <span class="yr" style="color:#cfc7b4">1970 · Serial TM-2003</span>
+            <h3 style="color:#f4eedd">Tyne Modular 200</h3>
+            <p style="color:#ded7c5">Nine modules, forty-two jacks and no memory whatsoever. Every sound it has ever made was made once. Patch it yourself upstairs.</p>
+          </div>
+          <div class="rgrille" aria-hidden="true"><i style="height:56%;background:linear-gradient(180deg,#7d8c34,#3c451a)"></i><i style="height:82%"></i><i style="height:100%;background:linear-gradient(180deg,#7d8c34,#3c451a)"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:92%"></i></div>
+        </div>
+        <div class="rcard-foot"><span class="dymo gold">Hands on</span><span class="slot">Cond. 3 / 5</span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= HOURS ================= -->
+  <section class="hours wrap" aria-labelledby="hoursHead">
+    <div class="hours-grid">
+      <div class="hours-panel bakelite reveal">
+        <span class="screw tl" aria-hidden="true"></span><span class="screw br" style="--sc:52deg" aria-hidden="true"></span>
+        <p class="eyebrow" style="color:#8a6b1d">Visiting</p>
+        <h2 id="hoursHead">Opening hours</h2>
+        <p style="color:#4c453c;margin:8px 0 0;font-size:15px">We open when the transformers are up to temperature, which is to say eleven o'clock.</p>
+        <ul class="dymolist">
+          <li><span class="dymo">Tue — Thu · 11:00 – 18:00</span></li>
+          <li><span class="dymo">Fri · 11:00 – 21:00 · late bench</span></li>
+          <li><span class="dymo">Sat — Sun · 10:00 – 18:00</span></li>
+          <li><span class="dymo orange">Mon · closed for recapping</span></li>
+        </ul>
+        <p class="hours-note">Entry £8, concessions £5, under-14s free. Patch-bay sessions are booked on the hour and last twenty minutes, which is longer than it sounds when you are holding a cable.</p>
+      </div>
+
+      <div class="marq wood reveal">
+        <span class="screw tr" style="--sc:40deg" aria-hidden="true"></span>
+        <p class="eyebrow">Environment log</p>
+        <h3>Hot dust on a warm transformer</h3>
+        <p>The gallery runs three degrees above comfortable on purpose. Germanium drifts when it is cold, and half of these machines were designed in rooms with an electric bar fire in the corner.</p>
+        <svg class="tempcurve" viewBox="0 0 400 110" role="img" aria-label="Line chart of gallery temperature across an opening day, rising from 18 degrees at eleven to 22.1 degrees by six.">
+          <g stroke="rgba(255,255,255,.13)" stroke-width="1">
+            <line x1="0" y1="24" x2="400" y2="24"/><line x1="0" y1="56" x2="400" y2="56"/><line x1="0" y1="88" x2="400" y2="88"/>
+          </g>
+          <path d="M4 92 C60 86 78 62 122 56 S196 44 244 38 314 30 396 22" fill="none" stroke="#e0620f" stroke-width="3" stroke-linecap="round"/>
+          <path d="M4 92 C60 86 78 62 122 56 S196 44 244 38 314 30 396 22 L396 108 L4 108 Z" fill="rgba(224,98,15,.16)"/>
+          <g fill="#d3991c" font-family="monospace" font-size="10">
+            <text x="4" y="106">11:00</text><text x="176" y="106">14:00</text><text x="352" y="106">18:00</text>
+            <text x="352" y="16">22.1°C</text>
+          </g>
+        </svg>
+        <p style="margin:14px 0 0;font-size:13.5px;opacity:.8">Sampled every ten minutes at the back of Rack A.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="plinth wood">
+  <div class="plinth-in">
+    <div>
+      <h3>The Museum</h3>
+      <p>Unit 7, Bellhouse Works<br>Cadman Street, Sheffield S4 7ZR</p>
+      <p><a href="./history.html">Twenty years in twenty metres</a></p>
+    </div>
+    <div>
+      <h3>Galleries</h3>
+      <ul>
+        <li><a href="./collection.html">The catalogue</a></li>
+        <li><a href="./patchbay.html">Hands-on patchbay</a></li>
+        <li><a href="./history.html">1964 → 1984</a></li>
+        <li><a href="./restoration.html">Restoration bench</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <p>desk@oscillatormuseum.org<br>0114 496 0021</p>
+      <p>Donations of dead machines gratefully received, especially with the lid.</p>
+    </div>
+    <div>
+      <h3>Notice</h3>
+      <p>Please do not lean on the Vostok. It is not fixed to the bench and it weighs 61 kilograms.</p>
+    </div>
+  </div>
+  <div class="plate alu">
+    <span class="screw tl" style="width:10px;height:10px;top:6px;left:6px" aria-hidden="true"></span>
+    <span class="screw br" style="width:10px;height:10px;bottom:6px;right:6px;--sc:44deg" aria-hidden="true"></span>
+    <span>Mod. OM-1 · Ser. 000214</span>
+    <span>230 V ~ 50 Hz · 45 W</span>
+    <span>Made in Sheffield</span>
+    <span>© 1998–2026 The Oscillator Museum</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- draggable knobs ---- */
+  var MIN=-150, MAX=150;
+  function fmt(v, max){
+    if(max>1000) return Math.round(v).toString();
+    if(max<=11) return v.toFixed(1);
+    return Math.round(v).toString();
+  }
+  document.querySelectorAll('[data-knob]').forEach(function(k){
+    var min=parseFloat(k.dataset.min), max=parseFloat(k.dataset.max), unit=k.dataset.unit||'';
+    var pct=parseFloat(k.dataset.init||'50');
+    var readout=k.parentElement.querySelector('.kval');
+    function paint(){
+      var rot = MIN + (MAX-MIN)*(pct/100);
+      k.style.setProperty('--rot', rot.toFixed(1)+'deg');
+      var val = min + (max-min)*(pct/100);
+      var txt = fmt(val,max)+unit;
+      if(readout) readout.textContent = txt;
+      k.setAttribute('aria-valuenow', fmt(val,max));
+      k.setAttribute('aria-valuetext', txt);
+    }
+    paint();
+    var dragging=false, startY=0, startPct=0;
+    k.addEventListener('pointerdown', function(e){
+      dragging=true; startY=e.clientY; startPct=pct;
+      k.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    k.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      pct = Math.max(0, Math.min(100, startPct + (startY - e.clientY)*0.55));
+      paint();
+    });
+    ['pointerup','pointercancel'].forEach(function(t){
+      k.addEventListener(t, function(){ dragging=false; });
+    });
+    k.addEventListener('keydown', function(e){
+      var step = e.shiftKey?10:2, moved=true;
+      if(e.key==='ArrowUp'||e.key==='ArrowRight') pct=Math.min(100,pct+step);
+      else if(e.key==='ArrowDown'||e.key==='ArrowLeft') pct=Math.max(0,pct-step);
+      else if(e.key==='Home') pct=0;
+      else if(e.key==='End') pct=100;
+      else moved=false;
+      if(moved){ e.preventDefault(); paint(); }
+    });
+  });
+
+  /* ---- faders ---- */
+  document.querySelectorAll('[data-fader]').forEach(function(tr){
+    var cap = tr.querySelector('.fader-cap');
+    var dragging=false;
+    function set(e){
+      var r = tr.getBoundingClientRect();
+      var p = 1 - (e.clientY - r.top)/r.height;
+      p = Math.max(0, Math.min(1, p));
+      cap.style.bottom = (p*100).toFixed(1)+'%';
+    }
+    tr.addEventListener('pointerdown', function(e){ dragging=true; tr.setPointerCapture(e.pointerId); set(e); e.preventDefault(); });
+    tr.addEventListener('pointermove', function(e){ if(dragging) set(e); });
+    ['pointerup','pointercancel'].forEach(function(t){ tr.addEventListener(t, function(){dragging=false;}); });
+  });
+
+  /* ---- rockers ---- */
+  document.querySelectorAll('[data-rocker]').forEach(function(b){
+    b.addEventListener('click', function(){
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true' ? 'false' : 'true');
+    });
+  });
+
+  /* ---- VU needle sway ---- */
+  var needle = document.getElementById('needle');
+  if(needle && !reduce){
+    var target = -8;
+    setInterval(function(){
+      target = -34 + Math.random()*Math.random()*58;
+      needle.style.transform = 'rotate(' + target.toFixed(1) + 'deg)';
+    }, 620);
+  } else if(needle){
+    needle.style.transform = 'rotate(-6deg)';
+  }
+
+  /* ---- lamp flicker ---- */
+  if(!reduce){
+    var lamps = Array.prototype.slice.call(document.querySelectorAll('.lampbank .led'));
+    setInterval(function(){
+      var l = lamps[Math.floor(Math.random()*lamps.length)];
+      if(!l) return;
+      var wasOff = l.classList.contains('off');
+      l.classList.toggle('off');
+      setTimeout(function(){ l.classList.toggle('off', wasOff); }, 260);
+    }, 1100);
+  }
+
+  /* ---- scroll reveals ---- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {threshold:.15, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el,i){
+    el.style.transitionDelay = (i%3 * 90) + 'ms';
+    io.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

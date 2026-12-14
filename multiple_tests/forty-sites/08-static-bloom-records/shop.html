@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>At the counter — STATIC BLOOM RECORDS</title>
+<meta name="description" content="Your basket at Static Bloom Records, plus postage bands, trade-in terms and when we are actually open.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Karla:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2b47c9; --orange:#ff5c2b; --kraft:#e5d8bd; --kraft2:#efe4cd; --ink:#241d16;
+  --paper:#fbf6e9;
+  --disp:'Archivo Black','Arial Black',Impact,sans-serif;
+  --type:'Courier Prime',ui-monospace,'Courier New',monospace;
+  --body:'Karla','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--kraft); color:var(--ink); font-family:var(--body);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.30; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)' opacity='.55'/%3E%3C/svg%3E");
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:98; pointer-events:none; opacity:.10; mix-blend-mode:multiply;
+  background-image:radial-gradient(circle at 1px 1px, #000 1px, transparent 1.6px);
+  background-size:5px 5px;
+}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--orange); outline-offset:2px}
+
+/* nav */
+.topbar{
+  position:sticky; top:0; z-index:60; background:var(--blue); color:#fff;
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 16px;
+  border-bottom:3px solid var(--ink); box-shadow:2px 2px 0 rgba(255,92,43,.85);
+}
+.topbar .mk{font-family:var(--disp); font-size:14px; margin-right:auto; text-transform:uppercase}
+.topbar .mk a{color:#fff; text-decoration:none}
+.topbar .mk small{font-family:var(--type); font-size:10px; display:block; opacity:.8; letter-spacing:.05em; text-transform:none}
+.topbar nav{display:flex; flex-wrap:wrap; gap:6px}
+.topbar nav a{
+  font-family:var(--type); font-weight:700; font-size:12px; color:#fff; text-decoration:none;
+  padding:5px 10px; border:2px solid rgba(255,255,255,.35); text-transform:uppercase;
+}
+.topbar nav a:hover{background:var(--orange); border-color:var(--ink); color:var(--ink)}
+.topbar nav a[aria-current="page"]{background:#fff; color:var(--blue); border-color:#fff}
+.topbar nav a.basket{background:var(--orange); color:var(--ink); border-color:var(--ink)}
+
+/* header */
+.counterhead{
+  border-bottom:3px solid var(--ink); padding:24px clamp(16px,3vw,34px) 22px; background:var(--kraft2);
+  display:flex; gap:22px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; position:relative;
+}
+.stamp{
+  display:inline-block; transform:rotate(-2.6deg); border:4px double var(--orange); color:var(--orange);
+  font-family:var(--disp); font-size:clamp(22px,4.6vw,44px); line-height:.94; padding:11px 15px 9px;
+  text-transform:uppercase; mix-blend-mode:multiply; position:relative;
+}
+.stamp::after{content:attr(data-echo); position:absolute; left:2px; top:3px; color:var(--blue); mix-blend-mode:multiply; opacity:.55}
+.counterhead h1{margin:0 0 10px; font-size:0; line-height:0}
+.counterhead p{margin:0; font-family:var(--type); font-size:12.5px; line-height:1.8; max-width:52ch}
+.docketno{
+  font-family:var(--type); font-size:11.5px; border:3px solid var(--ink); background:var(--kraft);
+  padding:10px 13px; transform:rotate(1.1deg); line-height:1.9; white-space:nowrap;
+}
+.docketno b{font-family:var(--disp); font-size:14px; display:block}
+
+/* main split */
+.till{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:0; border-bottom:3px solid var(--ink)}
+.docketcol{padding:28px clamp(14px,3vw,34px) 40px; border-right:3px solid var(--ink); min-width:0}
+.sumcol{padding:28px clamp(14px,2.6vw,26px) 40px; background:var(--kraft2); min-width:0}
+
+/* the docket */
+.docket{
+  background:var(--paper); border:2px solid var(--ink); position:relative; padding:0 0 6px;
+  box-shadow:7px 8px 0 rgba(36,29,22,.3); transform:rotate(-.5deg);
+}
+.docket::before,.docket::after{
+  content:''; position:absolute; left:0; right:0; height:10px;
+  background-image:radial-gradient(circle at 5px 0, transparent 5px, var(--paper) 5.5px);
+  background-size:10px 10px;
+}
+.docket::before{top:-10px; transform:scaleY(-1)}
+.docket::after{bottom:-10px}
+.dhead{
+  border-bottom:2px dashed rgba(36,29,22,.45); padding:14px 16px 12px; text-align:center; font-family:var(--type);
+}
+.dhead strong{display:block; font-family:var(--disp); font-size:16px; letter-spacing:.05em}
+.dhead span{display:block; font-size:11px; opacity:.75; margin-top:3px; line-height:1.7}
+.items{list-style:none; margin:0; padding:0}
+.item{
+  display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:12px; padding:13px 16px;
+  border-bottom:1px dashed rgba(36,29,22,.4); align-items:start;
+}
+.item .sl{border:2px solid var(--ink); background:#f3ead6; width:56px; height:56px}
+.item .sl svg{display:block; width:100%; height:100%; mix-blend-mode:multiply}
+.item h3{margin:0 0 2px; font-family:var(--disp); font-size:13.5px; line-height:1.2; text-transform:uppercase}
+.item .a{margin:0 0 5px; font-family:var(--type); font-size:11.5px; font-weight:700; color:var(--blue)}
+.item .m{margin:0 0 8px; font-family:var(--type); font-size:10.5px; opacity:.78; line-height:1.6}
+.item .right{text-align:right; font-family:var(--type); white-space:nowrap}
+.item .line{font-family:var(--disp); font-size:16px}
+.item .each{font-size:10.5px; opacity:.7; display:block; margin-top:2px}
+.qty{display:inline-flex; align-items:stretch; border:2px solid var(--ink); background:var(--kraft2)}
+.qty button{
+  all:unset; cursor:pointer; width:26px; text-align:center; font-family:var(--disp); font-size:13px; line-height:24px;
+}
+.qty button:hover{background:var(--blue); color:#fff}
+.qty button[disabled]{opacity:.35; cursor:not-allowed}
+.qty output{
+  min-width:30px; text-align:center; font-family:var(--type); font-weight:700; font-size:13px; line-height:24px;
+  border-left:2px solid var(--ink); border-right:2px solid var(--ink); background:var(--paper);
+}
+.rm{
+  all:unset; cursor:pointer; font-family:var(--type); font-size:10.5px; font-weight:700; text-transform:uppercase;
+  border-bottom:2px solid var(--orange); margin-left:10px; padding-bottom:1px;
+}
+.rm:hover{background:var(--orange)}
+.dfoot{padding:12px 16px 14px; font-family:var(--type); font-size:11px; line-height:1.8; opacity:.85}
+.dfoot b{color:var(--blue)}
+
+/* empty */
+.emptybox{padding:44px 22px 50px; text-align:center; font-family:var(--type)}
+.emptybox svg{display:block; width:170px; height:auto; margin:0 auto 16px; mix-blend-mode:multiply}
+.emptybox h3{margin:0 0 8px; font-family:var(--disp); font-size:19px; text-transform:uppercase; color:var(--blue)}
+.emptybox p{margin:0 auto 16px; max-width:40ch; font-size:12.5px; line-height:1.8}
+
+/* summary */
+.sumbox{border:3px solid var(--ink); background:var(--kraft); position:sticky; top:78px}
+.sumbox h2{
+  margin:0; font-family:var(--disp); font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  background:var(--ink); color:var(--orange); padding:9px 14px;
+}
+.sumbody{padding:14px}
+.lines{font-family:var(--type); font-size:13px; margin:0 0 12px}
+.lines div{display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px dashed rgba(36,29,22,.35)}
+.lines div:last-child{border-bottom:0}
+.lines .sub{font-weight:700}
+.lines .disc{color:var(--blue); font-weight:700}
+.lines .note{font-size:10.5px; opacity:.72; border:0; padding-top:0}
+.total{
+  display:flex; justify-content:space-between; align-items:baseline; gap:12px; border-top:3px solid var(--ink);
+  border-bottom:3px solid var(--ink); padding:11px 0; margin:6px 0 14px;
+}
+.total span{font-family:var(--disp); font-size:13px; text-transform:uppercase; letter-spacing:.05em}
+.total b{font-family:var(--disp); font-size:clamp(26px,5vw,38px); line-height:1}
+.field{display:grid; gap:6px; margin-bottom:13px; font-family:var(--type); font-size:11.5px}
+.field label{font-family:var(--disp); font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--blue)}
+select,input[type=text]{
+  font-family:var(--type); font-size:12.5px; border:2px solid var(--ink); background:var(--kraft2);
+  padding:8px 9px; color:var(--ink); width:100%; min-width:0;
+}
+.coderow{display:flex; gap:7px}
+.coderow input{flex:1; text-transform:uppercase}
+.btn{
+  all:unset; cursor:pointer; font-family:var(--type); font-weight:700; font-size:11.5px; text-transform:uppercase;
+  border:2px solid var(--ink); padding:8px 12px; background:var(--kraft2); letter-spacing:.03em; text-align:center;
+}
+.btn:hover{background:var(--blue); color:#fff}
+.btn.on{background:var(--orange); color:var(--ink)}
+.msg{font-family:var(--type); font-size:11.5px; line-height:1.6; padding:7px 9px; border:2px solid var(--ink); margin-top:8px}
+.msg.ok{background:var(--orange)}
+.msg.bad{background:var(--kraft2); border-style:dashed}
+.msg[hidden]{display:none}
+.checkout{
+  all:unset; cursor:pointer; display:block; width:100%; text-align:center; font-family:var(--disp); font-size:14px;
+  text-transform:uppercase; background:var(--orange); color:var(--ink); border:3px solid var(--ink);
+  padding:13px 12px; box-shadow:4px 4px 0 var(--blue); letter-spacing:.03em;
+}
+.checkout:hover{box-shadow:4px 4px 0 var(--ink); background:#fff}
+.checkout[disabled]{opacity:.45; cursor:not-allowed; box-shadow:none}
+.reserved{
+  font-family:var(--type); font-size:11.5px; line-height:1.8; border:2px dashed var(--ink); padding:10px;
+  margin-top:12px; background:var(--kraft2);
+}
+.reserved[hidden]{display:none}
+.bands{margin-top:16px; border:3px solid var(--ink); background:var(--kraft2)}
+.bands h3{margin:0; font-family:var(--disp); font-size:11px; letter-spacing:.09em; text-transform:uppercase; padding:8px 12px; background:var(--blue); color:#fff}
+.bands table{width:100%; border-collapse:collapse; font-family:var(--type); font-size:11.5px}
+.bands td{padding:5px 12px; border-bottom:1px dashed rgba(36,29,22,.34)}
+.bands tr:last-child td{border-bottom:0}
+.bands td:last-child{text-align:right; font-weight:700}
+.bands tr.hit{background:var(--orange)}
+
+/* info strip */
+.info{padding:34px clamp(16px,3vw,34px) 40px; border-bottom:3px solid var(--ink)}
+.infogrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(272px,1fr)); gap:22px; align-items:start}
+.card{border:3px solid var(--ink); background:var(--kraft2); padding:15px 16px 17px}
+.card:nth-child(1){transform:rotate(-.6deg)}
+.card:nth-child(3){transform:rotate(.7deg)}
+.card h3{margin:0 0 10px; font-family:var(--disp); font-size:13px; text-transform:uppercase; color:var(--blue); letter-spacing:.04em}
+.card p{margin:0 0 10px; font-size:13.6px; line-height:1.7}
+.card dl{margin:0; font-family:var(--type); font-size:12px}
+.card dl div{display:flex; gap:9px; padding:4px 0; border-bottom:1px dashed rgba(36,29,22,.35)}
+.card dt{font-weight:700; min-width:88px; flex:none}
+.card dd{margin:0}
+.acc{border-top:2px solid var(--ink)}
+.acc h4{margin:0}
+.acc button{
+  all:unset; cursor:pointer; display:flex; justify-content:space-between; gap:10px; width:100%; padding:9px 0;
+  font-family:var(--type); font-weight:700; font-size:12.5px;
+}
+.acc button:hover{color:var(--blue)}
+.acc button .pm{font-family:var(--disp); color:var(--orange)}
+.acc .body{font-size:13px; line-height:1.72; padding:0 0 12px}
+.acc .body[hidden]{display:none}
+.acc .body ul{margin:0; padding-left:18px}
+.acc .body li{margin-bottom:6px}
+
+/* hours stamp */
+.hoursstamp{
+  border:4px double var(--blue); padding:14px 16px 12px; transform:rotate(-1.4deg); background:var(--kraft);
+  mix-blend-mode:multiply; position:relative;
+}
+.hoursstamp h3{margin:0 0 9px; font-family:var(--disp); font-size:13px; color:var(--blue); text-transform:uppercase; letter-spacing:.08em}
+.hoursstamp table{width:100%; border-collapse:collapse; font-family:var(--type); font-size:12.5px}
+.hoursstamp td{padding:4px 0}
+.hoursstamp td:last-child{text-align:right; font-weight:700}
+.hoursstamp tr.today td{background:var(--blue); color:#fff; padding-left:6px; padding-right:6px}
+.hoursstamp .now{margin:10px 0 0; font-family:var(--type); font-size:11.5px; font-weight:700}
+.hoursstamp .now.shut{color:var(--orange)}
+
+footer{padding:26px clamp(16px,3vw,34px) 60px; font-family:var(--type); font-size:12px; line-height:1.9}
+footer .fl{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:12px}
+footer a{color:var(--blue); font-weight:700}
+.small{font-size:11px; opacity:.75; max-width:64ch}
+
+@media (max-width:980px){
+  .till{grid-template-columns:1fr}
+  .docketcol{border-right:0; border-bottom:3px solid var(--ink)}
+  .sumbox{position:static}
+}
+@media (max-width:640px){
+  .topbar{gap:4px; padding:8px 10px}
+  .topbar .mk{width:100%; margin-bottom:4px}
+  .topbar nav{width:100%}
+  .topbar nav a{font-size:11px; padding:5px 7px}
+  .item{grid-template-columns:44px minmax(0,1fr); }
+  .item .sl{width:44px; height:44px}
+  .item .right{grid-column:1 / -1; text-align:left}
+}
+@media (prefers-reduced-motion: reduce){
+  .docket,.card,.hoursstamp,.docketno{transform:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="mk"><a href="index.html">STATIC BLOOM RECORDS</a><small>14 Pell Lane · back of the launderette</small></div>
+  <nav aria-label="Primary">
+    <a href="index.html">Shop</a>
+    <a href="crates.html">Crates</a>
+    <a href="release.html">Release</a>
+    <a href="shop.html" class="basket" id="basketlink" aria-current="page">Basket (0)</a>
+  </nav>
+</div>
+
+<header class="counterhead">
+  <div>
+    <h1><span class="stamp" data-echo="AT THE COUNTER">AT THE COUNTER</span></h1>
+    <p>Everything you have put aside, written up on a docket the way Reuben does it — one line per record, quantity on the left, weight in the corner because that is what decides the postage. Nothing is charged here; this is a fictional shop.</p>
+  </div>
+  <div class="docketno">
+    <b id="docketNo">DOCKET —</b>
+    <span id="docketDate">—</span><br>
+    Served by: <b style="display:inline;font-size:11.5px">MAEVE</b><br>
+    Held 48 hours, then back in the rack
+  </div>
+</header>
+
+<div class="till">
+  <div class="docketcol">
+    <div class="docket">
+      <div class="dhead">
+        <strong>STATIC BLOOM RECORDS</strong>
+        <span>14 PELL LANE · 0117 496 0142<br>USED VINYL · TAPES · ODDITIES · EST. 2009</span>
+      </div>
+      <ul class="items" id="items"></ul>
+      <div class="emptybox" id="emptyBox" hidden>
+        <svg viewBox="0 0 200 130" role="img" aria-label="An empty paper bag on the counter">
+          <path d="M46 44 L52 122 H148 L154 44 Z" fill="none" stroke="#241d16" stroke-width="4"/>
+          <path d="M46 44 L66 18 H134 L154 44" fill="none" stroke="#241d16" stroke-width="4"/>
+          <path d="M66 18 L74 44" stroke="#241d16" stroke-width="2.5" opacity=".6"/>
+          <path d="M134 18 L126 44" stroke="#241d16" stroke-width="2.5" opacity=".6"/>
+          <rect x="70" y="62" width="60" height="40" fill="#ff5c2b" opacity=".85" transform="rotate(-5 100 82)" style="mix-blend-mode:multiply"/>
+          <text x="100" y="86" text-anchor="middle" font-family="Courier Prime, monospace" font-size="11" fill="#241d16" transform="rotate(-5 100 86)">NOTHING</text>
+        </svg>
+        <h3>The bag is empty</h3>
+        <p>Nothing on the docket. Have a flip through the crate — there are twenty-four records typed up and the cheapest is six pounds.</p>
+        <a class="btn" href="crates.html">Go and dig</a>
+      </div>
+      <div class="dfoot">
+        <div>ITEMS <b id="fItems">0</b> &nbsp;·&nbsp; WEIGHT <b id="fWeight">0 g</b> &nbsp;·&nbsp; PACKED IN STIFFENERS AND ONE OLD CARRIER BAG</div>
+        <div>Postage goes out Monday and Thursday. Anything over 5 kg we will email you about before it ships.</div>
+      </div>
+    </div>
+
+    <p class="msg ok" id="seedNote" hidden style="margin:18px 2px 0;max-width:60ch"></p>
+
+    <p style="font-family:var(--type);font-size:11.5px;line-height:1.9;margin:18px 2px 0;max-width:60ch">
+      Change your mind as often as you like — the docket is only paper. Quantities stop at nine because we do not have nine of anything and Reuben would ask questions.
+      <a href="crates.html">Back to the crates</a> · <a href="release.html">back to the deck</a>.
+    </p>
+  </div>
+
+  <div class="sumcol">
+    <section class="sumbox" aria-labelledby="sumh">
+      <h2 id="sumh">The till</h2>
+      <div class="sumbody">
+        <div class="field">
+          <label for="dest">Where is it going</label>
+          <select id="dest">
+            <option value="collect">Collection — 14 Pell Lane</option>
+            <option value="uk" selected>United Kingdom, tracked</option>
+            <option value="eu">Europe, tracked</option>
+            <option value="row">Rest of the world</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="code">Member / trade-in code</label>
+          <div class="coderow">
+            <input type="text" id="code" placeholder="e.g. BACKROOM10" autocomplete="off" spellcheck="false" aria-describedby="codeMsg">
+            <button class="btn" id="codeBtn" type="button">Apply</button>
+          </div>
+          <div class="msg" id="codeMsg" role="status" hidden></div>
+        </div>
+
+        <div class="lines" id="lines"></div>
+        <div class="total"><span>To pay</span><b id="grand">£0.00</b></div>
+        <button class="checkout" id="checkout" type="button">Reserve this docket</button>
+        <div class="reserved" id="reserved" hidden></div>
+
+        <div class="bands">
+          <h3>Postage bands <span id="bandDest">— UK</span></h3>
+          <table id="bandTable"><tbody></tbody></table>
+        </div>
+        <p style="font-family:var(--type);font-size:10.5px;line-height:1.8;margin:12px 0 0;opacity:.78">
+          Weights are the real thing: 12&quot; 250 g, double 480 g, 7&quot; 55 g, cassette 45 g, plus 180 g of box and 25 g of stiffener per record. Free UK postage over £120.
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="info" aria-labelledby="infoh">
+  <h2 id="infoh" style="font-family:var(--disp);text-transform:uppercase;font-size:clamp(17px,2.6vw,24px);margin:0 0 20px">The bits printed on the back of the docket</h2>
+  <div class="infogrid">
+    <article class="card">
+      <h3>The shop</h3>
+      <p>Two rooms behind a launderette, roughly four thousand records in the racks and two thousand more in the back that nobody has priced. Run by Maeve Ollernshaw and Reuben Tait since 2009.</p>
+      <dl>
+        <div><dt>Address</dt><dd>14 Pell Lane, behind the launderette</dd></div>
+        <div><dt>Telephone</dt><dd>0117 496 0142 (rings in the back)</dd></div>
+        <div><dt>Email</dt><dd>counter@staticbloom.example</dd></div>
+        <div><dt>Postage days</dt><dd>Monday &amp; Thursday</dd></div>
+        <div><dt>Payment</dt><dd>Cash, card, and one long-standing arrangement involving pastries</dd></div>
+        <div><dt>Returns</dt><dd>14 days, no argument, if it does not play as graded</dd></div>
+      </dl>
+    </article>
+
+    <article class="card">
+      <h3>Trade-in terms</h3>
+      <p>Bring your collection in on a Tuesday between 11:00 and 16:00. No appointment, no more than four boxes at a time, and please do not leave them on the step.</p>
+      <div class="acc" id="acc">
+        <h4><button type="button" aria-expanded="true" aria-controls="acc1">What we pay <span class="pm">−</span></button></h4>
+        <div class="body" id="acc1">
+          <ul>
+            <li><b>Cash</b> — around 35% of what we think we can sell it for, paid on the spot.</li>
+            <li><b>Credit</b> — 55% of the same figure, spendable in the shop, never expires, transferable to a friend if you tell us their name.</li>
+            <li>Single records worth over £60 are priced individually with you standing there.</li>
+          </ul>
+        </div>
+        <h4><button type="button" aria-expanded="false" aria-controls="acc2">How we grade yours <span class="pm">+</span></button></h4>
+        <div class="body" id="acc2" hidden>
+          <ul>
+            <li>We grade to play, not to look. A record that looks rough and sounds clean gets the higher grade.</li>
+            <li>Anything above VG gets played end to end before we quote. That takes time; leave the box with us and come back at four.</li>
+            <li>Sleeve and vinyl are graded separately and both go on the ticket.</li>
+            <li>We will tell you honestly when a box is worth nothing. It happens more often than either of us would like.</li>
+          </ul>
+        </div>
+        <h4><button type="button" aria-expanded="false" aria-controls="acc3">Codes and members <span class="pm">+</span></button></h4>
+        <div class="body" id="acc3" hidden>
+          <ul>
+            <li><b>BACKROOM10</b> — 10% off records for anyone who has sat through a Thursday listening session.</li>
+            <li><b>MAEVESENTME</b> — free postage to the UK and Europe. Handed out sparingly and usually to people carrying a heavy box.</li>
+            <li><b>FIVERONFORTY</b> — £5 off any docket of £40 or more. Printed on the trade-in receipts.</li>
+            <li>One code per docket. They do not stack; the till simply refuses and Reuben shrugs.</li>
+          </ul>
+        </div>
+        <h4><button type="button" aria-expanded="false" aria-controls="acc4">What we will not take <span class="pm">+</span></button></h4>
+        <div class="body" id="acc4" hidden>
+          <ul>
+            <li>Water damage of any kind, including "it only got a bit damp".</li>
+            <li>Records stored in a shed, garage, or loft with a felt roof.</li>
+            <li>Scratched club 12&quot;s from 2004, box sets of light orchestral music, and anything with a free gift still sellotaped to it.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="hoursstamp">
+        <h3>Open — stamped today</h3>
+        <table id="hourstable"><tbody></tbody></table>
+        <p class="now" id="openNow">—</p>
+      </div>
+      <p style="margin-top:16px">Thursday evening the back room is a listening bar: one pair of speakers, twelve chairs, no phones on the table and a rule about talking over side one. Free, and you should arrive early.</p>
+      <dl>
+        <div><dt>Buying</dt><dd>Tuesdays 11:00–16:00</dd></div>
+        <div><dt>Back room</dt><dd>Thursdays from 19:30</dd></div>
+        <div><dt>Bank holidays</dt><dd>Open, usually, ring first</dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">
+    <a href="index.html">← Back to the shop front</a>
+    <a href="crates.html">Flip the crate →</a>
+    <a href="release.html">This week's release →</a>
+  </div>
+  <p class="small">STATIC BLOOM RECORDS is a fictional shop invented for this page. Every artist, label, catalogue number, grade, price, discount code and postage band on this site is made up, no payment is taken and no order is placed. No real business, person or release is depicted.</p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ return '£'+n.toFixed(2); }
+
+/* ================= the stock (weights are what drive the postage) ================= */
+var WEIGHT={'LP':250,'2LP':480,'7"':55,'Cassette':45};
+var D=[
+ [0,'SB-001','Halva Trio','Night Bus to Ostend','Grepp Library',1979,'Library','VG+',18,'LP'],
+ [1,'SB-002','Marguerite Kell','Tape Hiss Devotional','Kettle Hill Tapes',1984,'Minimal Synth','VG',42,'LP'],
+ [2,'SB-003','The Vinegar Works','Municipal Swimming','Cold Fret',1981,'Post-punk','VG+',26,'LP'],
+ [3,'SB-004','Dub Committee','Concrete Echo Vol. 2','Ital Hand',1977,'Dub','VG',34,'LP'],
+ [4,'SB-005','Ossian Pike','Seventeen Fields','Furrow',1972,'Folk','VG+',22,'LP'],
+ [5,'SB-006','Plimsoll Dept.','Two Weeks of Weather','Cold Fret',1983,'Post-punk','NM',16,'LP'],
+ [6,'SB-007','The Slow Post','Ferry Timetable Blues','Harbour Flexi',1986,'Folk','VG',9,'7"'],
+ [7,'SB-008','Nadia Ferrant','Salt Piano','Aubade',1994,'Modern Classical','NM',28,'LP'],
+ [8,'SB-009','Anna-Lise Fog','Six Rooms for Tape','self-released',1991,'Musique Concrète','NM',12,'Cassette'],
+ [9,'SB-010','Brass Tacks Collective','Depot Sessions','Sallow Yard',1975,'Jazz','VG',31,'LP'],
+ [10,'SB-011','Kestrel Unit','Perimeter Fence','Ital Hand',1980,'Dub','VG+',24,'LP'],
+ [11,'SB-012','Rosalind Kemp','The Long Wash','Furrow',1970,'Folk','G',7,'LP'],
+ [12,'SB-013','Vellum Boys','Third Rail Gospel','Cold Fret',1985,'Post-punk','VG',14,'LP'],
+ [13,'SB-014','The Grepp Orchestra','Industry & Leisure','Grepp Library',1968,'Library','VG+',38,'LP'],
+ [14,'SB-015','Sigrid Ohm','Weather Station 4','Aubade',1997,'Ambient','NM',30,'2LP'],
+ [15,'SB-016','Teddy Nine-Fingers','Bus Garage Boogie','Sallow Yard',1966,'Jazz','VG',11,'7"'],
+ [16,'SB-017','Comité Sonore','Métro Nord','Grepp Library',1974,'Library','VG+',45,'LP'],
+ [17,'SB-018','Hollow Bell','A Damp Course','self-released',1989,'Minimal Synth','VG',19,'Cassette'],
+ [18,'SB-019','Prudence Vaal','Nine Kinds of Rain','Aubade',1992,'Ambient','NM',33,'LP'],
+ [19,'SB-020','The Ridgeway Tapes','Field Recordings: Chalk','Furrow',1998,'Musique Concrète','NM',15,'Cassette'],
+ [20,'SB-021','Uncle Sequin','Glitter on the Ring Road','Cold Fret',1978,'Disco','VG',48,'LP'],
+ [21,'SB-022','Bettina Crome','Klavierstück for a Bad Room','Aubade',2001,'Modern Classical','M',26,'LP'],
+ [22,'SB-023','The Sunday Reserve','Reserve List','Sallow Yard',1972,'Jazz','VG+',54,'2LP'],
+ [23,'SB-024','Mad Ivy & The Fen','Drainage Board Blues','Furrow',1969,'Folk','G',6,'7"']
+];
+var BY={};
+D.forEach(function(r){
+  BY[r[1]]={n:r[0],cat:r[1],artist:r[2],title:r[3],label:r[4],year:r[5],genre:r[6],cond:r[7],price:r[8],fmt:r[9],w:WEIGHT[r[9]]||250};
+});
+
+/* ================= basket state, in memory, carried in the URL hash ================= */
+var cart={};
+(function(){
+  var m=/[#&]b=([^&]*)/.exec(location.hash||'');
+  if(m){
+    decodeURIComponent(m[1]).split(',').forEach(function(p){
+      var kv=p.split(':');
+      if(kv.length===2 && BY[kv[0]] && +kv[1]>0) cart[kv[0]]=Math.min(9,+kv[1]|0);
+    });
+  }
+})();
+var seeded=false;
+if(!Object.keys(cart).length){
+  /* landed here cold: Maeve has already put two aside behind the counter */
+  cart['SB-002']=1; cart['SB-011']=1; seeded=true;
+}
+function cartStr(){ var o=[]; for(var k in cart){ if(cart[k]>0) o.push(k+':'+cart[k]); } return o.join(','); }
+function cartCount(){ var n=0; for(var k in cart) n+=cart[k]; return n; }
+var basketlink=$('basketlink');
+function syncLinks(){
+  var s=cartStr(), h=s?('#b='+encodeURIComponent(s)):'';
+  basketlink.textContent='Basket ('+cartCount()+')';
+  document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach(function(a){
+    var base=a.getAttribute('href').split('#')[0];
+    if(/^(index|crates|release|shop)\.html$/.test(base)) a.setAttribute('href', base+h);
+  });
+  try{ history.replaceState(null,'',location.pathname+location.search+h); }catch(e){}
+}
+
+/* ================= sleeve art (same house style as the crates page) ================= */
+function rng(seed){ var s=(seed*2654435761)>>>0; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function sleeveSVG(rec){
+  var i=rec.n, r=rng(i*13+7), mode=i%12, flip=(i%2===1);
+  var B='#2b47c9', O='#ff5c2b', P='#241d16', K='#f3ead6', M=' style="mix-blend-mode:multiply"';
+  var c1=flip?O:B, c2=flip?B:O;
+  var g='<svg viewBox="0 0 300 300" role="img" aria-label="Sleeve for '+esc(rec.title)+'" preserveAspectRatio="none"><rect width="300" height="300" fill="'+K+'"/>';
+  var k,x,y;
+  if(mode===0){
+    for(k=0;k<10;k++) g+='<circle cx="'+(140+r()*24).toFixed(0)+'" cy="'+(148+r()*18).toFixed(0)+'" r="'+(14+k*15)+'" fill="none" stroke="'+(k%2?c1:c2)+'" stroke-width="'+(9-k*.55).toFixed(1)+'"'+M+' opacity=".85"/>';
+  } else if(mode===1){
+    g+='<rect width="300" height="300" fill="'+c1+'" opacity=".88"'+M+'/>';
+    for(k=0;k<8;k++) g+='<rect x="'+(14+k*36)+'" y="'+(46+Math.floor(r()*70))+'" width="22" height="240" fill="'+c2+'"'+M+' opacity=".92"/>';
+  } else if(mode===2){
+    g+='<g'+M+'>';
+    for(y=0;y<6;y++) for(x=0;x<6;x++) g+='<rect x="'+(18+x*45)+'" y="'+(18+y*45)+'" width="40" height="40" fill="'+(((y*7+x*3+i)%5)<2?c2:c1)+'" opacity=".72"/>';
+    g+='</g>';
+  } else if(mode===3){
+    g+='<path d="M0 214 L64 128 L118 192 L188 92 L300 198 L300 300 L0 300Z" fill="'+c1+'" opacity=".85"'+M+'/>';
+    g+='<circle cx="'+(206+r()*40).toFixed(0)+'" cy="72" r="36" fill="'+c2+'"'+M+'/>';
+  } else if(mode===4){
+    g+='<path d="M0 0 L300 0 L0 300Z" fill="'+c1+'" opacity=".9"'+M+'/><path d="M300 300 L300 40 L40 300Z" fill="'+c2+'" opacity=".8"'+M+'/>';
+  } else if(mode===5){
+    g+='<g'+M+'>';
+    for(y=0;y<9;y++) for(x=0;x<9;x++){
+      var dx=x-4, dy=y-4, d=Math.sqrt(dx*dx+dy*dy);
+      g+='<circle cx="'+(24+x*31)+'" cy="'+(24+y*31)+'" r="'+Math.max(.8,(5.4-d)*2.6).toFixed(1)+'" fill="'+(d<2.6?c2:c1)+'" opacity=".85"/>';
+    }
+    g+='</g>';
+  } else if(mode===6){
+    var L=(rec.title.replace(/[^A-Za-z]/g,'').charAt(0)||'S').toUpperCase();
+    g+='<text x="152" y="238" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="240" fill="'+c1+'"'+M+' opacity=".85">'+L+'</text>';
+    g+='<text x="142" y="230" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="240" fill="'+c2+'"'+M+' opacity=".7">'+L+'</text>';
+  } else if(mode===7){
+    for(k=0;k<7;k++){
+      var s=250-k*32;
+      g+='<rect x="'+((300-s)/2)+'" y="'+((300-s)/2)+'" width="'+s+'" height="'+s+'" fill="none" stroke="'+(k%2?c1:c2)+'" stroke-width="'+(8-k*.7).toFixed(1)+'"'+M+' transform="rotate('+(k*7-14)+' 150 150)" opacity=".85"/>';
+    }
+  } else if(mode===8){
+    for(k=0;k<12;k++){
+      var yy=22+k*23, amp=8+r()*22;
+      g+='<path d="M0 '+yy+' C 75 '+(yy-amp).toFixed(0)+', 150 '+(yy+amp).toFixed(0)+', 300 '+yy+'" fill="none" stroke="'+(k%2?c1:c2)+'" stroke-width="'+(3+r()*5).toFixed(1)+'"'+M+' opacity=".82"/>';
+    }
+  } else if(mode===9){
+    g+='<g'+M+'>';
+    for(k=0;k<20;k++){
+      var a1=k*18*Math.PI/180, a2=(k*18+9)*Math.PI/180;
+      g+='<path d="M150 150 L'+(150+300*Math.cos(a1)).toFixed(0)+' '+(150+300*Math.sin(a1)).toFixed(0)+' L'+(150+300*Math.cos(a2)).toFixed(0)+' '+(150+300*Math.sin(a2)).toFixed(0)+'Z" fill="'+(k%2?c1:c2)+'" opacity=".7"/>';
+    }
+    g+='</g><circle cx="150" cy="150" r="52" fill="'+K+'"'+M+'/>';
+  } else if(mode===10){
+    g+='<g'+M+'>';
+    for(k=0;k<5;k++) g+='<circle cx="'+(60+r()*180).toFixed(0)+'" cy="'+(60+r()*180).toFixed(0)+'" r="'+(48+r()*54).toFixed(0)+'" fill="'+(k%2?c1:c2)+'" opacity=".62"/>';
+    g+='</g>';
+  } else {
+    g+='<g'+M+'>';
+    for(k=0;k<38;k++) g+='<rect x="'+(k*8)+'" y="0" width="4" height="300" fill="'+(k%3?c1:c2)+'" opacity=".7"/>';
+    g+='</g><rect x="34" y="104" width="232" height="94" fill="'+K+'" stroke="'+P+'" stroke-width="4"/>';
+  }
+  return g+'</svg>';
+}
+
+/* ================= postage ================= */
+var BANDS=[
+  {max:500,  label:'up to 500 g (one 12" or a few tapes)', uk:4.20},
+  {max:1000, label:'501 g – 1 kg', uk:5.90},
+  {max:2000, label:'1 – 2 kg', uk:7.40},
+  {max:5000, label:'2 – 5 kg', uk:9.80},
+  {max:Infinity, label:'over 5 kg (we will email you)', uk:13.50}
+];
+var DESTS={
+  collect:{name:'Collection', mult:0,   free:0,   note:'Nothing to pay — it will be behind the counter under your name.'},
+  uk:     {name:'UK',         mult:1,   free:120, note:'Royal-Mail-style tracked, out Monday and Thursday.'},
+  eu:     {name:'Europe',     mult:2.4, free:0,   note:'Tracked to the door. Customs is yours, sorry.'},
+  row:    {name:'Worldwide',  mult:3.6, free:0,   note:'Airmail, tracked, and slower than either of us would like.'}
+};
+var dest='uk';
+
+function lineItems(){
+  var out=[];
+  for(var k in cart){ if(cart[k]>0 && BY[k]) out.push({rec:BY[k], q:cart[k]}); }
+  out.sort(function(a,b){ return a.rec.cat.localeCompare(b.rec.cat); });
+  return out;
+}
+function totals(){
+  var items=lineItems(), sub=0, qty=0, grams=0;
+  items.forEach(function(it){
+    sub+=it.rec.price*it.q; qty+=it.q; grams+=it.rec.w*it.q;
+  });
+  if(qty>0) grams+=180+25*qty;                       /* box + a stiffener per record */
+  var d=DESTS[dest], band=null, ship=0;
+  if(qty>0 && d.mult>0){
+    for(var i=0;i<BANDS.length;i++){ if(grams<=BANDS[i].max){ band=BANDS[i]; break; } }
+    ship=Math.round(band.uk*d.mult*100)/100;
+  }
+  var freeShip=false;
+  if(qty>0 && d.free && sub>=d.free){ ship=0; freeShip=true; }
+  var disc=0, discLabel='';
+  if(applied){
+    if(applied.type==='pct'){ disc=Math.round(sub*applied.value*100)/100; discLabel=applied.label; }
+    else if(applied.type==='fixed'){ disc=Math.min(sub,applied.value); discLabel=applied.label; }
+    else if(applied.type==='ship'){ if(ship>0){ disc=0; ship=0; freeShip=true; } discLabel=applied.label; }
+  }
+  var grand=Math.max(0, sub-disc+ship);
+  return {items:items, sub:sub, qty:qty, grams:grams, band:band, ship:ship, disc:disc, discLabel:discLabel, grand:grand, freeShip:freeShip, d:d};
+}
+
+/* ================= codes ================= */
+var CODES={
+  'BACKROOM10':{type:'pct', value:0.10, label:'BACKROOM10 — 10% off the records',
+                ok:function(t){ return t.sub>0; }, fail:'Nothing on the docket to take 10% off yet.'},
+  'MAEVESENTME':{type:'ship', value:0, label:'MAEVESENTME — postage on us',
+                ok:function(t){ return dest==='uk'||dest==='eu'; }, fail:'That one only covers the UK and Europe. Pick one of those and try again.'},
+  'FIVERONFORTY':{type:'fixed', value:5, label:'FIVERONFORTY — £5 off',
+                ok:function(t){ return t.sub>=40; }, fail:'That code needs a docket of £40 or more. You are not there yet.'}
+};
+var applied=null;
+var codeEl=$('code'), codeMsg=$('codeMsg'), codeBtn=$('codeBtn');
+function showMsg(text,good){
+  codeMsg.hidden=false; codeMsg.textContent=text;
+  codeMsg.className='msg '+(good?'ok':'bad');
+}
+function tryCode(){
+  var raw=codeEl.value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!raw){
+    applied=null; codeBtn.textContent='Apply'; codeBtn.classList.remove('on');
+    showMsg('No code entered. The prices are honest anyway.',false); render(); return;
+  }
+  if(applied && applied.code===raw){
+    applied=null; codeEl.value=''; codeBtn.textContent='Apply'; codeBtn.classList.remove('on');
+    showMsg('Code removed.',false); render(); return;
+  }
+  var def=CODES[raw];
+  if(!def){
+    applied=null; codeBtn.textContent='Apply'; codeBtn.classList.remove('on');
+    showMsg('“'+raw+'” is not one of ours. Try BACKROOM10, MAEVESENTME or FIVERONFORTY — they are all printed on the back of the docket.',false);
+    render(); return;
+  }
+  var probe=totals();
+  if(!def.ok(probe)){
+    applied=null; codeBtn.textContent='Apply'; codeBtn.classList.remove('on');
+    showMsg(def.fail,false); render(); return;
+  }
+  applied={code:raw, type:def.type, value:def.value, label:def.label};
+  codeBtn.textContent='Remove'; codeBtn.classList.add('on');
+  showMsg('Applied: '+def.label+'. One code per docket — Reuben checks.',true);
+  render();
+}
+codeBtn.addEventListener('click',tryCode);
+codeEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tryCode(); } });
+
+/* if the docket changes so the code no longer qualifies, drop it and say so */
+function revalidateCode(){
+  if(!applied) return;
+  var def=CODES[applied.code];
+  if(!def) { applied=null; return; }
+  var probe=(function(){ var save=applied; applied=null; var t=totals(); applied=save; return t; })();
+  if(!def.ok(probe)){
+    applied=null; codeBtn.textContent='Apply'; codeBtn.classList.remove('on');
+    showMsg(def.fail+' The code has come off the docket.',false);
+  }
+}
+
+/* ================= render ================= */
+var itemsEl=$('items'), emptyBox=$('emptyBox'), linesEl=$('lines'), grandEl=$('grand');
+var reserved=$('reserved'), checkout=$('checkout');
+var shownGrand=0;
+
+function itemHTML(it){
+  var r=it.rec;
+  return '<li class="item" data-cat="'+esc(r.cat)+'">'+
+    '<span class="sl">'+sleeveSVG(r)+'</span>'+
+    '<div>'+
+      '<h3>'+esc(r.title)+'</h3>'+
+      '<p class="a">'+esc(r.artist)+' · '+r.year+'</p>'+
+      '<p class="m">'+esc(r.cat)+' · '+esc(r.label)+' · '+esc(r.fmt)+' · grade '+esc(r.cond)+' · '+r.w+' g each</p>'+
+      '<span class="qty">'+
+        '<button type="button" data-step="-1" data-cat="'+esc(r.cat)+'" aria-label="One fewer '+esc(r.title)+'"'+(it.q<=1?' disabled':'')+'>−</button>'+
+        '<output aria-label="Quantity of '+esc(r.title)+'">'+it.q+'</output>'+
+        '<button type="button" data-step="1" data-cat="'+esc(r.cat)+'" aria-label="One more '+esc(r.title)+'"'+(it.q>=9?' disabled':'')+'>+</button>'+
+      '</span>'+
+      '<button class="rm" type="button" data-rm="'+esc(r.cat)+'">Take it off</button>'+
+    '</div>'+
+    '<div class="right"><span class="line">'+money(r.price*it.q)+'</span><span class="each">'+money(r.price)+' each</span></div>'+
+  '</li>';
+}
+function render(){
+  revalidateCode();
+  var t=totals();
+  itemsEl.innerHTML=t.items.map(itemHTML).join('');
+  emptyBox.hidden = t.items.length>0;
+  $('fItems').textContent=t.qty;
+  $('fWeight').textContent=(t.qty? t.grams+' g' : '0 g');
+
+  var lines='';
+  lines+='<div><span>Records ('+t.qty+')</span><span class="sub">'+money(t.sub)+'</span></div>';
+  if(t.disc>0) lines+='<div><span>'+esc(t.discLabel)+'</span><span class="disc">−'+money(t.disc)+'</span></div>';
+  if(t.qty===0){
+    lines+='<div><span>Postage</span><span>—</span></div>';
+  } else if(dest==='collect'){
+    lines+='<div><span>Collection</span><span>free</span></div>';
+  } else if(t.freeShip){
+    lines+='<div><span>Postage — '+esc(t.d.name)+'</span><span class="disc">free</span></div>';
+  } else {
+    lines+='<div><span>Postage — '+esc(t.d.name)+'</span><span>'+money(t.ship)+'</span></div>';
+  }
+  lines+='<div class="note"><span>'+(t.qty? (t.grams+' g packed'+(t.band?' · band: '+esc(t.band.label):'')) : 'nothing to weigh yet')+'</span></div>';
+  lines+='<div class="note"><span>'+esc(t.d.note)+'</span></div>';
+  linesEl.innerHTML=lines;
+
+  animateGrand(t.grand);
+  checkout.disabled = t.qty===0;
+  $('bandDest').textContent='— '+t.d.name;
+  var tb=$('bandTable').querySelector('tbody'), html='';
+  BANDS.forEach(function(b){
+    var price = t.d.mult===0 ? 0 : Math.round(b.uk*t.d.mult*100)/100;
+    var hit = t.qty>0 && t.band===b && dest!=='collect';
+    html+='<tr'+(hit?' class="hit"':'')+'><td>'+esc(b.label)+'</td><td>'+(t.d.mult===0?'free':money(price))+'</td></tr>';
+  });
+  tb.innerHTML=html;
+
+  syncLinks();
+}
+var animToken=0;
+function animateGrand(target){
+  animToken++;
+  var token=animToken;
+  if(RM.matches || document.hidden || Math.abs(target-shownGrand)<0.005){
+    shownGrand=target; grandEl.textContent=money(target); return;
+  }
+  var from=shownGrand, t0=performance.now(), dur=340;
+  function step(t){
+    if(token!==animToken) return;                 /* a newer change took over */
+    var k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+    shownGrand=from+(target-from)*e;
+    grandEl.textContent=money(shownGrand);
+    if(k<1) requestAnimationFrame(step);
+    else { shownGrand=target; grandEl.textContent=money(target); }
+  }
+  requestAnimationFrame(step);
+}
+
+itemsEl.addEventListener('click',function(e){
+  var st=e.target.closest('[data-step]');
+  if(st){
+    var c=st.getAttribute('data-cat'), d=parseInt(st.getAttribute('data-step'),10);
+    cart[c]=Math.max(0,Math.min(9,(cart[c]||0)+d));
+    if(cart[c]===0) delete cart[c];
+    render();
+    var again=itemsEl.querySelector('[data-cat="'+c+'"] [data-step="'+d+'"]');
+    if(again && !again.disabled) again.focus();
+    return;
+  }
+  var rm=e.target.closest('[data-rm]');
+  if(rm){ delete cart[rm.getAttribute('data-rm')]; render(); }
+});
+
+$('dest').addEventListener('change',function(){ dest=this.value; render(); });
+
+checkout.addEventListener('click',function(){
+  var t=totals();
+  if(!t.qty) return;
+  var n=cartCount();
+  reserved.hidden=false;
+  reserved.innerHTML='<b>Held under docket '+docketNumber+'.</b><br>'+
+    n+' record'+(n===1?'':'s')+', '+money(t.grand)+' to pay, '+
+    (dest==='collect'?'waiting behind the counter':'boxed for '+esc(t.d.name.toLowerCase())+' on the next postage day')+
+    '. Nothing has actually been reserved and no money has changed hands — this shop is fictional. '+
+    'Ring 0117 496 0142 if it were not.';
+  checkout.textContent='Reserved — docket '+docketNumber;
+  setTimeout(function(){ checkout.textContent='Reserve this docket'; },3200);
+});
+
+/* ================= docket number + date ================= */
+var now=new Date();
+var docketNumber = 'SB' + String(now.getFullYear()).slice(2) +
+  ('0'+(now.getMonth()+1)).slice(-2) + ('0'+now.getDate()).slice(-2) + '-' +
+  ('00'+((now.getHours()*60+now.getMinutes())%997)).slice(-3);
+$('docketNo').textContent='DOCKET '+docketNumber;
+$('docketDate').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ================= opening hours, computed ================= */
+var HOURS=[null,['11:00','19:00'],['11:00','19:00'],['11:00','19:00'],['11:00','19:00'],['10:00','18:00'],['12:00','16:00']];
+var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function mins(hm){ var p=hm.split(':'); return +p[0]*60 + +p[1]; }
+(function(){
+  var idx=(now.getDay()+6)%7, nowM=now.getHours()*60+now.getMinutes();
+  var html='';
+  for(var i=0;i<7;i++){
+    var h=HOURS[i];
+    html+='<tr'+(i===idx?' class="today"':'')+'><td>'+DAYS[i]+(i===idx?' — today':'')+'</td><td>'+(h?h[0]+' – '+h[1]:'closed')+'</td></tr>';
+  }
+  $('hourstable').querySelector('tbody').innerHTML=html;
+  var el=$('openNow'), h2=HOURS[idx];
+  if(h2 && nowM>=mins(h2[0]) && nowM<mins(h2[1])){
+    el.textContent='OPEN NOW — until '+h2[1]+'. Someone will answer the phone.';
+    el.classList.remove('shut');
+  } else {
+    var next=null;
+    for(var s=0;s<8;s++){
+      var dd=(idx+s)%7, hh=HOURS[dd];
+      if(!hh) continue;
+      if(s===0 && nowM>=mins(hh[0])) continue;
+      next={d:dd,h:hh,same:s===0}; break;
+    }
+    el.textContent='CLOSED — back '+(next?((next.same?'today':DAYS[next.d])+' at '+next.h[0]):'soon')+'. Post goes in the box by the door.';
+    el.classList.add('shut');
+  }
+})();
+
+/* ================= accordion ================= */
+$('acc').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  var body=document.getElementById(b.getAttribute('aria-controls'));
+  var open=b.getAttribute('aria-expanded')==='true';
+  b.setAttribute('aria-expanded',String(!open));
+  body.hidden=open;
+  b.querySelector('.pm').textContent=open?'+':'−';
+});
+
+/* ================= boot ================= */
+render();
+if(seeded){
+  var sn=$('seedNote');
+  sn.hidden=false;
+  sn.textContent='You arrived at the counter without a basket, so this docket starts with the two Maeve had already put aside under your name. Take either of them off — the sums redo themselves.';
+}
+})();
+</script>
+</body>
+</html>

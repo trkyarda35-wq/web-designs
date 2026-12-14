@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Storm Log 1889–2019 — Cape Harrow Weather Bureau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chart:#f7f7f4; --ink:#132440; --ink-2:#3d4d68; --ink-3:#76839a;
+  --warm:#c8102e; --cold:#1358a8; --amber:#b8761a; --rule:#b9bdb6;
+  --f-disp:"Archivo",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --f-num:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#efefe9;color:var(--ink);font-family:var(--f-disp);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.3;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.45'/></svg>")}
+h1,h2,h3,h4{margin:0;font-weight:700}
+:focus-visible{outline:2.5px solid var(--warm);outline-offset:2px}
+.mast{background:var(--chart);border-bottom:2.5px solid var(--ink)}
+.mast-in{max-width:1500px;margin:0 auto;padding:11px 18px 8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mast-in h1{font-size:clamp(15px,2vw,20px);text-transform:uppercase;letter-spacing:.15em;font-weight:800}
+.mast-in .sub{font-size:10.5px;text-transform:uppercase;letter-spacing:.2em;color:var(--ink-3);margin-left:auto;font-family:var(--f-num)}
+nav.tabs{border-top:1px solid var(--rule);background:#f1f1ec}
+nav.tabs ul{max-width:1500px;margin:0 auto;padding:0 12px;list-style:none;display:flex;flex-wrap:wrap}
+nav.tabs a{display:block;padding:9px 15px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;
+  text-decoration:none;color:var(--ink-2);border-right:1px solid var(--rule)}
+nav.tabs li:first-child a{border-left:1px solid var(--rule)}
+nav.tabs a:hover{background:#e4e6e0;color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--chart)}
+
+main{max-width:1500px;margin:0 auto;padding:0 18px 70px}
+.intro{background:var(--chart);border-bottom:2.5px solid var(--ink)}
+.intro-in{max-width:1500px;margin:0 auto;padding:20px 18px 22px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px}
+@media(max-width:820px){.intro-in{grid-template-columns:1fr;gap:16px}}
+.intro p{margin:0;font-size:15.5px;max-width:74ch;color:var(--ink-2)}
+.intro p b{color:var(--ink)}
+.classkey{display:flex;flex-wrap:wrap;gap:0;border:1.5px solid var(--ink);align-self:start}
+.classkey div{padding:6px 9px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff;flex:1 0 auto;text-align:center}
+
+.sechead{display:flex;align-items:baseline;gap:12px;margin:30px 0 14px;border-bottom:2.5px solid var(--ink);padding-bottom:5px;flex-wrap:wrap}
+.sechead h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.26em}
+.sechead .meta{margin-left:auto;font-family:var(--f-num);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.grid>*{min-width:0}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+
+/* ledger */
+.ledger{border:2.5px solid var(--ink);background:var(--chart)}
+.lfilter{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-bottom:1.5px solid var(--ink);background:#f1f1ec}
+.lfilter button{font:700 10px/1 var(--f-disp);letter-spacing:.13em;text-transform:uppercase;padding:7px 10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink)}
+.lfilter button[aria-pressed="true"]{background:var(--ink);color:var(--chart)}
+.lscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+th{background:var(--ink);color:var(--chart);font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;padding:0;text-align:left}
+th button{width:100%;background:transparent;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:8px 9px;text-align:left;cursor:pointer}
+th button:hover{background:#22375b}
+tbody tr{border-bottom:1px solid #e0e2dc;cursor:pointer}
+tbody tr:nth-child(even){background:#fbfbf7}
+tbody tr:hover{background:#fff4e4}
+tbody tr.on{background:var(--ink);color:var(--chart)}
+tbody tr.on .yr{color:#9fb0c8}
+td{padding:7px 9px;vertical-align:middle}
+td.n{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right;font-weight:500;white-space:nowrap}
+td .nm{font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+td .yr{display:block;font-family:var(--f-num);font-size:10px;color:var(--ink-3)}
+.cls{display:inline-block;min-width:26px;text-align:center;font:700 10px/1 var(--f-num);padding:4px 5px;color:#fff}
+
+/* track map */
+.mapcard{border:2.5px solid var(--ink);background:var(--chart)}
+.mapcard .hd{background:var(--ink);color:var(--chart);padding:8px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.2em;display:flex;gap:10px;flex-wrap:wrap}
+.mapcard .hd .r{margin-left:auto;font-family:var(--f-num);opacity:.75;letter-spacing:.06em}
+.mapcard svg{display:block;width:100%;height:auto;background:#eef1ee}
+.mctl{display:flex;gap:8px;padding:10px;border-top:1.5px solid var(--ink);align-items:center;flex-wrap:wrap}
+.mctl button{font:700 10.5px/1 var(--f-disp);letter-spacing:.13em;text-transform:uppercase;padding:9px 13px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink)}
+.mctl button.primary{background:var(--warm);border-color:var(--warm);color:#fff}
+.mctl .tm{margin-left:auto;font-family:var(--f-num);font-size:12px;font-weight:700}
+.fact{border-top:1.5px solid var(--ink);padding:13px 14px}
+.fact h3{font-size:20px;text-transform:uppercase;letter-spacing:.06em}
+.fact .sub{font-family:var(--f-num);font-size:11px;color:var(--ink-3);letter-spacing:.1em;margin:3px 0 10px}
+.fact dl{margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));border:1.5px solid var(--ink)}
+.fact dl div{padding:7px 9px;border-right:1.5px solid var(--ink)}
+.fact dl div:last-child{border-right:0}
+.fact dt{font-size:8.5px;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-3)}
+.fact dd{margin:2px 0 0;font-family:var(--f-num);font-size:17px;font-weight:700;line-height:1}
+.fact p{margin:0;font-size:13.5px;color:var(--ink-2);max-width:70ch}
+
+/* comparison */
+.cmp{border:2.5px solid var(--ink);background:var(--chart)}
+.cmpbar{display:flex;gap:14px;padding:11px 13px;border-bottom:1.5px solid var(--ink);flex-wrap:wrap;align-items:center;background:#f1f1ec}
+.cmpbar label{font-size:9.5px;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-3);display:block;margin-bottom:3px}
+select{font:700 13px/1 var(--f-num);padding:7px 9px;border:1.5px solid var(--ink);background:var(--chart);color:var(--ink);cursor:pointer}
+.cmp svg{display:block;width:100%;height:auto}
+.cmpnote{padding:12px 14px;border-top:1.5px solid var(--ink);font-size:13.5px;color:var(--ink-2)}
+.cmpnote b{color:var(--ink)}
+.foot{border-top:2.5px solid var(--ink);margin-top:40px;padding:15px 20px 40px;font-size:10.5px;color:var(--ink-2);
+  letter-spacing:.1em;text-transform:uppercase;display:flex;gap:20px;flex-wrap:wrap;max-width:1500px;margin-left:auto;margin-right:auto;font-family:var(--f-num)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <svg width="30" height="30" viewBox="0 0 62 62" aria-hidden="true">
+      <circle cx="31" cy="31" r="29" fill="none" stroke="#132440" stroke-width="3"/>
+      <path d="M31 12 L36 31 L31 50 L26 31 Z" fill="#c8102e" stroke="#132440" stroke-width="2"/>
+      <path d="M12 31 L31 26 L50 31 L31 36 Z" fill="#132440" stroke="#132440" stroke-width="2"/>
+    </svg>
+    <h1>The storm log · 1889–2019</h1>
+    <span class="sub">Ten named systems · tracks · pressure traces</span>
+  </div>
+  <nav class="tabs" aria-label="Primary">
+    <ul>
+      <li><a href="index.html">The Bureau</a></li>
+      <li><a href="charts.html">Synoptic Chart</a></li>
+      <li><a href="coast.html">Coastal Waters</a></li>
+      <li><a href="log.html" aria-current="page">Storm Log</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="intro">
+  <div class="intro-in">
+    <p>The bureau has kept a continuous storm log since the night of <b>27 November 1889</b>, when the gale that destroyed the first
+      Harrow Point observatory also destroyed the only copy of its barograph trace. Every system since has been entered by hand,
+      in ink, in the same ledger: name, track, minimum central pressure at the nearest whole hectopascal, peak gust at a bureau
+      anemometer, and a damage note written by the duty forecaster before going off watch. A system enters the log when it produces
+      a mean wind of force 10 or a gust above 70 knots at any bureau station. <b>Ten systems</b> are held on the open log; the
+      remainder are in the archive at Ivelthorpe.</p>
+    <div class="classkey" id="ckey" aria-label="Bureau intensity classes"></div>
+  </div>
+</div>
+
+<main>
+  <div class="sechead"><h2>The ledger</h2><span class="meta">Select a system to run its track</span></div>
+  <div class="grid">
+    <section class="ledger">
+      <div class="lfilter" role="group" aria-label="Filter by era">
+        <button type="button" data-era="all" aria-pressed="true">All</button>
+        <button type="button" data-era="pre" aria-pressed="false">Before 1960</button>
+        <button type="button" data-era="mid" aria-pressed="false">1960–1999</button>
+        <button type="button" data-era="new" aria-pressed="false">2000 on</button>
+        <button type="button" data-era="sub" aria-pressed="false">Sub-950 hPa</button>
+      </div>
+      <div class="lscroll">
+        <table>
+          <caption style="position:absolute;left:-9999px">Ten logged storms with minimum pressure, peak gust and class</caption>
+          <thead><tr>
+            <th><button type="button" data-k="year">System</button></th>
+            <th><button type="button" data-k="pmin">Min hPa</button></th>
+            <th><button type="button" data-k="gust">Gust kt</button></th>
+            <th><button type="button" data-k="rate">Max deep.</button></th>
+            <th><button type="button" data-k="cls">Class</button></th>
+          </tr></thead>
+          <tbody id="lbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mapcard">
+      <div class="hd"><span>Track chart</span><span class="r" id="trkName">OSTRA 1953</span></div>
+      <svg id="trk" viewBox="0 0 760 520" role="img" aria-label="Track chart of the selected storm">
+        <defs>
+          <pattern id="land2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="7" height="7" fill="#e7e4d8"/><path d="M0 0 V7" stroke="#c3bea9" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="760" height="520" fill="#eef1ee"/>
+        <g id="trkGrat"></g>
+        <path d="M760 60 L690 84 L666 130 L686 176 L648 206 L600 196 L566 226 L542 276 L506 298 L496 342 L528 376 L500 420 L536 462 L498 508 L520 520 L760 520 Z"
+              fill="url(#land2)" stroke="#5c6a58" stroke-width="1.8"/>
+        <g id="trkGhost"></g>
+        <g id="trkPath"></g>
+        <g id="trkHead"></g>
+      </svg>
+      <div class="mctl">
+        <button type="button" id="play" class="primary">▶ Run track</button>
+        <button type="button" id="rst">Reset</button>
+        <span class="tm" id="tmread">T+00 h</span>
+      </div>
+      <div class="fact" id="fact"></div>
+    </section>
+  </div>
+
+  <div class="sechead"><h2>Pressure trace comparison</h2><span class="meta">Six-hourly central pressure, aligned on the minimum</span></div>
+  <section class="cmp">
+    <div class="cmpbar">
+      <div><label for="selA">Trace A</label><select id="selA"></select></div>
+      <div><label for="selB">Trace B</label><select id="selB"></select></div>
+      <div style="margin-left:auto;display:flex;gap:14px;align-items:center;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)">
+        <span><svg width="24" height="8" aria-hidden="true"><rect width="24" height="3.4" y="2" fill="#c8102e"/></svg> A</span>
+        <span><svg width="24" height="8" aria-hidden="true"><rect width="24" height="3.4" y="2" fill="#1358a8"/></svg> B</span>
+      </div>
+    </div>
+    <svg id="cmpsvg" viewBox="0 0 900 340" role="img" aria-label="Two storm pressure traces compared"><g id="cmpG"></g></svg>
+    <p class="cmpnote" id="cmpnote"></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Cape Harrow Weather Bureau</span><span>Ledger vol. XIV, folios 1–10</span>
+  <span style="margin-left:auto">Pressures reduced to mean sea level</span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- intensity classes ---------- */
+var CLS=[
+ {c:"I",lim:1e9,col:"#7d8fa0",name:"I severe gale"},
+ {c:"II",lim:985,col:"#5f7a52",name:"II storm"},
+ {c:"III",lim:975,col:"#8f8a33",name:"III violent storm"},
+ {c:"IV",lim:965,col:"#b8761a",name:"IV destructive"},
+ {c:"V",lim:952,col:"#c8102e",name:"V exceptional"},
+ {c:"VI",lim:942,col:"#7c0f22",name:"VI historic"}
+];
+function classOf(p){
+  if(p<942)return CLS[5]; if(p<952)return CLS[4]; if(p<965)return CLS[3];
+  if(p<975)return CLS[2]; if(p<985)return CLS[1]; return CLS[0];
+}
+document.getElementById("ckey").innerHTML=CLS.map(function(c){
+  return '<div style="background:'+c.col+'">'+c.name+'</div>';
+}).join("");
+
+/* ---------- storms: track + pressure generated from parameters ---------- */
+var RAW=[
+ {name:"GREAT HARROW GALE",year:1889,dates:"26–28 Nov",x0:40,y0:210,x1:700,y1:150,bow:-150,pmin:947,p0:992,p1:971,at:0.55,n:15,
+  gust:104,stn:"Harrow Point (mast lost)",land:"Coldrake, 0340 UTC 27 Nov",
+  note:"The founding entry. The first observatory on Harrow Point was carried off the cliff with the barograph still running; the pressure minimum here is reconstructed from the Skerry Light ledger and the Ivelthorpe ship reports. Thirty-one hours of continuous force 10 or above."},
+ {name:"MERLE",year:1927,dates:"11–13 Jan",x0:20,y0:300,x1:660,y1:120,bow:-120,pmin:961,p0:996,p1:984,at:0.6,n:13,
+  gust:88,stn:"Skerry Light",land:"Wrackmoor Head, 2150 UTC 12 Jan",
+  note:"A long-fetch system that arrived on a spring tide. The Tollesby promenade was overtopped for six consecutive high waters and the inner harbour wall was undermined; it was rebuilt in 1929 to the profile it still has."},
+ {name:"OSTRA",year:1953,dates:"31 Jan–2 Feb",x0:60,y0:380,x1:720,y1:110,bow:-200,pmin:938,p0:990,p1:966,at:0.5,n:16,
+  gust:112,stn:"Hask Island",land:"Fenn Bank, 0210 UTC 1 Feb",
+  note:"The deepest system on the open log and the reason the bureau's surge model exists. A 2.9 m surge on top of a 5.4 m spring tide put the Ivelthorpe valley road under water for eleven hours. The North Light was unwatched for two days."},
+ {name:"BRANNOCK",year:1968,dates:"14–16 Jan",x0:30,y0:250,x1:690,y1:200,bow:-90,pmin:955,p0:994,p1:975,at:0.62,n:14,
+  gust:95,stn:"Cape Harrow",land:"Coldrake bar, 1425 UTC 15 Jan",
+  note:"Deepened 32 hPa in eighteen hours over the Deeps — still the fastest rate the bureau has measured directly. The gust recorder at Cape Harrow ran off the end of its chart and the peak is taken from the pen mark on the drum."},
+ {name:"VESPER",year:1974,dates:"3–5 Dec",x0:80,y0:330,x1:640,y1:250,bow:-60,pmin:966,p0:998,p1:982,at:0.55,n:12,
+  gust:81,stn:"Fenn Bank LV",land:"did not make landfall",
+  note:"Ran east along the 54th parallel without ever crossing the coast, but held a gale on the outer areas for forty hours. Notable for an unusually long swell — 16 second period measured at the light-vessel, the longest in the record."},
+ {name:"KITTIWAKE",year:1987,dates:"15–17 Oct",x0:50,y0:430,x1:700,y1:230,bow:-170,pmin:934,p0:988,p1:962,at:0.48,n:16,
+  gust:118,stn:"Hask Island (instrument failed)",land:"Gannet Reach, 2340 UTC 16 Oct",
+  note:"The Hask Island anemometer failed at 118 kt and the true peak is unknown. Explosive deepening of 41 hPa in twenty-four hours; the bureau's forecast at T−12 had the centre 180 n mile too far south, which changed how this office handles secondary development for good."},
+ {name:"HALLOW",year:1993,dates:"30 Oct–1 Nov",x0:20,y0:190,x1:670,y1:180,bow:-110,pmin:949,p0:993,p1:970,at:0.58,n:14,
+  gust:99,stn:"Wrackmoor Head",land:"Skerry Bight, 0615 UTC 31 Oct",
+  note:"Arrived with a warm sector so narrow that the temperature at Wrackmoor rose 8°C and fell again inside ninety minutes. The occlusion wrapped twice around the centre — the textbook example, and the one the bureau still uses for training."},
+ {name:"DRUMMOND",year:2004,dates:"8–10 Feb",x0:70,y0:290,x1:710,y1:170,bow:-130,pmin:958,p0:995,p1:978,at:0.57,n:14,
+  gust:92,stn:"Coldrake Bar",land:"Coldrake, 1755 UTC 9 Feb",
+  note:"A textbook trailing secondary that deepened faster than its parent and took the coastal stations by surprise. The ferry Harrow Maid was held outside the bar for nine hours; the master's log entry is pinned in the operations room."},
+ {name:"ISOLDE",year:2012,dates:"22–24 Dec",x0:40,y0:360,x1:680,y1:140,bow:-160,pmin:944,p0:991,p1:968,at:0.52,n:15,
+  gust:106,stn:"Skerry Light",land:"Coldrake, 0505 UTC 23 Dec",
+  note:"The Christmas storm. A 2.1 m surge and 9.4 m significant wave height at Fenn Bank, both within the top three of the record. Power was off at Tollesby for five days and the bureau ran on its own generator for sixty-one hours."},
+ {name:"TARRAN",year:2019,dates:"18–20 Mar",x0:30,y0:270,x1:700,y1:210,bow:-100,pmin:952,p0:994,p1:974,at:0.56,n:14,
+  gust:97,stn:"Cape Harrow",land:"Wrackmoor Head, 0830 UTC 19 Mar",
+  note:"The first system for which this bureau issued a red warning more than twenty-four hours ahead, and the warning verified: the observed minimum was within 3 hPa and the landfall within 40 n mile of the T−30 prognosis."}
+];
+function bez(t,p0,p1,p2){var u=1-t;return u*u*p0+2*u*t*p1+t*t*p2;}
+var STORMS=RAW.map(function(s){
+  var mx=(s.x0+s.x1)/2, my=(s.y0+s.y1)/2+s.bow;
+  var pts=[],i;
+  for(i=0;i<s.n;i++){
+    var t=i/(s.n-1);
+    var x=bez(t,s.x0,mx,s.x1), y=bez(t,s.y0,my,s.y1);
+    var p;
+    if(t<=s.at){ var u=t/s.at; p=s.p0+(s.pmin-s.p0)*(u*u*(3-2*u)); }
+    else { var v=(t-s.at)/(1-s.at); p=s.pmin+(s.p1-s.pmin)*(v*v*(3-2*v)); }
+    pts.push({x:x,y:y,p:p,h:i*6});
+  }
+  var maxRate=0;
+  for(i=1;i<pts.length;i++){ var r=(pts[i-1].p-pts[i].p); if(r>maxRate)maxRate=r; }
+  var pm=Math.min.apply(null,pts.map(function(p){return p.p;}));
+  return {name:s.name,year:s.year,dates:s.dates,gust:s.gust,stn:s.stn,land:s.land,note:s.note,
+          pmin:pm,pts:pts,rate:maxRate,cls:classOf(pm)};
+});
+
+/* ---------- ledger ---------- */
+var sel=2, era="all", sortK="year", sortDir=1;
+var lb=document.getElementById("lbody");
+function eraOk(s){
+  if(era==="all")return true;
+  if(era==="pre")return s.year<1960;
+  if(era==="mid")return s.year>=1960&&s.year<2000;
+  if(era==="new")return s.year>=2000;
+  if(era==="sub")return s.pmin<950;
+  return true;
+}
+function drawLedger(){
+  var rows=STORMS.map(function(s,i){return {s:s,i:i};}).filter(function(r){return eraOk(r.s);});
+  rows.sort(function(a,b){
+    var k=sortK, x,y;
+    if(k==="cls"){x=a.s.pmin;y=b.s.pmin;} else if(k==="rate"){x=a.s.rate;y=b.s.rate;}
+    else {x=a.s[k];y=b.s[k];}
+    return sortDir*(x-y);
+  });
+  lb.innerHTML=rows.map(function(r){
+    var s=r.s;
+    return '<tr data-i="'+r.i+'" tabindex="0" class="'+(r.i===sel?"on":"")+'">'
+     +'<td><span class="nm">'+s.name+'</span><span class="yr">'+s.year+' · '+s.dates+'</span></td>'
+     +'<td class="n">'+s.pmin.toFixed(0)+'</td><td class="n">'+s.gust+'</td>'
+     +'<td class="n">'+s.rate.toFixed(1)+'<span style="font-size:9px;color:var(--ink-3)"> /6h</span></td>'
+     +'<td><span class="cls" style="background:'+s.cls.col+'">'+s.cls.c+'</span></td></tr>';
+  }).join("");
+}
+[].forEach.call(document.querySelectorAll(".lfilter button"),function(b){
+  b.addEventListener("click",function(){
+    era=b.dataset.era;
+    [].forEach.call(document.querySelectorAll(".lfilter button"),function(o){o.setAttribute("aria-pressed",String(o===b));});
+    drawLedger();
+  });
+});
+[].forEach.call(document.querySelectorAll("th button"),function(b){
+  b.addEventListener("click",function(){
+    var k=b.dataset.k;
+    if(k===sortK)sortDir*=-1; else {sortK=k;sortDir=1;}
+    drawLedger();
+  });
+});
+lb.addEventListener("click",function(e){ var tr=e.target.closest("tr"); if(!tr)return; choose(+tr.dataset.i); });
+lb.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var tr=e.target.closest("tr"); if(!tr)return; e.preventDefault(); choose(+tr.dataset.i);
+});
+lb.addEventListener("mouseover",function(e){
+  var tr=e.target.closest("tr"); if(!tr)return;
+  ghost(+tr.dataset.i);
+});
+lb.addEventListener("mouseleave",function(){ document.getElementById("trkGhost").innerHTML=""; });
+
+/* ---------- track chart ---------- */
+var gGrat=document.getElementById("trkGrat"), gPath=document.getElementById("trkPath"),
+    gHead=document.getElementById("trkHead"), gGhost=document.getElementById("trkGhost");
+(function(){
+  var g="",i;
+  for(i=1;i<8;i++) g+='<path d="M'+(i*95)+' 0 V520" stroke="#cfd4cd" stroke-width=".8" stroke-dasharray="3 5"/>';
+  for(i=1;i<6;i++) g+='<path d="M0 '+(i*87)+' H760" stroke="#cfd4cd" stroke-width=".8" stroke-dasharray="3 5"/>';
+  g+='<g font-family="Archivo, sans-serif" font-size="9" font-weight="700" letter-spacing="1.5" fill="#5c6a58">'
+   +'<circle cx="544" cy="278" r="3"/><text x="551" y="282">CAPE HARROW</text>'
+   +'<circle cx="498" cy="422" r="3"/><text x="505" y="426">TOLLESBY</text>'
+   +'<circle cx="668" cy="132" r="3"/><text x="580" y="124">WRACKMOOR HD</text>'
+   +'<circle cx="300" cy="150" r="3"/><text x="240" y="142">HASK I.</text>'
+   +'<circle cx="360" cy="300" r="3"/><text x="290" y="318">FENN BANK</text></g>';
+  gGrat.innerHTML=g;
+})();
+function colFor(p){ return classOf(p).col; }
+function ghost(i){
+  var s=STORMS[i];
+  gGhost.innerHTML='<path d="M'+s.pts.map(function(p){return p.x.toFixed(0)+" "+p.y.toFixed(0);}).join(" L")+'" fill="none" stroke="#b8761a" stroke-width="1.6" stroke-dasharray="5 5" opacity=".8"/>';
+}
+var prog=1, playing=false, raf=0;
+function drawTrack(){
+  var s=STORMS[sel], n=s.pts.length;
+  var upto=Math.max(1,Math.min(n, Math.floor(prog*n)));
+  var g="",i;
+  // faint full track
+  g+='<path d="M'+s.pts.map(function(p){return p.x.toFixed(0)+" "+p.y.toFixed(0);}).join(" L")+'" fill="none" stroke="#c3c8c1" stroke-width="2" stroke-dasharray="4 6"/>';
+  for(i=1;i<upto;i++){
+    var a=s.pts[i-1], b=s.pts[i];
+    g+='<path d="M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+' L'+b.x.toFixed(1)+' '+b.y.toFixed(1)+'" stroke="'+colFor((a.p+b.p)/2)+'" stroke-width="6.5" stroke-linecap="round"/>';
+  }
+  for(i=0;i<upto;i++){
+    var p=s.pts[i];
+    g+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.2" fill="#f7f7f4" stroke="'+colFor(p.p)+'" stroke-width="2.2"/>';
+    if(i%2===0) g+='<text x="'+(p.x+7).toFixed(1)+'" y="'+(p.y-7).toFixed(1)+'" font-family="Roboto Mono, monospace" font-size="9.5" font-weight="700" fill="#3d4d68" stroke="#eef1ee" stroke-width="2.6" paint-order="stroke">'+p.p.toFixed(0)+'</text>';
+  }
+  gPath.innerHTML=g;
+  var h=s.pts[Math.min(upto,n)-1];
+  var rot=(prog*720)%360;
+  gHead.innerHTML='<g transform="translate('+h.x.toFixed(1)+','+h.y.toFixed(1)+') rotate('+rot.toFixed(0)+')">'
+   +'<circle r="15" fill="'+colFor(h.p)+'" fill-opacity=".18" stroke="'+colFor(h.p)+'" stroke-width="1.6"/>'
+   +'<path d="M0 -13 C9 -13 11 -3 0 0 C-9 0 -11 -10 0 -13 Z" fill="'+colFor(h.p)+'"/>'
+   +'<path d="M0 13 C-9 13 -11 3 0 0 C9 0 11 10 0 13 Z" fill="'+colFor(h.p)+'"/>'
+   +'</g>'
+   +'<text x="'+(h.x+20).toFixed(1)+'" y="'+(h.y+5).toFixed(1)+'" font-family="Archivo, sans-serif" font-size="12" font-weight="800" letter-spacing="1.4" fill="#132440" stroke="#eef1ee" stroke-width="3.4" paint-order="stroke">'+h.p.toFixed(0)+' hPa</text>';
+  document.getElementById("tmread").textContent="T+"+(h.h<10?"0":"")+h.h+" h";
+}
+function drawFact(){
+  var s=STORMS[sel];
+  document.getElementById("trkName").textContent=s.name+" "+s.year;
+  document.getElementById("fact").innerHTML=
+    '<h3>'+s.name+'</h3><p class="sub">'+s.dates+" "+s.year+' · class '+s.cls.c+' — '+s.cls.name.split(" ").slice(1).join(" ")+' · landfall '+s.land+'</p>'
+   +'<dl><div><dt>Min pressure</dt><dd>'+s.pmin.toFixed(0)+'</dd></div>'
+   +'<div><dt>Peak gust</dt><dd>'+s.gust+' kt</dd></div>'
+   +'<div><dt>Max deepening</dt><dd>'+s.rate.toFixed(1)+'/6h</dd></div>'
+   +'<div><dt>Track length</dt><dd>'+trackNM(s)+' nm</dd></div>'
+   +'<div><dt>Duration</dt><dd>'+(s.pts.length-1)*6+' h</dd></div></dl>'
+   +'<p><b>Gust recorded at '+s.stn+'.</b> '+s.note+'</p>';
+}
+function trackNM(s){
+  var L=0,i;
+  for(i=1;i<s.pts.length;i++){var dx=s.pts[i].x-s.pts[i-1].x,dy=s.pts[i].y-s.pts[i-1].y;L+=Math.sqrt(dx*dx+dy*dy);}
+  return Math.round(L*2.1/10)*10;
+}
+function choose(i){
+  sel=i; prog=1; stopPlay(); drawLedger(); drawTrack(); drawFact();
+  document.getElementById("selA").value=String(i); drawCmp();
+}
+var btn=document.getElementById("play");
+function stopPlay(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=0; btn.textContent="▶ Run track"; }
+var lastTs=0;
+function loop(ts){
+  if(!playing)return;
+  if(!lastTs)lastTs=ts;
+  var dt=ts-lastTs; lastTs=ts;
+  prog+=dt/3600;
+  if(prog>=1){ prog=1; drawTrack(); stopPlay(); return; }
+  drawTrack();
+  raf=requestAnimationFrame(loop);
+}
+btn.addEventListener("click",function(){
+  if(playing){ stopPlay(); return; }
+  prog=0.05; playing=true; lastTs=0; btn.textContent="❚❚ Pause"; raf=requestAnimationFrame(loop);
+});
+document.getElementById("rst").addEventListener("click",function(){ stopPlay(); prog=1; drawTrack(); });
+document.addEventListener("visibilitychange",function(){ if(document.hidden) stopPlay(); });
+
+/* ---------- comparison ---------- */
+var selA=document.getElementById("selA"), selB=document.getElementById("selB");
+STORMS.forEach(function(s,i){
+  var o1=document.createElement("option"); o1.value=i; o1.textContent=s.name+" "+s.year; selA.appendChild(o1);
+  var o2=document.createElement("option"); o2.value=i; o2.textContent=s.name+" "+s.year; selB.appendChild(o2);
+});
+selA.value="2"; selB.value="5";
+var CW=900,CH=340,CL=56,CR=18,CT=20,CB=42;
+function cx(h){ return CL+(h+54)/108*(CW-CL-CR); }
+function cy(p){ var lo=930,hi=1000; return CH-CB-(hi-p)/(hi-lo)*(CH-CT-CB); }
+function alignedSeries(s){
+  var mi=0,i;
+  for(i=0;i<s.pts.length;i++) if(s.pts[i].p<s.pts[mi].p) mi=i;
+  return s.pts.map(function(p,j){ return {h:(j-mi)*6, p:p.p}; });
+}
+function drawCmp(){
+  var a=STORMS[+selA.value], b=STORMS[+selB.value];
+  var g="",i,p;
+  for(p=930;p<=1000;p+=10){
+    g+='<path d="M'+CL+' '+cy(p).toFixed(1)+' H'+(CW-CR)+'" stroke="'+(p===1000?"#132440":"#dfe1da")+'" stroke-width="'+(p===1000?1.4:0.8)+'"/>';
+    g+='<text x="'+(CL-8)+'" y="'+(cy(p)+3.5).toFixed(1)+'" text-anchor="end" font-family="Roboto Mono, monospace" font-size="10" fill="#76839a">'+p+'</text>';
+  }
+  for(i=-54;i<=54;i+=12){
+    g+='<path d="M'+cx(i).toFixed(1)+' '+CT+' V'+(CH-CB)+'" stroke="'+(i===0?"#b8761a":"#e9ebe5")+'" stroke-width="'+(i===0?1.6:0.8)+'"'+(i===0?' stroke-dasharray="5 4"':'')+'/>';
+    g+='<text x="'+cx(i).toFixed(1)+'" y="'+(CH-CB+16)+'" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10" fill="#76839a">'+(i>0?"+":"")+i+'</text>';
+  }
+  g+='<text x="'+cx(0).toFixed(1)+'" y="'+(CH-10)+'" text-anchor="middle" font-family="Archivo, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2" fill="#b8761a">HOURS FROM MINIMUM</text>';
+  [[a,"#c8102e"],[b,"#1358a8"]].forEach(function(pair,k){
+    var s=pair[0], col=pair[1], ser=alignedSeries(s);
+    var d="M"+ser.map(function(q){return cx(q.h).toFixed(1)+" "+cy(q.p).toFixed(1);}).join(" L");
+    g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round"/>';
+    ser.forEach(function(q){ g+='<circle cx="'+cx(q.h).toFixed(1)+'" cy="'+cy(q.p).toFixed(1)+'" r="3.4" fill="'+col+'"/>'; });
+    var m=ser.filter(function(q){return q.h===0;})[0];
+    g+='<text x="'+(cx(0)+(k?10:-10)).toFixed(1)+'" y="'+(cy(m.p)+(k?20:-14)).toFixed(1)+'" text-anchor="'+(k?"start":"end")+'" font-family="Archivo, sans-serif" font-size="12" font-weight="800" letter-spacing="1" fill="'+col+'" stroke="#f7f7f4" stroke-width="3.4" paint-order="stroke">'+s.name+' '+m.p.toFixed(0)+'</text>';
+  });
+  document.getElementById("cmpG").innerHTML=g;
+  var da=a.pmin-b.pmin;
+  var faster = a.rate>b.rate ? a : b;
+  document.getElementById("cmpnote").innerHTML=
+    "<b>"+a.name+" ("+a.year+")</b> bottomed out at "+a.pmin.toFixed(0)+" hPa against <b>"+b.name+" ("+b.year+")</b> at "+b.pmin.toFixed(0)+" hPa — a difference of "
+    +Math.abs(da).toFixed(0)+" hPa in favour of "+(da<0?a.name:b.name)+". The steeper fall belongs to <b>"+faster.name+"</b> at "+faster.rate.toFixed(1)
+    +" hPa in six hours; "+(a.gust>b.gust?a.name:b.name)+" produced the higher gust at "+Math.max(a.gust,b.gust)
+    +" kt. Traces are aligned on each system's own minimum, so the shape either side of zero is the deepening and filling rate, not the calendar.";
+}
+selA.addEventListener("change",function(){ sel=+selA.value; prog=1; stopPlay(); drawLedger(); drawTrack(); drawFact(); drawCmp(); });
+selB.addEventListener("change",drawCmp);
+
+drawLedger(); drawTrack(); drawFact(); drawCmp();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NINEFOLD — the chart editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--wool:#f3efe6;--wool-2:#e9e3d6;--indigo:#35496b;--madder:#a9483a;--weld:#c9a227;--walnut:#6b563f;
+  --ink:#241f1a;--pencil:#7d7263;--line:rgba(107,86,63,.22);--line-strong:rgba(107,86,63,.44)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--wool);font-family:"Karla",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.55;
+  background-image:linear-gradient(rgba(53,73,107,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(53,73,107,.07) 1px,transparent 1px);
+  background-size:20px 20px}
+::selection{background:var(--weld)}
+:focus-visible{outline:2px solid var(--madder);outline-offset:3px}
+a{color:var(--indigo)}
+.skip{position:absolute;left:-9999px}.skip:focus{position:fixed;left:10px;top:10px;z-index:99;background:var(--indigo);color:var(--wool);padding:8px 12px}
+.wrap{max-width:1560px;margin:0 auto;padding:0 22px}
+header.site{padding:20px 0 0}
+.brandrow{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.mark svg{width:42px;height:42px;flex:0 0 42px}
+.mark .wordmark{font-weight:700;font-size:24px;letter-spacing:.30em;line-height:1;text-transform:uppercase}
+.mark .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--pencil);display:block;margin-top:3px}
+nav.site{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+nav.site a{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink);padding:7px 13px;border-bottom:2px dotted transparent}
+nav.site a:hover{border-bottom-color:var(--madder);color:var(--madder)}
+nav.site a[aria-current="page"]{border-bottom:2px solid var(--indigo);color:var(--indigo);font-weight:600}
+.rule-stitch{height:10px;margin:14px 0 0;background-repeat:repeat-x;background-size:18px 10px;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10'%3E%3Cpath d='M0 9 L9 1 L18 9' fill='none' stroke='%236b563f' stroke-opacity='.5' stroke-width='1.4'/%3E%3C/svg%3E")}
+.pagehead{padding:30px 0 20px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px;align-items:end}
+.pagehead h1{font-size:clamp(28px,3.8vw,46px);line-height:1.04;margin:0 0 10px;letter-spacing:-.018em;max-width:18ch}
+.pagehead p{margin:0;color:#3a332b;max-width:58ch}
+.pagehead .pen{font-family:"Caveat",cursive;font-size:20px;color:var(--walnut);line-height:1.24;
+  border-left:2px solid var(--weld);padding-left:12px}
+/* ---------- workbench ---------- */
+.bench{display:grid;grid-template-columns:206px minmax(0,1fr) 360px;gap:18px;align-items:start;padding-bottom:40px}
+.pane{border:1px solid var(--line-strong);background:var(--wool-2)}
+.pane > h2,.pane > h3{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  margin:0;padding:8px 11px;background:var(--indigo);color:var(--wool);font-weight:500}
+.pane .pad{padding:11px}
+/* palette */
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line-strong);
+  background:var(--wool);padding:7px 4px 5px;cursor:pointer;font:inherit;color:inherit}
+.tool svg{width:28px;height:28px;display:block}
+.tool span{font-family:"IBM Plex Mono",monospace;font-size:8.6px;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.2}
+.tool:hover{border-color:var(--madder)}
+.tool[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--wool)}
+.tool[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--weld)}
+.tool.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:9px;padding:6px 8px}
+.tool.wide svg{width:52px;height:22px}
+.tool.wide span{text-align:left}
+.sizectl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sizectl label{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--pencil);display:block;margin-bottom:3px}
+.sizectl input{width:100%;font-family:"IBM Plex Mono",monospace;font-size:13px;padding:5px 6px;background:var(--wool);
+  border:1px solid var(--line-strong);color:var(--ink)}
+.acts{display:grid;gap:6px;margin-top:12px}
+.acts button{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--line-strong);background:var(--wool);padding:7px;cursor:pointer;color:var(--ink)}
+.acts button:hover:not(:disabled){background:var(--walnut);color:var(--wool);border-color:var(--walnut)}
+.acts button:disabled{opacity:.4;cursor:default}
+.acts button.mad{border-color:var(--madder);color:var(--madder)}
+.acts button.mad:hover{background:var(--madder);color:var(--wool)}
+.motifs{margin-top:12px}
+.motifs button{display:block;width:100%;text-align:left;font-family:"Karla",sans-serif;font-size:13px;
+  border:1px solid var(--line-strong);background:var(--wool);padding:7px 9px;cursor:pointer;margin-bottom:5px;color:var(--ink)}
+.motifs button small{display:block;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--pencil)}
+.motifs button:hover{border-color:var(--indigo);background:rgba(53,73,107,.08)}
+/* chart */
+.chartbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:9px 11px;border-bottom:1px solid var(--line-strong);
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--pencil)}
+.chartbar input[type=number]{width:54px;font-family:"IBM Plex Mono",monospace;font-size:12px;padding:3px 5px;
+  background:var(--wool);border:1px solid var(--line-strong);color:var(--ink)}
+.chartbar label{display:flex;align-items:center;gap:6px}
+.chartscroll{overflow:auto;padding:14px;background:var(--wool)}
+#chartSvg{display:block;margin:0 auto;touch-action:none;cursor:crosshair;max-width:100%;height:auto}
+.hintbar{padding:8px 11px;border-top:1px solid var(--line-strong);font-size:12.5px;color:var(--pencil);
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.hintbar kbd{font-family:"IBM Plex Mono",monospace;font-size:10px;border:1px solid var(--line-strong);padding:1px 4px;background:var(--wool)}
+/* right column */
+.swatchbox{background:var(--wool);padding:12px;text-align:center}
+#swatchSvg{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.swatch-cap{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--pencil);margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.yarnpick{display:flex;gap:5px;margin-top:9px;justify-content:center;flex-wrap:wrap}
+.yarnpick button{width:22px;height:22px;border:1px solid rgba(36,31,26,.4);cursor:pointer;padding:0}
+.yarnpick button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.rows{max-height:360px;overflow-y:auto;background:var(--wool);font-family:"IBM Plex Mono",monospace;font-size:12px}
+.rowline{display:grid;grid-template-columns:44px 1fr 62px;gap:8px;padding:5px 9px;border-bottom:1px solid var(--line);align-items:baseline}
+.rowline:hover{background:rgba(201,162,39,.16)}
+.rowline .no{color:var(--pencil);font-size:10px;letter-spacing:.08em}
+.rowline .txt{word-break:break-word;line-height:1.45;font-family:"IBM Plex Mono",monospace;font-size:11.6px}
+.rowline .ct{text-align:right;font-size:10.5px;color:var(--pencil)}
+.rowline.bad{background:rgba(169,72,58,.12)}
+.rowline.bad .ct{color:var(--madder);font-weight:600}
+.rowline.rs .no{color:var(--indigo);font-weight:600}
+.summary{padding:10px 11px;background:var(--wool);border-top:1px solid var(--line-strong);font-size:13px}
+.summary .flag{border-left:3px solid var(--madder);background:rgba(169,72,58,.08);padding:7px 0 7px 11px;margin-top:8px;font-size:13px}
+.summary .fine{border-left:3px solid #4a6b3f;background:rgba(74,107,63,.08);padding:7px 0 7px 11px;margin-top:8px;font-size:13px}
+.summary b{color:var(--indigo)}
+.legend{padding:10px 11px;background:var(--wool);font-size:12px;border-top:1px solid var(--line-strong)}
+.legend ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+.legend li{display:flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;font-size:10.5px}
+.legend li svg{width:18px;height:18px;flex:0 0 18px;border:1px solid var(--line)}
+footer.site{border-top:1px solid var(--line-strong);padding:26px 0 40px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;font-size:13.5px}
+footer.site h4{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--madder);margin:0 0 8px}
+footer.site p{margin:0 0 6px;color:#443c33}
+footer.site a{text-decoration:none;border-bottom:1px dotted var(--indigo)}
+@media (max-width:1280px){
+  .bench{grid-template-columns:190px minmax(0,1fr)}
+  .rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+}
+@media (max-width:900px){
+  .bench{grid-template-columns:1fr}
+  .rightcol{grid-template-columns:1fr}
+  .pagehead{grid-template-columns:1fr}
+  .tools{grid-template-columns:repeat(4,1fr)}
+  .tool.wide{grid-column:span 2}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  nav.site{margin-left:0;width:100%}
+  nav.site a{padding:7px 8px;font-size:10.5px}
+  .tools{grid-template-columns:repeat(3,1fr)}
+  .tool.wide{grid-column:span 3}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#chartSvg">Skip to the chart grid</a>
+<div class="wrap">
+<header class="site">
+  <div class="brandrow">
+    <a class="mark" href="index.html" aria-label="Ninefold, home">
+      <svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke-linecap="round">
+        <path d="M12 52 C12 22 24 8 30 8 C36 8 48 22 48 52" stroke="#35496b" stroke-width="3"/>
+        <path d="M18 52 C18 26 25 14 30 14 C35 14 42 26 42 52" stroke="#a9483a" stroke-width="2.4"/>
+        <path d="M24 52 C24 32 27 21 30 21 C33 21 36 32 36 52" stroke="#c9a227" stroke-width="2"/>
+        <path d="M8 46 q22 -9 44 0" stroke="#6b563f" stroke-width="1.6" stroke-dasharray="3 4"/></g></svg>
+      <span><span class="wordmark">Ninefold</span><span class="sub">hand-dyed yarn · stitch patterns</span></span>
+    </a>
+    <nav class="site" aria-label="Main">
+      <a href="index.html">Studio</a>
+      <a href="yarns.html">Yarns</a>
+      <a href="chart.html" aria-current="page">Chart editor</a>
+      <a href="patterns.html">Patterns</a>
+    </nav>
+  </div>
+  <div class="rule-stitch" aria-hidden="true"></div>
+</header>
+
+<div class="pagehead">
+  <div>
+    <h1>Draw a chart. Watch it knit itself.</h1>
+    <p>Pick a symbol, then click or drag across the squares. The swatch on the right is not a picture of a chart — it is the fabric your chart describes, with the cables crossing the right way, the yarn-overs actually open and the decreases leaning where they should. Underneath it, the written instructions, row by row, in the shorthand you would find in a pattern, with the stitch count checked on every line.</p>
+  </div>
+  <p class="pen">Charts are read from the bottom up. Odd rows are right-side rows and read right to left — which is the way your knitting faces you.</p>
+</div>
+
+<main class="bench">
+  <!-- ============ TOOLS ============ -->
+  <section class="pane" aria-labelledby="tools-h">
+    <h2 id="tools-h">Stitch palette</h2>
+    <div class="pad">
+      <div class="tools" id="tools" role="group" aria-label="Stitch symbols"></div>
+
+      <div class="sizectl">
+        <div><label for="gw">Sts wide</label><input type="number" id="gw" min="4" max="24" value="12"></div>
+        <div><label for="gh">Rows</label><input type="number" id="gh" min="4" max="24" value="12"></div>
+        <div><label for="rw">Repeat w</label><input type="number" id="rw" min="1" max="24" value="6"></div>
+        <div><label for="rh">Repeat h</label><input type="number" id="rh" min="1" max="24" value="8"></div>
+      </div>
+
+      <div class="acts">
+        <button type="button" id="btnUndo" disabled>Undo</button>
+        <button type="button" id="btnMirror">Mirror across</button>
+        <button type="button" id="btnRepeatUp">Tile repeat upward</button>
+        <button type="button" id="btnClear" class="mad">Clear the chart</button>
+      </div>
+
+      <div class="motifs">
+        <p style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--pencil);margin:0 0 6px">Three from the pattern book</p>
+        <button type="button" data-motif="fountain">Little Fountain Lace<small>12 × 12 · 6-st repeat</small></button>
+        <button type="button" data-motif="cable">Ninefold Cable Panel<small>12 × 12 · 2/2 crosses</small></button>
+        <button type="button" data-motif="trinity">Trinity Bobble Field<small>12 × 12 · bobbles on purl</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHART ============ -->
+  <section class="pane" aria-labelledby="chart-h">
+    <h2 id="chart-h">The chart</h2>
+    <div class="chartbar">
+      <label><input type="checkbox" id="showRepeat" checked> Show repeat box</label>
+      <label><input type="checkbox" id="tileSwatch"> Tile the repeat in the swatch</label>
+      <span id="chartMsg" style="margin-left:auto;color:var(--madder)"></span>
+    </div>
+    <div class="chartscroll">
+      <svg id="chartSvg" tabindex="0" role="application" aria-label="Knitting chart grid. Arrow keys move the cursor, Enter places the selected stitch, Backspace clears a square."></svg>
+    </div>
+    <div class="hintbar">
+      <span>Click or drag to place · right-click to clear a square · keys <kbd>1</kbd>–<kbd>0</kbd> pick a symbol · <kbd>Z</kbd> undo</span>
+      <span id="sizeMsg" style="font-family:'IBM Plex Mono',monospace;font-size:10.5px"></span>
+    </div>
+  </section>
+
+  <!-- ============ SWATCH + WORDS ============ -->
+  <div class="rightcol">
+    <section class="pane" aria-labelledby="sw-h">
+      <h3 id="sw-h">Live swatch — what this knits as</h3>
+      <div class="swatchbox">
+        <svg id="swatchSvg" role="img" aria-label="A rendering of the charted fabric"></svg>
+        <div class="swatch-cap"><span id="swCap">12 sts × 12 rows</span><span id="swYarn">Cormorant DK</span></div>
+        <div class="yarnpick" id="yarnPick" role="group" aria-label="Swatch colour"></div>
+      </div>
+      <div class="legend">
+        <ul id="legend"></ul>
+      </div>
+    </section>
+
+    <section class="pane" aria-labelledby="wr-h">
+      <h3 id="wr-h">Written instructions</h3>
+      <div class="rows" id="rowsOut"></div>
+      <div class="summary" id="summary" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+</div>
+
+<footer class="site wrap">
+  <div><h4>The studio</h4><p>Ninefold, the old turbine house<br>Weir Lane, Nethercombe</p></div>
+  <div><h4>Elsewhere</h4><p><a href="index.html">The studio</a></p><p><a href="yarns.html">Nine yarns</a></p><p><a href="patterns.html">Six patterns</a></p></div>
+  <div><h4>On charts</h4><p>Every symbol here shows the stitch <em>as it appears on the right side</em>. On a wrong-side row a blank square is purled — which is why the written instructions below change wording on the even rows.</p></div>
+  <div><h4>Small print</h4><p style="font-family:'Caveat',cursive;font-size:19px;color:var(--walnut)">Nothing you draw is saved. Copy it on to paper — we do.</p></div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ======================= STITCH DEFINITIONS ======================= */
+var STITCH={
+  k:{name:"Knit",rs:"k",ws:"p",eat:1,make:1,run:true},
+  p:{name:"Purl",rs:"p",ws:"k",eat:1,make:1,run:true},
+  o:{name:"Yarn over",rs:"yo",ws:"yo",eat:0,make:1},
+  t:{name:"K2tog",rs:"k2tog",ws:"p2tog",eat:2,make:1},
+  s:{name:"Ssk",rs:"ssk",ws:"ssp",eat:2,make:1},
+  v:{name:"Slip",rs:"sl1 wyib",ws:"sl1 wyif",eat:1,make:1},
+  b:{name:"Bobble",rs:"MB",ws:"MB",eat:1,make:1},
+  x:{name:"No stitch",rs:"",ws:"",eat:0,make:0},
+  R:{name:"C4B",rs:"C4B",ws:"C4B",eat:4,make:4,cable:true},
+  L:{name:"C4F",rs:"C4F",ws:"C4F",eat:4,make:4,cable:true}
+};
+var TOOLS=[
+  {c:"k",lab:"Knit"},{c:"p",lab:"Purl"},
+  {c:"o",lab:"Yarn over"},{c:"t",lab:"K2tog"},
+  {c:"s",lab:"Ssk"},{c:"v",lab:"Slip"},
+  {c:"b",lab:"Bobble"},{c:"x",lab:"No stitch"},
+  {c:"R",lab:"C4B — 2/2 right cross",wide:true},
+  {c:"L",lab:"C4F — 2/2 left cross",wide:true},
+  {c:"E",lab:"Eraser",wide:true}
+];
+function isCable(v){ return !!v && (v.charAt(0)==="R"||v.charAt(0)==="L"); }
+function cabType(v){ return v.charAt(0); }
+function cabPart(v){ return +v.charAt(1); }
+
+/* ======================= SYMBOL GLYPHS ======================= */
+function glyph(code,cs,x,y){
+  var m=cs*0.5, g="";
+  var st='stroke="#241f1a" fill="none" stroke-width="'+Math.max(1.4,cs*0.075)+'" stroke-linecap="round"';
+  if(code==="k") return "";
+  if(code==="p") return '<path d="M'+(x+cs*0.24)+' '+(y+m)+' H'+(x+cs*0.76)+'" '+st+' stroke-width="'+Math.max(2,cs*0.12)+'"/>';
+  if(code==="o") return '<circle cx="'+(x+m)+'" cy="'+(y+m)+'" r="'+(cs*0.26)+'" '+st+'/>';
+  if(code==="t") return '<path d="M'+(x+cs*0.20)+' '+(y+cs*0.80)+' L'+(x+cs*0.80)+' '+(y+cs*0.20)+'" '+st+'/>';
+  if(code==="s") return '<path d="M'+(x+cs*0.80)+' '+(y+cs*0.80)+' L'+(x+cs*0.20)+' '+(y+cs*0.20)+'" '+st+'/>';
+  if(code==="v") return '<path d="M'+(x+cs*0.22)+' '+(y+cs*0.26)+' L'+(x+m)+' '+(y+cs*0.74)+' L'+(x+cs*0.78)+' '+(y+cs*0.26)+'" '+st+'/>';
+  if(code==="b") return '<circle class="fillg" cx="'+(x+m)+'" cy="'+(y+m)+'" r="'+(cs*0.24)+'" fill="#241f1a" stroke="none"/>'+
+                        '<circle cx="'+(x+m)+'" cy="'+(y+m)+'" r="'+(cs*0.24)+'" '+st+'/>';
+  if(code==="x") return '<path d="M'+x+' '+y+' h'+cs+' v'+cs+' h-'+cs+' z" fill="rgba(36,31,26,.13)" stroke="none"/>'+
+                        '<path d="M'+x+' '+(y+cs)+' L'+(x+cs)+' '+y+'" '+st+' stroke-width="1.2" opacity=".55"/>';
+  return "";
+}
+function cableGlyph(type,cs,x,y){
+  var w=cs*4,sw=Math.max(2.2,cs*0.13);
+  var a='M'+x+' '+(y+cs*0.84)+' C'+(x+w*0.34)+' '+(y+cs*0.84)+' '+(x+w*0.66)+' '+(y+cs*0.16)+' '+(x+w)+' '+(y+cs*0.16);
+  var b='M'+(x+w)+' '+(y+cs*0.84)+' C'+(x+w*0.66)+' '+(y+cs*0.84)+' '+(x+w*0.34)+' '+(y+cs*0.16)+' '+x+' '+(y+cs*0.16);
+  var under=(type==="R")?b:a, over=(type==="R")?a:b;
+  return '<path d="'+under+'" fill="none" stroke="#241f1a" stroke-width="'+sw+'" stroke-linecap="round"/>'+
+         '<path d="'+over+'" fill="none" stroke="#f3efe6" stroke-width="'+(sw*2.4)+'" stroke-linecap="round"/>'+
+         '<path d="'+over+'" fill="none" stroke="#241f1a" stroke-width="'+sw+'" stroke-linecap="round"/>';
+}
+
+/* ======================= STATE ======================= */
+var W=12,H=12,RW=6,RH=8,tool="o",grid=[],undoStack=[],yarn="#35496b";
+var cur={r:0,c:0},showCur=false;
+function blank(w,h){
+  var g=[];
+  for(var r=0;r<h;r++){ var row=[]; for(var c=0;c<w;c++) row.push("k"); g.push(row); }
+  return g;
+}
+grid=blank(W,H);
+function snap(){ undoStack.push(JSON.stringify({g:grid,W:W,H:H})); if(undoStack.length>60) undoStack.shift();
+  document.getElementById("btnUndo").disabled=false; }
+function undo(){
+  if(!undoStack.length) return;
+  var s=JSON.parse(undoStack.pop());
+  grid=s.g; W=s.W; H=s.H;
+  document.getElementById("gw").value=W; document.getElementById("gh").value=H;
+  if(!undoStack.length) document.getElementById("btnUndo").disabled=true;
+  drawAll();
+}
+
+/* ======================= PALETTE UI ======================= */
+var toolsEl=document.getElementById("tools");
+toolsEl.innerHTML=TOOLS.map(function(t,i){
+  var cs=26,art;
+  if(t.c==="R"||t.c==="L"){
+    art='<svg viewBox="0 0 104 26" aria-hidden="true"><rect width="104" height="26" fill="#f3efe6"/>'+
+        cableGlyph(t.c,26,0,0)+'</svg>';
+  } else if(t.c==="E"){
+    art='<svg viewBox="0 0 104 26" aria-hidden="true"><rect width="104" height="26" fill="#f3efe6"/>'+
+        '<path d="M14 19 L30 5 l12 12 -14 12 h-12 z" fill="none" stroke="#241f1a" stroke-width="1.8"/>'+
+        '<path d="M46 25 h44" stroke="#241f1a" stroke-width="1.8"/></svg>';
+  } else {
+    art='<svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" fill="#f3efe6" stroke="rgba(107,86,63,.4)"/>'+glyph(t.c,26,0,0)+'</svg>';
+  }
+  return '<button class="tool'+(t.wide?" wide":"")+'" type="button" data-c="'+t.c+'" aria-pressed="'+(t.c===tool)+'"'+
+    ' aria-label="'+t.lab+(i<10?" — key "+((i+1)%10):"")+'">'+art+'<span>'+t.lab+'</span></button>';
+}).join("");
+toolsEl.addEventListener("click",function(e){
+  var b=e.target.closest(".tool"); if(!b) return;
+  setTool(b.getAttribute("data-c"));
+});
+function setTool(c){
+  tool=c;
+  Array.prototype.forEach.call(toolsEl.querySelectorAll(".tool"),function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-c")===c?"true":"false");
+  });
+}
+
+/* ======================= CHART DRAWING ======================= */
+var svg=document.getElementById("chartSvg"), CS=28;
+function cellSize(){
+  var avail=(svg.parentNode.clientWidth||620)-56;
+  return Math.max(15,Math.min(32,Math.floor(avail/W)));
+}
+function drawChart(){
+  CS=cellSize();
+  var pad=26, gw=W*CS, gh=H*CS;
+  var out='<rect x="'+pad+'" y="0" width="'+gw+'" height="'+gh+'" fill="#f7f4ec"/>';
+  /* cells */
+  for(var r=0;r<H;r++){
+    var yy=(H-1-r)*CS;
+    for(var c=0;c<W;c++){
+      var v=grid[r][c], xx=pad+c*CS;
+      if(isCable(v)){
+        if(cabPart(v)===0) out+=cableGlyph(cabType(v),CS,xx,yy);
+      } else out+=glyph(v,CS,xx,yy);
+    }
+  }
+  /* grid lines */
+  var gl='';
+  for(var c2=0;c2<=W;c2++){
+    var bold=((W-c2)%RW===0);
+    gl+='<path d="M'+(pad+c2*CS)+' 0 V'+gh+'" stroke="rgba(53,73,107,'+(bold?".55":".28")+')" stroke-width="'+(bold?1.4:1)+'"/>';
+  }
+  for(var r2=0;r2<=H;r2++){
+    var boldr=(r2%RH===0);
+    gl+='<path d="M'+pad+' '+(r2*CS)+' H'+(pad+gw)+'" stroke="rgba(53,73,107,'+(boldr?".55":".28")+')" stroke-width="'+(boldr?1.4:1)+'"/>';
+  }
+  out+=gl;
+  /* repeat box */
+  if(document.getElementById("showRepeat").checked){
+    var rwv=Math.min(RW,W), rhv=Math.min(RH,H);
+    var bx=pad+(W-rwv)*CS, by=(H-rhv)*CS;
+    out+='<rect x="'+bx+'" y="'+by+'" width="'+(rwv*CS)+'" height="'+(rhv*CS)+'" fill="none" stroke="#a9483a" stroke-width="2.4"/>'+
+         '<text x="'+(bx+4)+'" y="'+(by-5)+'" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a9483a" letter-spacing="1">REPEAT '+rwv+'×'+rhv+'</text>';
+  }
+  /* keyboard cursor */
+  if(showCur){
+    cur.r=Math.max(0,Math.min(H-1,cur.r)); cur.c=Math.max(0,Math.min(W-1,cur.c));
+    out+='<rect x="'+(pad+cur.c*CS)+'" y="'+((H-1-cur.r)*CS)+'" width="'+CS+'" height="'+CS+
+         '" fill="rgba(201,162,39,.28)" stroke="#a9483a" stroke-width="2"/>';
+  }
+  /* row numbers: RS (odd) on the right, WS (even) on the left */
+  for(var r3=0;r3<H;r3++){
+    var num=r3+1, yy3=(H-1-r3)*CS+CS*0.66, rs=(num%2===1);
+    out+='<text x="'+(rs?(pad+gw+6):(pad-6))+'" y="'+yy3+'" font-family="IBM Plex Mono, monospace" font-size="'+Math.max(9,CS*0.38)+
+      '" fill="'+(rs?"#35496b":"#7d7263")+'" text-anchor="'+(rs?"start":"end")+'">'+num+'</text>';
+  }
+  var totalW=pad+gw+30, totalH=gh+20;
+  svg.setAttribute("viewBox","0 -14 "+totalW+" "+totalH);
+  svg.setAttribute("width",totalW);
+  svg.setAttribute("height",totalH);
+  svg.innerHTML=out;
+  document.getElementById("sizeMsg").textContent=W+" sts × "+H+" rows · repeat "+Math.min(RW,W)+"×"+Math.min(RH,H);
+}
+function cellFromEvent(e){
+  var r=svg.getBoundingClientRect();
+  var scale=(svg.viewBox.baseVal.width||1)/r.width;
+  var vx=(e.clientX-r.left)*scale, vy=(e.clientY-r.top)*scale-14;
+  var pad=26;
+  var c=Math.floor((vx-pad)/CS), rr=H-1-Math.floor(vy/CS);
+  if(c<0||c>=W||rr<0||rr>=H) return null;
+  return {r:rr,c:c};
+}
+
+/* ======================= PLACEMENT ======================= */
+function clearCableAt(r,c){
+  var v=grid[r][c];
+  if(!isCable(v)) return;
+  var start=c-cabPart(v);
+  for(var i=0;i<4;i++) if(start+i<W) grid[r][start+i]="k";
+}
+function place(r,c,code){
+  if(code==="E") code="k";
+  if(code==="R"||code==="L"){
+    if(c+3>=W) { flash("A 2/2 cable needs four squares — it will not fit there."); return false; }
+    for(var i=0;i<4;i++) clearCableAt(r,c+i);
+    for(i=0;i<4;i++) grid[r][c+i]=code+i;
+    return true;
+  }
+  clearCableAt(r,c);
+  if(grid[r][c]===code) return false;
+  grid[r][c]=code;
+  return true;
+}
+var painting=false,lastCell=null,dirty=false;
+svg.addEventListener("pointerdown",function(e){
+  if(e.button===2) return;
+  var cell=cellFromEvent(e); if(!cell) return;
+  snap(); dirty=false;
+  painting=true; lastCell=cell.r+","+cell.c;
+  if(place(cell.r,cell.c,tool)) dirty=true;
+  drawAll();
+  svg.setPointerCapture&&svg.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+svg.addEventListener("pointermove",function(e){
+  if(!painting) return;
+  var cell=cellFromEvent(e); if(!cell) return;
+  var key=cell.r+","+cell.c;
+  if(key===lastCell) return;
+  lastCell=key;
+  if(place(cell.r,cell.c,tool)) { dirty=true; drawAll(); }
+});
+window.addEventListener("pointerup",function(){
+  if(painting&&!dirty){ undoStack.pop(); if(!undoStack.length) document.getElementById("btnUndo").disabled=true; }
+  painting=false; lastCell=null;
+});
+svg.addEventListener("contextmenu",function(e){
+  e.preventDefault();
+  var cell=cellFromEvent(e); if(!cell) return;
+  snap();
+  clearCableAt(cell.r,cell.c);
+  grid[cell.r][cell.c]="k";
+  drawAll();
+});
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="INPUT") return;
+  var map={"1":"k","2":"p","3":"o","4":"t","5":"s","6":"v","7":"b","8":"x","9":"R","0":"L"};
+  if(map[e.key]){ setTool(map[e.key]); flash(STITCH[map[e.key]].name+" selected"); }
+  else if(e.key==="z"||e.key==="Z"){ undo(); }
+  else if(e.key==="e"||e.key==="E"){ setTool("E"); }
+});
+svg.addEventListener("focus",function(){ showCur=true; drawChart(); });
+svg.addEventListener("blur",function(){ showCur=false; drawChart(); });
+svg.addEventListener("keydown",function(e){
+  var k=e.key,moved=true;
+  if(k==="ArrowLeft") cur.c--;
+  else if(k==="ArrowRight") cur.c++;
+  else if(k==="ArrowUp") cur.r++;
+  else if(k==="ArrowDown") cur.r--;
+  else if(k==="Enter"||k===" "){ snap(); place(cur.r,cur.c,tool); drawAll();
+    flash(STITCH[tool==="E"?"k":tool].name+" placed at row "+(cur.r+1)+", stitch "+(W-cur.c)); }
+  else if(k==="Backspace"||k==="Delete"){ snap(); clearCableAt(cur.r,cur.c); grid[cur.r][cur.c]="k"; drawAll(); }
+  else moved=false;
+  if(moved){ e.preventDefault(); showCur=true; drawChart(); }
+});
+function flash(t){
+  var m=document.getElementById("chartMsg");
+  m.textContent=t; clearTimeout(m._t); m._t=setTimeout(function(){m.textContent="";},2400);
+}
+
+/* ======================= LIVE SWATCH ======================= */
+function shade(hex,amt){
+  var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.max(0,Math.min(255,r+amt));g=Math.max(0,Math.min(255,g+amt));b=Math.max(0,Math.min(255,b+amt));
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function swatchGrid(){
+  if(!document.getElementById("tileSwatch").checked) return {g:grid,w:W,h:H};
+  var rw=Math.min(RW,W), rh=Math.min(RH,H);
+  var tilesX=Math.max(1,Math.min(4,Math.ceil(14/rw))), tilesY=Math.max(1,Math.min(4,Math.ceil(14/rh)));
+  var w=rw*tilesX, h=rh*tilesY, g=[];
+  for(var r=0;r<h;r++){
+    var row=[];
+    for(var c=0;c<w;c++){
+      var sr=H-rh+(r%rh), sc=W-rw+(c%rw);
+      row.push(grid[sr][sc]);
+    }
+    g.push(row);
+  }
+  /* cable groups can be split by tiling — repair by clearing orphan parts */
+  for(r=0;r<h;r++) for(c=0;c<w;c++){
+    var v=g[r][c];
+    if(isCable(v)){
+      var st=c-cabPart(v);
+      var ok=st>=0&&st+3<w;
+      if(ok) for(var i=0;i<4;i++){ if(!isCable(g[r][st+i])||cabPart(g[r][st+i])!==i||cabType(g[r][st+i])!==cabType(v)) ok=false; }
+      if(!ok) g[r][c]="k";
+    }
+  }
+  return {g:g,w:w,h:h};
+}
+function drawSwatch(){
+  var S=swatchGrid(), g=S.g, w=S.w, h=S.h;
+  var cw=Math.max(9,Math.min(26,Math.floor(300/w))), ch=Math.round(cw*0.86), pad=6;
+  var Wp=w*cw+pad*2, Hp=h*ch+pad*2;
+  var col=yarn, dark=shade(col,-46), light=shade(col,36), mid=shade(col,-14), deep=shade(col,-70);
+  var lw=Math.max(2.2,cw*0.36);
+  var out='<rect width="'+Wp+'" height="'+Hp+'" fill="'+deep+'"/>';
+  /* shadow ground so holes read as holes */
+  for(var r=h-1;r>=0;r--){
+    for(var c=0;c<w;c++){
+      var v=g[r][c];
+      var x=pad+c*cw, y=pad+(h-1-r)*ch, cx=x+cw/2, top=y, bot=y+ch;
+      if(v==="x") continue;
+      if(isCable(v)){
+        if(cabPart(v)!==0) continue;
+        var ww=cw*4;
+        var A='M'+(x+cw*0.5)+' '+bot+' C'+(x+ww*0.32)+' '+bot+' '+(x+ww*0.62)+' '+top+' '+(x+ww-cw*0.5)+' '+top;
+        var B='M'+(x+ww-cw*0.5)+' '+bot+' C'+(x+ww*0.68)+' '+bot+' '+(x+ww*0.38)+' '+top+' '+(x+cw*0.5)+' '+top;
+        var under=(cabType(v)==="R")?B:A, over=(cabType(v)==="R")?A:B;
+        out+='<path d="'+under+'" fill="none" stroke="'+dark+'" stroke-width="'+(lw*2.1)+'" stroke-linecap="round"/>';
+        out+='<path d="'+over+'" fill="none" stroke="'+deep+'" stroke-width="'+(lw*3.0)+'" stroke-linecap="round"/>';
+        out+='<path d="'+over+'" fill="none" stroke="'+col+'" stroke-width="'+(lw*2.1)+'" stroke-linecap="round"/>';
+        out+='<path d="'+over+'" fill="none" stroke="'+light+'" stroke-width="'+(lw*0.5)+'" stroke-linecap="round" opacity=".45"/>';
+        continue;
+      }
+      if(v==="k"||v==="v"||v==="b"){
+        out+='<path d="M'+x+' '+bot+' Q'+cx+' '+(top+ch*0.10)+' '+(x+cw)+' '+bot+'" fill="none" stroke="'+col+'" stroke-width="'+lw+'" stroke-linecap="round"/>';
+        out+='<path d="M'+(x+cw*0.13)+' '+(bot-ch*0.08)+' Q'+cx+' '+(top+ch*0.3)+' '+(x+cw*0.87)+' '+(bot-ch*0.08)+'" fill="none" stroke="'+light+'" stroke-width="'+(lw*0.3)+'" opacity=".5" stroke-linecap="round"/>';
+        if(v==="v") out+='<path d="M'+cx+' '+bot+' V'+(top+ch*0.2)+'" stroke="'+shade(col,-30)+'" stroke-width="'+(lw*0.5)+'" opacity=".8"/>';
+        if(v==="b"){
+          out+='<circle cx="'+cx+'" cy="'+(y+ch*0.46)+'" r="'+(Math.min(cw,ch)*0.42)+'" fill="'+col+'" stroke="'+dark+'" stroke-width="1"/>';
+          out+='<circle cx="'+(cx-cw*0.12)+'" cy="'+(y+ch*0.36)+'" r="'+(Math.min(cw,ch)*0.15)+'" fill="'+light+'" opacity=".6"/>';
+        }
+      } else if(v==="p"){
+        out+='<path d="M'+x+' '+(y+ch*0.66)+' Q'+cx+' '+(y-ch*0.14)+' '+(x+cw)+' '+(y+ch*0.66)+'" fill="none" stroke="'+dark+'" stroke-width="'+(lw*1.2)+'" stroke-linecap="round"/>';
+        out+='<ellipse cx="'+cx+'" cy="'+(y+ch*0.54)+'" rx="'+(cw*0.30)+'" ry="'+(ch*0.25)+'" fill="'+mid+'"/>';
+      } else if(v==="o"){
+        out+='<circle cx="'+cx+'" cy="'+(y+ch*0.5)+'" r="'+(Math.min(cw,ch)*0.33)+'" fill="'+deep+'"/>';
+        out+='<circle cx="'+cx+'" cy="'+(y+ch*0.5)+'" r="'+(Math.min(cw,ch)*0.33)+'" fill="none" stroke="'+col+'" stroke-width="'+(lw*0.85)+'"/>';
+      } else if(v==="t"){
+        out+='<path d="M'+(x-cw*0.1)+' '+bot+' L'+(x+cw*0.95)+' '+(top+ch*0.12)+'" fill="none" stroke="'+col+'" stroke-width="'+lw+'" stroke-linecap="round"/>';
+        out+='<path d="M'+(x+cw*0.38)+' '+bot+' L'+(x+cw*1.02)+' '+(top+ch*0.46)+'" fill="none" stroke="'+mid+'" stroke-width="'+(lw*0.82)+'" stroke-linecap="round"/>';
+      } else if(v==="s"){
+        out+='<path d="M'+(x+cw*1.1)+' '+bot+' L'+(x+cw*0.05)+' '+(top+ch*0.12)+'" fill="none" stroke="'+col+'" stroke-width="'+lw+'" stroke-linecap="round"/>';
+        out+='<path d="M'+(x+cw*0.62)+' '+bot+' L'+(x-cw*0.02)+' '+(top+ch*0.46)+'" fill="none" stroke="'+mid+'" stroke-width="'+(lw*0.82)+'" stroke-linecap="round"/>';
+      }
+    }
+  }
+  var sv=document.getElementById("swatchSvg");
+  sv.setAttribute("viewBox","0 0 "+Wp+" "+Hp);
+  sv.innerHTML=out;
+  document.getElementById("swCap").textContent=w+" sts × "+h+" rows"+(document.getElementById("tileSwatch").checked?" (tiled)":"");
+}
+
+/* ======================= WRITTEN INSTRUCTIONS ======================= */
+function rowWords(r){
+  var rs=((r+1)%2===1);
+  var order=[];
+  if(rs){ for(var c=W-1;c>=0;c--) order.push(c); }
+  else { for(c=0;c<W;c++) order.push(c); }
+  var parts=[], i=0, eat=0, make=0;
+  while(i<order.length){
+    var c2=order[i], v=grid[r][c2];
+    if(isCable(v)){
+      var st=c2-cabPart(v);
+      /* count the whole group once, then skip its four cells */
+      parts.push({t:STITCH[cabType(v)][rs?"rs":"ws"],n:1,raw:cabType(v)});
+      eat+=4; make+=4;
+      var skip=0,j=i;
+      while(j<order.length&&skip<4){
+        var cc=order[j];
+        if(isCable(grid[r][cc])&&(cc-cabPart(grid[r][cc]))===st){ skip++; j++; }
+        else break;
+      }
+      i=j;
+      continue;
+    }
+    var S=STITCH[v];
+    if(v==="x"){ i++; continue; }
+    eat+=S.eat; make+=S.make;
+    var word=rs?S.rs:S.ws;
+    var last=parts[parts.length-1];
+    if(S.run&&last&&last.raw===v){ last.n++; }
+    else parts.push({t:word,n:1,raw:v});
+    i++;
+  }
+  var txt=parts.map(function(p){
+    if(p.n>1&&STITCH[p.raw]&&STITCH[p.raw].run) return p.t+p.n;
+    if(p.n>1) return p.t+" ×"+p.n;
+    return p.t;
+  }).join(", ");
+  return {txt:txt||"(no stitches)",eat:eat,make:make,rs:rs};
+}
+function drawWords(){
+  var out="",bad=0,base=null,shifting=0;
+  for(var r=H-1;r>=0;r--){
+    var w=rowWords(r), net=w.make-w.eat;
+    if(net!==0){ bad++; }
+    out+='<div class="rowline'+(net!==0?" bad":"")+(w.rs?" rs":"")+'">'+
+      '<span class="no">Row '+(r+1)+'<br>'+(w.rs?"RS":"WS")+'</span>'+
+      '<span class="txt">'+w.txt+'</span>'+
+      '<span class="ct">'+w.make+' sts'+(net!==0?'<br>'+(net>0?"+":"")+net:"")+'</span></div>';
+  }
+  document.getElementById("rowsOut").innerHTML=out;
+  /* summary */
+  var counts={},total=0,cables=0,yos=0,decs=0;
+  for(r=0;r<H;r++) for(var c=0;c<W;c++){
+    var v=grid[r][c];
+    if(isCable(v)){ if(cabPart(v)===0) cables++; counts.cable=(counts.cable||0)+1; continue; }
+    counts[v]=(counts[v]||0)+1;
+    if(v==="o") yos++;
+    if(v==="t"||v==="s") decs++;
+    total++;
+  }
+  var s='<b>'+W+' stitches by '+H+' rows.</b> '+
+    (cables?cables+' cable cross'+(cables===1?"":"es")+', ':'')+
+    yos+' yarn-over'+(yos===1?"":"s")+', '+decs+' decrease'+(decs===1?"":"s")+'. '+
+    'Repeat '+Math.min(RW,W)+' sts by '+Math.min(RH,H)+' rows.';
+  if(bad){
+    s+='<div class="flag"><b style="color:var(--madder)">'+bad+' row'+(bad===1?" does":"s do")+' not balance.</b> '+
+      'A row marked in red takes in a different number of stitches than it gives back, so the count changes as you go. '+
+      'That is fine in a shaped piece and wrong in a repeating panel — pair every yarn-over with a decrease, or add a no-stitch square to keep the grid honest.</div>';
+  } else {
+    s+='<div class="fine"><b style="color:#4a6b3f">Every row balances.</b> The stitch count stays at '+W+
+      ' from cast-on to cast-off, so this panel can be repeated as many times as your patience allows.</div>';
+  }
+  document.getElementById("summary").innerHTML=s;
+}
+
+/* ======================= LEGEND ======================= */
+function drawLegend(){
+  var used={};
+  for(var r=0;r<H;r++) for(var c=0;c<W;c++){
+    var v=grid[r][c];
+    used[isCable(v)?cabType(v):v]=1;
+  }
+  var order=["k","p","o","t","s","v","b","x","R","L"];
+  document.getElementById("legend").innerHTML=order.filter(function(k){return used[k];}).map(function(k){
+    var art=(k==="R"||k==="L")
+      ? '<svg viewBox="0 0 72 18" aria-hidden="true"><rect width="72" height="18" fill="#f7f4ec"/>'+cableGlyph(k,18,0,0)+'</svg>'
+      : '<svg viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" fill="#f7f4ec"/>'+glyph(k,18,0,0)+'</svg>';
+    return '<li'+((k==="R"||k==="L")?' style="grid-column:1/-1"':'')+'>'+art+STITCH[k].name+' — '+(STITCH[k].rs||"skip")+'</li>';
+  }).join("");
+}
+
+/* ======================= MOTIFS ======================= */
+function parse(rows){
+  /* rows are given TOP row first; '>'x4 = C4B, '<'x4 = C4F */
+  var g=[];
+  for(var i=rows.length-1;i>=0;i--){
+    var str=rows[i], row=[], c=0;
+    while(c<str.length){
+      var ch=str.charAt(c);
+      if(ch===">"||ch==="<"){
+        var t=(ch===">")?"R":"L";
+        for(var k=0;k<4;k++) row.push(t+k);
+        c+=4;
+      } else {
+        row.push({".":"k","-":"p","o":"o","/":"t","\\":"s","v":"v","b":"b","x":"x"}[ch]||"k");
+        c++;
+      }
+    }
+    g.push(row);
+  }
+  return g;
+}
+var MOTIFS={
+ fountain:{w:12,h:12,rw:6,rh:8,rows:[
+  "............",
+  "o/..\\oo/..\\o",
+  "............",
+  "o/..\\oo/..\\o",
+  "............",
+  "/o..o\\/o..o\\",
+  "............",
+  "/o..o\\/o..o\\",
+  "............",
+  "o/..\\oo/..\\o",
+  "............",
+  "o/..\\oo/..\\o"
+ ]},
+ cable:{w:12,h:12,rw:12,rh:6,rows:[
+  "--....--....",
+  "--....--....",
+  "--....--....",
+  "--....--....",
+  "--....--....",
+  "--<<<<--<<<<",
+  "--....--....",
+  "--....--....",
+  "--....--....",
+  "--....--....",
+  "--....--....",
+  "-->>>>-->>>>"
+ ]},
+ trinity:{w:12,h:12,rw:6,rh:6,rows:[
+  "------------",
+  "--b-----b---",
+  "------------",
+  "------------",
+  "-----b-----b",
+  "------------",
+  "------------",
+  "--b-----b---",
+  "------------",
+  "------------",
+  "-----b-----b",
+  "------------"
+ ]}
+};
+document.querySelector(".motifs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-motif]"); if(!b) return;
+  var M=MOTIFS[b.getAttribute("data-motif")];
+  snap();
+  W=M.w; H=M.h; RW=M.rw; RH=M.rh;
+  grid=parse(M.rows);
+  /* normalise ragged rows */
+  for(var r=0;r<grid.length;r++){
+    while(grid[r].length<W) grid[r].push("k");
+    grid[r].length=W;
+  }
+  while(grid.length<H) grid.push(blank(W,1)[0]);
+  grid.length=H;
+  document.getElementById("gw").value=W; document.getElementById("gh").value=H;
+  document.getElementById("rw").value=RW; document.getElementById("rh").value=RH;
+  drawAll();
+  flash(b.childNodes[0].textContent.trim()+" loaded.");
+});
+
+/* ======================= TOOLS: size, mirror, tile, clear ======================= */
+function resize(nw,nh){
+  var g=blank(nw,nh);
+  for(var r=0;r<Math.min(nh,H);r++) for(var c=0;c<Math.min(nw,W);c++) g[r][c]=grid[r][c];
+  /* clear cables clipped by the new width */
+  for(r=0;r<nh;r++) for(c=0;c<nw;c++){
+    var v=g[r][c];
+    if(isCable(v)){
+      var st=c-cabPart(v), ok=st>=0&&st+3<nw;
+      if(ok) for(var i=0;i<4;i++){ var q=g[r][st+i]; if(!isCable(q)||cabPart(q)!==i) ok=false; }
+      if(!ok) g[r][c]="k";
+    }
+  }
+  grid=g; W=nw; H=nh;
+}
+["gw","gh"].forEach(function(id){
+  document.getElementById(id).addEventListener("change",function(){
+    var nw=Math.max(4,Math.min(24,+document.getElementById("gw").value||12));
+    var nh=Math.max(4,Math.min(24,+document.getElementById("gh").value||12));
+    document.getElementById("gw").value=nw; document.getElementById("gh").value=nh;
+    if(nw===W&&nh===H) return;
+    snap(); resize(nw,nh); drawAll();
+  });
+});
+["rw","rh"].forEach(function(id){
+  document.getElementById(id).addEventListener("change",function(){
+    RW=Math.max(1,Math.min(24,+document.getElementById("rw").value||6));
+    RH=Math.max(1,Math.min(24,+document.getElementById("rh").value||8));
+    document.getElementById("rw").value=RW; document.getElementById("rh").value=RH;
+    drawAll();
+  });
+});
+document.getElementById("showRepeat").addEventListener("change",drawChart);
+document.getElementById("tileSwatch").addEventListener("change",drawSwatch);
+document.getElementById("btnUndo").addEventListener("click",undo);
+document.getElementById("btnClear").addEventListener("click",function(){
+  snap(); grid=blank(W,H); drawAll(); flash("Chart cleared.");
+});
+document.getElementById("btnMirror").addEventListener("click",function(){
+  snap();
+  var swapT={t:"s",s:"t"};
+  for(var r=0;r<H;r++){
+    var row=grid[r].slice().reverse();
+    /* rebuild cable groups: a reversed group runs part 3,2,1,0 */
+    for(var c=0;c<W;c++){
+      var v=row[c];
+      if(isCable(v)){
+        var type=(cabType(v)==="R")?"L":"R";
+        for(var i=0;i<4&&c+i<W;i++) row[c+i]=type+i;
+        c+=3;
+      } else if(swapT[v]) row[c]=swapT[v];
+    }
+    grid[r]=row;
+  }
+  drawAll(); flash("Mirrored across the centre — decreases and cables swapped hands.");
+});
+document.getElementById("btnRepeatUp").addEventListener("click",function(){
+  snap();
+  var rh=Math.min(RH,H);
+  for(var r=rh;r<H;r++) grid[r]=grid[r%rh].slice();
+  drawAll(); flash("The bottom "+rh+" rows now tile all the way up.");
+});
+
+/* ======================= YARN COLOUR ======================= */
+var YARNS=[["#35496b","Cormorant DK"],["#a9483a","Wick Fingering"],["#c9a227","Gansey 5-ply"],
+           ["#6b563f","Quarry Aran"],["#8a9a6b","Fen Lace"],["#cfc6b4","Byre Undyed"]];
+document.getElementById("yarnPick").innerHTML=YARNS.map(function(y,i){
+  return '<button type="button" style="background:'+y[0]+'" data-c="'+y[0]+'" data-n="'+y[1]+'" aria-pressed="'+(i===0)+'" aria-label="Render the swatch in '+y[1]+'"></button>';
+}).join("");
+document.getElementById("yarnPick").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  yarn=b.getAttribute("data-c");
+  document.getElementById("swYarn").textContent=b.getAttribute("data-n");
+  Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){ x.setAttribute("aria-pressed",x===b?"true":"false"); });
+  drawSwatch();
+});
+
+/* ======================= BOOT ======================= */
+function drawAll(){ drawChart(); drawSwatch(); drawWords(); drawLegend(); }
+var rto=null;
+window.addEventListener("resize",function(){ clearTimeout(rto); rto=setTimeout(drawAll,150); });
+/* ---------- hash loader (used by patterns.html) ----------
+   #motif=cable                        -> one of the three built-in motifs
+   #m=<rows, top first, joined by |>&rw=6&rh=8&name=...
+   rows use the same alphabet as MOTIFS: . - o / \ v b x and >>>> / <<<< for cables */
+function loadMotif(M){
+  W=M.w;H=M.h;RW=M.rw;RH=M.rh;
+  grid=parse(M.rows);
+  for(var r=0;r<grid.length;r++){ while(grid[r].length<W) grid[r].push("k"); grid[r].length=W; }
+  while(grid.length<H) grid.push(blank(W,1)[0]);
+  grid.length=H;
+  /* a cable group cut short by the width is cleared, as resize() does */
+  resize(W,H);
+  document.getElementById("gw").value=W;document.getElementById("gh").value=H;
+  document.getElementById("rw").value=RW;document.getElementById("rh").value=RH;
+  drawAll();
+}
+function motifFromHash(){
+  var h=(location.hash||"").replace(/^#/,""); if(!h) return null;
+  var q={};
+  h.split("&").forEach(function(kv){
+    var i=kv.indexOf("="); if(i<1) return;
+    var v=kv.slice(i+1).replace(/\+/g," ");
+    try{ v=decodeURIComponent(v); }catch(e){}
+    q[kv.slice(0,i)]=v;
+  });
+  if(q.motif&&MOTIFS.hasOwnProperty(q.motif)){
+    var names={fountain:"Little Fountain Lace",cable:"Ninefold Cable Panel",trinity:"Trinity Bobble Field"};
+    return {M:MOTIFS[q.motif],name:names[q.motif]};
+  }
+  if(!q.m) return null;
+  var rows=q.m.split("|");
+  if(rows.length<4||rows.length>24) return null;
+  var w=0;
+  for(var r=0;r<rows.length;r++){
+    if(!/^[.\-o\/\\vbx<>]+$/.test(rows[r])) return null;
+    var n=0;
+    for(var c=0;c<rows[r].length;){ var ch=rows[r].charAt(c); if(ch===">"||ch==="<"){ n+=4; c+=4; } else { n++; c++; } }
+    w=Math.max(w,n);
+  }
+  if(w<4||w>24) return null;
+  function clampInt(v,d){ v=parseInt(v,10); return isFinite(v)?Math.max(1,Math.min(24,v)):d; }
+  return {M:{w:w,h:rows.length,rw:Math.min(w,clampInt(q.rw,w)),rh:Math.min(rows.length,clampInt(q.rh,rows.length)),rows:rows},
+          name:(q.name||"Motif from the pattern book").slice(0,60)};
+}
+function applyHash(first){
+  var hm=motifFromHash();
+  if(!hm){ if(first) loadMotif(MOTIFS.fountain); return; }
+  if(!first) snap();
+  loadMotif(hm.M);
+  flash(hm.name+" opened from the pattern book.");
+}
+applyHash(true);
+undoStack=[]; document.getElementById("btnUndo").disabled=true;
+window.addEventListener("hashchange",function(){ applyHash(false); });
+})();
+</script>
+</body>
+</html>

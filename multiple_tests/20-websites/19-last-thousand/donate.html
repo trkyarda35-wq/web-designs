@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Give — The Last Thousand</title>
+<meta name="description" content="Real unit costs, a transparent breakdown of where every £100 goes, matched funding to 31 October 2026, legacies and corporate partnership. No pleading, just the arithmetic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1410; --ink-2:#0f1d16; --ink-3:#132419;
+  --moss:#1f3a2b; --bark:#3d2f22;
+  --bone:#efeae0; --bone-70:rgba(239,234,224,.70); --bone-45:rgba(239,234,224,.45);
+  --bone-22:rgba(239,234,224,.22); --rule:rgba(239,234,224,.15);
+  --alarm:#ff4b1f; --live:#4fd18b;
+  --disp:'Archivo Black','Archivo',Helvetica,Arial,sans-serif;
+  --sans:'Archivo',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --gut:clamp(16px,3.4vw,44px); --nav-h:58px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--alarm);color:#0b1410}
+a{color:inherit}svg{display:block;max-width:100%}
+h1,h2,h3,h4{margin:0;font-weight:400}p{margin:0}
+button,input,label{font:inherit;color:inherit}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#08100c}
+::-webkit-scrollbar-thumb{background:var(--moss);border:2px solid #08100c}
+::-webkit-scrollbar-thumb:hover{background:var(--alarm)}
+:focus-visible{outline:2px solid var(--alarm);outline-offset:3px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.24;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='.5'/></svg>")}
+.stencil{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--bone-45)}
+.stencil b{color:var(--alarm);font-weight:500}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:800;height:var(--nav-h);display:flex;align-items:stretch;background:rgba(11,20,16,.86);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 var(--gut);text-decoration:none;border-right:1px solid var(--rule);flex:0 0 auto}
+.brand svg{width:22px;height:22px}.brand span{font-family:var(--disp);font-size:13px;white-space:nowrap}
+.navlinks{display:flex;align-items:stretch;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{display:flex;align-items:center;gap:7px;padding:0 clamp(12px,1.6vw,22px);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-45);border-right:1px solid var(--rule);white-space:nowrap;transition:.18s;position:relative}
+.navlinks a i{font-style:normal;color:var(--bone-22)}
+.navlinks a:hover{color:var(--bone);background:var(--ink-3)}
+.navlinks a.on{color:var(--bone)}
+.navlinks a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--alarm)}
+.navmeta{display:none;align-items:center;padding:0 var(--gut);font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--bone-22);border-left:1px solid var(--rule)}
+@media(min-width:1180px){.navmeta{display:flex}}
+
+/* ── match bar, top of page ── */
+.matchband{border-bottom:1px solid var(--rule);padding:clamp(20px,3.5vh,34px) var(--gut);background:var(--ink-2)}
+.matchtop{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.matchtop .lft{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--bone-70)}
+.matchtop .lft b{color:var(--live)}
+.mbar{height:26px;background:rgba(239,234,224,.07);position:relative;overflow:hidden;border:1px solid var(--rule)}
+.mbar i{position:absolute;inset:0 auto 0 0;background:var(--live);width:0;transition:width 1.4s cubic-bezier(.2,.85,.25,1)}
+.mbar .mid{position:absolute;top:0;bottom:0;left:0;width:0;background:repeating-linear-gradient(45deg,rgba(11,20,16,.28) 0 4px,transparent 4px 8px)}
+.mbase{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:9px}
+
+/* ── hero ── */
+.gh{padding:clamp(34px,6vh,74px) var(--gut) clamp(24px,4vh,44px);border-bottom:1px solid var(--rule);display:grid;gap:clamp(18px,3vw,48px);grid-template-columns:1fr}
+@media(min-width:900px){.gh{grid-template-columns:1.2fr .8fr;align-items:end}}
+.gh h1{font-family:var(--disp);font-size:clamp(42px,10vw,140px);line-height:.82;letter-spacing:-.05em}
+.gh h1 em{font-style:normal;color:var(--alarm)}
+.gh p{font-size:clamp(14.5px,1.4vw,17px);line-height:1.6;color:var(--bone-70);max-width:48ch}
+
+/* ── give layout ── */
+.give{display:grid;grid-template-columns:1fr;align-items:start}
+@media(min-width:1000px){.give{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.give > *{min-width:0}
+.gl{padding:clamp(26px,4vh,50px) var(--gut);border-bottom:1px solid var(--rule)}
+@media(min-width:1000px){.gl{border-right:1px solid var(--rule);border-bottom:0}}
+.gr{padding:clamp(26px,4vh,50px) var(--gut)}
+@media(min-width:1000px){.gr{position:sticky;top:calc(var(--nav-h) + 8px)}}
+.fset{border:0;padding:0;margin:0 0 30px}
+.fset legend{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone-45);padding:0 0 10px;border-bottom:1px solid var(--rule);width:100%;margin-bottom:16px}
+.toggle{display:inline-flex;border:1px solid var(--rule)}
+.toggle button{background:transparent;border:0;padding:11px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;color:var(--bone-45);transition:.16s}
+.toggle button+button{border-left:1px solid var(--rule)}
+.toggle button[aria-pressed="true"]{background:var(--bone);color:var(--ink);font-weight:600}
+.amts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.amt{background:transparent;border:1px solid var(--rule);padding:16px 10px;cursor:pointer;text-align:left;transition:.16s}
+.amt:hover{border-color:var(--bone-45)}
+.amt .v{font-family:var(--disp);font-size:clamp(20px,2.4vw,28px);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.amt .s{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-45);margin-top:6px;line-height:1.4}
+.amt[aria-pressed="true"]{background:var(--alarm);border-color:var(--alarm);color:#0b1410}
+.amt[aria-pressed="true"] .s{color:rgba(11,20,16,.72)}
+.customrow{display:flex;align-items:center;gap:0;margin-top:10px;border:1px solid var(--rule)}
+.customrow span{padding:0 12px;font-family:var(--mono);font-size:18px;color:var(--bone-45);border-right:1px solid var(--rule);line-height:46px}
+.customrow input{flex:1;background:transparent;border:0;padding:12px;font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;min-width:0}
+.customrow input:focus{outline:none;background:var(--ink-3)}
+.check{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--rule);padding:14px;cursor:pointer;transition:.16s}
+.check:hover{border-color:var(--bone-45)}
+.check input{appearance:none;width:20px;height:20px;border:1px solid var(--bone-45);flex:0 0 auto;margin:2px 0 0;cursor:pointer;position:relative;background:transparent}
+.check input:checked{background:var(--live);border-color:var(--live)}
+.check input:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#0b1410;font-size:14px;font-weight:700}
+.check .tx{font-size:13.5px;line-height:1.5;color:var(--bone-70)}
+.check .tx b{color:var(--bone);font-weight:600;display:block;margin-bottom:3px}
+
+/* ── receipt ── */
+.receipt{border:1px solid var(--rule);background:var(--ink-2)}
+.rc-top{padding:18px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rc-big{font-family:var(--disp);font-size:clamp(44px,7vw,80px);line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding:18px;border-bottom:1px solid var(--rule)}
+.rc-big small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--alarm);margin-top:12px;text-transform:uppercase;font-variant-numeric:normal}
+.buys{padding:6px 18px 18px}
+.buy{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule)}
+.buy:last-child{border-bottom:0}
+.buy svg{width:34px;height:34px;color:var(--live)}
+.buy .t{font-size:13.5px;line-height:1.4}
+.buy .t small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--bone-45);margin-top:3px;text-transform:uppercase}
+.buy .q{font-family:var(--disp);font-size:22px;font-variant-numeric:tabular-nums;color:var(--live)}
+.rc-foot{padding:16px 18px;border-top:1px solid var(--rule);display:grid;gap:8px}
+.rc-line{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+.rc-line.tot{font-size:15px;color:var(--bone);border-top:1px solid var(--rule);padding-top:10px;margin-top:4px}
+.rc-line span:last-child{font-variant-numeric:tabular-nums}
+.givebtn{display:block;width:100%;margin-top:16px;background:var(--alarm);border:1px solid var(--alarm);color:#0b1410;padding:17px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:.18s;text-align:center}
+.givebtn:hover{background:var(--bone);border-color:var(--bone)}
+.smallprint{font-family:var(--mono);font-size:10.5px;line-height:1.75;color:var(--bone-45);margin-top:14px}
+
+/* ── £100 unit chart ── */
+.band{padding:clamp(44px,8vh,104px) var(--gut);border-top:1px solid var(--rule)}
+.bandhead{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:clamp(20px,4vh,40px)}
+.bandhead h2{font-family:var(--disp);font-size:clamp(24px,4.8vw,60px);letter-spacing:-.03em;line-height:.94;max-width:18ch}
+.bandhead .rt{max-width:36ch;text-align:right}
+.hundred{display:grid;gap:clamp(20px,3vw,48px);grid-template-columns:1fr}
+@media(min-width:840px){.hundred{grid-template-columns:auto minmax(0,1fr)}}
+.hundred > *{min-width:0}
+.cellgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px}
+.cell{aspect-ratio:1;background:var(--moss);transition:transform .2s,opacity .2s;position:relative}
+.cell.dim{opacity:.2}
+.cell.hot{transform:scale(1.14)}
+.hkey{border-top:1px solid var(--rule)}
+.hkey .r{display:grid;grid-template-columns:16px 1fr auto auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule);cursor:default}
+.hkey .r .sw{width:16px;height:16px}
+.hkey .r .lb{font-size:14px}
+.hkey .r .lb small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--bone-45);margin-top:3px;letter-spacing:.05em}
+.hkey .r .money{font-family:var(--disp);font-size:20px;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+.hkey .r .pc{font-family:var(--mono);font-size:11px;color:var(--bone-45);min-width:44px;text-align:right}
+
+/* ── unit costs ── */
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.unit{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 18px;display:flex;flex-direction:column;gap:12px;transition:background .2s}
+.unit:hover{background:var(--ink-2)}
+.unit svg{width:40px;height:40px;color:var(--moss);transition:color .25s}
+.unit:hover svg{color:var(--alarm)}
+.unit .p{font-family:var(--disp);font-size:clamp(26px,3.2vw,38px);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.unit .l{font-size:14px;line-height:1.45}
+.unit .m{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone-45);margin-top:auto}
+
+/* ── legacy & corporate ── */
+.wide{display:grid;grid-template-columns:1fr;border-top:1px solid var(--rule)}
+@media(min-width:900px){.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.wide > div{min-width:0}
+.wide > div{padding:clamp(30px,5vh,64px) var(--gut)}
+.wide > div + div{border-top:1px solid var(--rule)}
+@media(min-width:900px){.wide > div + div{border-top:0;border-left:1px solid var(--rule)}}
+.wide h3{font-family:var(--disp);font-size:clamp(22px,3vw,38px);letter-spacing:-.025em;line-height:1}
+.wide p{margin-top:16px;font-size:14.5px;line-height:1.65;color:var(--bone-70);max-width:52ch}
+.wide p+p{margin-top:1em}
+.tiers{margin-top:22px;border-top:1px solid var(--rule)}
+.tier{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.tier .n{font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--live);font-variant-numeric:tabular-nums}
+.tier .d{font-size:13px;line-height:1.5;color:var(--bone-70)}
+.linkbtn{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:13px 20px;border:1px solid var(--bone);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;transition:.18s}
+.linkbtn:hover{background:var(--bone);color:var(--ink)}
+
+.foot{border-top:1px solid var(--rule);background:#08100c;padding:clamp(40px,7vh,80px) var(--gut) 26px}
+.footgrid{display:grid;gap:clamp(24px,4vw,50px);grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:clamp(34px,6vh,64px)}
+.footgrid h4{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone-45);margin-bottom:14px}
+.footgrid a,.footgrid p{display:block;font-size:13.5px;color:var(--bone-70);text-decoration:none;padding:3px 0;line-height:1.5}
+.footgrid a:hover{color:var(--alarm)}
+.footmark{font-family:var(--disp);font-size:clamp(38px,11.5vw,168px);line-height:.8;letter-spacing:-.045em;color:var(--moss);white-space:nowrap;overflow:hidden}
+.footbase{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid var(--rule)}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.mbar i{transition:none}}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="ic-snare" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 40 L20 24"/><circle cx="30" cy="16" r="10"/><path d="M22 22 L26 26"/><path d="M36 10 L44 6"/></g></symbol>
+  <symbol id="ic-patrol" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6 L16 30 L10 42"/><path d="M16 30 L26 42"/><circle cx="16" cy="6" r="0.1"/><path d="M16 10 L34 14 L16 20"/><path d="M6 44 H42"/></g></symbol>
+  <symbol id="ic-camera" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="12" width="30" height="24"/><circle cx="21" cy="24" r="7"/><circle cx="21" cy="24" r="2.6"/><path d="M36 18 L44 14 V34 L36 30"/><path d="M12 12 V8 M30 12 V8"/></g></symbol>
+  <symbol id="ic-net" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 10 H44"/><path d="M8 10 L4 44 M18 10 L14 44 M28 10 L26 44 M38 10 L38 44"/><path d="M6 22 H43 M5 33 H43"/><circle cx="10" cy="6" r="3"/><circle cx="24" cy="6" r="3"/><circle cx="38" cy="6" r="3"/></g></symbol>
+  <symbol id="ic-nest" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 26 C6 38 16 44 24 44 C32 44 42 38 42 26"/><path d="M4 26 H44"/><ellipse cx="17" cy="20" rx="6" ry="7"/><ellipse cx="30" cy="21" rx="5.5" ry="6.5"/><path d="M8 30 L40 34 M8 36 L40 30"/></g></symbol>
+  <symbol id="ic-sapling" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M24 44 V18"/><path d="M24 26 C14 26 10 20 10 12 C20 12 24 18 24 26 Z"/><path d="M24 22 C34 22 38 16 38 8 C28 8 24 14 24 22 Z"/><path d="M12 44 H36"/></g></symbol>
+  <symbol id="ic-boat" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 30 H44 L38 40 H10 Z"/><path d="M24 30 V10"/><path d="M24 12 L36 22 H24"/><path d="M4 44 C10 40 14 44 20 44 C26 44 30 40 36 44"/></g></symbol>
+  <symbol id="ic-collar" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="24" cy="26" r="14"/><rect x="18" y="6" width="12" height="10"/><path d="M24 6 V2"/><path d="M31 9 L38 4 M17 9 L10 4"/></g></symbol>
+</svg>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="The Last Thousand, home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#ff4b1f" stroke-width="2.2"><path d="M3 3v18M8 3v18M13 3v18M18 3v18"/><path d="M1 19L21 5" stroke="#efeae0"/></g></svg>
+    <span>THE LAST THOUSAND</span>
+  </a>
+  <nav class="navlinks" aria-label="Primary">
+    <a href="./index.html"><i>01</i> Front</a>
+    <a href="./species.html"><i>02</i> Register</a>
+    <a href="./projects.html"><i>03</i> Field</a>
+    <a class="on" href="./donate.html" aria-current="page"><i>04</i> Give</a>
+    <a href="./reports.html"><i>05</i> Evidence</a>
+  </nav>
+  <div class="navmeta">GIFT AID REF 1147093 · SECURE</div>
+</header>
+
+<main style="padding-top:var(--nav-h)">
+
+<!-- ══════════ MATCHED FUNDING ══════════ -->
+<section class="matchband" aria-labelledby="matchh">
+  <div class="matchtop">
+    <div class="lft" id="matchh">Matched to 31 October 2026 — <b>the Ashcombe Trust doubles every pound</b> up to £250,000</div>
+    <div class="stencil">Verified pledge · deed dated 4 Feb 2026</div>
+  </div>
+  <div class="mbar" role="img" aria-label="Matched funding progress: £163,480 of a £250,000 target, 65 per cent">
+    <i id="mFill"></i><div class="mid" id="mMid"></div>
+  </div>
+  <div class="mbase">
+    <span class="stencil"><b class="num" id="mRaised">£0</b> raised · <span class="num">2,914</span> donors</span>
+    <span class="stencil">Target <span class="num">£250,000</span> · <span class="num" id="mDays">148</span> days remaining</span>
+  </div>
+</section>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="gh">
+  <h1>Buy a<br>patrol day.<br><em>Not a feeling.</em></h1>
+  <div>
+    <p>We will not tell you that your donation saves a species. It doesn't, and the sentence has been overused into meaninglessness. What a donation buys here is a countable unit of work — a day on the water, a snare destroyed, a nest guarded through incubation — at a price we publish and an auditor checks.</p>
+    <p class="stencil" style="margin-top:20px">Unit costs below are 2026 actuals from field returns, not modelled averages.</p>
+  </div>
+</section>
+
+<!-- ══════════ CONFIGURATOR ══════════ -->
+<section class="give" aria-labelledby="giveh">
+  <div class="gl">
+    <h2 id="giveh" class="stencil" style="margin-bottom:22px">Build your gift</h2>
+
+    <fieldset class="fset">
+      <legend>1 — Frequency</legend>
+      <div class="toggle" role="group" aria-label="Giving frequency">
+        <button type="button" id="fOnce" aria-pressed="false">One-off</button>
+        <button type="button" id="fMonthly" aria-pressed="true">Monthly</button>
+      </div>
+      <p class="smallprint" id="freqNote">A monthly gift lets us contract rangers on twelve-month terms rather than three. Roughly 71 per cent of our unrestricted income is now regular giving.</p>
+    </fieldset>
+
+    <fieldset class="fset">
+      <legend>2 — Amount</legend>
+      <div class="amts" id="amts" role="group" aria-label="Choose an amount"></div>
+      <div class="customrow">
+        <span>£</span>
+        <input type="number" id="custom" min="1" max="1000000" step="1" placeholder="Other amount" aria-label="Enter a custom amount in pounds" inputmode="numeric">
+      </div>
+    </fieldset>
+
+    <fieldset class="fset">
+      <legend>3 — Gift Aid</legend>
+      <label class="check">
+        <input type="checkbox" id="ga" checked>
+        <span class="tx"><b>I am a UK taxpayer — add Gift Aid</b>
+        The government adds 25p for every £1 at no cost to you. You must pay at least as much UK Income or Capital Gains Tax in the year as all charities will reclaim on your gifts.</span>
+      </label>
+      <p class="smallprint">Gift Aid added in 2025: £486,200. It is treated as unrestricted and goes to the field programme with the largest funding gap that quarter.</p>
+    </fieldset>
+
+    <fieldset class="fset" style="margin-bottom:0">
+      <legend>4 — Restriction</legend>
+      <label class="check" style="margin-bottom:8px">
+        <input type="checkbox" id="restrict">
+        <span class="tx"><b>Restrict my gift to a named project</b>
+        You may. We would rather you didn't. Restricted income is the reason charities end a year with money in the wrong account and a ranger contract unrenewed. Unrestricted gifts go where the shortfall is.</span>
+      </label>
+    </fieldset>
+  </div>
+
+  <div class="gr">
+    <div class="receipt">
+      <div class="rc-top">
+        <span class="stencil">Your gift</span>
+        <span class="stencil" id="rcFreq">Monthly</span>
+      </div>
+      <div class="rc-big num" id="rcBig">£40<small id="rcSub">£480 a year before Gift Aid</small></div>
+      <div class="buys" id="buys"></div>
+      <div class="rc-foot">
+        <div class="rc-line"><span>Your gift</span><span id="lGift">£40.00</span></div>
+        <div class="rc-line"><span>Gift Aid at 25%</span><span id="lGa">£10.00</span></div>
+        <div class="rc-line"><span>Matched by the Ashcombe Trust</span><span id="lMatch">£50.00</span></div>
+        <div class="rc-line tot"><span>Reaching the field, first year</span><span id="lTot">£1,200.00</span></div>
+        <button class="givebtn" type="button" id="giveBtn">Continue to payment</button>
+        <p class="smallprint" id="finePrint">Cancel or change a monthly gift at any time by email or phone; no retention call, no scripted objection handling. We do not sell, swap or rent donor data, and we do not run a lottery.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ WHERE £100 GOES ══════════ -->
+<section class="band" aria-labelledby="hh">
+  <div class="bandhead rv">
+    <h2 id="hh">Where every £100 goes</h2>
+    <div class="rt stencil">One square is one pound of a hundred. Audited allocation for the year ended 31 December 2025. Hover a category to isolate it.</div>
+  </div>
+  <div class="hundred">
+    <div class="rv"><div class="cellgrid" id="cellGrid" role="img" aria-label="A hundred squares: seventy for programmes, nineteen for research and monitoring, seven for fundraising, four for governance"></div></div>
+    <div class="hkey rv" id="hKey"></div>
+  </div>
+  <p class="stencil" style="margin-top:26px;max-width:76ch;line-height:1.9">The fundraising figure is 7 per cent, which is low, and it is low because we have deliberately not built a street-fundraising or telephone operation. The consequence is slower income growth. We think that is the correct trade and we publish the number so you can disagree.</p>
+</section>
+
+<!-- ══════════ UNIT COSTS ══════════ -->
+<section class="band" style="border-top:3px solid var(--bone)" aria-labelledby="uh">
+  <div class="bandhead rv">
+    <h2 id="uh">The unit costs, in full</h2>
+    <div class="rt stencil">Each figure is a delivered cost including partner overhead and freight, averaged across the 2025 field year.</div>
+  </div>
+  <div class="units" id="units"></div>
+</section>
+
+<!-- ══════════ LEGACY & CORPORATE ══════════ -->
+<section class="wide" aria-label="Legacies and partnerships">
+  <div class="rv">
+    <h3>Leaving a legacy</h3>
+    <p>Eleven per cent of our income in 2025 came from wills — £1.56 million from nine estates. Legacy income is the only money we receive that can be committed to a fifteen-year programme, because it is the only money not contingent on next year's appeal performance.</p>
+    <p>A residuary gift of any share is more useful to us than a fixed sum, because it holds its value. If you intend to leave one we would like to know, not so that we can contact you, but so that the endowment committee can plan against it. We will not write to you again unless you ask.</p>
+    <div class="tiers">
+      <div class="tier"><span class="n">Residuary</span><span class="d">A share of what remains after specific gifts and costs. Our preference.</span></div>
+      <div class="tier"><span class="n">Pecuniary</span><span class="d">A fixed sum. Consider index-linking the clause.</span></div>
+      <div class="tier"><span class="n">Specific</span><span class="d">A named asset — shares, property, a collection.</span></div>
+    </div>
+    <a class="linkbtn" href="./reports.html">Legacy pack &amp; suggested wording →</a>
+  </div>
+  <div class="rv">
+    <h3>Corporate partnership</h3>
+    <p>We accept corporate funding under a published screening policy and we decline roughly a third of approaches. We do not accept money from extractive companies operating inside a range state of any species on our register, and we do not provide logos, endorsements or "in partnership with" language for any sum.</p>
+    <p>What a partner gets is the same data everyone gets, plus a named contact, a quarterly field briefing, and the right to say accurately how much they gave and what it bought. Three partners have left over the logo policy since 2019. The policy has not changed.</p>
+    <div class="tiers">
+      <div class="tier"><span class="n">£25,000+</span><span class="d">Programme supporter. Quarterly briefing, named in the accounts.</span></div>
+      <div class="tier"><span class="n">£100,000+</span><span class="d">Funds one field project's staffing line for a year.</span></div>
+      <div class="tier"><span class="n">£500,000+</span><span class="d">Multi-year commitment; an observer seat at the science committee.</span></div>
+    </div>
+    <a class="linkbtn" href="./projects.html">See what a project costs to run →</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="footgrid">
+    <div><h4>Navigate</h4>
+      <a href="./index.html">Front</a><a href="./species.html">The register</a>
+      <a href="./projects.html">Field projects</a><a href="./donate.html">Give</a><a href="./reports.html">Evidence &amp; accounts</a></div>
+    <div><h4>Giving</h4>
+      <a href="./reports.html">Ethical fundraising policy</a><a href="./reports.html">Corporate screening policy</a>
+      <a href="./reports.html">Legacy pack</a><a href="./reports.html">Annual accounts 2025</a></div>
+    <div><h4>Office</h4>
+      <p>Unit 4, Fen Causeway Works<br>Cambridge CB3 9EU<br>United Kingdom</p><p>+44 1223 496 118<br>giving@lastthousand.org</p></div>
+    <div><h4>Governance</h4>
+      <p>Registered charity 1147093<br>Company 07612884 (England)</p><p>Fundraising Regulator registered</p></div>
+  </div>
+  <div class="footmark" aria-hidden="true">THE LAST THOUSAND</div>
+  <div class="footbase">
+    <span class="stencil">© 2011–2026 The Last Thousand</span>
+    <span class="stencil">Unit costs current at <b>30 JUN 2026</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── unit costs ── */
+  var UNITS=[
+    {p:12,ic:'ic-snare',l:'One wire snare located, cut out and destroyed',m:'Annamites · Termit · Bawangling',u:'snare'},
+    {p:40,ic:'ic-patrol',l:'One ranger patrol day, fully equipped',m:'All eight projects',u:'patrol day'},
+    {p:68,ic:'ic-sapling',l:'One hectare of arenga palm cleared for rhino browse',m:'Ujung Kulon, Java',u:'hectare cleared'},
+    {p:96,ic:'ic-camera',l:'One camera-trap station serviced for a year',m:'Primorye · Bawangling · Annamites',u:'camera station'},
+    {p:140,ic:'ic-net',l:'One illegal gillnet retrieved, logged and surrendered',m:'Upper Gulf of California',u:'net retrieved'},
+    {p:310,ic:'ic-collar',l:'One satellite collar battery cycle and data plan',m:'Amur leopard · Philippine eagle',u:'collar cycle'},
+    {p:620,ic:'ic-nest',l:'One gharial nest guarded through the full incubation',m:'National Chambal Sanctuary',u:'gharial nest'},
+    {p:1240,ic:'ic-nest',l:'One Philippine eagle nest under household guardianship, one season',m:'Mount Apo, Mindanao',u:'eagle nest season'},
+    {p:2400,ic:'ic-boat',l:'One boat month on the vaquita refuge — crew, fuel, radar',m:'San Felipe, Mexico',u:'boat month'},
+    {p:11400,ic:'ic-sapling',l:'One kākāpō, intensively managed for a year',m:'Whenua Hou, New Zealand',u:'bird year'}
+  ];
+  function money(n,dp){
+    return '£'+n.toLocaleString('en-GB',{minimumFractionDigits:dp||0,maximumFractionDigits:dp||0});
+  }
+  document.getElementById('units').innerHTML=UNITS.map(function(u){
+    return '<div class="unit"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#'+u.ic+'"/></svg>'+
+      '<div class="p num">'+money(u.p)+'</div><div class="l">'+u.l+'</div><div class="m">'+u.m+'</div></div>';
+  }).join('');
+
+  /* ── configurator ── */
+  var PRESETS=[
+    {v:10,s:'A snare or two'},{v:25,s:'Half a patrol day'},{v:40,s:'One patrol day'},
+    {v:75,s:'A camera station'},{v:150,s:'A gillnet retrieved'},{v:500,s:'Nest guarding'}
+  ];
+  var state={amount:40,monthly:true,ga:true};
+  var amtsEl=document.getElementById('amts');
+  amtsEl.innerHTML=PRESETS.map(function(p){
+    return '<button class="amt" type="button" data-v="'+p.v+'" aria-pressed="'+(p.v===40)+'">'+
+      '<span class="v num">£'+p.v+'</span><span class="s">'+p.s+'</span></button>';
+  }).join('');
+  var customEl=document.getElementById('custom');
+  amtsEl.addEventListener('click',function(e){
+    var b=e.target.closest('.amt'); if(!b) return;
+    state.amount=+b.dataset.v; customEl.value=''; syncAmts(); render();
+  });
+  customEl.addEventListener('input',function(){
+    var v=parseFloat(customEl.value);
+    state.amount=(isFinite(v)&&v>0)?Math.min(1000000,v):0;
+    syncAmts(); render();
+  });
+  function syncAmts(){
+    [].forEach.call(amtsEl.querySelectorAll('.amt'),function(b){
+      b.setAttribute('aria-pressed', +b.dataset.v===state.amount && !customEl.value);
+    });
+  }
+  var fOnce=document.getElementById('fOnce'), fMonthly=document.getElementById('fMonthly');
+  function setFreq(m){
+    state.monthly=m;
+    fOnce.setAttribute('aria-pressed',!m); fMonthly.setAttribute('aria-pressed',m);
+    document.getElementById('freqNote').textContent = m
+      ? 'A monthly gift lets us contract rangers on twelve-month terms rather than three. Roughly 71 per cent of our unrestricted income is now regular giving.'
+      : 'A single gift is applied to the current quarter’s field budget. It is worth exactly what it says, which is not nothing.';
+    render();
+  }
+  fOnce.addEventListener('click',function(){setFreq(false);});
+  fMonthly.addEventListener('click',function(){setFreq(true);});
+  document.getElementById('ga').addEventListener('change',function(e){state.ga=e.target.checked;render();});
+
+  function buysFor(annual){
+    var left=annual, out=[];
+    var sorted=UNITS.slice().sort(function(a,b){return b.p-a.p;});
+    for(var i=0;i<sorted.length && out.length<4;i++){
+      var u=sorted[i], q=Math.floor(left/u.p);
+      if(q>=1){ out.push({u:u,q:q}); left-=q*u.p; }
+    }
+    if(!out.length){
+      out.push({u:UNITS[0],q:0,partial:true});
+    }
+    return {items:out,left:left};
+  }
+
+  var rcBig=document.getElementById('rcBig'), rcSub=document.getElementById('rcSub'),
+      buysEl=document.getElementById('buys');
+
+  function render(){
+    var a=state.amount||0;
+    var annual=state.monthly? a*12 : a;
+    var gift=state.monthly? a : a;
+    var ga=state.ga? gift*0.25 : 0;
+    var annualGa=state.ga? annual*0.25 : 0;
+    var match=Math.min(annual+annualGa, 250000);
+
+    rcBig.childNodes[0].nodeValue = money(a, a%1?2:0);
+    rcSub.textContent = state.monthly
+      ? money(annual)+' a year before Gift Aid'
+      : 'single gift · '+(state.ga? money(annual+annualGa)+' with Gift Aid' : 'no Gift Aid claimed');
+    document.getElementById('rcFreq').textContent = state.monthly? 'Monthly' : 'One-off';
+
+    document.getElementById('lGift').textContent=money(gift,2);
+    document.getElementById('lGa').textContent=money(ga,2);
+    document.getElementById('lMatch').textContent=money(state.monthly? (gift+ga) : (gift+ga),2);
+    document.getElementById('lTot').textContent=money((annual+annualGa)*2,2);
+    document.getElementById('giveBtn').textContent = a>0
+      ? 'Continue — '+money(a,a%1?2:0)+(state.monthly?' a month':' once')
+      : 'Enter an amount';
+    document.getElementById('finePrint').textContent = state.monthly
+      ? 'Cancel or change a monthly gift at any time by email or phone; no retention call, no scripted objection handling. We do not sell, swap or rent donor data, and we do not run a lottery.'
+      : 'A one-off gift generates one receipt and no further contact unless you ask for it. We do not sell, swap or rent donor data, and we do not run a lottery.';
+
+    var doubled=(annual+annualGa)*2;
+    var r=buysFor(doubled);
+    if(!a){
+      buysEl.innerHTML='<p class="smallprint" style="padding:14px 0">Choose an amount to see what it buys.</p>';
+      return;
+    }
+    buysEl.innerHTML=r.items.map(function(it){
+      if(it.partial){
+        return '<div class="buy"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-snare"/></svg>'+
+          '<div class="t">Part of a snare-removal patrol<small>Pooled with other gifts</small></div>'+
+          '<div class="q">—</div></div>';
+      }
+      return '<div class="buy"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#'+it.u.ic+'"/></svg>'+
+        '<div class="t">'+it.u.u.charAt(0).toUpperCase()+it.u.u.slice(1)+(it.q>1?'s':'')+
+        '<small>'+money(it.u.p)+' each · '+it.u.m+'</small></div>'+
+        '<div class="q num">'+it.q.toLocaleString('en-GB')+'</div></div>';
+    }).join('')+
+    '<p class="smallprint" style="padding-top:10px">Based on '+money(doubled)+' reaching the field in year one — your gift, Gift Aid, and the Ashcombe match. Remainder of '+money(r.left)+' pooled.</p>';
+  }
+  setFreq(true);
+  syncAmts();
+  render();
+
+  document.getElementById('giveBtn').addEventListener('click',function(){
+    var b=this, old=b.textContent;
+    b.textContent='Payment provider not connected — this is a design prototype';
+    setTimeout(function(){b.textContent=old;},2600);
+  });
+
+  /* ── £100 unit chart ── */
+  var HUND=[
+    {k:'Programmes in the field',s:'Patrols, habitat, community contracts, enforcement support',v:70,c:'#4fd18b'},
+    {k:'Research &amp; monitoring',s:'Surveys, acoustics, genetics, publication',v:19,c:'#2f7f5b'},
+    {k:'Fundraising',s:'Donor care, legacy administration',v:7,c:'#3d2f22'},
+    {k:'Governance &amp; admin',s:'Audit, board, insurance, premises',v:4,c:'#1f3a2b'}
+  ];
+  var cg=document.getElementById('cellGrid'), html='', ci=0;
+  HUND.forEach(function(h,i){
+    for(var j=0;j<h.v;j++){ html+='<span class="cell" data-c="'+i+'" style="background:'+h.c+'"></span>'; ci++; }
+  });
+  cg.innerHTML=html;
+  document.getElementById('hKey').innerHTML=HUND.map(function(h,i){
+    return '<div class="r" data-c="'+i+'"><span class="sw" style="background:'+h.c+'"></span>'+
+      '<span class="lb">'+h.k+'<small>'+h.s+'</small></span>'+
+      '<span class="money num">£'+h.v+'</span><span class="pc">'+h.v+'%</span></div>';
+  }).join('');
+  function hl(i){
+    [].forEach.call(cg.children,function(c){
+      c.classList.toggle('dim', i!==null && +c.dataset.c!==i);
+      c.classList.toggle('hot', i!==null && +c.dataset.c===i);
+    });
+  }
+  document.getElementById('hKey').addEventListener('mouseover',function(e){
+    var r=e.target.closest('.r'); if(r) hl(+r.dataset.c);
+  });
+  document.getElementById('hKey').addEventListener('mouseleave',function(){hl(null);});
+  cg.addEventListener('mouseover',function(e){ if(e.target.classList.contains('cell')) hl(+e.target.dataset.c); });
+  cg.addEventListener('mouseleave',function(){hl(null);});
+
+  /* ── match bar ── */
+  var RAISED=163480, TARGET=250000;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      e.target.classList.add('in');
+      if(e.target.id==='mFill'){
+        e.target.style.width=(RAISED/TARGET*100).toFixed(2)+'%';
+        document.getElementById('mMid').style.width=(RAISED/TARGET*100).toFixed(2)+'%';
+        var t0=null, el=document.getElementById('mRaised');
+        if(reduce){ el.textContent=money(RAISED); }
+        else{
+          requestAnimationFrame(function step(ts){
+            if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/1400), e2=1-Math.pow(1-k,4);
+            el.textContent=money(Math.round(RAISED*e2));
+            if(k<1) requestAnimationFrame(step);
+          });
+        }
+      }
+      io.unobserve(e.target);
+    });
+  },{threshold:.25});
+  io.observe(document.getElementById('mFill'));
+  [].forEach.call(document.querySelectorAll('.rv'),function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>

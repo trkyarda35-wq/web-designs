@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The crates — STATIC BLOOM RECORDS</title>
+<meta name="description" content="Everything priced and in the racks at Static Bloom Records. Flip the crate, filter it, take it to the counter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Karla:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2b47c9; --orange:#ff5c2b; --kraft:#e5d8bd; --kraft2:#efe4cd; --ink:#241d16;
+  --disp:'Archivo Black','Arial Black',Impact,sans-serif;
+  --type:'Courier Prime',ui-monospace,'Courier New',monospace;
+  --body:'Karla','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--kraft); color:var(--ink); font-family:var(--body);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.30; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)' opacity='.55'/%3E%3C/svg%3E");
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:98; pointer-events:none; opacity:.10; mix-blend-mode:multiply;
+  background-image:radial-gradient(circle at 1px 1px, #000 1px, transparent 1.6px);
+  background-size:5px 5px;
+}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--orange); outline-offset:2px}
+
+/* ---------- nav ---------- */
+.topbar{
+  position:sticky; top:0; z-index:60; background:var(--blue); color:#fff;
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 16px;
+  border-bottom:3px solid var(--ink);
+  box-shadow:2px 2px 0 rgba(255,92,43,.85);
+}
+.topbar .mk{font-family:var(--disp); font-size:14px; letter-spacing:.02em; margin-right:auto; text-transform:uppercase}
+.topbar .mk a{color:#fff; text-decoration:none; border:0; padding:0}
+.topbar .mk small{font-family:var(--type); font-size:10px; display:block; opacity:.8; letter-spacing:.05em; text-transform:none}
+.topbar nav{display:flex; flex-wrap:wrap; gap:6px}
+.topbar nav a{
+  font-family:var(--type); font-weight:700; font-size:12px; color:#fff; text-decoration:none;
+  padding:5px 10px; border:2px solid rgba(255,255,255,.35); text-transform:uppercase;
+}
+.topbar nav a:hover{background:var(--orange); border-color:var(--ink); color:var(--ink)}
+.topbar nav a[aria-current="page"]{background:#fff; color:var(--blue); border-color:#fff}
+.topbar nav a.basket{background:var(--orange); color:var(--ink); border-color:var(--ink)}
+
+/* ---------- page head ---------- */
+.crown{
+  border-bottom:3px solid var(--ink); padding:26px clamp(16px,3vw,34px) 24px;
+  display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:24px; align-items:end;
+  background:var(--kraft2); position:relative;
+}
+.stamp{
+  display:inline-block; transform:rotate(-2.4deg); border:4px double var(--orange); color:var(--orange);
+  font-family:var(--disp); font-size:clamp(24px,5vw,48px); line-height:.94; padding:11px 15px 9px;
+  text-transform:uppercase; mix-blend-mode:multiply; position:relative;
+}
+.stamp::after{
+  content:attr(data-echo); position:absolute; left:2px; top:3px; color:var(--blue);
+  mix-blend-mode:multiply; opacity:.55; pointer-events:none;
+}
+.crown h1{margin:0 0 12px; font-size:0; line-height:0}
+.crown p{margin:0 0 8px; font-size:15px; line-height:1.7; max-width:54ch}
+.crown p b{background:var(--orange); padding:0 3px; mix-blend-mode:multiply}
+.tallies{font-family:var(--type); font-size:12px; border:3px solid var(--ink); background:var(--kraft); padding:12px 14px; transform:rotate(.8deg)}
+.tallies div{display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-bottom:1px dashed rgba(36,29,22,.35)}
+.tallies div:last-child{border-bottom:0}
+.tallies b{font-family:var(--disp); font-size:14px}
+.tape{
+  position:absolute; width:104px; height:26px; background:rgba(255,240,200,.72); border-left:1px dashed rgba(0,0,0,.18);
+  border-right:1px dashed rgba(0,0,0,.18); mix-blend-mode:multiply;
+}
+
+/* ---------- section framing ---------- */
+.sec{padding:34px clamp(16px,3vw,34px) 40px; border-bottom:3px solid var(--ink); position:relative}
+.sechead{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px}
+.sechead h2{margin:0; font-family:var(--disp); font-size:clamp(19px,3.2vw,30px); text-transform:uppercase}
+.sechead h2 span{color:var(--blue)}
+.sechead p{margin:0; font-family:var(--type); font-size:12px; max-width:46ch; line-height:1.7}
+
+/* ---------- crate flip ---------- */
+.flipwrap{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:0; border:3px solid var(--ink); background:var(--kraft2)}
+.stagecol{position:relative; border-right:3px solid var(--ink); padding:10px 0 0}
+.stage{
+  position:relative; height:min(56vh,430px); min-height:330px; perspective:1300px; perspective-origin:52% 46%;
+  touch-action:pan-y; cursor:grab; outline-offset:-4px;
+}
+.stage.grabbing{cursor:grabbing}
+.stage::before{
+  content:''; position:absolute; left:6%; right:6%; bottom:26px; height:34px;
+  background:radial-gradient(ellipse at 50% 50%, rgba(36,29,22,.32), transparent 70%);
+  pointer-events:none;
+}
+.crate3d{position:absolute; inset:0; transform-style:preserve-3d}
+.slv{
+  position:absolute; left:50%; top:50%; width:min(58vw,250px); height:min(58vw,250px);
+  margin-left:calc(min(58vw,250px) / -2); margin-top:calc(min(58vw,250px) / -2);
+  transform-origin:50% 50%; will-change:transform,opacity; backface-visibility:hidden;
+  border:3px solid var(--ink); background:#f3ead6; box-shadow:5px 6px 0 rgba(36,29,22,.28);
+}
+.slv svg{display:block; width:100%; height:100%; mix-blend-mode:multiply}
+.slv .spine{
+  position:absolute; left:0; right:0; bottom:0; background:var(--kraft); border-top:2px solid var(--ink);
+  font-family:var(--type); font-size:9.5px; font-weight:700; padding:2px 5px; letter-spacing:.03em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.edgebtn{
+  all:unset; position:absolute; top:0; bottom:0; width:15%; cursor:pointer; z-index:6;
+  display:grid; place-items:center; font-family:var(--disp); font-size:20px; color:var(--ink); opacity:.28;
+}
+.edgebtn:hover{opacity:.85; background:rgba(255,92,43,.16)}
+.edgebtn.l{left:0} .edgebtn.r{right:0}
+.stagebar{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 12px;
+  border-top:3px solid var(--ink); background:var(--kraft); font-family:var(--type); font-size:11.5px;
+}
+.stagebar .pos{font-weight:700; letter-spacing:.04em}
+.stagebar .hint{opacity:.65; margin-left:auto}
+.btn{
+  all:unset; cursor:pointer; font-family:var(--type); font-weight:700; font-size:11.5px; text-transform:uppercase;
+  border:2px solid var(--ink); padding:6px 11px; background:var(--kraft2); letter-spacing:.03em;
+}
+.btn:hover{background:var(--blue); color:#fff}
+.btn.on{background:var(--orange); color:var(--ink)}
+.btn[disabled]{opacity:.4; cursor:not-allowed}
+
+.detail{padding:18px clamp(14px,2vw,22px) 22px; position:relative; min-width:0}
+.detail .cat{font-family:var(--type); font-size:11px; letter-spacing:.14em; color:var(--blue); font-weight:700; margin:0 0 6px}
+.detail h3{margin:0 0 3px; font-family:var(--disp); font-size:clamp(17px,2.4vw,25px); line-height:1.12; text-transform:uppercase}
+.detail .art{margin:0 0 12px; font-family:var(--type); font-size:13px; font-weight:700}
+.detail dl{margin:0 0 14px; font-family:var(--type); font-size:12px}
+.detail dl div{display:flex; gap:10px; padding:4px 0; border-bottom:1px dashed rgba(36,29,22,.34)}
+.detail dt{font-weight:700; min-width:88px; flex:none}
+.detail dd{margin:0}
+.detail .note{font-size:13.6px; line-height:1.66; margin:0 0 14px; border-left:4px solid var(--blue); padding-left:11px}
+.pricetag{
+  display:inline-block; font-family:var(--disp); font-size:24px; background:var(--orange); border:3px solid var(--ink);
+  padding:5px 11px; transform:rotate(-1.6deg); margin:0 10px 12px 0; box-shadow:3px 3px 0 rgba(36,29,22,.35);
+}
+.gradepill{
+  display:inline-block; font-family:var(--type); font-weight:700; font-size:12px; border:2px solid var(--ink);
+  padding:5px 9px; background:var(--kraft); transform:rotate(1.2deg);
+}
+
+/* ---------- filters ---------- */
+.filters{border:3px solid var(--ink); background:var(--kraft2); padding:14px 14px 12px; margin-bottom:22px}
+.frow{display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; padding:7px 0; border-bottom:1px dashed rgba(36,29,22,.34)}
+.frow:last-child{border-bottom:0}
+.frow > .lab{
+  font-family:var(--disp); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--blue);
+  min-width:82px; padding-top:6px; flex:none;
+}
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{
+  all:unset; cursor:pointer; font-family:var(--type); font-size:11.5px; font-weight:700; padding:5px 9px;
+  border:2px solid var(--ink); background:var(--kraft); white-space:nowrap;
+}
+.chip:hover{background:var(--orange)}
+.chip[aria-pressed="true"]{background:var(--blue); color:#fff}
+.chip .n{opacity:.6; font-size:10px; margin-left:4px}
+.chip[aria-pressed="true"] .n{opacity:.85}
+input[type="search"], select{
+  font-family:var(--type); font-size:12px; border:2px solid var(--ink); background:var(--kraft);
+  padding:6px 8px; color:var(--ink); min-width:0;
+}
+input[type="search"]{width:min(280px,60vw)}
+.fmeta{display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-family:var(--type); font-size:12px; margin-top:4px}
+.fmeta .count b{font-family:var(--disp); font-size:15px}
+
+/* ---------- inventory list ---------- */
+.listwrap{overflow-x:auto; border:3px solid var(--ink); background:var(--kraft2)}
+.list{min-width:860px; margin:0; padding:0; list-style:none}
+.lrow{
+  display:grid; grid-template-columns:52px 88px minmax(130px,1.35fr) minmax(120px,1.5fr) minmax(96px,.9fr) 54px 104px 54px 68px 82px;
+  gap:10px; align-items:center; padding:7px 12px; border-bottom:1px solid rgba(36,29,22,.28);
+  font-family:var(--type); font-size:12.5px;
+}
+.lrow:nth-child(even){background:rgba(43,71,201,.055)}
+.lrow:hover{background:rgba(255,92,43,.20)}
+.lhead{
+  position:sticky; top:0; z-index:4; background:var(--ink); color:var(--kraft2); font-family:var(--disp);
+  font-size:10px; letter-spacing:.06em; text-transform:uppercase; border-bottom:3px solid var(--ink);
+}
+.lhead:hover{background:var(--ink)}
+.lhead button{
+  all:unset; cursor:pointer; font:inherit; color:inherit; display:inline-flex; gap:4px; align-items:center;
+}
+.lhead button:hover{color:var(--orange)}
+.lhead button .ar{opacity:0; font-size:9px}
+.lhead button.act .ar{opacity:1; color:var(--orange)}
+.lrow .thumb{all:unset; cursor:pointer; display:block; width:44px; height:44px; border:2px solid var(--ink); background:#f3ead6}
+.lrow .thumb svg{display:block; width:100%; height:100%; mix-blend-mode:multiply}
+.lrow .thumb:hover{outline:2px solid var(--orange); outline-offset:1px}
+.lrow .ttl{font-family:var(--body); font-weight:800; font-size:13.4px; line-height:1.24}
+.lrow .lbl{font-size:11.5px; opacity:.82}
+.lrow .cat{font-weight:700; color:var(--blue); letter-spacing:.03em}
+.lrow .gen{font-size:11px; text-transform:uppercase; letter-spacing:.03em}
+.lrow .pr{font-family:var(--disp); font-size:14px; text-align:right}
+.grade{display:inline-block; border:2px solid var(--ink); padding:1px 5px; font-weight:700; font-size:11px; background:var(--kraft)}
+.grade.g-M,.grade.g-NM{background:var(--orange)}
+.grade.g-G{background:transparent; opacity:.72}
+.addbtn{
+  all:unset; cursor:pointer; font-family:var(--type); font-weight:700; font-size:11px; text-transform:uppercase;
+  border:2px solid var(--ink); padding:4px 8px; background:var(--kraft); text-align:center; white-space:nowrap;
+}
+.addbtn:hover{background:var(--blue); color:#fff}
+.addbtn.done{background:var(--orange)}
+.empty{padding:44px 20px 50px; text-align:center; font-family:var(--type)}
+.empty svg{display:block; width:150px; height:auto; margin:0 auto 14px; mix-blend-mode:multiply}
+.empty h3{margin:0 0 8px; font-family:var(--disp); font-size:19px; text-transform:uppercase; color:var(--blue)}
+.empty p{margin:0 auto 14px; max-width:38ch; font-size:12.5px; line-height:1.75}
+
+footer{padding:26px clamp(16px,3vw,34px) 60px; font-family:var(--type); font-size:12px; line-height:1.9}
+footer .fl{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:12px}
+footer a{color:var(--blue); font-weight:700}
+.small{font-size:11px; opacity:.75; max-width:62ch}
+
+@media (max-width:960px){
+  .crown{grid-template-columns:1fr}
+  .flipwrap{grid-template-columns:1fr}
+  .stagecol{border-right:0; border-bottom:3px solid var(--ink)}
+}
+@media (max-width:640px){
+  .topbar{gap:4px; padding:8px 10px}
+  .topbar .mk{width:100%; margin-bottom:4px}
+  .topbar nav{width:100%}
+  .topbar nav a{font-size:11px; padding:5px 7px}
+  .frow > .lab{min-width:100%; padding-top:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .slv{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="mk"><a href="index.html">STATIC BLOOM RECORDS</a><small>14 Pell Lane · back of the launderette</small></div>
+  <nav aria-label="Primary">
+    <a href="index.html">Shop</a>
+    <a href="crates.html" aria-current="page">Crates</a>
+    <a href="release.html">Release</a>
+    <a href="shop.html" class="basket" id="basketlink">Basket (0)</a>
+  </nav>
+</div>
+
+<header class="crown">
+  <div>
+    <h1><span class="stamp" data-echo="THE CRATES">THE CRATES</span></h1>
+    <p>Everything below is on the floor right now, priced in chinagraph, played end to end before it went out. The racks are alphabetical by nobody's system; this page is the closest thing we have to an actual inventory.</p>
+    <p>Flip the crate with a <b>drag</b>, the <b>arrow keys</b>, or by clicking the edges. Pull one out to read the note we wrote on the sleeve. Then use the filters underneath if you would rather not dig.</p>
+    <span class="tape" style="right:34px; top:-6px; transform:rotate(2.6deg)"></span>
+  </div>
+  <div class="tallies" id="tallies"></div>
+</header>
+
+<section class="sec">
+  <div class="sechead">
+    <h2>Flip the <span>crate</span></h2>
+    <p>Drag left and right. It has weight — let go mid-flip and it carries on, then settles. Press Enter or click the front sleeve to pull the record out.</p>
+  </div>
+
+  <div class="flipwrap">
+    <div class="stagecol">
+      <div class="stage" id="stage" tabindex="0" role="group"
+           aria-label="Record crate. Use the left and right arrow keys to flip through records, Enter to pull the front record out.">
+        <button class="edgebtn l" id="edgeL" type="button" aria-label="Flip back one record">&#9664;</button>
+        <button class="edgebtn r" id="edgeR" type="button" aria-label="Flip forward one record">&#9654;</button>
+        <div class="crate3d" id="crate3d"></div>
+      </div>
+      <div class="stagebar">
+        <button class="btn" id="pullBtn" type="button" aria-pressed="false">Pull out</button>
+        <button class="btn" id="addFlip" type="button">Add to basket</button>
+        <span class="pos" id="posOut">01 / 24</span>
+        <span class="hint">← → to flip · Enter to pull · Esc to drop back</span>
+      </div>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sechead">
+    <h2>The <span>whole</span> rack</h2>
+    <p>Twenty-four records, everything we could be bothered to type up. Sort by any column heading. Filters stack — genre and price and grade all at once.</p>
+  </div>
+
+  <div class="filters">
+    <div class="frow">
+      <span class="lab" id="lab-genre">Genre</span>
+      <div class="chips" id="genreChips" role="group" aria-labelledby="lab-genre"></div>
+    </div>
+    <div class="frow">
+      <span class="lab" id="lab-price">Price</span>
+      <div class="chips" id="priceChips" role="group" aria-labelledby="lab-price"></div>
+    </div>
+    <div class="frow">
+      <span class="lab" id="lab-cond">Grade</span>
+      <div class="chips" id="condChips" role="group" aria-labelledby="lab-cond"></div>
+    </div>
+    <div class="frow">
+      <span class="lab"><label for="q">Search</label></span>
+      <input type="search" id="q" placeholder="artist, title, label, cat no…" autocomplete="off">
+      <label for="sortSel" style="font-family:var(--type);font-size:12px;padding-top:7px">Sort</label>
+      <select id="sortSel">
+        <option value="cat">Catalogue number</option>
+        <option value="artist">Artist A–Z</option>
+        <option value="price-asc">Price, cheapest first</option>
+        <option value="price-desc">Price, dearest first</option>
+        <option value="year-asc">Year, oldest first</option>
+        <option value="year-desc">Year, newest first</option>
+        <option value="cond">Grade, best first</option>
+      </select>
+      <button class="btn" id="clearBtn" type="button">Clear all</button>
+    </div>
+    <div class="fmeta">
+      <span class="count" id="countOut"></span>
+      <span id="valOut"></span>
+    </div>
+  </div>
+
+  <div class="listwrap">
+    <ul class="list" id="list">
+      <li class="lrow lhead">
+        <span>Sleeve</span>
+        <span><button type="button" data-sort="cat" id="h-cat">Cat<span class="ar">▼</span></button></span>
+        <span><button type="button" data-sort="artist" id="h-artist">Artist<span class="ar">▼</span></button></span>
+        <span>Title</span>
+        <span>Label</span>
+        <span><button type="button" data-sort="year-asc" id="h-year">Year<span class="ar">▼</span></button></span>
+        <span>Genre</span>
+        <span><button type="button" data-sort="cond" id="h-cond">Grade<span class="ar">▼</span></button></span>
+        <span style="text-align:right"><button type="button" data-sort="price-asc" id="h-price">Price<span class="ar">▼</span></button></span>
+        <span></span>
+      </li>
+    </ul>
+    <div id="emptyState" hidden class="empty">
+      <svg viewBox="0 0 200 120" role="img" aria-label="An empty record crate">
+        <rect x="18" y="30" width="164" height="72" fill="none" stroke="#241d16" stroke-width="4"/>
+        <path d="M18 30 L44 12 H196 L182 30" fill="none" stroke="#241d16" stroke-width="4"/>
+        <path d="M182 30 V96 L196 82 V12" fill="none" stroke="#241d16" stroke-width="4"/>
+        <path d="M26 94 L174 94" stroke="#ff5c2b" stroke-width="6" opacity=".8"/>
+        <text x="100" y="72" text-anchor="middle" font-family="Courier Prime, monospace" font-size="13" fill="#2b47c9">NOTHING IN HERE</text>
+      </svg>
+      <h3>Dug through, found nothing</h3>
+      <p>No record matches all of that at once. Try dropping a grade filter — most of the good cheap stuff is VG, and VG in this shop means it plays quietly.</p>
+      <button class="btn" id="clearBtn2" type="button">Clear the filters</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">
+    <a href="index.html">← Back to the shop front</a>
+    <a href="release.html">This week's release →</a>
+    <a href="shop.html">Your basket →</a>
+  </div>
+  <p class="small">STATIC BLOOM RECORDS is a fictional shop invented for this page. Every artist, label, catalogue number, grade, price and sleeve on this site is made up. No real business, person or release is depicted.</p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ================= shared basket (in memory, carried in the URL hash) ================= */
+var cart={};
+(function(){
+  var m=/[#&]b=([^&]*)/.exec(location.hash||'');
+  if(!m) return;
+  decodeURIComponent(m[1]).split(',').forEach(function(p){
+    var kv=p.split(':');
+    if(kv.length===2 && +kv[1]>0) cart[kv[0]]=Math.min(9,+kv[1]|0);
+  });
+})();
+function cartStr(){ var o=[]; for(var k in cart){ if(cart[k]>0) o.push(k+':'+cart[k]); } return o.join(','); }
+function cartCount(){ var n=0; for(var k in cart) n+=cart[k]; return n; }
+var basketlink=document.getElementById('basketlink');
+function syncBasket(){
+  var s=cartStr(), h=s?('#b='+encodeURIComponent(s)):'';
+  basketlink.textContent='Basket ('+cartCount()+')';
+  document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach(function(a){
+    var base=a.getAttribute('href').split('#')[0];
+    if(/^(index|crates|release|shop)\.html$/.test(base)) a.setAttribute('href', base+h);
+  });
+  try{ history.replaceState(null,'',location.pathname+location.search+h); }catch(e){}
+}
+function addToCart(cat){ cart[cat]=Math.min(9,(cart[cat]||0)+1); syncBasket(); return cart[cat]; }
+
+/* ================= the stock ================= */
+/* n, cat, artist, title, label, year, genre, cond, price, fmt, note */
+var R=[
+ [0,'SB-001','Halva Trio','Night Bus to Ostend','Grepp Library',1979,'Library','VG+',18,'LP','Dutch production library. Cue titles read like a diary: "Departure (Anxious)", "Departure (Resigned)". Track four has been in three adverts and none of them credited it.'],
+ [1,'SB-002','Marguerite Kell','Tape Hiss Devotional','Kettle Hill Tapes',1984,'Minimal Synth','VG',42,'LP','Three hundred copies, sleeves photocopied at the library, recorded on a four-track that was already broken when she bought it. The most beautiful thing in the shop.'],
+ [2,'SB-003','The Vinegar Works','Municipal Swimming','Cold Fret',1981,'Post-punk','VG+',26,'LP','Sleeve is a photograph of a lido taken in November. Angular, damp, and one of the few records where the artwork tells you exactly what it sounds like.'],
+ [3,'SB-004','Dub Committee','Concrete Echo Vol. 2','Ital Hand',1977,'Dub','VG',34,'LP','Side two is one twenty-minute mix in which the vocal appears four times and never in the same room. Play it on something with a woofer or do not bother.'],
+ [4,'SB-005','Ossian Pike','Seventeen Fields','Furrow',1972,'Folk','VG+',22,'LP','Recorded in a barn in one afternoon with a borrowed harmonium. Sleeve has a ring wear halo you could set your watch by; the vinyl underneath is nearly untouched.'],
+ [5,'SB-006','Plimsoll Dept.','Two Weeks of Weather','Cold Fret',1983,'Post-punk','NM',16,'LP','Somebody bought this, filed it, and never played it. Still has the shop sticker from a shop that closed in 1991. Sharp, dry, cheap, and very good.'],
+ [6,'SB-007','The Slow Post','Ferry Timetable Blues','Harbour Flexi',1986,'Folk','VG',9,'7"','A flexi given away with a harbour newsletter. Warped like a crisp and it still tracks. Two songs, both about missing the last boat.'],
+ [7,'SB-008','Nadia Ferrant','Salt Piano','Aubade',1994,'Modern Classical','NM',28,'LP','Prepared piano recorded eleven metres from the sea wall. You can hear the tide come in across side one and go out again on side two.'],
+ [8,'SB-009','Anna-Lise Fog','Six Rooms for Tape','self-released',1991,'Musique Concrète','NM',12,'Cassette','Six empty rooms recorded, then recorded again with one person walking through them. Sixty were made. It sounds like remembering a building.'],
+ [9,'SB-010','Brass Tacks Collective','Depot Sessions','Sallow Yard',1975,'Jazz','VG',31,'LP','Recorded in a bus depot after hours, which you can hear, which is the point. The drummer is playing on something that is definitely not a drum for most of side two.'],
+ [10,'SB-011','Kestrel Unit','Perimeter Fence','Ital Hand',1980,'Dub','VG+',24,'LP','British dub made in a bedroom in Yate with a spring reverb and a great deal of patience. The bass is mixed so far forward it is basically in the room with you.'],
+ [11,'SB-012','Rosalind Kemp','The Long Wash','Furrow',1970,'Folk','G',7,'LP','Honest grading: this one is scuffed and it crackles. It is also seven pounds and it is the only copy we have seen since 2014. Plays through.'],
+ [12,'SB-013','Vellum Boys','Third Rail Gospel','Cold Fret',1985,'Post-punk','VG',14,'LP','Four men shouting about the district line over a guitar with two working strings. Aggressively of its moment and completely undimmed.'],
+ [13,'SB-014','The Grepp Orchestra','Industry & Leisure','Grepp Library',1968,'Library','VG+',38,'LP','The famous one, if any library record is famous. Brass, vibraphone, and forty seconds of harpsichord that half the shop can hum.'],
+ [14,'SB-015','Sigrid Ohm','Weather Station 4','Aubade',1997,'Ambient','NM',30,'2LP','Four sides recorded at a decommissioned coastal weather station. Sides C and D are a single piece and there is no obvious moment where it starts.'],
+ [15,'SB-016','Teddy Nine-Fingers','Bus Garage Boogie','Sallow Yard',1966,'Jazz','VG',11,'7"','Two and a half minutes of piano played by a man who genuinely had nine fingers and did not consider it a limitation.'],
+ [16,'SB-017','Comité Sonore','Métro Nord','Grepp Library',1974,'Library','VG+',45,'LP','French library, tiny press run, sampled to death by people who never bought a copy. Ours has the original inner and the price is what it is.'],
+ [17,'SB-018','Hollow Bell','A Damp Course','self-released',1989,'Minimal Synth','VG',19,'Cassette','A cassette album about a house with rising damp. Hand-lettered inlay, dubbed in real time, hiss included at no extra charge.'],
+ [18,'SB-019','Prudence Vaal','Nine Kinds of Rain','Aubade',1992,'Ambient','NM',33,'LP','Nine pieces, nine rains, none of them the same tempo. Track six is drizzle and it is the best thing here.'],
+ [19,'SB-020','The Ridgeway Tapes','Field Recordings: Chalk','Furrow',1998,'Musique Concrète','NM',15,'Cassette','Sixty-two minutes of chalk downland: skylarks, a fence, wind in wire, and at 41 minutes a man saying "is that on?"'],
+ [20,'SB-021','Uncle Sequin','Glitter on the Ring Road','Cold Fret',1978,'Disco','VG',48,'LP','A disco record made in a market town by people who had read about discos. Utterly sincere, weirdly great, and the reason this page has a price band above forty pounds.'],
+ [21,'SB-022','Bettina Crome','Klavierstück for a Bad Room','Aubade',2001,'Modern Classical','M',26,'LP','Still sealed. Composed for and performed in a room with a documented eleven-second reverb tail. We have another copy open if you want to hear it first.'],
+ [22,'SB-023','The Sunday Reserve','Reserve List','Sallow Yard',1972,'Jazz','VG+',54,'2LP','Double album, gatefold, one long modal piece per side. The dearest thing in the racks this month and the one Reuben keeps hiding behind the counter.'],
+ [23,'SB-024','Mad Ivy & The Fen','Drainage Board Blues','Furrow',1969,'Folk','G',6,'7"','Six pounds. Sounds like it was recorded through a hedge, because it was. Side B is a man listing waterways.']
+];
+
+var STOCK=R.map(function(r){
+  return {n:r[0],cat:r[1],artist:r[2],title:r[3],label:r[4],year:r[5],genre:r[6],cond:r[7],price:r[8],fmt:r[9],note:r[10]};
+});
+var CONDRANK={'M':5,'NM':4,'VG+':3,'VG':2,'G':1};
+
+/* ================= sleeve art ================= */
+function rng(seed){
+  var s=(seed*2654435761)>>>0;
+  return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
+}
+var B='#2b47c9', O='#ff5c2b', P='#241d16', K='#f3ead6';
+var M=' style="mix-blend-mode:multiply"';
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function sleeveSVG(rec){
+  var i=rec.n, r=rng(i*13+7), mode=i%12, flip=(i%2===1), c1=flip?O:B, c2=flip?B:O;
+  var g='<svg viewBox="0 0 300 300" role="img" aria-label="Sleeve artwork for '+esc(rec.title)+'" preserveAspectRatio="none">'
+      + '<rect width="300" height="300" fill="'+K+'"/>';
+  var k,x,y,n;
+  if(mode===0){                                   /* concentric rings */
+    for(k=0;k<10;k++) g+='<circle cx="'+(140+r()*24)+'" cy="'+(148+r()*18)+'" r="'+(14+k*15)+'" fill="none" stroke="'+(k%2?c1:c2)+'" stroke-width="'+(9-k*.55).toFixed(1)+'"'+M+' opacity=".85"/>';
+  } else if(mode===1){                            /* skyline bars */
+    g+='<rect width="300" height="300" fill="'+c1+'" opacity=".88"'+M+'/>';
+    for(k=0;k<8;k++) g+='<rect x="'+(14+k*36)+'" y="'+(46+Math.floor(r()*70))+'" width="'+(20+Math.floor(r()*8))+'" height="240" fill="'+c2+'"'+M+' opacity=".92"/>';
+    g+='<circle cx="'+(214+r()*30)+'" cy="66" r="40" fill="'+K+'"'+M+' opacity=".92"/>';
+  } else if(mode===2){                            /* checkerboard + plate */
+    g+='<g'+M+'>';
+    for(y=0;y<6;y++) for(x=0;x<6;x++){
+      var on=((y*7+x*3+i)%5)<2;
+      g+='<rect x="'+(18+x*45)+'" y="'+(18+y*45)+'" width="40" height="40" fill="'+(on?c2:c1)+'" opacity="'+(on?'.85':'.5')+'"/>';
+    }
+    g+='</g><rect x="46" y="122" width="208" height="58" fill="'+K+'" opacity=".93"/>';
+  } else if(mode===3){                            /* horizon + sun + scanlines */
+    g+='<path d="M0 214 L64 128 L118 192 L188 92 L300 198 L300 300 L0 300Z" fill="'+c1+'" opacity=".85"'+M+'/>';
+    g+='<circle cx="'+(206+r()*40)+'" cy="72" r="'+(30+r()*14).toFixed(0)+'" fill="'+c2+'"'+M+'/>';
+    for(k=0;k<28;k++) g+='<line x1="0" y1="'+(k*5+6)+'" x2="300" y2="'+(k*5+6)+'" stroke="'+c2+'" stroke-width="1" opacity=".22"'+M+'/>';
+  } else if(mode===4){                            /* diagonal split */
+    g+='<path d="M0 0 L300 0 L0 300Z" fill="'+c1+'" opacity=".9"'+M+'/>';
+    g+='<path d="M300 300 L300 40 L40 300Z" fill="'+c2+'" opacity=".8"'+M+'/>';
+    g+='<circle cx="150" cy="150" r="'+(52+r()*22).toFixed(0)+'" fill="none" stroke="'+P+'" stroke-width="5"'+M+'/>';
+  } else if(mode===5){                            /* halftone bloom */
+    g+='<g'+M+'>';
+    for(y=0;y<11;y++) for(x=0;x<11;x++){
+      var dx=x-5, dy=y-5, d=Math.sqrt(dx*dx+dy*dy);
+      var rad=Math.max(.6,(6.2-d)*2.1);
+      g+='<circle cx="'+(24+x*25)+'" cy="'+(24+y*25)+'" r="'+rad.toFixed(1)+'" fill="'+(d<3?c2:c1)+'" opacity=".85"/>';
+    }
+    g+='</g>';
+  } else if(mode===6){                            /* giant letter + echo */
+    var L=rec.title.replace(/[^A-Za-z]/g,'').charAt(0).toUpperCase()||'S';
+    g+='<rect x="0" y="0" width="300" height="300" fill="'+c1+'" opacity=".2"'+M+'/>';
+    g+='<text x="152" y="238" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="240" fill="'+c1+'"'+M+' opacity=".85">'+L+'</text>';
+    g+='<text x="144" y="232" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="240" fill="'+c2+'"'+M+' opacity=".7">'+L+'</text>';
+  } else if(mode===7){                            /* nested rotated squares */
+    for(k=0;k<7;k++){
+      var s=250-k*32;
+      g+='<rect x="'+((300-s)/2).toFixed(0)+'" y="'+((300-s)/2).toFixed(0)+'" width="'+s+'" height="'+s+'" fill="none" stroke="'+(k%2?c1:c2)+'" stroke-width="'+(8-k*.7).toFixed(1)+'"'+M+' transform="rotate('+(k*7-14).toFixed(1)+' 150 150)" opacity=".85"/>';
+    }
+  } else if(mode===8){                            /* sine bands */
+    for(k=0;k<13;k++){
+      var yy=20+k*21, amp=8+r()*22;
+      g+='<path d="M0 '+yy+' C 75 '+(yy-amp).toFixed(0)+', 150 '+(yy+amp).toFixed(0)+', 225 '+(yy-amp*0.6).toFixed(0)+' S 300 '+yy+', 300 '+yy+'" fill="none" stroke="'+(k%2?c1:c2)+'" stroke-width="'+(3+r()*5).toFixed(1)+'"'+M+' opacity=".82"/>';
+    }
+  } else if(mode===9){                            /* sunray burst */
+    g+='<g'+M+'>';
+    for(k=0;k<24;k++){
+      var a1=k*15*Math.PI/180, a2=(k*15+7.5)*Math.PI/180;
+      g+='<path d="M150 150 L'+(150+300*Math.cos(a1)).toFixed(0)+' '+(150+300*Math.sin(a1)).toFixed(0)+' L'+(150+300*Math.cos(a2)).toFixed(0)+' '+(150+300*Math.sin(a2)).toFixed(0)+'Z" fill="'+(k%2?c1:c2)+'" opacity="'+(k%2?'.55':'.8')+'"/>';
+    }
+    g+='</g><circle cx="150" cy="150" r="56" fill="'+K+'"'+M+' opacity=".95"/><circle cx="150" cy="150" r="56" fill="none" stroke="'+P+'" stroke-width="4"/>';
+  } else if(mode===10){                           /* overlapping discs */
+    g+='<g'+M+'>';
+    for(k=0;k<5;k++) g+='<circle cx="'+(60+r()*180).toFixed(0)+'" cy="'+(60+r()*180).toFixed(0)+'" r="'+(48+r()*54).toFixed(0)+'" fill="'+(k%2?c1:c2)+'" opacity=".62"/>';
+    g+='</g>';
+  } else {                                        /* dense stripes + cut-out */
+    g+='<g'+M+'>';
+    for(k=0;k<38;k++) g+='<rect x="'+(k*8)+'" y="0" width="4" height="300" fill="'+(k%3?c1:c2)+'" opacity=".7"/>';
+    g+='</g><rect x="34" y="104" width="232" height="94" fill="'+K+'" stroke="'+P+'" stroke-width="4"/>';
+  }
+  /* shared furniture: label block + catalogue number, so every sleeve reads as one house style */
+  var band=(mode===2||mode===11);
+  if(!band){
+    g+='<rect x="14" y="238" width="'+(126+Math.floor(r()*54))+'" height="40" fill="'+c2+'"'+M+' opacity=".95"/>';
+  }
+  g+='<text x="'+(band?150:24)+'" y="'+(band?158:266)+'" text-anchor="'+(band?'middle':'start')+'" font-family="Archivo Black, Arial Black, sans-serif" font-size="'+(band?20:17)+'" fill="'+P+'">'+esc(rec.title.split(' ')[0].toUpperCase().slice(0,10))+'</text>';
+  g+='<text x="286" y="24" text-anchor="end" font-family="Courier Prime, monospace" font-size="10" fill="'+P+'" opacity=".8">'+esc(rec.cat)+'</text>';
+  return g+'</svg>';
+}
+
+/* ================= crate flip ================= */
+var crate=document.getElementById('crate3d');
+var stage=document.getElementById('stage');
+var posOut=document.getElementById('posOut');
+var detail=document.getElementById('detail');
+var pullBtn=document.getElementById('pullBtn');
+var addFlip=document.getElementById('addFlip');
+
+var nodes=STOCK.map(function(rec,i){
+  var d=document.createElement('div');
+  d.className='slv';
+  d.innerHTML=sleeveSVG(rec)+'<div class="spine">'+esc(rec.artist)+' — '+esc(rec.title)+'</div>';
+  d.setAttribute('aria-hidden','true');
+  crate.appendChild(d);
+  return d;
+});
+
+var cur=0, target=0, vel=0, pull=0, pullTarget=0;
+var dragging=false, pid=null, dragStartX=0, dragStartCur=0, lastX=0, lastT=0;
+var raf=null, pageVisible=true, onScreen=true, lastShown=-1;
+var PER=92;  /* px of drag per record */
+
+function clampT(v){ return Math.max(0,Math.min(STOCK.length-1,v)); }
+
+function layout(){
+  var front=clampT(Math.round(cur));
+  for(var i=0;i<nodes.length;i++){
+    var p=i-cur, el=nodes[i];
+    if(p<-3.2 || p>7.5){ if(el.style.display!=='none') el.style.display='none'; continue; }
+    if(el.style.display==='none') el.style.display='';
+    var tx,tz,ry,rz,op;
+    if(p>=0){
+      tx=-46+p*15; tz=-p*42; ry=-21; rz=((i%5)-2)*0.55; op=Math.max(0,1-Math.max(0,p-5.2)/2.3);
+    } else {
+      var t=Math.min(1,-p);                    /* 0..1 turning */
+      var extra=Math.max(0,-p-1);              /* stacked behind on the left */
+      tx=-46-t*152-extra*7; tz=t*96-extra*26; ry=-21-t*96; rz=((i%5)-2)*0.55-t*3; op=Math.max(0,1-extra/2.6);
+    }
+    if(i===front && pull>0.001){
+      tx=tx+(0-tx)*pull; tz=tz+(215-tz)*pull; ry=ry+(0-ry)*pull; rz=rz+(0-rz)*pull; op=1;
+    }
+    el.style.opacity=op.toFixed(3);
+    el.style.zIndex=String(300-Math.round(Math.abs(p)*10)+(i===front&&pull>0?60:0));
+    el.style.transform='translate3d('+tx.toFixed(1)+'px,0,'+tz.toFixed(1)+'px) rotateY('+ry.toFixed(1)+'deg) rotateZ('+rz.toFixed(2)+'deg)';
+  }
+  if(front!==lastShown){ lastShown=front; showDetail(front); }
+}
+
+function tick(){
+  raf=null;
+  var moving=false;
+  if(!dragging){
+    var d=target-cur;
+    if(Math.abs(d)>0.0008 || Math.abs(vel)>0.0008){
+      /* damped spring, speed-capped and clamped so it can never run off the ends */
+      vel+= d*0.19;
+      vel*= 0.78;
+      if(vel>1.8) vel=1.8; else if(vel<-1.8) vel=-1.8;
+      cur+= vel;
+      if(cur<0){ cur=0; vel=0; }
+      else if(cur>STOCK.length-1){ cur=STOCK.length-1; vel=0; }
+      if(Math.abs(target-cur)<0.0015 && Math.abs(vel)<0.0015){ cur=target; vel=0; }
+      moving=true;
+    }
+  }
+  var pd=pullTarget-pull;
+  if(Math.abs(pd)>0.002){ pull+=pd*0.20; moving=true; } else if(pull!==pullTarget){ pull=pullTarget; moving=true; }
+  layout();
+  if((moving||dragging) && pageVisible && onScreen) raf=requestAnimationFrame(tick);
+}
+function kick(){ if(!raf && pageVisible && onScreen) raf=requestAnimationFrame(tick); }
+function goTo(i,instant){
+  target=clampT(i);
+  if(instant||RM.matches){ cur=target; vel=0; }
+  kick();
+}
+function step(d){ setPull(false); goTo(Math.round(target)+d); }
+function setPull(on){ pullTarget=on?1:0; pullBtn.setAttribute('aria-pressed',String(on)); pullBtn.classList.toggle('on',on); pullBtn.textContent=on?'Put it back':'Pull out'; kick(); }
+
+/* pointer drag with momentum */
+stage.addEventListener('pointerdown',function(e){
+  if(e.target.closest('.edgebtn')) return;
+  dragging=true; pid=e.pointerId; dragStartX=e.clientX; dragStartCur=cur; lastX=e.clientX; lastT=e.timeStamp||performance.now(); vel=0;
+  stage.classList.add('grabbing');
+  try{ stage.setPointerCapture(pid); }catch(err){}
+  kick();
+});
+stage.addEventListener('pointermove',function(e){
+  if(!dragging || e.pointerId!==pid) return;
+  var dx=e.clientX-dragStartX;
+  if(Math.abs(dx)>4 && pullTarget) setPull(false);
+  cur=clampT(dragStartCur-dx/PER);
+  var now=e.timeStamp||performance.now(), dt=Math.max(8,now-lastT);
+  vel=-((e.clientX-lastX)/PER)*(16.7/dt);
+  lastX=e.clientX; lastT=now;
+  layout();
+});
+function endDrag(e){
+  if(!dragging || (e && e.pointerId!==pid)) return;
+  dragging=false; stage.classList.remove('grabbing');
+  try{ stage.releasePointerCapture(pid); }catch(err){}
+  var moved=Math.abs((e?e.clientX:lastX)-dragStartX);
+  if(moved<5){                                  /* a tap on the stack = pull out */
+    target=Math.round(cur); setPull(pullTarget<0.5);
+  } else {
+    var projected=cur+Math.max(-4,Math.min(4,vel))*4.2;
+    target=clampT(Math.round(projected));
+  }
+  kick();
+}
+stage.addEventListener('pointerup',endDrag);
+stage.addEventListener('pointercancel',endDrag);
+stage.addEventListener('lostpointercapture',function(){ if(dragging) endDrag(null); });
+
+document.getElementById('edgeL').addEventListener('click',function(){ step(-1); stage.focus(); });
+document.getElementById('edgeR').addEventListener('click',function(){ step(1); stage.focus(); });
+
+stage.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
+  else if(e.key==='Home'){ e.preventDefault(); goTo(0); }
+  else if(e.key==='End'){ e.preventDefault(); goTo(STOCK.length-1); }
+  else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setPull(pullTarget<0.5); }
+  else if(e.key==='Escape'){ if(pullTarget){ e.preventDefault(); setPull(false); } }
+});
+stage.addEventListener('wheel',function(e){
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){ e.preventDefault(); goTo(Math.round(target)+(e.deltaX>0?1:-1)); }
+},{passive:false});
+
+pullBtn.addEventListener('click',function(){ setPull(pullTarget<0.5); });
+addFlip.addEventListener('click',function(){
+  var rec=STOCK[clampT(Math.round(cur))], n=addToCart(rec.cat);
+  addFlip.textContent='In basket ×'+n; addFlip.classList.add('on');
+  setTimeout(function(){ addFlip.textContent='Add to basket'; addFlip.classList.remove('on'); },1400);
+  paintRowButtons();
+});
+
+function showDetail(i){
+  var rec=STOCK[clampT(i)]; if(!rec) return;
+  i=clampT(i);
+  posOut.textContent=('0'+(i+1)).slice(-2)+' / '+STOCK.length;
+  detail.innerHTML=
+    '<p class="cat">'+esc(rec.cat)+' · '+esc(rec.label)+' · '+esc(rec.fmt)+'</p>'+
+    '<h3>'+esc(rec.title)+'</h3>'+
+    '<p class="art">'+esc(rec.artist)+' · '+rec.year+'</p>'+
+    '<span class="pricetag">£'+rec.price+'</span><span class="gradepill">GRADE '+esc(rec.cond)+'</span>'+
+    '<p class="note">'+esc(rec.note)+'</p>'+
+    '<dl>'+
+      '<div><dt>Genre</dt><dd>'+esc(rec.genre)+'</dd></div>'+
+      '<div><dt>Pressing</dt><dd>'+rec.year+' · '+esc(rec.label)+'</dd></div>'+
+      '<div><dt>Format</dt><dd>'+esc(rec.fmt)+'</dd></div>'+
+      '<div><dt>Sleeve</dt><dd>'+(rec.cond==='M'?'sealed':(rec.cond==='NM'?'clean, no split':'honest wear, no split'))+'</dd></div>'+
+    '</dl>';
+  addFlip.textContent = cart[rec.cat] ? ('In basket ×'+cart[rec.cat]) : 'Add to basket';
+  addFlip.classList.toggle('on',!!cart[rec.cat]);
+}
+
+/* pause the loop off-screen / on hidden tab */
+document.addEventListener('visibilitychange',function(){ pageVisible=!document.hidden; if(pageVisible) kick(); });
+if(window.IntersectionObserver){
+  new IntersectionObserver(function(en){
+    onScreen=en[0].isIntersecting;
+    if(onScreen) kick(); else if(raf){ cancelAnimationFrame(raf); raf=null; }
+  },{threshold:0.01}).observe(stage);
+}
+layout(); showDetail(0);
+
+/* ================= filters, sort, list ================= */
+var GENRES=[], seen={};
+STOCK.forEach(function(r){ if(!seen[r.genre]){ seen[r.genre]=1; GENRES.push(r.genre); } });
+GENRES.sort();
+var BANDS=[
+  {id:'a',label:'under £10',test:function(p){return p<10;}},
+  {id:'b',label:'£10–24',test:function(p){return p>=10&&p<25;}},
+  {id:'c',label:'£25–39',test:function(p){return p>=25&&p<40;}},
+  {id:'d',label:'£40 and up',test:function(p){return p>=40;}}
+];
+var CONDS=['M','NM','VG+','VG','G'];
+var fGenre={}, fBand={}, fCond={}, query='', sortBy='cat';
+
+function chip(label,count,key,group){
+  return '<button class="chip" type="button" role="button" aria-pressed="false" data-group="'+group+'" data-key="'+esc(key)+'">'+esc(label)+'<span class="n">'+count+'</span></button>';
+}
+document.getElementById('genreChips').innerHTML=GENRES.map(function(g){
+  return chip(g,STOCK.filter(function(r){return r.genre===g;}).length,g,'genre');
+}).join('');
+document.getElementById('priceChips').innerHTML=BANDS.map(function(b){
+  return chip(b.label,STOCK.filter(function(r){return b.test(r.price);}).length,b.id,'band');
+}).join('');
+document.getElementById('condChips').innerHTML=CONDS.map(function(c){
+  return chip(c,STOCK.filter(function(r){return r.cond===c;}).length,c,'cond');
+}).join('');
+
+function anyOn(o){ for(var k in o){ if(o[k]) return true; } return false; }
+function matches(r){
+  if(anyOn(fGenre) && !fGenre[r.genre]) return false;
+  if(anyOn(fCond) && !fCond[r.cond]) return false;
+  if(anyOn(fBand)){
+    var ok=false;
+    BANDS.forEach(function(b){ if(fBand[b.id] && b.test(r.price)) ok=true; });
+    if(!ok) return false;
+  }
+  if(query){
+    var hay=(r.artist+' '+r.title+' '+r.label+' '+r.cat+' '+r.genre+' '+r.year).toLowerCase();
+    if(hay.indexOf(query)<0) return false;
+  }
+  return true;
+}
+function sorted(rows){
+  var a=rows.slice();
+  a.sort(function(x,y){
+    switch(sortBy){
+      case 'artist': return x.artist.localeCompare(y.artist) || x.year-y.year;
+      case 'price-asc': return x.price-y.price;
+      case 'price-desc': return y.price-x.price;
+      case 'year-asc': return x.year-y.year;
+      case 'year-desc': return y.year-x.year;
+      case 'cond': return CONDRANK[y.cond]-CONDRANK[x.cond] || x.price-y.price;
+      default: return x.cat.localeCompare(y.cat);
+    }
+  });
+  return a;
+}
+
+var listEl=document.getElementById('list');
+var headRow=listEl.firstElementChild;
+var emptyState=document.getElementById('emptyState');
+var countOut=document.getElementById('countOut');
+var valOut=document.getElementById('valOut');
+
+function rowHTML(r){
+  return '<li class="lrow" data-cat="'+esc(r.cat)+'" data-n="'+r.n+'">'+
+    '<button class="thumb" type="button" data-goto="'+r.n+'" aria-label="Show '+esc(r.title)+' in the crate">'+sleeveSVG(r)+'</button>'+
+    '<span class="cat">'+esc(r.cat)+'</span>'+
+    '<span>'+esc(r.artist)+'</span>'+
+    '<span class="ttl">'+esc(r.title)+'</span>'+
+    '<span class="lbl">'+esc(r.label)+'</span>'+
+    '<span>'+r.year+'</span>'+
+    '<span class="gen">'+esc(r.genre)+'</span>'+
+    '<span><span class="grade g-'+r.cond.replace('+','')+'">'+esc(r.cond)+'</span></span>'+
+    '<span class="pr">£'+r.price+'</span>'+
+    '<span><button class="addbtn" type="button" data-add="'+esc(r.cat)+'">+ Add</button></span>'+
+  '</li>';
+}
+function render(){
+  var rows=sorted(STOCK.filter(matches));
+  while(listEl.children.length>1) listEl.removeChild(listEl.lastElementChild);
+  if(rows.length){
+    listEl.insertAdjacentHTML('beforeend',rows.map(rowHTML).join(''));
+    emptyState.hidden=true; headRow.style.display='';
+  } else {
+    emptyState.hidden=false; headRow.style.display='none';
+  }
+  var total=rows.reduce(function(s,r){return s+r.price;},0);
+  countOut.innerHTML='Showing <b>'+rows.length+'</b> of '+STOCK.length+' records';
+  valOut.textContent = rows.length ? ('· £'+total+' of stock on screen · cheapest £'+Math.min.apply(null,rows.map(function(r){return r.price;}))+' · dearest £'+Math.max.apply(null,rows.map(function(r){return r.price;}))) : '· nothing on screen';
+  paintRowButtons();
+}
+function paintRowButtons(){
+  listEl.querySelectorAll('[data-add]').forEach(function(b){
+    var n=cart[b.getAttribute('data-add')]||0;
+    b.textContent = n ? ('×'+n) : '+ Add';
+    b.classList.toggle('done',!!n);
+  });
+}
+
+listEl.addEventListener('click',function(e){
+  var add=e.target.closest('[data-add]');
+  if(add){
+    var n=addToCart(add.getAttribute('data-add'));
+    add.textContent='×'+n; add.classList.add('done');
+    return;
+  }
+  var th=e.target.closest('[data-goto]');
+  if(th){
+    goTo(+th.getAttribute('data-goto'));
+    setPull(true);
+    if(stage.scrollIntoView) stage.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});
+  }
+});
+
+document.querySelectorAll('.chips').forEach(function(box){
+  box.addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(!c) return;
+    var grp=c.getAttribute('data-group'), key=c.getAttribute('data-key');
+    var store = grp==='genre'?fGenre : grp==='band'?fBand : fCond;
+    store[key]=!store[key];
+    c.setAttribute('aria-pressed',String(!!store[key]));
+    render();
+  });
+});
+var qEl=document.getElementById('q');
+qEl.addEventListener('input',function(){ query=qEl.value.trim().toLowerCase(); render(); });
+var sortSel=document.getElementById('sortSel');
+sortSel.addEventListener('change',function(){ sortBy=sortSel.value; markHeads(); render(); });
+
+function markHeads(){
+  document.querySelectorAll('.lhead button').forEach(function(b){
+    var s=b.getAttribute('data-sort');
+    var act = (s===sortBy) || (s==='price-asc'&&sortBy==='price-desc') || (s==='year-asc'&&sortBy==='year-desc');
+    b.classList.toggle('act',act);
+    var arrow=b.querySelector('.ar');
+    arrow.textContent = (sortBy==='price-desc'||sortBy==='year-desc'||sortBy==='cond')?'▲':'▼';
+  });
+}
+document.querySelectorAll('.lhead button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var s=b.getAttribute('data-sort');
+    if(s==='price-asc') sortBy = sortBy==='price-asc' ? 'price-desc' : 'price-asc';
+    else if(s==='year-asc') sortBy = sortBy==='year-asc' ? 'year-desc' : 'year-asc';
+    else sortBy=s;
+    sortSel.value = (sortBy==='price-desc'||sortBy==='year-desc') ? sortBy : sortBy;
+    markHeads(); render();
+  });
+});
+function clearAll(){
+  fGenre={}; fBand={}; fCond={}; query=''; qEl.value='';
+  document.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+  render();
+}
+document.getElementById('clearBtn').addEventListener('click',clearAll);
+document.getElementById('clearBtn2').addEventListener('click',clearAll);
+
+/* ================= tallies ================= */
+(function(){
+  var prices=STOCK.map(function(r){return r.price;});
+  var sum=prices.reduce(function(a,b){return a+b;},0);
+  var lps=STOCK.filter(function(r){return r.fmt==='LP'||r.fmt==='2LP';}).length;
+  document.getElementById('tallies').innerHTML=
+    '<div><span>Priced &amp; typed up</span><b>'+STOCK.length+'</b></div>'+
+    '<div><span>Twelve-inch</span><b>'+lps+'</b></div>'+
+    '<div><span>Cassette / 7&quot;</span><b>'+(STOCK.length-lps)+'</b></div>'+
+    '<div><span>Genres in here</span><b>'+GENRES.length+'</b></div>'+
+    '<div><span>Cheapest</span><b>£'+Math.min.apply(null,prices)+'</b></div>'+
+    '<div><span>Dearest</span><b>£'+Math.max.apply(null,prices)+'</b></div>'+
+    '<div><span>Rack value</span><b>£'+sum+'</b></div>'+
+    '<div><span>Unpriced, out back</span><b>~2000</b></div>';
+})();
+
+markHeads();
+render();
+syncBasket();
+})();
+</script>
+</body>
+</html>

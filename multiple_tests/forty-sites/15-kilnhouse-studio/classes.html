@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classes — KILNHOUSE</title>
+<meta name="description" content="Throwing courses, glaze day schools and the wood-firing week at Kilnhouse. Pick a course, pick a date, see the seats and the cost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..800&family=Karla:ital,wght@0,300..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bisque:#f0e7dc; --oat:#e2d5c3; --oat-deep:#d0bda3;
+  --sage:#8b9c85; --sage-deep:#647557; --sage-pale:#c3ccbb;
+  --terra:#c2683f; --terra-deep:#93482a; --terra-pale:#e6b79b;
+  --ink:#3a2c23; --ink-soft:#6f5b4c; --ink-faint:#9c8878; --cream:#faf5ee;
+  --shadow-soft:0 2px 4px rgba(58,44,35,.05),0 8px 18px rgba(58,44,35,.06),0 24px 48px rgba(58,44,35,.07);
+  --shadow-lift:0 4px 8px rgba(58,44,35,.08),0 18px 40px rgba(58,44,35,.12);
+  --ease:cubic-bezier(.22,1.2,.36,1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bisque);color:var(--ink);
+  font-family:Karla,"Segoe UI",system-ui,sans-serif;font-size:clamp(15px,.5vw+13.8px,16.5px);line-height:1.65;overflow-x:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.06;margin:0;letter-spacing:-.015em}
+p{margin:0 0 1em}
+a{color:inherit}
+::selection{background:var(--terra-pale)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--cream);padding:.6rem 1rem;z-index:300}
+.skip:focus{left:1rem}
+:focus-visible{outline:2.5px dashed var(--terra-deep);outline-offset:3px;border-radius:4px}
+
+.topbar{position:sticky;top:0;z-index:120;backdrop-filter:blur(6px);
+  background:linear-gradient(to bottom,rgba(240,231,220,.96),rgba(240,231,220,.82));border-bottom:1px solid rgba(58,44,35,.10)}
+.topbar-in{max-width:1400px;margin:0 auto;padding:.7rem clamp(1rem,3vw,2.4rem);display:flex;align-items:center;gap:1.5rem;justify-content:space-between}
+.mark{display:flex;align-items:center;gap:.6rem;text-decoration:none;flex-shrink:0}
+.mark b{font-family:Fraunces;font-weight:600;font-size:1.16rem;letter-spacing:.13em;line-height:1}
+.mark i{display:block;font-style:normal;font-size:.6rem;letter-spacing:.28em;color:var(--ink-faint);text-transform:uppercase;margin-top:.22rem}
+nav ul{list-style:none;display:flex;gap:.35rem;margin:0;padding:0;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;padding:.5rem .85rem;border-radius:999px;display:block;transition:background .35s var(--ease)}
+nav a:hover{background:var(--oat)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--cream)}
+.navtoggle{display:none;background:var(--oat);border:1px solid rgba(58,44,35,.15);border-radius:999px;padding:.5rem .9rem;font:inherit;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;color:inherit}
+@media(max-width:900px){
+  .navtoggle{display:block}
+  nav{position:absolute;top:100%;left:0;right:0;background:var(--cream);box-shadow:var(--shadow-soft);padding:.6rem clamp(1rem,4vw,3rem) 1.2rem}
+  nav[hidden]{display:none}
+  nav ul{flex-direction:column;gap:.15rem}
+  nav a{padding:.75rem .9rem;font-size:.85rem}
+}
+.wrap{max-width:1400px;margin:0 auto;padding:0 clamp(1rem,3vw,2.4rem)}
+
+/* ---- terracotta masthead ---- */
+.mast{background:var(--terra);color:#fdf1e8;position:relative;overflow:hidden;padding:clamp(2.4rem,6vw,4.6rem) 0 clamp(3rem,7vw,5.4rem)}
+.mast svg.blob{position:absolute;left:-8rem;bottom:-14rem;opacity:.22;pointer-events:none}
+.mast .wrap{position:relative;display:grid;gap:1.6rem}
+@media(min-width:900px){.mast .wrap{grid-template-columns:1.25fr .75fr;align-items:end}}
+.mast h1{font-size:clamp(2.6rem,8vw,6.2rem);font-weight:300;font-variation-settings:"SOFT" 60,"WONK" 1;letter-spacing:-.045em}
+.mast h1 em{font-style:italic;color:#ffe0cb}
+.mast .eyebrow{font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;opacity:.75;margin-bottom:.8rem}
+.mast p{margin:0;max-width:44ch;color:#fbe6da}
+.mast dl{display:flex;flex-wrap:wrap;gap:1.6rem;margin:1.4rem 0 0;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.mast dt{margin:0}
+.mast dd{margin:.2rem 0 0;font-family:Fraunces;font-size:1.5rem;letter-spacing:-.01em;text-transform:none;color:#fff4ec}
+
+/* ---- course list ---- */
+.courses{padding:clamp(2.4rem,5vw,4rem) 0 1rem}
+.course{border-top:1px solid var(--oat-deep);padding:1.4rem 0;display:grid;gap:.6rem 1.6rem;
+  grid-template-columns:auto 1fr;align-items:start;cursor:pointer;transition:background .35s var(--ease)}
+.course:last-of-type{border-bottom:1px solid var(--oat-deep)}
+.course:hover{background:rgba(226,213,195,.42)}
+.course.sel{background:rgba(194,104,63,.10)}
+.cnum{font-family:Fraunces;font-size:clamp(1.6rem,4vw,2.6rem);font-weight:300;color:var(--terra);line-height:1;min-width:2.4ch}
+.course.sel .cnum{color:var(--terra-deep)}
+.chead{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:baseline;justify-content:space-between}
+.course h3{font-size:clamp(1.25rem,2.6vw,1.85rem);font-weight:400}
+.cprice{font-family:Fraunces;font-size:1.15rem;white-space:nowrap}
+.cmeta{display:flex;flex-wrap:wrap;gap:.4rem .8rem;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-top:.35rem}
+.cmeta span{background:var(--oat);padding:.24rem .6rem;border-radius:999px}
+.cbody{grid-column:2;max-height:0;overflow:hidden;transition:max-height .55s var(--ease),opacity .4s ease;opacity:0}
+.course.sel .cbody,.course.open .cbody{max-height:26rem;opacity:1;margin-top:.6rem}
+.cbody p{color:var(--ink-soft);max-width:62ch;font-size:.92rem}
+.cbody ul{margin:.4rem 0 0;padding-left:0;list-style:none;font-size:.88rem;color:var(--ink-soft);max-width:60ch}
+.cbody li{padding-left:1.4rem;position:relative;margin-bottom:.3rem}
+.cbody li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:50% 50% 50% 20%;background:var(--sage);transform:rotate(-12deg)}
+.pickbtn{margin-top:.9rem;font:inherit;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;padding:.6rem 1.1rem;
+  border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:all .3s var(--ease)}
+.pickbtn:hover{background:var(--ink);color:var(--cream)}
+.course.sel .pickbtn{background:var(--terra);border-color:var(--terra);color:#fff3ea}
+
+/* ---- booking ---- */
+.booking{padding:clamp(2rem,5vw,3.6rem) 0 5rem}
+.bookgrid{display:grid;gap:clamp(1.2rem,2.6vw,2.2rem)}
+@media(min-width:940px){.bookgrid{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
+.panel{background:var(--cream);border-radius:32px;box-shadow:var(--shadow-soft);padding:1.5rem clamp(1.1rem,2.4vw,1.8rem) 1.8rem}
+.panel h2{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;font-family:Karla;font-weight:700;color:var(--ink-faint);margin-bottom:1rem}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.9rem}
+.calhead h3{font-size:1.3rem;font-weight:400}
+.calnav{display:flex;gap:.35rem}
+.calnav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--oat-deep);background:transparent;
+  cursor:pointer;color:var(--ink);display:grid;place-items:center;transition:all .3s var(--ease)}
+.calnav button:hover:not(:disabled){background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.calnav button:disabled{opacity:.3;cursor:not-allowed}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem}
+.cal .dow{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);text-align:center;padding-bottom:.3rem}
+.day{aspect-ratio:1;border-radius:14px;border:1px solid transparent;background:transparent;font:inherit;font-size:.85rem;
+  color:var(--ink-faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;
+  cursor:default;position:relative;font-variant-numeric:tabular-nums}
+.day.has{background:var(--bisque);border-color:var(--oat-deep);color:var(--ink);cursor:pointer;transition:all .3s var(--ease)}
+.day.has:hover{background:var(--sage-pale);border-color:var(--sage);transform:translateY(-2px)}
+.day.has .seats{font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;color:var(--sage-deep)}
+.day.full{background:repeating-linear-gradient(45deg,#eee3d4,#eee3d4 4px,#f6efe5 4px,#f6efe5 8px);cursor:not-allowed;color:var(--ink-faint);border-color:transparent}
+.day.full .seats{color:var(--ink-faint)}
+.day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.day[aria-pressed="true"] .seats{color:var(--terra-pale)}
+.day.today::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--terra)}
+.callegend{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;margin-top:1rem;font-size:.7rem;color:var(--ink-faint);letter-spacing:.06em}
+.callegend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:.35rem}
+
+.stepper{display:flex;align-items:center;gap:.6rem}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--oat-deep);background:transparent;
+  font-size:1.2rem;line-height:1;cursor:pointer;color:var(--ink);transition:all .3s var(--ease)}
+.stepper button:hover:not(:disabled){background:var(--terra);border-color:var(--terra);color:#fff}
+.stepper button:disabled{opacity:.3;cursor:not-allowed}
+.stepper output{font-family:Fraunces;font-size:1.9rem;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.seatbar{height:9px;border-radius:999px;background:var(--oat);overflow:hidden;margin-top:.7rem}
+.seatbar i{display:block;height:100%;background:var(--sage);transition:width .5s var(--ease),background .4s ease}
+.seatline{font-size:.8rem;color:var(--ink-soft);margin-top:.5rem}
+.seatline b{font-family:Fraunces;font-size:1.05rem}
+.extras{display:grid;gap:.5rem;margin-top:.4rem}
+.extra{display:flex;gap:.7rem;align-items:flex-start;background:var(--bisque);border-radius:16px;padding:.7rem .85rem;cursor:pointer}
+.extra input{margin-top:.28rem;accent-color:var(--terra);width:17px;height:17px;flex-shrink:0}
+.extra span{font-size:.86rem;line-height:1.4}
+.extra span i{display:block;font-style:normal;font-size:.74rem;color:var(--ink-faint)}
+.extra b{font-family:Fraunces;font-weight:500;margin-left:auto;white-space:nowrap;padding-left:.6rem}
+
+.till{background:var(--ink);color:var(--bisque);border-radius:32px;padding:1.5rem 1.5rem 1.7rem;box-shadow:var(--shadow-lift);position:sticky;top:5.4rem}
+.till h2{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:rgba(240,231,220,.5);font-family:Karla;font-weight:700;margin-bottom:1rem}
+.till .what{font-family:Fraunces;font-size:1.45rem;font-weight:400;line-height:1.18;margin-bottom:.25rem}
+.till .when{font-size:.82rem;color:rgba(240,231,220,.62);margin-bottom:1.1rem}
+.lines{border-top:1px solid rgba(240,231,220,.18);padding-top:.9rem}
+.line{display:flex;justify-content:space-between;gap:1rem;font-size:.87rem;padding:.32rem 0;color:rgba(240,231,220,.85)}
+.line.mat{color:var(--terra-pale)}
+.line.muted{color:rgba(240,231,220,.5);font-size:.8rem}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:.9rem;padding-top:.9rem;border-top:1px solid rgba(240,231,220,.18)}
+.total span{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,231,220,.55)}
+.total b{font-family:Fraunces;font-size:clamp(2rem,5vw,2.8rem);font-weight:400;font-variant-numeric:tabular-nums;line-height:1}
+.deposit{font-size:.8rem;color:rgba(240,231,220,.6);margin-top:.5rem}
+.reserve{width:100%;margin-top:1.2rem;font:inherit;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;
+  padding:.95rem 1rem;border-radius:999px;border:0;background:var(--terra);color:#fff4ec;cursor:pointer;transition:background .3s var(--ease),transform .3s var(--ease)}
+.reserve:hover:not(:disabled){background:var(--terra-pale);color:var(--ink);transform:translateY(-2px)}
+.reserve:disabled{background:rgba(240,231,220,.14);color:rgba(240,231,220,.4);cursor:not-allowed}
+.confirm{margin-top:.9rem;font-size:.82rem;color:var(--sage-pale);min-height:1.2em}
+footer{background:var(--oat);padding:2.4rem 0 1.6rem}
+.fwrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;font-size:.78rem;color:var(--ink-soft)}
+.fwrap a{text-decoration:none;border-bottom:1px solid transparent}
+.fwrap a:hover{border-color:var(--terra)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#courses">Skip to courses</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html" aria-label="Kilnhouse, home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <path d="M5 27.5c1.8-.6 4.6-1.1 12-1.1s10.3.5 12 1.1c-.6-3.4-2.4-6.1-5.4-8.2 1.4-2.1 1.9-4.6 1.2-7.3C24 8.6 21 6 17.2 6 13 6 9.7 8.9 9 12.6c-.5 2.6.1 4.9 1.5 6.8-3.1 2-5 4.7-5.5 8.1Z" fill="#c2683f"/>
+        <path d="M12.4 12.9c.4-2 2.3-3.5 4.6-3.5 2.4 0 4.3 1.6 4.6 3.7" stroke="#f0e7dc" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span><b>KILNHOUSE</b><i>Est. 2009 · Wren Estuary</i></span>
+    </a>
+    <button class="navtoggle" id="navToggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">The Studio</a></li>
+        <li><a href="catalogue.html">Catalogue</a></li>
+        <li><a href="glaze-lab.html">Glaze Lab</a></li>
+        <li><a href="classes.html" aria-current="page">Classes</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="mast">
+  <svg class="blob" viewBox="0 0 700 700" width="820" height="820" aria-hidden="true">
+    <path d="M370 30c130 10 240 96 282 214 42 118 12 258-80 336-92 78-244 92-352 38C112 564 40 452 34 336 28 220 96 116 210 62 262 38 306 24 370 30Z" fill="#fff"/>
+  </svg>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Autumn &amp; winter term 2026</p>
+      <h1>Come and get<br><em>filthy</em>.</h1>
+    </div>
+    <div>
+      <p>Five things you can learn here, taught by people who make a living at it, in a shed that smells permanently of woodsmoke. Small groups. Aprons provided; your clothes will still be ruined.</p>
+      <dl>
+        <div><dt>Max group</dt><dd>8</dd></div>
+        <div><dt>Wheels</dt><dd>6</dd></div>
+        <div><dt>Firings a year</dt><dd>4</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="courses wrap" id="courses" aria-label="Courses">
+  <div id="courseList"></div>
+</section>
+
+<section class="booking wrap" id="book">
+  <div class="bookgrid">
+    <div style="display:grid;gap:clamp(1.2rem,2.6vw,2.2rem)">
+      <div class="panel">
+        <h2>Choose a date</h2>
+        <div class="calhead">
+          <h3 id="calTitle">October 2026</h3>
+          <div class="calnav">
+            <button type="button" id="calPrev" aria-label="Previous month">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" id="calNext" aria-label="Next month">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="cal" id="cal" role="grid" aria-label="Session dates"></div>
+        <div class="callegend">
+          <span><i style="background:var(--bisque);border:1px solid var(--oat-deep)"></i>Session running</span>
+          <span><i style="background:repeating-linear-gradient(45deg,#eee3d4,#eee3d4 3px,#f6efe5 3px,#f6efe5 6px)"></i>Full</span>
+          <span><i style="background:var(--ink)"></i>Chosen</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Places &amp; extras</h2>
+        <div style="display:grid;gap:1.4rem" class="placesgrid">
+          <div>
+            <p style="font-size:.86rem;color:var(--ink-soft);margin-bottom:.6rem">How many of you?</p>
+            <div class="stepper">
+              <button type="button" id="minus" aria-label="One fewer place">−</button>
+              <output id="places" aria-live="polite">1</output>
+              <button type="button" id="plus" aria-label="One more place">+</button>
+            </div>
+            <div class="seatbar"><i id="seatBar" style="width:0%"></i></div>
+            <p class="seatline" id="seatLine">Pick a course and a date to see the bench.</p>
+          </div>
+          <div>
+            <p style="font-size:.86rem;color:var(--ink-soft);margin-bottom:.4rem">Add to the bill</p>
+            <div class="extras">
+              <label class="extra"><input type="checkbox" id="exClay"><span>Extra clay, 5&nbsp;kg of Saltings stoneware<i>Beyond the clay included in the materials fee.</i></span><b>£9</b></label>
+              <label class="extra"><input type="checkbox" id="exFire"><span>A shelf slot in Anagama 41<i>Your work goes into the next wood firing rather than the electric.</i></span><b>£28</b></label>
+              <label class="extra"><input type="checkbox" id="exPost"><span>Packing and posting<i>Straw, box, and a trip to the post office in Wrenmouth.</i></span><b>£14</b></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="till" aria-live="polite">
+      <h2>The bill</h2>
+      <p class="what" id="tillWhat">No course chosen</p>
+      <p class="when" id="tillWhen">Pick one from the list above.</p>
+      <div class="lines" id="tillLines"></div>
+      <div class="total"><span>Total</span><b id="tillTotal">£0</b></div>
+      <p class="deposit" id="tillDeposit">A 30% deposit holds the bench; the rest on the day.</p>
+      <button class="reserve" id="reserve" type="button" disabled>Reserve the bench</button>
+      <p class="confirm" id="confirm"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap fwrap">
+    <span>Kilnhouse Studio · Fettle Lane, Wrenmouth WR8 2QD</span>
+    <span><a href="index.html">Studio</a> · <a href="catalogue.html">Catalogue</a> · <a href="glaze-lab.html">Glaze lab</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var nav=document.getElementById('mainnav'),tog=document.getElementById('navToggle');
+function syncNav(){ if(window.innerWidth<=900){ nav.hidden=tog.getAttribute('aria-expanded')!=='true'; } else nav.hidden=false; }
+tog.addEventListener('click',function(){ tog.setAttribute('aria-expanded',String(tog.getAttribute('aria-expanded')!=='true')); syncNav(); });
+window.addEventListener('resize',syncNav); syncNav();
+
+/* ---------------- courses ---------------- */
+var COURSES=[
+{id:"c1",name:"Throwing, from the beginning",level:"No experience",tutor:"Ptolemy Grange",fee:210,mat:34,cap:8,
+ len:"Six Tuesday evenings, 18:30–21:00",
+ blurb:"Six weeks to get from a lump of wet clay to a set of cups you would actually drink out of. Two hours of wheel time a week, plus a bisque and a glaze firing at the end of term.",
+ pts:["Wedging, centring, opening, pulling — in that order, for three weeks","Trimming a foot ring and cutting a chuck","One evening entirely on handles, which everybody underestimates","Everything you make gets bisqued; you glaze four pieces in week six"],
+ dates:["2026-10-06","2026-10-13","2026-11-03","2026-11-10","2026-12-01"], seats:{"2026-10-06":2,"2026-10-13":6,"2026-11-03":8,"2026-11-10":5,"2026-12-01":8}},
+{id:"c2",name:"Second term: form and repetition",level:"One term in",tutor:"Ptolemy Grange",fee:245,mat:42,cap:6,
+ len:"Six Thursday evenings, 18:30–21:00",
+ blurb:"For people who can centre and now want the same thing eight times running. We work to weight and to a profile board, and by week four you will find repetition oddly restful.",
+ pts:["Throwing to weight: 400g, every time, no cheating with the callipers","Profile boards and how to make one from a cereal box","Lids that fit, galleries, and the arithmetic of shrinkage","A set of six matching bowls, or a very good excuse"],
+ dates:["2026-10-08","2026-10-22","2026-11-05","2026-11-19","2026-12-03"], seats:{"2026-10-08":1,"2026-10-22":4,"2026-11-05":6,"2026-11-19":3,"2026-12-03":6}},
+{id:"c3",name:"Glaze day school",level:"Any",tutor:"Sunniva Roeg",fee:130,mat:26,cap:10,
+ len:"One Saturday, 10:00–16:30",
+ blurb:"A whole day in the glaze room with the notebooks open. We mix from raw materials, dip test tiles, argue about line blends, and fire the results the following week.",
+ pts:["Reading a recipe and what the numbers actually do","Line blends and a triaxial, mixed by hand","Dipping, pouring, wax resist and how to keep it off the foot","Twelve test tiles home, fired, plus your own page in the book"],
+ dates:["2026-10-17","2026-11-14","2026-12-12"], seats:{"2026-10-17":3,"2026-11-14":10,"2026-12-12":7}},
+{id:"c4",name:"The wood-firing week",level:"Intermediate",tutor:"Marren Ashby &amp; Iyla Fen",fee:640,mat:95,cap:5,
+ len:"Five days, Monday to Friday, residential option",
+ blurb:"Pack the kiln on Monday, light it on Wednesday, stoke in shifts until Friday morning, then wait. The hardest and best week we run. Bring boots and something to sleep in.",
+ pts:["Wadding, shelf layout and where the flame will actually go","Four-hour stoking shifts, including at least one at three in the morning","Reading cones through a spy hole without burning your eyebrows off","Unpacking two weeks later, over a very long lunch"],
+ dates:["2026-10-12","2026-11-16"], seats:{"2026-10-12":0,"2026-11-16":2}},
+{id:"c5",name:"Handbuilding for the wheel-averse",level:"No experience",tutor:"Iyla Fen",fee:96,cap:12,mat:18,
+ len:"Two Sunday mornings, 10:00–13:00",
+ blurb:"No wheel, no centring, no tears. Pinch, coil and slab, which is how pots were made for eight thousand years before somebody put clay on a spinning stone.",
+ pts:["Pinch pots that are not lumpy, using a rib and patience","Coiling a form 30cm tall without it sitting down","Slab building with paper templates and a rolling pin","Texture from anything in the hedge outside"],
+ dates:["2026-10-11","2026-10-25","2026-11-08","2026-11-22"], seats:{"2026-10-11":9,"2026-10-25":12,"2026-11-08":4,"2026-11-22":12}}
+];
+
+var state={course:null,date:null,places:1,extras:{clay:false,fire:false,post:false},month:new Date(2026,9,1)};
+
+/* ---------------- course list ---------------- */
+var list=document.getElementById('courseList');
+COURSES.forEach(function(c,i){
+  var el=document.createElement('article');
+  el.className='course'; el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-expanded','false');
+  var totalSeats=0; c.dates.forEach(function(d){ totalSeats+=c.seats[d]; });
+  el.innerHTML=
+   '<div class="cnum">'+(i+1<10?'0':'')+(i+1)+'</div>'+
+   '<div><div class="chead"><h3>'+c.name+'</h3><span class="cprice">£'+c.fee+'<span style="font-size:.72rem;color:var(--ink-faint);letter-spacing:.1em"> + £'+c.mat+' materials</span></span></div>'+
+   '<div class="cmeta"><span>'+c.level+'</span><span>'+c.len+'</span><span>Taught by '+c.tutor+'</span><span>Max '+c.cap+'</span><span>'+totalSeats+' seats left this term</span></div></div>'+
+   '<div class="cbody"><p>'+c.blurb+'</p><ul>'+c.pts.map(function(p){return '<li>'+p+'</li>';}).join('')+
+   '</ul><button class="pickbtn" type="button">'+'Choose this course'+'</button></div>';
+  function pick(){
+    state.course=c; state.date=null; state.places=1;
+    state.month=new Date(parseInt(c.dates[0].slice(0,4),10),parseInt(c.dates[0].slice(5,7),10)-1,1);
+    Array.prototype.forEach.call(list.children,function(n){ n.classList.remove('sel'); n.setAttribute('aria-expanded','false'); });
+    el.classList.add('sel'); el.setAttribute('aria-expanded','true');
+    renderCal(); renderTill();
+    document.getElementById('book').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  el.addEventListener('click',pick);
+  el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); }});
+  list.appendChild(el);
+});
+
+/* ---------------- calendar ---------------- */
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function iso(y,m,d){ return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function prettyDate(s){
+  var p=s.split('-'), dt=new Date(+p[0],+p[1]-1,+p[2]);
+  var wd=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()];
+  return wd+' '+(+p[2])+' '+MONTHS[+p[1]-1]+' '+p[0];
+}
+var calEl=document.getElementById('cal');
+function renderCal(){
+  var y=state.month.getFullYear(), m=state.month.getMonth();
+  document.getElementById('calTitle').textContent=MONTHS[m]+' '+y;
+  calEl.innerHTML='';
+  DOW.forEach(function(d){ var s=document.createElement('div'); s.className='dow'; s.textContent=d; calEl.appendChild(s); });
+  var first=new Date(y,m,1);
+  var lead=(first.getDay()+6)%7;                     // Monday-first
+  var days=new Date(y,m+1,0).getDate();
+  for(var i=0;i<lead;i++){ var b=document.createElement('div'); b.className='day'; calEl.appendChild(b); }
+  for(var d=1;d<=days;d++){
+    var key=iso(y,m,d);
+    var has=state.course && state.course.dates.indexOf(key)>=0;
+    var seats=has?state.course.seats[key]:0;
+    var cell;
+    if(has){
+      cell=document.createElement('button'); cell.type='button';
+      cell.className='day has'+(seats===0?' full':'');
+      cell.setAttribute('aria-pressed',String(state.date===key));
+      cell.disabled=seats===0;
+      cell.setAttribute('aria-label',prettyDate(key)+', '+(seats===0?'full':seats+' seats free'));
+      cell.innerHTML=d+'<span class="seats">'+(seats===0?'full':seats+' free')+'</span>';
+      (function(k,s){ cell.addEventListener('click',function(){
+        state.date=k; state.places=Math.min(state.places,Math.min(4,s)); if(state.places<1) state.places=1;
+        renderCal(); renderTill();
+      }); })(key,seats);
+    } else {
+      cell=document.createElement('div'); cell.className='day';
+      cell.textContent=d;
+    }
+    calEl.appendChild(cell);
+  }
+  var minM=null,maxM=null;
+  if(state.course){
+    state.course.dates.forEach(function(s){
+      var v=+s.slice(0,4)*12+(+s.slice(5,7)-1);
+      if(minM===null||v<minM) minM=v; if(maxM===null||v>maxM) maxM=v;
+    });
+  }
+  var cur=y*12+m;
+  document.getElementById('calPrev').disabled = minM===null || cur<=minM;
+  document.getElementById('calNext').disabled = maxM===null || cur>=maxM;
+}
+document.getElementById('calPrev').addEventListener('click',function(){ state.month=new Date(state.month.getFullYear(),state.month.getMonth()-1,1); renderCal(); });
+document.getElementById('calNext').addEventListener('click',function(){ state.month=new Date(state.month.getFullYear(),state.month.getMonth()+1,1); renderCal(); });
+
+/* ---------------- places & extras ---------------- */
+function maxPlaces(){
+  if(!state.course||!state.date) return 1;
+  return Math.max(1,Math.min(4,state.course.seats[state.date]));
+}
+document.getElementById('minus').addEventListener('click',function(){ if(state.places>1){ state.places--; renderTill(); } });
+document.getElementById('plus').addEventListener('click',function(){ if(state.places<maxPlaces()){ state.places++; renderTill(); } });
+['exClay','exFire','exPost'].forEach(function(id){
+  document.getElementById(id).addEventListener('change',function(){
+    state.extras[id==='exClay'?'clay':id==='exFire'?'fire':'post']=this.checked; renderTill();
+  });
+});
+
+var EXTRA_COST={clay:9,fire:28,post:14};
+var EXTRA_NAME={clay:"Extra clay, 5 kg",fire:"Anagama 41 shelf slot",post:"Packing &amp; postage"};
+
+/* ---------------- the till ---------------- */
+function money(n){ return '£'+n.toFixed(n%1?2:0); }
+function renderTill(){
+  var c=state.course;
+  document.getElementById('places').textContent=state.places;
+  document.getElementById('minus').disabled=state.places<=1;
+  document.getElementById('plus').disabled=state.places>=maxPlaces();
+
+  var seatLine=document.getElementById('seatLine'), bar=document.getElementById('seatBar');
+  if(c&&state.date){
+    var free=c.seats[state.date], remaining=free-state.places;
+    seatLine.innerHTML='<b>'+remaining+'</b> of '+c.cap+' seats would still be free on '+prettyDate(state.date)+
+      (remaining<=1?' — that is the last of the bench.':'.');
+    var pct=Math.max(0,remaining/c.cap*100);
+    bar.style.width=pct+'%';
+    bar.style.background = remaining<=1?'#c2683f' : remaining<=3?'#c9964f' : '#8b9c85';
+  } else if(c){
+    seatLine.textContent='Choose one of the highlighted dates.';
+    bar.style.width='0%';
+  } else {
+    seatLine.textContent='Pick a course and a date to see the bench.';
+    bar.style.width='0%';
+  }
+
+  var lines=document.getElementById('tillLines');
+  if(!c){
+    document.getElementById('tillWhat').textContent='No course chosen';
+    document.getElementById('tillWhen').textContent='Pick one from the list above.';
+    lines.innerHTML='<p class="line muted">Nothing on the slate yet.</p>';
+    document.getElementById('tillTotal').textContent='£0';
+    document.getElementById('tillDeposit').textContent='A 30% deposit holds the bench; the rest on the day.';
+    document.getElementById('reserve').disabled=true;
+    document.getElementById('confirm').textContent='';
+    return;
+  }
+  document.getElementById('tillWhat').textContent=c.name;
+  document.getElementById('tillWhen').textContent = state.date
+    ? c.len+' — starting '+prettyDate(state.date)
+    : c.len+' — no date chosen yet';
+
+  var tuition=c.fee*state.places;
+  var materials=c.mat*state.places;
+  var html='<div class="line"><span>Tuition, '+state.places+' × '+money(c.fee)+'</span><span>'+money(tuition)+'</span></div>'+
+    '<div class="line mat"><span>Materials fee, '+state.places+' × '+money(c.mat)+'</span><span>'+money(materials)+'</span></div>'+
+    '<div class="line muted"><span>Clay, bisque and glaze firing, aprons, tea</span><span>included</span></div>';
+  var extras=0;
+  Object.keys(state.extras).forEach(function(k){
+    if(state.extras[k]){
+      var cost=EXTRA_COST[k]*(k==='post'?1:state.places);
+      extras+=cost;
+      html+='<div class="line"><span>'+EXTRA_NAME[k]+(k==='post'?'':' × '+state.places)+'</span><span>'+money(cost)+'</span></div>';
+    }
+  });
+  var total=tuition+materials+extras;
+  lines.innerHTML=html;
+  document.getElementById('tillTotal').textContent=money(total);
+  var dep=Math.round(total*0.3);
+  document.getElementById('tillDeposit').textContent=
+    state.date ? 'Deposit today '+money(dep)+', balance of '+money(total-dep)+' on the first morning.'
+               : 'A 30% deposit holds the bench; the rest on the day.';
+  var btn=document.getElementById('reserve');
+  btn.disabled=!state.date;
+  btn.textContent = state.date ? 'Reserve '+state.places+(state.places>1?' places':' place') : 'Choose a date first';
+}
+document.getElementById('reserve').addEventListener('click',function(){
+  if(!state.course||!state.date) return;
+  var c=state.course;
+  c.seats[state.date]=Math.max(0,c.seats[state.date]-state.places);
+  document.getElementById('confirm').textContent=
+    'Held. '+state.places+(state.places>1?' places':' place')+' on '+prettyDate(state.date)+
+    ' — we will write to you within two days. '+c.seats[state.date]+' seats now left on that date.';
+  state.places=1;
+  renderCal(); renderTill();
+});
+
+renderCal(); renderTill();
+})();
+</script>
+</body>
+</html>

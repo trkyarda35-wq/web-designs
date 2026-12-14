@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditions — Mountain Report &amp; Avalanche Bulletin | Col de Fer</title>
+<meta name="description" content="Bulletin 214: seven-day forecast at three altitudes, the snowpack cross-section with the buried weak layer, thirty days of snow depth, the wind rose and the avalanche bulletin for the Col de Fer massif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --glacier:#fbfcfd; --snow:#dbe4ec; --navy:#101d2e; --granite:#5b6672;
+  --rescue:#ff5f1f; --ice:#7fc4e8;
+  --line:#c6d3e0; --line-soft:#e7edf4; --paper:#ffffff;
+  --cond:'Barlow Condensed','Arial Narrow',Helvetica,sans-serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  --pad:clamp(18px,5vw,68px);
+  --ease:cubic-bezier(.16,.84,.28,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--glacier);color:var(--navy);font-family:var(--sans);font-size:15px;line-height:1.62;
+  font-variant-numeric:tabular-nums lining-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--rescue);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--snow)}
+::-webkit-scrollbar-thumb{background:var(--navy);border:3px solid var(--snow)}
+::-webkit-scrollbar-thumb:hover{background:var(--rescue)}
+:focus-visible{outline:2px solid var(--rescue);outline-offset:3px}
+.lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--granite);font-weight:500}
+.lbl.o{color:var(--rescue)}
+
+.nav{position:fixed;inset:0 0 auto 0;z-index:120;height:58px;display:flex;align-items:center;
+  gap:clamp(10px,2.4vw,34px);padding:0 var(--pad);background:rgba(251,252,253,.88);
+  backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand svg{width:26px;height:26px}
+.brand b{font-family:var(--cond);font-weight:500;font-size:20px;letter-spacing:.13em;text-transform:uppercase}
+.brand span{font-size:9px;letter-spacing:.16em;color:var(--granite);border-left:1px solid var(--line);padding-left:9px}
+@media(max-width:640px){.brand span{display:none}}
+.navlinks{display:flex;gap:clamp(10px,2vw,26px);margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--granite);white-space:nowrap;
+  padding:5px 0;position:relative;transition:color .3s}
+.navlinks a::after{content:'';position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--rescue);transition:right .35s var(--ease)}
+.navlinks a:hover{color:var(--navy)}.navlinks a:hover::after{right:0}
+.navlinks a[aria-current]{color:var(--navy);font-weight:500}
+.navlinks a[aria-current]::after{right:0;height:2px}
+.navstat{display:none;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--granite);border-left:1px solid var(--line);padding-left:clamp(10px,2vw,26px);margin-left:clamp(10px,2vw,26px)}
+.dotlive{width:6px;height:6px;background:var(--rescue);border-radius:50%}
+@media(min-width:1120px){.navstat{display:flex}}
+@media(prefers-reduced-motion:no-preference){.dotlive{animation:pulse 2.4s infinite}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+
+/* masthead — document header */
+.mast{padding:calc(58px + clamp(30px,5vw,58px)) var(--pad) 0;border-bottom:1px solid var(--navy)}
+.mast-top{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between;
+  border-bottom:1px solid var(--line);padding-bottom:12px}
+.mast-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding:clamp(26px,4vw,48px) 0 clamp(28px,4vw,44px)}
+.mast-grid > *{min-width:0}
+@media(min-width:900px){.mast-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end}}
+.mast h1{margin:0;font-family:var(--cond);font-weight:200;font-size:clamp(3rem,10vw,8rem);line-height:.8;letter-spacing:-.02em}
+.mast h1 small{display:block;font-family:var(--sans);font-size:clamp(11px,1.2vw,13px);letter-spacing:.22em;
+  text-transform:uppercase;color:var(--granite);font-weight:500;margin-top:20px}
+.dangerbox{border:1px solid var(--navy);display:grid;grid-template-columns:auto 1fr}
+.dangerbox .pic{padding:16px;border-right:1px solid var(--navy)}
+.dangerbox .txt{padding:16px 18px}
+.dangerbox .lvl{font-family:var(--cond);font-weight:300;font-size:clamp(2.6rem,6vw,4rem);line-height:.9;color:var(--rescue)}
+.dangerbox .lvl em{font-style:normal;font-size:.3em;color:var(--granite);font-family:var(--sans);letter-spacing:.14em}
+.dangerbox p{margin:6px 0 0;font-size:12.5px;color:#33445a}
+
+/* section frames */
+.frame{border-bottom:1px solid var(--line)}
+.frame-h{padding:clamp(40px,6vw,80px) var(--pad) 18px;max-width:1560px;margin:0 auto;display:flex;
+  flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.frame-h h2{margin:0;font-family:var(--cond);font-weight:300;font-size:clamp(1.8rem,3.8vw,2.9rem);line-height:1.03}
+.frame-b{padding:0 var(--pad) clamp(44px,6vw,80px);max-width:1560px;margin:0 auto}
+
+/* forecast table */
+.fcwrap{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
+table.fc{border-collapse:collapse;width:100%;min-width:820px}
+table.fc th,table.fc td{border-bottom:1px solid var(--line-soft);border-right:1px solid var(--line-soft);
+  padding:11px 12px;text-align:center;vertical-align:middle}
+table.fc th:first-child,table.fc td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);
+  border-right:1px solid var(--line);min-width:126px;z-index:2}
+table.fc thead th{background:var(--navy);color:var(--glacier);border-bottom:0;border-right-color:rgba(219,228,236,.2)}
+table.fc thead th:first-child{background:var(--navy);border-right-color:rgba(219,228,236,.35)}
+table.fc thead .d{font-family:var(--cond);font-size:22px;font-weight:400;line-height:1;display:block}
+table.fc thead .w{font:500 9px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#8fa3b8;display:block;margin-top:5px}
+table.fc thead th.today{background:var(--rescue)}
+table.fc thead th.today .w{color:rgba(255,255,255,.85)}
+table.fc tbody th{font:500 9.5px/1.4 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--granite);font-weight:500}
+table.fc tbody th small{display:block;letter-spacing:.08em;font-size:9px;color:#93a3b4;margin-top:3px;text-transform:none}
+.tval{font-family:var(--cond);font-size:20px}
+.tval.neg{color:#2f6fbf}.tval.warm{color:var(--rescue)}
+.glyphcell svg{margin:0 auto}
+.gcap{font:500 8.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--granite);display:block;margin-top:7px}
+.snowbar{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:26px}
+.snowbar i{width:9px;background:var(--ice);display:block}
+.snowbar b{font-family:var(--cond);font-size:16px;font-weight:400;margin-left:4px}
+
+/* two-panel diagrams */
+.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+@media(min-width:1040px){.duo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.duo > div{background:var(--paper);padding:clamp(18px,2.4vw,30px);min-width:0}
+.diagwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.diagwrap svg{min-width:640px}
+.layerkey{display:grid;gap:1px;background:var(--line-soft);margin-top:18px;border:1px solid var(--line-soft)}
+.layerkey div{background:var(--paper);display:grid;grid-template-columns:52px 22px 1fr auto;gap:12px;align-items:center;padding:8px 10px;font-size:12.5px}
+.layerkey .dp{font-family:var(--cond);font-size:15px;color:var(--granite)}
+.layerkey .sw{height:16px;border:1px solid var(--line)}
+.layerkey .hd{font-family:var(--cond);font-size:14px;color:var(--granite);white-space:nowrap}
+.layerkey div.weak{background:#fff3ec}
+.layerkey div.weak .nm{color:var(--rescue);font-weight:500}
+
+/* depth chart */
+.chartwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chartwrap svg{min-width:720px}
+.fcwrap{-webkit-overflow-scrolling:touch}
+table.fc caption{width:min-content;min-width:100%}
+.chartlegend{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:14px;font-size:11.5px;color:var(--granite)}
+.chartlegend span{display:inline-flex;align-items:center;gap:8px}
+
+/* bulletin */
+.bull{background:var(--navy);color:var(--glacier)}
+.bull-in{max-width:1560px;margin:0 auto;padding:clamp(48px,7vw,100px) var(--pad)}
+.bull-in .lbl{color:#8fa3b8}
+.bull-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,54px);margin-top:26px}
+.bull-grid > *{min-width:0}
+@media(min-width:1000px){.bull-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr);align-items:start}}
+.bull h2{margin:12px 0 0;font-family:var(--cond);font-weight:300;font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.02}
+.bull h3{margin:26px 0 8px;font-family:var(--cond);font-weight:400;font-size:1.25rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ice)}
+.bull p{color:#c3d1de;max-width:62ch;margin:0 0 12px}
+.bull p strong{color:var(--glacier);font-weight:500}
+.bull .sig{margin-top:30px;padding-top:16px;border-top:1px solid rgba(219,228,236,.24);font-size:12px;color:#8fa3b8}
+.probbox{border:1px solid rgba(219,228,236,.28);padding:20px}
+.probbox h4{margin:0 0 4px;font-family:var(--cond);font-weight:400;font-size:1.5rem}
+.probbox .prow{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(219,228,236,.14);font-size:13px}
+.probbox .prow span:first-child{color:#8fa3b8}
+.probbox .prow b{font-weight:400;font-family:var(--cond);font-size:16px}
+.scale{display:grid;gap:1px;background:rgba(219,228,236,.2);margin-top:22px;border:1px solid rgba(219,228,236,.2)}
+.scale div{background:var(--navy);display:grid;grid-template-columns:26px 1fr;gap:12px;padding:9px 11px;font-size:12px;color:#8fa3b8}
+.scale div b{font-family:var(--cond);font-size:17px;font-weight:400;color:var(--glacier)}
+.scale div.cur{background:#22364f;color:var(--glacier)}
+.scale div.cur b{color:var(--rescue)}
+
+footer{border-top:1px solid var(--navy);background:var(--glacier);position:relative;overflow:hidden}
+.foot-contours{position:absolute;inset:0;opacity:.3;pointer-events:none}
+.foot-in{position:relative;max-width:1560px;margin:0 auto;padding:clamp(46px,7vw,84px) var(--pad) 30px;display:grid;gap:34px}
+@media(min-width:860px){.foot-in{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+.foot-in h4{margin:0 0 14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--granite);font-weight:500}
+.foot-in ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px}
+.foot-in ul a:hover{color:var(--rescue)}
+.foot-mark{font-family:var(--cond);font-weight:300;font-size:clamp(2.4rem,6vw,4.4rem);line-height:.9}
+.foot-mark small{display:block;font-family:var(--sans);font-size:12px;color:var(--granite);margin-top:14px;max-width:32ch;line-height:1.6}
+.foot-base{position:relative;border-top:1px solid var(--line);padding:16px var(--pad);display:flex;flex-wrap:wrap;
+  gap:8px 26px;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--granite);max-width:1560px;margin-inline:auto}
+
+.rv{opacity:0;transform:translateY(16px)}
+@media(prefers-reduced-motion:no-preference){.rv{transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0ms)}}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="./index.html" aria-label="Col de Fer, home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#101d2e" stroke-width="1.2">
+      <path d="M20 4 L36 34 H4 Z"/><path d="M20 13 L28.5 29 H11.5 Z"/><path d="M20 21.5 L24 29 H16 Z"/></g>
+      <circle cx="20" cy="26" r="1.9" fill="#ff5f1f"/></svg>
+    <b>Col de Fer</b><span>HAUTE-SAVOIE &middot; 2340&nbsp;M</span>
+  </a>
+  <div class="navlinks">
+    <a href="./index.html">Station</a><a href="./terrain.html">Terrain</a><a href="./lodge.html">Lodge</a>
+    <a href="./guiding.html">Guiding</a>
+    <a href="./conditions.html" aria-current="page">Conditions</a>
+  </div>
+  <div class="navstat"><span class="dotlive"></span> 8/11 lifts &middot; risk 3</div>
+</nav>
+
+<main>
+<header class="mast">
+  <div class="mast-top">
+    <span class="lbl">Bulletin no. 214 &middot; Massif du Fer</span>
+    <span class="lbl">Issued Thursday 14 January 2027, 06:00 CET</span>
+    <span class="lbl">Valid until Friday 15 January, 06:00</span>
+    <span class="lbl o">Next issue 06:00</span>
+  </div>
+  <div class="mast-grid">
+    <h1>Conditions<small>Observed at Fer II AWS, 2340 m &middot; profiles cut at 2760 m N and 2480 m E</small></h1>
+    <div class="dangerbox">
+      <div class="pic">
+        <svg width="86" height="76" viewBox="0 0 86 76" role="img" aria-label="European avalanche danger scale pictogram showing level 3, considerable">
+          <clipPath id="tri3"><path d="M43 6 L80 70 H6 Z"/></clipPath>
+          <g clip-path="url(#tri3)">
+            <rect x="0" y="0" width="86" height="76" fill="#dbe4ec"/>
+            <rect x="0" y="30" width="86" height="46" fill="#ff5f1f"/></g>
+          <path d="M43 6 L80 70 H6 Z" fill="none" stroke="#101d2e" stroke-width="1.6"/>
+          <text x="43" y="60" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="30" fill="#101d2e">3</text>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="lvl">3<em> / 5 &middot; CONSIDERABLE</em></div>
+        <p>Above 2200 m on north through east aspects. Level 2, moderate, below 2200 m and on
+          south-facing terrain. Human-triggered slabs likely on steep, wind-loaded slopes.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="frame" aria-labelledby="fch">
+  <div class="frame-h">
+    <div><span class="lbl">Section 01</span><h2 id="fch">Seven-day forecast, three altitudes</h2></div>
+    <span class="lbl">Model: AROME 1.3 km, corrected against Fer II</span>
+  </div>
+  <div class="frame-b">
+    <div class="fcwrap">
+      <table class="fc" id="fcTable">
+        <caption class="lbl" style="text-align:left;padding:12px 12px 10px;caption-side:top">Temperatures in &deg;C. New snow measured at 2340 m over 24 h.</caption>
+        <thead><tr id="fcHead"></tr></thead>
+        <tbody id="fcBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="frame" aria-labelledby="spk">
+  <div class="frame-h">
+    <div><span class="lbl">Section 02</span><h2 id="spk">Snowpack, north aspect, 2760 m</h2></div>
+    <span class="lbl">Profile cut 07:10 &middot; total depth 168 cm</span>
+  </div>
+  <div class="frame-b">
+    <div class="duo">
+      <div>
+        <div class="diagwrap">
+          <svg viewBox="0 0 700 440" role="img" aria-label="Snowpack cross-section from the ground to the surface showing seven layers, with a buried surface hoar weak layer flagged at 122 to 130 centimetres from the ground">
+            <defs>
+              <pattern id="pp" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="1" fill="#5b6672"/><circle cx="8" cy="8" r="1" fill="#5b6672"/></pattern>
+              <pattern id="ws" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 8 L8 0" stroke="#5b6672" stroke-width=".8"/></pattern>
+              <pattern id="sh" width="9" height="9" patternUnits="userSpaceOnUse">
+                <path d="M4.5 1 v7 M1 4.5 h7 M2 2 l5 5 M7 2 l-5 5" stroke="#ff5f1f" stroke-width=".8"/></pattern>
+              <pattern id="mf" width="8" height="8" patternUnits="userSpaceOnUse">
+                <circle cx="4" cy="4" r="2.2" fill="none" stroke="#5b6672" stroke-width=".8"/></pattern>
+              <pattern id="rg" width="8" height="8" patternUnits="userSpaceOnUse">
+                <circle cx="4" cy="4" r="1.3" fill="#5b6672"/></pattern>
+              <pattern id="dh" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M2 8 L5 2 L8 8 Z" fill="none" stroke="#5b6672" stroke-width=".8"/></pattern>
+            </defs>
+            <!-- ground -->
+            <path d="M60 400 H520" stroke="#101d2e" stroke-width="2"/>
+            <g fill="#101d2e"><path d="M60 400 l-6 8 M90 400 l-6 8 M120 400 l-6 8 M150 400 l-6 8 M180 400 l-6 8
+              M210 400 l-6 8 M240 400 l-6 8 M270 400 l-6 8 M300 400 l-6 8 M330 400 l-6 8 M360 400 l-6 8
+              M390 400 l-6 8 M420 400 l-6 8 M450 400 l-6 8 M480 400 l-6 8 M510 400 l-6 8" stroke="#101d2e" stroke-width="1" fill="none"/></g>
+            <g id="layers"></g>
+            <!-- surface line -->
+            <path d="M60 60 C 140 54, 220 64, 300 58 C 380 52, 450 62, 520 56" fill="none" stroke="#101d2e" stroke-width="1.6"/>
+            <!-- depth axis -->
+            <g stroke="#c6d3e0" stroke-width="1"><path d="M52 400 V56"/></g>
+            <g id="depthTicks"></g>
+            <text x="20" y="230" font-family="Inter,sans-serif" font-size="9" letter-spacing="2" fill="#5b6672"
+              transform="rotate(-90 20 230)" text-anchor="middle">HEIGHT ABOVE GROUND (CM)</text>
+            <!-- hardness profile -->
+            <g id="hardness"></g>
+            <text x="620" y="424" font-family="Inter,sans-serif" font-size="9" letter-spacing="2" fill="#5b6672" text-anchor="middle">HARDNESS</text>
+            <g font-family="Inter,sans-serif" font-size="8" letter-spacing="1.2" fill="#93a3b4">
+              <text x="546" y="424">F</text><text x="578" y="424">4F</text><text x="610" y="424">1F</text>
+              <text x="642" y="424">P</text><text x="670" y="424">K</text></g>
+            <!-- weak layer flag -->
+            <g id="weakFlag"></g>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Layer schedule &middot; top to bottom</span>
+        <div class="layerkey" id="layerKey"></div>
+        <p style="font-size:13px;color:#33445a;margin-top:18px">
+          The problem is the eight-centimetre band of buried surface hoar at 122 cm, formed during the
+          clear, still period of 4&ndash;6 January and buried intact by the storm on the 9th. It failed on
+          the twelfth tap in an extended column test (ECTP 12) with a clean, sudden planar break.
+          It is not going away this week.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="frame" aria-labelledby="dch">
+  <div class="frame-h">
+    <div><span class="lbl">Section 03</span><h2 id="dch">Thirty days of snow depth</h2></div>
+    <span class="lbl">Measured at 2340 m, 06:00 daily</span>
+  </div>
+  <div class="frame-b">
+    <div class="chartwrap" id="depthChart"></div>
+    <div class="chartlegend">
+      <span><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#101d2e" stroke-width="2"/></svg> Snow depth at 2340 m</span>
+      <span><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill="#7fc4e8" opacity=".55"/></svg> 24 h new snow</span>
+      <span><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#ff5f1f" stroke-width="1.4" stroke-dasharray="4 3"/></svg> Ten-year mean for the date</span>
+    </div>
+  </div>
+</section>
+
+<section class="frame" aria-labelledby="wrh">
+  <div class="frame-h">
+    <div><span class="lbl">Section 04</span><h2 id="wrh">Wind rose, ridge station 3100 m</h2></div>
+    <span class="lbl">30-day distribution &middot; 4320 ten-minute samples</span>
+  </div>
+  <div class="frame-b">
+    <div class="duo">
+      <div style="display:grid;place-items:center"><div id="windRose"></div></div>
+      <div>
+        <span class="lbl">What the wind did</span>
+        <p style="font-size:14px;color:#33445a;margin-top:12px">Thirty-one per cent of the last month came from
+          the north-west, and it came hard: the NW sector holds almost all of the samples above 60 km/h,
+          including the 118 km/h peak on the night of the 9th. That is the wind that built the slab now
+          sitting on north and east aspects, and it is the reason the Couloir chair and the Glacier drag
+          have been on hold for three days.</p>
+        <div style="border-top:1px solid var(--navy);margin-top:20px">
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px"><span>Dominant sector</span><b style="font-family:var(--cond);font-size:17px;font-weight:400">NW &middot; 31 %</b></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px"><span>Mean speed, 30 days</span><b style="font-family:var(--cond);font-size:17px;font-weight:400">34 km/h</b></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px"><span>Peak gust</span><b style="font-family:var(--cond);font-size:17px;font-weight:400">118 km/h &middot; 9 Jan</b></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px"><span>Hours above 60 km/h</span><b style="font-family:var(--cond);font-size:17px;font-weight:400">96</b></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px"><span>Calm hours, under 10 km/h</span><b style="font-family:var(--cond);font-size:17px;font-weight:400">54</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bull" aria-labelledby="bh">
+  <div class="bull-in">
+    <span class="lbl">Section 05 &middot; Bulletin d'estimation du risque d'avalanche</span>
+    <h2 id="bh">Massif du Fer &mdash; 14 January 2027</h2>
+    <div class="bull-grid">
+      <div>
+        <h3>Danger</h3>
+        <p><strong>Level 3 &mdash; Considerable</strong> above 2200 m on N, NE and E aspects.
+          <strong>Level 2 &mdash; Moderate</strong> elsewhere and below 2200 m. The danger does not decrease
+          through the day; if anything it is worse in the afternoon as the new snow warms on the eastern side.</p>
+
+        <h3>Avalanche problem</h3>
+        <p><strong>Wind slab</strong> is the primary problem, sitting on a persistent weak layer.
+          Fresh slabs 20 to 50 cm thick have formed behind ridges, in gully entries and on cross-loaded
+          shoulders on N through E aspects above 2200 m. They are hollow-sounding and they will propagate:
+          the buried surface hoar at 122 cm gives them a plane to run on.</p>
+        <p>The secondary problem is <strong>persistent weak layer</strong> in its own right. Triggering from
+          a distance, or from a thin spot at the edge of a slab, is a realistic outcome this week and
+          not a theoretical one.</p>
+
+        <h3>Snowpack</h3>
+        <p>168 cm at 2760 m on the north side. The 46 cm that fell on the 9th and 10th arrived on a
+          north-westerly of 60 to 118 km/h and was redistributed hard. Below that sits 8 cm of buried
+          surface hoar from the clear spell of 4&ndash;6 January, then a well-settled mid-pack over an
+          18 cm melt-freeze crust from the December rain event. Faceting near the ground continues
+          slowly at the base but is not currently reactive.</p>
+        <p>Extended column tests at 2760 m N: ECTP 12 and ECTP 14, both on the surface-hoar interface,
+          both sudden planar. Compression test CT 11 SP at the same interface.</p>
+
+        <h3>Tendency</h3>
+        <p>No significant precipitation is forecast until Tuesday. The wind eases from Saturday, which will
+          allow the surface slabs to bond, but the buried surface hoar will not heal on this timescale.
+          Expect the danger to sit at 3 through the weekend and drop to 2 on Monday only if the wind stays
+          under 30 km/h. It will rise again with Tuesday's snow.</p>
+
+        <h3>Recommendations</h3>
+        <p>Avoid slopes over 35 degrees on N, NE and E aspects above 2200 m. Keep to ridges and
+          well-supported terrain. Space out on ascents and descents, one at a time through gully entries,
+          and do not group up under a slope. The Couloir Nord, the Vallon des S&eacute;racs and the upper
+          Combe du Loup are all in the problem terrain today.</p>
+
+        <p class="sig">Prepared by M. Vuillermoz, forecaster, and E. Roubaud, IFMGA, for the Bureau des
+          Guides du Col de Fer, in cooperation with M&eacute;t&eacute;o-France Chamonix. Observations from
+          Fer II AWS, the ridge station at 3100 m and two full profiles cut on 14 January.
+          This bulletin is an estimate of regional danger, not a description of any individual slope.</p>
+      </div>
+
+      <div>
+        <div class="probbox">
+          <span class="lbl">Primary problem</span>
+          <h4>Wind slab</h4>
+          <div class="prow"><span>Aspects</span><b>N &middot; NE &middot; E &middot; NW</b></div>
+          <div class="prow"><span>Elevation</span><b>Above 2200 m</b></div>
+          <div class="prow"><span>Slab thickness</span><b>20 &ndash; 50 cm</b></div>
+          <div class="prow"><span>Likelihood</span><b>Likely</b></div>
+          <div class="prow"><span>Expected size</span><b>2 &ndash; 3</b></div>
+          <div class="prow"><span>Trend</span><b>Steady to Sunday</b></div>
+          <div style="margin-top:20px"><span class="lbl">Aspect &amp; elevation rose</span>
+            <div id="aspectRose" style="margin-top:12px;display:grid;place-items:center"></div></div>
+        </div>
+
+        <div class="scale" aria-label="European avalanche danger scale, level 3 current">
+          <div><b>5</b><span>Very high &mdash; numerous large natural avalanches expected</span></div>
+          <div><b>4</b><span>High &mdash; natural avalanches likely on many slopes</span></div>
+          <div class="cur"><b>3</b><span>Considerable &mdash; human triggering likely on steep slopes. <strong>Today.</strong></span></div>
+          <div><b>2</b><span>Moderate &mdash; triggering possible on specific steep terrain</span></div>
+          <div><b>1</b><span>Low &mdash; triggering possible only with high additional load</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot-contours" id="footContours" aria-hidden="true"></div>
+  <div class="foot-in">
+    <div><div class="foot-mark">Col de&nbsp;Fer
+      <small>The bulletin is posted on the boot room door at 06:15 and read aloud at the 18:30 briefing on level 0.</small></div></div>
+    <div><h4>Pages</h4><ul>
+      <li><a href="./index.html">Station</a></li><li><a href="./terrain.html">Terrain</a></li>
+      <li><a href="./lodge.html">Lodge</a></li><li><a href="./guiding.html">Guiding</a></li>
+      <li><a href="./conditions.html">Conditions</a></li></ul></div>
+    <div><h4>Data</h4><ul>
+      <li>Fer II AWS &middot; 2340 m</li><li>Ridge station &middot; 3100 m</li>
+      <li>Le Praz &middot; 1200 m</li><li>AROME 1.3 km, 06:00 run</li></ul></div>
+    <div><h4>Emergency</h4><ul>
+      <li>112 &mdash; European emergency</li><li>PGHM 04 50 53 16 89</li>
+      <li>Pisteurs radio: channel 3</li><li>Lodge: +33 4 50 21 88 40</li></ul></div>
+  </div>
+  <div class="foot-base">
+    <span>&copy; 2026 Soci&eacute;t&eacute; du Col de Fer SAS</span>
+    <span>Bulletin 214 &middot; issued 06:00 CET</span>
+    <span>Data: M&eacute;t&eacute;o-France / Fer II AWS</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- contours for footer ---------- */
+function field(pk){return function(x,y){var v=0,i,p,dx,dy;
+  for(i=0;i<pk.length;i++){p=pk[i];dx=(x-p.x)/p.rx;dy=(y-p.y)/p.ry;v+=p.a*Math.exp(-(dx*dx+dy*dy));}return v;};}
+function march(f,w,h,nx,ny,level){var segs=[],gw=w/nx,gh=h/ny,vals=new Float64Array((nx+1)*(ny+1)),i,j;
+  for(j=0;j<=ny;j++)for(i=0;i<=nx;i++)vals[j*(nx+1)+i]=f(i*gw,j*gh);
+  function V(a,b){return vals[b*(nx+1)+a];} function t(a,b){var d=b-a;return d===0?.5:(level-a)/d;}
+  for(j=0;j<ny;j++)for(i=0;i<nx;i++){var tl=V(i,j),tr=V(i+1,j),br=V(i+1,j+1),bl=V(i,j+1),idx=0;
+    if(tl>level)idx|=8; if(tr>level)idx|=4; if(br>level)idx|=2; if(bl>level)idx|=1;
+    if(idx===0||idx===15)continue;
+    var X=i*gw,Y=j*gh,T=[X+gw*t(tl,tr),Y],R=[X+gw,Y+gh*t(tr,br)],B=[X+gw*t(bl,br),Y+gh],L=[X,Y+gh*t(tl,bl)];
+    switch(idx){case 1:case 14:segs.push([L,B]);break;case 2:case 13:segs.push([B,R]);break;
+      case 3:case 12:segs.push([L,R]);break;case 4:case 11:segs.push([T,R]);break;
+      case 5:segs.push([L,T]);segs.push([B,R]);break;case 6:case 9:segs.push([T,B]);break;
+      case 7:case 8:segs.push([L,T]);break;case 10:segs.push([T,R]);segs.push([L,B]);break;}}
+  return segs;}
+function chain(segs){var tol=.35,map={},used=[],i,e,k;
+  function key(p){return Math.round(p[0]/tol)+':'+Math.round(p[1]/tol);}
+  for(i=0;i<segs.length;i++)for(e=0;e<2;e++){k=key(segs[i][e]);(map[k]||(map[k]=[])).push(i);}
+  var lines=[];
+  for(i=0;i<segs.length;i++){if(used[i])continue;used[i]=true;var line=[segs[i][0],segs[i][1]];
+    for(var dir=0;dir<2;dir++){var g=0;
+      while(g++<3000){var end=dir===0?line[line.length-1]:line[0],c=map[key(end)]||[],nx=-1,z;
+        for(z=0;z<c.length;z++)if(!used[c[z]]){nx=c[z];break;}
+        if(nx<0)break;used[nx]=true;var s=segs[nx],o=(key(s[0])===key(end))?s[1]:s[0];
+        if(dir===0)line.push(o);else line.unshift(o);}}
+    if(line.length>2)lines.push(line);}
+  return lines;}
+function pathD(l){var d='M'+l[0][0].toFixed(1)+' '+l[0][1].toFixed(1);
+  for(var i=1;i<l.length;i++)d+='L'+l[i][0].toFixed(1)+' '+l[i][1].toFixed(1);return d;}
+function contours(o){var ny=Math.round(o.nx*o.h/o.w),f=field(o.peaks),out=[],k;
+  for(k=0;k<o.levels.length;k++){var ls=chain(march(f,o.w,o.h,o.nx,ny,o.levels[k])),mj=(k%4===0),d='';
+    for(var i=0;i<ls.length;i++)d+=pathD(ls[i])+' ';
+    if(d)out.push('<path d="'+d.trim()+'" fill="none" stroke="'+(mj?o.major:o.stroke)+'" stroke-width="'+(mj?o.wMajor:o.width)+'" stroke-linejoin="round"/>');}
+  return out.join('');}
+document.getElementById('footContours').innerHTML=
+  '<svg viewBox="0 0 1400 520" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">'+
+  contours({w:1400,h:520,nx:88,peaks:[{x:300,y:420,rx:400,ry:300,a:1.1},{x:1050,y:180,rx:380,ry:260,a:.95}],
+  levels:[.14,.24,.34,.44,.54,.64,.74,.86,.98],stroke:'#b3c2d1',major:'#93a6ba',width:.55,wMajor:.9})+'</svg>';
+
+/* ---------- weather glyphs ---------- */
+function glyph(kind){
+  var s='<svg width="42" height="34" viewBox="0 0 42 34" fill="none" stroke="#101d2e" stroke-width="1.15" aria-hidden="true">';
+  var sun='<circle cx="14" cy="12" r="6" stroke="#ff5f1f"/><g stroke="#ff5f1f"><path d="M14 1v3M14 20v3M3 12h3M22 12h3M6.2 4.2l2 2M21.8 4.2l-2 2M6.2 19.8l2-2M21.8 19.8l-2-2"/></g>';
+  var cloud='<path d="M12 25a6 6 0 0 1 1.4-11.8A7.7 7.7 0 0 1 28 15a5.5 5.5 0 0 1 7.6 5.6A5 5 0 0 1 33 25H12Z"/>';
+  var cloudSm='<path d="M18 20a4.6 4.6 0 0 1 1.1-9A5.9 5.9 0 0 1 30 12.6 4.2 4.2 0 0 1 35.8 17 3.8 3.8 0 0 1 33.8 20H18Z"/>';
+  var flakes='<g stroke="#7fc4e8"><path d="M14 29v3M20 28v4M26 29v3M32 28v4"/></g>';
+  var flakesHeavy='<g stroke="#7fc4e8"><path d="M11 28v4M16 29v3M21 28v4M26 29v3M31 28v4M36 29v3M13.5 32.5h0M23.5 32.5h0"/></g>';
+  var windl='<g stroke="#5b6672"><path d="M4 28h14M4 32h9"/></g>';
+  if(kind==='sun') s+=sun+'<g stroke="#ff5f1f" opacity=".5"><circle cx="14" cy="12" r="10"/></g>';
+  else if(kind==='part') s+=sun+cloudSm;
+  else if(kind==='cloud') s+=cloud;
+  else if(kind==='snow') s+=cloud+flakes;
+  else if(kind==='snowheavy') s+=cloud+flakesHeavy;
+  else if(kind==='windsnow') s+=cloud+flakes+windl;
+  return s+'</svg>';
+}
+var FC=[
+ {d:'14',w:'Thu',today:true, g:'part', cap:'Bright, windy', t:[-13,-8,-1], wind:'NW 38 g61', snow:0, fl:1500},
+ {d:'15',w:'Fri',today:false,g:'sun',  cap:'Clear',        t:[-15,-10,-3], wind:'NW 26 g44', snow:0, fl:1350},
+ {d:'16',w:'Sat',today:false,g:'sun',  cap:'Clear, cold',  t:[-17,-12,-4], wind:'N 14 g22',  snow:0, fl:1200},
+ {d:'17',w:'Sun',today:false,g:'part', cap:'High cloud',   t:[-14,-9,-2],  wind:'NE 11 g18', snow:0, fl:1450},
+ {d:'18',w:'Mon',today:false,g:'cloud',cap:'Overcast',     t:[-11,-6,1],   wind:'SW 19 g30', snow:0, fl:1800},
+ {d:'19',w:'Tue',today:false,g:'snow', cap:'Snow from 14:00',t:[-9,-5,1],  wind:'SW 32 g52', snow:14, fl:1900},
+ {d:'20',w:'Wed',today:false,g:'snowheavy',cap:'Heavy snow',t:[-12,-7,-1], wind:'W 41 g68',  snow:38, fl:1500}
+];
+var head='<th scope="col"><span class="lbl" style="color:#8fa3b8">January 2027</span></th>';
+FC.forEach(function(f){
+  head+='<th scope="col"'+(f.today?' class="today"':'')+'><span class="d">'+f.d+'</span><span class="w">'+f.w+(f.today?' · today':'')+'</span></th>';
+});
+document.getElementById('fcHead').innerHTML=head;
+
+function tcls(v){ return v<=-10?'tval neg':(v>0?'tval warm':'tval'); }
+var maxSnow=Math.max.apply(null,FC.map(function(f){return f.snow;}))||1;
+var rows=[
+  {th:'Conditions',cell:function(f){return '<div class="glyphcell">'+glyph(f.g)+'<span class="gcap">'+f.cap+'</span></div>';}},
+  {th:'Summit<small>3100 m</small>',cell:function(f){return '<span class="'+tcls(f.t[0])+'">'+f.t[0]+'&deg;</span>';}},
+  {th:'Lodge<small>2340 m</small>',cell:function(f){return '<span class="'+tcls(f.t[1])+'">'+f.t[1]+'&deg;</span>';}},
+  {th:'Valley<small>1200 m</small>',cell:function(f){return '<span class="'+tcls(f.t[2])+'">'+f.t[2]+'&deg;</span>';}},
+  {th:'Wind<small>ridge, km/h</small>',cell:function(f){return '<span style="font-size:12.5px">'+f.wind+'</span>';}},
+  {th:'New snow<small>24 h, 2340 m</small>',cell:function(f){
+    if(!f.snow) return '<span style="color:#93a3b4;font-family:Barlow Condensed,sans-serif;font-size:18px">—</span>';
+    var h=Math.max(5,Math.round(f.snow/maxSnow*24));
+    return '<span class="snowbar"><i style="height:'+h+'px"></i><b>'+f.snow+'</b></span>';}},
+  {th:'Freezing level<small>metres</small>',cell:function(f){return '<span class="tval" style="font-size:17px">'+f.fl+'</span>';}}
+];
+document.getElementById('fcBody').innerHTML=rows.map(function(r){
+  return '<tr><th scope="row">'+r.th+'</th>'+FC.map(function(f){return '<td>'+r.cell(f)+'</td>';}).join('')+'</tr>';
+}).join('');
+
+/* ---------- snowpack ---------- */
+var TOTAL=168, X0=60, X1=520, YTOP=60, YBOT=400;
+function yFor(h){ return YBOT - (h/TOTAL)*(YBOT-YTOP); }   /* h = cm above ground */
+var LAYERS=[
+ {from:146,to:168,name:'New snow, decomposing',code:'DF',pat:'pp',hard:1,weak:false,
+  note:'22 cm, dry, poorly bonded to the slab beneath'},
+ {from:130,to:146,name:'Wind slab',code:'RG / DF',pat:'ws',hard:3,weak:false,
+  note:'NW-loaded, hollow, 4F to 1F, the reactive layer'},
+ {from:122,to:130,name:'Buried surface hoar',code:'SH',pat:'sh',hard:1,weak:true,
+  note:'8 cm, formed 4–6 Jan, ECTP 12 sudden planar'},
+ {from:90,to:122,name:'Settled powder',code:'DF / RG',pat:'rg',hard:2,weak:false,
+  note:'Well settled, no reactivity in tests'},
+ {from:72,to:90,name:'Melt-freeze crust',code:'MF',pat:'mf',hard:5,weak:false,
+  note:'18 cm, December rain event to 2700 m'},
+ {from:28,to:72,name:'Rounded grains',code:'RG',pat:'rg',hard:4,weak:false,
+  note:'Strong, well-bonded mid-pack'},
+ {from:0,to:28,name:'Basal facets',code:'FC / DH',pat:'dh',hard:1,weak:false,
+  note:'Faceting slowly at the ground, not currently reactive'}
+];
+var HX={1:546,2:578,3:610,4:642,5:670};
+var lg='', hardPath='', ticks='';
+LAYERS.forEach(function(L,i){
+  var yT=yFor(L.to), yB=yFor(L.from);
+  lg+='<rect x="'+X0+'" y="'+yT.toFixed(1)+'" width="'+(X1-X0)+'" height="'+(yB-yT).toFixed(1)+
+      '" fill="url(#'+L.pat+')" stroke="'+(L.weak?'#ff5f1f':'#c6d3e0')+'" stroke-width="'+(L.weak?'1.6':'1')+'"'+
+      (L.weak?' opacity="1"':' opacity=".85"')+'><title>'+L.name+' — '+L.note+'</title></rect>';
+  if(L.weak) lg+='<rect x="'+X0+'" y="'+yT.toFixed(1)+'" width="'+(X1-X0)+'" height="'+(yB-yT).toFixed(1)+'" fill="#ff5f1f" opacity=".1"/>';
+  lg+='<text x="'+(X0+10)+'" y="'+((yT+yB)/2+3.5).toFixed(1)+'" font-family="Inter,sans-serif" font-size="9.5" letter-spacing="1.3" fill="'+
+      (L.weak?'#ff5f1f':'#101d2e')+'">'+L.name.toUpperCase()+' · '+L.code+'</text>';
+  var x=HX[L.hard];
+  hardPath+=(i===0?'M':'L')+x+' '+yT.toFixed(1)+'L'+x+' '+yB.toFixed(1);
+});
+document.getElementById('layers').innerHTML=lg;
+for(var h=0;h<=160;h+=40){
+  ticks+='<line x1="46" y1="'+yFor(h).toFixed(1)+'" x2="52" y2="'+yFor(h).toFixed(1)+'" stroke="#5b6672"/>'+
+    '<text x="42" y="'+(yFor(h)+3.5).toFixed(1)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="12" fill="#5b6672">'+h+'</text>';
+}
+document.getElementById('depthTicks').innerHTML=ticks;
+document.getElementById('hardness').innerHTML=
+  '<line x1="536" y1="'+YTOP+'" x2="536" y2="'+YBOT+'" stroke="#c6d3e0"/>'+
+  '<path d="'+hardPath+'" fill="none" stroke="#101d2e" stroke-width="1.6" stroke-linejoin="miter"/>';
+var wy=(yFor(122)+yFor(130))/2;
+document.getElementById('weakFlag').innerHTML=
+  '<path d="M'+X1+' '+wy.toFixed(1)+' H'+(X1+80)+'" stroke="#ff5f1f" stroke-width="1"/>'+
+  '<circle cx="'+X1+'" cy="'+wy.toFixed(1)+'" r="3.5" fill="#ff5f1f"/>'+
+  '<text x="'+(X1+8)+'" y="'+(wy-8).toFixed(1)+'" font-family="Inter,sans-serif" font-size="9" letter-spacing="1.5" fill="#ff5f1f">WEAK LAYER</text>'+
+  '<text x="'+(X1+8)+'" y="'+(wy+4).toFixed(1)+'" font-family="Barlow Condensed,sans-serif" font-size="14" fill="#101d2e">122–130 cm · ECTP 12</text>';
+
+document.getElementById('layerKey').innerHTML=LAYERS.map(function(L){
+  var HN={1:'F',2:'4F',3:'1F',4:'P',5:'K'};
+  return '<div'+(L.weak?' class="weak"':'')+'>'+
+    '<span class="dp">'+L.from+'–'+L.to+'</span>'+
+    '<span class="sw" style="background:#fff"><svg width="20" height="16" viewBox="0 0 20 16"><rect width="20" height="16" fill="url(#'+L.pat+')" opacity=".9"/></svg></span>'+
+    '<span class="nm">'+L.name+'<br><small style="color:#5b6672">'+L.note+'</small></span>'+
+    '<span class="hd">'+HN[L.hard]+'</span></div>';
+}).join('');
+
+/* ---------- 30-day depth chart ---------- */
+var DEPTH=[86,84,83,96,94,92,90,89,88,102,100,99,97,96,118,116,114,112,124,122,121,120,119,118,146,168,166,171,169,168];
+var NEW  =[0,0,0,16,0,0,0,0,0,17,0,0,0,0,26,0,0,0,15,0,0,0,0,0,31,25,0,7,0,0];
+var MEAN =[74,75,76,77,78,79,80,81,82,84,85,86,87,88,90,91,92,93,95,96,97,98,99,100,102,103,104,105,106,107];
+(function(){
+  var W=880,H=300,mL=48,mR=16,mT=18,mB=42;
+  var hi=180, lo=60;
+  var px=function(i){return mL+(W-mL-mR)*i/(DEPTH.length-1);};
+  var py=function(v){return mT+(H-mT-mB)*(1-(v-lo)/(hi-lo));};
+  var line='',area='',bars='',mean='',grid='',lab='',i;
+  for(i=0;i<DEPTH.length;i++){ line+=(i?'L':'M')+px(i).toFixed(1)+' '+py(DEPTH[i]).toFixed(1); }
+  area='M'+px(0).toFixed(1)+' '+py(lo).toFixed(1)+line.slice(1)+'L'+px(DEPTH.length-1).toFixed(1)+' '+py(lo).toFixed(1)+'Z';
+  for(i=0;i<MEAN.length;i++){ mean+=(i?'L':'M')+px(i).toFixed(1)+' '+py(MEAN[i]).toFixed(1); }
+  for(i=0;i<NEW.length;i++){
+    if(!NEW[i]) continue;
+    var bh=NEW[i]/40*(H-mT-mB)*0.55;
+    bars+='<rect x="'+(px(i)-5).toFixed(1)+'" y="'+(H-mB-bh).toFixed(1)+'" width="10" height="'+bh.toFixed(1)+
+      '" fill="#7fc4e8" opacity=".55"><title>'+NEW[i]+' cm new snow</title></rect>';
+  }
+  for(var v=60;v<=180;v+=30){
+    grid+='<line x1="'+mL+'" y1="'+py(v).toFixed(1)+'" x2="'+(W-mR)+'" y2="'+py(v).toFixed(1)+'" stroke="#e7edf4"/>'+
+      '<text x="'+(mL-8)+'" y="'+(py(v)+4).toFixed(1)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="12" fill="#5b6672">'+v+'</text>';
+  }
+  var days=['16 Dec','21 Dec','26 Dec','31 Dec','5 Jan','10 Jan','14 Jan'];
+  for(i=0;i<days.length;i++){
+    var idx=Math.round(i*(DEPTH.length-1)/(days.length-1));
+    lab+='<text x="'+px(idx).toFixed(1)+'" y="'+(H-mB+20)+'" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" letter-spacing="1.2" fill="#5b6672">'+days[i].toUpperCase()+'</text>';
+  }
+  document.getElementById('depthChart').innerHTML=
+    '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Snow depth at 2340 metres over the last thirty days, rising from 86 to 168 centimetres, with daily new snowfall bars and the ten-year mean for comparison">'+
+    '<defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0" stop-color="#101d2e" stop-opacity=".16"/><stop offset="1" stop-color="#101d2e" stop-opacity="0"/></linearGradient></defs>'+
+    grid+bars+
+    '<path d="'+area+'" fill="url(#dg)"/>'+
+    '<path d="'+mean+'" fill="none" stroke="#ff5f1f" stroke-width="1.4" stroke-dasharray="4 3"/>'+
+    '<path d="'+line+'" fill="none" stroke="#101d2e" stroke-width="2" stroke-linejoin="round"/>'+
+    '<circle cx="'+px(DEPTH.length-1).toFixed(1)+'" cy="'+py(DEPTH[DEPTH.length-1]).toFixed(1)+'" r="4" fill="#ff5f1f"/>'+
+    '<text x="'+(px(DEPTH.length-1)-8).toFixed(1)+'" y="'+(py(DEPTH[DEPTH.length-1])-10).toFixed(1)+
+      '" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="17" fill="#101d2e">168 cm</text>'+
+    '<text x="'+mL+'" y="'+(mT+2)+'" font-family="Inter,sans-serif" font-size="9" letter-spacing="1.4" fill="#5b6672">CM</text>'+
+    lab+'</svg>';
+})();
+
+/* ---------- wind rose ---------- */
+(function(){
+  var DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  /* [calm-30, 30-60, 60+] percent per direction */
+  var DATA=[
+   [2.1,1.4,0.5],[1.2,0.7,0.2],[1.6,0.9,0.3],[1.0,0.5,0.1],
+   [1.4,0.8,0.2],[0.9,0.4,0.1],[1.1,0.5,0.1],[0.8,0.3,0.0],
+   [1.3,0.7,0.1],[1.5,1.1,0.3],[2.4,2.0,0.7],[2.0,1.6,0.6],
+   [3.2,3.4,1.6],[5.1,6.2,3.4],[8.4,12.6,10.0],[4.2,3.8,1.9]
+  ];
+  var C=['#7fc4e8','#2f6fbf','#ff5f1f'];
+  var S=340, cx=S/2, cy=S/2, rMax=132, scale=rMax/31;
+  var g='', i, j;
+  for(var ring=8;ring<=32;ring+=8){
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(ring*scale).toFixed(1)+'" fill="none" stroke="#e7edf4"/>'+
+       '<text x="'+(cx+3)+'" y="'+(cy-ring*scale+11).toFixed(1)+'" font-family="Barlow Condensed,sans-serif" font-size="11" fill="#93a3b4">'+ring+'%</text>';
+  }
+  for(i=0;i<16;i++){
+    var a=(i*22.5-90)*Math.PI/180;
+    g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+rMax*Math.cos(a)).toFixed(1)+'" y2="'+(cy+rMax*Math.sin(a)).toFixed(1)+'" stroke="#eef3f8"/>';
+  }
+  for(i=0;i<16;i++){
+    var mid=i*22.5, half=8.2;
+    var acc=0;
+    for(j=0;j<3;j++){
+      var r0=acc*scale, r1=(acc+DATA[i][j])*scale; acc+=DATA[i][j];
+      if(DATA[i][j]<=0) continue;
+      var a0=(mid-half-90)*Math.PI/180, a1=(mid+half-90)*Math.PI/180;
+      var p0=[cx+r0*Math.cos(a0),cy+r0*Math.sin(a0)], p1=[cx+r1*Math.cos(a0),cy+r1*Math.sin(a0)];
+      var p2=[cx+r1*Math.cos(a1),cy+r1*Math.sin(a1)], p3=[cx+r0*Math.cos(a1),cy+r0*Math.sin(a1)];
+      g+='<path d="M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+
+         'A'+r1.toFixed(1)+' '+r1.toFixed(1)+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+
+         'L'+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+
+         (r0>0?('A'+r0.toFixed(1)+' '+r0.toFixed(1)+' 0 0 0 '+p0[0].toFixed(1)+' '+p0[1].toFixed(1)):'')+
+         'Z" fill="'+C[j]+'" opacity=".9"><title>'+DIRS[i]+' '+['under 30','30–60','over 60'][j]+' km/h: '+DATA[i][j]+'%</title></path>';
+    }
+  }
+  var CARD=[['N',0],['E',90],['S',180],['W',270]];
+  for(i=0;i<4;i++){
+    var ca=(CARD[i][1]-90)*Math.PI/180, rr=rMax+16;
+    g+='<text x="'+(cx+rr*Math.cos(ca)).toFixed(1)+'" y="'+(cy+rr*Math.sin(ca)+4).toFixed(1)+
+       '" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" letter-spacing="2" fill="#101d2e">'+CARD[i][0]+'</text>';
+  }
+  document.getElementById('windRose').innerHTML=
+    '<svg viewBox="0 0 '+S+' '+(S+46)+'" style="width:min(100%,360px)" role="img" aria-label="Wind rose for the ridge station at 3100 metres over thirty days: north-west dominates with 31 percent of samples, most of them above 60 kilometres per hour">'+
+    g+
+    '<g transform="translate(20,'+(S+16)+')" font-family="Inter,sans-serif" font-size="9" letter-spacing="1.3" fill="#5b6672">'+
+    '<rect x="0" y="-8" width="11" height="11" fill="#7fc4e8"/><text x="17" y="1">UNDER 30 KM/H</text>'+
+    '<rect x="112" y="-8" width="11" height="11" fill="#2f6fbf"/><text x="129" y="1">30–60</text>'+
+    '<rect x="186" y="-8" width="11" height="11" fill="#ff5f1f"/><text x="203" y="1">OVER 60</text></g>'+
+    '</svg>';
+})();
+
+/* ---------- aspect / elevation rose ---------- */
+(function(){
+  var S=200, cx=S/2, cy=S/2;
+  var rings=[[26,46],[46,68],[68,90]]; /* below 2200, 2200-2600, above 2600 */
+  var active={0:[0,1,2,7],1:[0,1,2,3,7],2:[0,1,2,3,7]}; /* ring -> octants (0=N) */
+  var g='';
+  for(var r=0;r<3;r++){
+    for(var o=0;o<8;o++){
+      var a0=(o*45-22.5-90)*Math.PI/180, a1=(o*45+22.5-90)*Math.PI/180;
+      var ri=rings[r][0], ro=rings[r][1];
+      var on=active[r].indexOf(o)>-1;
+      var p0=[cx+ri*Math.cos(a0),cy+ri*Math.sin(a0)],p1=[cx+ro*Math.cos(a0),cy+ro*Math.sin(a0)];
+      var p2=[cx+ro*Math.cos(a1),cy+ro*Math.sin(a1)],p3=[cx+ri*Math.cos(a1),cy+ri*Math.sin(a1)];
+      g+='<path d="M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+
+         'A'+ro+' '+ro+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+'L'+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+
+         'A'+ri+' '+ri+' 0 0 0 '+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'Z" fill="'+(on?'#ff5f1f':'rgba(219,228,236,.13)')+
+         '" stroke="rgba(219,228,236,.4)" stroke-width=".7"/>';
+    }
+  }
+  var lbls=[['N',0],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]];
+  for(var i=0;i<8;i++){
+    var a=(lbls[i][1]-90)*Math.PI/180, rr=100;
+    g+='<text x="'+(cx+rr*Math.cos(a)).toFixed(1)+'" y="'+(cy+rr*Math.sin(a)+3).toFixed(1)+
+       '" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" letter-spacing="1.4" fill="#8fa3b8">'+lbls[i][0]+'</text>';
+  }
+  document.getElementById('aspectRose').innerHTML=
+    '<svg viewBox="-14 -14 '+(S+28)+' '+(S+52)+'" style="width:min(100%,230px)" role="img" aria-label="Aspect and elevation rose: the wind slab problem covers north, north-east, east and north-west aspects, at all three elevation bands above 2200 metres">'+
+    g+'<g font-family="Inter,sans-serif" font-size="7.5" letter-spacing="1.2" fill="#8fa3b8">'+
+    '<text x="'+cx+'" y="'+(S+22)+'" text-anchor="middle">INNER RING BELOW 2200 M · OUTER ABOVE 2600 M</text></g></svg>';
+})();
+
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+},{threshold:.12});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>

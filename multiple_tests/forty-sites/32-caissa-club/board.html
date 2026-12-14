@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Replayer — Tull v. Vane, 1902 · The Caïssa Club</title>
+<meta name="description" content="Step through annotated games from the Caïssa Club Bulletin move by move, with variations, analysis arrows, and free play from any position.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#f1ede4;--paper:#f8f5ee;--ink:#1a1916;--ink2:#46423a;--ink3:#78715f;--rule:rgba(26,25,22,.2);--rule2:rgba(26,25,22,.5);
+--green:#1f3a2a;--green2:#2f5140;--baize:#2a4c37;--crimson:#9e1b2a;--sq-l:#ebe4d2;--sq-d:#4b6c55;
+--serif:'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+--mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;--gut:clamp(16px,4vw,48px)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 18px/1.55 var(--serif);font-feature-settings:"onum" 1,"liga" 1;overflow-x:hidden;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--crimson);outline-offset:2px}
+button{font:inherit;color:inherit}
+.sc{font-variant:small-caps;letter-spacing:.06em}
+.mono{font-family:var(--mono)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--ivory);padding:8px 14px;z-index:100}
+.skip:focus{left:8px}
+/* masthead */
+.mast{position:sticky;top:0;z-index:50;background:rgba(241,237,228,.94);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-bottom:1px solid var(--ink);box-shadow:0 3px 0 -2px var(--ivory),0 4px 0 -2px var(--ink)}
+.mast-in{max-width:1400px;margin:0 auto;padding:8px var(--gut);display:flex;align-items:center;justify-content:space-between;gap:6px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.brand svg{width:30px;height:30px;fill:var(--ink);stroke:var(--ink);--dt:var(--ivory);stroke-width:1.2;stroke-linejoin:round}
+.brand b{font-weight:500;font-size:20px;letter-spacing:.02em;font-variant:small-caps}
+.brand em{font-size:13px;color:var(--ink3);font-style:italic}
+.mast nav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 4px}
+.mast nav a{display:block;text-decoration:none;padding:6px 10px;font-size:16px;font-variant:small-caps;letter-spacing:.05em;border-bottom:2px solid transparent;transition:border-color .2s,color .2s}
+.mast nav a i{font-style:italic;color:var(--ink3);font-size:.85em;margin-right:3px;font-variant:normal}
+.mast nav a:hover{border-bottom-color:var(--rule2)}
+.mast nav a[aria-current=page]{color:var(--crimson);border-bottom-color:var(--crimson)}
+.mast nav a[aria-current=page] i{color:var(--crimson)}
+@media (max-width:560px){.mast-in{justify-content:center;padding:6px 10px}.brand b{font-size:18px}.mast nav a{padding:4px 6px;font-size:15px}.mast nav a i{display:none}}
+/* footer */
+.foot{border-top:1px solid var(--ink);margin-top:72px;padding:28px var(--gut) 40px;font-size:15px;color:var(--ink2)}
+.foot-in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+.foot p{margin:0}
+.foot .orn{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--ink3)}
+.rule-d{border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);height:4px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---- shared board ---- */
+.cb{position:relative;width:100%;aspect-ratio:1;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 0 0 1px var(--ink),0 0 0 5px var(--ivory),0 0 0 6px var(--ink)}
+.cb-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+.cb-sq{position:relative;border:0;padding:0;margin:0;background:var(--sq-l);cursor:default;display:block;min-width:0;min-height:0;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.cb-sq.dk{background:var(--sq-d)}
+.cb-sq:focus-visible{outline:3px solid var(--crimson);outline-offset:-3px;z-index:3}
+.cb-sq.mv{cursor:grab}
+.cb-sq.last::before{content:"";position:absolute;inset:0;background:rgba(201,164,72,.42)}
+.cb-sq.dk.last::before{background:rgba(214,178,80,.5)}
+.cb-sq.sel::before{content:"";position:absolute;inset:0;background:rgba(158,27,42,.28)}
+.cb-sq.mark::after{content:"";position:absolute;inset:6%;border:2px solid var(--crimson);border-radius:50%;opacity:.85}
+.cb-sq.chk{background-image:radial-gradient(circle,rgba(190,30,45,.85) 0,rgba(190,30,45,.45) 38%,transparent 70%)}
+.cb-sq.tgt::after{content:"";position:absolute;left:37%;top:37%;width:26%;height:26%;border-radius:50%;background:rgba(26,25,22,.32)}
+.cb-sq.tgt.cap::after{left:4%;top:4%;width:92%;height:92%;background:none;box-shadow:inset 0 0 0 4px rgba(26,25,22,.32)}
+.cb-sq.tgt{cursor:pointer}
+.pc{position:absolute;inset:3%;width:94%;height:94%;z-index:2;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none;overflow:visible}
+.pc.w{fill:#fbf8f0;stroke:#1a1916;--dt:#1a1916;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.pc.b{fill:#1c1b18;stroke:#0d0c0a;--dt:#e9e2cf;filter:drop-shadow(0 1px 0 rgba(255,255,255,.18))}
+.cb-sq.lift .pc{opacity:.22}
+.cb-ghost{position:fixed;z-index:1000;pointer-events:none;width:60px;height:60px;transform:translate(-50%,-50%) scale(1.12);stroke-width:1.5;stroke-linejoin:round}
+.cb-crd{position:absolute;font:600 9px/1 var(--mono);z-index:2;pointer-events:none;opacity:.8;letter-spacing:0}
+.cb-crd.f{right:3px;bottom:2px}.cb-crd.r{left:3px;top:3px}
+.cb-sq .cb-crd{color:var(--sq-d)}.cb-sq.dk .cb-crd{color:var(--sq-l)}
+.cb-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.cb-arrows line{stroke-linecap:round}
+@media (min-width:700px){.cb-crd{font-size:10px}}
+@media (prefers-reduced-motion:reduce){.cb *{transition:none!important;animation:none!important}}
+
+body{background-color:#e9e4d8}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--gut)}
+.gh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;padding:26px 0 18px}
+.gh h1{margin:0;font-weight:500;font-size:clamp(28px,4.2vw,50px);line-height:1;letter-spacing:-.01em}
+.gh h1 .v{font-style:italic;color:var(--ink3);font-size:.7em;padding:0 .2em}
+.gh .ev{font:500 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:8px 0 0}
+.gh .ev b{color:var(--crimson);font-weight:600}
+.pick{display:flex;flex-direction:column;gap:4px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);max-width:100%}
+.pick select{font:16px var(--serif);letter-spacing:0;text-transform:none;background:var(--paper);border:1px solid var(--ink);padding:6px 8px;color:var(--ink);max-width:100%}
+.stage{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:40px;align-items:start;border-top:1px solid var(--ink);padding-top:24px}
+.bcol{min-width:0}
+.caps{display:flex;align-items:center;gap:8px;min-height:30px;font:500 13px/1 var(--mono);color:var(--ink2)}
+.caps .who{font:italic 15px/1 var(--serif);color:var(--ink);margin-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.caps .pcs{display:flex;flex-wrap:wrap;align-items:center}
+.caps .pcs svg{position:static;width:20px;height:20px;margin-right:-5px;inset:auto}
+.caps .adv{color:var(--crimson);font-weight:600;margin-left:8px}
+.caps .clk{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.caps .clk i{width:9px;height:9px;border-radius:50%;border:1px solid var(--ink);display:block}
+.caps .clk.on i{background:var(--crimson);border-color:var(--crimson);box-shadow:0 0 0 3px rgba(158,27,42,.18)}
+.bwrap{display:grid;grid-template-columns:16px minmax(0,1fr);gap:14px;margin:10px 0}
+.mbar{position:relative;background:#1c1b18;border:1px solid var(--ink);overflow:hidden}
+.mbar .fill{position:absolute;left:0;right:0;bottom:0;height:50%;background:#fbf8f0;transition:height .45s cubic-bezier(.3,.7,.3,1)}
+.mbar.fl .fill{bottom:auto;top:0}
+.mbar::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--crimson);opacity:.7}
+.mbar .val{position:absolute;left:50%;transform:translateX(-50%) rotate(-90deg);top:50%;font:600 10px/1 var(--mono);color:var(--crimson);white-space:nowrap;display:none}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin-top:14px;padding-left:30px}
+.ib{width:44px;height:40px;border:1px solid var(--ink);background:var(--paper);display:inline-grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,color .15s}
+.ib svg{width:18px;height:18px;fill:currentColor}
+.ib:hover:not(:disabled){background:var(--ink);color:var(--ivory)}
+.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:56px;background:var(--ink);color:var(--ivory)}
+.ib.play:hover{background:var(--crimson);border-color:var(--crimson)}
+.spd{display:flex;align-items:center;gap:6px;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-left:6px}
+.spd select{font:13px var(--mono);background:var(--paper);border:1px solid var(--rule2);padding:6px 4px;color:var(--ink)}
+.status{padding-left:30px;margin-top:12px;font:500 12px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink2);min-height:18px}
+.status b{color:var(--crimson)}
+.keys{padding-left:30px;margin-top:6px;font-size:14px;color:var(--ink3);font-style:italic}
+.keys kbd{font:500 11px/1 var(--mono);font-style:normal;border:1px solid var(--rule2);padding:2px 5px;background:var(--paper);color:var(--ink2)}
+.rcol{min-width:0;display:flex;flex-direction:column;gap:22px}
+.card{background:var(--paper);border:1px solid var(--ink);padding:18px 20px 16px;position:relative;box-shadow:5px 5px 0 -1px var(--ivory),5px 5px 0 0 var(--ink)}
+.card .lbl{font:500 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--crimson);display:flex;justify-content:space-between;gap:10px}
+.card .mvh{font:600 26px/1.1 var(--mono);margin:10px 0 6px;letter-spacing:-.02em}
+.card .mvh .nag{color:var(--crimson)}
+.card .txt{font-size:18px;line-height:1.5;margin:0;min-height:3em}
+.card .txt.fade{animation:tf .3s ease}
+@keyframes tf{from{opacity:.2}to{opacity:1}}
+.card .by{font-size:14px;color:var(--ink3);font-style:italic;margin-top:8px}
+.vbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.vbtn{border:1px solid var(--crimson);color:var(--crimson);background:none;padding:6px 10px;cursor:pointer;font:500 13px/1.2 var(--mono);text-align:left}
+.vbtn:hover{background:var(--crimson);color:var(--ivory)}
+.vbtn.back{border-color:var(--ink);color:var(--ink)}
+.vbtn.back:hover{background:var(--ink);color:var(--ivory)}
+.sheet{border-top:3px double var(--ink);padding-top:10px}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.sheet-h h2{margin:0;white-space:nowrap;font-size:22px;font-weight:500;font-style:italic}
+.sheet-h span{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.notation{position:relative;max-height:min(58vh,560px);overflow-y:auto;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);scroll-behavior:smooth}
+.notation table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:14.5px}
+.notation td{padding:0;border-bottom:1px solid rgba(26,25,22,.08)}
+.notation td.no{width:3em;text-align:right;padding-right:.6em;color:var(--ink3);font-size:13px}
+.mb{display:block;width:100%;border:0;background:none;padding:6px 8px;text-align:left;cursor:pointer;font:inherit;color:inherit;position:relative;transition:background .12s}
+.mb:hover{background:rgba(31,58,42,.1)}
+.mb.cur{background:var(--ink);color:var(--ivory)}
+.mb.cur .nag{color:#f0b3ba}
+.mb .nag{color:var(--crimson);font-weight:600}
+.mb.has::after{content:"";position:absolute;right:8px;top:50%;width:5px;height:5px;margin-top:-2px;background:var(--crimson);transform:rotate(45deg)}
+.mb.cur.has::after{background:var(--ivory)}
+tr.var td{padding:4px 8px 8px 3em;font-size:13px;line-height:1.9;color:var(--ink2);background:rgba(158,27,42,.04)}
+tr.var .vl{font:italic 14px var(--serif);color:var(--crimson);margin-right:6px}
+.vm{border:0;background:none;padding:1px 3px;cursor:pointer;font:inherit;color:inherit}
+.vm:hover{background:rgba(158,27,42,.12)}
+.vm.cur{background:var(--crimson);color:var(--ivory)}
+.vm .n{color:var(--ink3)}.vm.cur .n{color:inherit}
+tr.res td{text-align:center;font-weight:600;padding:10px;letter-spacing:.1em}
+.ua{margin-top:12px;padding:12px 14px;border:1px dashed var(--ink);font-family:var(--mono);font-size:13px;line-height:1.9;display:none}
+.ua.on{display:block;animation:tf .3s}
+.ua .t{font:500 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green2);display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.ua .t button{font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink);background:none;padding:5px 8px;cursor:pointer}
+.ua .t button:hover{background:var(--ink);color:var(--ivory)}
+.aside-note{font-size:15px;color:var(--ink2);font-style:italic;margin:0}
+@media (max-width:1020px){.stage{grid-template-columns:minmax(0,1fr)}.bcol{max-width:640px;margin:0 auto;width:100%}.notation{max-height:48vh}}
+@media (max-width:480px){.ctl,.status,.keys{padding-left:0}.bwrap{grid-template-columns:10px minmax(0,1fr);gap:8px}.ib{width:40px}.ib.play{width:48px}.keys{display:none}.card .mvh{font-size:22px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="pc-p" viewBox="0 0 45 45"><circle cx="22.5" cy="12.2" r="4.3"/><path d="M17 18.3h11a1.2 1.2 0 0 1 0 2.4H17a1.2 1.2 0 0 1 0-2.4z"/><path d="M19.2 20.7c0 4.3-1.8 8.2-5.4 11.3h17.4c-3.6-3.1-5.4-7-5.4-11.3z"/><path d="M11.5 32h22a1.5 1.5 0 0 1 1.5 1.5V36H10v-2.5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M9 36h27v3H9z"/></symbol>
+<symbol id="pc-r" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M11 32.5h23V36H11z"/><path d="M14.2 32.5l1-14h14.6l1 14z"/><path d="M13 16h19v2.5H13z"/><path d="M12.5 9H17v3h3.5V9h4v3H28V9h4.5v7h-20z"/><path d="M16 23h13M15.6 28h13.8" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<symbol id="pc-n" viewBox="0 0 45 45"><path d="M11 36h24v3H11z"/><path d="M14 36h19c.5-9-.5-17-4-21.5-2-2.5-4-4-5.5-4.5L23 6.5l-2.5 3-2-2L18 11c-4 2-6.5 6-8.5 11-.5 1.5-.7 3 0 4.3.8 1.2 2.3 1.5 3.5.7 1.5-1 3-1.7 4.5-1.5 2 .2 3.5-1 4.5-2.5.3 4-3 6.5-5.5 9-1 1-2 2.5-2.5 4z"/><circle cx="17.3" cy="15.6" r="1.2" style="fill:var(--dt);stroke:none"/><path d="M26.8 13.8c3 3.4 4.6 9.2 4.4 20.2M11.8 23.6l1.4-.6" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<symbol id="pc-b" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M12 32.5h21V36H12z"/><path d="M16 32.5c2-3.5 3-6.5 3-10h7c0 3.5 1 6.5 3 10z"/><path d="M16.5 20h12a1.25 1.25 0 0 1 0 2.5h-12a1.25 1.25 0 0 1 0-2.5z"/><path d="M17.5 20c-2-3.5-.5-7.5 5-11 5.5 3.5 7 7.5 5 11z"/><circle cx="22.5" cy="7.2" r="2"/><path d="M24.9 12.2l-3.4 4.7" style="fill:none;stroke:var(--dt);stroke-width:1.6"/></symbol>
+<symbol id="pc-q" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M11.5 32.5h22V36h-22z"/><path d="M14 32.5l2.5-10.5h12L31 32.5z"/><path d="M15 20h15a1.25 1.25 0 0 1 0 2.5H15a1.25 1.25 0 0 1 0-2.5z"/><path d="M15 20l-4.5-9 6 5 .5-7.5 4 6.5 1.5-8 1.5 8 4-6.5.5 7.5 6-5-4.5 9z"/><circle cx="10.5" cy="10" r="1.8"/><circle cx="17" cy="7.6" r="1.8"/><circle cx="22.5" cy="6" r="1.8"/><circle cx="28" cy="7.6" r="1.8"/><circle cx="34.5" cy="10" r="1.8"/><path d="M17 27.5h11" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<symbol id="pc-k" viewBox="0 0 45 45"><path d="M9 36h27v3H9z"/><path d="M11.5 32.5h22V36h-22z"/><path d="M14 32.5l2-8h13l2 8z"/><path d="M14.7 22.5h15.6a1.2 1.2 0 0 1 0 2.4H14.7a1.2 1.2 0 0 1 0-2.4z"/><path d="M15.5 22.5c-5-3.5-4.5-10 1-9.5 2.5.3 4.7 2.5 6 5 1.3-2.5 3.5-4.7 6-5 5.5-.5 6 6 1 9.5z"/><path d="M21.3 4.5h2.4v2.8h2.8v2.4h-2.8v4.1h-2.4V9.7h-2.8V7.3h2.8z"/><path d="M22.5 18.2v4.3M17 28.5h11" style="fill:none;stroke:var(--dt);stroke-width:1.1"/></symbol>
+<marker id="ah-c" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#9e1b2a"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#1a1916"/></marker>
+</defs></svg>
+
+<a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-in"><a class="brand" href="index.html" aria-label="The Caïssa Club, home"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-n"/></svg><span><b>The Caïssa Club</b> <em>est. 1884</em></span></a><nav aria-label="Club pages"><ol><li><a href="index.html"><i>i.</i>The Room</a></li><li><a href="archive.html"><i>ii.</i>Bulletin</a></li><li><a href="board.html" aria-current="page"><i>iii.</i>Replayer</a></li><li><a href="puzzles.html"><i>iv.</i>Problems</a></li></ol></nav></div></header>
+<main id="main" class="wrap">
+ <div class="gh">
+  <div><h1 id="title">—</h1><p class="ev" id="evline"></p></div>
+  <label class="pick">Bulletin game<select id="gameSel"></select></label>
+ </div>
+ <div class="stage">
+  <section class="bcol" aria-label="Board">
+   <div class="caps" id="capTop"></div>
+   <div class="bwrap">
+    <div class="mbar" id="mbar" role="img" aria-label="Material balance"><div class="fill" id="mfill"></div></div>
+    <div id="bd"></div>
+   </div>
+   <div class="caps" id="capBot"></div>
+   <div class="ctl" role="toolbar" aria-label="Replay controls">
+    <button class="ib" id="bFirst" type="button" aria-label="First position"><svg viewBox="0 0 20 20"><path d="M4 3h2v14H4zM17 3v14L7 10z"/></svg></button>
+    <button class="ib" id="bPrev" type="button" aria-label="Previous move"><svg viewBox="0 0 20 20"><path d="M15 3v14L5 10z"/></svg></button>
+    <button class="ib play" id="bPlay" type="button" aria-label="Autoplay" aria-pressed="false"><svg viewBox="0 0 20 20" id="playIco"><path d="M6 3l11 7-11 7z"/></svg></button>
+    <button class="ib" id="bNext" type="button" aria-label="Next move"><svg viewBox="0 0 20 20"><path d="M5 3v14l10-7z"/></svg></button>
+    <button class="ib" id="bLast" type="button" aria-label="Last position"><svg viewBox="0 0 20 20"><path d="M3 3v14l10-7zM14 3h2v14h-2z"/></svg></button>
+    <label class="spd">Speed<select id="spd"><option value="600">Brisk</option><option value="1300" selected>Club</option><option value="2400">Leisurely</option><option value="4000">Correspondence</option></select></label>
+    <button class="ib" id="bFlip" type="button" aria-label="Flip board" style="margin-left:auto"><svg viewBox="0 0 20 20"><path d="M6 2l-4 4h3v9h2V6h3zM14 18l4-4h-3V5h-2v9h-3z"/></svg></button>
+   </div>
+   <p class="status" id="status" aria-live="polite"></p>
+   <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> step · <kbd>Home</kbd> <kbd>End</kbd> · <kbd>&darr;</kbd> enter variation · <kbd>Esc</kbd> leave it · <kbd>F</kbd> flip · <kbd>P</kbd> play. Drag a piece, or click it then its square, to continue the game yourself.</p>
+  </section>
+  <section class="rcol" aria-label="Annotation and score">
+   <div class="card" aria-live="polite">
+    <div class="lbl"><span id="cLbl">Annotator's note</span><span id="cPly"></span></div>
+    <div class="mvh" id="cMove">Start</div>
+    <p class="txt" id="cTxt"></p>
+    <div class="vbtns" id="vbtns"></div>
+   </div>
+   <div class="sheet">
+    <div class="sheet-h"><h2>The score</h2><span id="sheetMeta"></span></div>
+    <div class="notation" id="notation"><table><tbody id="nt"></tbody></table></div>
+    <div class="ua" id="ua"><div class="t"><span>Your analysis</span><span><button type="button" id="uaBack">Back to the game</button> <button type="button" id="uaDel">Discard</button></span></div><div id="uaMoves"></div></div>
+   </div>
+   <p class="aside-note">Dots mark annotated moves; variations are set in crimson beneath the move they replace.</p>
+  </section>
+ </div>
+</main>
+<footer class="foot"><div class="foot-in"><p><span class="sc">The Caïssa Club</span> · Third floor, 9 Lantern Row, above Hobbes &amp; Daughter, Tobacconists.<br>Club nights Tuesday &amp; Thursday from seven. Ring twice; the stairs are steep and the steward is deaf in one ear.</p><p class="orn">1884 — MMXXVI · 142nd SEASON</p></div></footer>
+<script type="application/json" id="games">[{"id": "B212", "white": "Rev. Ambrose Tull", "black": "Cornelius Vane", "date": "1902-03-14", "event": "Club Championship, round 7", "eco": "C11", "opening": "French Defence, Steinitz Variation", "family": "French", "result": "1-0", "annotator": "W. H. Pardoe", "featured": true, "moves": "e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 Be7 Qd2 O-O Bd3 b6?! Bxh7+! Kxh7 Ng5+ Bxg5 fxg5 Kg8 Qd3 f5 gxf6! Nxf6 exf6 Qxf6 O-O-O c4 Qe2 Bd7 Rdf1 Qe7 Qh5 Rf5?? Qh7+ Kf8 Rxf5+ exf5 Qh8+ Kf7 Rf1 Be6 Qxa8", "notes": {"1": "The Reverend opened with the king's pawn in every one of his thirty-one championship games.", "2": "Vane's French: patient, a little sullen, and entirely characteristic of the man.", "3": "Taking the full centre.", "4": "The thematic strike at e4.", "5": "Defending e4 and keeping the tension a move longer.", "6": "The Classical Variation.", "7": "Space, and a tempo on the knight — which was the kingside's best defender.", "8": "Forced. Note the empty f6-square: no black knight will return there comfortably.", "9": "Steinitz's treatment. The f-pawn props up e5 and, later, a knight on g5.", "10": "Black strikes at the base of the chain, exactly as the primers demand.", "11": "Keeping d4 protected.", "12": "A second attacker on d4.", "13": "And a third defender.", "14": "Solid, if unambitious; the queen sortie to b6 was livelier.", "15": "Connecting towards the long castle while eyeing the dark squares.", "16": "Castling into it. Pardoe's margin note reads: 'He had been warned about h7, and did not listen.'", "17": "Every ingredient of the Greek Gift is now on the board: bishop aimed at h7, knight ready for g5 with the f4-pawn behind it, queen able to reach the h-file.", "18": "Too slow. Contesting the centre with ...f6, or exchanging on d4 first, was essential.", "19": "The Greek Gift. The bishop is thrown away to strip the king of its cover.", "20": "Declining with the king to h8 lets the bishop live and the knight arrive anyway, so Vane accepts.", "21": "With check, and protected by the f4-pawn — the detail that makes the whole sacrifice sound.", "22": "The best defence: Black returns the piece to remove the attacker. The king moves lose at once — step into the two variations to see how.", "23": "The g5-pawn now takes f6 and h6 from the black king.", "24": "Back into the corner; there is nowhere better.", "25": "Threatening Qh7 mate on the spot.", "26": "The only answer: blocking the diagonal on f5. (13...Re8 is met by the queen raid shown in the variation.)", "27": "En passant! The diagonal reopens and the f-file is torn apart in one stroke.", "28": "Recapturing with the knight, the least of several evils.", "29": "White removes the last defender; material is level again, but the black king stands bare.", "30": "Now the queen is the king's only guardian.", "31": "Short castling is illegal — the queen on f6 covers f1 — so the Reverend goes long and brings a rook to the centre.", "32": "Closing the queenside. The pawns are no longer the point.", "33": "Rerouting towards h5.", "34": "Development at last, twenty moves late.", "35": "Doubling on the f-file behind the queen.", "36": "The queen has to leave the f-file.", "37": "Queen and rook converge: Qh7+ and a sacrifice on f8 are both in the air.", "38": "The decisive error. Vane meant to block the file and trade; exchanging on f1 first kept the game alive.", "39": "Driving the king out along the only corridor.", "40": "Forced.", "41": "Removing the blockade with check.", "42": "Forced.", "43": "And now the a8-rook hangs along the back rank.", "44": "The king runs, but the rook cannot be saved.", "45": "A quiet move amid the shelling: the f5-pawn is pinned against the king.", "46": "Defending f5 and d5 — and conceding the rook.", "47": "A clear rook to the good. Vane stopped the clock and offered his hand. 1-0."}, "arrows": {"7": [["e5", "f6", "c"]], "9": [["f4", "g5", "g"]], "10": [["c5", "d4", "c"]], "12": [["c6", "d4", "c"], ["c5", "d4", "c"]], "13": [["e3", "d4", "g"], ["f3", "d4", "g"]], "17": [["d3", "h7", "c"], ["f3", "g5", "g"], ["d2", "h6", "g"]], "19": [["d3", "h7", "c"]], "21": [["f4", "g5", "g"], ["g5", "h7", "c"]], "22": [["e7", "g5", "c"]], "25": [["d3", "h7", "c"]], "26": [["d3", "h7", "g"]], "27": [["g5", "f6", "c"]], "31": [["f6", "f1", "c"]], "33": [["e2", "h5", "g"]], "35": [["f1", "f8", "g"]], "37": [["h5", "h7", "c"], ["f1", "f8", "g"]], "39": [["h7", "f5", "g"]], "43": [["h8", "a8", "c"]], "45": [["f1", "f7", "c"]]}, "marks": {"8": ["f6"], "16": ["h7", "g8"], "17": ["h7"], "18": ["b6"], "23": ["f6", "h6"], "31": ["f1"], "38": ["f5"], "45": ["f5", "f7"], "47": ["a8"]}, "variations": [{"at": 22, "label": "If 11...Kg8", "moves": "Kg8 Qd3 Re8 Qh7+ Kf8 Qh8#", "notes": {"1": "Retreating to the corner.", "2": "Threatening mate on h7, and there is no knight on f6 to stop it.", "3": "Making room with ...Kf8.", "4": "In.", "5": "The only square.", "6": "Mate. The rook on e8 and bishop on e7 wall in their own king."}}, {"at": 22, "label": "If 11...Kg6", "moves": "Kg6 Qd3+ f5 exf6+ Kh6 Qh7#", "notes": {"1": "Brave, and fatal.", "2": "The queen checks along the b1–h7 diagonal.", "3": "Blocking on f5 …", "4": "… but en passant removes the block with a discovered check.", "5": "Forced into the knight's net.", "6": "Mate: the queen is defended by the knight on g5."}}, {"at": 26, "label": "If 13...Re8", "moves": "Re8 Qh7+ Kf8 Qh8+ Ke7 Qxg7", "notes": {"1": "Preparing a flight square on f8.", "2": "In.", "3": "Forced.", "4": "The king has to walk.", "5": "Now e7 is free because the bishop was exchanged on g5.", "6": "The g-pawn falls and Black's king is hunted in the open with White's whole army following."}}]}, {"id": "B1640", "white": "Dr. Imogen Hale", "black": "Silas Wrenfield", "date": "1988-10-05", "event": "Autumn Rapidplay, final", "eco": "C67", "opening": "Ruy Lopez, Berlin Defence", "family": "Ruy Lopez", "result": "1/2-1/2", "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8 Nc3 Ke8 h3 h5 Bf4 Be7 Rad1 Be6 Ng5 Rh6 Rfe1 Bb4 g4 hxg4 hxg4 Nh4 Nxe6 Rxe6 Re3 Rd8 Rxd8+ Kxd8 Kh2 Ng6 Bg3 Ke7 f4 Bc5 Rf3 Bd4 Ne2 Bb6 Nc3 Bd4 Ne2 Bb6 Nc3", "notes": {"15": "The queens leave the board on move eight — the Berlin 'wall', twelve years before anyone called it that.", "20": "Wrenfield's pet idea: the h-pawn gains space and the rook swings along the sixth.", "33": "Swapping off the dangerous knight.", "53": "The knight shuffles and the bishop answers; a draw by repetition, recorded as agreed."}}, {"id": "B2311", "white": "Tomasz Kerr", "black": "Adaeze Okafor", "date": "2019-02-12", "event": "Club Championship, round 4", "eco": "B90", "opening": "Sicilian Defence, Najdorf (English Attack)", "family": "Sicilian", "result": "0-1", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 f4 a5 f5 a4 Nbd4 exd4 Nxd4 b3 Kb1 bxc2+ Nxc2 Bb3! axb3 axb3 Nd4 Qa5! Nc2 Qa2+ Kc1 Qa1+ Nxa1 Rxa1#", "notes": {"20": "Opposite castling: a pawn race, and the first to open a file wins.", "31": "Kerr gives a piece to blunt the queenside storm …", "38": "… but Okafor throws a bishop onto b3 to rip the a-file open.", "42": "Quiet and deadly: Qa1 mate is threatened, and the b3-pawn guards c2.", "48": "Mate on the back rank. The shortest win of the 2019 championship."}}, {"id": "B887", "white": "P. J. Mottram", "black": "Eliza Crane", "date": "1931-11-20", "event": "Thursday handicap", "eco": "D51", "opening": "Queen's Gambit Declined, Elephant Trap", "family": "Queen's Gambit", "result": "0-1", "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5? Nxd5! Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8 e4 N5f6 f3 c5 d5 Re8 Bd3 Nb6", "notes": {"11": "The knight on f6 looks pinned. It isn't.", "12": "Miss Crane gives her queen …", "14": "… and takes it back with interest.", "18": "Black emerges a clean piece ahead. The trap was already forty years old; Mottram paid for his dinner.", "26": "White resigned."}}, {"id": "B31", "white": "Albert Fenn", "black": "G. Harrow", "date": "1889-06-01", "event": "Friendly game, Front Room", "eco": "C41", "opening": "Philidor Defence, Légal's Mate", "family": "Philidor", "result": "1-0", "moves": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6? Nxe5! Bxd1 Bxf7+ Ke7 Nd5#", "notes": {"8": "A loose developing move; the trap is now set.", "9": "Fenn simply walks out of it, leaving the queen.", "10": "Greed.", "13": "Three minor pieces mate the king. The oldest entry in the Bulletin.", "6": "Harrow pins the knight and relaxes. The pin is an illusion."}}, {"id": "B2402", "white": "Juniper Ashdown", "black": "Rolf Easterby", "date": "2024-05-09", "event": "Junior night", "eco": "C57", "opening": "Two Knights Defence, Fried Liver Attack", "family": "Two Knights", "result": "1-0", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5? Nxf7! Kxf7 Qf3+ Ke6 Nc3 Nb4 a3 Nxc2+ Kd1 Nxa1 Nxd5 Qh4 Nxc7+ Kd7 Qf7+ Kd6 Nb5+ Kc6 Qc7#", "notes": {"10": "The natural recapture — and the one that lets the liver fry.", "11": "Juniper, aged eleven, did not hesitate.", "26": "The king is out on d6 with no way home.", "29": "Mate in the centre of the board, and a hot chocolate on the house.", "20": "Black takes the rook while his king stands on e6."}}, {"id": "B1311", "white": "Marguerite Soames", "black": "Leonard Bakshi", "date": "1967-01-17", "event": "County league v. Hollins Road", "eco": "B12", "opening": "Caro-Kann, Advance Variation", "family": "Caro-Kann", "result": "1/2-1/2", "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 Nd7 O-O Ne7 c4 dxc4 Na3 Nd5 Nxc4 Be7 dxc5 Nxe3 Nxe3 Bg6 Qa4 O-O Rfd1 Qc7 b4 a5 b5 Nxc5 Qa3 Rfd8 Rxd8+ Rxd8 Rc1 b6 Nd4 Qd7 Nf3 Qc7 Nd4 Qd7 Nf3 Qc7", "notes": {"10": "The modern way: hitting the chain at once.", "22": "Black's bishop pair against White's space.", "36": "The d-file is traded off and the tension goes with it.", "46": "Repetition, and a half-point that clinched the match for the Club."}}, {"id": "B2009", "white": "Hamish Tolland", "black": "Priya Venkataraman", "date": "2011-03-29", "event": "Club Championship, round 9", "eco": "E97", "opening": "King's Indian, Mar del Plata", "family": "King's Indian", "result": "0-1", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 Nd3 Ng6 c5 Nf6 Rc1 Rf7 Kh1 h5 cxd6 cxd6 Nb5 a6 Na3 b5 Rc6 g4 Qc2 Qf8 Rc1 Bd7 Rc7 g3! hxg3 fxg3 Bxg3 h4 Bh2 Nh5 Bf1 Ng3+ Bxg3 hxg3 Kg1 Bh6", "notes": {"24": "The classic race: White on the queenside, Black straight at the king.", "46": "The pawn sacrifice that opens every door.", "58": "…Be3+ and a queen on the h-file are coming. White resigned.", "54": "The knight lands on g3 with check."}}, {"id": "B1102", "white": "Oswin Llewellyn", "black": "Beatrix Carrow", "date": "1954-09-08", "event": "Club Championship, round 2", "eco": "A29", "opening": "English, Four Knights", "family": "English", "result": "1/2-1/2", "moves": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6 O-O Be7 d3 O-O a3 Be6 b4 a5 b5 Nd4 Nxe5 Bf6 Nf3 Nxf3+ Bxf3 Bh3 Re1 Re8 Bg2 Bxg2 Kxg2 Qd7 Qc2 Rad8 Rb1 c6 bxc6 bxc6 Ne4 Be7 Nc3 Bf6 Ne4 Be7 Nc3", "notes": {"23": "A pawn is won — and immediately given back for activity.", "33": "The light-squared bishops disappear.", "47": "Neither player could find a way past the other; drawn by repetition."}}, {"id": "B1502", "white": "Harold Quist", "black": "Mireille Dufresne", "date": "1976-04-13", "event": "Lightning ladder", "eco": "E32", "opening": "Nimzo-Indian, Classical", "family": "Nimzo-Indian", "result": "0-1", "moves": "d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O a3 Bxc3+ Qxc3 b6 Bg5 Bb7 f3 h6 Bh4 d5 e3 Nbd7 cxd5 Nxd5 Bxd8 Nxc3 Bh4 Nd5 Bf2 c5 e4 Ne7 Ne2 cxd4 Nxd4 Rfc8 Bb5 Ne5 Ke2 a6 Ba4 b5 Bb3 Nc4 Bxc4 bxc4 Rhc1 Nc6 Nxc6 Bxc6 Rc3 Rab8 Rc2 Rb3 Bd4 f6 Kd2 Kf7 Kc1 Ke7 Rd2 Kd6 Kc2 Rcb8", "notes": {"23": "Both queens vanish in the space of two moves.", "44": "The c4-pawn will be Black's pride for the rest of the game.", "62": "White's flag fell as he reached for the rook. 0-1 on time.", "52": "The rook on b3 paralyses the queenside."}}, {"id": "B2140", "white": "Clement Arbuthnot", "black": "Nadia Farouk", "date": "2003-12-02", "event": "Christmas match v. the Lamplighters", "eco": "C42", "opening": "Petrov Defence, Classical", "family": "Petrov", "result": "1/2-1/2", "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7 c4 Nb4 Be2 O-O Nc3 Bf5 a3 Nxc3 bxc3 Nc6 Re1 Re8 cxd5 Qxd5 Bf4 Rac8 Bd3 Qd7 Rb1 Bxd3 Qxd3 Bd6 Bg5 f6 Bd2 Rxe1+ Rxe1 Re8 Rxe8+ Qxe8 Kf1 Kf7 Qe3 Qxe3 Bxe3", "notes": {"16": "The knight hops to b4 to chase the bishop off the diagonal.", "27": "The isolated d-pawn is traded off and the position becomes symmetrical.", "45": "Every heavy piece leaves the e-file.", "49": "Drawn; the Lamplighters won the match 3½–2½ regardless."}}, {"id": "B305", "white": "Edwin Morrow", "black": "Theodora Pike", "date": "1911-07-21", "event": "Summer tournament", "eco": "C54", "opening": "Giuoco Piano, Møller Attack", "family": "Giuoco Piano", "result": "1-0", "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 d5 Bf6 Re1 Ne7 Rxe4 d6 Bg5 Bxg5 Nxg5 h6 Qe2 hxg5 Re1 Be6 dxe6 f6 Re3 c6 Rh3 Rxh3 gxh3 g6 Qf3 Qb6 Qxf6 Nd5 Qf7+ Kd8 Qd7#", "notes": {"17": "Morrow's pawn sacrifice: the famous Møller gambit line, then only a decade old.", "28": "Black takes the knight and the e-file opens with the king still on e8.", "31": "The pawn on e6 will be worth more than a piece.", "45": "Mate, the queen guarded by the e6-pawn."}}]</script>
+<script>
+/* ==== CAISSA ENGINE v1 — move generation + SAN (shared by board.html & puzzles.html) ==== */
+var Chess=(function(){
+  var FILES='abcdefgh';
+  function sqName(s){return FILES[s&7]+((s>>3)+1);}
+  function sqIdx(n){return (n.charCodeAt(1)-49)*8+(n.charCodeAt(0)-97);}
+  function colorOf(p){return p?(p===p.toUpperCase()?'w':'b'):null;}
+  var START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  function fromFEN(fen){
+    var f=fen.trim().split(/\s+/),b=new Array(64).fill(null),rows=f[0].split('/');
+    for(var r=0;r<8;r++){var file=0,row=rows[r];for(var i=0;i<row.length;i++){var c=row[i];
+      if(/\d/.test(c))file+=+c;else{b[(7-r)*8+file]=c;file++;}}}
+    var cs=f[2]||'-';
+    return {b:b,turn:f[1]||'w',castle:{K:cs.indexOf('K')>=0,Q:cs.indexOf('Q')>=0,k:cs.indexOf('k')>=0,q:cs.indexOf('q')>=0},
+      ep:(f[3]&&f[3]!=='-')?sqIdx(f[3]):-1,half:+(f[4]||0),full:+(f[5]||1)};
+  }
+  function toFEN(s){
+    var out=[];for(var r=7;r>=0;r--){var row='',e=0;for(var f=0;f<8;f++){var p=s.b[r*8+f];
+      if(!p)e++;else{if(e){row+=e;e=0;}row+=p;}}if(e)row+=e;out.push(row);}
+    var c=(s.castle.K?'K':'')+(s.castle.Q?'Q':'')+(s.castle.k?'k':'')+(s.castle.q?'q':'');
+    return out.join('/')+' '+s.turn+' '+(c||'-')+' '+(s.ep>=0?sqName(s.ep):'-')+' '+s.half+' '+s.full;
+  }
+  function clone(s){return {b:s.b.slice(),turn:s.turn,castle:{K:s.castle.K,Q:s.castle.Q,k:s.castle.k,q:s.castle.q},ep:s.ep,half:s.half,full:s.full};}
+  var KN=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],
+      KG=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],
+      DI=[[1,1],[1,-1],[-1,1],[-1,-1]],OR=[[1,0],[-1,0],[0,1],[0,-1]];
+  function at(f,r){return (f<0||f>7||r<0||r>7)?-1:r*8+f;}
+  function attacked(b,sq,by){
+    var f=sq&7,r=sq>>3,i,t,p;
+    var pd=by==='w'?-1:1; // attacking pawn sits one rank "behind"
+    for(i=-1;i<=1;i+=2){t=at(f+i,r+pd);if(t>=0&&b[t]===(by==='w'?'P':'p'))return true;}
+    for(i=0;i<8;i++){t=at(f+KN[i][0],r+KN[i][1]);if(t>=0&&b[t]===(by==='w'?'N':'n'))return true;
+      t=at(f+KG[i][0],r+KG[i][1]);if(t>=0&&b[t]===(by==='w'?'K':'k'))return true;}
+    function ray(dirs,a,c){for(var d=0;d<4;d++){var ff=f,rr=r;for(;;){ff+=dirs[d][0];rr+=dirs[d][1];var q=at(ff,rr);if(q<0)break;
+      p=b[q];if(p){if(colorOf(p)===by){var u=p.toUpperCase();if(u===a||u===c)return true;}break;}}}return false;}
+    return ray(DI,'B','Q')||ray(OR,'R','Q');
+  }
+  function kingSq(b,c){var k=c==='w'?'K':'k';for(var i=0;i<64;i++)if(b[i]===k)return i;return -1;}
+  function inCheck(s,c){c=c||s.turn;var k=kingSq(s.b,c);return k>=0&&attacked(s.b,k,c==='w'?'b':'w');}
+  function pseudo(s){
+    var mv=[],b=s.b,me=s.turn,op=me==='w'?'b':'w';
+    function add(fr,to,fl,pr){mv.push({from:fr,to:to,piece:b[fr],captured:fl==='ep'?(me==='w'?'p':'P'):b[to],flag:fl||'',promo:pr||null});}
+    for(var sq=0;sq<64;sq++){var p=b[sq];if(!p||colorOf(p)!==me)continue;
+      var f=sq&7,r=sq>>3,u=p.toUpperCase(),i,t;
+      if(u==='P'){var dir=me==='w'?1:-1,last=me==='w'?7:0,home=me==='w'?1:6;
+        t=at(f,r+dir);
+        if(t>=0&&!b[t]){ if(r+dir===last){['Q','R','B','N'].forEach(function(x){add(sq,t,'',x);});} else add(sq,t);
+          var t2=at(f,r+2*dir);if(r===home&&!b[t2])add(sq,t2,'dbl');}
+        for(i=-1;i<=1;i+=2){t=at(f+i,r+dir);if(t<0)continue;
+          if(b[t]&&colorOf(b[t])===op){if(r+dir===last){['Q','R','B','N'].forEach(function(x){add(sq,t,'',x);});}else add(sq,t);}
+          else if(t===s.ep)add(sq,t,'ep');}
+      } else if(u==='N'||u==='K'){var set=u==='N'?KN:KG;
+        for(i=0;i<8;i++){t=at(f+set[i][0],r+set[i][1]);if(t>=0&&(!b[t]||colorOf(b[t])===op))add(sq,t);}
+        if(u==='K'){var R=me==='w'?0:56,ks=me==='w'?'K':'k',qs=me==='w'?'Q':'q',rk=me==='w'?'R':'r';
+          if(sq===R+4&&!attacked(b,sq,op)){
+            if(s.castle[ks]&&b[R+7]===rk&&!b[R+5]&&!b[R+6]&&!attacked(b,R+5,op)&&!attacked(b,R+6,op))add(sq,R+6,'k');
+            if(s.castle[qs]&&b[R]===rk&&!b[R+1]&&!b[R+2]&&!b[R+3]&&!attacked(b,R+3,op)&&!attacked(b,R+2,op))add(sq,R+2,'q');}}
+      } else {var dirs=u==='B'?DI:u==='R'?OR:DI.concat(OR);
+        for(i=0;i<dirs.length;i++){var ff=f,rr=r;for(;;){ff+=dirs[i][0];rr+=dirs[i][1];t=at(ff,rr);if(t<0)break;
+          if(!b[t])add(sq,t);else{if(colorOf(b[t])===op)add(sq,t);break;}}}}
+    }
+    return mv;
+  }
+  function make(s,m){
+    var n=clone(s),b=n.b,me=s.turn,p=b[m.from];
+    b[m.to]=m.promo?(me==='w'?m.promo:m.promo.toLowerCase()):p;b[m.from]=null;
+    if(m.flag==='ep')b[m.to+(me==='w'?-8:8)]=null;
+    if(m.flag==='k'){b[m.to-1]=b[m.to+1];b[m.to+1]=null;}
+    if(m.flag==='q'){b[m.to+1]=b[m.to-2];b[m.to-2]=null;}
+    if(p.toUpperCase()==='K'){if(me==='w'){n.castle.K=n.castle.Q=false;}else{n.castle.k=n.castle.q=false;}}
+    [[0,'Q'],[7,'K'],[56,'q'],[63,'k']].forEach(function(c){if(m.from===c[0]||m.to===c[0])n.castle[c[1]]=false;});
+    n.ep=m.flag==='dbl'?(m.from+m.to)/2:-1;
+    n.half=(p.toUpperCase()==='P'||m.captured)?0:s.half+1;
+    if(me==='b')n.full++;
+    n.turn=me==='w'?'b':'w';
+    return n;
+  }
+  function legal(s){return pseudo(s).filter(function(m){return !inCheck(make(s,m),s.turn);});}
+  function san(s,m,all){
+    all=all||legal(s);var u=m.piece.toUpperCase(),out;
+    if(m.flag==='k')out='O-O';else if(m.flag==='q')out='O-O-O';
+    else{out='';
+      if(u==='P'){if(m.captured)out=FILES[m.from&7]+'x';out+=sqName(m.to);if(m.promo)out+='='+m.promo;}
+      else{out=u;var amb=all.filter(function(o){return o.to===m.to&&o.from!==m.from&&o.piece===m.piece;});
+        if(amb.length){var sf=amb.some(function(o){return (o.from&7)===(m.from&7);}),sr=amb.some(function(o){return (o.from>>3)===(m.from>>3);});
+          if(!sf)out+=FILES[m.from&7];else if(!sr)out+=((m.from>>3)+1);else out+=sqName(m.from);}
+        if(m.captured)out+='x';out+=sqName(m.to);}}
+    var n=make(s,m);if(inCheck(n)){out+=legal(n).length?'+':'#';}
+    return out;
+  }
+  function clean(x){return x.replace(/[+#!?]/g,'').replace(/0/g,'O').replace(/=?([QRBN])$/,function(a,b){return /^[a-h]/.test(x)?'='+b:a;});}
+  function parse(s,str){
+    var all=legal(s),want=clean(str.trim());
+    for(var i=0;i<all.length;i++){if(clean(san(s,all[i],all))===want)return all[i];}
+    return null;
+  }
+  function status(s){var l=legal(s),c=inCheck(s);
+    return {moves:l,check:c,mate:c&&!l.length,stalemate:!c&&!l.length};}
+  function replay(fen,list){var s=fromFEN(fen||START),out=[s];
+    for(var i=0;i<list.length;i++){var m=parse(s,list[i]);if(!m)throw new Error('Illegal SAN "'+list[i]+'" at ply '+(i+1)+' ('+toFEN(s)+')');
+      s=make(s,m);s.last=m;out.push(s);}return out;}
+  return {START:START,fromFEN:fromFEN,toFEN:toFEN,legal:legal,make:make,san:san,parse:parse,inCheck:inCheck,
+    status:status,replay:replay,sqName:sqName,sqIdx:sqIdx,colorOf:colorOf};
+})();
+/* ==== /CAISSA ENGINE ==== */
+
+/* ==== BOARD UI (shared) ==== */
+var PNAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+var REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pieceSVG(p,cls){var c=p===p.toUpperCase()?'w':'b';
+  return '<svg class="pc '+c+(cls?' '+cls:'')+'" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-'+p.toLowerCase()+'"/></svg>';}
+function BoardUI(root,opt){
+  var self=this;opt=opt||{};this.opt=opt;this.root=root;this.flipped=!!opt.flipped;
+  this.pos=new Array(64).fill(null);this.sel=-1;this.targets=[];this.last=null;this.marks=[];this.arrows=[];this.check=-1;
+  root.classList.add('cb');root.innerHTML='';
+  var grid=document.createElement('div');grid.className='cb-grid';grid.setAttribute('role','group');
+  grid.setAttribute('aria-label',opt.label||'Chessboard');this.grid=grid;this.sq=[];
+  for(var i=0;i<64;i++){var b=document.createElement('button');b.type='button';b.className='cb-sq';b.dataset.sq=i;b.tabIndex=-1;grid.appendChild(b);this.sq.push(b);}
+  root.appendChild(grid);
+  var NS='http://www.w3.org/2000/svg';this.svg=document.createElementNS(NS,'svg');
+  this.svg.setAttribute('class','cb-arrows');this.svg.setAttribute('viewBox','0 0 8 8');this.svg.setAttribute('aria-hidden','true');root.appendChild(this.svg);
+  this.focusSq=opt.flipped?60:4;
+  this.layout();
+  if(opt.interactive){this.bind();}
+}
+BoardUI.prototype.disp=function(sq){var f=sq&7,r=sq>>3;return this.flipped?{c:7-f,r:r}:{c:f,r:7-r};};
+BoardUI.prototype.layout=function(){
+  for(var i=0;i<64;i++){var d=this.disp(i),b=this.sq[i];b.style.gridColumn=(d.c+1);b.style.gridRow=(d.r+1);
+    b.classList.toggle('dk',((i&7)+(i>>3))%2===0);}
+  this.render();
+};
+BoardUI.prototype.flip=function(v){this.flipped=(v===undefined)?!this.flipped:v;this.layout();this.drawArrows();};
+BoardUI.prototype.set=function(o){for(var k in o)this[k]=o[k];this.render();this.drawArrows();};
+BoardUI.prototype.render=function(anim){
+  var o=this.opt,self=this;
+  for(var i=0;i<64;i++){var b=this.sq[i],p=this.pos[i],d=this.disp(i),h='';
+    if(p)h+=pieceSVG(p);
+    if(d.r===7)h+='<span class="cb-crd f">'+'abcdefgh'[i&7]+'</span>';
+    if(d.c===0)h+='<span class="cb-crd r">'+((i>>3)+1)+'</span>';
+    b.innerHTML=h;
+    var name=Chess.sqName(i);
+    b.setAttribute('aria-label',name+(p?', '+(p===p.toUpperCase()?'white ':'black ')+PNAME[p.toLowerCase()]:', empty'));
+    b.classList.toggle('last',!!(this.last&&(this.last[0]===i||this.last[1]===i)));
+    b.classList.toggle('sel',this.sel===i);
+    var t=this.targets.indexOf(i)>=0;b.classList.toggle('tgt',t);b.classList.toggle('cap',t&&!!p);
+    b.classList.toggle('mark',this.marks.indexOf(i)>=0);
+    b.classList.toggle('chk',this.check===i);
+    b.classList.toggle('mv',!!(o.interactive&&p&&o.movable&&o.movable(i)));
+    b.tabIndex=(o.interactive&&i===this.focusSq)?0:-1;
+  }
+  if(anim&&!REDUCED){var el=this.sq[anim[1]].querySelector('.pc');
+    if(el&&el.animate){var a=this.disp(anim[0]),z=this.disp(anim[1]),w=this.sq[anim[1]].offsetWidth;
+      el.animate([{transform:'translate('+((a.c-z.c)*w)+'px,'+((a.r-z.r)*w)+'px)'},{transform:'none'}],{duration:anim[2]||200,easing:'cubic-bezier(.3,.7,.3,1)'});}}
+};
+BoardUI.prototype.drawArrows=function(){
+  var s='',self=this;
+  (this.arrows||[]).forEach(function(a){var f=Chess.sqIdx(a[0]),t=Chess.sqIdx(a[1]);if(f===t)return;
+    var A=self.disp(f),B=self.disp(t),x1=A.c+.5,y1=A.r+.5,x2=B.c+.5,y2=B.r+.5,dx=x2-x1,dy=y2-y1,L=Math.sqrt(dx*dx+dy*dy),k=(L-.32)/L;
+    var col=a[2]==='g'?'#1a1916':'#9e1b2a';
+    s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+(x1+dx*k)+'" y2="'+(y1+dy*k)+'" stroke="'+col+'" stroke-opacity="'+(a[2]==='g'?.55:.78)+'" stroke-width=".15" marker-end="url(#ah-'+(a[2]==='g'?'g':'c')+')"/>';});
+  this.svg.innerHTML=s;
+};
+BoardUI.prototype.select=function(sq){var o=this.opt;
+  if(sq>=0&&o.movable&&o.movable(sq)){this.sel=sq;this.targets=o.targets(sq);}else{this.sel=-1;this.targets=[];}
+  this.render();};
+BoardUI.prototype.tryMove=function(from,to){var ok=this.opt.onMove&&this.opt.onMove(from,to);this.sel=-1;this.targets=[];if(!ok)this.render();return ok;};
+BoardUI.prototype.bind=function(){
+  var self=this,g=this.grid,drag=null;
+  function sqFrom(el){var b=el&&el.closest&&el.closest('.cb-sq');return b&&self.root.contains(b)?+b.dataset.sq:-1;}
+  g.addEventListener('pointerdown',function(e){
+    if(e.button>0)return;var sq=sqFrom(e.target);if(sq<0)return;
+    self.focusSq=sq;
+    if(self.sel>=0&&self.targets.indexOf(sq)>=0){e.preventDefault();self.tryMove(self.sel,sq);return;}
+    if(self.opt.movable&&self.opt.movable(sq)){
+      e.preventDefault();var was=self.sel===sq;self.select(sq);
+      drag={sq:sq,x:e.clientX,y:e.clientY,moved:false,was:was,id:e.pointerId};
+      try{g.setPointerCapture(e.pointerId);}catch(_){}
+    } else {self.select(-1);}
+  });
+  g.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(!drag.moved&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<5)return;
+    if(!drag.moved){drag.moved=true;var w=self.sq[drag.sq].offsetWidth;
+      var gh=document.createElement('div');gh.innerHTML=pieceSVG(self.pos[drag.sq]);gh=gh.firstChild;gh.setAttribute('class',gh.getAttribute('class')+' cb-ghost');
+      gh.style.width=gh.style.height=(w*1.0)+'px';document.body.appendChild(gh);drag.gh=gh;self.sq[drag.sq].classList.add('lift');}
+    drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';
+  });
+  function end(e){if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;
+    if(d.gh){d.gh.remove();self.sq[d.sq].classList.remove('lift');
+      var t=sqFrom(document.elementFromPoint(e.clientX,e.clientY));
+      if(e.type==='pointerup'&&t>=0&&self.targets.indexOf(t)>=0){self.tryMove(d.sq,t);}else{self.select(-1);}}
+    else if(d.was){self.select(-1);}
+  }
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('click',function(e){ if(e.detail!==0)return; // keyboard activation only
+    var sq=sqFrom(e.target);if(sq<0)return;
+    if(self.sel>=0&&self.targets.indexOf(sq)>=0){self.tryMove(self.sel,sq);}else if(self.sel===sq){self.select(-1);}else{self.select(sq);}
+    self.sq[self.focusSq=sq].focus();});
+  g.addEventListener('keydown',function(e){var k=e.key,d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+    if(k==='Escape'&&self.sel>=0){self.select(-1);e.stopPropagation();return;}
+    if(!d)return;e.preventDefault();e.stopPropagation();
+    var cur=self.disp(self.focusSq),c=Math.min(7,Math.max(0,cur.c+d[0])),r=Math.min(7,Math.max(0,cur.r+d[1]));
+    for(var i=0;i<64;i++){var q=self.disp(i);if(q.c===c&&q.r===r){self.focusSq=i;break;}}
+    self.render();self.sq[self.focusSq].focus();});
+};
+/* ==== /BOARD UI ==== */
+
+(function(){
+ var GAMES=JSON.parse(document.getElementById('games').textContent);
+ var VAL={p:1,n:3,b:3,r:5,q:9,k:0},INIT={p:8,n:2,b:2,r:2,q:1};
+ var $=function(id){return document.getElementById(id);};
+ var game,lines,cur,user=null,timer=null,flipped=false;
+ var ui=new BoardUI($('bd'),{interactive:true,label:'Game board',
+   movable:function(sq){var s=node();var p=s.b[sq];if(!p||Chess.colorOf(p)!==s.turn)return false;return legalFrom(s,sq).length>0;},
+   targets:function(sq){return legalFrom(node(),sq).map(function(m){return m.to;}).filter(function(v,i,a){return a.indexOf(v)===i;});},
+   onMove:userMove});
+ var legalCache={key:null,moves:[]};
+ function legalFrom(s,sq){var k=Chess.toFEN(s);if(legalCache.key!==k){legalCache={key:k,moves:Chess.legal(s)};}return legalCache.moves.filter(function(m){return m.from===sq;});}
+ function mkLine(id,start,sans,base,extra){var s=start,pos=[s],clean=[];
+  sans.forEach(function(x){var m=Chess.parse(s,x);if(!m)throw new Error('bad move '+x);s=Chess.make(s,m);s.last=m;pos.push(s);clean.push(x);});
+  var L={id:id,pos:pos,san:clean,base:base};for(var k in extra)L[k]=extra[k];return L;}
+ function load(g){stop();game=g;user=null;
+  lines={main:mkLine('main',Chess.fromFEN(Chess.START),g.moves.trim().split(/\s+/),0,{notes:g.notes||{},arrows:g.arrows||{},marks:g.marks||{}})};
+  (g.variations||[]).forEach(function(v,k){lines['v'+k]=mkLine('v'+k,lines.main.pos[v.at-1],v.moves.trim().split(/\s+/),v.at-1,{at:v.at,label:v.label,notes:v.notes||{},parent:{line:'main',i:v.at-1}});});
+  cur={line:'main',i:0};
+  $('title').innerHTML=g.white+'<span class="v">v.</span>'+g.black;
+  $('evline').innerHTML=g.event+' · '+fmtDate(g.date)+' · <b>'+g.eco+'</b> '+g.opening+' · '+resTxt(g.result);
+  $('sheetMeta').textContent='Bulletin '+g.id+(g.annotator?' · notes by '+g.annotator:'');
+  document.title='The Replayer — '+g.white.replace(/^.*\s/,'')+' v. '+g.black.replace(/^.*\s/,'')+', '+g.date.slice(0,4)+' · The Caïssa Club';
+  buildSheet();show(null);}
+ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ function fmtDate(d){var p=d.split('-');return (+p[2])+' '+MON[+p[1]-1]+' '+p[0];}
+ function resTxt(r){return r==='1-0'?'1–0':r==='0-1'?'0–1':'½–½';}
+ function L(){return cur.line==='user'?user:lines[cur.line];}
+ function node(){return L().pos[cur.i];}
+ function num(line,i){var n=line.base+i;return Math.ceil(n/2)+(n%2?'.':'…');}
+ function nagSplit(s){var m=s.match(/^(.*?)([!?]+)?$/);return m[1]+(m[2]?'<span class="nag">'+m[2]+'</span>':'');}
+ // ---- notation sheet ----
+ function buildSheet(){var M=lines.main,h='',varsAt={};
+  Object.keys(lines).forEach(function(k){if(k!=='main'){var v=lines[k];var row=Math.ceil(v.at/2);(varsAt[row]=varsAt[row]||[]).push(v);}});
+  for(var r=1;r<=Math.ceil(M.san.length/2);r++){var w=2*r-1,b=2*r;
+   h+='<tr><td class="no">'+r+'.</td><td>'+mb('main',w)+'</td><td>'+(b<=M.san.length?mb('main',b):'')+'</td></tr>';
+   (varsAt[r]||[]).forEach(function(v){h+='<tr class="var"><td colspan="3"><span class="vl">Variation</span>'+v.san.map(function(s,j){var i=j+1,n=v.base+i;
+     return '<button class="vm" type="button" data-line="'+v.id+'" data-i="'+i+'">'+((n%2||j===0)?'<span class="n">'+num(v,i)+'</span>':'')+nagSplit(s)+'</button>';}).join(' ')+'</td></tr>';});}
+  h+='<tr class="res"><td colspan="3">'+resTxt(game.result)+'</td></tr>';
+  $('nt').innerHTML=h;}
+ function mb(line,i){var Ln=lines[line];return '<button class="mb'+(Ln.notes[i]?' has':'')+'" type="button" data-line="'+line+'" data-i="'+i+'">'+nagSplit(Ln.san[i-1])+'</button>';}
+ function buildUser(){var el=$('ua');if(!user){el.classList.remove('on');return;}el.classList.add('on');
+  $('uaMoves').innerHTML=user.san.length?user.san.map(function(s,j){var i=j+1,n=user.base+i;return '<button class="vm'+(cur.line==='user'&&cur.i===i?' cur':'')+'" type="button" data-line="user" data-i="'+i+'">'+((n%2||j===0)?'<span class="n">'+num(user,i)+'</span>':'')+s+'</button>';}).join(' '):'<i>—</i>';}
+ $('notation').addEventListener('click',function(e){var b=e.target.closest('[data-line]');if(!b)return;stop();go(b.dataset.line,+b.dataset.i);});
+ $('uaMoves').addEventListener('click',function(e){var b=e.target.closest('[data-line]');if(!b)return;stop();go('user',+b.dataset.i);});
+ $('uaBack').addEventListener('click',function(){leave(true);});
+ $('uaDel').addEventListener('click',function(){var p=user.parent;user=null;cur={line:p.line,i:p.i};show(null);});
+ // ---- navigation ----
+ function go(line,i,anim){var prev=node();cur={line:line,i:i};show(anim?anim:null,prev);}
+ function next(){var Ln=L();if(cur.i<Ln.pos.length-1){var n=Ln.pos[cur.i+1];go(cur.line,cur.i+1,[n.last.from,n.last.to]);return true;}return false;}
+ function prev(){var Ln=L(),s=node();
+  if(cur.i>1||(cur.i===1&&cur.line==='main')){go(cur.line,cur.i-1,s.last?[s.last.to,s.last.from]:null);return true;}
+  if(cur.i===1&&Ln.parent){go(Ln.parent.line,Ln.parent.i,s.last?[s.last.to,s.last.from]:null);return true;}
+  return false;}
+ function first(){stop();go('main',0);}
+ function last(){var Ln=L();go(cur.line,Ln.pos.length-1);}
+ function leave(toParent){var Ln=L();if(!Ln.parent)return false;var p=Ln.parent;
+  if(cur.line==='user'){go(p.line,p.i);}else{go('main',p.i+1,null);}return true;}
+ function varsHere(){if(cur.line!=='main')return [];return Object.keys(lines).filter(function(k){var v=lines[k];return k!=='main'&&(cur.i===v.at-1||cur.i===v.at);}).map(function(k){return lines[k];});}
+ function enterVar(v){stop();var n=v.pos[1];go(v.id,1,[n.last.from,n.last.to]);}
+ // ---- user moves ----
+ function userMove(from,to){var s=node(),ms=legalFrom(s,from).filter(function(m){return m.to===to;});if(!ms.length)return false;
+  var m=ms.filter(function(x){return !x.promo||x.promo==='Q';})[0];stop();
+  var Ln=L(),nx=Ln.pos[cur.i+1];
+  if(nx&&same(nx.last,m)){next();return true;}
+  if(cur.line==='main'){var vs=varsHere().filter(function(v){return v.at===cur.i+1&&same(v.pos[1].last,m);});if(vs.length){enterVar(vs[0]);return true;}}
+  var san=Chess.san(s,m),ns=Chess.make(s,m);ns.last=m;
+  if(cur.line==='user'){user.pos.length=cur.i+1;user.san.length=cur.i;}
+  else{user={id:'user',pos:[s],san:[],base:Ln.base+cur.i,parent:{line:cur.line,i:cur.i},notes:{}};}
+  user.pos.push(ns);user.san.push(san);go('user',user.pos.length-1,[m.from,m.to]);return true;}
+ function same(a,b){return a&&b&&a.from===b.from&&a.to===b.to&&(a.promo||null)===(b.promo||null);}
+ // ---- rendering ----
+ function kingSq(s,c){for(var i=0;i<64;i++)if(s.b[i]===(c==='w'?'K':'k'))return i;return -1;}
+ function describe(s0,m,s1){var col=Chess.colorOf(m.piece)==='w'?'White':'Black',pn=PNAME[m.piece.toLowerCase()],t;
+  if(m.flag==='k')t=col+' castles short.';else if(m.flag==='q')t=col+' castles long.';
+  else t=col+'’s '+pn+' '+(m.captured?'takes the '+PNAME[m.captured.toLowerCase()]+' on '+Chess.sqName(m.to):'goes to '+Chess.sqName(m.to))+(m.flag==='ep'?', en passant':'')+(m.promo?' and promotes to a queen':'')+'.';
+  var st=Chess.status(s1);if(st.mate)t+=' Checkmate.';else if(st.stalemate)t+=' Stalemate.';else if(st.check)t+=' Check.';return t;}
+ function material(s){var c={w:{},b:{}},sum={w:0,b:0};for(var i=0;i<64;i++){var p=s.b[i];if(!p)continue;var k=p.toLowerCase(),co=Chess.colorOf(p);c[co][k]=(c[co][k]||0)+1;sum[co]+=VAL[k];}return {c:c,sum:sum};}
+ function caps(el,side,mat,name){ // pieces of the OTHER colour that `side` has captured
+  var other=side==='w'?'b':'w',h='';['q','r','b','n','p'].forEach(function(k){var n=Math.max(0,INIT[k]-(mat.c[other][k]||0));for(var j=0;j<n;j++)h+=pieceSVG(other==='w'?k.toUpperCase():k);});
+  var d=mat.sum[side]-mat.sum[other],turn=node().turn===side;
+  el.innerHTML='<span class="who">'+name+'</span><span class="pcs">'+h+'</span>'+(d>0?'<span class="adv">+'+d+'</span>':'')+'<span class="clk'+(turn?' on':'')+'"><i></i>'+(turn?'to move':'')+'</span>';}
+ function show(anim,prevNode){
+  var Ln=L(),s=node(),i=cur.i;
+  ui.pos=s.b;ui.last=s.last?[s.last.from,s.last.to]:null;ui.sel=-1;ui.targets=[];
+  ui.check=Chess.inCheck(s)?kingSq(s,s.turn):-1;
+  ui.arrows=(cur.line==='main'&&Ln.arrows[i])||[];
+  ui.marks=((cur.line==='main'&&Ln.marks[i])||[]).map(Chess.sqIdx);
+  ui.render(anim);ui.drawArrows();
+  // material
+  var mat=material(s),top=flipped?'w':'b',bot=flipped?'b':'w';
+  caps($('capTop'),top,mat,top==='w'?game.white:game.black);caps($('capBot'),bot,mat,bot==='w'?game.white:game.black);
+  var d=mat.sum.w-mat.sum.b,pct=50+Math.max(-12,Math.min(12,d))/12*42;$('mfill').style.height=pct+'%';
+  $('mbar').classList.toggle('fl',flipped);$('mbar').setAttribute('aria-label','Material balance: '+(d===0?'level':(d>0?'White':'Black')+' ahead by '+Math.abs(d)));
+  // comment card
+  var lbl,mv,txt,st=Chess.status(s);
+  if(i===0&&cur.line==='main'){lbl='The game';mv='Start';txt=game.featured?'Bulletin No. 212 printed this game across two pages, with Pardoe’s notes in the margin. Step forward with the arrow keys or the buttons below the board.':'The opening position. '+game.opening+' ('+game.eco+'). Step forward to begin.';}
+  else{mv=num(Ln,i)+' '+nagSplit(Ln.san[i-1]);var note=Ln.notes&&Ln.notes[i];
+   lbl=cur.line==='main'?(note?(game.annotator?'Annotator’s note':'Note'):'Move'):cur.line==='user'?'Your analysis':'Variation · '+Ln.label;
+   txt=note||describe(Ln.pos[i-1],s.last,s);}
+  $('cLbl').textContent=lbl;$('cPly').textContent=cur.line==='main'?('Ply '+i+' / '+Ln.san.length):cur.line==='user'?'off the record':'side line';
+  $('cMove').innerHTML=mv;var t=$('cTxt');t.textContent=txt;t.classList.remove('fade');void t.offsetWidth;t.classList.add('fade');
+  var vb='';varsHere().forEach(function(v){vb+='<button class="vbtn" type="button" data-v="'+v.id+'">↳ '+v.label+'</button>';});
+  if(cur.line!=='main')vb+='<button class="vbtn back" type="button" data-back="1">↰ '+(cur.line==='user'?'Back to the game':'Return to the main line')+'</button>';
+  $('vbtns').innerHTML=vb;
+  // status
+  var sTxt;if(st.mate)sTxt='<b>Checkmate.</b> '+(s.turn==='w'?'Black':'White')+' wins.';else if(st.stalemate)sTxt='<b>Stalemate.</b>';
+  else if(cur.line==='main'&&i===Ln.san.length)sTxt='Final position · <b>'+resTxt(game.result)+'</b> · '+(s.turn==='w'?'White':'Black')+' to move — drag a piece to play on.';
+  else sTxt=(s.turn==='w'?'White':'Black')+' to move'+(st.check?' · <b>check</b>':'')+(cur.line==='user'?' · your continuation':'');
+  $('status').innerHTML=sTxt;
+  // highlight in sheet
+  document.querySelectorAll('#notation .cur').forEach(function(x){x.classList.remove('cur');});
+  var el=document.querySelector('#notation [data-line="'+cur.line+'"][data-i="'+i+'"]');
+  if(el){el.classList.add('cur');var box=$('notation'),top2=el.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop;
+   if(top2<box.scrollTop+30||top2>box.scrollTop+box.clientHeight-50)box.scrollTop=Math.max(0,top2-box.clientHeight/2);}
+  else if(i===0&&cur.line==='main')$('notation').scrollTop=0;
+  buildUser();
+  $('bPrev').disabled=$('bFirst').disabled=(cur.line==='main'&&i===0);$('bNext').disabled=$('bLast').disabled=(i>=Ln.pos.length-1);
+ }
+ $('vbtns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.v)enterVar(lines[b.dataset.v]);else{stop();leave();}});
+ // ---- autoplay ----
+ function play(){if(timer)return;if(cur.i>=L().pos.length-1)go(cur.line,cur.line==='main'?0:1);timer=setInterval(function(){if(!next())stop();},+$('spd').value);
+  $('bPlay').setAttribute('aria-pressed','true');$('bPlay').setAttribute('aria-label','Pause');$('playIco').innerHTML='<path d="M5 3h4v14H5zM11 3h4v14h-4z"/>';}
+ function stop(){if(!timer)return;clearInterval(timer);timer=null;$('bPlay').setAttribute('aria-pressed','false');$('bPlay').setAttribute('aria-label','Autoplay');$('playIco').innerHTML='<path d="M6 3l11 7-11 7z"/>';}
+ $('spd').addEventListener('change',function(){if(timer){stop();play();}});
+ $('bPlay').addEventListener('click',function(){timer?stop():play();});
+ $('bFirst').addEventListener('click',first);$('bLast').addEventListener('click',function(){stop();last();});
+ $('bPrev').addEventListener('click',function(){stop();prev();});$('bNext').addEventListener('click',function(){stop();next();});
+ function flip(){flipped=!flipped;ui.flip(flipped);show(null);}
+ $('bFlip').addEventListener('click',flip);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)stop();});
+ document.addEventListener('keydown',function(e){var t=e.target;if(t&&(t.tagName==='SELECT'||t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key;
+  if(k==='ArrowRight'){e.preventDefault();stop();next();}
+  else if(k==='ArrowLeft'){e.preventDefault();stop();prev();}
+  else if(k==='Home'){e.preventDefault();first();}
+  else if(k==='End'){e.preventDefault();stop();last();}
+  else if(k==='ArrowDown'){var v=varsHere();if(v.length){e.preventDefault();enterVar(v[0]);}}
+  else if(k==='ArrowUp'||k==='Escape'){if(cur.line!=='main'){e.preventDefault();stop();leave();}}
+  else if(k==='f'||k==='F'){flip();}
+  else if(k==='p'||k==='P'){timer?stop():play();}
+ });
+ // ---- game picker ----
+ var sel=$('gameSel');
+ GAMES.forEach(function(g){var o=document.createElement('option');o.value=g.id;o.textContent=g.date.slice(0,4)+' · '+g.white+' v. '+g.black+(g.featured?' (annotated)':'');sel.appendChild(o);});
+ function fromHash(){var m=location.hash.match(/g=(B\d+)/);var g=m&&GAMES.filter(function(x){return x.id===m[1];})[0];return g||GAMES.filter(function(x){return x.featured;})[0]||GAMES[0];}
+ sel.addEventListener('change',function(){var g=GAMES.filter(function(x){return x.id===sel.value;})[0];try{history.replaceState(null,'','#g='+g.id);}catch(_){}load(g);});
+ window.addEventListener('hashchange',function(){var g=fromHash();sel.value=g.id;load(g);});
+ var g0=fromHash();sel.value=g0.id;load(g0);
+ window.__replayer={next:next,prev:prev,go:go,cur:function(){return cur;},lines:function(){return lines;},user:function(){return user;},ui:ui};
+})();
+</script>
+</body>
+</html>

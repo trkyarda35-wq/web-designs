@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synoptic Chart T+0 to T+72 — Cape Harrow Weather Bureau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chart:#f7f7f4; --ink:#132440; --ink-2:#3d4d68; --ink-3:#76839a;
+  --warm:#c8102e; --cold:#1358a8; --occ:#7a2f8f; --amber:#b8761a;
+  --rule:#b9bdb6; --grid:#d9dcd5;
+  --f-disp:"Archivo",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --f-num:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#e9e9e3;color:var(--ink);font-family:var(--f-disp);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.26;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.45'/></svg>")}
+h1,h2,h3,h4{margin:0;font-weight:700}
+:focus-visible{outline:2.5px solid var(--warm);outline-offset:2px}
+
+.mast{background:var(--chart);border-bottom:2.5px solid var(--ink);position:relative;z-index:5}
+.mast-in{max-width:1560px;margin:0 auto;padding:11px 18px 8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mast-in h1{font-size:clamp(15px,2vw,20px);text-transform:uppercase;letter-spacing:.15em;font-weight:800}
+.mast-in .sub{font-size:10.5px;text-transform:uppercase;letter-spacing:.2em;color:var(--ink-3);margin-left:auto;font-family:var(--f-num)}
+nav.tabs{border-top:1px solid var(--rule);background:#f1f1ec}
+nav.tabs ul{max-width:1560px;margin:0 auto;padding:0 12px;list-style:none;display:flex;flex-wrap:wrap}
+nav.tabs a{display:block;padding:9px 15px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;
+  text-decoration:none;color:var(--ink-2);border-right:1px solid var(--rule)}
+nav.tabs li:first-child a{border-left:1px solid var(--rule)}
+nav.tabs a:hover{background:#e4e6e0;color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--chart)}
+
+.shell{max-width:1560px;margin:0 auto;padding:18px;display:grid;grid-template-columns:292px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1040px){.shell{grid-template-columns:1fr}}
+
+/* rail */
+.rail{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px}
+@media(max-width:1040px){.rail{position:static}}
+.panel{border:2.5px solid var(--ink);background:var(--chart)}
+.panel > h2{background:var(--ink);color:var(--chart);font-size:10.5px;text-transform:uppercase;letter-spacing:.2em;padding:6px 11px;display:flex;gap:8px}
+.panel > h2 .r{margin-left:auto;font-family:var(--f-num);opacity:.7;letter-spacing:.08em}
+.panel .bd{padding:11px}
+
+.tnow{font-family:var(--f-num);font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.tval{font-family:var(--f-num);font-size:12px;color:var(--ink-2);letter-spacing:.06em;margin-top:3px}
+input[type=range]{width:100%;margin:12px 0 4px;accent-color:#c8102e;height:22px}
+.ticks{display:flex;justify-content:space-between;font-family:var(--f-num);font-size:9px;color:var(--ink-3)}
+.tbtns{display:flex;gap:6px;margin-top:10px}
+.tbtns button{flex:1;font:700 11px/1 var(--f-disp);letter-spacing:.1em;text-transform:uppercase;padding:9px 4px;
+  border:1.5px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink)}
+.tbtns button:hover{background:var(--ink);color:var(--chart)}
+.tbtns button.primary{background:var(--warm);border-color:var(--warm);color:#fff}
+.tbtns button.primary:hover{background:#9d0c24;border-color:#9d0c24}
+
+.layers{list-style:none;margin:0;padding:0}
+.layers li{border-bottom:1px solid var(--rule)}
+.layers li:last-child{border-bottom:0}
+.layers label{display:flex;align-items:center;gap:9px;padding:7px 2px;cursor:pointer;font-size:12.5px;font-weight:600}
+.layers input{width:15px;height:15px;accent-color:#132440;flex:0 0 auto}
+.layers .sw{width:26px;height:12px;flex:0 0 auto}
+.layers .ct{margin-left:auto;font-family:var(--f-num);font-size:10px;color:var(--ink-3)}
+
+.readout dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12px}
+.readout dt{text-transform:uppercase;letter-spacing:.13em;font-size:9.5px;color:var(--ink-3);align-self:center}
+.readout dd{margin:0;font-family:var(--f-num);font-size:15px;font-weight:700;text-align:right}
+.readout .hint{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:9px 0 0;border-top:1px solid var(--rule);padding-top:7px}
+
+/* chart */
+.chartbox{border:2.5px solid var(--ink);background:var(--chart);position:relative;overflow:hidden}
+.chartbox .cap{display:flex;gap:14px;align-items:baseline;padding:8px 12px;border-bottom:1.5px solid var(--ink);flex-wrap:wrap}
+.chartbox .cap b{font-size:12px;text-transform:uppercase;letter-spacing:.18em}
+.chartbox .cap span{font-family:var(--f-num);font-size:11px;color:var(--ink-2);letter-spacing:.06em}
+.chartbox .cap .rt{margin-left:auto}
+svg.chart{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair;background:#fbfbf8}
+.legend{display:flex;flex-wrap:wrap;gap:0;border-top:1.5px solid var(--ink)}
+.legend div{flex:1 1 150px;padding:8px 11px;border-right:1px solid var(--rule);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.legend div:last-child{border-right:0}
+
+.expl{border:2.5px solid var(--ink);background:var(--chart);margin-top:18px}
+.expl h2{background:var(--ink);color:var(--chart);font-size:10.5px;text-transform:uppercase;letter-spacing:.2em;padding:6px 11px}
+.expl .bd{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
+@media(max-width:760px){.expl .bd{grid-template-columns:1fr}}
+.expl p{margin:0 0 10px;max-width:66ch;font-size:14.5px}
+.expl p b{color:var(--warm)}
+.expl .keys{border-left:2.5px solid var(--ink);padding-left:14px}
+.expl .keys dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:11.5px}
+.expl .keys dt{text-transform:uppercase;letter-spacing:.11em;font-size:9.5px;color:var(--ink-3);align-self:center}
+.expl .keys dd{margin:0;font-family:var(--f-num);font-weight:700;text-align:right;font-size:13px}
+.tag{display:inline-block;font:700 9.5px/1 var(--f-disp);letter-spacing:.15em;text-transform:uppercase;padding:3px 6px;color:#fff;background:var(--ink)}
+.tag.r{background:var(--warm)}.tag.a{background:var(--amber)}.tag.g{background:#4d6b42}
+
+.foot{border-top:2.5px solid var(--ink);margin-top:30px;padding:15px 20px 40px;font-size:10.5px;color:var(--ink-2);
+  letter-spacing:.1em;text-transform:uppercase;display:flex;gap:20px;flex-wrap:wrap;max-width:1560px;margin-left:auto;margin-right:auto;font-family:var(--f-num)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <svg width="30" height="30" viewBox="0 0 62 62" aria-hidden="true">
+      <circle cx="31" cy="31" r="29" fill="none" stroke="#132440" stroke-width="3"/>
+      <path d="M31 12 L36 31 L31 50 L26 31 Z" fill="#c8102e" stroke="#132440" stroke-width="2"/>
+      <path d="M12 31 L31 26 L50 31 L31 36 Z" fill="#132440" stroke="#132440" stroke-width="2"/>
+    </svg>
+    <h1>Synoptic chart — surface analysis &amp; prognosis</h1>
+    <span class="sub">Chart CHW/PRG/2261 · MSLP hPa · 4 hPa isobars</span>
+  </div>
+  <nav class="tabs" aria-label="Primary">
+    <ul>
+      <li><a href="index.html">The Bureau</a></li>
+      <li><a href="charts.html" aria-current="page">Synoptic Chart</a></li>
+      <li><a href="coast.html">Coastal Waters</a></li>
+      <li><a href="log.html">Storm Log</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="shell">
+  <div class="rail">
+    <section class="panel" aria-labelledby="p1">
+      <h2 id="p1">Forecast step <span class="r" id="stepr">01 / 13</span></h2>
+      <div class="bd">
+        <div class="tnow" id="tnow">T+00</div>
+        <div class="tval" id="tval">Valid 0600 UTC Thu 11 Sep</div>
+        <label for="tslide" style="position:absolute;left:-9999px">Forecast time, T plus 0 to 72 hours</label>
+        <input type="range" id="tslide" min="0" max="72" step="6" value="0">
+        <div class="ticks"><span>T+0</span><span>T+24</span><span>T+48</span><span>T+72</span></div>
+        <div class="tbtns">
+          <button type="button" id="bprev" aria-label="Previous 6-hour step">◀ 6h</button>
+          <button type="button" id="bplay" class="primary">▶ Play</button>
+          <button type="button" id="bnext" aria-label="Next 6-hour step">6h ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="p2">
+      <h2 id="p2">Chart layers</h2>
+      <div class="bd">
+        <ul class="layers">
+          <li><label><input type="checkbox" id="L_iso" checked>
+            <svg class="sw" viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6 Q7 1 13 6 T26 6" fill="none" stroke="#132440" stroke-width="1.3"/></svg>
+            Isobars <span class="ct" id="cIso">—</span></label></li>
+          <li><label><input type="checkbox" id="L_fro" checked>
+            <svg class="sw" viewBox="0 0 26 12" aria-hidden="true"><path d="M0 8 H26" stroke="#c8102e" stroke-width="2.4" fill="none"/><path d="M5 8 a3 3 0 0 1 6 0" fill="#c8102e"/><path d="M15 8 l3-4 3 4z" fill="#1358a8"/></svg>
+            Fronts <span class="ct" id="cFro">—</span></label></li>
+          <li><label><input type="checkbox" id="L_stn" checked>
+            <svg class="sw" viewBox="0 0 26 12" aria-hidden="true"><circle cx="9" cy="6" r="4" fill="none" stroke="#132440" stroke-width="1.4"/><path d="M13 6 h9 M20 6 l2-4" stroke="#132440" stroke-width="1.4"/></svg>
+            Station plots <span class="ct" id="cStn">—</span></label></li>
+          <li><label><input type="checkbox" id="L_pcp">
+            <svg class="sw" viewBox="0 0 26 12" aria-hidden="true"><rect x="0" y="1" width="26" height="10" fill="#1358a8" opacity=".18"/><path d="M2 11 L6 1 M9 11 L13 1 M16 11 L20 1" stroke="#1358a8" stroke-width="1" opacity=".6"/></svg>
+            Precipitation <span class="ct">shaded</span></label></li>
+          <li><label><input type="checkbox" id="L_wnd">
+            <svg class="sw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6 H20 M15 2 L20 6 L15 10" fill="none" stroke="#4d6b42" stroke-width="1.4"/></svg>
+            Wind field <span class="ct" id="cWnd">—</span></label></li>
+          <li><label><input type="checkbox" id="L_grd" checked>
+            <svg class="sw" viewBox="0 0 26 12" aria-hidden="true"><path d="M0 3 H26 M0 9 H26 M8 0 V12 M18 0 V12" stroke="#76839a" stroke-width=".8" stroke-dasharray="2 2"/></svg>
+            Graticule &amp; coast</label></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel readout" aria-labelledby="p3">
+      <h2 id="p3">Point readout <span class="r">click chart</span></h2>
+      <div class="bd">
+        <dl id="rdl">
+          <dt>Position</dt><dd id="rPos">—</dd>
+          <dt>MSLP</dt><dd id="rP">—</dd>
+          <dt>Gradient</dt><dd id="rG">—</dd>
+          <dt>Wind</dt><dd id="rW">—</dd>
+          <dt>Beaufort</dt><dd id="rB">—</dd>
+          <dt>Air mass</dt><dd id="rA">—</dd>
+        </dl>
+        <p class="hint" id="rHint">Click or tap anywhere on the chart. Values are computed from the pressure field itself, not looked up.</p>
+      </div>
+    </section>
+  </div>
+
+  <main>
+    <div class="chartbox">
+      <div class="cap">
+        <b>Surface chart</b>
+        <span id="capTime">Analysis 0600 UTC 11 Sep</span>
+        <span class="rt" id="capCentres">—</span>
+      </div>
+      <svg class="chart" id="chart" viewBox="0 0 1000 660" role="img" aria-label="Synoptic surface chart with isobars, fronts and station plots" tabindex="0">
+        <defs>
+          <pattern id="hatchR" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="9" height="9" fill="#1358a8" fill-opacity="0.10"/>
+            <path d="M0 0 V9" stroke="#1358a8" stroke-width="1.6" stroke-opacity="0.45"/>
+          </pattern>
+          <pattern id="hatchS" width="10" height="10" patternUnits="userSpaceOnUse">
+            <rect width="10" height="10" fill="#4d6b42" fill-opacity="0.09"/>
+            <circle cx="3" cy="3" r="1.3" fill="#4d6b42" fill-opacity="0.5"/>
+            <circle cx="8" cy="8" r="1.3" fill="#4d6b42" fill-opacity="0.5"/>
+          </pattern>
+          <clipPath id="frame"><rect x="0" y="0" width="1000" height="660"/></clipPath>
+        </defs>
+        <g clip-path="url(#frame)">
+          <g id="gGrat"></g>
+          <g id="gPcp"></g>
+          <g id="gIso"></g>
+          <g id="gWnd"></g>
+          <g id="gFro"></g>
+          <g id="gStn"></g>
+          <g id="gCen"></g>
+          <g id="gPick"></g>
+        </g>
+        <rect x="1" y="1" width="998" height="658" fill="none" stroke="#132440" stroke-width="2"/>
+      </svg>
+      <div class="legend">
+        <div><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><path d="M0 8 H30" stroke="#1358a8" stroke-width="2.6"/><path d="M4 8 l3.5-5 3.5 5z M15 8 l3.5-5 3.5 5z" fill="#1358a8" stroke="#1358a8" stroke-width="1"/></svg> Cold front</div>
+        <div><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><path d="M0 9 H30" stroke="#c8102e" stroke-width="2.6"/><path d="M4 9 a3.2 3.2 0 0 1 6.4 0z M15 9 a3.2 3.2 0 0 1 6.4 0z" fill="#c8102e"/></svg> Warm front</div>
+        <div><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><path d="M0 9 H30" stroke="#7a2f8f" stroke-width="2.6"/><path d="M4 9 l3.2-5 3.2 5z" fill="#7a2f8f"/><path d="M15 9 a3.2 3.2 0 0 1 6.4 0z" fill="#7a2f8f"/></svg> Occlusion</div>
+        <div><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6 Q8 0 15 6 T30 6" stroke="#132440" stroke-width="1.3" fill="none"/></svg> Isobar, 4 hPa</div>
+        <div><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><circle cx="8" cy="6" r="4.5" fill="#132440"/><path d="M13 6 H26 M22 6 l3-5 M25.5 6 l3-5" stroke="#132440" stroke-width="1.4" fill="none"/></svg> Station model</div>
+      </div>
+    </div>
+
+    <section class="expl" aria-labelledby="p4">
+      <h2 id="p4">Reading the chart — duty forecaster's note</h2>
+      <div class="bd">
+        <div id="explText" aria-live="polite"></div>
+        <div class="keys">
+          <h3 style="font-size:10px;text-transform:uppercase;letter-spacing:.18em;margin-bottom:8px;color:var(--ink-3)">Derived from the field</h3>
+          <dl id="explKeys"></dl>
+          <p style="font-size:11px;color:var(--ink-3);letter-spacing:.06em;margin:12px 0 0;line-height:1.5">
+            Pressure field = 1010 hPa plus three Gaussian anomalies advected along their tracks. Isobars are marched
+            from the grid at every redraw; wind is the geostrophic solution of the same field with a 0.82 curvature
+            factor and 15° of surface backing over water.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  <span>Cape Harrow Weather Bureau</span><span>Chart plotted 0603 UTC</span><span>Grid 81 × 54 · 3.2 km per chart unit</span>
+  <span style="margin-left:auto">Prognosis beyond T+48 is guidance only</span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   PRESSURE FIELD  P(x,y,t) = base + Σ A·exp(-r²/2σ²)
+   ============================================================ */
+var BASE=1010, KMU=3.2, RHO=1.22, FCOR=1.15e-4;
+var W=1000, H=660;
+
+var SYS=[
+ {id:"AERYN",kind:"L",name:"Low AERYN",
+  kf:[{k:0,x:150,y:165,p:968,s:200},{k:3,x:325,y:200,p:961,s:210},{k:6,x:500,y:243,p:973,s:235},
+      {k:9,x:655,y:296,p:986,s:255},{k:12,x:788,y:352,p:996,s:270}]},
+ {id:"MORDANT",kind:"H",name:"Mordant ridge",
+  kf:[{k:0,x:845,y:548,p:1031,s:310},{k:6,x:872,y:566,p:1029,s:305},{k:12,x:905,y:588,p:1025,s:295}]},
+ {id:"BRESK",kind:"L",name:"Low BRESK",
+  kf:[{k:0,x:-70,y:300,p:1009,s:150},{k:5,x:20,y:312,p:1004,s:160},{k:8,x:140,y:330,p:992,s:175},
+      {k:12,x:330,y:352,p:979,s:195}]}
+];
+function kfAt(sys,t){
+  var a=sys.kf, i;
+  if(t<=a[0].k) return a[0];
+  if(t>=a[a.length-1].k) return a[a.length-1];
+  for(i=0;i<a.length-1;i++){
+    if(t>=a[i].k && t<=a[i+1].k){
+      var u=(t-a[i].k)/(a[i+1].k-a[i].k), e=u*u*(3-2*u);
+      return {x:a[i].x+(a[i+1].x-a[i].x)*e, y:a[i].y+(a[i+1].y-a[i].y)*e,
+              p:a[i].p+(a[i+1].p-a[i].p)*e, s:a[i].s+(a[i+1].s-a[i].s)*e};
+    }
+  }
+  return a[a.length-1];
+}
+var CEN=[];
+function centres(t){
+  CEN=SYS.map(function(s){var c=kfAt(s,t);return {id:s.id,kind:s.kind,name:s.name,x:c.x,y:c.y,A:c.p-BASE,s:c.s};});
+  return CEN;
+}
+function P(x,y){
+  var v=BASE,i,c,dx,dy;
+  for(i=0;i<CEN.length;i++){
+    c=CEN[i]; dx=x-c.x; dy=y-c.y;
+    v+=c.A*Math.exp(-(dx*dx+dy*dy)/(2*c.s*c.s));
+  }
+  return v;
+}
+function gradP(x,y){ var h=6; return [(P(x+h,y)-P(x-h,y))/(2*h),(P(x,y+h)-P(x,y-h))/(2*h)]; }
+/* geostrophic: u_east = (1/ρf)·dP/dy_screen ; v_north = (1/ρf)·dP/dx_screen  */
+function wind(x,y){
+  var g=gradP(x,y);
+  var k=100/(KMU*1000*RHO*FCOR);           // (hPa/unit) -> m/s
+  var u=g[1]*k, v=g[0]*k;                  // east, north  (m/s)
+  var sp=Math.sqrt(u*u+v*v)*0.82;          // curvature factor
+  var dirFrom=(270-Math.atan2(v,u)*180/Math.PI+15+720)%360;  // +15° surface backing
+  return {u:u,v:v,ms:sp,kt:sp*1.9438,dir:dirFrom,mag:Math.sqrt(g[0]*g[0]+g[1]*g[1])};
+}
+function force(kt){var lim=[1,3,6,10,16,21,27,33,40,47,55,63];for(var i=0;i<lim.length;i++)if(kt<lim[i])return i;return 12;}
+var BNAME=["Calm","Light air","Light breeze","Gentle breeze","Moderate breeze","Fresh breeze","Strong breeze","Near gale","Gale","Severe gale","Storm","Violent storm","Hurricane force"];
+function dirName(d){var n=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];return n[Math.round(d/22.5)%16];}
+
+/* ============================================================
+   MARCHING SQUARES
+   ============================================================ */
+var NX=81, NY=54, DX=W/(NX-1), DY=H/(NY-1);
+var FIELD=new Float64Array(NX*NY);
+function buildField(){
+  var i,j,idx=0;
+  for(j=0;j<NY;j++) for(i=0;i<NX;i++) FIELD[idx++]=P(i*DX,j*DY);
+}
+function march(level){
+  var segs=[],i,j,v0,v1,v2,v3,c,x0,y0,x1,y1,T,R,B,L,avg;
+  for(j=0;j<NY-1;j++){
+    for(i=0;i<NX-1;i++){
+      v0=FIELD[j*NX+i]; v1=FIELD[j*NX+i+1]; v2=FIELD[(j+1)*NX+i+1]; v3=FIELD[(j+1)*NX+i];
+      c=(v0>level?8:0)|(v1>level?4:0)|(v2>level?2:0)|(v3>level?1:0);
+      if(c===0||c===15)continue;
+      x0=i*DX; y0=j*DY; x1=x0+DX; y1=y0+DY;
+      T=[x0+DX*(level-v0)/(v1-v0),y0];
+      R=[x1,y0+DY*(level-v1)/(v2-v1)];
+      B=[x0+DX*(level-v3)/(v2-v3),y1];
+      L=[x0,y0+DY*(level-v0)/(v3-v0)];
+      switch(c){
+        case 1: case 14: segs.push([L,B]); break;
+        case 2: case 13: segs.push([B,R]); break;
+        case 3: case 12: segs.push([L,R]); break;
+        case 4: case 11: segs.push([T,R]); break;
+        case 6: case 9:  segs.push([T,B]); break;
+        case 7: case 8:  segs.push([L,T]); break;
+        case 5: avg=(v0+v1+v2+v3)/4;
+          if(avg>level){segs.push([L,T]);segs.push([B,R]);} else {segs.push([L,B]);segs.push([T,R]);} break;
+        case 10: avg=(v0+v1+v2+v3)/4;
+          if(avg>level){segs.push([T,R]);segs.push([L,B]);} else {segs.push([L,T]);segs.push([B,R]);} break;
+      }
+    }
+  }
+  return joinSegs(segs);
+}
+function key(p){return p[0].toFixed(2)+"|"+p[1].toFixed(2);}
+function joinSegs(segs){
+  var map=Object.create(null),i,a,b;
+  for(i=0;i<segs.length;i++){
+    a=key(segs[i][0]); b=key(segs[i][1]);
+    (map[a]||(map[a]=[])).push(i); (map[b]||(map[b]=[])).push(i);
+  }
+  var used=new Uint8Array(segs.length), lines=[];
+  function walk(line,k0){
+    var k=k0,guard=0;
+    for(;;){
+      if(++guard>6000)break;
+      var cand=map[k], nxt=-1, q;
+      if(cand) for(q=0;q<cand.length;q++) if(!used[cand[q]]){nxt=cand[q];break;}
+      if(nxt<0)break;
+      used[nxt]=1;
+      var s=segs[nxt], next=(key(s[0])===k)?s[1]:s[0];
+      line.push(next); k=key(next);
+    }
+  }
+  for(i=0;i<segs.length;i++){
+    if(used[i])continue; used[i]=1;
+    var fwd=[segs[i][0],segs[i][1]];
+    walk(fwd,key(segs[i][1]));
+    var bwd=[segs[i][0]];
+    walk(bwd,key(segs[i][0]));
+    for(var m=bwd.length-1;m>=1;m--) fwd.unshift(bwd[m]);
+    lines.push(fwd);
+  }
+  return lines;
+}
+function smoothPath(pts){
+  if(pts.length<3) return "M"+pts.map(function(p){return p[0].toFixed(1)+" "+p[1].toFixed(1);}).join(" L");
+  var d="M"+pts[0][0].toFixed(1)+" "+pts[0][1].toFixed(1),i;
+  for(i=1;i<pts.length-1;i++){
+    var mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2;
+    d+=" Q"+pts[i][0].toFixed(1)+" "+pts[i][1].toFixed(1)+" "+mx.toFixed(1)+" "+my.toFixed(1);
+  }
+  d+=" L"+pts[pts.length-1][0].toFixed(1)+" "+pts[pts.length-1][1].toFixed(1);
+  return d;
+}
+function plen(pts){var L=0;for(var i=1;i<pts.length;i++){var dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];L+=Math.sqrt(dx*dx+dy*dy);}return L;}
+
+/* ============================================================
+   FRONTS  (anchored to the primary low, wrapping with time)
+   ============================================================ */
+function polar(cx,cy,bearDeg,r){
+  var a=(bearDeg-90)*Math.PI/180;
+  return [cx+Math.cos(a)*r, cy+Math.sin(a)*r];
+}
+function frontSet(t){
+  var lo=CEN[0], occ=Math.max(0,Math.min(1,(t-2.5)/6.5));
+  var occLen=occ*175, wrap=t*7;
+  var tp=polar(lo.x,lo.y,152+wrap*0.35,26+occLen);        // triple point
+  var out=[],i,n;
+  if(occLen>10){
+    var occPts=[]; n=16;
+    for(i=0;i<=n;i++){var u=i/n; occPts.push(polar(lo.x,lo.y,140+wrap*0.35+18*u,10+(16+occLen)*u));}
+    out.push({type:"occ",pts:occPts});
+  }
+  var warm=[]; n=22;
+  for(i=0;i<=n;i++){
+    var uw=i/n, bw=104+wrap*0.18+34*uw*uw, rw=(240+t*4)*uw;
+    warm.push(polar(tp[0],tp[1],bw,rw));
+  }
+  out.push({type:"warm",pts:warm});
+  var cold=[]; n=26;
+  for(i=0;i<=n;i++){
+    var uc=i/n, bc=216+wrap*0.5-44*uc*uc, rc=(360+t*6)*uc;
+    var pt=polar(tp[0],tp[1],bc,rc);
+    pt[0]+=Math.sin(uc*Math.PI)*26;                        // bulge ahead of the front
+    cold.push(pt);
+  }
+  out.push({type:"cold",pts:cold});
+  if(t>=5.5){
+    var lo2=CEN[2], c2=[]; n=18;
+    for(i=0;i<=n;i++){var u2=i/n; c2.push(polar(lo2.x,lo2.y,214+t*3-40*u2*u2,(230)*u2));}
+    out.push({type:"cold",pts:c2,sec:true});
+  }
+  return out;
+}
+function resample(pts,step){
+  var out=[pts[0]], run=0, next=step, i;
+  for(i=1;i<pts.length;i++){
+    var p=pts[i-1], q=pts[i];
+    var dx=q[0]-p[0], dy=q[1]-p[1], d=Math.sqrt(dx*dx+dy*dy);
+    if(d<1e-9) continue;
+    while(run+d>=next && out.length<300){
+      var f=(next-run)/d;
+      out.push([p[0]+dx*f, p[1]+dy*f]);
+      next+=step;
+    }
+    run+=d;
+  }
+  return out;
+}
+function frontPips(f){
+  var col=f.type==="warm"?"#c8102e":(f.type==="cold"?"#1358a8":"#7a2f8f");
+  var rs=resample(f.pts,f.sec?40:34), g="",i;
+  for(i=1;i<rs.length-0;i++){
+    var p=rs[i-1], q=rs[i];
+    var dx=q[0]-p[0], dy=q[1]-p[1], L=Math.sqrt(dx*dx+dy*dy)||1;
+    var tx=dx/L, ty=dy/L, nx=ty, ny=-tx;                   // pips on the leading side
+    var mx=p[0]+tx*2, my=p[1]+ty*2, w=14;
+    var kind=f.type;
+    if(f.type==="occ") kind=(i%2===0)?"cold":"warm";
+    if(kind==="cold"){
+      var ax=mx+tx*w, ay=my+ty*w, hx=(mx+ax)/2+nx*11.5, hy=(my+ay)/2+ny*11.5;
+      g+='<path d="M'+mx.toFixed(1)+' '+my.toFixed(1)+' L'+hx.toFixed(1)+' '+hy.toFixed(1)+' L'+ax.toFixed(1)+' '+ay.toFixed(1)+' Z" fill="'+col+'" stroke="'+col+'" stroke-width="1"/>';
+    }else{
+      var bx=mx+tx*13, by=my+ty*13;
+      g+='<path d="M'+mx.toFixed(1)+' '+my.toFixed(1)+' A6.6 6.6 0 0 0 '+bx.toFixed(1)+' '+by.toFixed(1)+'" fill="'+col+'" stroke="'+col+'" stroke-width="1"/>';
+    }
+  }
+  return g;
+}
+function nearestSide(f,x,y){
+  var best=1e9, sgn=0,i;
+  for(i=1;i<f.pts.length;i++){
+    var p=f.pts[i-1],q=f.pts[i];
+    var dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1;
+    var u=Math.max(0,Math.min(1,((x-p[0])*dx+(y-p[1])*dy)/L2));
+    var cx=p[0]+dx*u, cy=p[1]+dy*u, d=(x-cx)*(x-cx)+(y-cy)*(y-cy);
+    if(d<best){ best=d; var L=Math.sqrt(L2); sgn=((x-cx)*(dy/L)+(y-cy)*(-dx/L)); }
+  }
+  return {d:Math.sqrt(best),side:sgn};
+}
+function airmass(x,y,fronts){
+  var warm=null,cold=null,i;
+  for(i=0;i<fronts.length;i++){ if(fronts[i].type==="warm"&&!warm)warm=fronts[i]; if(fronts[i].type==="cold"&&!cold&&!fronts[i].sec)cold=fronts[i]; }
+  var aw=warm?nearestSide(warm,x,y):{side:1,d:999};
+  var ac=cold?nearestSide(cold,x,y):{side:-1,d:999};
+  if(ac.side>0 && aw.side<=0) return {c:"warm",label:"Tropical maritime (warm sector)",dT:5.2,ok:6,wx:"dz"};
+  if(ac.side<=0) return {c:"cold",label:"Polar maritime (post-frontal)",dT:-3.8,ok:5,wx:"sh"};
+  return {c:"ahead",label:"Ahead of the warm front",dT:0.4,ok:8,wx:"ra"};
+}
+function tempAt(x,y,am){
+  return 6.5 + (y/H)*10.5 + am.dT - Math.max(0,(1010-P(x,y)))*0.055;
+}
+
+/* ============================================================
+   STATION MODELS
+   ============================================================ */
+var STN=[
+ {id:"HSK",n:"Hask I.",x:300,y:110},{id:"SKL",n:"Skerry Lt",x:470,y:205},
+ {id:"CDR",n:"Coldrake",x:600,y:300},{id:"CHW",n:"Cape Harrow",x:712,y:392},
+ {id:"WRM",n:"Wrackmoor",x:812,y:300},{id:"TOL",n:"Tollesby",x:760,y:520},
+ {id:"MDN",n:"Mordant",x:880,y:600},{id:"GNR",n:"Gannet",x:560,y:520},
+ {id:"FBK",n:"Fenn Bk",x:390,y:415},{id:"IVT",n:"Ivelthorpe",x:190,y:520},
+ {id:"BRC",n:"Brekk Rk",x:140,y:270},{id:"ODN",n:"Odden Bank",x:640,y:130}
+];
+function barbG(dir,kt){
+  var out="", rad=(dir-90)*Math.PI/180, ux=Math.cos(rad), uy=Math.sin(rad), L=26, r0=7.5;
+  if(kt<3) return '<circle cx="0" cy="0" r="11.5" fill="none" stroke="#132440" stroke-width="1.3"/>';
+  out+='<path d="M'+(ux*r0).toFixed(1)+' '+(uy*r0).toFixed(1)+' L'+(ux*(r0+L)).toFixed(1)+' '+(uy*(r0+L)).toFixed(1)+'" stroke="#132440" stroke-width="1.5" fill="none"/>';
+  var n=Math.round(kt/5), pen=Math.floor(n/10), full=Math.floor((n-pen*10)/2), half=n-pen*10-full*2;
+  var brad=rad+Math.PI*0.66, bx=Math.cos(brad), by=Math.sin(brad), pos=r0+L, step=5.2, i;
+  for(i=0;i<pen;i++){
+    var ax=ux*pos,ay=uy*pos,cx=ux*(pos-6.4),cy=uy*(pos-6.4);
+    out+='<path d="M'+ax.toFixed(1)+' '+ay.toFixed(1)+' L'+(ax+bx*10).toFixed(1)+' '+(ay+by*10).toFixed(1)+' L'+cx.toFixed(1)+' '+cy.toFixed(1)+' Z" fill="#132440"/>';
+    pos-=8.2;
+  }
+  if(pen>0)pos-=1.4;
+  for(i=0;i<full;i++){
+    var fx=ux*pos,fy=uy*pos;
+    out+='<path d="M'+fx.toFixed(1)+' '+fy.toFixed(1)+' L'+(fx+bx*10).toFixed(1)+' '+(fy+by*10).toFixed(1)+'" stroke="#132440" stroke-width="1.5"/>';
+    pos-=step;
+  }
+  if(half){
+    if(full===0&&pen===0)pos-=step;
+    var hx=ux*pos,hy=uy*pos;
+    out+='<path d="M'+hx.toFixed(1)+' '+hy.toFixed(1)+' L'+(hx+bx*5.4).toFixed(1)+' '+(hy+by*5.4).toFixed(1)+'" stroke="#132440" stroke-width="1.5"/>';
+  }
+  return out;
+}
+function cloudG(ok){
+  var r=7.5, base='<circle cx="0" cy="0" r="'+r+'" fill="#fbfbf8" stroke="#132440" stroke-width="1.5"/>';
+  if(ok<=0)return base;
+  if(ok>=8)return base+'<circle cx="0" cy="0" r="'+r+'" fill="#132440"/>';
+  if(ok===1)return base+'<path d="M0 -'+r+' V'+r+'" stroke="#132440" stroke-width="1.5"/>';
+  if(ok<=3)return base+'<path d="M0 0 V-'+r+' A'+r+' '+r+' 0 0 1 '+r+' 0 Z" fill="#132440"/>'+(ok===3?'<path d="M0 -'+r+' V'+r+'" stroke="#132440" stroke-width="1.4"/>':'');
+  if(ok<=5)return base+'<path d="M0 -'+r+' A'+r+' '+r+' 0 0 1 0 '+r+' Z" fill="#132440"/>'+(ok===5?'<path d="M0 0 L-'+r+' 0 A'+r+' '+r+' 0 0 0 0 '+r+' Z" fill="#132440"/>':'');
+  return base+'<circle cx="0" cy="0" r="'+r+'" fill="#132440"/><path d="M0 0 V-'+r+' A'+r+' '+r+' 0 0 0 -'+r+' 0 Z" fill="#fbfbf8"/>';
+}
+var WX={ra:'<path d="M-3 -4 C-6 -4 -7 0 -4 1 L4 1 C7 1 7 -4 3.5 -4.5 C3 -7 -2 -7.5 -3 -4 Z" fill="none" stroke="#1358a8" stroke-width="1.2"/><path d="M-2 3 L-3.5 6.5 M1.5 3 L0 6.5" stroke="#1358a8" stroke-width="1.3"/>',
+  sh:'<path d="M0 -6 L5 2.5 L-5 2.5 Z" fill="none" stroke="#4d6b42" stroke-width="1.2"/><path d="M0 4 L-1.5 7.5" stroke="#4d6b42" stroke-width="1.3"/>',
+  dz:'<circle cx="-2" cy="-2" r="1.6" fill="#4d6b42"/><circle cx="2" cy="2.5" r="1.6" fill="#4d6b42"/>'};
+
+/* ============================================================
+   GEOGRAPHY
+   ============================================================ */
+var COAST='M1000 168 L918 190 L884 232 L896 272 L856 296 L812 282 L774 306 L748 352 L712 372 L700 414 L732 444 L708 486 L742 524 L706 566 L748 606 L812 642 L1000 660 Z';
+var PLACES=[{x:716,y:388,n:"CAPE HARROW"},{x:768,y:470,n:"IVELTHORPE"},{x:742,y:548,n:"TOLLESBY"},{x:880,y:246,n:"WRACKMOOR"}];
+function gratG(){
+  var g='',i;
+  for(i=1;i<10;i++) g+='<path d="M'+(i*100)+' 0 V660" stroke="#c3c8c0" stroke-width=".7" stroke-dasharray="3 5"/>';
+  for(i=1;i<7;i++) g+='<path d="M0 '+(i*94)+' H1000" stroke="#c3c8c0" stroke-width=".7" stroke-dasharray="3 5"/>';
+  g+='<g font-family="Roboto Mono, monospace" font-size="9" fill="#9aa3b0">';
+  for(i=1;i<7;i++) g+='<text x="5" y="'+(i*94-4)+'">'+(64-i*2)+'°N</text>';
+  for(i=1;i<10;i++) g+='<text x="'+(i*100+4)+'" y="654">'+(26-i*3)+'°W</text>';
+  g+='</g>';
+  g+='<path d="'+COAST+'" fill="#e9ece5" stroke="#5c6a58" stroke-width="1.6"/>';
+  g+='<path d="M286 96 a26 14 0 1 0 52 0 a26 14 0 1 0 -52 0" fill="#e9ece5" stroke="#5c6a58" stroke-width="1.4"/>';
+  g+='<text x="312" y="80" font-family="Archivo, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#5c6a58" text-anchor="middle">HASK I.</text>';
+  g+='<g font-family="Archivo, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="#43523f">';
+  PLACES.forEach(function(p){ g+='<circle cx="'+p.x+'" cy="'+p.y+'" r="2.6" fill="#43523f"/><text x="'+(p.x+7)+'" y="'+(p.y+3.5)+'">'+p.n+'</text>'; });
+  g+='</g>';
+  return g;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+var E={};["gGrat","gPcp","gIso","gWnd","gFro","gStn","gCen","gPick"].forEach(function(id){E[id]=document.getElementById(id);});
+var svg=document.getElementById("chart");
+var T=0, FRONTS=[], pick=null;
+var LAY={iso:true,fro:true,stn:true,pcp:false,wnd:false,grd:true};
+["iso","fro","stn","pcp","wnd","grd"].forEach(function(k){
+  var el=document.getElementById("L_"+k);
+  el.addEventListener("change",function(){LAY[k]=el.checked;render();});
+});
+
+function isobarsG(){
+  if(!LAY.iso){document.getElementById("cIso").textContent="off";return "";}
+  var lo=1e9,hi=-1e9,i;
+  for(i=0;i<FIELD.length;i++){ if(FIELD[i]<lo)lo=FIELD[i]; if(FIELD[i]>hi)hi=FIELD[i]; }
+  var l0=Math.ceil(lo/4)*4, l1=Math.floor(hi/4)*4, g='',labels='',count=0;
+  for(var lv=l0; lv<=l1; lv+=4){
+    var lines=march(lv), thick=(lv%20===0);
+    for(i=0;i<lines.length;i++){
+      var pts=lines[i]; if(pts.length<3)continue;
+      var L=plen(pts); if(L<38)continue;
+      count++;
+      g+='<path d="'+smoothPath(pts)+'" fill="none" stroke="#132440" stroke-width="'+(thick?1.5:0.85)+'" stroke-opacity="'+(thick?0.95:0.72)+'" stroke-linecap="round"/>';
+      if(L>230){
+        var m=Math.floor(pts.length*0.42), a=pts[Math.max(0,m-1)], b=pts[Math.min(pts.length-1,m+1)];
+        var ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+        if(ang>90)ang-=180; if(ang<-90)ang+=180;
+        labels+='<text x="'+pts[m][0].toFixed(1)+'" y="'+pts[m][1].toFixed(1)+'" transform="rotate('+ang.toFixed(1)+' '+pts[m][0].toFixed(1)+' '+pts[m][1].toFixed(1)+')" text-anchor="middle" dominant-baseline="middle" font-family="Roboto Mono, monospace" font-size="'+(thick?11.5:10)+'" font-weight="700" fill="#132440" stroke="#fbfbf8" stroke-width="3.6" paint-order="stroke">'+lv+'</text>';
+      }
+    }
+  }
+  document.getElementById("cIso").textContent=count+" lines";
+  return g+labels;
+}
+function frontsG(){
+  if(!LAY.fro){document.getElementById("cFro").textContent="off";return "";}
+  var g="",n=0;
+  FRONTS.forEach(function(f){
+    var col=f.type==="warm"?"#c8102e":(f.type==="cold"?"#1358a8":"#7a2f8f");
+    g+='<path d="'+smoothPath(f.pts)+'" fill="none" stroke="'+col+'" stroke-width="'+(f.sec?2.4:3.1)+'" stroke-linecap="round"/>';
+    g+=frontPips(f); n++;
+  });
+  document.getElementById("cFro").textContent=n+" boundaries";
+  return g;
+}
+function pcpG(){
+  if(!LAY.pcp)return "";
+  var g="";
+  FRONTS.forEach(function(f){
+    var col=f.type==="cold"?"url(#hatchS)":"url(#hatchR)";
+    g+='<path d="'+smoothPath(f.pts)+'" fill="none" stroke="'+col+'" stroke-width="'+(f.type==="warm"?52:34)+'" stroke-linecap="round"/>';
+  });
+  var lo=CEN[0];
+  g+='<circle cx="'+lo.x.toFixed(0)+'" cy="'+lo.y.toFixed(0)+'" r="'+(lo.s*0.42).toFixed(0)+'" fill="url(#hatchR)"/>';
+  return g;
+}
+function windG(){
+  if(!LAY.wnd){document.getElementById("cWnd").textContent="off";return "";}
+  var g="",n=0;
+  for(var y=46;y<H;y+=72){
+    for(var x=46;x<W;x+=76){
+      var w=wind(x,y); if(w.kt<1)continue;
+      var rad=(w.dir+180-90)*Math.PI/180;
+      var len=Math.min(34,8+w.kt*0.42);
+      var ex=x+Math.cos(rad)*len, ey=y+Math.sin(rad)*len;
+      var hue=w.kt>47?"#c8102e":(w.kt>33?"#b8761a":(w.kt>21?"#6d7c3c":"#4d6b42"));
+      g+='<path d="M'+x+' '+y+' L'+ex.toFixed(1)+' '+ey.toFixed(1)+'" stroke="'+hue+'" stroke-width="1.7" opacity=".85"/>';
+      var a1=rad+2.6,a2=rad-2.6;
+      g+='<path d="M'+ex.toFixed(1)+' '+ey.toFixed(1)+' L'+(ex+Math.cos(a1)*6).toFixed(1)+' '+(ey+Math.sin(a1)*6).toFixed(1)+' M'+ex.toFixed(1)+' '+ey.toFixed(1)+' L'+(ex+Math.cos(a2)*6).toFixed(1)+' '+(ey+Math.sin(a2)*6).toFixed(1)+'" stroke="'+hue+'" stroke-width="1.7" fill="none" opacity=".85"/>';
+      n++;
+    }
+  }
+  document.getElementById("cWnd").textContent=n+" vectors";
+  return g;
+}
+function stationsG(){
+  if(!LAY.stn){document.getElementById("cStn").textContent="off";return "";}
+  var g="";
+  STN.forEach(function(s){
+    var w=wind(s.x,s.y), am=airmass(s.x,s.y,FRONTS), p=P(s.x,s.y), t=tempAt(s.x,s.y,am);
+    var ok=Math.max(0,Math.min(8,Math.round(am.ok + (1010-p)/9)));
+    var pp=Math.round(p*10)%1000;
+    g+='<g transform="translate('+s.x+','+s.y+')">'
+      +barbG(w.dir,w.kt)+cloudG(ok)
+      +'<g font-family="Roboto Mono, monospace" font-size="10.5" font-weight="700">'
+      +'<text x="-12" y="-5" text-anchor="end" fill="#c8102e">'+t.toFixed(0)+'</text>'
+      +'<text x="-12" y="11" text-anchor="end" fill="#1358a8">'+(t-(am.c==="warm"?1.2:3.4)).toFixed(0)+'</text>'
+      +'<text x="12" y="-5" fill="#132440">'+(pp<100?"0":"")+pp+'</text>'
+      +'</g>'
+      +'<g transform="translate(-23,3)">'+(WX[am.wx]||"")+'</g>'
+      +'<text x="0" y="27" text-anchor="middle" font-family="Archivo, sans-serif" font-size="8" font-weight="700" letter-spacing="1.1" fill="#76839a">'+s.id+'</text>'
+      +'</g>';
+  });
+  document.getElementById("cStn").textContent=STN.length+" plots";
+  return g;
+}
+function centresG(){
+  var g="";
+  CEN.forEach(function(c,i){
+    if(Math.abs(c.A)<3) return;
+    var p=P(c.x,c.y), col=c.kind==="L"?"#c8102e":"#1358a8";
+    if(c.x<-30||c.x>W+30) return;
+    g+='<g transform="translate('+c.x.toFixed(0)+','+c.y.toFixed(0)+')">'
+      +'<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Archivo, sans-serif" font-size="34" font-weight="800" fill="'+col+'" stroke="#fbfbf8" stroke-width="5" paint-order="stroke">'+c.kind+'</text>'
+      +'<text x="0" y="25" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="'+col+'" stroke="#fbfbf8" stroke-width="3.6" paint-order="stroke">'+p.toFixed(0)+'</text>'
+      +'<text x="0" y="-24" text-anchor="middle" font-family="Archivo, sans-serif" font-size="9" font-weight="700" letter-spacing="1.6" fill="'+col+'" stroke="#fbfbf8" stroke-width="3" paint-order="stroke">'+c.id+'</text>'
+      +'</g>';
+    // track
+    var s=SYS[i], d="M";
+    s.kf.forEach(function(k,j){ d+=(j?" L":"")+k.x+" "+k.y; });
+    g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1" stroke-dasharray="7 6" opacity=".45"/>';
+  });
+  return g;
+}
+function pickG(){
+  if(!pick)return "";
+  return '<circle cx="'+pick.x.toFixed(1)+'" cy="'+pick.y.toFixed(1)+'" r="13" fill="none" stroke="#b8761a" stroke-width="2"/>'
+   +'<path d="M'+(pick.x-20).toFixed(1)+' '+pick.y.toFixed(1)+' h13 M'+(pick.x+7).toFixed(1)+' '+pick.y.toFixed(1)+' h13 M'+pick.x.toFixed(1)+' '+(pick.y-20).toFixed(1)+' v13 M'+pick.x.toFixed(1)+' '+(pick.y+7).toFixed(1)+' v13" stroke="#b8761a" stroke-width="2"/>';
+}
+
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function validTime(t){
+  var base=new Date(Date.UTC(2026,8,11,6,0,0));
+  var d=new Date(base.getTime()+t*6*3600*1000);
+  var days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  return (d.getUTCHours()<10?"0":"")+d.getUTCHours()+"00 UTC "+days[d.getUTCDay()]+" "+d.getUTCDate()+" "+MON[d.getUTCMonth()];
+}
+function maxWind(){
+  var best={kt:0,x:0,y:0};
+  for(var y=30;y<H;y+=26) for(var x=30;x<W;x+=26){
+    var w=wind(x,y); if(w.kt>best.kt) best={kt:w.kt,x:x,y:y,dir:w.dir};
+  }
+  return best;
+}
+function nearestPlace(x,y){
+  var all=PLACES.concat([{x:312,y:96,n:"Hask Island"},{x:390,y:415,n:"Fenn Bank"},{x:600,y:300,n:"Coldrake"}]);
+  var best=all[0],bd=1e9;
+  all.forEach(function(p){var d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y); if(d<bd){bd=d;best=p;}});
+  var dist=Math.sqrt(bd)*KMU*0.54; // km -> n mile
+  var bear=(Math.atan2(x-best.x,-(y-best.y))*180/Math.PI+360)%360;
+  return {n:best.n,nm:dist,bear:bear};
+}
+function explain(){
+  var lo=CEN[0], p0=P(lo.x,lo.y);
+  var prevT=Math.max(0,T-1), nextT=Math.min(12,T+1);
+  var cur=CEN.slice();
+  centres(prevT); var pPrev=P(kfAt(SYS[0],prevT).x,kfAt(SYS[0],prevT).y);
+  centres(nextT); var kfN=kfAt(SYS[0],nextT), pNext=P(kfN.x,kfN.y);
+  centres(T); CEN=cur;
+  var rate=(p0-pPrev)/((T-prevT)*6||6);
+  var mw=maxWind(), f=force(mw.kt), np=nearestPlace(lo.x,lo.y);
+  var bres=CEN[2], bp=P(bres.x,bres.y);
+  var trend = rate<-0.55?"deepening rapidly":(rate<-0.15?"deepening":(rate>0.4?"filling steadily":(rate>0.1?"filling slowly":"steady")));
+  var occ=T>=3?(T>=7?"fully occluded":"occluding"):"still open";
+  var sev=f>=10?'<span class="tag r">Storm force</span>':(f>=8?'<span class="tag a">Gale force</span>':'<span class="tag g">Below gale</span>');
+  var lines=[];
+  lines.push("<p>At <b>T+"+(T*6<10?"0":"")+(T*6)+"</b>, valid "+validTime(T)+", low <b>AERYN</b> is analysed at "
+   +p0.toFixed(0)+" hPa, "+np.nm.toFixed(0)+" n mile "+dirName(np.bear).toLowerCase()+" of "+np.n.toLowerCase()
+   +", and is "+trend+" at "+Math.abs(rate).toFixed(2)+" hPa per hour. The frontal system is "+occ+".</p>");
+  lines.push("<p>The tightest gradient on the chart gives a computed gradient wind of <b>"+mw.kt.toFixed(0)+" kt</b> — Beaufort force "
+   +f+", "+BNAME[f].toLowerCase()+" — from the "+dirName(mw.dir).toLowerCase()+", in the "
+   +(mw.y<H/2?"northern":"southern")+" half of the chart "+(mw.x<W/2?"west":"east")+" of the meridian. "+sev+"</p>");
+  if(T<3) lines.push("<p>The warm sector is still open ahead of the cold front and carries tropical maritime air: expect a warm, damp, low-visibility flow with continuous rain along the warm front and a sharp veer with the cold frontal passage.</p>");
+  else if(T<7) lines.push("<p>Occlusion has begun and the triple point is running out along the fronts to the south-east. The heaviest rain now lies on the occlusion itself, curling back around the centre; behind the cold front the air is polar maritime, unstable, and showery.</p>");
+  else lines.push("<p>The system is occluded and filling. Secondary low <b>BRESK</b>, "+bp.toFixed(0)+" hPa, is running up the trailing front to the south-west and is the feature to watch: secondaries on a decaying parent frequently deepen faster than the guidance suggests.</p>");
+  lines.push("<p style=\"font-size:12.5px;color:var(--ink-3);letter-spacing:.05em\">Ridge MORDANT holds "+P(CEN[1].x,CEN[1].y).toFixed(0)+" hPa to the south-east; the gradient between the two centres is what drives the coastal warnings. Next chart at "+validTime(nextT)+", prognosis "+pNext.toFixed(0)+" hPa.</p>");
+  document.getElementById("explText").innerHTML=lines.join("");
+  document.getElementById("explKeys").innerHTML=
+    "<dt>Central pressure</dt><dd>"+p0.toFixed(1)+" hPa</dd>"
+   +"<dt>12 h change</dt><dd>"+(rate*6>=0?"+":"")+(rate*6).toFixed(1)+" hPa</dd>"
+   +"<dt>Centre position</dt><dd>"+(64-(lo.y/94)*2).toFixed(1)+"°N "+(26-(lo.x/100)*3).toFixed(1)+"°W</dd>"
+   +"<dt>Max gradient wind</dt><dd>"+mw.kt.toFixed(0)+" kt</dd>"
+   +"<dt>Beaufort</dt><dd>F"+f+"</dd>"
+   +"<dt>Ridge centre</dt><dd>"+P(CEN[1].x,CEN[1].y).toFixed(0)+" hPa</dd>"
+   +"<dt>Secondary</dt><dd>"+(T>=5?bp.toFixed(0)+" hPa":"not yet")+"</dd>"
+   +"<dt>Frontal state</dt><dd>"+occ.toUpperCase()+"</dd>";
+  document.getElementById("capCentres").textContent="L "+p0.toFixed(0)+" hPa · H "+P(CEN[1].x,CEN[1].y).toFixed(0)+" hPa · max "+mw.kt.toFixed(0)+" kt";
+}
+function updateReadout(){
+  if(!pick)return;
+  var w=wind(pick.x,pick.y), p=P(pick.x,pick.y), am=airmass(pick.x,pick.y,FRONTS), f=force(w.kt);
+  var np=nearestPlace(pick.x,pick.y);
+  document.getElementById("rPos").textContent=(64-(pick.y/94)*2).toFixed(1)+"°N "+(26-(pick.x/100)*3).toFixed(1)+"°W";
+  document.getElementById("rP").textContent=p.toFixed(1)+" hPa";
+  document.getElementById("rG").textContent=(w.mag*100/KMU).toFixed(2)+" hPa/100km";
+  document.getElementById("rW").textContent=dirName(w.dir)+" "+w.kt.toFixed(0)+" kt";
+  document.getElementById("rB").textContent="F"+f+" "+BNAME[f];
+  document.getElementById("rA").textContent=am.c==="warm"?"Tm warm sector":(am.c==="cold"?"Pm post-frontal":"Ahead of warm fnt");
+  document.getElementById("rHint").textContent=np.nm.toFixed(0)+" n mile "+dirName(np.bear).toLowerCase()+" of "+np.n.toLowerCase()+" · "+am.label+".";
+}
+function render(){
+  centres(T);
+  buildField();
+  FRONTS=frontSet(T);
+  E.gGrat.innerHTML=LAY.grd?gratG():"";
+  E.gPcp.innerHTML=pcpG();
+  E.gIso.innerHTML=isobarsG();
+  E.gWnd.innerHTML=windG();
+  E.gFro.innerHTML=frontsG();
+  E.gStn.innerHTML=stationsG();
+  E.gCen.innerHTML=centresG();
+  E.gPick.innerHTML=pickG();
+  document.getElementById("tnow").textContent="T+"+(T*6<10?"0":"")+Math.round(T*6);
+  document.getElementById("tval").textContent="Valid "+validTime(T);
+  document.getElementById("stepr").textContent=(Math.round(T)+1<10?"0":"")+(Math.round(T)+1)+" / 13";
+  document.getElementById("capTime").textContent=(T===0?"Analysis ":"Prognosis T+"+Math.round(T*6)+" · ")+validTime(T);
+  explain(); updateReadout();
+}
+
+/* ---- controls ---- */
+var slide=document.getElementById("tslide");
+slide.addEventListener("input",function(){ stop(); T=+slide.value/6; render(); });
+document.getElementById("bprev").addEventListener("click",function(){ stop(); T=Math.max(0,Math.round(T)-1); slide.value=T*6; render(); });
+document.getElementById("bnext").addEventListener("click",function(){ stop(); T=Math.min(12,Math.round(T)+1); slide.value=T*6; render(); });
+var playing=false, raf=0, last=0, acc=0;
+var btnPlay=document.getElementById("bplay");
+function stop(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=0; btnPlay.textContent="▶ Play"; btnPlay.setAttribute("aria-pressed","false"); }
+function loop(ts){
+  if(!playing)return;
+  if(!last)last=ts;
+  var dt=ts-last; last=ts; acc+=dt;
+  if(acc>70){
+    T+=acc/1250; acc=0;
+    if(T>12){ T=12; slide.value=72; render(); stop(); return; }
+    slide.value=Math.round(T*6/6)*6;
+    render();
+  }
+  raf=requestAnimationFrame(loop);
+}
+btnPlay.addEventListener("click",function(){
+  if(playing){ stop(); return; }
+  if(T>=12) T=0;
+  playing=true; last=0; acc=0; btnPlay.textContent="❚❚ Pause"; btnPlay.setAttribute("aria-pressed","true");
+  raf=requestAnimationFrame(loop);
+});
+document.addEventListener("visibilitychange",function(){ if(document.hidden) stop(); });
+
+function toChart(evt){
+  var r=svg.getBoundingClientRect();
+  var cx=(evt.touches?evt.touches[0].clientX:evt.clientX)-r.left;
+  var cy=(evt.touches?evt.touches[0].clientY:evt.clientY)-r.top;
+  return {x:cx/r.width*W, y:cy/r.height*H};
+}
+svg.addEventListener("pointerdown",function(e){
+  pick=toChart(e); E.gPick.innerHTML=pickG(); updateReadout();
+});
+svg.addEventListener("keydown",function(e){
+  var st=e.shiftKey?40:14;
+  if(!pick) pick={x:W/2,y:H/2};
+  if(e.key==="ArrowLeft")pick.x-=st; else if(e.key==="ArrowRight")pick.x+=st;
+  else if(e.key==="ArrowUp")pick.y-=st; else if(e.key==="ArrowDown")pick.y+=st;
+  else return;
+  e.preventDefault();
+  pick.x=Math.max(0,Math.min(W,pick.x)); pick.y=Math.max(0,Math.min(H,pick.y));
+  E.gPick.innerHTML=pickG(); updateReadout();
+});
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="INPUT")return;
+  if(e.key===","){ stop(); T=Math.max(0,Math.round(T)-1); slide.value=T*6; render(); }
+  if(e.key==="."){ stop(); T=Math.min(12,Math.round(T)+1); slide.value=T*6; render(); }
+});
+pick={x:600,y:300};
+render();
+})();
+</script>
+</body>
+</html>

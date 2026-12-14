@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Register — The Last Thousand</title>
+<meta name="description" content="Fourteen vertebrate taxa, counted. Population estimates with uncertainty, IUCN status, trend series, ranked threats and range loss for every species on our register.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1410; --ink-2:#0f1d16; --ink-3:#132419;
+  --moss:#1f3a2b; --bark:#3d2f22;
+  --bone:#efeae0; --bone-70:rgba(239,234,224,.70); --bone-45:rgba(239,234,224,.45);
+  --bone-22:rgba(239,234,224,.22); --rule:rgba(239,234,224,.15);
+  --alarm:#ff4b1f; --live:#4fd18b;
+  --disp:'Archivo Black','Archivo',Helvetica,Arial,sans-serif;
+  --sans:'Archivo',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --gut:clamp(16px,3.4vw,44px);
+  --nav-h:58px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--alarm);color:#0b1410}
+a{color:inherit}
+svg{display:block;max-width:100%}
+h1,h2,h3,h4{margin:0;font-weight:400}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#08100c}
+::-webkit-scrollbar-thumb{background:var(--moss);border:2px solid #08100c}
+::-webkit-scrollbar-thumb:hover{background:var(--alarm)}
+:focus-visible{outline:2px solid var(--alarm);outline-offset:3px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.24;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='.5'/></svg>")}
+.stencil{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--bone-45)}
+.stencil b{color:var(--alarm);font-weight:500}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* nav (shared) */
+.nav{position:fixed;top:0;left:0;right:0;z-index:800;height:var(--nav-h);display:flex;align-items:stretch;background:rgba(11,20,16,.86);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 var(--gut);text-decoration:none;border-right:1px solid var(--rule);flex:0 0 auto}
+.brand svg{width:22px;height:22px}
+.brand span{font-family:var(--disp);font-size:13px;white-space:nowrap}
+.navlinks{display:flex;align-items:stretch;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{display:flex;align-items:center;gap:7px;padding:0 clamp(12px,1.6vw,22px);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-45);border-right:1px solid var(--rule);white-space:nowrap;transition:.18s;position:relative}
+.navlinks a i{font-style:normal;color:var(--bone-22)}
+.navlinks a:hover{color:var(--bone);background:var(--ink-3)}
+.navlinks a.on{color:var(--bone)}
+.navlinks a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--alarm)}
+.navmeta{display:none;align-items:center;padding:0 var(--gut);font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--bone-22);border-left:1px solid var(--rule)}
+@media(min-width:1180px){.navmeta{display:flex}}
+
+/* ── masthead: a data slab, not a hero ── */
+.masthead{padding:clamp(30px,6vh,70px) var(--gut) 0;border-bottom:1px solid var(--rule)}
+.mh-top{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.mh-top h1{font-family:var(--disp);font-size:clamp(24px,3.6vw,44px);letter-spacing:-.03em;line-height:.96}
+.mh-figure{display:flex;align-items:flex-end;gap:clamp(12px,2.5vw,34px);flex-wrap:wrap;padding-bottom:clamp(16px,3vh,32px)}
+.mh-figure .big{font-family:var(--disp);font-size:clamp(64px,15vw,240px);line-height:.76;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.mh-figure .side{padding-bottom:clamp(6px,1.4vw,20px);max-width:36ch}
+.mh-figure .side p{font-size:clamp(13px,1.2vw,15.5px);color:var(--bone-70);line-height:1.55}
+.mh-figure .side .lab{font-family:var(--disp);font-size:clamp(13px,1.3vw,17px);display:block;margin-bottom:8px}
+.mh-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.mh-strip div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 16px}
+.mh-strip .v{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.mh-strip .v.a{color:var(--alarm)} .mh-strip .v.g{color:var(--live)}
+.mh-strip .k{margin-top:5px}
+
+/* ── layout: rail + register ── */
+.shell{display:grid;grid-template-columns:1fr;align-items:start}
+@media(min-width:1040px){.shell{grid-template-columns:266px minmax(0,1fr)}}
+.rail{border-bottom:1px solid var(--rule);padding:20px var(--gut)}
+@media(min-width:1040px){
+  .rail{position:sticky;top:var(--nav-h);border-right:1px solid var(--rule);border-bottom:0;
+        height:calc(100vh - var(--nav-h));overflow-y:auto;padding:24px 22px 40px}
+}
+.fgroup{margin-bottom:24px}
+.fgroup h3{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone-45);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:transparent;border:1px solid var(--rule);color:var(--bone-70);padding:6px 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.16s}
+.chip:hover{border-color:var(--bone-45);color:var(--bone)}
+.chip[aria-pressed="true"]{background:var(--bone);border-color:var(--bone);color:var(--ink);font-weight:600}
+.chip.a[aria-pressed="true"]{background:var(--alarm);border-color:var(--alarm);color:#0b1410}
+.chip.g[aria-pressed="true"]{background:var(--live);border-color:var(--live);color:#0b1410}
+.selwrap{position:relative}
+.selwrap select{width:100%;appearance:none;background:transparent;border:1px solid var(--rule);padding:9px 30px 9px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.selwrap select option{background:#0f1d16;color:#efeae0}
+.selwrap::after{content:"▼";position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:8px;color:var(--bone-45);pointer-events:none}
+.railfoot{font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--bone-45);border-top:1px solid var(--rule);padding-top:14px}
+.showing{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--bone);margin-bottom:14px}
+.showing b{color:var(--alarm)}
+.resetbtn{background:transparent;border:0;border-bottom:1px solid var(--alarm);color:var(--alarm);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:2px 0;margin-top:10px}
+
+/* ── register rows ── */
+.register{min-width:0}
+.reg-head{display:none;padding:12px var(--gut);border-bottom:1px solid var(--rule);gap:18px}
+@media(min-width:1180px){
+  .reg-head{display:grid;grid-template-columns:104px 1.25fr 148px 176px 152px 1.05fr}
+}
+.reg-head span{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--bone-22)}
+.reg-row{
+  display:grid;gap:18px;grid-template-columns:1fr;padding:24px var(--gut);
+  border-bottom:1px solid var(--rule);cursor:pointer;position:relative;
+  transition:background .2s;text-align:left;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;font-family:inherit;color:inherit;
+}
+@media(min-width:640px){.reg-row{grid-template-columns:104px 1fr}}
+@media(min-width:1180px){.reg-row{grid-template-columns:104px 1.25fr 148px 176px 152px 1.05fr;align-items:center}}
+.reg-row:hover{background:var(--ink-2)}
+.reg-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--alarm);transition:width .25s}
+.reg-row:hover::before{width:4px}
+.reg-row .sil{width:100%;height:62px;color:var(--moss);transition:color .25s,transform .35s}
+.reg-row:hover .sil{color:var(--bone);transform:translateX(4px)}
+.rw-id{min-width:0}
+.rw-id .idx{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--bone-22)}
+.rw-id .nm{font-family:var(--disp);font-size:clamp(17px,2vw,23px);letter-spacing:-.015em;line-height:1.05;margin-top:3px}
+.rw-id .bn{font-style:italic;font-size:12.5px;color:var(--bone-45);margin-top:2px}
+.rw-id .rg{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--bone-45);margin-top:8px;text-transform:uppercase}
+.rw-loss{margin-top:9px}
+.rw-loss .lbar{height:5px;background:var(--moss);position:relative;overflow:hidden}
+.rw-loss .lbar i{position:absolute;inset:0 auto 0 0;background:var(--alarm);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.rw-loss .lt{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--bone-45);margin-top:4px;text-transform:uppercase}
+.rw-count .n{font-family:var(--disp);font-size:clamp(28px,3.2vw,42px);line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rw-count .n.crit{color:var(--alarm)}
+.rw-count .u{font-family:var(--mono);font-size:10.5px;color:var(--bone-45);margin-top:6px;letter-spacing:.06em}
+.rw-count .cg{display:inline-block;margin-top:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;border:1px solid var(--bone-22);padding:1px 5px;color:var(--bone-45)}
+.rw-trend .pct{font-family:var(--mono);font-size:13px;letter-spacing:.04em;margin-top:6px}
+.pct.dn{color:var(--alarm)} .pct.up{color:var(--live)} .pct.fl{color:var(--bone-45)}
+.rw-thr .t{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center;margin-bottom:5px}
+.rw-thr .t span{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--bone-70);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw-thr .t .b{height:7px;background:var(--moss);position:relative}
+.rw-thr .t .b i{position:absolute;inset:0 auto 0 0;background:var(--bark);width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.rw-thr .t:first-child .b i{background:var(--alarm)}
+.empty{padding:60px var(--gut);text-align:center;color:var(--bone-45);font-family:var(--mono);font-size:13px;letter-spacing:.1em}
+
+/* ── dossier overlay ── */
+.scrim{position:fixed;inset:0;background:rgba(4,8,6,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:850}
+.scrim.on{opacity:1;pointer-events:auto}
+.dossier{
+  position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);background:var(--ink-2);
+  border-left:3px solid var(--alarm);z-index:860;transform:translateX(102%);
+  transition:transform .42s cubic-bezier(.2,.85,.25,1);overflow-y:auto;
+}
+.dossier.on{transform:none}
+@media(prefers-reduced-motion:reduce){.dossier{transition:none}}
+.dsx{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px var(--gut);background:var(--ink-2);border-bottom:1px solid var(--rule);z-index:5}
+.dsx button{background:transparent;border:1px solid var(--rule);color:var(--bone);padding:7px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.dsx button:hover{background:var(--alarm);border-color:var(--alarm);color:#0b1410}
+.dsbody{padding:clamp(20px,4vw,38px) var(--gut) 60px}
+.ds-hero{display:grid;gap:20px;grid-template-columns:1fr;align-items:end;margin-bottom:28px}
+@media(min-width:560px){.ds-hero{grid-template-columns:1fr 200px}}
+.ds-hero .n{font-family:var(--disp);font-size:clamp(52px,13vw,116px);line-height:.8;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.ds-hero .n.crit{color:var(--alarm)}
+.ds-hero h2{font-family:var(--disp);font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;margin-top:14px}
+.ds-hero .bn{font-style:italic;color:var(--bone-45);font-size:14px;margin-top:3px}
+.ds-hero .sil{width:100%;height:120px;color:var(--moss)}
+.ds-sec{border-top:1px solid var(--rule);padding:22px 0}
+.ds-sec h3{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone-45);margin-bottom:14px}
+.ds-sec p{font-size:14.5px;line-height:1.65;color:var(--bone-70);max-width:62ch}
+.ds-sec p+p{margin-top:.9em}
+.dgrid{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.dgrid div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 14px}
+.dgrid .v{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+.dgrid .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-45);margin-top:5px}
+.reflist{font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--bone-45)}
+.reflist div{padding:7px 0;border-bottom:1px solid var(--rule)}
+.reflist b{color:var(--bone);font-weight:500}
+.tagline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:3px 7px;border:1px solid currentColor}
+.tag.cr{color:var(--alarm)} .tag.en{color:#ffa640} .tag.vu{color:#ffd24a} .tag.ew{color:#c98bff} .tag.nt{color:#9fd1a0}
+.foot{border-top:1px solid var(--rule);background:#08100c;padding:clamp(40px,7vh,80px) var(--gut) 26px}
+.footgrid{display:grid;gap:clamp(24px,4vw,50px);grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:clamp(34px,6vh,64px)}
+.footgrid h4{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone-45);margin-bottom:14px}
+.footgrid a,.footgrid p{display:block;font-size:13.5px;color:var(--bone-70);text-decoration:none;padding:3px 0;line-height:1.5}
+.footgrid a:hover{color:var(--alarm)}
+.footmark{font-family:var(--disp);font-size:clamp(38px,11.5vw,168px);line-height:.8;letter-spacing:-.045em;color:var(--moss);white-space:nowrap;overflow:hidden}
+.footbase{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="sil-vaquita" viewBox="0 0 240 140"><path d="M30,72 C36,60 46,52 64,49 C82,46 98,47 110,49 L120,22 C126,38 133,46 144,52 C162,57 176,62 188,68 L216,46 L206,72 L218,96 L188,78 C172,85 158,90 144,93 L120,96 L104,124 L112,95 C92,94 72,92 58,87 C46,83 34,79 30,72 Z"/></symbol>
+  <symbol id="sil-kakapo" viewBox="0 0 240 140"><path d="M36,52 C40,42 50,34 64,31 C80,28 96,33 106,43 C128,46 148,58 160,76 C170,91 176,104 196,112 L206,120 L162,114 C154,124 136,131 116,132 L118,120 L104,120 L100,132 C76,131 56,122 48,106 C42,94 44,78 54,68 C46,64 39,59 36,52 Z"/><path d="M94,128 l8,0 l0,7 l12,2 l-1,5 l-22,-2 l0,-12 z"/><path d="M120,127 l8,0 l0,7 l12,2 l-1,5 l-22,-2 l0,-12 z"/></symbol>
+  <symbol id="sil-javanrhino" viewBox="0 0 240 140"><path d="M26,74 C28,62 34,54 44,50 L48,32 L60,52 C72,46 86,44 100,46 C118,42 140,44 158,52 C180,62 192,78 192,96 L192,126 L180,126 L178,102 L148,106 L148,126 L136,126 L136,104 C120,104 106,100 94,94 L92,126 L80,126 L80,88 C68,84 58,80 50,74 L36,82 L26,74 Z"/></symbol>
+  <symbol id="sil-saola" viewBox="0 0 240 140"><path d="M30,58 C32,48 38,42 48,40 L44,30 L86,4 L88,11 L54,34 L92,12 L94,19 L60,41 C70,41 78,45 84,51 C100,47 120,47 138,51 C160,57 176,67 184,81 C190,93 190,107 188,126 L178,126 L176,101 L152,105 L152,126 L142,126 L142,103 C126,103 110,99 98,93 L96,126 L86,126 L86,87 C72,81 62,73 56,63 L40,66 L30,58 Z"/></symbol>
+  <symbol id="sil-amurleopard" viewBox="0 0 240 140"><path d="M28,52 C28,44 34,38 42,36 L40,25 L51,32 L61,32 L71,25 L69,36 C79,40 85,48 87,58 C105,54 127,54 149,58 C169,62 183,70 191,82 C199,72 211,66 225,66 L227,73 C213,75 203,83 197,95 L195,126 L185,126 L185,101 L157,105 L157,126 L147,126 L147,103 C129,103 111,99 97,93 L95,126 L85,126 L85,87 C71,81 61,71 57,61 L38,60 L28,52 Z"/></symbol>
+  <symbol id="sil-hainangibbon" viewBox="0 0 240 140"><path d="M126,16 C114,16 105,25 105,37 C105,43 107,48 111,52 C100,59 94,72 94,87 C94,100 99,111 108,119 L101,136 L110,136 L118,121 L132,121 L139,136 L148,136 L143,117 C152,109 158,98 158,86 C158,75 155,66 148,58 L166,42 L184,25 L190,10 L198,13 L191,32 L171,50 L153,67 C151,60 147,55 141,51 C145,47 147,42 147,37 C147,25 138,16 126,16 Z"/><path d="M105,45 L86,60 L66,74 L47,81 L38,94 L30,91 L41,74 L61,66 L81,52 L98,37 Z"/></symbol>
+  <symbol id="sil-nwrhino" viewBox="0 0 240 140"><path d="M24,80 L30,58 L41,72 L45,50 L55,72 C67,64 83,60 101,60 C123,52 149,54 169,66 C187,76 197,92 195,110 L195,126 L183,126 L181,106 L151,110 L151,126 L139,126 L139,108 C123,108 107,104 95,98 L93,126 L81,126 L81,92 C67,88 55,84 47,78 L34,86 L24,80 Z"/></symbol>
+  <symbol id="sil-addax" viewBox="0 0 240 140"><path d="M28,56 C28,46 34,40 44,38 L48,24 L44,16 L52,8 L58,12 L52,20 L58,26 L54,40 L64,40 L68,26 L64,18 L72,10 L78,14 L72,22 L78,28 L72,42 C82,44 88,50 92,58 C110,54 132,54 152,58 C174,64 188,74 194,88 C198,98 198,110 196,126 L186,126 L184,101 L158,105 L158,126 L148,126 L148,103 C130,103 112,99 100,93 L98,126 L88,126 L88,87 C74,81 64,71 60,61 L40,62 L28,56 Z"/></symbol>
+  <symbol id="sil-gharial" viewBox="0 0 240 140"><path d="M8,72 C4,70 4,64 10,62 L24,60 C26,52 34,50 40,54 C44,57 44,62 41,65 L66,64 C78,56 92,54 106,58 C120,62 130,70 136,80 C154,82 174,86 192,92 L214,80 L232,62 L238,68 L218,90 L198,104 C180,110 158,110 140,106 L138,120 L128,120 L130,102 C116,98 104,92 96,84 L92,98 L82,98 L86,80 C70,78 56,76 46,74 L24,72 Z"/></symbol>
+  <symbol id="sil-orangutan" viewBox="0 0 240 140"><path d="M120,18 C104,18 92,28 90,42 C88,50 90,58 96,64 C84,70 76,84 74,100 L60,118 L44,126 L36,122 L50,110 L66,94 C68,82 72,72 80,64 L58,56 L40,42 L34,28 L42,24 L50,38 L68,50 L88,58 C86,50 86,42 90,36 C92,24 104,16 120,16 C136,16 148,24 152,36 C156,42 156,50 154,58 L174,50 L192,36 L200,22 L208,26 L200,44 L182,58 L162,66 C170,74 174,84 176,96 L192,110 L206,122 L198,128 L182,118 L168,102 C164,108 158,114 150,118 L152,132 L142,132 L138,120 L126,120 L122,132 L112,132 L114,118 C106,114 100,108 96,100 Z"/></symbol>
+  <symbol id="sil-condor" viewBox="0 0 240 140"><path d="M120,26 C114,26 109,31 109,38 C109,43 111,47 114,50 C104,52 96,58 92,66 L60,70 L30,72 L6,76 L26,80 L2,86 L24,88 L6,96 L30,94 L16,104 L44,98 L36,110 L66,96 L92,88 C94,100 100,110 108,116 L104,132 L120,124 L136,132 L132,116 C140,110 146,100 148,88 L174,96 L204,110 L196,98 L224,104 L210,94 L234,96 L216,88 L238,86 L214,80 L234,76 L210,72 L180,70 L148,66 C144,58 136,52 126,50 C129,47 131,43 131,38 C131,31 126,26 120,26 Z"/></symbol>
+  <symbol id="sil-axolotl" viewBox="0 0 240 140"><path d="M26,70 C26,60 34,52 48,50 C60,48 72,50 80,56 L86,38 L92,54 L100,32 L104,52 L116,34 L116,56 C136,58 158,62 176,68 L196,42 L212,36 L218,42 L206,58 L200,72 L206,86 L216,100 L210,106 L196,96 L176,74 C158,80 138,84 118,86 L112,106 L104,90 L92,108 L86,90 C72,90 60,88 50,84 C34,80 26,78 26,70 Z"/></symbol>
+  <symbol id="sil-finlessporpoise" viewBox="0 0 240 140"><path d="M28,70 C30,58 40,50 58,47 C82,44 110,46 134,52 C158,57 176,63 190,70 L216,48 L206,72 L218,96 L190,76 C176,83 158,89 134,92 L118,94 L104,120 L114,93 C90,92 66,88 52,83 C38,78 28,77 28,70 Z"/></symbol>
+  <symbol id="sil-philippineeagle" viewBox="0 0 240 140"><path d="M62,44 L54,40 L64,34 C64,22 72,12 84,10 L88,0 L94,12 L102,2 L104,14 L112,6 L112,20 C122,26 128,36 128,48 C142,56 152,70 156,88 C160,106 158,122 150,136 L138,136 L142,120 L128,124 L126,136 L116,136 L118,120 L104,122 L100,136 L90,136 L94,118 C86,104 82,88 84,72 C86,60 92,50 102,44 C94,40 84,38 74,40 Z"/></symbol>
+</svg>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="The Last Thousand, home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#ff4b1f" stroke-width="2.2"><path d="M3 3v18M8 3v18M13 3v18M18 3v18"/><path d="M1 19L21 5" stroke="#efeae0"/></g></svg>
+    <span>THE LAST THOUSAND</span>
+  </a>
+  <nav class="navlinks" aria-label="Primary">
+    <a href="./index.html"><i>01</i> Front</a>
+    <a class="on" href="./species.html" aria-current="page"><i>02</i> Register</a>
+    <a href="./projects.html"><i>03</i> Field</a>
+    <a href="./donate.html"><i>04</i> Give</a>
+    <a href="./reports.html"><i>05</i> Evidence</a>
+  </nav>
+  <div class="navmeta">REGISTER v2026.2 · 14 TAXA</div>
+</header>
+
+<main style="padding-top:var(--nav-h)">
+
+<section class="masthead">
+  <div class="mh-top">
+    <h1>The Register</h1>
+    <div class="stencil">Compiled 30 June 2026 · Protocol v4.2 · Estimates are mature individuals</div>
+  </div>
+  <div class="mh-figure">
+    <div class="big num" id="mhBig">62,333</div>
+    <div class="side">
+      <span class="lab">Individuals, all fourteen taxa combined</span>
+      <p>Of which 57,350 are Bornean orangutans. Remove that one species and the entire register — thirteen taxa across nine countries, two continents and three oceans — amounts to 4,983 animals. Eleven of the fourteen number fewer than 1,300.</p>
+    </div>
+  </div>
+  <div class="mh-strip">
+    <div><div class="v a">11</div><div class="k stencil">Critically endangered</div></div>
+    <div><div class="v a">1</div><div class="k stencil">Extinct in the wild</div></div>
+    <div><div class="v a">9</div><div class="k stencil">Declining</div></div>
+    <div><div class="v g">4</div><div class="k stencil">Increasing</div></div>
+    <div><div class="v">61%</div><div class="k stencil">Mean range lost</div></div>
+    <div><div class="v">110</div><div class="k stencil">Median population</div></div>
+  </div>
+</section>
+
+<div class="shell">
+
+  <!-- ── FILTER RAIL ── -->
+  <aside class="rail" aria-label="Filter and sort the register">
+    <div class="showing">Showing <b id="cShow">14</b> of 14 taxa</div>
+
+    <div class="fgroup">
+      <h3>Taxon class</h3>
+      <div class="chips" id="fClass" role="group" aria-label="Filter by taxon class"></div>
+    </div>
+
+    <div class="fgroup">
+      <h3>IUCN status</h3>
+      <div class="chips" id="fStatus" role="group" aria-label="Filter by IUCN status"></div>
+    </div>
+
+    <div class="fgroup">
+      <h3>Trend direction</h3>
+      <div class="chips" id="fTrend" role="group" aria-label="Filter by population trend"></div>
+    </div>
+
+    <div class="fgroup">
+      <h3>Sort</h3>
+      <div class="selwrap">
+        <select id="fSort" aria-label="Sort the register">
+          <option value="pop-asc">Population — smallest first</option>
+          <option value="pop-desc">Population — largest first</option>
+          <option value="loss-desc">Range lost — most first</option>
+          <option value="name">Name — A to Z</option>
+          <option value="status">IUCN status — worst first</option>
+        </select>
+      </div>
+      <button class="resetbtn" id="fReset" type="button">Reset all filters</button>
+    </div>
+
+    <div class="railfoot">
+      <strong style="color:#efeae0;font-weight:500">Confidence grades</strong><br>
+      A — two independent methods, CV &lt; 0.15<br>
+      B — two methods, CV &lt; 0.35<br>
+      C — single method, wide interval<br>
+      D — expert elicitation only<br><br>
+      Click any row for the full dossier.
+    </div>
+  </aside>
+
+  <!-- ── REGISTER ── -->
+  <div class="register">
+    <div class="reg-head" aria-hidden="true">
+      <span>Silhouette</span><span>Taxon &amp; range loss</span><span>Population</span>
+      <span>IUCN status ladder</span><span>Trend 1996–2026</span><span>Ranked threats</span>
+    </div>
+    <div id="rows"></div>
+    <div class="empty" id="empty" hidden>No taxon matches those filters.</div>
+  </div>
+</div>
+
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="dossier" id="dossier" role="dialog" aria-modal="true" aria-labelledby="dsName" tabindex="-1">
+  <div class="dsx">
+    <span class="stencil" id="dsIdx">Dossier</span>
+    <button type="button" id="dsClose">Close ✕</button>
+  </div>
+  <div class="dsbody" id="dsBody"></div>
+</aside>
+
+<footer class="foot">
+  <div class="footgrid">
+    <div><h4>Navigate</h4>
+      <a href="./index.html">Front</a><a href="./species.html">The register</a>
+      <a href="./projects.html">Field projects</a><a href="./donate.html">Give</a><a href="./reports.html">Evidence &amp; accounts</a>
+    </div>
+    <div><h4>Register notes</h4>
+      <a href="./reports.html">Survey protocol v4.2</a><a href="./reports.html">Confidence grading key</a>
+      <a href="./reports.html">Trend-fitting method</a><a href="./reports.html">Threat classification (LT-TC3)</a>
+    </div>
+    <div><h4>Office</h4>
+      <p>Unit 4, Fen Causeway Works<br>Cambridge CB3 9EU<br>United Kingdom</p>
+      <p>register@lastthousand.org</p>
+    </div>
+    <div><h4>Governance</h4>
+      <p>Registered charity 1147093<br>Company 07612884 (England)</p>
+      <p>Data licence: CC-BY 4.0</p>
+    </div>
+  </div>
+  <div class="footmark" aria-hidden="true">THE LAST THOUSAND</div>
+  <div class="footbase">
+    <span class="stencil">© 2011–2026 The Last Thousand</span>
+    <span class="stencil">Register build <b>2026.2</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LADDER=['LC','NT','VU','EN','CR','EW','EX'];
+
+  var S=[
+    {id:'vaquita',n:'Vaquita',bn:'Phocoena sinus',cls:'Mammal',ord:'Cetacea',st:'CR',
+     pop:6,lo:4,hi:8,cg:'B',loss:78,dir:'dn',rg:'Upper Gulf of California, Mexico',
+     series:[[1997,567],[2005,300],[2010,200],[2015,59],[2018,19],[2021,10],[2026,6]],
+     thr:[['Gillnet bycatch',100],['Totoaba trade',82],['Enforcement gap',64],['Genetic load',22]],
+     txt:['Six animals in a body of water roughly the size of Greater Manchester. The vaquita has never been hunted; every recorded death is incidental capture in gillnets set for shrimp and for the totoaba, a fish whose swim bladder trades illegally at more than twenty thousand US dollars a kilogram.','Acoustic monitoring across 46 fixed stations gives a defensible index; photographic identification since 2019 has resolved individuals. Calves were recorded in 2021, 2024 and again in May 2026, which means the remaining animals are reproducing. Inbreeding depression, long assumed fatal at this size, has not appeared in the genomic work — the species carried low diversity for millennia.','Everything now depends on net removal and on the Zero Tolerance Area being policed. That is a logistics problem, not a biological one.'],
+     refs:[['LT-2026-04','Vaquita acoustic index 2026','24 pp'],['LT-2025-11','Net retrieval effort and CPUE','16 pp'],['LT-2024-17','Attributable drivers in 41 declines','68 pp']],
+     pa:'Zero Tolerance Area (1,204 km²) · Upper Gulf Biosphere Reserve'},
+
+    {id:'kakapo',n:'Kākāpō',bn:'Strigops habroptilus',cls:'Bird',ord:'Psittaciformes',st:'CR',
+     pop:242,lo:242,hi:242,cg:'A',loss:99,dir:'up',rg:'Offshore islands, Aotearoa New Zealand',
+     series:[[1996,51],[2002,86],[2008,91],[2014,125],[2019,213],[2022,252],[2026,242]],
+     thr:[['Introduced predators',88],['Low genetic diversity',71],['Infertile eggs',58],['Disease (aspergillosis)',34]],
+     txt:['Every living kākāpō is named, chipped, genotyped and weighed. The population is a census, not an estimate — which is why it carries our only grade A confidence rating and why the number sometimes goes down: three birds died of aspergillosis in 2024 and we reported it the same week.','Breeding is tied to the mast fruiting of rimu, so the species produces nothing at all for two to four years and then produces a great deal. The 2022 season was the largest on record. 2026 was a non-mast year.','The kākāpō is the strongest evidence we have that intensive, expensive, unglamorous management works. It is also the clearest demonstration of its cost: roughly £11,400 per bird per year, funded indefinitely.'],
+     refs:[['LT-2026-02','Kākāpō census and mast forecast','31 pp'],['LT-2023-08','Fertility and inbreeding in Strigops','42 pp']],
+     pa:'Whenua Hou · Anchor Island · Pukenui — all predator-free'},
+
+    {id:'javanrhino',n:'Javan rhino',bn:'Rhinoceros sondaicus',cls:'Mammal',ord:'Perissodactyla',st:'CR',
+     pop:76,lo:72,hi:79,cg:'A',loss:96,dir:'dn',rg:'Ujung Kulon, Java, Indonesia',
+     series:[[1996,52],[2002,58],[2008,44],[2014,58],[2019,72],[2023,82],[2026,76]],
+     thr:[['Single-site risk',95],['Poaching (2023–24)',78],['Arenga palm invasion',61],['Disease from livestock',44]],
+     txt:['One population, one peninsula, one volcano fourteen kilometres offshore. Anak Krakatau has produced tsunamis within living memory; a single event could remove the species.','Camera traps identify individuals from horn and fold patterns. The 2023–24 poaching case — the first confirmed losses in decades — cost at least six animals and led to twelve arrests. The count has not recovered.','Our work here is not about Ujung Kulon. It is about establishing a second population somewhere else, which requires a site with the right browse, no arenga palm monoculture, and a government prepared to accept the liability.'],
+     refs:[['LT-2026-06','Ujung Kulon individual identification','28 pp'],['LT-2025-03','Second-site feasibility, four candidates','54 pp']],
+     pa:'Ujung Kulon National Park (1,206 km²) · Javan Rhino Study and Conservation Area'},
+
+    {id:'saola',n:'Saola',bn:'Pseudoryx nghetinhensis',cls:'Mammal',ord:'Artiodactyla',st:'CR',
+     pop:12,lo:0,hi:40,cg:'D',loss:88,dir:'un',rg:'Annamite Mountains, Viet Nam &amp; Laos',
+     series:[[1996,300],[2002,180],[2008,90],[2013,50],[2018,25],[2022,15],[2026,12]],
+     thr:[['Wire snaring',100],['Habitat conversion',52],['Hunting dogs',41],['Road access',33]],
+     txt:['We have no photograph of a living saola since 1 September 2013. The population figure on this page is an expert elicitation with a lower bound of zero, and we print it that way deliberately.','Eleven years of searching: 1,840 camera-trap stations, 214,000 trap-nights, environmental DNA sampling at 96 stream sites, and leech-blood surveys across four provinces. Nothing. Meanwhile our teams have removed 118,400 wire snares from the same forests, which has demonstrably benefited muntjac, civets and the Annamite striped rabbit.','The honest position: the saola may already be gone. We continue because the search itself is the most effective snare-removal programme in Indochina, and because a species is not declared extinct on a hunch.'],
+     refs:[['LT-2026-09','Eleven years of saola survey: a null result','46 pp'],['LT-2024-12','eDNA detection limits in Annamite streams','22 pp']],
+     pa:'Saola Nature Reserves, Thua Thien Hue &amp; Quang Nam · Xe Sap NPA'},
+
+    {id:'amurleopard',n:'Amur leopard',bn:'Panthera pardus orientalis',cls:'Mammal',ord:'Carnivora',st:'CR',
+     pop:128,lo:110,hi:145,cg:'A',loss:92,dir:'up',rg:'Primorye, Russia &amp; Jilin, China',
+     series:[[1996,38],[2002,32],[2007,37],[2013,57],[2018,86],[2022,110],[2026,128]],
+     thr:[['Prey depletion',66],['Poaching',58],['Habitat fragmentation',54],['Canine distemper',37]],
+     txt:['The register’s clearest recovery. A contiguous protected landscape either side of the Russia–China border, a working camera-trap grid of 480 stations, and sustained control of ungulate poaching have trebled the population in under twenty years.','Individuals are identified from rosette patterns; the catalogue now holds 213 animals living and dead. Cubs are recorded annually. Two confirmed dispersals into Jilin in 2025 suggest the Chinese side is becoming source rather than sink.','It remains critically endangered. One hundred and twenty-eight animals is a single epidemic away from a crisis, and canine distemper is present in the domestic dog population along the valley roads.'],
+     refs:[['LT-2026-01','Amur leopard camera-trap density estimate','36 pp'],['LT-2025-07','Distemper seroprevalence in border villages','19 pp']],
+     pa:'Land of the Leopard National Park · Northeast China Tiger and Leopard NP'},
+
+    {id:'hainangibbon',n:'Hainan gibbon',bn:'Nomascus hainanus',cls:'Mammal',ord:'Primates',st:'CR',
+     pop:37,lo:37,hi:37,cg:'A',loss:99,dir:'up',rg:'Bawangling, Hainan, China',
+     series:[[1996,21],[2003,13],[2010,28],[2015,25],[2019,30],[2022,35],[2026,37]],
+     thr:[['Habitat area limit',92],['Typhoon damage',63],['Genetic bottleneck',59],['Canopy discontinuity',47]],
+     txt:['The rarest ape on earth, in five family groups within a single 20 km² block of montane forest. Every animal is known by voice; teams triangulate the dawn duets from fixed listening posts and have done so, without a gap, since 2003.','The population is growing slowly and the constraint is now physical: there is not enough continuous canopy for a sixth group. Since 2021 we have funded rope bridges across two landslide scars and restoration planting on 340 hectares of former rubber and pulp plantation.','A typhoon in 2014 destroyed a substantial fraction of the group C home range and the count fell for three years afterwards. Weather is not a hypothetical risk for a species that lives in one valley.'],
+     refs:[['LT-2026-03','Hainan gibbon acoustic census, 23rd year','27 pp'],['LT-2024-05','Canopy connectivity and group formation','33 pp']],
+     pa:'Bawangling National Nature Reserve · Hainan Tropical Rainforest NP'},
+
+    {id:'nwrhino',n:'Northern white rhino',bn:'Ceratotherium simum cottoni',cls:'Mammal',ord:'Perissodactyla',st:'EW',
+     pop:2,lo:2,hi:2,cg:'A',loss:100,dir:'fl',rg:'Ol Pejeta, Kenya (ex situ)',
+     series:[[1996,32],[2002,28],[2006,10],[2008,8],[2014,5],[2018,2],[2026,2]],
+     thr:[['Functionally extinct',100],['No breeding females',100],['Poaching (historic)',88],['Civil conflict (historic)',74]],
+     txt:['Najin and Fatu. Mother and daughter, both female, neither capable of carrying a pregnancy. There is no third animal and there will be no natural birth. This subspecies is on our register as an accounting entry and as a warning.','Thirty oocytes have been recovered and thirty-five viable embryos created from stored semen of four deceased males. Southern white rhino surrogates have carried an embryo to a confirmed pregnancy once, in 2023; it did not go to term. The programme continues at roughly £1.9 million a year, funded by others.','We do not fundraise on this animal. We keep it here because in 1960 there were more than two thousand, and every decision that reduced that figure was made by someone who assumed there was time.'],
+     refs:[['LT-2025-14','The cost of the last two: a case note','18 pp']],
+     pa:'Ol Pejeta Conservancy, Laikipia, Kenya — 24-hour armed protection'},
+
+    {id:'addax',n:'Addax',bn:'Addax nasomaculatus',cls:'Mammal',ord:'Artiodactyla',st:'CR',
+     pop:92,lo:60,hi:120,cg:'C',loss:99,dir:'fl',rg:'Termit &amp; Tin Toumma, Niger',
+     series:[[1996,600],[2002,300],[2008,200],[2014,120],[2018,100],[2022,90],[2026,92]],
+     thr:[['Hunting from vehicles',94],['Oil exploration traffic',77],['Drought &amp; forage loss',52],['Insecurity, no patrol access',49]],
+     txt:['A desert antelope that once ranged across the whole Sahara and now occupies a fragment of Niger the size of a small county. The addax cannot outrun a pickup truck, which is the entire story of its decline.','Aerial and ground surveys in this landscape are constrained by security; our 2026 figure carries a wide interval and a grade C rating, and we will not pretend otherwise. What we can measure is patrol coverage: 8,900 km driven in 2025, up from 3,100 in 2021.','Reintroduction from captive stock is technically straightforward — there are more than two thousand addax in managed collections — and politically difficult. The animals are not the constraint.'],
+     refs:[['LT-2026-08','Addax ground survey, Termit massif','21 pp'],['LT-2023-16','Vehicle-borne hunting pressure in the Sahel','29 pp']],
+     pa:'Termit &amp; Tin Toumma National Nature Reserve (97,000 km²)'},
+
+    {id:'gharial',n:'Gharial',bn:'Gavialis gangeticus',cls:'Reptile',ord:'Crocodylia',st:'CR',
+     pop:1014,lo:890,hi:1180,cg:'B',loss:98,dir:'up',rg:'Chambal, Girwa &amp; Rapti rivers, India &amp; Nepal',
+     series:[[1996,436],[2002,182],[2008,220],[2014,600],[2018,780],[2022,940],[2026,1014]],
+     thr:[['Sand mining',86],['Fishing net entanglement',74],['Flow alteration &amp; dams',69],['Nest bank loss',55]],
+     txt:['Adults only; the figure excludes head-started juveniles still in enclosures. A mass mortality event on the Chambal in 2007–08 killed at least 110 animals and remains formally unexplained, though gout secondary to a nephrotoxin is the leading hypothesis.','Recovery has come from nest protection — 1,340 nests guarded since 2016, with sand-bank exclusion zones agreed with mining licensees — and from releasing head-started animals above 1.2 metres, at which size crocodile predation drops sharply.','The gharial’s problem is that it needs deep pools, fast riffles and exposed sand banks in the same river, and river engineering removes all three.'],
+     refs:[['LT-2026-05','Chambal gharial nest protection outcomes','34 pp'],['LT-2022-09','Head-start size thresholds and survival','25 pp']],
+     pa:'National Chambal Sanctuary · Katarniaghat WLS · Chitwan NP'},
+
+    {id:'orangutan',n:'Bornean orangutan',bn:'Pongo pygmaeus',cls:'Mammal',ord:'Primates',st:'CR',
+     pop:57350,lo:41000,hi:72000,cg:'C',loss:55,dir:'dn',rg:'Borneo — Kalimantan, Sabah, Sarawak',
+     series:[[1996,150000],[2002,120000],[2008,98000],[2014,78000],[2018,66000],[2022,60000],[2026,57350]],
+     thr:[['Forest conversion to oil palm',91],['Fire &amp; peat drainage',73],['Killing in conflict',68],['Fragmentation of dispersal routes',60]],
+     txt:['The largest population on the register and, in absolute terms, the largest ongoing loss: an estimated 2,650 animals a year, most of them in unprotected forest outside any concession commitment.','Nest-count transects give a serviceable density estimate but the extrapolation to landscape scale is where the error lives; our confidence grade is C and the interval is deliberately wide. Anyone quoting a single precise figure for Bornean orangutan numbers is quoting a model, not a count.','Fifty-seven thousand animals sounds like safety. At the current rate of decline it is roughly four decades of safety, and the decline is not slowing.'],
+     refs:[['LT-2026-07','Nest-count density and landscape extrapolation','58 pp'],['LT-2024-19','Killing rates in forest–plantation mosaics','30 pp']],
+     pa:'Sebangau NP · Danum Valley · Wehea–Kelay Essential Ecosystem Area'},
+
+    {id:'condor',n:'California condor',bn:'Gymnogyps californianus',cls:'Bird',ord:'Cathartiformes',st:'CR',
+     pop:561,lo:561,hi:561,cg:'A',loss:78,dir:'up',rg:'California, Arizona, Utah &amp; Baja California',
+     series:[[1987,27],[1996,121],[2005,276],[2012,405],[2018,488],[2022,537],[2026,561]],
+     thr:[['Lead ammunition poisoning',97],['Microtrash ingestion',48],['Avian influenza (HPAI)',45],['Powerline collision',31]],
+     txt:['In 1987 every surviving condor — twenty-seven birds — was taken into captivity. The species exists because that decision was made against furious public objection. 344 of the current 561 fly wild.','Lead is still the dominant cause of death. A condor that feeds on a carcass shot with lead ammunition ingests fragments the size of grains of sand; the birds are chelated, released, and poisoned again. Non-lead ammunition subsidy programmes have measurably reduced blood-lead levels in the Arizona flock.','The 2023 HPAI outbreak killed 21 birds in eight weeks. A vaccine trial ran that autumn. This is a species that requires permanent, funded intervention and will for the foreseeable future.'],
+     refs:[['LT-2026-10','Blood-lead surveillance across four release cohorts','40 pp'],['LT-2023-13','HPAI mortality and emergency vaccination','23 pp']],
+     pa:'Bitter Creek &amp; Hopper Mountain NWR · Vermilion Cliffs · Sierra San Pedro Mártir'},
+
+    {id:'axolotl',n:'Axolotl',bn:'Ambystoma mexicanum',cls:'Amphibian',ord:'Caudata',st:'CR',
+     pop:780,lo:280,hi:1300,cg:'C',loss:97,dir:'dn',rg:'Xochimilco canals, Mexico City',
+     series:[[1998,6000],[2004,3100],[2008,1900],[2014,1250],[2018,1020],[2022,880],[2026,780]],
+     thr:[['Water quality &amp; sewage',89],['Introduced carp &amp; tilapia',85],['Canal infill &amp; urbanisation',70],['Chytrid fungus',38]],
+     txt:['There are perhaps a million axolotls in laboratories and aquaria worldwide and fewer than a thousand in the wild, in a shrinking network of canals inside a city of twenty-two million people. The paradox is the species in one sentence.','Wild density is estimated by mark-recapture and by environmental DNA at 68 canal stations. Both methods agree on direction and disagree on magnitude, hence the wide interval and the grade C.','The intervention that works is not captive breeding. It is chinampa refuges — traditional farming plots with filtered, carp-free water channels, maintained by the farmers themselves under payment agreements. Thirty-one refuges are now active; axolotls have recolonised nineteen of them.'],
+     refs:[['LT-2026-11','Xochimilco eDNA and mark-recapture concordance','26 pp'],['LT-2025-06','Chinampa refuge outcomes, five seasons','32 pp']],
+     pa:'Xochimilco Ecological Park · 31 contracted chinampa refuges'},
+
+    {id:'finlessporpoise',n:'Yangtze finless porpoise',bn:'Neophocaena asiaeorientalis asiaeorientalis',cls:'Mammal',ord:'Cetacea',st:'CR',
+     pop:1249,lo:1180,hi:1320,cg:'B',loss:42,dir:'up',rg:'Yangtze main stem, Poyang &amp; Dongting lakes',
+     series:[[1991,2700],[2000,2100],[2006,1800],[2012,1045],[2017,1012],[2022,1180],[2026,1249]],
+     thr:[['Sand dredging',81],['Vessel strike &amp; noise',76],['Prey depletion',72],['Electrofishing (historic)',58]],
+     txt:['The only cetacean left in the Yangtze. Its predecessor, the baiji, was declared functionally extinct in 2006 after a six-week survey found none; that survey is the reason this one is monitored so intensively.','The ten-year commercial fishing moratorium introduced on the main stem in 2021 is the single largest conservation intervention ever applied to a freshwater system, and the porpoise count has risen in each survey since. Attribution is not clean — the 2022 drought concentrated animals and improved detectability — but the direction has held for three consecutive years.','Sand dredging remains legal in stretches of both lakes and removes the shallow benthic habitat the porpoises feed over.'],
+     refs:[['LT-2026-12','Yangtze porpoise survey, third post-moratorium year','44 pp'],['LT-2024-08','Detectability bias under low-water conditions','20 pp']],
+     pa:'Tian-e-Zhou Oxbow Reserve · Poyang Lake · main-stem fishing moratorium'},
+
+    {id:'philippineeagle',n:'Philippine eagle',bn:'Pithecophaga jefferyi',cls:'Bird',ord:'Accipitriformes',st:'CR',
+     pop:784,lo:600,hi:950,cg:'B',loss:83,dir:'dn',rg:'Mindanao, Luzon, Samar &amp; Leyte, Philippines',
+     series:[[1996,1200],[2002,1000],[2008,900],[2014,860],[2018,820],[2022,800],[2026,784]],
+     thr:[['Lowland forest clearance',90],['Shooting &amp; trapping',67],['Slow reproduction',62],['Mining concessions',44]],
+     txt:['392 breeding pairs across four islands. A pair raises one chick every two years and holds a territory of 60 to 130 km²; there is no version of this species that survives in fragments.','Nest guardianship contracts with adjacent communities are the core of the programme — 118 nests under contract in 2026, at £1,240 per nest per season. Fledging success inside contracted nests runs at 71 per cent against 38 per cent outside.','The eagle is the Philippines’ national bird and killing one carries a twelve-year sentence. Between 2016 and 2025 we recorded 34 shootings, of which four were prosecuted. Enforcement, not sentiment, is the gap.'],
+     refs:[['LT-2026-13','Nest guardianship and fledging success','29 pp'],['LT-2022-15','Territory size from satellite telemetry','37 pp']],
+     pa:'Mount Apo Natural Park · Mount Kitanglad Range · Northern Sierra Madre'}
+  ];
+
+  /* ── SVG builders ───────────────────────────────── */
+  function ladderSVG(st,w,h){
+    w=w||176;h=h||34;
+    var n=LADDER.length, cw=(w-(n-1)*3)/n, out='', hitAt=LADDER.indexOf(st);
+    for(var i=0;i<n;i++){
+      var x=i*(cw+3), on=i===hitAt, past=i<hitAt;
+      var fill= on? (st==='EW'||st==='EX'?'#c98bff':'#ff4b1f') : (past?'#1f3a2b':'rgba(239,234,224,.09)');
+      out+='<rect x="'+x.toFixed(1)+'" y="'+(on?0:5)+'" width="'+cw.toFixed(1)+'" height="'+(on?h-12:h-22)+'" fill="'+fill+'"/>';
+      out+='<text x="'+(x+cw/2).toFixed(1)+'" y="'+h+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" letter-spacing=".6" fill="'+(on?'#efeae0':'rgba(239,234,224,.28)')+'">'+LADDER[i]+'</text>';
+    }
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="IUCN status '+st+' on the ladder from Least Concern to Extinct">'+out+'</svg>';
+  }
+  function sparkSVG(series,dir,w,h){
+    w=w||150;h=h||44;
+    var ys=series.map(function(p){return p[1];}), xs=series.map(function(p){return p[0];});
+    var ymin=0, ymax=Math.max.apply(null,ys), xmin=Math.min.apply(null,xs), xmax=Math.max.apply(null,xs);
+    var px=function(x){return ((x-xmin)/(xmax-xmin))*(w-2)+1;},
+        py=function(y){return h-3-((y-ymin)/(ymax-ymin||1))*(h-8);};
+    var d=series.map(function(p,i){return (i?'L':'M')+px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1);}).join(' ');
+    var area=d+' L'+px(xmax).toFixed(1)+','+h+' L'+px(xmin).toFixed(1)+','+h+' Z';
+    var col= dir==='up'?'#4fd18b': dir==='dn'?'#ff4b1f':'rgba(239,234,224,.5)';
+    var dots=series.map(function(p){return '<circle cx="'+px(p[0]).toFixed(1)+'" cy="'+py(p[1]).toFixed(1)+'" r="1.6" fill="'+col+'"/>';}).join('');
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Population trend from '+xmin+' to '+xmax+'">'+
+      '<path d="'+area+'" fill="'+col+'" opacity=".13"/>'+
+      '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round"/>'+dots+
+      '<path d="M0,'+(h-2.5)+' H'+w+'" stroke="rgba(239,234,224,.14)" stroke-width="1"/></svg>';
+  }
+  function bigChart(series,dir){
+    var W=620,H=210,PL=52,PB=28,PT=14,PR=10;
+    var ys=series.map(function(p){return p[1];}), xs=series.map(function(p){return p[0];});
+    var ymax=Math.max.apply(null,ys), xmin=Math.min.apply(null,xs), xmax=Math.max.apply(null,xs);
+    var px=function(x){return PL+((x-xmin)/(xmax-xmin))*(W-PL-PR);},
+        py=function(y){return H-PB-(y/ymax)*(H-PB-PT);};
+    var col= dir==='up'?'#4fd18b': dir==='dn'?'#ff4b1f':'rgba(239,234,224,.6)';
+    var g='';
+    for(var i=0;i<=4;i++){
+      var v=ymax*i/4, y=py(v);
+      g+='<path d="M'+PL+','+y.toFixed(1)+' H'+(W-PR)+'" stroke="rgba(239,234,224,.10)" stroke-width="1"/>';
+      g+='<text x="'+(PL-8)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(239,234,224,.4)">'+Math.round(v).toLocaleString('en-GB')+'</text>';
+    }
+    var d=series.map(function(p,i){return (i?'L':'M')+px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1);}).join(' ');
+    var pts=series.map(function(p){
+      return '<circle cx="'+px(p[0]).toFixed(1)+'" cy="'+py(p[1]).toFixed(1)+'" r="3" fill="#0f1d16" stroke="'+col+'" stroke-width="1.8"/>'+
+        '<text x="'+px(p[0]).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(239,234,224,.4)">'+p[0]+'</text>';
+    }).join('');
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Population time series">'+g+
+      '<path d="'+d+' L'+px(xmax).toFixed(1)+','+(H-PB)+' L'+px(xmin).toFixed(1)+','+(H-PB)+' Z" fill="'+col+'" opacity=".12"/>'+
+      '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"/>'+pts+
+      '<path d="M'+PL+','+(H-PB)+' H'+(W-PR)+'" stroke="rgba(239,234,224,.3)" stroke-width="1"/></svg>';
+  }
+  function change(series){
+    var a=series[0][1], b=series[series.length-1][1];
+    var p=Math.round((b-a)/a*100);
+    return (p>0?'+':'')+p+'% since '+series[0][0];
+  }
+  function fmt(n){return n.toLocaleString('en-GB');}
+
+  /* ── render rows ───────────────────────────────── */
+  var rowsEl=document.getElementById('rows'), emptyEl=document.getElementById('empty');
+  function rowHTML(s,i){
+    var thr=s.thr.slice(0,3).map(function(t){
+      return '<div class="t"><span title="'+t[0]+'">'+t[0]+'</span><span class="b"><i data-w="'+t[1]+'"></i></span></div>';
+    }).join('');
+    return '<button class="reg-row" type="button" data-id="'+s.id+'" id="'+s.id+'" aria-label="Open dossier for '+s.n+'">'+
+      '<svg class="sil" viewBox="0 0 240 140" aria-hidden="true"><use href="#sil-'+s.id+'" fill="currentColor"/></svg>'+
+      '<div class="rw-id"><div class="idx">'+String(i+1).padStart(2,'0')+' / '+s.cls.toUpperCase()+' · '+s.ord.toUpperCase()+'</div>'+
+        '<div class="nm">'+s.n+'</div><div class="bn">'+s.bn+'</div>'+
+        '<div class="rg">'+s.rg+'</div>'+
+        '<div class="rw-loss"><div class="lbar"><i data-w="'+s.loss+'"></i></div><div class="lt">'+s.loss+'% of historic range lost</div></div></div>'+
+      '<div class="rw-count"><div class="n num'+(s.pop<=200?' crit':'')+'">'+fmt(s.pop)+'</div>'+
+        '<div class="u">'+(s.lo===s.hi?'census · exact':fmt(s.lo)+'–'+fmt(s.hi))+'</div>'+
+        '<div class="cg">CONF '+s.cg+'</div></div>'+
+      '<div class="rw-lad">'+ladderSVG(s.st)+'</div>'+
+      '<div class="rw-trend">'+sparkSVG(s.series,s.dir)+'<div class="pct '+s.dir+'">'+
+        (s.dir==='un'?'no confirmed detection':change(s.series))+'</div></div>'+
+      '<div class="rw-thr">'+thr+'</div></button>';
+  }
+
+  var state={cls:'All',st:'All',tr:'All',sort:'pop-asc'};
+  function passes(s){
+    if(state.cls!=='All'&&s.cls!==state.cls) return false;
+    if(state.st!=='All'&&s.st!==state.st) return false;
+    if(state.tr!=='All'&&s.dir!==state.tr) return false;
+    return true;
+  }
+  function sortList(a){
+    var o=a.slice();
+    if(state.sort==='pop-asc') o.sort(function(x,y){return x.pop-y.pop;});
+    else if(state.sort==='pop-desc') o.sort(function(x,y){return y.pop-x.pop;});
+    else if(state.sort==='loss-desc') o.sort(function(x,y){return y.loss-x.loss;});
+    else if(state.sort==='name') o.sort(function(x,y){return x.n.localeCompare(y.n);});
+    else o.sort(function(x,y){return LADDER.indexOf(y.st)-LADDER.indexOf(x.st)||x.pop-y.pop;});
+    return o;
+  }
+  function render(){
+    var list=sortList(S.filter(passes));
+    document.getElementById('cShow').textContent=list.length;
+    rowsEl.innerHTML=list.map(rowHTML).join('');
+    emptyEl.hidden=list.length>0;
+    requestAnimationFrame(function(){
+      [].forEach.call(rowsEl.querySelectorAll('i[data-w]'),function(el,k){
+        setTimeout(function(){el.style.width=el.dataset.w+'%';}, reduce?0:k*14);
+      });
+    });
+  }
+
+  /* ── filter controls ───────────────────────────── */
+  function buildChips(host,vals,key,cls){
+    host.innerHTML=vals.map(function(v){
+      return '<button class="chip'+(cls?' '+cls:'')+'" type="button" data-v="'+v[0]+'" aria-pressed="'+(v[0]==='All')+'">'+v[1]+'</button>';
+    }).join('');
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('.chip'); if(!b) return;
+      state[key]=b.dataset.v;
+      [].forEach.call(host.querySelectorAll('.chip'),function(c){c.setAttribute('aria-pressed',c===b);});
+      render();
+    });
+  }
+  buildChips(document.getElementById('fClass'),
+    [['All','All 14'],['Mammal','Mammal'],['Bird','Bird'],['Reptile','Reptile'],['Amphibian','Amphibian']],'cls');
+  buildChips(document.getElementById('fStatus'),
+    [['All','Any'],['CR','CR'],['EW','EW']],'st','a');
+  buildChips(document.getElementById('fTrend'),
+    [['All','Any'],['dn','Declining'],['up','Increasing'],['fl','Stable'],['un','Unknown']],'tr','g');
+  document.getElementById('fSort').addEventListener('change',function(e){state.sort=e.target.value;render();});
+  document.getElementById('fReset').addEventListener('click',function(){
+    state={cls:'All',st:'All',tr:'All',sort:'pop-asc'};
+    document.getElementById('fSort').value='pop-asc';
+    ['fClass','fStatus','fTrend'].forEach(function(id){
+      [].forEach.call(document.getElementById(id).querySelectorAll('.chip'),function(c){
+        c.setAttribute('aria-pressed',c.dataset.v==='All');});
+    });
+    render();
+  });
+
+  /* ── dossier ───────────────────────────────────── */
+  var scrim=document.getElementById('scrim'), ds=document.getElementById('dossier'),
+      dsBody=document.getElementById('dsBody'), dsIdx=document.getElementById('dsIdx'),
+      dsClose=document.getElementById('dsClose'), lastFocus=null;
+
+  function openDossier(id){
+    var s=null,idx=0;
+    S.forEach(function(x,i){if(x.id===id){s=x;idx=i;}});
+    if(!s) return;
+    dsIdx.textContent='Dossier '+String(idx+1).padStart(3,'0')+' · '+s.cls;
+    dsBody.innerHTML=
+      '<div class="ds-hero">'+
+        '<div><div class="n num'+(s.pop<=200?' crit':'')+'">'+fmt(s.pop)+'</div>'+
+          '<h2 id="dsName">'+s.n+'</h2><div class="bn">'+s.bn+'</div>'+
+          '<div class="tagline"><span class="tag '+s.st.toLowerCase()+'">IUCN '+s.st+'</span>'+
+          '<span class="tag" style="color:rgba(239,234,224,.55)">CONFIDENCE '+s.cg+'</span>'+
+          '<span class="tag" style="color:'+(s.dir==='up'?'#4fd18b':s.dir==='dn'?'#ff4b1f':'rgba(239,234,224,.55)')+'">'+
+            (s.dir==='up'?'INCREASING':s.dir==='dn'?'DECLINING':s.dir==='fl'?'STABLE':'UNKNOWN')+'</span></div></div>'+
+        '<svg class="sil" viewBox="0 0 240 140" aria-hidden="true"><use href="#sil-'+s.id+'" fill="currentColor"/></svg>'+
+      '</div>'+
+      '<div class="dgrid">'+
+        '<div><div class="v">'+(s.lo===s.hi?'exact':fmt(s.lo)+'–'+fmt(s.hi))+'</div><div class="k">Uncertainty range</div></div>'+
+        '<div><div class="v" style="color:#ff4b1f">'+s.loss+'%</div><div class="k">Historic range lost</div></div>'+
+        '<div><div class="v">'+s.ord+'</div><div class="k">Order</div></div>'+
+        '<div><div class="v">'+(s.dir==='un'?'—':change(s.series))+'</div><div class="k">Change on record</div></div>'+
+      '</div>'+
+      '<div class="ds-sec"><h3>Range</h3><p>'+s.rg+'</p><p style="color:rgba(239,234,224,.45);font-family:IBM Plex Mono,monospace;font-size:12px;margin-top:10px">'+s.pa+'</p></div>'+
+      '<div class="ds-sec"><h3>Population, '+s.series[0][0]+'–'+s.series[s.series.length-1][0]+'</h3>'+bigChart(s.series,s.dir)+'</div>'+
+      '<div class="ds-sec"><h3>Threats, ranked by assessed pressure</h3><div class="rw-thr" id="dsThr">'+
+        s.thr.map(function(t){return '<div class="t" style="grid-template-columns:1fr 46px;margin-bottom:9px"><span style="font-size:11px">'+t[0]+'</span><span class="b" style="height:9px"><i data-w="'+t[1]+'"></i></span></div>';}).join('')+
+        '</div><p style="font-family:IBM Plex Mono,monospace;font-size:11px;color:rgba(239,234,224,.45);margin-top:12px">Scored 0–100 against LT-TC3 classification. Scores are not additive.</p></div>'+
+      '<div class="ds-sec"><h3>Assessment</h3>'+s.txt.map(function(p){return '<p>'+p+'</p>';}).join('')+'</div>'+
+      '<div class="ds-sec"><h3>Cited outputs</h3><div class="reflist">'+
+        s.refs.map(function(r){return '<div><b>'+r[0]+'</b> · '+r[1]+' · '+r[2]+'</div>';}).join('')+
+        '</div><p style="margin-top:16px"><a href="./reports.html" style="font-family:IBM Plex Mono,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ff4b1f">All publications →</a></p></div>';
+    lastFocus=document.activeElement;
+    scrim.classList.add('on'); ds.classList.add('on');
+    document.body.style.overflow='hidden';
+    dsClose.focus();
+    requestAnimationFrame(function(){
+      [].forEach.call(dsBody.querySelectorAll('i[data-w]'),function(el,k){
+        setTimeout(function(){el.style.width=el.dataset.w+'%';}, reduce?0:60+k*70);
+      });
+    });
+  }
+  function closeDossier(){
+    scrim.classList.remove('on'); ds.classList.remove('on');
+    document.body.style.overflow='';
+    if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+  rowsEl.addEventListener('click',function(e){
+    var r=e.target.closest('.reg-row'); if(r) openDossier(r.dataset.id);
+  });
+  scrim.addEventListener('click',closeDossier);
+  dsClose.addEventListener('click',closeDossier);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&ds.classList.contains('on')) closeDossier();
+    if(e.key==='Tab'&&ds.classList.contains('on')){
+      var f=ds.querySelectorAll('button,a[href]');
+      if(!f.length) return;
+      var first=f[0], last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
+
+  render();
+  if(location.hash){
+    var want=location.hash.slice(1);
+    if(S.some(function(x){return x.id===want;})) setTimeout(function(){openDossier(want);},260);
+  }
+})();
+</script>
+</body>
+</html>

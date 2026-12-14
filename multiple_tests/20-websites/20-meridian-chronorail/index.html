@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Chronorail — The Grand Concourse</title>
+<meta name="description" content="Meridian Chronorail: scheduled luxury passenger services along the timeline. Board at Present Terminus; alight in 1889 Paris, 1927 Shanghai, or 2340 Ceres.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Josefin+Sans:wght@200;300;400;500;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   MERIDIAN CHRONORAIL — shared identity (all five pages)
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --mid:#0d2b33; --mid-d:#061418; --mid-2:#123a45; --mid-3:#1a5866;
+  --brass:#c08a3e; --brass-lt:#f0d9a0; --brass-dk:#7d5520; --brass-mid:#d9ab63;
+  --ox:#5c2027; --ox-lt:#8e3540;
+  --cream:#f4ead6; --cream-2:#d9cbaa; --cream-3:#a89a7e;
+  --dim:#8fa8ad; --dim-2:#63838a;
+  --cy:#5fe3d6; --cy-d:#1f8a80;
+  --disp:'Poiret One','Josefin Sans',ui-sans-serif,system-ui,sans-serif;
+  --deco:'Cinzel Decorative',Georgia,'Times New Roman',serif;
+  --sans:'Josefin Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --nav-h:62px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--mid-d); color:var(--cream);
+  font-family:var(--sans); font-size:16.5px; line-height:1.62; font-weight:300;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  font-variant-numeric:tabular-nums;
+}
+::selection{background:var(--brass);color:#08191d}
+:focus-visible{outline:2px solid var(--cy); outline-offset:3px; border-radius:2px}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:400;line-height:1.06}
+p{margin:0}
+svg{display:block}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#08191d}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--brass-mid),var(--brass-dk));border:3px solid #08191d;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--brass-lt)}
+.skip{position:absolute;left:-999px;top:0;z-index:999;background:var(--brass);color:#08191d;padding:10px 16px;font-family:var(--mono);font-size:12px}
+.skip:focus{left:8px;top:8px}
+
+/* ── NAV ─────────────────────────────────────────────── */
+.nav{
+  position:fixed;inset:0 0 auto 0;height:var(--nav-h);z-index:400;
+  display:flex;align-items:center;gap:20px;padding:0 clamp(12px,2.6vw,34px);
+  background:linear-gradient(180deg,rgba(6,20,24,.96),rgba(6,20,24,.86));
+  backdrop-filter:blur(12px) saturate(1.3);
+  border-bottom:1px solid rgba(192,138,62,.34);
+  box-shadow:0 1px 0 rgba(240,217,160,.07),0 10px 30px -18px #000;
+}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto}
+.brand .mark{width:32px;height:32px;flex:0 0 auto}
+.bt b{display:block;font-family:var(--deco);font-weight:700;font-size:13.5px;letter-spacing:.18em;color:var(--brass-lt);line-height:1}
+.bt i{display:block;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.38em;color:var(--dim-2);margin-top:3px}
+.links{display:flex;gap:1px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{
+  position:relative;text-decoration:none;color:var(--dim);white-space:nowrap;
+  font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:400;
+  padding:9px 13px 8px;transition:color .25s;
+}
+.links a::after{
+  content:"";position:absolute;left:13px;right:13px;bottom:3px;height:1px;
+  background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.links a:hover{color:var(--cream)}
+.links a:hover::after{transform:scaleX(1)}
+.links a.on{color:var(--brass-lt)}
+.links a.on::after{transform:scaleX(1);background:linear-gradient(90deg,var(--brass-dk),var(--brass-lt),var(--brass-dk))}
+.links a.on::before{content:"◆";position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-size:6px;color:var(--brass)}
+.navclock{flex:0 0 auto;text-align:right;display:none}
+.navclock span{display:block;font-family:var(--mono);font-size:13px;color:var(--cy);letter-spacing:.06em;text-shadow:0 0 12px rgba(95,227,214,.5)}
+.navclock em{display:block;font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.24em;color:var(--dim-2)}
+@media(min-width:1080px){.navclock{display:block}}
+
+/* ── shared bits ────────────────────────────────────── */
+.wrap{width:min(1280px,92vw);margin-inline:auto}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.36em;text-transform:uppercase;color:var(--brass);display:flex;align-items:center;gap:11px}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(192,138,62,.5),transparent);margin:0}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ── FOOTER ─────────────────────────────────────────── */
+.foot{margin-top:96px;border-top:1px solid rgba(192,138,62,.28);background:linear-gradient(180deg,#08191d,#040e11);padding:0 0 46px}
+.footband{height:26px;background:
+  repeating-linear-gradient(90deg,rgba(192,138,62,.34) 0 1px,transparent 1px 9px),
+  linear-gradient(180deg,rgba(192,138,62,.12),transparent);
+  border-bottom:1px solid rgba(192,138,62,.2)}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:34px;padding:44px 0 34px}
+.fcols h4{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:14px}
+.fcols a,.fcols li{display:block;font-size:14px;color:var(--dim);text-decoration:none;padding:3px 0;transition:color .2s}
+.fcols a:hover{color:var(--brass-lt)}
+.fcols ul{list-style:none;margin:0;padding:0}
+.fine{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;padding-top:24px;border-top:1px solid rgba(192,138,62,.16);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim-2);text-transform:uppercase}
+.diamondrule{display:flex;align-items:center;gap:12px;color:var(--brass);margin:0 0 4px}
+.diamondrule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(192,138,62,.55),transparent)}
+
+/* ══════════════════════════════════════════════════════
+   PAGE — CONCOURSE
+   ══════════════════════════════════════════════════════ */
+.hero{position:relative;padding-top:var(--nav-h);overflow:hidden;
+  background:
+    radial-gradient(120% 76% at 50% 0%,#154350 0%,#0d2b33 44%,#061418 100%);
+}
+.hero .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 0);background-size:3px 3px}
+.facade{width:100%;height:auto;display:block}
+.herotext{position:relative;text-align:center;padding:0 4vw 8px;margin-top:-2vw}
+.herotext h1{
+  font-family:var(--disp);font-size:clamp(44px,10.4vw,168px);line-height:.86;
+  letter-spacing:.02em;color:var(--cream);
+  text-shadow:0 0 60px rgba(95,227,214,.14);
+}
+.herotext h1 em{font-style:normal;display:block;font-family:var(--deco);font-weight:400;
+  font-size:clamp(13px,2.5vw,30px);letter-spacing:.42em;color:var(--brass);margin-bottom:clamp(10px,1.6vw,20px)}
+.tagline{max-width:640px;margin:22px auto 0;color:#b9cbcd;font-size:clamp(15px,1.5vw,19px);font-weight:200}
+.herometa{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:30px auto 0;width:min(880px,94vw);
+  border-top:1px solid rgba(192,138,62,.3);border-bottom:1px solid rgba(192,138,62,.3)}
+.herometa div{flex:1 1 150px;padding:14px 10px;text-align:center;border-left:1px solid rgba(192,138,62,.18)}
+.herometa div:first-child{border-left:0}
+.herometa b{display:block;font-family:var(--mono);font-size:19px;color:var(--cy);letter-spacing:.02em;font-weight:500}
+.herometa span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:var(--dim-2);text-transform:uppercase;margin-top:5px}
+
+/* ── SPLIT-FLAP BOARD ───────────────────────────────── */
+.boardsec{padding:clamp(48px,7vw,96px) 0 0}
+.boardhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.boardhead h2{font-family:var(--deco);font-size:clamp(22px,3vw,38px);letter-spacing:.08em;color:var(--brass-lt)}
+.boardhead p{font-size:14px;color:var(--dim);max-width:38ch}
+.board{
+  position:relative;min-width:0;border-radius:4px;padding:clamp(12px,1.6vw,22px);
+  background:linear-gradient(180deg,#0b2229,#071a1f 60%,#05161a);
+  border:1px solid rgba(192,138,62,.42);
+  box-shadow:0 0 0 6px rgba(192,138,62,.07),0 30px 70px -40px #000, inset 0 1px 0 rgba(240,217,160,.16);
+}
+.board::before,.board::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,var(--brass-lt),var(--brass-dk) 70%);box-shadow:0 1px 2px #000}
+.board::before{left:7px;top:7px}
+.board::after{right:7px;top:7px}
+.boardscroll{min-width:0;overflow-x:auto;padding-bottom:6px}
+.boardgrid{min-width:930px}
+.brow{display:grid;grid-template-columns:auto auto 1fr auto auto auto;gap:clamp(8px,1.1vw,18px);align-items:center;padding:5px 4px}
+.brow.hdr{padding-bottom:9px;margin-bottom:6px;border-bottom:1px solid rgba(192,138,62,.3)}
+.brow.hdr span{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);white-space:nowrap}
+.brow+.brow{border-top:1px solid rgba(192,138,62,.09)}
+.grp{display:flex;gap:2px}
+.grp.dest{justify-content:flex-start}
+/* single flap cell */
+.fc{
+  --fh:34px; --fw:23px; --fs:20px; --d:34ms;
+  position:relative;display:block;width:var(--fw);height:var(--fh);
+  border-radius:2px;overflow:hidden;perspective:130px;
+  background:#0a1a1e;
+  box-shadow:inset 0 0 0 1px rgba(240,217,160,.13), 0 1px 2px rgba(0,0,0,.6);
+  font-family:var(--mono);font-weight:500;font-size:var(--fs);
+  color:var(--cream);text-align:center;
+}
+.fc .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}
+.fc .h i{position:absolute;left:0;right:0;height:var(--fh);line-height:var(--fh);font-style:normal;display:block}
+.fc .t{top:0;background:linear-gradient(180deg,#163035,#0d2126);border-radius:2px 2px 0 0}
+.fc .t i{top:0}
+.fc .b{bottom:0;background:linear-gradient(180deg,#0b1c21,#132a2f);border-radius:0 0 2px 2px}
+.fc .b i{top:0;transform:translateY(-50%)}
+.fc .lt,.fc .lb{z-index:3}
+.fc .lt{transform-origin:50% 100%;transform:rotateX(0)}
+.fc .lb{transform-origin:50% 0%;transform:rotateX(90deg)}
+.fc .seam{position:absolute;left:0;right:0;top:50%;height:1px;z-index:5;background:rgba(0,0,0,.72);
+  box-shadow:0 1px 0 rgba(240,217,160,.09)}
+.fc.go .lt{animation:flipT var(--d) cubic-bezier(.5,0,1,.6) forwards}
+.fc.go .lb{animation:flipB var(--d) cubic-bezier(0,.4,.5,1) var(--d) forwards}
+@keyframes flipT{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes flipB{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+.fc.cy{color:var(--cy);text-shadow:0 0 9px rgba(95,227,214,.45)}
+.fc.br{color:var(--brass-lt)}
+.fc.blank{box-shadow:inset 0 0 0 1px rgba(240,217,160,.05)}
+.boardfoot{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;
+  margin-top:16px;padding-top:12px;border-top:1px solid rgba(192,138,62,.2);
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim-2)}
+.blip{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);margin-right:8px;
+  box-shadow:0 0 10px var(--cy);vertical-align:middle;animation:blip 2.4s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(192,138,62,.22),rgba(192,138,62,.06));
+  border:1px solid rgba(192,138,62,.55);color:var(--brass-lt);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;
+  padding:10px 18px;border-radius:2px;text-decoration:none;transition:background .3s,color .3s,box-shadow .3s;
+}
+.btn:hover{background:linear-gradient(180deg,rgba(240,217,160,.34),rgba(192,138,62,.16));color:#fff8e6;box-shadow:0 0 22px -6px rgba(240,217,160,.5)}
+
+/* ── SERVICE CLASSES ────────────────────────────────── */
+.classes{padding:clamp(56px,8vw,110px) 0 0}
+.classhead{text-align:center;max-width:660px;margin:0 auto clamp(30px,4vw,52px)}
+.classhead h2{font-family:var(--disp);font-size:clamp(34px,5.6vw,72px);color:var(--cream);letter-spacing:.01em;margin:14px 0 12px}
+.classhead p{color:var(--dim);font-size:15.5px}
+.classhead .eyebrow{justify-content:center}
+.classhead .eyebrow::after{content:"";width:26px;height:1px;background:linear-gradient(270deg,transparent,var(--brass))}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(16px,2vw,26px)}
+.cclass{
+  position:relative;padding:30px 26px 26px;border-radius:3px;
+  background:linear-gradient(165deg,rgba(18,58,69,.85),rgba(6,20,24,.9));
+  border:1px solid rgba(192,138,62,.3);
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .5s;
+  overflow:hidden;
+}
+.cclass::after{content:"";position:absolute;inset:6px;border:1px solid rgba(192,138,62,.16);pointer-events:none;border-radius:2px}
+.cclass:hover{transform:translateY(-7px);border-color:rgba(240,217,160,.62);box-shadow:0 26px 50px -32px #000,0 0 0 1px rgba(240,217,160,.14)}
+.cclass .cico{width:66px;height:66px;margin-bottom:18px}
+.cclass h3{font-family:var(--deco);font-size:20px;letter-spacing:.06em;color:var(--brass-lt);margin-bottom:5px}
+.cclass .price{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--cy);margin-bottom:14px}
+.cclass p{font-size:14.6px;color:#b6c8cb;margin-bottom:16px}
+.cclass ul{list-style:none;margin:0;padding:0;border-top:1px solid rgba(192,138,62,.2)}
+.cclass li{display:flex;gap:9px;padding:7px 0;font-size:13.4px;color:var(--dim);border-bottom:1px solid rgba(192,138,62,.09)}
+.cclass li::before{content:"◆";color:var(--brass);font-size:7px;line-height:1.9;flex:0 0 auto}
+.cclass .tag{position:absolute;top:0;right:0;font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;
+  background:var(--ox);color:var(--cream);padding:5px 12px;border-bottom-left-radius:3px}
+
+/* ── STANDARDS STRIP ────────────────────────────────── */
+.standards{padding:clamp(56px,8vw,110px) 0 0}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:rgba(192,138,62,.22);border:1px solid rgba(192,138,62,.22)}
+.st{background:linear-gradient(180deg,#0a2029,#061418);padding:28px 24px 26px}
+.st .n{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--brass-dk)}
+.st h3{font-family:var(--deco);font-size:16.5px;color:var(--brass-lt);margin:12px 0 9px;letter-spacing:.04em}
+.st p{font-size:14px;color:var(--dim)}
+.st svg{margin-top:16px}
+
+/* ── QUOTE ──────────────────────────────────────────── */
+.quote{padding:clamp(60px,9vw,120px) 0 0;text-align:center}
+.quote blockquote{margin:0;max-width:900px;margin-inline:auto;font-family:var(--disp);
+  font-size:clamp(21px,3.4vw,44px);line-height:1.28;color:var(--cream)}
+.quote blockquote span{color:var(--cy)}
+.quote cite{display:block;margin-top:22px;font-style:normal;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
+
+@media (max-width:640px){
+  .fc{--fh:27px;--fw:18px;--fs:15px}
+  .herometa div{flex-basis:50%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Meridian Chronorail — home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f0d9a0"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#7d5520"/>
+        </linearGradient>
+      </defs>
+      <path d="M20 1.6 36.4 11v18L20 38.4 3.6 29V11z" fill="none" stroke="url(#bg1)" stroke-width="1.5"/>
+      <g stroke="url(#bg1)" stroke-width=".8" opacity=".65">
+        <path d="M20 5v30M7.5 12.5 32.5 27.5M32.5 12.5 7.5 27.5"/>
+      </g>
+      <path d="M12.5 26V14l7.5 8 7.5-8v12" fill="none" stroke="#f0d9a0" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="1.6" fill="#5fe3d6"/>
+    </svg>
+    <span class="bt"><b>MERIDIAN</b><i>CHRONORAIL</i></span>
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="./index.html" class="on" aria-current="page">Concourse</a>
+    <a href="./routes.html">Network</a>
+    <a href="./timetable.html">Timetable</a>
+    <a href="./carriages.html">Rolling Stock</a>
+    <a href="./regulations.html">Regulations</a>
+  </nav>
+  <div class="navclock"><span id="navClock">00:00:00</span><em>Meridian Standard</em></div>
+</header>
+
+<main id="main">
+
+<!-- ══════════ HERO / FACADE ══════════ -->
+<section class="hero">
+  <div class="grain" aria-hidden="true"></div>
+  <svg class="facade" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Art Deco elevation of Present Terminus station, with a stepped facade, fluted pilasters and a central sunburst chronometer.">
+    <defs>
+      <linearGradient id="brassG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f0d9a0"/><stop offset=".45" stop-color="#c08a3e"/><stop offset="1" stop-color="#6d4a1c"/>
+      </linearGradient>
+      <linearGradient id="brassH" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7d5520"/><stop offset=".5" stop-color="#f0d9a0"/><stop offset="1" stop-color="#7d5520"/>
+      </linearGradient>
+      <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#16414c"/><stop offset="1" stop-color="#0a2129"/>
+      </linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#5fe3d6" stop-opacity=".5"/><stop offset="1" stop-color="#5fe3d6" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="flute" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="url(#stone)"/>
+        <path d="M2 0v10M6 0v10" stroke="#0a2129" stroke-width="1.6" opacity=".8"/>
+        <path d="M3.4 0v10M7.4 0v10" stroke="#1e5766" stroke-width=".7" opacity=".7"/>
+      </pattern>
+      <pattern id="rivets" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="9" cy="9" r="1.5" fill="#c08a3e" opacity=".55"/>
+      </pattern>
+    </defs>
+
+    <!-- sky glow behind -->
+    <ellipse cx="600" cy="250" rx="420" ry="200" fill="url(#glow)" opacity=".55"/>
+
+    <!-- speed lines -->
+    <g stroke="url(#brassH)" stroke-width="1" opacity=".26">
+      <path d="M0 62h300M900 62h300M0 82h240M960 82h240M0 102h180M1020 102h180"/>
+    </g>
+
+    <!-- stepped ziggurat massing -->
+    <g>
+      <rect x="80" y="215" width="1040" height="245" fill="url(#stone)"/>
+      <rect x="150" y="165" width="900" height="60" fill="url(#stone)"/>
+      <rect x="255" y="122" width="690" height="52" fill="url(#stone)"/>
+      <rect x="380" y="86" width="440" height="42" fill="url(#stone)"/>
+      <rect x="470" y="58" width="260" height="32" fill="url(#stone)"/>
+      <rect x="545" y="30" width="110" height="30" fill="url(#stone)"/>
+      <!-- spire -->
+      <path d="M600 0 613 32h-26z" fill="url(#brassG)"/>
+      <g stroke="url(#brassH)" stroke-width="1.4" fill="none">
+        <path d="M80 215h1040M150 165h900M255 122h690M380 86h440M470 58h260M545 30h110"/>
+      </g>
+    </g>
+
+    <!-- chevron frieze -->
+    <g stroke="url(#brassH)" stroke-width="1.5" fill="none" opacity=".8">
+      <g id="chev">
+        <path d="M92 202l11-11 11 11"/>
+      </g>
+      <use href="#chev" x="0"/><use href="#chev" x="30"/><use href="#chev" x="60"/><use href="#chev" x="90"/>
+      <use href="#chev" x="120"/><use href="#chev" x="150"/><use href="#chev" x="180"/><use href="#chev" x="810"/>
+      <use href="#chev" x="840"/><use href="#chev" x="870"/><use href="#chev" x="900"/><use href="#chev" x="930"/>
+      <use href="#chev" x="960"/><use href="#chev" x="990"/>
+    </g>
+
+    <!-- fluted pilasters -->
+    <g>
+      <rect x="110" y="230" width="46" height="200" fill="url(#flute)"/>
+      <rect x="196" y="230" width="46" height="200" fill="url(#flute)"/>
+      <rect x="958" y="230" width="46" height="200" fill="url(#flute)"/>
+      <rect x="1044" y="230" width="46" height="200" fill="url(#flute)"/>
+      <g stroke="url(#brassH)" stroke-width="1.2" fill="none">
+        <path d="M104 230h58M190 230h58M952 230h58M1038 230h58M104 430h58M190 430h58M952 430h58M1038 430h58"/>
+      </g>
+      <!-- capitals: fan motif -->
+      <g fill="none" stroke="url(#brassG)" stroke-width="1">
+        <g id="fan"><path d="M118 226a15 15 0 0 1 30 0"/><path d="M124 226a9 9 0 0 1 18 0"/><path d="M133 226v-16"/></g>
+        <use href="#fan" x="86"/><use href="#fan" x="848"/><use href="#fan" x="934"/>
+      </g>
+    </g>
+
+    <!-- side windows: stepped -->
+    <g opacity=".9">
+      <g id="win">
+        <path d="M262 430V300h20v-22h20v-18h30v18h20v22h20v130z" fill="#071c22" stroke="url(#brassH)" stroke-width="1"/>
+        <path d="M282 430V300h96v130M262 340h130M332 278v152" stroke="#1e5766" stroke-width=".9" fill="none"/>
+        <path d="M300 430v-90h64v90z" fill="#0b3038" opacity=".8"/>
+      </g>
+      <use href="#win" x="0"/><use href="#win" x="160"/><use href="#win" x="380"/><use href="#win" x="540"/>
+    </g>
+
+    <!-- central arch with clock -->
+    <g>
+      <path d="M520 430V250a80 80 0 0 1 160 0v180z" fill="#05161a" stroke="url(#brassH)" stroke-width="1.6"/>
+      <path d="M534 430V252a66 66 0 0 1 132 0v178" fill="none" stroke="#1e5766" stroke-width=".9"/>
+      <!-- sunburst clock -->
+      <g id="clockGroup" transform="translate(600,236)">
+        <g stroke="url(#brassG)" stroke-width="1.1" opacity=".9">
+          <g id="ray"><path d="M0 -104V-72"/></g>
+          <use href="#ray" transform="rotate(15)"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(45)"/>
+          <use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(75)"/><use href="#ray" transform="rotate(90)"/>
+          <use href="#ray" transform="rotate(105)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(135)"/>
+          <use href="#ray" transform="rotate(150)"/><use href="#ray" transform="rotate(165)"/><use href="#ray" transform="rotate(180)"/>
+          <use href="#ray" transform="rotate(195)"/><use href="#ray" transform="rotate(210)"/><use href="#ray" transform="rotate(225)"/>
+          <use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(255)"/><use href="#ray" transform="rotate(270)"/>
+          <use href="#ray" transform="rotate(285)"/><use href="#ray" transform="rotate(300)"/><use href="#ray" transform="rotate(315)"/>
+          <use href="#ray" transform="rotate(330)"/><use href="#ray" transform="rotate(345)"/>
+        </g>
+        <circle r="70" fill="#08202a" stroke="url(#brassG)" stroke-width="2.4"/>
+        <circle r="62" fill="none" stroke="#1e5766" stroke-width=".8"/>
+        <circle r="52" fill="none" stroke="rgba(192,138,62,.4)" stroke-width=".7"/>
+        <!-- hour marks -->
+        <g stroke="url(#brassG)" stroke-width="2.4">
+          <g id="hm"><path d="M0 -62V-52"/></g>
+          <use href="#hm" transform="rotate(30)"/><use href="#hm" transform="rotate(60)"/><use href="#hm" transform="rotate(90)"/>
+          <use href="#hm" transform="rotate(120)"/><use href="#hm" transform="rotate(150)"/><use href="#hm" transform="rotate(180)"/>
+          <use href="#hm" transform="rotate(210)"/><use href="#hm" transform="rotate(240)"/><use href="#hm" transform="rotate(270)"/>
+          <use href="#hm" transform="rotate(300)"/><use href="#hm" transform="rotate(330)"/>
+        </g>
+        <text y="-34" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7" letter-spacing="2.6" fill="#c08a3e">MERIDIAN</text>
+        <text y="42" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="6" letter-spacing="2.2" fill="#4d7078">STANDARD TIME</text>
+        <g id="handH" stroke="#f0d9a0" stroke-width="4" stroke-linecap="round"><path d="M0 8V-34"/></g>
+        <g id="handM" stroke="#f0d9a0" stroke-width="2.6" stroke-linecap="round"><path d="M0 10V-52"/></g>
+        <g id="handS" stroke="#5fe3d6" stroke-width="1.2" stroke-linecap="round"><path d="M0 16V-56"/><circle cy="-44" r="2.6" fill="#5fe3d6" stroke="none"/></g>
+        <circle r="4.4" fill="url(#brassG)" stroke="#5c2027" stroke-width="1"/>
+      </g>
+    </g>
+
+    <!-- plinth with rivets -->
+    <rect x="80" y="430" width="1040" height="30" fill="#041216"/>
+    <rect x="80" y="430" width="1040" height="30" fill="url(#rivets)"/>
+    <path d="M80 430h1040" stroke="url(#brassH)" stroke-width="1.4"/>
+    <text x="600" y="450" text-anchor="middle" font-family="'Cinzel Decorative',serif" font-size="13" letter-spacing="9" fill="#c08a3e">PRESENT TERMINUS</text>
+  </svg>
+
+  <div class="herotext">
+    <h1><em>Est. Meridian Standard 1913</em>Ride the&nbsp;Century</h1>
+    <p class="tagline">Scheduled first-class passenger services along the timeline. Nine trains daily from Present Terminus, calling at every civilisation worth dressing for. Dinner is served at 20:00, whichever century you are in.</p>
+    <div class="herometa">
+      <div><b>21</b><span>Stations Served</span></div>
+      <div><b>5,298 yr</b><span>Network Span</span></div>
+      <div><b>99.4%</b><span>Causal Integrity</span></div>
+      <div><b>0</b><span>Paradoxes Recorded</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SPLIT-FLAP DEPARTURE BOARD ══════════ -->
+<section class="boardsec wrap" aria-labelledby="depH">
+  <div class="boardhead reveal">
+    <div>
+      <p class="eyebrow">Concourse Indicator — Board 1</p>
+      <h2 id="depH">Departures</h2>
+    </div>
+    <p>Displayed in Meridian Standard. Chronometric platforms are cleared ninety seconds before displacement; late boarding is not permitted under Clause 4.2.</p>
+  </div>
+
+  <div class="board reveal">
+    <div class="boardscroll">
+      <div class="boardgrid">
+        <div class="brow hdr" aria-hidden="true">
+          <span>Depart</span><span>Service</span><span>Destination</span><span>Target Year</span><span>Plat</span><span>Status</span>
+        </div>
+        <div id="flapRows"></div>
+      </div>
+    </div>
+    <div class="boardfoot">
+      <span><i class="blip" aria-hidden="true"></i>Board live — next reshuffle in <span id="nextShuffle" style="color:var(--cy)">9</span>s</span>
+      <span>Indicator 1 of 4 · Concourse North</span>
+      <a class="btn" href="./timetable.html">Full timetable &amp; reservations</a>
+    </div>
+  </div>
+  <p aria-live="polite" class="sr" id="boardLive" style="position:absolute;left:-9999px"></p>
+</section>
+
+<!-- ══════════ SERVICE CLASSES ══════════ -->
+<section class="classes wrap" aria-labelledby="clsH">
+  <div class="classhead reveal">
+    <p class="eyebrow">Accommodation</p>
+    <h2 id="clsH">Three Ways to Travel</h2>
+    <p>Every ticket includes period-appropriate wardrobe, a certified currency pouch, and the services of a Causality Steward for the duration of the displacement.</p>
+  </div>
+  <div class="cgrid">
+
+    <article class="cclass reveal">
+      <span class="tag">Flagship</span>
+      <svg class="cico" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="i1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset="1" stop-color="#8a5f26"/></linearGradient></defs>
+        <path d="M32 4l24 14v28L32 60 8 46V18z" fill="none" stroke="url(#i1)" stroke-width="1.4"/>
+        <path d="M32 12l16 9v18l-16 9-16-9V21z" fill="none" stroke="url(#i1)" stroke-width="1"/>
+        <path d="M20 42V30l12-9 12 9v12" fill="none" stroke="#5fe3d6" stroke-width="1.6"/>
+        <path d="M26 42v-9h12v9" fill="none" stroke="url(#i1)" stroke-width="1.2"/>
+        <circle cx="32" cy="32" r="2" fill="#5fe3d6"/>
+      </svg>
+      <h3>Meridian Salon</h3>
+      <p class="price">from 2,400 ⧗ · per displacement</p>
+      <p>The observation deck, the private promenade, and a berth in the forward Salon where the timeline unspools through six metres of curved brass-framed glass.</p>
+      <ul>
+        <li>Private compartment with valet call</li>
+        <li>Unlimited access to the Observation Salon</li>
+        <li>Dining at the Captain's table, L'Éphémère</li>
+        <li>Wardrobe fitting, two eras included</li>
+        <li>Causality insurance to 40,000 ⧗</li>
+      </ul>
+    </article>
+
+    <article class="cclass reveal">
+      <svg class="cico" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="i2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset="1" stop-color="#8a5f26"/></linearGradient></defs>
+        <path d="M8 50V24l24-14 24 14v26z" fill="none" stroke="url(#i2)" stroke-width="1.4"/>
+        <path d="M16 50V30h32v20" fill="none" stroke="url(#i2)" stroke-width="1"/>
+        <path d="M22 50V38h20v12" fill="none" stroke="#5fe3d6" stroke-width="1.4"/>
+        <path d="M8 54h48" stroke="url(#i2)" stroke-width="1.6"/>
+        <path d="M32 10v14M24 24h16" stroke="url(#i2)" stroke-width=".9"/>
+      </svg>
+      <h3>Chronometric First</h3>
+      <p class="price">from 1,150 ⧗ · per displacement</p>
+      <p>A sleeper berth with a stabilised bunk, personal chronometer, and the reassuring hum of the displacement coil three carriages forward.</p>
+      <ul>
+        <li>Single or twin stabilised berth</li>
+        <li>Dining car seating, second sitting</li>
+        <li>Wardrobe fitting, one era included</li>
+        <li>Steward call and morning chronogram</li>
+        <li>Causality insurance to 12,000 ⧗</li>
+      </ul>
+    </article>
+
+    <article class="cclass reveal">
+      <svg class="cico" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="i3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset="1" stop-color="#8a5f26"/></linearGradient></defs>
+        <rect x="10" y="18" width="44" height="32" fill="none" stroke="url(#i3)" stroke-width="1.4"/>
+        <path d="M10 30h44M22 18v32M42 18v32" stroke="url(#i3)" stroke-width=".9"/>
+        <path d="M26 34h12v12H26z" fill="none" stroke="#5fe3d6" stroke-width="1.3"/>
+        <path d="M16 14l16-8 16 8" fill="none" stroke="url(#i3)" stroke-width="1.2"/>
+        <path d="M10 54h44" stroke="url(#i3)" stroke-width="1.6"/>
+      </svg>
+      <h3>Steerage Passage</h3>
+      <p class="price">from 310 ⧗ · per displacement</p>
+      <p>Bench accommodation in the aft compartment. No frills, full causal protection, and the same arrival as everybody else — which is, after all, the point.</p>
+      <ul>
+        <li>Numbered bench seat, four abreast</li>
+        <li>Buffet counter access, 06:00–23:00</li>
+        <li>Wardrobe hire at supplement</li>
+        <li>Shared temporal locker, 12 kg</li>
+        <li>Causality insurance to 2,000 ⧗</li>
+      </ul>
+    </article>
+
+  </div>
+</section>
+
+<!-- ══════════ SERVICE STANDARDS ══════════ -->
+<section class="standards wrap" aria-labelledby="stdH">
+  <div class="classhead reveal">
+    <p class="eyebrow">Grand-Hotel Standards</p>
+    <h2 id="stdH">What We Guarantee</h2>
+  </div>
+  <div class="stgrid reveal">
+    <div class="st">
+      <p class="n">01</p><h3>Arrival to the Minute</h3>
+      <p>Displacement is timed against the Meridian Master Chronometer, drift-corrected hourly. Our worst recorded overshoot stands at eleven seconds.</p>
+      <svg viewBox="0 0 180 34" width="100%" height="34" aria-hidden="true">
+        <path d="M0 17h180" stroke="rgba(192,138,62,.3)" stroke-width="1"/>
+        <g stroke="#c08a3e" stroke-width="1"><path d="M10 11v12M40 13v8M70 11v12M100 13v8M130 11v12M160 13v8"/></g>
+        <path d="M96 6v22" stroke="#5fe3d6" stroke-width="1.6"/>
+      </svg>
+    </div>
+    <div class="st">
+      <p class="n">02</p><h3>Dressed for the Century</h3>
+      <p>Our wardrobe department maintains 14,000 garments across 39 eras. You will not be conspicuous. Conspicuousness is a Schedule II offence.</p>
+      <svg viewBox="0 0 180 34" width="100%" height="34" aria-hidden="true">
+        <path d="M20 30V14l14-6 14 6v16z" fill="none" stroke="#c08a3e"/>
+        <path d="M70 30V12l12-5 12 5v18z" fill="none" stroke="#c08a3e" opacity=".7"/>
+        <path d="M120 30V16l14-7 14 7v14z" fill="none" stroke="#5fe3d6" opacity=".9"/>
+      </svg>
+    </div>
+    <div class="st">
+      <p class="n">03</p><h3>Nothing Leaves the Train</h3>
+      <p>Every object carried aboard is weighed, indexed and matched on return. A single missing button triggers a Grade III causality audit.</p>
+      <svg viewBox="0 0 180 34" width="100%" height="34" aria-hidden="true">
+        <circle cx="30" cy="17" r="9" fill="none" stroke="#c08a3e"/><circle cx="30" cy="17" r="3" fill="#5fe3d6"/>
+        <path d="M46 17h110" stroke="rgba(192,138,62,.4)" stroke-dasharray="3 5"/>
+        <circle cx="160" cy="17" r="9" fill="none" stroke="#c08a3e"/><circle cx="160" cy="17" r="3" fill="#5fe3d6"/>
+      </svg>
+    </div>
+    <div class="st">
+      <p class="n">04</p><h3>A Steward Per Eight</h3>
+      <p>One Causality Steward for every eight passengers, trained in period etiquette, emergency retrieval and the polite dissuasion of ancestors.</p>
+      <svg viewBox="0 0 180 34" width="100%" height="34" aria-hidden="true">
+        <g fill="none" stroke="#c08a3e"><circle cx="18" cy="12" r="4"/><path d="M11 30c0-6 3-10 7-10s7 4 7 10"/></g>
+        <g fill="none" stroke="rgba(192,138,62,.45)">
+          <circle cx="58" cy="14" r="3"/><path d="M52 30c0-5 3-8 6-8s6 3 6 8"/>
+          <circle cx="88" cy="14" r="3"/><path d="M82 30c0-5 3-8 6-8s6 3 6 8"/>
+          <circle cx="118" cy="14" r="3"/><path d="M112 30c0-5 3-8 6-8s6 3 6 8"/>
+          <circle cx="148" cy="14" r="3"/><path d="M142 30c0-5 3-8 6-8s6 3 6 8"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ QUOTE ══════════ -->
+<section class="quote wrap">
+  <div class="reveal">
+    <blockquote>&ldquo;The Chronorail does not take you to the past. It takes you <span>alongside</span> it — close enough to smell the coal smoke, never close enough to change who lit the fire.&rdquo;</blockquote>
+    <cite>Adele Varnier-Osk · Chief Causality Officer · Meridian Board of Transit</cite>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="footband" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <div class="diamondrule" aria-hidden="true">◆<i></i></div>
+        <p style="font-family:var(--deco);font-size:15px;letter-spacing:.1em;color:var(--brass-lt);margin-bottom:10px">MERIDIAN CHRONORAIL</p>
+        <p style="font-size:13.5px;color:var(--dim-2);max-width:26ch">Present Terminus, Platform Vault 9. Chartered under the Temporal Transit Act, Meridian Standard 1913.</p>
+      </div>
+      <div>
+        <h4>Travel</h4>
+        <ul>
+          <li><a href="./timetable.html">Departures &amp; reservations</a></li>
+          <li><a href="./routes.html">Network map</a></li>
+          <li><a href="./carriages.html">Rolling stock</a></li>
+          <li><a href="./regulations.html">Causality calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Compliance</h4>
+        <ul>
+          <li><a href="./regulations.html">Temporal Transit Act</a></li>
+          <li><a href="./regulations.html">Prohibited items</a></li>
+          <li><a href="./regulations.html">Passenger conduct code</a></li>
+          <li><a href="./regulations.html">Paradox insurance</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Booking Office</h4>
+        <ul>
+          <li>Concourse North, Bay 4</li>
+          <li>Open 05:30 – 01:00 MST</li>
+          <li>Telegraphic: MERIDIAN·9</li>
+          <li>Chrono-line 4 (all eras)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fine">
+      <span>© Meridian Chronorail Company</span>
+      <span>Fares in Chronal Standard ⧗</span>
+      <span>Causal integrity audited quarterly</span>
+      <span>Do not step onto the timeline</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── scroll reveals ─────────────────────────────────── */
+var io = new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+},{threshold:.12, rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.reveal').forEach(function(el,i){ el.style.transitionDelay=(i%4*70)+'ms'; io.observe(el); });
+
+/* ── clock: nav readout + facade hands ──────────────── */
+var hH=document.getElementById('handH'),hM=document.getElementById('handM'),hS=document.getElementById('handS'),
+    nc=document.getElementById('navClock');
+function two(n){return n<10?'0'+n:''+n;}
+function tick(){
+  var d=new Date(), ms=RM?0:d.getMilliseconds();
+  var s=d.getSeconds()+ms/1000, m=d.getMinutes()+s/60, h=(d.getHours()%12)+m/60;
+  if(hS) hS.setAttribute('transform','rotate('+(s*6)+')');
+  if(hM) hM.setAttribute('transform','rotate('+(m*6)+')');
+  if(hH) hH.setAttribute('transform','rotate('+(h*30)+')');
+  if(nc) nc.textContent = two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());
+}
+tick();
+if(RM){ setInterval(tick,1000); } else { (function loop(){ tick(); requestAnimationFrame(loop); })(); }
+
+/* ══════════════════════════════════════════════════════
+   SPLIT-FLAP DEPARTURE BOARD
+   ══════════════════════════════════════════════════════ */
+var CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,-:’/&';
+var IDX = {}; for(var i=0;i<CHARS.length;i++) IDX[CHARS[i]]=i;
+
+function makeCell(cls){
+  var el=document.createElement('span');
+  el.className='fc'+(cls?' '+cls:'');
+  el.setAttribute('aria-hidden','true');
+  el.innerHTML =
+    '<span class="h t base"><i> </i></span>'+
+    '<span class="h b base"><i> </i></span>'+
+    '<span class="h t lt"><i> </i></span>'+
+    '<span class="h b lb"><i> </i></span>'+
+    '<span class="seam"></span>';
+  el._bt = el.children[0].firstChild;   // base top   (shows NEXT top)
+  el._bb = el.children[1].firstChild;   // base bottom(shows CURRENT bottom)
+  el._lt = el.children[2].firstChild;   // leaf top   (CURRENT top, falls)
+  el._lb = el.children[3].firstChild;   // leaf bottom(NEXT bottom, rises)
+  el._cur = ' ';
+  el._timer = null;
+  return el;
+}
+function setStatic(cell, ch){
+  cell._cur=ch; cell._bt.textContent=ch; cell._bb.textContent=ch;
+  cell._lt.textContent=ch; cell._lb.textContent=ch;
+}
+var STEP = 34; // ms per half-flip (matches --d)
+function flipTo(cell, target, delay){
+  if(cell._timer){ clearTimeout(cell._timer); cell._timer=null; }
+  if(!(target in IDX)) target=' ';
+  if(cell._cur===target) return;
+  if(RM){ cell._timer=setTimeout(function(){ setStatic(cell,target); }, delay||0); return; }
+  var run=function(){
+    var ci=IDX[cell._cur], ti=IDX[target];
+    if(ci===ti){ cell.classList.remove('go'); return; }
+    var nxt=CHARS[(ci+1)%CHARS.length];
+    cell._bt.textContent=nxt;      // revealed top of the new char
+    cell._lt.textContent=cell._cur;// falling top of the old char
+    cell._lb.textContent=nxt;      // rising bottom of the new char
+    cell.classList.remove('go');
+    void cell.offsetWidth;         // restart animation
+    cell.classList.add('go');
+    cell._timer=setTimeout(function(){
+      cell.classList.remove('go');
+      cell._cur=nxt; cell._bb.textContent=nxt; cell._lt.textContent=nxt;
+      run();
+    }, STEP*2);
+  };
+  cell._timer=setTimeout(run, delay||0);
+}
+
+/* board schema: groups of cells per row */
+var COLS = [
+  {key:'time', len:5,  cls:'br'},
+  {key:'svc',  len:5,  cls:''},
+  {key:'dest', len:17, cls:''},
+  {key:'year', len:6,  cls:'cy'},
+  {key:'plat', len:2,  cls:'br'},
+  {key:'stat', len:9,  cls:''}
+];
+
+var DEPARTURES = [
+  {time:'06:12', svc:'MC101', dest:'ALEXANDRIA',      year:'-48',   plat:'3',  stat:'BOARDING'},
+  {time:'07:40', svc:'MC118', dest:'PARIS EXPOSITION',year:'1889',  plat:'1',  stat:'ON TIME'},
+  {time:'08:05', svc:'MC204', dest:'SHANGHAI BUND',   year:'1927',  plat:'7',  stat:'ON TIME'},
+  {time:'09:22', svc:'MC311', dest:'CERES GRAND CTL', year:'2340',  plat:'11', stat:'DELAYED'},
+  {time:'10:00', svc:'MC009', dest:'URUK JUNCTION',   year:'-2870', plat:'2',  stat:'ON TIME'},
+  {time:'11:15', svc:'MC142', dest:'VIENNA RING',     year:'1873',  plat:'4',  stat:'BOARDING'},
+  {time:'12:48', svc:'MC276', dest:'MANHATTAN VERT.', year:'1931',  plat:'6',  stat:'ON TIME'},
+  {time:'13:30', svc:'MC055', dest:'FLORENCE PONTE',  year:'1489',  plat:'5',  stat:'ON TIME'},
+  {time:'14:04', svc:'MC402', dest:'OORT TERMINUS',   year:'2398',  plat:'12', stat:'CANCELLED'},
+  {time:'15:19', svc:'MC163', dest:'EDO SUMIDA',      year:'1615',  plat:'8',  stat:'ON TIME'},
+  {time:'16:41', svc:'MC330', dest:'LAGRANGE HALT',   year:'2145',  plat:'9',  stat:'DELAYED'},
+  {time:'17:55', svc:'MC088', dest:'SAMARKAND WAY',   year:'1004',  plat:'3',  stat:'ON TIME'},
+  {time:'19:10', svc:'MC021', dest:'THEBES NECROPOLIS',year:'-1290',plat:'2',  stat:'ON TIME'},
+  {time:'20:33', svc:'MC298', dest:'REYKJAVIK THERMAL',year:'2088', plat:'10', stat:'BOARDING'}
+];
+
+var ROWS = 6, rowCells=[], host=document.getElementById('flapRows');
+for(var r=0;r<ROWS;r++){
+  var row=document.createElement('div'); row.className='brow';
+  var cellsForRow={};
+  COLS.forEach(function(c){
+    var g=document.createElement('span'); g.className='grp '+c.key;
+    var arr=[];
+    for(var k=0;k<c.len;k++){ var cell=makeCell(c.cls); setStatic(cell,' '); g.appendChild(cell); arr.push(cell); }
+    cellsForRow[c.key]=arr; row.appendChild(g);
+  });
+  host.appendChild(row); rowCells.push(cellsForRow);
+}
+
+function pad(s,n){ s=(s||'').toUpperCase(); if(s.length>n) s=s.slice(0,n); while(s.length<n) s+=' '; return s; }
+function statusClass(cell, stat){
+  cell.classList.remove('cy','br');
+  if(stat.indexOf('CANCEL')===0) cell.style.color='#e08a86';
+  else if(stat.indexOf('DELAY')===0) cell.style.color='#e8b567';
+  else if(stat.indexOf('BOARD')===0){ cell.style.color=''; cell.classList.add('cy'); }
+  else cell.style.color='#bfe3d0';
+}
+
+var offset=0;
+function paint(){
+  var names=[];
+  for(var r=0;r<ROWS;r++){
+    var d=DEPARTURES[(offset+r)%DEPARTURES.length];
+    names.push(d.dest+' '+d.year);
+    var colOffset=0;
+    COLS.forEach(function(c){
+      var txt=pad(d[c.key], c.len);
+      /* right-align numeric-ish columns */
+      if(c.key==='year'||c.key==='plat'){ txt=pad(new Array(c.len-String(d[c.key]).length+1).join(' ')+d[c.key], c.len); }
+      var arr=rowCells[r][c.key];
+      for(var k=0;k<arr.length;k++){
+        if(c.key==='stat') statusClass(arr[k], (d.stat||'').toUpperCase());
+        flipTo(arr[k], txt[k], (colOffset+k)*26 + r*95);
+      }
+      colOffset+=c.len;
+    });
+  }
+  var live=document.getElementById('boardLive');
+  if(live) live.textContent='Departure board updated. Next services: '+names.join('; ')+'.';
+}
+paint();
+
+var countdown=9, cdEl=document.getElementById('nextShuffle');
+setInterval(function(){
+  countdown--;
+  if(countdown<=0){ offset=(offset+3)%DEPARTURES.length; paint(); countdown=9; }
+  if(cdEl) cdEl.textContent=countdown;
+},1000);
+
+/* status drift — a service occasionally changes its mind */
+setInterval(function(){
+  var pool=['ON TIME','ON TIME','BOARDING','DELAYED'];
+  var d=DEPARTURES[Math.floor(Math.random()*DEPARTURES.length)];
+  if(d.stat==='CANCELLED') return;
+  d.stat=pool[Math.floor(Math.random()*pool.length)];
+}, 7000);
+
+})();
+</script>
+</body>
+</html>

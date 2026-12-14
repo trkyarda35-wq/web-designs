@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Studio — Voltaik Type Foundry, 2014–2026</title>
+<meta name="description" content="Twelve years of Voltaik: the timeline, the two people who draw everything, and a look at how a letterform is actually built — outlines, control points and metrics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a0a;--paper:#f2f0eb;--red:#ff2d00;
+  --line:rgba(10,10,10,.14);--line-2:rgba(10,10,10,.30);
+  --ink-60:rgba(10,10,10,.60);--ink-40:rgba(10,10,10,.40);
+  --pad:clamp(14px,2.6vw,40px);--rail:clamp(28px,3.4vw,46px);--gut:clamp(10px,1.4vw,24px);--nav:52px;
+  --sans:'Archivo','Helvetica Neue',Helvetica,Arial,'Liberation Sans',sans-serif;
+  --mono:'Space Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;border-radius:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.36;
+  font-synthesis:none;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+button,input,select{font:inherit;color:inherit;background:none;border:0}
+::selection{background:var(--red);color:var(--paper)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--paper);border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:var(--ink)}
+::-webkit-scrollbar-thumb:hover{background:var(--red)}
+.mono{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
+.num{font-variant-numeric:tabular-nums lining-nums}
+
+.gridlines{position:fixed;inset:0;z-index:2;pointer-events:none;
+  padding-left:calc(var(--rail) + var(--pad));padding-right:var(--pad);
+  display:grid;grid-template-columns:repeat(12,1fr);transition:opacity .35s}
+.gridlines i{border-left:1px solid var(--line)}
+.gridlines i:last-child{border-right:1px solid var(--line)}
+body.baseline .gridlines::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 24px)}
+body.nogrid .gridlines{opacity:0}
+
+.rail{position:fixed;top:0;left:0;bottom:0;width:var(--rail);z-index:6;border-right:1px solid var(--line-2);
+  background:var(--paper);display:flex;align-items:center;justify-content:center}
+.rail span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-size:9px;
+  letter-spacing:.42em;text-transform:uppercase;color:var(--ink-60);white-space:nowrap}
+.rail span b{color:var(--red);font-weight:400}
+.rail::before,.rail::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:7px;height:7px;background:var(--ink)}
+.rail::before{top:calc(var(--nav) + 14px)}
+.rail::after{bottom:14px;background:var(--red)}
+
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:8;background:var(--paper);
+  border-bottom:1px solid var(--ink);display:flex;align-items:stretch;padding-left:var(--rail)}
+.brand{display:flex;align-items:center;gap:9px;padding:0 clamp(10px,1.6vw,20px);border-right:1px solid var(--line-2);flex:0 0 auto}
+.brand .bmark{width:15px;height:15px;flex:0 0 auto}
+.brand b{font-weight:800;font-size:15px;letter-spacing:-.03em;font-stretch:118%;text-transform:uppercase}
+.brand i{font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--ink-40);text-transform:uppercase}
+.navlinks{display:flex;align-items:stretch;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{display:flex;align-items:center;gap:6px;padding:0 clamp(9px,1.3vw,18px);font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;border-right:1px solid var(--line);white-space:nowrap;transition:background .16s,color .16s}
+.navlinks a em{font-style:normal;color:var(--ink-40);font-size:8px}
+.navlinks a:hover{background:var(--ink);color:var(--paper)}
+.navlinks a:hover em{color:var(--red)}
+.navlinks a[aria-current="page"]{background:var(--red);color:var(--paper)}
+.navlinks a[aria-current="page"] em{color:rgba(242,240,235,.65)}
+.navtools{display:flex;align-items:stretch;border-left:1px solid var(--line-2);flex:0 0 auto}
+.navtools button{padding:0 clamp(8px,1.2vw,14px);font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;cursor:pointer;border-left:1px solid var(--line);transition:background .16s,color .16s}
+.navtools button:first-child{border-left:0}
+.navtools button:hover{background:var(--ink);color:var(--paper)}
+.navtools button[aria-pressed="true"]{background:var(--red);color:var(--paper)}
+@media(max-width:760px){.navtools button.opt{display:none}}
+
+main{padding-left:calc(var(--rail) + var(--pad));padding-right:var(--pad);position:relative;z-index:3;padding-top:var(--nav)}
+.reg{width:20px;height:20px}
+.reg circle,.reg line{stroke:var(--ink);stroke-width:1;fill:none}
+.slug{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.slug .sq{width:8px;height:8px;background:var(--red);flex:0 0 auto;align-self:center}
+.slug h2{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.slug p{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40);margin-left:auto}
+
+/* ══════════ HEAD — offset editorial opener ══════════ */
+.opener{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);
+  border-bottom:1px solid var(--ink);padding:clamp(18px,4vw,52px) 0 clamp(18px,3vw,34px);align-items:end}
+.opener .k{grid-column:1/3;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-40)}
+.opener .h{grid-column:3/11}
+.opener h1{font-size:clamp(40px,8.6vw,124px);line-height:.82;font-weight:900;letter-spacing:-.056em;font-stretch:125%;text-transform:uppercase}
+.opener h1 em{font-style:italic;font-weight:300;font-stretch:78%;color:var(--red)}
+.opener .h p{margin-top:18px;font-size:clamp(14px,1.6vw,20px);line-height:1.45;max-width:52ch;color:var(--ink-60)}
+.opener .m{grid-column:11/13;text-align:right;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-40);line-height:1.9}
+@media(max-width:860px){.opener .k,.opener .m{display:none}.opener .h{grid-column:1/13}}
+
+/* ══════════ TIMELINE — vertical spine, alternating ══════════ */
+.timeline{position:relative;border-bottom:1px solid var(--ink);padding:0 0 30px}
+.spine{position:relative}
+.spine::before{content:"";position:absolute;left:calc(25% - .5px);top:0;bottom:0;width:1px;background:var(--ink)}
+@media(max-width:820px){.spine::before{left:9px}}
+.ev{position:relative;display:grid;grid-template-columns:25% 1fr;gap:0;padding:18px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .yr{padding-right:22px;text-align:right;position:relative}
+.ev .yr b{font-size:clamp(24px,3.4vw,46px);line-height:.9;font-weight:900;letter-spacing:-.045em;font-stretch:120%;display:block}
+.ev .yr span{display:block;margin-top:5px;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-40)}
+.ev .yr::after{content:"";position:absolute;right:-5.5px;top:11px;width:11px;height:11px;background:var(--paper);
+  border:1px solid var(--ink);transition:background .25s,transform .25s}
+.ev:hover .yr::after{background:var(--red);transform:rotate(45deg) scale(1.15)}
+.ev .body{padding-left:24px}
+.ev h3{font-size:clamp(17px,2.1vw,27px);line-height:1.08;font-weight:800;letter-spacing:-.028em;font-stretch:110%}
+.ev p{margin-top:8px;font-size:13px;line-height:1.58;color:var(--ink-60);max-width:58ch}
+.ev .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ev .tags span{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--line-2);padding:2px 6px;color:var(--ink-40)}
+.ev.major .body{border-left:2px solid var(--red);margin-left:-24px;padding-left:24px}
+.ev.major h3{color:var(--red)}
+@media(max-width:820px){
+  .ev{grid-template-columns:1fr;padding-left:32px}
+  .ev .yr{text-align:left;padding-right:0;display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+  .ev .yr::after{right:auto;left:-28px;top:6px}
+  .ev .body{padding-left:0}
+  .ev.major .body{margin-left:0;padding-left:14px}
+}
+
+/* ══════════ FOUNDERS — GRID BREAK 04: initials break the left margin ══════════ */
+.founders{border-bottom:1px solid var(--ink)}
+.person{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);
+  padding:clamp(22px,4vw,50px) 0;border-bottom:1px solid var(--line);position:relative}
+.person:last-child{border-bottom:0}
+.initial{grid-column:1/4;position:relative}
+.initial b{
+  display:block;font-size:clamp(120px,20vw,300px);line-height:.72;font-weight:900;letter-spacing:-.07em;
+  font-stretch:125%;margin-left:calc(-1 * clamp(14px,3.4vw,64px));
+  transition:font-variation-settings .8s cubic-bezier(.2,.7,.2,1),color .4s;
+}
+.person:hover .initial b{color:var(--red)}
+.initial .cap{position:absolute;bottom:6px;left:0;font-family:var(--mono);font-size:8px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-40)}
+.pbody{grid-column:5/11}
+.pbody h3{font-size:clamp(22px,3vw,40px);line-height:.98;font-weight:800;letter-spacing:-.038em;font-stretch:114%;text-transform:uppercase}
+.pbody .role{margin-top:7px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.pbody p{margin-top:14px;font-size:13.5px;line-height:1.62;color:rgba(10,10,10,.78);max-width:56ch}
+.pmeta{grid-column:11/13;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-40);line-height:2;border-left:1px solid var(--line);padding-left:12px}
+.pmeta b{color:var(--ink);font-weight:400}
+@media(max-width:900px){.initial{grid-column:1/5}.pbody{grid-column:5/13}.pmeta{grid-column:1/13;border-left:0;
+  border-top:1px solid var(--line);padding-left:0;margin-top:18px;display:flex;gap:18px;flex-wrap:wrap;padding-top:10px}}
+@media(max-width:600px){.initial{grid-column:1/13;margin-bottom:6px}.pbody{grid-column:1/13}}
+
+/* ══════════ HOW WE DRAW — SVG letterform lab ══════════ */
+.lab{border-bottom:1px solid var(--ink)}
+.labtools{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.labtools button{padding:9px 12px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  cursor:pointer;border-right:1px solid var(--line);transition:background .15s,color .15s}
+.labtools button:hover{background:rgba(255,45,0,.1)}
+.labtools button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.labtools .read{margin-left:auto;padding:0 12px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-40)}
+.labtools .read b{color:var(--red);font-weight:400}
+.labgrid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut)}
+.labart{grid-column:1/8;border-right:1px solid var(--line);padding:18px 12px 24px 0}
+.labtxt{grid-column:8/13;padding:18px 0 24px 0}
+.labtxt h4{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin:16px 0 8px}
+.labtxt h4:first-child{margin-top:0}
+.labtxt p{font-size:12.5px;line-height:1.62;color:var(--ink-60)}
+.labtxt dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:12px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.labtxt dt{color:var(--ink-40)}
+.labtxt dd{text-align:right}
+@media(max-width:860px){.labart{grid-column:1/13;border-right:0;padding-right:0;border-bottom:1px solid var(--line)}.labtxt{grid-column:1/13}}
+
+#letter{width:100%;height:auto}
+.gl-fill{fill:var(--ink);transition:fill .3s,opacity .3s}
+body.outline .gl-fill{fill:none;stroke:var(--ink);stroke-width:3}
+.gl-guides line{stroke:var(--red);stroke-width:1;stroke-dasharray:5 4}
+.gl-guides text{font-family:var(--mono);font-size:15px;letter-spacing:.12em;fill:var(--red);text-transform:uppercase}
+.gl-hidden{opacity:0;pointer-events:none;transition:opacity .3s}
+.gl-shown{opacity:1;transition:opacity .3s}
+.handle{stroke:var(--red);stroke-width:1.4;stroke-dasharray:4 3}
+.on-pt{fill:var(--paper);stroke:var(--ink);stroke-width:2.6;cursor:pointer}
+.off-pt{fill:var(--red);stroke:var(--paper);stroke-width:1.6;cursor:pointer}
+.pt-hit{fill:transparent;cursor:pointer}
+.pt-hit:hover + .on-pt,.pt-hit:hover + .off-pt{stroke:var(--red)}
+
+/* ══════════ COMMISSION BAND ══════════ */
+.band{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding:clamp(24px,4vw,46px) 0}
+.band h3{grid-column:1/8;font-size:clamp(26px,5vw,66px);line-height:.88;font-weight:900;letter-spacing:-.052em;font-stretch:122%;text-transform:uppercase}
+.band .r{grid-column:9/13}
+.band .r p{font-size:13px;line-height:1.6;color:var(--ink-60);margin-bottom:14px}
+.band a.cta{display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--paper);padding:11px 16px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;transition:background .16s,transform .16s}
+.band a.cta:hover{background:var(--red);transform:translate(2px,-2px)}
+@media(max-width:800px){.band h3{grid-column:1/13;margin-bottom:18px}.band .r{grid-column:1/13}}
+
+footer{background:var(--ink);color:var(--paper);padding:clamp(26px,4vw,54px) var(--pad) 0 calc(var(--rail) + var(--pad));position:relative;z-index:3}
+.fgrid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding-bottom:26px}
+.fgrid .fbig{grid-column:1/7}
+.fgrid .fbig h4{font-size:clamp(38px,7.6vw,104px);line-height:.82;font-weight:900;letter-spacing:-.055em;font-stretch:125%;text-transform:uppercase}
+.fgrid .fbig p{margin-top:14px;font-size:12.5px;line-height:1.55;color:rgba(242,240,235,.62);max-width:34ch}
+.fcol{grid-column:span 2}
+.fcol h5{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.fcol a,.fcol p{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(242,240,235,.72);padding:3px 0;transition:color .15s,padding-left .15s}
+.fcol a:hover{color:var(--paper);padding-left:5px}
+@media(max-width:860px){.fgrid .fbig{grid-column:1/13;margin-bottom:22px}.fcol{grid-column:span 6}}
+.fbar{border-top:1px solid rgba(242,240,235,.24);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
+  padding:11px 0;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,240,235,.5)}
+.fbar .reg circle,.fbar .reg line{stroke:rgba(242,240,235,.5)}
+.fbar b{color:var(--paper);font-weight:400}
+.crops{position:absolute;inset:8px;pointer-events:none}
+.crops i{position:absolute;width:13px;height:13px;border:1px solid rgba(242,240,235,.4)}
+.crops i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+.crops i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.crops i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+.crops i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.16,.8,.3,1),transform .7s cubic-bezier(.16,.8,.3,1)}
+.rv.in{opacity:1;transform:none}
+@media(max-width:760px){.gridlines{grid-template-columns:repeat(6,1fr)}.gridlines i:nth-child(n+7){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="rail" aria-hidden="true"><span>The Studio <b>◆</b> Two People <b>◆</b> Berlin / Lisbon <b>◆</b> 2014–2026</span></div>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Voltaik Type Foundry, home">
+    <svg class="bmark" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h20v20H0z" fill="#0a0a0a"/><path d="M4 4h5l1.6 7.4L12 4h4l-3.4 12H7.4z" fill="#f2f0eb"/><path d="M0 17h20v3H0z" fill="#ff2d00"/></svg>
+    <b>Voltaik</b><i>TF</i>
+  </a>
+  <nav class="navlinks" aria-label="Primary">
+    <a href="./index.html"><em>01</em> Foundry</a>
+    <a href="./typefaces.html"><em>02</em> Typefaces</a>
+    <a href="./specimen.html"><em>03</em> Specimen</a>
+    <a href="./foundry.html" aria-current="page"><em>04</em> Studio</a>
+    <a href="./licensing.html"><em>05</em> Licensing</a>
+  </nav>
+  <div class="navtools">
+    <button id="tGrid" class="opt" aria-pressed="false">Grid</button>
+    <button id="tBase" class="opt" aria-pressed="false">Baseline</button>
+    <button id="tCart">Cart <span class="num">0</span></button>
+  </div>
+</header>
+
+<main>
+
+  <section class="opener">
+    <div class="k">Studio<br>File 04</div>
+    <div class="h">
+      <h1>Two people,<br>two drawing<br><em>tables.</em></h1>
+      <p>Voltaik started in a shared studio in Berlin-Friedrichshain in 2014 with one unfinished grotesk and a plotter that jammed. Twelve years later it is still two people, and the grotesk is finally finished — twice.</p>
+    </div>
+    <div class="m">Founded 2014<br>Berlin · Lisbon<br>28 families<br>214 styles<br>0 investors</div>
+  </section>
+
+  <!-- ══ TIMELINE ══ -->
+  <section class="timeline" aria-labelledby="tl-h">
+    <div class="slug"><span class="sq"></span><h2 id="tl-h">01 — Timeline, 2014 → 2026</h2><p>Twelve entries</p></div>
+    <div class="spine">
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2014</b><span>Year one</span></div>
+        <div class="body">
+          <h3>Two desks in Friedrichshain</h3>
+          <p>Mira Halbach and Tomás Ferreira share a studio floor with a bookbinder and a woodshop. The first drawings for what will become Voltaik Grotesk are made on tracing paper over a photocopied 1962 sign panel from an Ostbahnhof platform.</p>
+          <div class="tags"><span>Founded</span><span>Berlin</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2016</b><span>First release</span></div>
+        <div class="body">
+          <h3>Bleiberg Antiqua, six styles</h3>
+          <p>Not the grotesk — a revival, drawn from a 1911 punch specimen found in a Leipzig flea market for four euros. Six styles, sold to eleven customers in the first month. It paid for a year of rent between two people, barely.</p>
+          <div class="tags"><span>TF-001</span><span>Serif</span><span>6 styles</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2018</b><span>Titling</span></div>
+        <div class="body">
+          <h3>Havel Titling and the first commission</h3>
+          <p>A caps-only inscriptional face drawn for the signage of a concert hall in Potsdam, released publicly six months later. The commission fee was less than the licence revenue it generated in the following two years — a lesson we have applied to every contract since.</p>
+          <div class="tags"><span>TF-0T2</span><span>Commission</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv major">
+        <div class="yr"><b class="num">2019</b><span>The wide one</span></div>
+        <div class="body">
+          <h3>Ostend Wide breaks the studio open</h3>
+          <p>Twenty-two styles, all of them wider than anyone advised. It gets picked up by a Danish broadcaster, then a football club, then a magazine that redesigns around it. Revenue triples. We stop taking freelance lettering work in November.</p>
+          <div class="tags"><span>TF-000</span><span>22 styles</span><span>Variable</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2020</b><span>Split</span></div>
+        <div class="body">
+          <h3>Lisbon</h3>
+          <p>Tomás moves to Lisbon in February. The foundry becomes two rooms 2,400 km apart, connected by a shared git repository of UFO files and a standing Thursday call that has been missed four times in six years.</p>
+          <div class="tags"><span>Lisbon</span><span>Remote</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2021</b><span>Text</span></div>
+        <div class="body">
+          <h3>Voltaik Text and Klinker Stencil</h3>
+          <p>Two releases in one year, which we do not recommend. Voltaik Text is the reading companion nobody asked for and everybody now licenses; Klinker Stencil is a single-axis experiment where the bridges open and close continuously.</p>
+          <div class="tags"><span>TF-002</span><span>TF-0S1</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2022</b><span>Terminal</span></div>
+        <div class="body">
+          <h3>Pica Terminal, and the code question</h3>
+          <p>Our first monospace, drawn at a strict 600 units after three abandoned attempts at 620. Shipped with a hinting pass done by hand for 13&nbsp;px, because that is where people actually read code.</p>
+          <div class="tags"><span>TF-004</span><span>Mono</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2023</b><span>Two axes</span></div>
+        <div class="body">
+          <h3>Tramline Sans &amp; Marbach Serif</h3>
+          <p>The first families drawn variable from the first sketch rather than interpolated after the fact. Tramline carries weight, width and slant; Marbach carries weight and optical size across a range from 8 to 72 point.</p>
+          <div class="tags"><span>TF-006</span><span>TF-005</span><span>Variable</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2024</b><span>Scripts</span></div>
+        <div class="body">
+          <h3>Greek and Cyrillic become standard</h3>
+          <p>Eleni Vasilaki joins as a consulting designer for Greek; Cyrillic is drawn in-house and reviewed by two native readers in Sofia and Belgrade. Every family from this point ships all three scripts or does not ship.</p>
+          <div class="tags"><span>Grek</span><span>Cyrl</span><span>1,041 glyphs</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2025</b><span>Optical</span></div>
+        <div class="body">
+          <h3>Ferrite Text and Kessler Mono</h3>
+          <p>Ferrite is drawn at four optical masters — 9, 14, 32 and 96 point — with an interpolation that is checked by printing every intermediate at actual size. Kessler Mono ships with six selectable code ligature sets, all of them switchable off.</p>
+          <div class="tags"><span>TF-010</span><span>TF-009</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv major">
+        <div class="yr"><b class="num">2026</b><span>Now</span></div>
+        <div class="body">
+          <h3>Voltaik Grotesk 2.0 — the one it started with</h3>
+          <p>Twelve years after the first tracing paper sketch, the family the foundry is named after ships in its second version: 18 styles, two axes, 41 glyphs redrawn from scratch. Every existing owner receives it at no cost, with a diff sheet.</p>
+          <div class="tags"><span>TF-011</span><span>18 styles</span><span>Free upgrade</span></div>
+        </div>
+      </article>
+
+      <article class="ev rv">
+        <div class="yr"><b class="num">2027</b><span>Next</span></div>
+        <div class="body">
+          <h3>Open for custom commissions, Q1</h3>
+          <p>Two slots per year, six months each, priced from €24,000. We take briefs that have a real reason to exist and turn down the ones that want a slightly different Helvetica. Write to us with the problem, not the reference board.</p>
+          <div class="tags"><span>Planned</span><span>2 slots</span></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ══ FOUNDERS ══ -->
+  <section class="founders" aria-labelledby="fo-h">
+    <div class="slug"><span class="sq"></span><h2 id="fo-h">02 — The Two of Us</h2><p>No employees, no interns, no whitelabels</p></div>
+
+    <article class="person">
+      <div class="initial"><b class="mut" data-w="900" data-s="125" aria-hidden="true">M</b><span class="cap">Initial · wght 900 · wdth 125</span></div>
+      <div class="pbody">
+        <h3>Mira Halbach</h3>
+        <p class="role">Co-founder · Drawing, spacing, Cyrillic</p>
+        <p>Trained as a stonemason's apprentice in Halle before studying type design in Den Haag, which explains why she still measures counters with dividers and why every Voltaik face has a slightly heavier top-left join than the software would give it.</p>
+        <p>She draws the uppercase, the figures and the whole Cyrillic. She is the reason the foundry ships oldstyle figures in every family and the reason it does not ship a light italic until the light upright has been set in a real book.</p>
+      </div>
+      <div class="pmeta">Based <b>Berlin</b><br>Since <b class="num">2014</b><br>Draws <b>UC · Figures · Cyrl</b><br>Tool <b>Glyphs 3 · Dividers</b><br>Coffee <b>Filter, black</b></div>
+    </article>
+
+    <article class="person">
+      <div class="initial"><b class="mut" data-w="200" data-s="62" aria-hidden="true">T</b><span class="cap">Initial · wght 200 · wdth 62</span></div>
+      <div class="pbody">
+        <h3>Tomás Ferreira</h3>
+        <p class="role">Co-founder · Engineering, variable masters, licensing</p>
+        <p>Came to type from typesetting Portuguese poetry badly on a borrowed Linotron, then spent four years writing production tooling for a larger foundry before deciding he would rather draw the thing than build the pipeline for someone else's version of it.</p>
+        <p>He builds every variable master, writes the feature code, runs the interpolation checks and answers the licensing mail. If you have ever received a reply from Voltaik at eleven at night in Lisbon time, that was him and he regrets it.</p>
+      </div>
+      <div class="pmeta">Based <b>Lisbon</b><br>Since <b class="num">2014</b><br>Draws <b>LC · Grek · Features</b><br>Tool <b>Glyphs 3 · Python</b><br>Coffee <b>Bica, two</b></div>
+    </article>
+  </section>
+
+  <!-- ══ HOW WE DRAW ══ -->
+  <section class="lab" aria-labelledby="hw-h">
+    <div class="slug"><span class="sq"></span><h2 id="hw-h">03 — How We Draw</h2><p>Voltaik Grotesk · Capital R · 1000 upm</p></div>
+
+    <div class="labtools" role="group" aria-label="Diagram controls">
+      <button id="bPts" aria-pressed="true">Control points</button>
+      <button id="bGuides" aria-pressed="true">Metrics</button>
+      <button id="bOutline" aria-pressed="false">Outline only</button>
+      <button id="bGridsq" aria-pressed="false">Unit grid</button>
+      <span class="read">Selected · <b id="ptRead">no node</b></span>
+    </div>
+
+    <div class="labgrid">
+      <div class="labart">
+        <svg id="letter" viewBox="0 0 620 780" role="img" aria-labelledby="svgT svgD">
+          <title id="svgT">Construction diagram of the capital R in Voltaik Grotesk</title>
+          <desc id="svgD">The letterform is shown as a filled outline with its on-curve and off-curve bezier control points, handle lines, and the cap height, x-height, baseline and overshoot metric lines.</desc>
+
+          <g id="unitgrid" class="gl-hidden" aria-hidden="true">
+            <g stroke="rgba(10,10,10,.14)" stroke-width="1">
+              <line x1="60" y1="60" x2="60" y2="720"/><line x1="130" y1="60" x2="130" y2="720"/>
+              <line x1="200" y1="60" x2="200" y2="720"/><line x1="270" y1="60" x2="270" y2="720"/>
+              <line x1="340" y1="60" x2="340" y2="720"/><line x1="410" y1="60" x2="410" y2="720"/>
+              <line x1="480" y1="60" x2="480" y2="720"/><line x1="550" y1="60" x2="550" y2="720"/>
+              <line x1="60" y1="120" x2="560" y2="120"/><line x1="60" y1="190" x2="560" y2="190"/>
+              <line x1="60" y1="260" x2="560" y2="260"/><line x1="60" y1="330" x2="560" y2="330"/>
+              <line x1="60" y1="400" x2="560" y2="400"/><line x1="60" y1="470" x2="560" y2="470"/>
+              <line x1="60" y1="540" x2="560" y2="540"/><line x1="60" y1="610" x2="560" y2="610"/>
+              <line x1="60" y1="680" x2="560" y2="680"/>
+            </g>
+          </g>
+
+          <g id="guides" class="gl-guides gl-shown" aria-hidden="true">
+            <line x1="20" y1="120" x2="600" y2="120"/><text x="20" y="112">Cap height 700</text>
+            <line x1="20" y1="380" x2="600" y2="380"/><text x="20" y="372">x-height 522</text>
+            <line x1="20" y1="620" x2="600" y2="620"/><text x="20" y="642">Baseline 0</text>
+            <line x1="20" y1="634" x2="600" y2="634" stroke-dasharray="2 5"/><text x="430" y="662">Overshoot −14</text>
+          </g>
+
+          <path id="glyphR" class="gl-fill" fill-rule="evenodd"
+            d="M120,120 H330 C424,120 478,178 478,258 C478,326 440,376 378,394 L494,620 H396 L296,414 H210 V620 H120 Z
+               M210,206 V328 H326 C366,328 392,301 392,267 C392,233 366,206 326,206 Z"/>
+
+          <g id="points" class="gl-shown">
+            <g class="handle" fill="none">
+              <line x1="330" y1="120" x2="424" y2="120"/>
+              <line x1="478" y1="178" x2="478" y2="258"/>
+              <line x1="478" y1="258" x2="478" y2="326"/>
+              <line x1="440" y1="376" x2="378" y2="394"/>
+              <line x1="326" y1="328" x2="366" y2="328"/>
+              <line x1="392" y1="301" x2="392" y2="267"/>
+            </g>
+            <g>
+              <circle class="pt-hit" cx="120" cy="120" r="18" data-l="Corner · 120,700 · start node"/><rect class="on-pt" x="112" y="112" width="16" height="16"/>
+              <circle class="pt-hit" cx="330" cy="120" r="18" data-l="On-curve · 330,700 · bowl entry"/><rect class="on-pt" x="322" y="112" width="16" height="16"/>
+              <circle class="pt-hit" cx="424" cy="120" r="16" data-l="Off-curve · 424,700 · horizontal handle"/><circle class="off-pt" cx="424" cy="120" r="8"/>
+              <circle class="pt-hit" cx="478" cy="178" r="16" data-l="Off-curve · 478,642 · vertical handle"/><circle class="off-pt" cx="478" cy="178" r="8"/>
+              <circle class="pt-hit" cx="478" cy="258" r="18" data-l="Extremum · 478,562 · right of bowl"/><rect class="on-pt" x="470" y="250" width="16" height="16"/>
+              <circle class="pt-hit" cx="478" cy="326" r="16" data-l="Off-curve · 478,494"/><circle class="off-pt" cx="478" cy="326" r="8"/>
+              <circle class="pt-hit" cx="440" cy="376" r="16" data-l="Off-curve · 440,444"/><circle class="off-pt" cx="440" cy="376" r="8"/>
+              <circle class="pt-hit" cx="378" cy="394" r="18" data-l="On-curve · 378,426 · bowl exit into leg"/><rect class="on-pt" x="370" y="386" width="16" height="16"/>
+              <circle class="pt-hit" cx="494" cy="620" r="18" data-l="Corner · 494,0 · leg foot, right"/><rect class="on-pt" x="486" y="612" width="16" height="16"/>
+              <circle class="pt-hit" cx="396" cy="620" r="18" data-l="Corner · 396,0 · leg foot, left"/><rect class="on-pt" x="388" y="612" width="16" height="16"/>
+              <circle class="pt-hit" cx="210" cy="414" r="18" data-l="Corner · 210,428 · stem join"/><rect class="on-pt" x="202" y="406" width="16" height="16"/>
+              <circle class="pt-hit" cx="120" cy="620" r="18" data-l="Corner · 120,0 · stem foot"/><rect class="on-pt" x="112" y="612" width="16" height="16"/>
+              <circle class="pt-hit" cx="326" cy="328" r="16" data-l="Counter · 326,442 · inner bowl"/><rect class="on-pt" x="318" y="320" width="16" height="16"/>
+              <circle class="pt-hit" cx="392" cy="267" r="16" data-l="Counter extremum · 392,503"/><rect class="on-pt" x="384" y="259" width="16" height="16"/>
+            </g>
+          </g>
+
+          <g class="gl-guides gl-shown" id="stemdim" aria-hidden="true">
+            <line x1="120" y1="694" x2="210" y2="694" stroke-dasharray="0"/>
+            <line x1="120" y1="686" x2="120" y2="702" stroke-dasharray="0"/>
+            <line x1="210" y1="686" x2="210" y2="702" stroke-dasharray="0"/>
+            <text x="120" y="722">Stem 90</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="labtxt">
+        <h4>Start with the stem</h4>
+        <p>Every family begins with three drawings: the lowercase <i>n</i>, the <i>o</i> and the capital <i>H</i>. Stem weight, counter shape and cap proportion are settled there, and nothing else is drawn until those three can sit next to each other without one of them looking borrowed.</p>
+
+        <h4>Extremum points only</h4>
+        <p>On-curve nodes sit at the extremes of the curve — top, bottom, left, right — and nowhere else. It is a rule that costs an afternoon per glyph and saves a month at interpolation time, because two masters with matching point structures interpolate cleanly and two that disagree do not interpolate at all.</p>
+
+        <h4>Handles at 90 degrees</h4>
+        <p>Off-curve handles leave every extremum horizontally or vertically. The red dashed lines here are those handles. Where a curve needs to be flatter we lengthen the handle rather than adding a node — more nodes is almost always the wrong answer.</p>
+
+        <h4>Then print it</h4>
+        <p>Every master is proofed on paper at 9, 11 and 14 point on uncoated stock before it is approved. Screens lie about weight and every foundry that has ever released a too-light Regular found out on paper.</p>
+
+        <dl>
+          <dt>Units per em</dt><dd class="num">1000</dd>
+          <dt>Cap height</dt><dd class="num">700</dd>
+          <dt>x-height</dt><dd class="num">522</dd>
+          <dt>Ascender</dt><dd class="num">740</dd>
+          <dt>Descender</dt><dd class="num">−212</dd>
+          <dt>Stem, Regular</dt><dd class="num">90</dd>
+          <dt>Overshoot</dt><dd class="num">14</dd>
+          <dt>Nodes, cap R</dt><dd class="num">14</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h3>Got a problem<br>a typeface fixes?</h3>
+    <div class="r">
+      <p>Two custom commission slots open each year, six months each, priced from €24,000 for a three-weight family with full Latin. Extension of an existing Voltaik family to a bespoke script starts at €9,000.</p>
+      <p>Tell us the constraint — the signage distance, the column measure, the minimum size on the device. Not the mood board.</p>
+      <a class="cta" href="./licensing.html">See licensing &amp; rates <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="crops" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="fgrid">
+    <div class="fbig">
+      <h4>Set it<br>properly.</h4>
+      <p>Voltaik Type Foundry · Prenzlauer Allee 44, 10405 Berlin · Rua da Boavista 112, 1200-069 Lisbon. Trials, licences and custom commissions answered within two working days by an actual human.</p>
+    </div>
+    <div class="fcol">
+      <h5>Catalogue</h5>
+      <a href="./typefaces.html">All typefaces</a>
+      <a href="./specimen.html">Voltaik Grotesk</a>
+      <a href="./typefaces.html">Variable families</a>
+      <a href="./index.html">Foundry front</a>
+    </div>
+    <div class="fcol">
+      <h5>Foundry</h5>
+      <a href="./foundry.html">About &amp; timeline</a>
+      <a href="./foundry.html">How we draw</a>
+      <a href="./foundry.html">Custom work</a>
+      <a href="./licensing.html">Licensing</a>
+    </div>
+    <div class="fcol">
+      <h5>Contact</h5>
+      <p>studio@voltaik.type</p>
+      <p>+49 30 5544 8120</p>
+      <p>Mon–Thu 10–18 CET</p>
+    </div>
+  </div>
+  <div class="fbar">
+    <svg class="reg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="10" y1="0" x2="10" y2="20"/><line x1="0" y1="10" x2="20" y2="10"/></svg>
+    <span>© 2014–2026 Voltaik Type Foundry GmbH</span>
+    <span>Studio file <b class="num">04</b></span>
+    <span>Two people since <b class="num">2014</b></span>
+    <span style="margin-left:auto">Page <b>04 / 05</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tG=document.getElementById('tGrid'),tB=document.getElementById('tBase');
+  tG.addEventListener('click',function(){var on=document.body.classList.toggle('nogrid');
+    tG.setAttribute('aria-pressed',on?'false':'true');tG.textContent=on?'Grid off':'Grid';});
+  tB.addEventListener('click',function(){tB.setAttribute('aria-pressed',String(document.body.classList.toggle('baseline')));});
+  document.getElementById('tCart').addEventListener('click',function(){window.location.href='./licensing.html';});
+
+  /* ══ letterform lab ══ */
+  var pts=document.getElementById('points'), guides=document.getElementById('guides'),
+      stemdim=document.getElementById('stemdim'), ug=document.getElementById('unitgrid'),
+      read=document.getElementById('ptRead');
+  function tog(btn,el,onCls){
+    btn.addEventListener('click',function(){
+      var on=btn.getAttribute('aria-pressed')!=='true';
+      btn.setAttribute('aria-pressed',String(on));
+      if(el){ el.setAttribute('class', on?'gl-shown'+(onCls||''):'gl-hidden'+(onCls||'')); }
+    });
+  }
+  tog(document.getElementById('bPts'),pts,'');
+  document.getElementById('bGuides').addEventListener('click',function(){
+    var b=this,on=b.getAttribute('aria-pressed')!=='true';
+    b.setAttribute('aria-pressed',String(on));
+    guides.setAttribute('class','gl-guides '+(on?'gl-shown':'gl-hidden'));
+    stemdim.setAttribute('class','gl-guides '+(on?'gl-shown':'gl-hidden'));
+  });
+  document.getElementById('bOutline').addEventListener('click',function(){
+    var on=document.body.classList.toggle('outline');
+    this.setAttribute('aria-pressed',String(on));
+  });
+  tog(document.getElementById('bGridsq'),ug,'');
+
+  [].slice.call(document.querySelectorAll('.pt-hit')).forEach(function(h){
+    var label=h.getAttribute('data-l');
+    function show(){ read.textContent=label; }
+    function hide(){ read.textContent='no node'; }
+    h.addEventListener('pointerenter',show);
+    h.addEventListener('pointerleave',hide);
+    h.setAttribute('tabindex','0');
+    h.setAttribute('role','img');
+    h.setAttribute('aria-label',label);
+    h.addEventListener('focus',show);
+    h.addEventListener('blur',hide);
+  });
+
+  /* ══ founder initials: run the axes on hover ══ */
+  [].slice.call(document.querySelectorAll('.mut')).forEach(function(b){
+    var w=b.getAttribute('data-w'), s=b.getAttribute('data-s');
+    b.style.fontVariationSettings='"wght" '+w+', "wdth" '+s;
+    var p=b.closest('.person');
+    p.addEventListener('pointerenter',function(){
+      b.style.fontVariationSettings='"wght" '+(1000-parseInt(w,10))+', "wdth" '+(187-parseInt(s,10));
+    });
+    p.addEventListener('pointerleave',function(){
+      b.style.fontVariationSettings='"wght" '+w+', "wdth" '+s;
+    });
+  });
+
+  /* ══ timeline reveals ══ */
+  if('IntersectionObserver' in window && !RM){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+    },{threshold:0.12,rootMargin:'0px 0px -6% 0px'});
+    document.querySelectorAll('.rv').forEach(function(el,i){
+      el.style.transitionDelay=((i%3)*70)+'ms'; io.observe(el);
+    });
+  } else {
+    document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>

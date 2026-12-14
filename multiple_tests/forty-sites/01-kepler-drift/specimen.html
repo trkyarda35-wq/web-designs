@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specimen KD-9c — Kepler Drift Survey</title>
+<meta name="description" content="Deep dossier on Kepler Drift 9c: atmospheric cross-section, sample logs, surface map and a live spectral analyzer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300;400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060a; --panel:#080b11; --ink:#cad4de; --ink2:#8b98a5; --dim:#54626f; --faint:#2c3540;
+  --cy:#63f2e0; --am:#ffb347; --red:#ff6b5f; --line:#141a22; --line2:#212a34;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --grot:"Space Grotesk", "JetBrains Mono", system-ui, sans-serif;
+  --rail:264px;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--mono); font-size:13px; font-weight:300; line-height:1.55; overflow-x:hidden}
+::selection{background:var(--cy); color:#04121a}
+h1,h2,h3,h4{margin:0; font-weight:400}
+p{margin:0}
+.vignette{position:fixed; inset:0; z-index:1; pointer-events:none;
+  background:radial-gradient(130% 100% at 50% 40%, rgba(0,0,0,0) 44%, rgba(0,0,0,.5) 82%, rgba(0,0,0,.9) 100%)}
+.scan{position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.3;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0 1px, transparent 1px 3px)}
+.rail{position:fixed; top:0; left:0; bottom:0; width:var(--rail); z-index:20; border-right:1px solid var(--line2);
+  background:linear-gradient(180deg,#070910,#05060a 60%); display:flex; flex-direction:column; padding:18px 0 0}
+.brand{padding:0 16px 14px; border-bottom:1px solid var(--line2)}
+.brand .t1{font-size:12px; letter-spacing:.3em; margin-top:9px}
+.brand .t2{font-size:9.5px; letter-spacing:.2em; color:var(--dim); margin-top:3px}
+.railmeta{padding:12px 16px; border-bottom:1px solid var(--line); font-size:10px; color:var(--dim)}
+.railmeta dl{margin:0; display:grid; grid-template-columns:1fr auto; gap:4px 8px}
+.railmeta dt{color:var(--faint); text-transform:uppercase; letter-spacing:.16em}
+.railmeta dd{margin:0; color:var(--ink2); text-align:right; font-variant-numeric:tabular-nums}
+nav.mainnav{padding:10px 0; border-bottom:1px solid var(--line)}
+nav.mainnav a{display:flex; gap:10px; padding:8px 16px; text-decoration:none; font-size:11px;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--ink2); border-left:2px solid transparent; transition:.15s}
+nav.mainnav a .idx{font-size:9px; color:var(--faint)}
+nav.mainnav a:hover{background:#0b1017; color:var(--cy)}
+nav.mainnav a.on{color:var(--cy); border-left-color:var(--cy); background:#080e14}
+.railscroll{overflow-y:auto; flex:1}
+.railfoot{border-top:1px solid var(--line2); padding:10px 16px; font-size:9.5px; letter-spacing:.14em; color:var(--faint)}
+.led{display:inline-block; width:6px; height:6px; background:var(--am); margin-right:6px; box-shadow:0 0 8px var(--am)}
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible, summary:focus-visible{outline:1px solid var(--cy); outline-offset:2px}
+.mobar{display:none; position:sticky; top:0; z-index:30; background:#05060ae6; border-bottom:1px solid var(--line2);
+  padding:9px 14px; align-items:center; justify-content:space-between}
+.mobar b{font-size:11px; letter-spacing:.26em; font-weight:400}
+.hamb{background:transparent; border:1px solid var(--line2); color:var(--cy); padding:6px 9px; cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.2em}
+
+main{position:relative; z-index:5; margin-left:var(--rail); padding-bottom:70px}
+.pad{padding:0 clamp(14px,2.6vw,38px)}
+.rule{height:1px; background:var(--line2)}
+
+/* dossier header */
+.dossier{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:clamp(18px,3vw,44px);
+  padding:clamp(22px,3.4vw,40px) clamp(14px,2.6vw,38px); border-bottom:1px solid var(--line2); align-items:center}
+.dossier .kicker{font-size:10px; letter-spacing:.32em; color:var(--am); text-transform:uppercase}
+.dossier h1{font-family:var(--grot); font-size:clamp(30px,5.2vw,66px); line-height:.95; letter-spacing:-.02em; font-weight:500; margin-top:12px}
+.dossier h1 small{display:block; font-size:.32em; letter-spacing:.22em; color:var(--dim); margin-top:14px; font-weight:400}
+.dossier .lede{margin-top:18px; color:var(--ink2); max-width:66ch; line-height:1.75; font-size:13px}
+.globe{justify-self:center}
+.specs{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); border-bottom:1px solid var(--line2)}
+.specs div{padding:14px clamp(14px,2vw,22px); border-right:1px solid var(--line)}
+.specs div:last-child{border-right:0}
+.specs .k{font-size:9px; letter-spacing:.2em; color:var(--faint); text-transform:uppercase}
+.specs .v{font-family:var(--grot); font-size:20px; margin-top:6px; font-variant-numeric:tabular-nums}
+.specs .v.c{color:var(--cy)}
+
+.sechead{display:flex; align-items:baseline; justify-content:space-between; gap:18px; flex-wrap:wrap;
+  padding:clamp(26px,4vw,52px) clamp(14px,2.6vw,38px) 12px}
+.sechead h2{font-family:var(--grot); font-size:clamp(18px,2.3vw,26px); font-weight:500; letter-spacing:-.005em}
+.sechead .n{font-size:9.5px; letter-spacing:.22em; color:var(--faint); text-transform:uppercase}
+
+/* ---------- SPECTRAL ANALYZER ---------- */
+.anal{border-top:1px solid var(--line2); border-bottom:1px solid var(--line2);
+  display:grid; grid-template-columns:minmax(0,1fr) 330px}
+.analmain{border-right:1px solid var(--line); padding:14px clamp(14px,2vw,20px) 18px}
+.speccanvas{position:relative; border:1px solid var(--line2); background:#060910; cursor:crosshair; touch-action:none}
+#spec{display:block; width:100%; height:330px}
+.hint{font-size:9.5px; letter-spacing:.16em; color:var(--faint); text-transform:uppercase; margin-top:9px;
+  display:flex; gap:16px; flex-wrap:wrap; justify-content:space-between}
+.presets{display:flex; gap:5px; flex-wrap:wrap; margin-top:12px}
+.pbtn{font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; padding:5px 9px;
+  border:1px solid var(--line2); background:transparent; color:var(--dim); cursor:pointer; transition:.14s}
+.pbtn:hover{color:var(--cy); border-color:#28414a}
+.pbtn.on{background:var(--cy); color:#04121a; border-color:var(--cy)}
+.bandstats{display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:1px; background:var(--line); margin-top:14px; border:1px solid var(--line)}
+.bandstats div{background:#070a10; padding:9px 10px}
+.bandstats .k{font-size:8.5px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase}
+.bandstats .v{font-size:14px; margin-top:4px; color:var(--ink); font-variant-numeric:tabular-nums}
+
+.analside{padding:14px clamp(14px,2vw,20px) 18px; display:flex; flex-direction:column; gap:14px}
+.hbox{border:1px solid var(--line2); background:#070a10; padding:14px}
+.hbox .t{font-size:9.5px; letter-spacing:.22em; color:var(--dim); text-transform:uppercase}
+.hgauge{display:flex; align-items:center; gap:14px; margin-top:10px}
+.hnum{font-family:var(--grot); font-size:46px; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.verdict{font-size:11px; letter-spacing:.22em; text-transform:uppercase; margin-top:10px; padding-top:9px; border-top:1px solid var(--line)}
+.hbar{height:4px; background:var(--line2); margin-top:12px; position:relative}
+.hbar i{position:absolute; left:0; top:0; bottom:0; width:0; background:var(--cy); transition:width .5s cubic-bezier(.16,1,.3,1)}
+.hbar .mk{position:absolute; top:-4px; width:1px; height:12px; background:var(--faint)}
+.complist{display:flex; flex-direction:column; gap:9px}
+.comp{border-bottom:1px solid var(--line); padding-bottom:8px}
+.comp .row{display:flex; justify-content:space-between; align-items:baseline; font-size:11px; letter-spacing:.06em}
+.comp .row b{font-weight:400}
+.comp .row .ab{color:var(--ink2); font-size:10px; font-variant-numeric:tabular-nums}
+.comp .track{height:6px; background:#0d131a; margin-top:5px; position:relative; overflow:hidden}
+.comp .track i{position:absolute; inset:0 auto 0 0; width:0; transition:width .45s cubic-bezier(.16,1,.3,1)}
+.comp .bio{font-size:8.5px; letter-spacing:.16em; color:var(--am); text-transform:uppercase}
+.nodet{font-size:10.5px; color:var(--faint); letter-spacing:.14em; text-transform:uppercase; padding:12px 0}
+
+/* atmosphere + logs */
+.atmo{display:grid; grid-template-columns:minmax(0,420px) minmax(0,1fr); gap:0; border-top:1px solid var(--line2); border-bottom:1px solid var(--line2)}
+.atmosvg{border-right:1px solid var(--line); padding:16px}
+.atmosvg svg{display:block; width:100%; height:auto}
+.layerband{cursor:pointer; transition:opacity .2s}
+.layerband:hover, .layerband.on{opacity:1}
+.atmoside{padding:18px clamp(14px,2vw,24px); display:flex; flex-direction:column; gap:14px}
+.atmoside h3{font-family:var(--grot); font-size:19px; color:var(--cy)}
+.atmoside .sub{font-size:9.5px; letter-spacing:.2em; color:var(--faint); text-transform:uppercase; margin-top:5px}
+.atmoside dl{margin:0; display:grid; grid-template-columns:1fr auto; gap:5px 12px; font-size:11px}
+.atmoside dt{color:var(--faint); letter-spacing:.13em; text-transform:uppercase}
+.atmoside dd{margin:0; text-align:right; font-variant-numeric:tabular-nums}
+.atmoside p{color:var(--ink2); font-size:12px; line-height:1.7}
+.laylist{display:flex; flex-wrap:wrap; gap:5px}
+
+/* logs */
+.logs{border-bottom:1px solid var(--line2)}
+details.log{border-top:1px solid var(--line)}
+details.log summary{list-style:none; cursor:pointer; padding:12px clamp(14px,2.6vw,38px);
+  display:grid; grid-template-columns:88px 1fr auto; gap:14px; align-items:baseline; font-size:12px}
+details.log summary::-webkit-details-marker{display:none}
+details.log summary:hover{background:#080d13}
+details.log summary .id{font-size:10px; letter-spacing:.16em; color:var(--faint)}
+details.log summary .ti{color:var(--ink)}
+details.log summary .st{font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); border:1px solid var(--line2); padding:2px 7px}
+details.log[open] summary{background:#080e14}
+details.log[open] summary .ti{color:var(--cy)}
+details.log .body{padding:4px clamp(14px,2.6vw,38px) 18px 122px; color:var(--ink2); font-size:12px; line-height:1.8; max-width:88ch}
+details.log .body .sig{margin-top:10px; font-size:10px; letter-spacing:.16em; color:var(--faint); text-transform:uppercase}
+@media (max-width:700px){ details.log summary{grid-template-columns:1fr; gap:4px} details.log .body{padding-left:clamp(14px,2.6vw,38px)} }
+
+/* map */
+.mapwrap{border-top:1px solid var(--line2); border-bottom:1px solid var(--line2);
+  display:grid; grid-template-columns:minmax(0,1fr) 300px}
+.mapbox{border-right:1px solid var(--line); padding:14px; overflow-x:auto}
+.mapbox svg{display:block; width:100%; min-width:520px; height:auto}
+.site{cursor:pointer}
+.site circle.hitr{fill:transparent}
+.site:hover circle.dot, .site.on circle.dot{fill:#ffb347}
+.mapside{padding:18px clamp(14px,2vw,22px)}
+.mapside h3{font-family:var(--grot); font-size:18px; color:var(--am)}
+.mapside .sub{font-size:9.5px; letter-spacing:.2em; color:var(--faint); text-transform:uppercase; margin-top:5px}
+.mapside p{margin-top:12px; color:var(--ink2); font-size:12px; line-height:1.7}
+.mapside dl{margin:12px 0 0; display:grid; grid-template-columns:1fr auto; gap:5px 10px; font-size:10.5px}
+.mapside dt{color:var(--faint); letter-spacing:.13em; text-transform:uppercase}
+.mapside dd{margin:0; text-align:right; font-variant-numeric:tabular-nums}
+footer{padding:26px clamp(14px,2.6vw,38px) 0; border-top:1px solid var(--line2); display:flex; flex-wrap:wrap;
+  gap:16px; justify-content:space-between; font-size:10px; letter-spacing:.16em; color:var(--faint); text-transform:uppercase}
+footer a{color:var(--dim); text-decoration:none} footer a:hover{color:var(--cy)}
+
+@media (max-width:1120px){
+  .anal{grid-template-columns:1fr} .analmain{border-right:0; border-bottom:1px solid var(--line)}
+  .atmo{grid-template-columns:1fr} .atmosvg{border-right:0; border-bottom:1px solid var(--line)}
+  .mapwrap{grid-template-columns:1fr} .mapbox{border-right:0; border-bottom:1px solid var(--line)}
+  .dossier{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  :root{--rail:0px}
+  .mobar{display:flex}
+  .rail{position:static; width:100%; display:none; border-right:0; border-bottom:1px solid var(--line2); padding-top:0}
+  .rail.open{display:flex}
+  main{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important; animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+<div class="mobar"><b>KEPLER DRIFT</b><button class="hamb" id="hamb" aria-expanded="false" aria-controls="rail" aria-label="Toggle survey navigation">MENU</button></div>
+
+<aside class="rail" id="rail">
+  <div class="railscroll">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+        <circle cx="21" cy="21" r="19.5" fill="none" stroke="#212a34"/>
+        <ellipse cx="21" cy="21" rx="19" ry="7" fill="none" stroke="#63f2e0" stroke-width=".8" transform="rotate(-22 21 21)"/>
+        <ellipse cx="21" cy="21" rx="12" ry="4.4" fill="none" stroke="#ffb347" stroke-width=".8" transform="rotate(14 21 21)"/>
+        <circle cx="21" cy="21" r="3.2" fill="#63f2e0"/><circle cx="37.5" cy="14.5" r="1.6" fill="#ffb347"/>
+      </svg>
+      <div class="t1">KEPLER DRIFT</div>
+      <div class="t2">EXTRASOLAR BIOSIGNATURE REGISTRY</div>
+    </div>
+    <div class="railmeta">
+      <dl>
+        <dt>Specimen</dt><dd>KD-9c</dd>
+        <dt>Cube</dt><dd>4471</dd>
+        <dt>Epochs</dt><dd>3</dd>
+        <dt>Exp. time</dt><dd>911 h</dd>
+        <dt>R</dt><dd>620</dd>
+        <dt>S/N cont.</dt><dd>44.2</dd>
+      </dl>
+    </div>
+    <nav class="mainnav" aria-label="Survey sections">
+      <a href="index.html"><span class="idx">01</span> Overview</a>
+      <a href="catalog.html"><span class="idx">02</span> Catalogue</a>
+      <a href="specimen.html" class="on" aria-current="page"><span class="idx">03</span> Specimen 9c</a>
+      <a href="transmission.html"><span class="idx">04</span> Transmission</a>
+    </nav>
+    <div class="railmeta" style="border-bottom:0">
+      <dl><dt>Status</dt><dd style="color:#ffb347">UNRESOLVED</dd><dt>Conf.</dt><dd>0.88</dd><dt>Review</dt><dd>2150-01</dd></dl>
+    </div>
+  </div>
+  <div class="railfoot"><span class="led"></span>DISEQUILIBRIUM FLAG SET</div>
+</aside>
+
+<main>
+  <header class="dossier">
+    <div>
+      <div class="kicker">SPECIMEN DOSSIER · 03 · CLASSIFICATION: OCEAN</div>
+      <h1>Kepler Drift 9c<small>KD-9c · HOST M2V · 9.2 PARSEC · P = 11.63 d</small></h1>
+      <p class="lede">A 1.31 R⊕ world in a circular orbit at 0.089 AU of a quiet mid-M dwarf. It receives 1.08 times Earth's insolation, is almost certainly tidally locked, and carries a 1.9 bar nitrogen–carbon dioxide atmosphere with a persistent water cloud deck at 11 km. It is also the only object in this registry whose spectrum the abiotic forward models will not fit. Three independent retrieval chains return a methane mixing ratio of 41 ± 9 ppm alongside an ozone-analogue band — a pairing with a photochemical lifetime of roughly 118 years under KD-9's ultraviolet output. Something is replenishing it. We do not know what.</p>
+    </div>
+    <div class="globe">
+      <svg width="230" height="230" viewBox="0 0 230 230" role="img" aria-label="Rendered disc of KD-9c showing cloud bands and a terminator">
+        <defs>
+          <radialGradient id="gsurf" cx="34%" cy="30%" r="82%">
+            <stop offset="0%" stop-color="#7fd8ff"/><stop offset="42%" stop-color="#2f7f96"/>
+            <stop offset="76%" stop-color="#123642"/><stop offset="100%" stop-color="#050b0f"/>
+          </radialGradient>
+          <radialGradient id="gatm" cx="34%" cy="30%" r="86%">
+            <stop offset="72%" stop-color="rgba(99,242,224,0)"/><stop offset="93%" stop-color="rgba(99,242,224,.34)"/>
+            <stop offset="100%" stop-color="rgba(99,242,224,0)"/>
+          </radialGradient>
+          <clipPath id="cdisc"><circle cx="115" cy="115" r="86"/></clipPath>
+        </defs>
+        <circle cx="115" cy="115" r="104" fill="url(#gatm)"/>
+        <circle cx="115" cy="115" r="86" fill="url(#gsurf)"/>
+        <g clip-path="url(#cdisc)" opacity=".68">
+          <path d="M29 96 q40 -14 80 -2 q40 12 92 -6" fill="none" stroke="#dff4ff" stroke-width="7" stroke-linecap="round" opacity=".33"/>
+          <path d="M29 128 q46 12 88 0 q42 -12 84 4" fill="none" stroke="#dff4ff" stroke-width="5" stroke-linecap="round" opacity=".26"/>
+          <path d="M35 158 q52 -10 96 4 q34 8 70 -4" fill="none" stroke="#dff4ff" stroke-width="4" stroke-linecap="round" opacity=".2"/>
+          <path d="M40 66 q44 -12 86 0" fill="none" stroke="#dff4ff" stroke-width="4" stroke-linecap="round" opacity=".22"/>
+          <ellipse cx="76" cy="150" rx="30" ry="12" fill="#0d2c1f" opacity=".55"/>
+          <ellipse cx="150" cy="88" rx="24" ry="10" fill="#0d2c1f" opacity=".45"/>
+          <path d="M170 20 a86 86 0 0 1 0 190 a58 96 0 0 0 0 -190" fill="#02050a" opacity=".72"/>
+        </g>
+        <circle cx="115" cy="115" r="86" fill="none" stroke="#63f2e0" stroke-width=".6" opacity=".5"/>
+        <g stroke="#2c3540" stroke-width=".8">
+          <path d="M115 8v14M115 208v14M8 115h14M208 115h14"/>
+        </g>
+        <text x="10" y="222" fill="#39434e" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.4">PHASE 0.31 · SUB-STELLAR 12°N</text>
+      </svg>
+    </div>
+  </header>
+
+  <section class="specs" aria-label="Bulk properties">
+    <div><div class="k">Radius</div><div class="v c">1.31 R⊕</div></div>
+    <div><div class="k">Mass</div><div class="v">1.84 M⊕</div></div>
+    <div><div class="k">Density</div><div class="v">4.51 g/cm³</div></div>
+    <div><div class="k">Surface g</div><div class="v">1.07 g</div></div>
+    <div><div class="k">T eq</div><div class="v">271 K</div></div>
+    <div><div class="k">Surface P</div><div class="v">1.9 bar</div></div>
+    <div><div class="k">Biosig conf</div><div class="v c">0.88</div></div>
+  </section>
+
+  <div class="sechead">
+    <h2>Spectral analyzer — transit transmission, cube 4471</h2>
+    <div class="n">DRAG A BAND ACROSS THE SPECTRUM · FIG.03</div>
+  </div>
+
+  <section class="anal">
+    <div class="analmain">
+      <div class="speccanvas">
+        <canvas id="spec" tabindex="0" role="application"
+          aria-label="Absorption spectrum. Drag horizontally to select a wavelength band. Arrow keys move the selection, shift plus arrow keys resize it."></canvas>
+      </div>
+      <div class="hint">
+        <span>DRAG TO SELECT · GRAB AN EDGE TO RESIZE · ARROWS MOVE · SHIFT+ARROWS WIDEN</span>
+        <span id="selrange">0.90 – 1.60 µm</span>
+      </div>
+      <div class="presets" id="presets" role="group" aria-label="Preset wavelength bands">
+        <button class="pbtn" data-a="0.55" data-b="0.95">VISIBLE</button>
+        <button class="pbtn on" data-a="0.90" data-b="1.60">NEAR-IR</button>
+        <button class="pbtn" data-a="1.30" data-b="1.50">WATER 1.4</button>
+        <button class="pbtn" data-a="3.15" data-b="3.45">METHANE 3.3</button>
+        <button class="pbtn" data-a="4.10" data-b="4.95">CO₂ / O₃ / CO</button>
+        <button class="pbtn" data-a="0.55" data-b="5.10">FULL RANGE</button>
+      </div>
+      <div class="bandstats">
+        <div><div class="k">Band width</div><div class="v" id="bw">0.70 µm</div></div>
+        <div><div class="k">Mean depth</div><div class="v" id="bd">0.00 %</div></div>
+        <div><div class="k">Peak depth</div><div class="v" id="bp">0.00 %</div></div>
+        <div><div class="k">Lines in band</div><div class="v" id="bl">0</div></div>
+        <div><div class="k">Band S/N</div><div class="v" id="bs">0.0</div></div>
+        <div><div class="k">Species</div><div class="v" id="bn">0</div></div>
+      </div>
+    </div>
+
+    <div class="analside">
+      <div class="hbox">
+        <div class="t">Habitability index</div>
+        <div class="hgauge">
+          <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
+            <circle cx="37" cy="37" r="30" fill="none" stroke="#212a34" stroke-width="5"/>
+            <circle id="arc" cx="37" cy="37" r="30" fill="none" stroke="#63f2e0" stroke-width="5"
+              stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 37 37)" stroke-linecap="butt"/>
+          </svg>
+          <div><div class="hnum" id="hnum">00</div><div style="font-size:9px;letter-spacing:.2em;color:#54626f">/ 100 IN BAND</div></div>
+        </div>
+        <div class="hbar"><i id="hbar"></i><span class="mk" style="left:20%"></span><span class="mk" style="left:40%"></span><span class="mk" style="left:60%"></span><span class="mk" style="left:80%"></span></div>
+        <div class="verdict" id="verdict">AWAITING SELECTION</div>
+      </div>
+      <div class="hbox">
+        <div class="t">Absorbers detected in band</div>
+        <div class="complist" id="complist" style="margin-top:12px"><div class="nodet">No band selected</div></div>
+      </div>
+      <div class="hbox">
+        <div class="t">Method</div>
+        <p style="font-size:11px;color:var(--ink2);line-height:1.7;margin-top:9px">Equivalent widths are integrated over the selection from a forward model of 31 Gaussian absorption lines across nine species. Abundances are the band-integrated line strength divided by each species' laboratory reference. The index weights the retrieved set and adds a redox-disequilibrium term when a reduced and an oxidised biosignature gas appear together.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="sechead">
+    <h2>Atmospheric cross-section</h2>
+    <div class="n">FIG.04 · HOVER OR TAB A LAYER</div>
+  </div>
+
+  <section class="atmo">
+    <div class="atmosvg">
+      <svg viewBox="0 0 380 420" role="img" aria-label="Layered cross-section of the KD-9c atmosphere from surface to exosphere">
+        <defs>
+          <linearGradient id="Lexo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a24"/><stop offset="1" stop-color="#12303c"/></linearGradient>
+          <linearGradient id="Lion" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a44"/><stop offset="1" stop-color="#17505a"/></linearGradient>
+          <linearGradient id="Lhaz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3520"/><stop offset="1" stop-color="#5c4a22"/></linearGradient>
+          <linearGradient id="Loz"  x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4a18"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient>
+          <linearGradient id="Ltro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a5c"/><stop offset="1" stop-color="#2c7189"/></linearGradient>
+          <linearGradient id="Loce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d3a4c"/><stop offset="1" stop-color="#041016"/></linearGradient>
+        </defs>
+        <g font-family="JetBrains Mono, monospace" font-size="8" fill="#39434e" letter-spacing="1.2">
+          <text x="4" y="26">120 km</text><text x="4" y="96">90</text><text x="4" y="166">60</text>
+          <text x="4" y="236">40</text><text x="4" y="306">18</text><text x="4" y="352">0 · SURFACE</text>
+          <text x="330" y="26">1 nbar</text><text x="330" y="96">2 µbar</text><text x="330" y="166">1 mbar</text>
+          <text x="330" y="236">28 mbar</text><text x="330" y="306">640 mbar</text><text x="330" y="352">1.9 bar</text>
+        </g>
+        <g stroke="#141a22" stroke-width="1">
+          <path d="M56 20h268M56 90h268M56 160h268M56 230h268M56 300h268M56 346h268"/>
+        </g>
+        <g id="layers">
+          <g class="layerband" data-l="0" tabindex="0" role="button" aria-label="Exosphere layer" opacity=".72">
+            <rect x="56" y="20" width="268" height="70" fill="url(#Lexo)"/>
+            <text x="64" y="40" font-family="JetBrains Mono, monospace" font-size="9" fill="#8fd8cf" letter-spacing="1.6">EXOSPHERE</text>
+            <path d="M60 84 q40 -14 80 -4 q46 12 92 -6 q40 -10 88 2" fill="none" stroke="#63f2e0" stroke-width=".7" opacity=".5"/>
+          </g>
+          <g class="layerband" data-l="1" tabindex="0" role="button" aria-label="Ionised thermosphere layer" opacity=".72">
+            <rect x="56" y="90" width="268" height="70" fill="url(#Lion)"/>
+            <text x="64" y="110" font-family="JetBrains Mono, monospace" font-size="9" fill="#a9eee6" letter-spacing="1.6">THERMOSPHERE · IONISED</text>
+            <path d="M70 140 l14 -12 l10 16 l16 -20 l12 10" fill="none" stroke="#63f2e0" stroke-width=".9" opacity=".7"/>
+          </g>
+          <g class="layerband" data-l="2" tabindex="0" role="button" aria-label="Photochemical haze layer" opacity=".72">
+            <rect x="56" y="160" width="268" height="70" fill="url(#Lhaz)"/>
+            <text x="64" y="180" font-family="JetBrains Mono, monospace" font-size="9" fill="#ffd9a0" letter-spacing="1.6">PHOTOCHEMICAL HAZE</text>
+            <g fill="#ffb347" opacity=".45">
+              <circle cx="96" cy="206" r="1.6"/><circle cx="128" cy="198" r="1.2"/><circle cx="162" cy="212" r="1.8"/>
+              <circle cx="204" cy="200" r="1.3"/><circle cx="246" cy="210" r="1.6"/><circle cx="288" cy="202" r="1.1"/>
+            </g>
+          </g>
+          <g class="layerband" data-l="3" tabindex="0" role="button" aria-label="Ozone analogue layer" opacity=".78">
+            <rect x="56" y="230" width="268" height="70" fill="url(#Loz)"/>
+            <text x="64" y="250" font-family="JetBrains Mono, monospace" font-size="9" fill="#ffe0b0" letter-spacing="1.6">O₃ ANALOGUE · 4.74 µm</text>
+            <path d="M60 282 q54 -16 108 0 q54 16 108 0 q26 -8 48 2" fill="none" stroke="#ffb347" stroke-width="1" opacity=".75"/>
+          </g>
+          <g class="layerband" data-l="4" tabindex="0" role="button" aria-label="Troposphere and cloud deck" opacity=".78">
+            <rect x="56" y="300" width="268" height="46" fill="url(#Ltro)"/>
+            <text x="64" y="316" font-family="JetBrains Mono, monospace" font-size="9" fill="#d6f4ff" letter-spacing="1.6">TROPOSPHERE · H₂O CLOUD</text>
+            <g fill="#e8f8ff" opacity=".5">
+              <ellipse cx="104" cy="334" rx="26" ry="6"/><ellipse cx="176" cy="330" rx="20" ry="5"/>
+              <ellipse cx="244" cy="336" rx="30" ry="6"/><ellipse cx="300" cy="329" rx="16" ry="4.5"/>
+            </g>
+          </g>
+          <g class="layerband" data-l="5" tabindex="0" role="button" aria-label="Ocean and surface" opacity=".85">
+            <rect x="56" y="346" width="268" height="54" fill="url(#Loce)"/>
+            <text x="64" y="364" font-family="JetBrains Mono, monospace" font-size="9" fill="#7fd8ff" letter-spacing="1.6">OCEAN · 3.1 km MEAN</text>
+            <path d="M56 350 q26 6 52 0 q26 -6 52 0 q26 6 52 0 q26 -6 52 0 q26 6 60 0" fill="none" stroke="#7fd8ff" stroke-width=".8" opacity=".5"/>
+          </g>
+        </g>
+        <g stroke="#63f2e0" stroke-width=".8" opacity=".55">
+          <path d="M338 20 v380" stroke-dasharray="2 4"/>
+          <path d="M334 20 h8M334 400 h8"/>
+        </g>
+        <text x="346" y="212" font-family="JetBrains Mono, monospace" font-size="8" fill="#39434e" letter-spacing="1.4" transform="rotate(90 346 212)">SLANT PATH · TRANSIT CHORD</text>
+      </svg>
+    </div>
+    <div class="atmoside">
+      <div>
+        <h3 id="lname">Select a layer</h3>
+        <div class="sub" id="lalt">SIX LAYERS RESOLVED IN THE RETRIEVAL</div>
+      </div>
+      <dl id="ldl">
+        <dt>Altitude</dt><dd>—</dd><dt>Pressure</dt><dd>—</dd><dt>Temperature</dt><dd>—</dd><dt>Dominant</dt><dd>—</dd>
+      </dl>
+      <p id="ltext">The retrieval divides the transit chord into six optically distinct shells. Hover — or tab into — any band on the left to pull its state vector. Values are the posterior median of 4 200 accepted samples.</p>
+      <div class="laylist" id="laylist"></div>
+    </div>
+  </section>
+
+  <div class="sechead">
+    <h2>Sample logs</h2>
+    <div class="n">SIX ENTRIES · CLICK TO EXPAND</div>
+  </div>
+  <section class="logs" id="logs">
+    <details class="log" open>
+      <summary><span class="id">LOG 4471-A</span><span class="ti">First methane residual, epoch 1</span><span class="st">RETAINED</span></summary>
+      <div class="body">Difference spectrum after subtracting the best-fit CO₂/N₂/H₂O model leaves a 41 ppm residual centred at 3.312 µm with a full width consistent with the instrument profile. Two of four reduction chains flagged it as a detector persistence artefact; the flag did not survive the dark-frame re-derivation. Residual retained.<div class="sig">— T. OKONKWO-VARELA · ATMOSPHERIC RETRIEVAL · 2149-03-02</div></div>
+    </details>
+    <details class="log">
+      <summary><span class="id">LOG 4471-B</span><span class="ti">Ozone-analogue band recovered at 4.74 µm</span><span class="st">RETAINED</span></summary>
+      <div class="body">Stacking 311 hours of epoch-2 integration recovers a broad feature at 4.738 µm, depth 62 ppm, S/N 6.1. The band is too wide for CO and too narrow for the CO₂ wing. The ozone-analogue assignment is preferred at odds 41:1 over the nearest alternative (N₂O at 4.50 µm) but the two are not fully separable at R = 620.<div class="sig">— T. OKONKWO-VARELA · 2149-04-18</div></div>
+    </details>
+    <details class="log">
+      <summary><span class="id">LOG 4471-C</span><span class="ti">Photochemical lifetime problem</span><span class="st">OPEN</span></summary>
+      <div class="body">Under the measured KD-9 far-UV flux (1.9× solar at 1 AU equivalent), the modelled CH₄ destruction timescale is 118 ± 24 years. Sustaining 41 ppm requires a surface flux of order 3.4 × 10¹⁰ molecules cm⁻² s⁻¹ — roughly a third of Earth's biological methane flux. We have no abiotic source model that reaches within an order of magnitude. This is the open problem.<div class="sig">— R. HALVORSEN · PHOTOCHEMISTRY · 2149-05-27</div></div>
+    </details>
+    <details class="log">
+      <summary><span class="id">LOG 4471-D</span><span class="ti">Serpentinisation forward model tested</span><span class="st">FAILED</span></summary>
+      <div class="body">Ran the standard abiotic olivine-hydration source at maximum plausible seafloor spreading rate for a 1.84 M⊕ interior. Peak sustained methane flux 2.1 × 10⁹ cm⁻² s⁻¹ — sixteen times short. Extending the model to a fully molten upper mantle produces enough methane but destroys the ocean, which the 1.4 µm water band forbids. The model does not close.<div class="sig">— R. HALVORSEN · 2149-06-09</div></div>
+    </details>
+    <details class="log">
+      <summary><span class="id">LOG 4471-E</span><span class="ti">Third epoch: the band holds</span><span class="st">RETAINED</span></summary>
+      <div class="body">Epoch 3 (289 h) returns CH₄ at 39 ± 11 ppm and the 4.74 µm feature at 58 ± 14 ppm. Both consistent with epochs 1 and 2 within 1 σ. Three-epoch joint retrieval gives a disequilibrium posterior of 0.88. The registry entry is upgraded from candidate to unresolved disequilibrium — which is not a detection of life, and should not be reported as one.<div class="sig">— T. OKONKWO-VARELA · 2149-08-09</div></div>
+    </details>
+    <details class="log">
+      <summary><span class="id">LOG 4471-F</span><span class="ti">Scheduling note for the 2150 campaign</span><span class="st">QUEUED</span></summary>
+      <div class="body">Requesting 640 hours across the 2150-01 window at R = 1 400, using the narrow-band mode to separate the 4.74 µm feature from the N₂O candidate at 4.50 µm. If the separation succeeds, KD-9c becomes either the strongest biosignature in the registry or the most instructive false positive we have. Both outcomes are worth the time.<div class="sig">— SURVEY BOARD · 2149-08-11</div></div>
+    </details>
+  </section>
+
+  <div class="sechead">
+    <h2>Annotated surface map</h2>
+    <div class="n">FIG.05 · TIDALLY LOCKED · SUB-STELLAR AT 0°/0°</div>
+  </div>
+  <section class="mapwrap">
+    <div class="mapbox">
+      <svg viewBox="0 0 720 380" role="img" aria-label="Equirectangular surface map of KD-9c with five annotated sites">
+        <defs>
+          <linearGradient id="mocean" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#061a24"/><stop offset="0.5" stop-color="#0f4356"/><stop offset="1" stop-color="#061a24"/>
+          </linearGradient>
+        </defs>
+        <rect x="40" y="20" width="640" height="320" fill="url(#mocean)"/>
+        <g stroke="#173040" stroke-width=".7" opacity=".7">
+          <path d="M40 100h640M40 180h640M40 260h640"/>
+          <path d="M200 20v320M360 20v320M520 20v320"/>
+        </g>
+        <g fill="#1d4a3a" stroke="#2f7a5c" stroke-width=".8">
+          <path d="M256 118 l52 -16 l60 8 l40 26 l-10 40 l-46 22 l-62 -6 l-40 -30 z"/>
+          <path d="M420 208 l44 -10 l36 18 l-4 30 l-44 16 l-38 -14 z"/>
+          <path d="M120 232 l40 -14 l32 12 l6 26 l-34 18 l-40 -10 z"/>
+          <path d="M560 92 l38 -8 l26 16 l-8 24 l-38 8 l-24 -16 z"/>
+        </g>
+        <g fill="#c9e9f5" opacity=".55">
+          <path d="M40 20 h640 l-40 26 l-120 -8 l-160 12 l-180 -10 l-140 8 z"/>
+          <path d="M40 340 h640 l-56 -24 l-140 10 l-176 -12 l-148 12 z"/>
+        </g>
+        <g opacity=".28">
+          <path d="M360 20 a170 160 0 0 1 0 320 a220 160 0 0 0 0 -320" fill="#000"/>
+        </g>
+        <ellipse cx="360" cy="180" rx="54" ry="40" fill="none" stroke="#ffb347" stroke-width=".8" stroke-dasharray="3 4"/>
+        <text x="332" y="176" font-family="JetBrains Mono, monospace" font-size="8" fill="#ffb347" letter-spacing="1.4">SUBSTELLAR</text>
+        <g id="sites">
+          <g class="site" data-s="0" tabindex="0" role="button" aria-label="Site: Null Basin">
+            <circle class="hitr" cx="300" cy="140" r="16"/>
+            <circle class="dot" cx="300" cy="140" r="4" fill="#63f2e0"/>
+            <circle cx="300" cy="140" r="11" fill="none" stroke="#63f2e0" stroke-width=".7" opacity=".6"/>
+            <path d="M300 129v-12M300 151v12M289 140h-12M311 140h12" stroke="#63f2e0" stroke-width=".7" opacity=".5"/>
+            <text x="316" y="136" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#7f8fa0" letter-spacing="1.2">NULL BASIN</text>
+          </g>
+          <g class="site" data-s="1" tabindex="0" role="button" aria-label="Site: Halvorsen Rift">
+            <circle class="hitr" cx="452" cy="226" r="16"/>
+            <circle class="dot" cx="452" cy="226" r="4" fill="#63f2e0"/>
+            <circle cx="452" cy="226" r="11" fill="none" stroke="#63f2e0" stroke-width=".7" opacity=".6"/>
+            <text x="468" y="222" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#7f8fa0" letter-spacing="1.2">HALVORSEN RIFT</text>
+          </g>
+          <g class="site" data-s="2" tabindex="0" role="button" aria-label="Site: Terminator Belt">
+            <circle class="hitr" cx="560" cy="118" r="16"/>
+            <circle class="dot" cx="560" cy="118" r="4" fill="#63f2e0"/>
+            <circle cx="560" cy="118" r="11" fill="none" stroke="#63f2e0" stroke-width=".7" opacity=".6"/>
+            <text x="576" y="114" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#7f8fa0" letter-spacing="1.2">TERMINATOR BELT</text>
+          </g>
+          <g class="site" data-s="3" tabindex="0" role="button" aria-label="Site: Cold Trap 41">
+            <circle class="hitr" cx="152" cy="252" r="16"/>
+            <circle class="dot" cx="152" cy="252" r="4" fill="#63f2e0"/>
+            <circle cx="152" cy="252" r="11" fill="none" stroke="#63f2e0" stroke-width=".7" opacity=".6"/>
+            <text x="168" y="248" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#7f8fa0" letter-spacing="1.2">COLD TRAP 41</text>
+          </g>
+          <g class="site" data-s="4" tabindex="0" role="button" aria-label="Site: Glint Field">
+            <circle class="hitr" cx="240" cy="296" r="16"/>
+            <circle class="dot" cx="240" cy="296" r="4" fill="#63f2e0"/>
+            <circle cx="240" cy="296" r="11" fill="none" stroke="#63f2e0" stroke-width=".7" opacity=".6"/>
+            <text x="256" y="292" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#7f8fa0" letter-spacing="1.2">GLINT FIELD</text>
+          </g>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="8" fill="#39434e" letter-spacing="1.3">
+          <text x="40" y="356">180°W</text><text x="196" y="356">90°W</text><text x="348" y="356">0°</text>
+          <text x="508" y="356">90°E</text><text x="640" y="356">180°E</text>
+          <text x="8" y="104">60°N</text><text x="8" y="184">0°</text><text x="8" y="264">60°S</text>
+        </g>
+      </svg>
+    </div>
+    <aside class="mapside">
+      <h3 id="sname">Five annotated sites</h3>
+      <div class="sub" id="scoord">SELECT A MARKER</div>
+      <p id="stext">Surface features are inferred, not imaged. The map is a 41-parameter thermal and albedo inversion of 3 200 phase-curve points; nothing on it has been resolved directly. Feature boundaries carry a positional uncertainty of roughly 8 degrees of longitude.</p>
+      <dl id="sdl"></dl>
+    </aside>
+  </section>
+
+  <footer>
+    <span>KEPLER DRIFT SURVEY · SPECIMEN 03 · KD-9c</span>
+    <span><a href="index.html">OVERVIEW</a> · <a href="catalog.html">CATALOGUE</a> · <a href="transmission.html">TRANSMISSION</a></span>
+    <span>FICTIONAL DOSSIER · SYNTHETIC SPECTRA</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var hamb=document.getElementById("hamb"), rail=document.getElementById("rail");
+hamb.addEventListener("click",function(){var o=rail.classList.toggle("open");hamb.setAttribute("aria-expanded",o);hamb.textContent=o?"CLOSE":"MENU";});
+
+/* ================= SPECTRAL MODEL ================= */
+var LMIN=0.55, LMAX=5.10, N=1024;
+
+var SPECIES={
+  H2O:{name:"H₂O", label:"Water vapour", col:"#63f2e0", w:26, ref:0.052, bio:false, note:"condensable"},
+  CO2:{name:"CO₂", label:"Carbon dioxide", col:"#7f8ea0", w:8,  ref:0.070, bio:false, note:"bulk"},
+  CH4:{name:"CH₄", label:"Methane",       col:"#ffb347", w:10, ref:0.024, bio:true,  note:"reduced"},
+  O3 :{name:"O₃",  label:"Ozone analogue",col:"#ffd08a", w:16, ref:0.019, bio:true,  note:"oxidised"},
+  O2 :{name:"O₂",  label:"Molecular oxygen",col:"#9be9dd", w:14, ref:0.014, bio:true, note:"oxidised"},
+  N2O:{name:"N₂O", label:"Nitrous oxide",  col:"#c9b07a", w:6,  ref:0.011, bio:true,  note:"reduced"},
+  CO :{name:"CO",  label:"Carbon monoxide",col:"#8a7f6a", w:-10,ref:0.016, bio:false, note:"anti-signature"},
+  H2S:{name:"H₂S", label:"Hydrogen sulphide",col:"#a08a5e",w:-9,ref:0.013, bio:false, note:"anti-signature"},
+  SO2:{name:"SO₂", label:"Sulphur dioxide",col:"#b3745a", w:-11,ref:0.015, bio:false, note:"anti-signature"}
+};
+
+/* 31 Gaussian absorption lines: centre (µm), sigma (µm), depth (fractional) */
+var LINES=[
+  {s:"H2O",c:0.942,g:0.021,d:0.0055},{s:"H2O",c:1.135,g:0.028,d:0.0092},
+  {s:"H2O",c:1.395,g:0.041,d:0.0181},{s:"H2O",c:1.875,g:0.052,d:0.0208},
+  {s:"H2O",c:2.690,g:0.062,d:0.0146},{s:"H2O",c:3.180,g:0.048,d:0.0071},
+  {s:"CO2",c:1.602,g:0.019,d:0.0044},{s:"CO2",c:2.012,g:0.026,d:0.0075},
+  {s:"CO2",c:2.775,g:0.038,d:0.0119},{s:"CO2",c:4.262,g:0.058,d:0.0362},
+  {s:"CO2",c:4.845,g:0.031,d:0.0081},
+  {s:"CH4",c:1.665,g:0.022,d:0.0038},{s:"CH4",c:2.312,g:0.031,d:0.0064},
+  {s:"CH4",c:3.312,g:0.043,d:0.0134},{s:"CH4",c:3.845,g:0.026,d:0.0029},
+  {s:"O3", c:0.602,g:0.061,d:0.0037},{s:"O3", c:4.738,g:0.049,d:0.0102},
+  {s:"O3", c:3.585,g:0.024,d:0.0026},
+  {s:"O2", c:0.762,g:0.008,d:0.0048},{s:"O2", c:1.268,g:0.012,d:0.0031},
+  {s:"N2O",c:3.902,g:0.021,d:0.0027},{s:"N2O",c:4.502,g:0.026,d:0.0036},
+  {s:"N2O",c:2.872,g:0.017,d:0.0014},
+  {s:"CO", c:2.348,g:0.016,d:0.0021},{s:"CO", c:4.668,g:0.027,d:0.0049},
+  {s:"H2S",c:2.628,g:0.020,d:0.0018},{s:"H2S",c:3.752,g:0.024,d:0.0022},
+  {s:"H2S",c:1.582,g:0.013,d:0.0009},
+  {s:"SO2",c:4.005,g:0.029,d:0.0031},{s:"SO2",c:3.985,g:0.011,d:0.0012},
+  {s:"SO2",c:2.462,g:0.018,d:0.0014}
+];
+
+function hashNoise(i){ var x=Math.sin(i*127.1+11.7)*43758.5453; return (x-Math.floor(x))-0.5; }
+function contAt(l){ /* Rayleigh-ish slope + haze plateau, in transit-depth units */
+  return 0.0042*Math.pow(0.9/l,1.9)+0.0016;
+}
+var LAM=new Float64Array(N), DEP=new Float64Array(N), NZ=new Float64Array(N);
+(function build(){
+  for(var i=0;i<N;i++){
+    var l=LMIN+(LMAX-LMIN)*i/(N-1); LAM[i]=l;
+    var abs=0;
+    for(var k=0;k<LINES.length;k++){
+      var L=LINES[k], dx=(l-L.c)/L.g;
+      if(dx>-6&&dx<6) abs+=L.d*Math.exp(-0.5*dx*dx);
+    }
+    DEP[i]=abs;
+    NZ[i]=(hashNoise(i)+hashNoise(i*3.13)*0.6)*0.00052;
+  }
+})();
+function lineStrengthAt(sp,l){
+  var a=0;
+  for(var k=0;k<LINES.length;k++){ var L=LINES[k]; if(L.s!==sp) continue;
+    var dx=(l-L.c)/L.g; if(dx>-6&&dx<6) a+=L.d*Math.exp(-0.5*dx*dx); }
+  return a;
+}
+
+/* ================= ANALYSIS ================= */
+function analyse(a,b){
+  if(b<a){ var t=a; a=b; b=t; }
+  var res={a:a,b:b,species:[],mean:0,peak:0,lines:0,snr:0};
+  var i0=Math.max(0,Math.floor((a-LMIN)/(LMAX-LMIN)*(N-1)));
+  var i1=Math.min(N-1,Math.ceil((b-LMIN)/(LMAX-LMIN)*(N-1)));
+  if(i1<=i0) i1=i0+1;
+  var dl=(LMAX-LMIN)/(N-1);
+  var sum=0, peak=0, noiseSum=0, cnt=0;
+  for(var i=i0;i<=i1;i++){ sum+=DEP[i]; if(DEP[i]>peak) peak=DEP[i]; noiseSum+=Math.abs(NZ[i]); cnt++; }
+  res.mean=sum/cnt; res.peak=peak;
+  var nrms=noiseSum/cnt || 1e-6;
+  res.snr=res.mean/nrms;
+  var keys=Object.keys(SPECIES), total=0, out=[];
+  for(var s=0;s<keys.length;s++){
+    var sp=keys[s], ew=0;
+    for(var j=i0;j<=i1;j++) ew+=lineStrengthAt(sp,LAM[j])*dl;
+    if(ew>0.000035){
+      var abundance=ew/SPECIES[sp].ref;      /* relative to laboratory reference */
+      out.push({sp:sp, ew:ew, ab:abundance});
+      total+=ew;
+    }
+  }
+  for(var k=0;k<LINES.length;k++){ if(LINES[k].c>=a-LINES[k].g && LINES[k].c<=b+LINES[k].g) res.lines++; }
+  out.sort(function(x,y){ return y.ew-x.ew; });
+  out.forEach(function(o){ o.share = total>0 ? o.ew/total : 0; });
+  res.species=out; res.total=total;
+
+  /* habitability index */
+  var score=6, has={};
+  out.forEach(function(o){
+    has[o.sp]=o.ab;
+    var sat=Math.min(1,o.ab/1.0);
+    score += SPECIES[o.sp].w * sat;
+  });
+  var redox=false;
+  if((has.CH4||has.N2O) && (has.O3||has.O2)){
+    redox=true;
+    var strength=Math.min(1,(has.CH4||has.N2O)) * Math.min(1,(has.O3||has.O2));
+    score += 20*Math.max(0.35,strength);
+  }
+  if(has.H2O && has.CO2) score += 5;
+  res.redox=redox;
+  res.score=Math.max(0,Math.min(100,Math.round(score)));
+  return res;
+}
+var VERDICTS=[
+  [0,20,"HOSTILE — NO LIQUID WATER PATHWAY","#ff6b5f"],
+  [20,40,"MARGINAL — SPARSE VOLATILE INVENTORY","#c98a4a"],
+  [40,60,"PERMISSIVE — WATER PRESENT, NO REDOX PAIR","#ffb347"],
+  [60,80,"FAVOURABLE — DISEQUILIBRIUM SUPPORTED","#9be9dd"],
+  [80,101,"CLOSE ANALOGUE — REDOX PAIR AT FULL STRENGTH","#63f2e0"]
+];
+
+/* ================= CANVAS ================= */
+var cv=document.getElementById("spec"), cx=cv.getContext("2d");
+var CW=0,CH=0,CD=1, pad={l:46,r:14,t:26,b:34};
+var selA=0.90, selB=1.60, drag=null, hoverL=null;
+function size(){
+  var b=cv.parentNode.getBoundingClientRect();
+  CD=Math.min(window.devicePixelRatio||1,2);
+  CW=Math.max(260,b.width); CH=330;
+  cv.width=CW*CD; cv.height=CH*CD; cx.setTransform(CD,0,0,CD,0,0);
+}
+function X(l){ return pad.l+((l-LMIN)/(LMAX-LMIN))*(CW-pad.l-pad.r); }
+function invX(px){ return LMIN+((px-pad.l)/(CW-pad.l-pad.r))*(LMAX-LMIN); }
+var YMAX=0.048;
+function Y(d){ return pad.t+(d/YMAX)*(CH-pad.t-pad.b); } /* absorption grows downward */
+
+function draw(){
+  if(!CW) size();
+  cx.clearRect(0,0,CW,CH);
+  /* grid */
+  cx.strokeStyle="#111820"; cx.lineWidth=1; cx.font="8.5px 'JetBrains Mono', monospace"; cx.fillStyle="#39434e";
+  for(var l=1;l<=5;l++){
+    var xx=X(l); cx.beginPath(); cx.moveTo(xx,pad.t); cx.lineTo(xx,CH-pad.b); cx.stroke();
+    cx.fillText(l.toFixed(1), xx-8, CH-pad.b+14);
+  }
+  for(var d=0.01; d<=0.045; d+=0.01){
+    var yy=Y(d); cx.beginPath(); cx.moveTo(pad.l,yy); cx.lineTo(CW-pad.r,yy); cx.stroke();
+    cx.fillText((d*100).toFixed(0)+"%", 8, yy+3);
+  }
+  cx.fillText("WAVELENGTH µm →", CW-pad.r-104, CH-6);
+  cx.save(); cx.translate(12,pad.t+96); cx.rotate(-Math.PI/2); cx.fillText("TRANSIT DEPTH ↑",0,0); cx.restore();
+
+  /* selection band */
+  var xa=X(Math.min(selA,selB)), xb=X(Math.max(selA,selB));
+  cx.save(); cx.globalAlpha=.12; cx.fillStyle="#63f2e0";
+  cx.fillRect(xa,pad.t-8,xb-xa,CH-pad.t-pad.b+8); cx.restore();
+  cx.strokeStyle="#63f2e0"; cx.lineWidth=1;
+  cx.beginPath(); cx.moveTo(xa,pad.t-8); cx.lineTo(xa,CH-pad.b); cx.moveTo(xb,pad.t-8); cx.lineTo(xb,CH-pad.b); cx.stroke();
+  cx.fillStyle="#63f2e0"; cx.fillRect(xa-3,pad.t-8,3,20); cx.fillRect(xb,pad.t-8,3,20);
+
+  /* continuum */
+  cx.strokeStyle="#2a3540"; cx.setLineDash([3,4]); cx.beginPath();
+  for(var i=0;i<N;i+=4){ var px=X(LAM[i]), py=Y(0.0022); if(i===0) cx.moveTo(px,py); else cx.lineTo(px,py); }
+  cx.stroke(); cx.setLineDash([]);
+
+  /* spectrum */
+  cx.beginPath();
+  for(var i2=0;i2<N;i2++){
+    var px2=X(LAM[i2]), py2=Y(DEP[i2]+NZ[i2]+0.0022);
+    if(i2===0) cx.moveTo(px2,py2); else cx.lineTo(px2,py2);
+  }
+  cx.lineTo(X(LAM[N-1]),pad.t); cx.lineTo(X(LAM[0]),pad.t); cx.closePath();
+  var g=cx.createLinearGradient(0,pad.t,0,CH-pad.b);
+  g.addColorStop(0,"rgba(99,242,224,.03)"); g.addColorStop(1,"rgba(99,242,224,.16)");
+  cx.fillStyle=g; cx.fill();
+  cx.beginPath();
+  for(var i3=0;i3<N;i3++){
+    var px3=X(LAM[i3]), py3=Y(DEP[i3]+NZ[i3]+0.0022);
+    if(i3===0) cx.moveTo(px3,py3); else cx.lineTo(px3,py3);
+  }
+  cx.strokeStyle="#d8f6f1"; cx.lineWidth=1.1; cx.stroke();
+
+  /* in-band highlight of spectrum */
+  cx.save();
+  cx.beginPath(); cx.rect(xa,0,xb-xa,CH); cx.clip();
+  cx.beginPath();
+  for(var i4=0;i4<N;i4++){
+    var px4=X(LAM[i4]), py4=Y(DEP[i4]+NZ[i4]+0.0022);
+    if(i4===0) cx.moveTo(px4,py4); else cx.lineTo(px4,py4);
+  }
+  cx.strokeStyle="#63f2e0"; cx.lineWidth=1.7; cx.stroke();
+  cx.restore();
+
+  /* line ticks */
+  LINES.forEach(function(L){
+    var px=X(L.c), inb = (L.c>=Math.min(selA,selB) && L.c<=Math.max(selA,selB));
+    cx.strokeStyle=inb?SPECIES[L.s].col:"#243039"; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(px,pad.t-6); cx.lineTo(px,pad.t-1+ (L.d>0.008?4:0)); cx.stroke();
+    if(L.d>0.009){
+      cx.fillStyle=inb?SPECIES[L.s].col:"#2f3945"; cx.font="8px 'JetBrains Mono', monospace";
+      cx.fillText(SPECIES[L.s].name, px-7, pad.t-9);
+    }
+  });
+  /* hover crosshair */
+  if(hoverL!==null){
+    var hx=X(hoverL);
+    cx.strokeStyle="rgba(255,179,71,.5)"; cx.setLineDash([2,3]);
+    cx.beginPath(); cx.moveTo(hx,pad.t); cx.lineTo(hx,CH-pad.b); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle="#ffb347"; cx.font="9px 'JetBrains Mono', monospace";
+    cx.fillText(hoverL.toFixed(3)+" µm", Math.min(hx+5,CW-80), pad.t+12);
+  }
+  cx.fillStyle="#2f3945"; cx.font="8.5px 'JetBrains Mono', monospace";
+  cx.fillText("KD-9c · CUBE 4471 · 3-EPOCH STACK · R=620", pad.l+2, CH-6);
+}
+
+/* ---------- pointer interaction ---------- */
+function localX(e){ var r=cv.getBoundingClientRect(); return e.clientX-r.left; }
+cv.addEventListener("pointerdown",function(e){
+  cv.setPointerCapture(e.pointerId);
+  var px=localX(e), l=invX(px);
+  var xa=X(Math.min(selA,selB)), xb=X(Math.max(selA,selB));
+  if(Math.abs(px-xa)<9) drag="a";
+  else if(Math.abs(px-xb)<9) drag="b";
+  else if(px>xa && px<xb){ drag={mode:"move", off:l, a:selA, b:selB}; }
+  else { selA=l; selB=l; drag="b"; }
+  update();
+  e.preventDefault();
+});
+cv.addEventListener("pointermove",function(e){
+  var px=localX(e), l=Math.max(LMIN,Math.min(LMAX,invX(px)));
+  hoverL = (px>=pad.l && px<=CW-pad.r) ? l : null;
+  if(drag){
+    if(drag==="a") selA=l;
+    else if(drag==="b") selB=l;
+    else if(drag.mode==="move"){
+      var d=l-drag.off, w=drag.b-drag.a;
+      var na=drag.a+d, nb=drag.b+d;
+      if(na<LMIN){ na=LMIN; nb=LMIN+w; }
+      if(nb>LMAX){ nb=LMAX; na=LMAX-w; }
+      selA=na; selB=nb;
+    }
+    update();
+  } else draw();
+});
+function endDrag(e){ if(drag){ drag=null; update(); } }
+cv.addEventListener("pointerup",endDrag);
+cv.addEventListener("pointercancel",endDrag);
+cv.addEventListener("pointerleave",function(){ hoverL=null; draw(); });
+cv.addEventListener("keydown",function(e){
+  var step=e.shiftKey?0.02:0.05, w=Math.abs(selB-selA);
+  var lo=Math.min(selA,selB), hi=Math.max(selA,selB), used=true;
+  if(e.key==="ArrowRight"){ if(e.shiftKey) hi=Math.min(LMAX,hi+step); else { lo=Math.min(LMAX-w,lo+step); hi=lo+w; } }
+  else if(e.key==="ArrowLeft"){ if(e.shiftKey) hi=Math.max(lo+0.02,hi-step); else { lo=Math.max(LMIN,lo-step); hi=lo+w; } }
+  else if(e.key==="Home"){ lo=LMIN; hi=LMIN+w; }
+  else if(e.key==="End"){ hi=LMAX; lo=LMAX-w; }
+  else used=false;
+  if(used){ e.preventDefault(); selA=lo; selB=hi; setPresetActive(null); update(); }
+});
+
+/* presets */
+var presets=document.getElementById("presets");
+presets.addEventListener("click",function(e){
+  var b=e.target.closest(".pbtn"); if(!b) return;
+  selA=parseFloat(b.getAttribute("data-a")); selB=parseFloat(b.getAttribute("data-b"));
+  setPresetActive(b); update();
+});
+function setPresetActive(b){ [].forEach.call(presets.children,function(x){ x.classList.toggle("on",x===b); }); }
+
+/* animated readouts */
+var curScore=0, targScore=0, scoreRAF=null;
+function animScore(){
+  if(scoreRAF) cancelAnimationFrame(scoreRAF);
+  function step(){
+    var d=targScore-curScore;
+    if(Math.abs(d)<0.6){ curScore=targScore; } else curScore+=d*0.18;
+    var v=Math.round(curScore);
+    document.getElementById("hnum").textContent=(v<10?"0":"")+v;
+    document.getElementById("arc").setAttribute("stroke-dashoffset", (188.5*(1-v/100)).toFixed(1));
+    document.getElementById("hbar").style.width=v+"%";
+    if(curScore!==targScore) scoreRAF=requestAnimationFrame(step);
+  }
+  if(reduce){ curScore=targScore; var v=Math.round(curScore);
+    document.getElementById("hnum").textContent=(v<10?"0":"")+v;
+    document.getElementById("arc").setAttribute("stroke-dashoffset",(188.5*(1-v/100)).toFixed(1));
+    document.getElementById("hbar").style.width=v+"%";
+  } else scoreRAF=requestAnimationFrame(step);
+}
+var scrambleTimer=null, VCHARS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789—·";
+function setVerdict(text,col){
+  var el=document.getElementById("verdict");
+  el.style.color=col;
+  if(reduce){ el.textContent=text; return; }
+  if(scrambleTimer) clearInterval(scrambleTimer);
+  var frame=0, len=text.length;
+  scrambleTimer=setInterval(function(){
+    frame++;
+    var out="";
+    for(var i=0;i<len;i++){
+      if(i < frame*1.6) out+=text[i];
+      else out+= text[i]===" " ? " " : VCHARS[(Math.random()*VCHARS.length)|0];
+    }
+    el.textContent=out;
+    if(frame*1.6>=len){ clearInterval(scrambleTimer); el.textContent=text; }
+  },26);
+}
+
+var lastVerdict="";
+function update(){
+  var r=analyse(selA,selB);
+  document.getElementById("selrange").textContent=r.a.toFixed(2)+" – "+r.b.toFixed(2)+" µm";
+  document.getElementById("bw").textContent=(r.b-r.a).toFixed(2)+" µm";
+  document.getElementById("bd").textContent=(r.mean*100).toFixed(3)+" %";
+  document.getElementById("bp").textContent=(r.peak*100).toFixed(3)+" %";
+  document.getElementById("bl").textContent=r.lines;
+  document.getElementById("bs").textContent=r.snr.toFixed(1);
+  document.getElementById("bn").textContent=r.species.length;
+
+  var cl=document.getElementById("complist");
+  if(!r.species.length){
+    cl.innerHTML='<div class="nodet">No absorber above threshold in this band — continuum only</div>';
+  } else {
+    cl.innerHTML=r.species.map(function(o){
+      var S=SPECIES[o.sp];
+      var pct=Math.min(100,o.share*100);
+      var ab=o.ab>=1 ? o.ab.toFixed(2)+"× ref" : (o.ab*100).toFixed(0)+"% ref";
+      return '<div class="comp"><div class="row"><b style="color:'+S.col+'">'+S.name+
+        ' <span style="color:#54626f;font-size:9.5px;letter-spacing:.14em">'+S.label.toUpperCase()+'</span></b>'+
+        '<span class="ab">'+ab+'</span></div>'+
+        '<div class="track"><i style="width:'+pct.toFixed(1)+'%;background:'+S.col+'"></i></div>'+
+        '<div class="row" style="margin-top:4px"><span class="bio">'+(S.bio?"BIOSIGNATURE · "+S.note:S.note)+
+        '</span><span class="ab">EW '+(o.ew*1000).toFixed(2)+' m µm</span></div></div>';
+    }).join("") + (r.redox ? '<div class="comp" style="border:0"><div class="row"><b style="color:#ffb347">REDOX PAIR PRESENT</b><span class="ab">+20 idx</span></div></div>' : "");
+  }
+  targScore=r.score; animScore();
+  var v=VERDICTS.find(function(x){ return r.score>=x[0] && r.score<x[1]; }) || VERDICTS[0];
+  if(v[1]!==lastVerdict){ lastVerdict=v[1]; setVerdict(v[2],v[3]); }
+  draw();
+}
+size(); update();
+var rz; window.addEventListener("resize",function(){ clearTimeout(rz); rz=setTimeout(function(){ size(); draw(); },160); });
+
+/* ================= ATMOSPHERE LAYERS ================= */
+var LAYERS=[
+  {n:"Exosphere", alt:"90 – 120 km", p:"1 nbar – 2 µbar", T:"640 K (escaping)", dom:"H, He, O⁺",
+   t:"Collisionless above 104 km. Hydrogen escapes at 4.1 × 10⁷ g/s — enough to strip an Earth ocean in 41 Gyr, so the water inventory is safe on any timescale that matters here."},
+  {n:"Thermosphere", alt:"60 – 90 km", p:"2 µbar – 1 mbar", T:"310 → 640 K", dom:"N₂, CO₂⁺, e⁻",
+   t:"Stellar XUV heating drives a strong day–night thermospheric jet. The ionisation column varies by a factor of nine between substellar and antistellar longitudes."},
+  {n:"Photochemical haze", alt:"40 – 60 km", p:"1 – 28 mbar", T:"188 K", dom:"C₂H₆, C₂H₂, soot",
+   t:"A thin organic haze produced by methane photolysis. Its optical depth of 0.14 at 0.6 µm is exactly what the methane destruction rate predicts — an independent check that the CH₄ is really there."},
+  {n:"Ozone-analogue layer", alt:"18 – 40 km", p:"28 – 640 mbar", T:"212 K", dom:"O₃, O₂, N₂",
+   t:"The 4.74 µm absorber peaks here at a mixing ratio of 1.6 ppm. Column density 2.9 × 10¹⁸ cm⁻², roughly 40 % of Earth's ozone column. This is the oxidised half of the disequilibrium pair."},
+  {n:"Troposphere · cloud deck", alt:"0 – 18 km", p:"0.64 – 1.9 bar", T:"212 → 289 K", dom:"N₂ 71 %, CO₂ 26 %, H₂O",
+   t:"Water cloud base at 11 km, top at 16 km, covering 62 % of the disc. Cloud-top temperature 244 K. The clouds mute the 1.4 µm water band by roughly a third, which the retrieval corrects for."},
+  {n:"Ocean · surface", alt:"−3.1 – 0 km", p:"1.9 bar", T:"289 K mean", dom:"liquid H₂O, dissolved CO₂",
+   t:"Mean depth 3.1 km, covering 71 % of the surface. Salinity is unconstrained. The specular glint at quadrature is 2.4 σ, consistent with a smooth liquid surface on the trailing hemisphere."}
+];
+var layerEls=[].slice.call(document.querySelectorAll(".layerband"));
+function showLayer(i){
+  var L=LAYERS[i];
+  layerEls.forEach(function(el,k){ el.classList.toggle("on",k===i); el.style.opacity = k===i?"1":".62"; });
+  document.getElementById("lname").textContent=L.n;
+  document.getElementById("lalt").textContent="SHELL "+(i+1)+" OF 6 · "+L.alt;
+  document.getElementById("ldl").innerHTML="<dt>Altitude</dt><dd>"+L.alt+"</dd><dt>Pressure</dt><dd>"+L.p+
+    "</dd><dt>Temperature</dt><dd>"+L.T+"</dd><dt>Dominant</dt><dd>"+L.dom+"</dd>";
+  document.getElementById("ltext").textContent=L.t;
+}
+layerEls.forEach(function(el,i){
+  el.addEventListener("mouseenter",function(){ showLayer(i); });
+  el.addEventListener("focus",function(){ showLayer(i); });
+  el.addEventListener("click",function(){ showLayer(i); });
+  el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showLayer(i); } });
+});
+document.getElementById("laylist").innerHTML=LAYERS.map(function(L,i){
+  return '<button class="pbtn" data-l="'+i+'">'+L.n.split(" ")[0].toUpperCase()+'</button>';
+}).join("");
+document.getElementById("laylist").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-l]"); if(b) showLayer(parseInt(b.getAttribute("data-l"),10));
+});
+showLayer(3);
+
+/* ================= SURFACE SITES ================= */
+var SITES=[
+  {n:"Null Basin", c:"41.2°N 132.8°W", t:"A 900 km impact basin flooded to 4.4 km. Named for the interferometric null, not for emptiness. Thermal inversion here is the deepest measured on the planet.",
+   d:{"Depth":"4.4 km","Albedo":"0.06","T surface":"291 K","Phase signal":"strong"}},
+  {n:"Halvorsen Rift", c:"12.6°S 46.0°E", t:"A 2 100 km spreading ridge inferred from a persistent 6 K thermal excess. The serpentinisation model that failed to explain the methane was built for this feature.",
+   d:{"Length":"2 100 km","Heat excess":"+6 K","Albedo":"0.09","Phase signal":"moderate"}},
+  {n:"Terminator Belt", c:"48.9°N 84.4°E", t:"The permanent dusk band. Surface temperature holds within 4 K year-round; if there is a habitable strip on a tidally locked world, this is its address.",
+   d:{"Width":"~1 400 km","T range":"271–275 K","Albedo":"0.21","Phase signal":"weak"}},
+  {n:"Cold Trap 41", c:"55.1°S 118.2°W", t:"An antistellar highland where the retrieval places a permanent CO₂–water ice cap. Volatiles that reach it do not come back without a mantle event.",
+   d:{"Elevation":"+4.1 km","T surface":"171 K","Albedo":"0.62","Phase signal":"strong"}},
+  {n:"Glint Field", c:"71.4°S 96.0°W", t:"The patch responsible for the 2.4 σ specular signal at quadrature. Either a smooth open ocean or a very flat ice sheet; the polarisation data does not yet separate them.",
+   d:{"Area":"1.9e6 km²","Glint":"2.4 σ","Albedo":"0.04","Phase signal":"peak at 0.78 µm"}}
+];
+var siteEls=[].slice.call(document.querySelectorAll(".site"));
+function showSite(i){
+  var S=SITES[i];
+  siteEls.forEach(function(el,k){ el.classList.toggle("on",k===i); });
+  document.getElementById("sname").textContent=S.n;
+  document.getElementById("scoord").textContent=S.c+" · SITE "+String(i+1).padStart(2,"0")+" OF 05";
+  document.getElementById("stext").textContent=S.t;
+  document.getElementById("sdl").innerHTML=Object.keys(S.d).map(function(k){
+    return "<dt>"+k+"</dt><dd>"+S.d[k]+"</dd>";
+  }).join("");
+}
+siteEls.forEach(function(el,i){
+  el.addEventListener("click",function(){ showSite(i); });
+  el.addEventListener("mouseenter",function(){ showSite(i); });
+  el.addEventListener("focus",function(){ showSite(i); });
+  el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showSite(i); } });
+});
+showSite(0);
+})();
+</script>
+</body>
+</html>

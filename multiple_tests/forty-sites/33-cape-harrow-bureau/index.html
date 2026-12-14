@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cape Harrow Weather Bureau — Synoptic Analysis &amp; Coastal Warnings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chart:#f7f7f4; --ink:#132440; --ink-2:#3d4d68; --ink-3:#76839a;
+  --warm:#c8102e; --cold:#1358a8; --occ:#7a2f8f; --amber:#b8761a; --grid:#cfd3cd;
+  --rule:#b9bdb6; --paper-edge:#e6e5df;
+  --f-disp:"Archivo",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --f-num:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--chart);color:var(--ink);font-family:var(--f-disp);
+  font-size:15px;line-height:1.45;font-variant-numeric:tabular-lining;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.3;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.45'/></svg>")}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:.01em}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:500}
+:focus-visible{outline:2.5px solid var(--warm);outline-offset:2px}
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:2.5px solid var(--ink);background:var(--chart);position:relative;z-index:5}
+.mast-in{max-width:1380px;margin:0 auto;padding:14px 20px 10px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.crest{flex:0 0 auto}
+.titles{flex:1 1 320px;min-width:260px}
+.titles h1{font-size:clamp(21px,3.4vw,36px);font-weight:800;text-transform:uppercase;letter-spacing:.06em;line-height:1}
+.titles p{margin:6px 0 0;font-size:11.5px;text-transform:uppercase;letter-spacing:.2em;color:var(--ink-2)}
+.issue{flex:0 0 auto;border:1.5px solid var(--ink);padding:7px 11px;min-width:172px}
+.issue dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:11px}
+.issue dt{text-transform:uppercase;letter-spacing:.13em;color:var(--ink-3)}
+.issue dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700;font-size:12px}
+nav.tabs{border-top:1px solid var(--rule);background:#f1f1ec}
+nav.tabs ul{max-width:1380px;margin:0 auto;padding:0 14px;list-style:none;display:flex;flex-wrap:wrap}
+nav.tabs a{display:block;padding:9px 15px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;
+  text-decoration:none;color:var(--ink-2);border-right:1px solid var(--rule)}
+nav.tabs li:first-child a{border-left:1px solid var(--rule)}
+nav.tabs a:hover{background:#e4e6e0;color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--chart)}
+.tickerwrap{border-top:1px solid var(--rule);border-bottom:2.5px solid var(--ink);background:var(--warm);color:#fff;overflow:hidden}
+.ticker{display:flex;gap:46px;white-space:nowrap;padding:5px 0;font-family:var(--f-num);font-size:11.5px;font-weight:700;
+  letter-spacing:.1em;animation:slide 46s linear infinite;will-change:transform}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker span::before{content:"◆ ";opacity:.7}
+
+/* ---------- layout ---------- */
+main{max-width:1380px;margin:0 auto;padding:0 20px 70px}
+.sechead{display:flex;align-items:baseline;gap:12px;margin:38px 0 14px;border-bottom:2.5px solid var(--ink);padding-bottom:5px}
+.sechead h2{font-size:13px;text-transform:uppercase;letter-spacing:.26em}
+.sechead .meta{margin-left:auto;font-family:var(--f-num);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.sechead .kd{font-family:var(--f-num);font-size:11px;border:1px solid var(--ink);padding:1px 6px}
+
+.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:34px;margin-top:22px}
+@media(max-width:900px){.split{grid-template-columns:1fr;gap:26px}}
+
+.lede{font-size:clamp(17px,2.1vw,21px);line-height:1.42;font-weight:500;border-left:5px solid var(--warm);padding-left:16px;margin:0 0 18px}
+.situ p{margin:0 0 12px;max-width:62ch}
+.situ p:first-of-type::first-letter{float:left;font-size:54px;line-height:.8;font-weight:800;padding:4px 8px 0 0;color:var(--warm)}
+.drop{columns:2;column-gap:30px;column-rule:1px solid var(--rule)}
+@media(max-width:640px){.drop{columns:1}}
+
+.sidebox{border:2.5px solid var(--ink);padding:0 0 12px;background:#fff}
+.sidebox h3{background:var(--ink);color:var(--chart);font-size:11px;text-transform:uppercase;letter-spacing:.2em;padding:6px 12px}
+.sidebox .bd{padding:12px 14px 0}
+
+/* warnings */
+.wfilter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font:600 11px/1 var(--f-disp);letter-spacing:.14em;text-transform:uppercase;padding:7px 11px;border:1.5px solid var(--ink);
+  background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--chart)}
+.warn{border:1.5px solid var(--ink);border-left-width:9px;padding:9px 12px;margin-bottom:9px;background:#fff}
+.warn.sev-red{border-left-color:var(--warm)}
+.warn.sev-amb{border-left-color:var(--amber)}
+.warn.sev-yel{border-left-color:#6f7a3a}
+.warn h4{font-size:13.5px;text-transform:uppercase;letter-spacing:.09em}
+.warn .t{font-family:var(--f-num);font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;margin:2px 0 5px}
+.warn p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.warn.hide{display:none}
+
+/* bulletin */
+.bulbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;border:1.5px solid var(--ink)}
+.seg button{font:700 11px/1 var(--f-disp);letter-spacing:.14em;text-transform:uppercase;padding:8px 13px;background:transparent;
+  border:0;border-right:1.5px solid var(--ink);cursor:pointer;color:var(--ink)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--warm);color:#fff}
+.bul{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0;border:2.5px solid var(--ink);background:var(--ink)}
+.area{background:var(--chart);padding:12px 14px 13px;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit;
+  outline-offset:-3px;position:relative;min-height:150px}
+.area:hover{background:#fffdf4}
+.area .no{position:absolute;top:8px;right:10px;font-family:var(--f-num);font-size:26px;font-weight:700;color:#e2e3dd}
+.area h4{font-size:15px;text-transform:uppercase;letter-spacing:.12em}
+.area .row{display:grid;grid-template-columns:64px 1fr;gap:2px 8px;margin-top:8px;font-size:12.5px}
+.area .row dt{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-3);padding-top:2px}
+.area .row dd{margin:0;font-family:var(--f-num);font-size:12px}
+.area.on{background:var(--ink);color:var(--chart)}
+.area.on .no{color:#2b3c58}
+.area.on .row dt{color:#8f9cb4}
+.gale{display:inline-block;background:var(--warm);color:#fff;font:700 9.5px/1 var(--f-disp);letter-spacing:.16em;
+  padding:3px 6px;vertical-align:2px;margin-left:6px}
+
+/* table */
+.tablewrap{border:2.5px solid var(--ink);overflow-x:auto;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}
+thead th{background:var(--ink);color:var(--chart);font-size:10px;text-transform:uppercase;letter-spacing:.14em;
+  padding:0;text-align:left;position:sticky;top:0}
+thead th button{width:100%;background:transparent;border:0;color:inherit;font:inherit;letter-spacing:inherit;
+  text-transform:inherit;padding:8px 10px;text-align:left;cursor:pointer;display:flex;gap:6px;align-items:center}
+thead th button:hover{background:#22375b}
+thead th .ar{opacity:0;font-family:var(--f-num)}
+thead th[aria-sort] .ar{opacity:1}
+tbody tr{border-bottom:1px solid var(--grid);cursor:pointer}
+tbody tr:nth-child(even){background:#fafaf6}
+tbody tr:hover{background:#fff6e2}
+tbody tr.sel{background:#132440;color:var(--chart)}
+tbody tr.sel .sub{color:#93a2bb}
+td{padding:6px 10px;vertical-align:middle}
+td.n{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:500;text-align:right;white-space:nowrap}
+td .sub{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.stn svg{display:block}
+.decode{border:2.5px solid var(--ink);border-top:0;padding:14px;display:grid;grid-template-columns:150px 1fr;gap:18px;background:#fffdf4}
+@media(max-width:640px){.decode{grid-template-columns:1fr}}
+.decode dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px 16px}
+.decode dt{font-size:9.5px;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-3)}
+.decode dd{margin:1px 0 0;font-family:var(--f-num);font-size:14px;font-weight:700}
+
+/* beaufort strip */
+.beau{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));border:2.5px solid var(--ink);margin-top:6px;overflow:hidden}
+.beau div{padding:7px 2px 8px;text-align:center;border-right:1px solid rgba(19,36,64,.25);font-size:9px;
+  text-transform:uppercase;letter-spacing:.05em;line-height:1.15}
+.beau div:last-child{border-right:0}
+.beau b{display:block;font-family:var(--f-num);font-size:15px;font-weight:700}
+.beau .lbl{display:block;font-size:8px;margin-top:2px;opacity:.75}
+
+.foot{border-top:2.5px solid var(--ink);margin-top:46px;padding:16px 20px 40px;font-size:11px;color:var(--ink-2);
+  letter-spacing:.08em;text-transform:uppercase;display:flex;gap:20px;flex-wrap:wrap;max-width:1380px;margin-left:auto;margin-right:auto}
+.foot span{font-family:var(--f-num)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <div class="crest" aria-hidden="true">
+      <svg width="62" height="62" viewBox="0 0 62 62">
+        <circle cx="31" cy="31" r="29" fill="none" stroke="#132440" stroke-width="2.5"/>
+        <circle cx="31" cy="31" r="24" fill="none" stroke="#132440" stroke-width="1"/>
+        <path d="M31 7v48M7 31h48" stroke="#132440" stroke-width=".8"/>
+        <path d="M31 12 L36 31 L31 50 L26 31 Z" fill="#c8102e" stroke="#132440" stroke-width="1.5"/>
+        <path d="M12 31 L31 26 L50 31 L31 36 Z" fill="#132440" stroke="#132440" stroke-width="1.5"/>
+        <circle cx="31" cy="31" r="3.2" fill="#f7f7f4" stroke="#132440" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="titles">
+      <h1>Cape Harrow Weather Bureau</h1>
+      <p>Synoptic analysis &amp; coastal warnings · Bureau station 03412 · Founded 1889</p>
+    </div>
+    <div class="issue">
+      <dl>
+        <dt>Bulletin</dt><dd>CHW/SYN/2261</dd>
+        <dt>Issued</dt><dd>0603 UTC</dd>
+        <dt>Valid to</dt><dd>1800 UTC</dd>
+        <dt>Duty fcstr</dt><dd>M. ALDEN</dd>
+      </dl>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Primary">
+    <ul>
+      <li><a href="index.html" aria-current="page">The Bureau</a></li>
+      <li><a href="charts.html">Synoptic Chart</a></li>
+      <li><a href="coast.html">Coastal Waters</a></li>
+      <li><a href="log.html">Storm Log</a></li>
+    </ul>
+  </nav>
+  <div class="tickerwrap"><div class="ticker" id="tkr"></div></div>
+</header>
+
+<main>
+  <div class="split">
+    <section class="situ" aria-labelledby="sh1">
+      <div class="sechead"><h2 id="sh1">Situation at 0600 UTC</h2><span class="meta">Analysis · surface</span></div>
+      <p class="lede">Gale warning issued 0603 UTC. Deepening low 968 hPa 220 n mile west of Cape Harrow, moving east-north-east 30 knots, deepening further. Severe gale force 9 imminent in Harrow Deeps, Coldrake and Skerry Bight.</p>
+      <div class="drop">
+        <p>The primary depression, designated <b>AERYN</b> by this bureau at 1800 UTC yesterday, was analysed at 0600 UTC centred 54.9°N 09.4°W with a central pressure of 968 hPa, a fall of 19 hPa in the preceding twelve hours. The system satisfies the bureau's rapid-deepening criterion (24 hPa in 24 h adjusted for latitude) and has been logged accordingly under reference AER/2261.</p>
+        <p>A vigorous cold front lies from the centre south-south-west through 52°N 11°W, sweeping east at 35 knots. The associated warm sector is narrow and closing; occlusion is expected to be complete north of 55°N by 1800 UTC today. Frontal rain of 9–14 mm in three hours has been measured at Wrackmoor Head with the passage of the warm front, followed by a sharp veer of wind from south-south-east to west-south-west and a temperature fall of 6.5°C in forty minutes.</p>
+        <p>Downstream, the Mordant ridge holds 1030 hPa over the southern sea areas and is retreating slowly east. The pressure gradient between the two centres is the tightest on this chart since the 14th of February and accounts for the storm-force winds forecast for the outer areas after dark.</p>
+        <p>Sea state is rising rapidly. Fenn Bank light-vessel reported a significant wave height of 6.8 m at 0500 UTC on a west-south-westerly swell of 11 second period; 9 m is expected in Coldrake by midnight with a confused sea where the swell crosses the ebb over the bar. Small craft should remain in harbour. All coastal stations are manned through the event and reporting hourly.</p>
+      </div>
+
+      <div class="sechead"><h2>Beaufort scale in use on this bulletin</h2><span class="meta">Mean wind, 10 m, 10 min</span></div>
+      <div class="beau" id="beau" role="img" aria-label="Beaufort scale from force 0 calm to force 12 hurricane"></div>
+    </section>
+
+    <aside class="sidebox" aria-labelledby="sh2">
+      <h3 id="sh2">Warnings in force</h3>
+      <div class="bd">
+        <div class="wfilter" role="group" aria-label="Filter warnings by severity">
+          <button class="chip" data-sev="all" aria-pressed="true">All</button>
+          <button class="chip" data-sev="red" aria-pressed="false">Red</button>
+          <button class="chip" data-sev="amb" aria-pressed="false">Amber</button>
+          <button class="chip" data-sev="yel" aria-pressed="false">Yellow</button>
+        </div>
+        <div id="warnlist"></div>
+        <p style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:9px;margin:12px 0 0">
+          Warnings are cancelled only by a subsequent bulletin from this bureau.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section aria-labelledby="sh3">
+    <div class="sechead"><h2 id="sh3">Coastal waters bulletin — eight sea areas</h2>
+      <span class="meta">Valid 0600–1800 UTC</span></div>
+    <div class="bulbar">
+      <div class="seg" role="group" aria-label="Bulletin register">
+        <button id="regOff" aria-pressed="true">Official register</button>
+        <button id="regPlain" aria-pressed="false">Plain language</button>
+      </div>
+      <span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)">Select an area to hold it open</span>
+    </div>
+    <div class="bul" id="bul"></div>
+  </section>
+
+  <section aria-labelledby="sh4">
+    <div class="sechead"><h2 id="sh4">Station observations 0600 UTC</h2>
+      <span class="kd">Click a row to decode</span>
+      <span class="meta">10 reporting stations</span></div>
+    <div class="tablewrap">
+      <table id="obs">
+        <caption class="sr" style="position:absolute;left:-9999px">Surface observations from ten bureau stations at 0600 UTC</caption>
+        <thead><tr>
+          <th data-k="name" aria-sort="ascending"><button type="button">Station <span class="ar">▲</span></button></th>
+          <th><button type="button" disabled style="cursor:default">Station model</button></th>
+          <th data-k="t"><button type="button">Temp °C <span class="ar">▲</span></button></th>
+          <th data-k="td"><button type="button">Dew pt <span class="ar">▲</span></button></th>
+          <th data-k="p"><button type="button">MSLP hPa <span class="ar">▲</span></button></th>
+          <th data-k="kt"><button type="button">Wind <span class="ar">▲</span></button></th>
+          <th data-k="ok"><button type="button">Cloud <span class="ar">▲</span></button></th>
+          <th data-k="vis"><button type="button">Vis km <span class="ar">▲</span></button></th>
+          <th data-k="tend"><button type="button">Tend 3h <span class="ar">▲</span></button></th>
+        </tr></thead>
+        <tbody id="obsb"></tbody>
+      </table>
+    </div>
+    <div class="decode" id="dec" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Cape Harrow Weather Bureau</span>
+  <span>Harrow Point · Ivelthorpe · CH1 4QN</span>
+  <span>Synoptic desk 24 h</span>
+  <span>Charts plotted 0000 / 0600 / 1200 / 1800 UTC</span>
+  <span style="margin-left:auto">© Bureau — a fictional office</span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+
+/* ---------- wind barb (metric: knots, half barb 5, full 10, pennant 50) ---------- */
+function barbPaths(dir,kt){
+  // dir = direction wind is FROM, degrees. Shaft points from circle toward that bearing.
+  var out=[], rad=(dir-90)*Math.PI/180;
+  var ux=Math.cos(rad), uy=Math.sin(rad);        // unit vector toward origin bearing
+  var L=27, r0=8;
+  var sx=ux*r0, sy=uy*r0, ex=ux*(r0+L), ey=uy*(r0+L);
+  if(kt<3){ out.push({d:"M0,0 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0",w:1.4,f:"none"}); return out; }
+  out.push({d:"M"+sx.toFixed(2)+","+sy.toFixed(2)+" L"+ex.toFixed(2)+","+ey.toFixed(2),w:1.6,f:"none"});
+  var n=Math.round(kt/5), pen=Math.floor(n/10), full=Math.floor((n-pen*10)/2), half=(n-pen*10-full*2);
+  // barb direction: 120 deg from shaft (cyclonic side, NH)
+  var brad=rad+Math.PI*0.66, bx=Math.cos(brad), by=Math.sin(brad);
+  var pos=r0+L, step=5.4;
+  for(var i=0;i<pen;i++){
+    var ax=ux*pos, ay=uy*pos, cx=ux*(pos-6.5), cy=uy*(pos-6.5);
+    out.push({d:"M"+ax.toFixed(2)+","+ay.toFixed(2)+" L"+(ax+bx*10.5).toFixed(2)+","+(ay+by*10.5).toFixed(2)+" L"+cx.toFixed(2)+","+cy.toFixed(2)+" Z",w:1.2,f:"#132440"});
+    pos-=8.5;
+  }
+  if(pen>0)pos-=1.5;
+  for(var j=0;j<full;j++){
+    var fx=ux*pos, fy=uy*pos;
+    out.push({d:"M"+fx.toFixed(2)+","+fy.toFixed(2)+" L"+(fx+bx*10.5).toFixed(2)+","+(fy+by*10.5).toFixed(2),w:1.6,f:"none"});
+    pos-=step;
+  }
+  if(half){
+    if(full===0&&pen===0)pos-=step;
+    var hx=ux*pos, hy=uy*pos;
+    out.push({d:"M"+hx.toFixed(2)+","+hy.toFixed(2)+" L"+(hx+bx*5.6).toFixed(2)+","+(hy+by*5.6).toFixed(2)+"",w:1.6,f:"none"});
+  }
+  return out;
+}
+function cloudCircle(ok){
+  var r=8, g='<circle cx="0" cy="0" r="'+r+'" fill="#fff" stroke="#132440" stroke-width="1.6"/>';
+  if(ok<=0) return g;
+  if(ok===8) return g+'<circle cx="0" cy="0" r="'+r+'" fill="#132440"/>'+'<circle cx="0" cy="0" r="'+r+'" fill="none" stroke="#132440" stroke-width="1.6"/>';
+  if(ok===9) return g+'<path d="M-5.6,-5.6 L5.6,5.6 M5.6,-5.6 L-5.6,5.6" stroke="#132440" stroke-width="1.6"/>';
+  if(ok===1) return g+'<path d="M0,-'+r+' L0,'+r+'" stroke="#132440" stroke-width="1.6"/>';
+  if(ok===2) return g+'<path d="M0,0 L0,-'+r+' A'+r+','+r+' 0 0,1 '+r+',0 Z" fill="#132440"/>';
+  if(ok===3) return g+'<path d="M0,0 L0,-'+r+' A'+r+','+r+' 0 0,1 '+r+',0 Z" fill="#132440"/><path d="M0,-'+r+' L0,'+r+'" stroke="#132440" stroke-width="1.5"/>';
+  if(ok===4) return g+'<path d="M0,-'+r+' A'+r+','+r+' 0 0,1 0,'+r+' Z" fill="#132440"/>';
+  if(ok===5) return g+'<path d="M0,-'+r+' A'+r+','+r+' 0 0,1 0,'+r+' Z" fill="#132440"/><path d="M0,0 L-'+r+',0 A'+r+','+r+' 0 0,0 0,'+r+' Z" fill="#132440"/><path d="M-'+r+',0 L'+r+',0" stroke="#f7f7f4" stroke-width="1.2"/>';
+  if(ok===6) return g+'<path d="M0,-'+r+' A'+r+','+r+' 0 1,1 -0.01,-'+r+' Z" fill="#132440"/><path d="M0,0 L0,-'+r+' A'+r+','+r+' 0 0,0 -'+r+',0 Z" fill="#fff"/>';
+  return g+'<circle cx="0" cy="0" r="'+r+'" fill="#132440"/><path d="M0,-'+r+' L0,0 L'+(r*0.71).toFixed(1)+',-'+(r*0.71).toFixed(1)+'" stroke="#fff" stroke-width="1.4" fill="none"/>';
+}
+var WXSYM={
+  ra:'<path d="M-3,-4 C-6,-4 -7,0 -4,1 L4,1 C7,1 7,-4 3.5,-4.5 C3,-7 -2,-7.5 -3,-4 Z" fill="none" stroke="#132440" stroke-width="1.3"/><path d="M-2,3.5 L-3.5,7 M1,3.5 L-0.5,7" stroke="#0b5c3a" stroke-width="1.4"/>',
+  sh:'<path d="M0,-6 L5,3 L-5,3 Z" fill="none" stroke="#132440" stroke-width="1.3"/><path d="M0,4.5 L-1.5,8" stroke="#0b5c3a" stroke-width="1.4"/>',
+  dz:'<path d="M-2,-2 a2,2 0 1,0 0.01,0 M2,2 a2,2 0 1,0 0.01,0" fill="#132440" stroke="none"/>',
+  fg:'<path d="M-6,-4 H6 M-6,-1 H6 M-6,2 H6 M-6,5 H6" stroke="#7a6a2f" stroke-width="1.3"/>',
+  ts:'<path d="M2,-7 L-3,0 L1,0 L-2,7 L5,-1 L1,-1 Z" fill="#c8102e" stroke="#132440" stroke-width="1"/>',
+  hz:'<path d="M-5,-3 c4,-3 6,3 10,0 M-5,3 c4,-3 6,3 10,0" stroke="#7a6a2f" stroke-width="1.3" fill="none"/>',
+  nil:''
+};
+var WXNAME={ra:"Continuous moderate rain",sh:"Rain shower, moderate",dz:"Intermittent drizzle",fg:"Fog, sky obscured",ts:"Thunderstorm, slight",hz:"Haze",nil:"No significant weather"};
+
+function stationModel(o,scale){
+  var s=scale||1, w=104, h=78;
+  var bits=barbPaths(o.dir,o.kt).map(function(p){
+    return '<path d="'+p.d+'" fill="'+p.f+'" stroke="#132440" stroke-width="'+p.w+'" stroke-linejoin="miter"/>';
+  }).join("");
+  var tend=o.tend>0?"+":(o.tend<0?"−":" ");
+  var pp=((o.p*10)%1000);
+  var wx=WXSYM[o.wx]||"";
+  return '<svg viewBox="'+(-w/2)+' '+(-h/2)+' '+w+' '+h+'" width="'+(w*s)+'" height="'+(h*s)+'" role="img" aria-label="Station model for '+o.name+'">'
+   +'<g font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#132440">'
+   +'<text x="-14" y="-6" text-anchor="end" fill="#c8102e">'+o.t.toFixed(0)+'</text>'
+   +'<text x="-14" y="12" text-anchor="end" fill="#1358a8">'+o.td.toFixed(0)+'</text>'
+   +'<text x="14" y="-6">'+(pp<100?"0":"")+pp.toFixed(0)+'</text>'
+   +'<text x="14" y="12" font-size="10">'+tend+Math.abs(o.tend).toFixed(1)+'</text>'
+   +'</g>'
+   +'<g transform="translate(-25,3)">'+wx+'</g>'
+   +bits+cloudCircle(o.ok)+'</svg>';
+}
+
+/* ---------- data ---------- */
+var STN=[
+ {id:"CHW",name:"Cape Harrow",t:11,td:10,p:987.4,dir:160,kt:38,ok:8,vis:4,tend:-4.6,wx:"ra",note:"Bureau HQ, anemometer 34 m AGL on the point."},
+ {id:"SKL",name:"Skerry Light",t:10,td:9,p:983.1,dir:150,kt:47,ok:8,vis:2,tend:-6.1,wx:"ra",note:"Lighthouse platform, exposed on all quarters."},
+ {id:"WRM",name:"Wrackmoor Head",t:12,td:11,p:990.2,dir:175,kt:33,ok:7,vis:6,tend:-3.9,wx:"sh",note:"Warm front cleared 0412 UTC; 11.6 mm in three hours."},
+ {id:"TOL",name:"Tollesby Pier",t:13,td:11,p:996.8,dir:190,kt:24,ok:6,vis:11,tend:-2.7,wx:"dz",note:"Sheltered from the north-west by Tollesby Ness."},
+ {id:"FBK",name:"Fenn Bank LV",t:12,td:12,p:992.5,dir:165,kt:41,ok:8,vis:3,tend:-5.2,wx:"ra",note:"Light-vessel. Hs 6.8 m, period 11 s, WSW swell."},
+ {id:"GNR",name:"Gannet Reach",t:14,td:12,p:1003.6,dir:205,kt:19,ok:4,vis:24,tend:-1.4,wx:"nil",note:"Ahead of the front; still in the warm sector."},
+ {id:"MDN",name:"Mordant Ness",t:15,td:11,p:1013.9,dir:225,kt:12,ok:2,vis:35,tend:0.3,wx:"hz",note:"Under the ridge. Slack gradient, good visibility."},
+ {id:"CDR",name:"Coldrake Bar",t:11,td:10,p:985.9,dir:155,kt:44,ok:8,vis:2,tend:-5.8,wx:"ts",note:"Bar breaking on the ebb. Passage not advised."},
+ {id:"IVT",name:"Ivelthorpe Aero",t:12,td:10,p:994.1,dir:180,kt:27,ok:7,vis:9,tend:-3.1,wx:"sh",note:"Runway 08/26. Crosswind limit exceeded 0530 UTC."},
+ {id:"HSK",name:"Hask Island",t:9,td:9,p:979.6,dir:140,kt:53,ok:9,vis:0.3,tend:-7.4,wx:"fg",note:"Sky obscured. Storm force 10 gusting 68 kt at 0548."}
+];
+var AREAS=[
+ {n:1,name:"Harrow Deeps",gale:true,wind:"South-easterly 7 to severe gale 9, veering westerly 8 to storm 10 later.",sea:"Very rough or high, becoming phenomenal in the far west.",wx:"Rain then squally showers.",vis:"Moderate or poor, occasionally very poor.",
+  plain:"A brutal night. The wind swings right through the evening and hardens to storm force after midnight. Seas over nine metres in the west by dawn.",kt:"38–55 kt",hs:"6.5–9.5 m"},
+ {n:2,name:"Skerry Bight",gale:true,wind:"Southerly 7 to gale 8, backing south-east 9 for a time.",sea:"Rough or very rough.",wx:"Rain, heavy at times.",vis:"Poor, occasionally very poor in rain.",
+  plain:"Gale all day, worst around dusk. Visibility drops to a couple of miles in the heavier rain.",kt:"33–47 kt",hs:"4.5–7.0 m"},
+ {n:3,name:"Coldrake",gale:true,wind:"South-south-easterly severe gale 9, veering west 8 by dawn.",sea:"High, becoming very high over the bar.",wx:"Rain, then thundery showers.",vis:"Poor.",
+  plain:"Do not attempt the bar. Wind against the ebb makes a short steep sea that has broached boats before.",kt:"41–52 kt",hs:"7.0–9.0 m"},
+ {n:4,name:"Wrackmoor",gale:false,wind:"South-westerly 6 to gale 8 later.",sea:"Rough, becoming very rough later.",wx:"Showers.",vis:"Good, occasionally moderate.",
+  plain:"Manageable this morning, deteriorating after dark. Get in before the evening tide.",kt:"25–36 kt",hs:"3.0–5.5 m"},
+ {n:5,name:"Fenn Bank",gale:true,wind:"Southerly gale 8 to severe gale 9.",sea:"Very rough or high. Heavy westerly swell.",wx:"Rain.",vis:"Moderate or poor.",
+  plain:"Big long-period swell crossing the bank on top of a gale. Ugly, confused water over the shallows.",kt:"36–48 kt",hs:"5.5–8.0 m"},
+ {n:6,name:"Tollesby",gale:false,wind:"South-westerly 5 or 6, occasionally 7 in the north.",sea:"Moderate or rough.",wx:"Drizzle, fog patches.",vis:"Moderate, occasionally very poor in fog.",
+  plain:"Sheltered enough, but the fog patches come and go without warning. Sound your horn off the Ness.",kt:"18–28 kt",hs:"2.0–3.5 m"},
+ {n:7,name:"Lower Mordant",gale:false,wind:"Westerly 4, becoming variable 3 for a time.",sea:"Slight or moderate.",wx:"Fair. Haze.",vis:"Good, occasionally moderate in haze.",
+  plain:"The quiet corner of the chart. Light winds under the ridge, and a haze that flattens the horizon.",kt:"9–16 kt",hs:"0.8–1.6 m"},
+ {n:8,name:"Gannet Reach",gale:false,wind:"South-westerly 5 to 6, increasing 7 later.",sea:"Moderate, becoming rough.",wx:"Fair then rain later.",vis:"Good.",
+  plain:"A civil morning ahead of the front, then the rain arrives with the evening and the wind gets up behind it.",kt:"16–30 kt",hs:"1.5–3.5 m"}
+];
+var WARNS=[
+ {sev:"red",t:"Storm force 10 — Harrow Deeps, Hask Island group",issued:"0603 UTC 11 Sep",body:"Mean winds 48–55 kt with gusts to 75 kt expected 2100 UTC to 0600 UTC. Exceptional sea state. All vessels under 24 m advised to remain in port."},
+ {sev:"red",t:"Severe gale 9 — Coldrake, Skerry Bight",issued:"0603 UTC 11 Sep",body:"Wind against a 2.4 kt spring ebb over Coldrake bar. Breaking seas of 4 m have been observed on the bar in these conditions."},
+ {sev:"amb",t:"Coastal overtopping — Tollesby to Harrow Point",issued:"0441 UTC 11 Sep",body:"High water 2247 UTC coincides with peak surge of 0.9 m. Overtopping of the Tollesby promenade and the low road at Harrow Quay is likely."},
+ {sev:"amb",t:"Heavy rain — Wrackmoor and inland",issued:"2358 UTC 10 Sep",body:"40–60 mm in twelve hours on the higher ground, locally 80 mm. Surface water flooding of the Ivelthorpe valley road expected."},
+ {sev:"yel",t:"Fog patches — Tollesby inshore waters",issued:"0300 UTC 11 Sep",body:"Visibility falling below 200 m in patches until 1000 UTC. Advection fog over the cold inshore water in the southerly flow."},
+ {sev:"yel",t:"Lightning — Coldrake and approaches",issued:"0603 UTC 11 Sep",body:"Isolated thunderstorms embedded in the post-frontal trough from 1500 UTC. Squalls of 15 kt above the mean wind."}
+];
+var BEAU=[["0","Calm"],["1","Light air"],["2","Light breeze"],["3","Gentle"],["4","Moderate"],["5","Fresh"],["6","Strong"],["7","Near gale"],["8","Gale"],["9","Severe gale"],["10","Storm"],["11","Violent storm"],["12","Hurricane"]];
+var BCOL=["#eef0ea","#e2e7dd","#d5e0d0","#c8dac5","#e8dfae","#e6cf8a","#e0b163","#d99244","#cc6f33","#c34b2a","#b32d26","#9b1f2c","#7d1230"];
+
+/* ---------- ticker ---------- */
+var tk=["Gale warning issued 0603 UTC","Storm force 10 imminent Harrow Deeps","Low AERYN 968 hPa moving ENE 30 kt","Hask Island gust 68 kt at 0548 UTC","Coldrake bar — passage not advised","Next chart 1200 UTC","Fenn Bank Hs 6.8 m period 11 s"];
+document.getElementById("tkr").innerHTML=(tk.concat(tk)).map(function(s){return "<span>"+s+"</span>";}).join("");
+
+/* ---------- beaufort strip ---------- */
+document.getElementById("beau").innerHTML=BEAU.map(function(b,i){
+  var dark=i>=8;
+  return '<div style="background:'+BCOL[i]+';color:'+(dark?"#fff":"#132440")+'"><b>'+b[0]+'</b>'+b[1]+'<span class="lbl">'+(i*0+ (i===0?"<1":(3*i-2)+"–"+(3*i+2)))+' kt</span></div>';
+}).join("");
+
+/* ---------- warnings ---------- */
+var wl=document.getElementById("warnlist");
+function drawWarns(){
+  wl.innerHTML=WARNS.map(function(w){
+    return '<article class="warn sev-'+w.sev+'" data-sev="'+w.sev+'"><h4>'+w.t+'</h4><p class="t">Issued '+w.issued+' · severity '+
+      ({red:"RED — danger to life",amb:"AMBER — be prepared",yel:"YELLOW — be aware"})[w.sev]+'</p><p>'+w.body+'</p></article>';
+  }).join("");
+}
+drawWarns();
+var chips=[].slice.call(document.querySelectorAll(".chip"));
+chips.forEach(function(c){
+  c.addEventListener("click",function(){
+    chips.forEach(function(o){o.setAttribute("aria-pressed",String(o===c));});
+    var s=c.dataset.sev;
+    [].forEach.call(wl.children,function(el){
+      el.classList.toggle("hide", s!=="all" && el.dataset.sev!==s);
+    });
+  });
+});
+
+/* ---------- bulletin ---------- */
+var bul=document.getElementById("bul"), plain=false, openArea=-1;
+function drawBul(){
+  bul.innerHTML=AREAS.map(function(a,i){
+    var body = plain
+      ? '<dl class="row"><dt>Summary</dt><dd style="font-family:var(--f-disp);font-size:13px">'+a.plain+'</dd>'
+        +'<dt>Wind</dt><dd>'+a.kt+'</dd><dt>Wave Hs</dt><dd>'+a.hs+'</dd></dl>'
+      : '<dl class="row"><dt>Wind</dt><dd>'+a.wind+'</dd><dt>Sea</dt><dd>'+a.sea+'</dd><dt>Weather</dt><dd>'+a.wx+'</dd><dt>Vis</dt><dd>'+a.vis+'</dd></dl>';
+    return '<button class="area'+(openArea===i?" on":"")+'" data-i="'+i+'" aria-pressed="'+(openArea===i)+'">'
+      +'<span class="no">'+(a.n<10?"0":"")+a.n+'</span><h4>'+a.name+(a.gale?'<span class="gale">Gale</span>':'')+'</h4>'+body+'</button>';
+  }).join("");
+}
+drawBul();
+bul.addEventListener("click",function(e){
+  var b=e.target.closest(".area"); if(!b)return;
+  var i=+b.dataset.i; openArea = (openArea===i?-1:i); drawBul();
+});
+document.getElementById("regOff").addEventListener("click",function(){
+  plain=false;this.setAttribute("aria-pressed","true");document.getElementById("regPlain").setAttribute("aria-pressed","false");drawBul();
+});
+document.getElementById("regPlain").addEventListener("click",function(){
+  plain=true;this.setAttribute("aria-pressed","true");document.getElementById("regOff").setAttribute("aria-pressed","false");drawBul();
+});
+
+/* ---------- observations table ---------- */
+var tb=document.getElementById("obsb"), dec=document.getElementById("dec");
+var sortK="name", sortDir=1, selId="HSK";
+function dirName(d){
+  var names=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+  return names[Math.round(d/22.5)%16];
+}
+function force(kt){
+  var lim=[1,3,6,10,16,21,27,33,40,47,55,63];
+  for(var i=0;i<lim.length;i++) if(kt<lim[i]) return i;
+  return 12;
+}
+function drawTable(){
+  var rows=STN.slice().sort(function(a,b){
+    var x=a[sortK],y=b[sortK];
+    if(typeof x==="string") return sortDir*x.localeCompare(y);
+    return sortDir*(x-y);
+  });
+  tb.innerHTML=rows.map(function(o){
+    return '<tr data-id="'+o.id+'" class="'+(o.id===selId?"sel":"")+'" tabindex="0">'
+      +'<td><b>'+o.name+'</b><span class="sub">'+o.id+'</span></td>'
+      +'<td class="stn">'+stationModel(o,0.8)+'</td>'
+      +'<td class="n">'+o.t.toFixed(0)+'</td><td class="n">'+o.td.toFixed(0)+'</td>'
+      +'<td class="n">'+o.p.toFixed(1)+'</td>'
+      +'<td class="n">'+dirName(o.dir)+' '+o.kt+'</td>'
+      +'<td class="n">'+(o.ok===9?"obsc":o.ok+"/8")+'</td>'
+      +'<td class="n">'+(o.vis<1?o.vis.toFixed(1):o.vis)+'</td>'
+      +'<td class="n">'+(o.tend>0?"+":"")+o.tend.toFixed(1)+'</td></tr>';
+  }).join("");
+}
+function drawDecode(){
+  var o=STN.filter(function(s){return s.id===selId;})[0];
+  var f=force(o.kt);
+  dec.innerHTML='<div>'+stationModel(o,1.25)+'</div><div>'
+   +'<h3 style="font-size:15px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">'+o.name+' — decoded</h3>'
+   +'<dl><dt>Air temperature</dt><dd>'+o.t.toFixed(0)+' °C</dd>'
+   +'<dt>Dew point</dt><dd>'+o.td.toFixed(0)+' °C</dd>'
+   +'<dt>MSLP</dt><dd>'+o.p.toFixed(1)+' hPa</dd>'
+   +'<dt>3 h tendency</dt><dd>'+(o.tend>0?"+":"")+o.tend.toFixed(1)+' hPa</dd>'
+   +'<dt>Wind</dt><dd>'+dirName(o.dir)+' '+o.dir+'° / '+o.kt+' kt</dd>'
+   +'<dt>Beaufort</dt><dd>F'+f+' '+BEAU[f][1]+'</dd>'
+   +'<dt>Cloud cover</dt><dd>'+(o.ok===9?"sky obscured":o.ok+' oktas')+'</dd>'
+   +'<dt>Visibility</dt><dd>'+o.vis+' km</dd>'
+   +'<dt>Present weather</dt><dd style="font-family:var(--f-disp);font-size:13px;font-weight:600">'+WXNAME[o.wx]+'</dd></dl>'
+   +'<p style="margin:11px 0 0;font-size:13.5px;color:var(--ink-2);max-width:60ch;border-top:1px solid var(--rule);padding-top:9px">'+o.note+'</p>'
+   +'<p style="margin:7px 0 0;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)">Barbs: half = 5 kt · full = 10 kt · pennant = 50 kt · shaft points into the wind</p>'
+   +'</div>';
+}
+drawTable(); drawDecode();
+tb.addEventListener("click",function(e){
+  var tr=e.target.closest("tr"); if(!tr)return; selId=tr.dataset.id; drawTable(); drawDecode();
+});
+tb.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var tr=e.target.closest("tr"); if(!tr)return; e.preventDefault(); selId=tr.dataset.id; drawTable(); drawDecode();
+  var n=tb.querySelector('tr[data-id="'+selId+'"]'); if(n)n.focus();
+});
+[].forEach.call(document.querySelectorAll("#obs thead th[data-k]"),function(th){
+  th.querySelector("button").addEventListener("click",function(){
+    var k=th.dataset.k;
+    if(k===sortK) sortDir*=-1; else {sortK=k; sortDir=1;}
+    [].forEach.call(document.querySelectorAll("#obs thead th"),function(o){o.removeAttribute("aria-sort");});
+    th.setAttribute("aria-sort",sortDir>0?"ascending":"descending");
+    th.querySelector(".ar").textContent = sortDir>0?"▲":"▼";
+    drawTable();
+  });
+});
+})();
+</script>
+</body>
+</html>

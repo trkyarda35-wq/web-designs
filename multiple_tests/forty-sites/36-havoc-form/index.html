@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAVOC/FORM — DROP 09 — THE MERIDIAN RUNNER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --con:#e7e5e0; --blk:#000; --volt:#d9ff00; --alarm:#ff4a00;
+  --grot:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"Space Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--con);color:var(--blk);font-family:var(--grot);font-size:15px;line-height:1.45;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.mega{font-weight:900;letter-spacing:-.045em;line-height:.82;text-transform:uppercase;margin:0}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+
+/* NAV */
+nav.top{position:sticky;top:0;z-index:60;background:var(--blk);color:var(--con);border-bottom:3px solid var(--volt)}
+nav.top .in{display:flex;align-items:stretch;justify-content:space-between;gap:0;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:20px;padding:13px 20px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--volt)}
+nav.top ul{list-style:none;display:flex;margin:0;padding:0;flex-wrap:wrap}
+nav.top ul a{display:block;padding:15px 18px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-left:1px solid #242424}
+nav.top ul a:hover{background:#161616;color:var(--volt)}
+nav.top ul a[aria-current="page"]{background:var(--volt);color:#000}
+
+/* MARQUEE */
+.marq{background:var(--volt);color:#000;border-bottom:3px solid #000;overflow:hidden;white-space:nowrap}
+.marq .trk{display:inline-block;padding:7px 0;animation:slide 26s linear infinite;font-weight:800;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase}
+.marq .trk span{padding:0 22px}
+.marq:hover .trk{animation-play-state:paused}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* HERO */
+.hero{background:var(--blk);color:var(--con);position:relative;overflow:hidden;padding:46px 0 0}
+.hero .wrap{position:relative;z-index:2}
+.dropline{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8a8a8a}
+.dropline b{color:var(--alarm)}
+h1.hname{font-size:clamp(52px,16.5vw,250px);color:var(--con)}
+h1.hname em{font-style:normal;color:var(--volt);display:block}
+.hero .slab{position:absolute;right:-6%;top:-10%;width:52%;height:130%;background:#0d0d0d;transform:skewX(-11deg);z-index:1}
+.herofoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;border-top:2px solid #222;margin-top:34px}
+.herofoot div{padding:16px 18px 22px;border-left:1px solid #222}
+.herofoot div:first-child{border-left:0;padding-left:0}
+.herofoot dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#7a7a7a}
+.herofoot dd{margin:4px 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.herofoot dd.v{color:var(--volt)}
+
+/* COUNTDOWN */
+.count{background:var(--blk);color:var(--con);padding:8px 0 58px}
+.count .lab{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--alarm);margin-bottom:8px}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cell{background:#0d0d0d;border:1px solid #1e1e1e;padding:14px 10px 12px;text-align:center;position:relative;overflow:hidden}
+.cell:nth-child(1){clip-path:polygon(0 0,100% 0,100% 100%,3% 100%)}
+.cell:nth-child(4){clip-path:polygon(0 0,97% 0,100% 100%,0 100%)}
+.cell .n{font-size:clamp(34px,10.5vw,132px);font-weight:900;letter-spacing:-.06em;line-height:.88;color:var(--volt);font-variant-numeric:tabular-nums}
+.cell.flip .n{animation:knock .18s steps(2) 1}
+@keyframes knock{0%{transform:translateY(-6px);color:#fff}100%{transform:none}}
+.cell .u{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#6f6f6f;margin-top:6px}
+.count .bar{height:6px;background:#151515;margin-top:22px;border:1px solid #222}
+.count .bar i{display:block;height:100%;background:var(--alarm)}
+.count .status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#7a7a7a;margin-top:9px}
+
+/* SHOE */
+.shoezone{background:var(--con);padding:54px 0 40px;border-top:6px solid var(--blk)}
+.shoehead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.shoehead h2{font-size:clamp(30px,7vw,86px);font-weight:900;letter-spacing:-.05em;line-height:.85;text-transform:uppercase;margin:0}
+.shoestage{border:3px solid var(--blk);background:
+   repeating-linear-gradient(135deg,#dedbd5 0 12px,#e7e5e0 12px 24px);position:relative;overflow:hidden}
+.shoestage svg{display:block;width:100%;height:auto}
+.panelg{transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+.shoestage.exp .panelg{transform:translate(var(--tx,0),var(--ty,0))}
+.shoestage .leader{opacity:0;transition:opacity .3s .16s}
+.shoestage.exp .leader{opacity:1}
+.expbtn{position:absolute;right:12px;bottom:12px;background:var(--blk);color:var(--volt);border:0;font-family:var(--mono);
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:11px 15px;cursor:pointer}
+.expbtn:hover{background:var(--alarm);color:#000}
+.shoemeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;border:3px solid var(--blk);border-top:0}
+.shoemeta div{padding:14px 16px;border-left:1px solid var(--blk)}
+.shoemeta div:first-child{border-left:0}
+.shoemeta dt{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#5b5b57}
+.shoemeta dd{margin:3px 0 0;font-weight:800;font-size:17px;letter-spacing:-.01em}
+
+/* TERMS */
+.terms{background:var(--blk);color:var(--con);padding:56px 0 60px;clip-path:polygon(0 0,100% 26px,100% 100%,0 100%)}
+.terms h2{font-size:clamp(28px,6vw,74px);font-weight:900;letter-spacing:-.05em;text-transform:uppercase;margin:22px 0 26px;line-height:.86}
+.terms h2 span{color:var(--alarm)}
+.tlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0;border-top:1px solid #262626}
+.tlist article{border-bottom:1px solid #262626;border-right:1px solid #262626;padding:20px 22px 24px}
+.tlist article:hover{background:#0e0e0e}
+.tlist .no{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--volt)}
+.tlist h3{font-size:19px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;margin:6px 0 8px}
+.tlist p{margin:0;color:#a3a3a0;font-size:14px;line-height:1.55}
+.tlist p b{color:var(--con);font-weight:700}
+
+/* SOLD OUT TICKER */
+.sizes{background:var(--alarm);color:#000;border-top:4px solid #000;border-bottom:4px solid #000;overflow:hidden;white-space:nowrap;padding:0}
+.sizes .trk{display:inline-block;animation:slide 34s linear infinite;padding:12px 0}
+.sizes:hover .trk{animation-play-state:paused}
+.sizes .sz{display:inline-block;padding:0 16px;font-weight:900;font-size:21px;letter-spacing:-.02em}
+.sizes .sz.out{text-decoration:line-through;opacity:.45}
+.sizes .sz.left{color:#000;background:var(--volt);padding:2px 10px;margin:0 6px;font-size:19px}
+.sizefoot{background:#000;color:#9a9a9a;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:10px 0}
+
+footer{background:var(--blk);color:#6f6f6f;padding:40px 0 54px;font-family:var(--mono);font-size:12px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+footer h4{font-family:var(--grot);font-weight:900;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--volt);margin:0 0 8px}
+footer a{color:#b9b9b6;text-decoration:none;display:block;padding:2px 0}
+footer a:hover{color:var(--volt)}
+footer .fine{margin-top:26px;border-top:1px solid #1e1e1e;padding-top:14px;letter-spacing:.12em;text-transform:uppercase;font-size:10.5px}
+
+@media (max-width:760px){
+  .cgrid{grid-template-columns:1fr 1fr}
+  .hero .slab{display:none}
+  .herofoot div{border-left:0;border-top:1px solid #222;padding-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .marq .trk,.sizes .trk{animation:none}
+  *{transition-duration:.001ms !important;animation-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Primary"><div class="wrap"><div class="in">
+  <a class="logo" href="index.html">HAVOC<b>/</b>FORM</a>
+  <ul>
+    <li><a href="index.html" aria-current="page">Drop 09</a></li>
+    <li><a href="archive.html">Archive</a></li>
+    <li><a href="customizer.html">Builder</a></li>
+    <li><a href="raffle.html">Raffle</a></li>
+  </ul>
+</div></div></nav>
+
+<div class="marq" aria-hidden="true"><div class="trk" id="marqTrk"></div></div>
+
+<header class="hero">
+  <div class="slab" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="dropline"><span>DROP 09</span><span>/</span><span>MERIDIAN RUNNER</span><span>/</span><span><b>4400 PAIRS</b></span><span>/</span><span>USD 190</span></p>
+    <h1 class="mega hname">MERIDIAN<em>RUNNER</em></h1>
+    <div class="herofoot">
+      <div><dt>Release</dt><dd class="v" id="relDate">02 OCT 2026 · 11:00 UTC</dd></div>
+      <div><dt>Retail</dt><dd>USD 190</dd></div>
+      <div><dt>Run</dt><dd>4400 pairs</dd></div>
+      <div><dt>Method</dt><dd>Raffle, one entry</dd></div>
+    </div>
+  </div>
+</header>
+
+<section class="count" aria-labelledby="cd-h">
+  <div class="wrap">
+    <h2 id="cd-h" class="lab">Countdown to release · lock in your entry before the clock dies</h2>
+    <div class="cgrid" id="cgrid">
+      <div class="cell"><div class="n" id="cd">00</div><div class="u">Days</div></div>
+      <div class="cell"><div class="n" id="ch">00</div><div class="u">Hours</div></div>
+      <div class="cell"><div class="n" id="cm">00</div><div class="u">Minutes</div></div>
+      <div class="cell"><div class="n" id="cs">00</div><div class="u">Seconds</div></div>
+    </div>
+    <div class="bar"><i id="cbar" style="width:0%"></i></div>
+    <p class="status">
+      <span id="cstat">Raffle window open</span>
+      <span id="cpct">0% of the window elapsed</span>
+      <span><a href="raffle.html" style="color:var(--volt);text-decoration:none;font-weight:700">ENTER THE RAFFLE &rarr;</a></span>
+    </p>
+  </div>
+</section>
+
+<section class="shoezone" aria-labelledby="sh-h">
+  <div class="wrap">
+    <div class="shoehead">
+      <h2 id="sh-h">BUILT IN<br>TEN PANELS</h2>
+      <p class="mono" style="max-width:44ch;font-size:12.5px;letter-spacing:.04em;color:#3f3f3c;margin:0">
+        Pass over the shoe to blow it apart. Every panel is separately cut, separately dyed and separately priced &mdash;
+        and on the <a href="customizer.html" style="font-weight:700">builder</a> you can set all ten yourself.</p>
+    </div>
+    <div class="shoestage" id="stage">
+      <svg viewBox="0 0 660 320" role="img" aria-label="Exploded side profile of the Meridian Runner, built from ten panels">
+        <defs>
+          <linearGradient id="sheenA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <pattern id="meshp" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3.5" cy="3.5" r="1.25" fill="#000" opacity=".22"/>
+          </pattern>
+        </defs>
+
+        <g class="panelg" style="--tx:-14px;--ty:26px" data-p="outsole">
+          <path d="M48,232 C34,238 36,252 56,254 L548,254 C578,254 596,242 598,222 L572,216 C568,232 556,240 538,240 L68,240 C54,240 46,238 48,232 Z" fill="#111"/>
+          <path d="M76,240 v14M112,240 v14M148,240 v14M184,240 v14M220,241 v13M256,241 v13M292,241 v13M328,241 v13M364,241 v13M400,241 v13M436,241 v13M472,241 v13M508,241 v13" stroke="#3a3a3a" stroke-width="3"/>
+        </g>
+
+        <g class="panelg" style="--tx:-8px;--ty:8px" data-p="midsole">
+          <path d="M44,230 C40,214 52,202 70,198 L180,184 L340,178 L470,184 L560,196 C584,200 598,210 598,222 L572,216 C568,232 556,240 538,240 L68,240 C52,240 44,238 44,230 Z" fill="#f2f0eb" stroke="#000" stroke-width="2"/>
+          <path d="M70,214 L180,202 L340,196 L470,202 L568,214" fill="none" stroke="#c9c6bd" stroke-width="2"/>
+          <text x="500" y="232" font-family="Space Mono, monospace" font-size="11" fill="#8d8a82">MF-09</text>
+        </g>
+
+        <g class="panelg" style="--tx:6px;--ty:-6px" data-p="quarter">
+          <path d="M306,145 L412,132 L452,120 L466,186 L312,178 Z" fill="#1b1b1b"/>
+          <path d="M306,145 L412,132 L452,120" fill="none" stroke="#d9ff00" stroke-width="1.6" stroke-dasharray="5 4"/>
+        </g>
+
+        <g class="panelg" style="--tx:-4px;--ty:-14px" data-p="vamp">
+          <path d="M166,168 L250,152 L306,145 L312,178 L180,186 Z" fill="#2a2a28"/>
+          <path d="M166,168 L250,152 L306,145" fill="none" stroke="#d9ff00" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <path d="M166,168 L250,152 L306,145 L312,178 L180,186 Z" fill="url(#meshp)"/>
+        </g>
+
+        <g class="panelg" style="--tx:-26px;--ty:-22px" data-p="toecap">
+          <path d="M64,199 C58,174 76,156 104,146 L152,134 L176,186 L80,197 Z" fill="#d9ff00"/>
+          <path d="M78,186 C74,170 86,160 106,152" fill="none" stroke="#000" stroke-width="1.4" stroke-dasharray="4 4"/>
+        </g>
+
+        <g class="panelg" style="--tx:14px;--ty:-30px" data-p="flash">
+          <path d="M212,180 L218,162 C300,154 378,130 450,100 L462,132 C382,168 298,182 216,180 Z" fill="#ff4a00"/>
+        </g>
+
+        <g class="panelg" style="--tx:2px;--ty:-40px" data-p="eyestay">
+          <path d="M152,132 L240,118 L330,109 L410,101 L452,94 L452,120 L412,132 L336,142 L250,152 L166,168 Z" fill="#141414"/>
+        </g>
+
+        <g class="panelg" style="--tx:22px;--ty:-52px" data-p="lace">
+          <path d="M176,137 L238,154 M188,163 L227,129 M227,129 L288,145 M238,154 L278,121 M278,121 L338,137 M288,145 L328,113 M328,113 L388,128 M338,137 L379,105 M379,105 L438,119 M388,128 L430,97 M430,97 L452,84 M438,119 L460,104"
+                fill="none" stroke="#f4f2ed" stroke-width="4.5" stroke-linecap="round"/>
+          <g fill="#000">
+            <circle cx="176" cy="137" r="2.6"/><circle cx="227" cy="129" r="2.6"/><circle cx="278" cy="121" r="2.6"/>
+            <circle cx="328" cy="113" r="2.6"/><circle cx="379" cy="105" r="2.6"/><circle cx="430" cy="97" r="2.6"/>
+            <circle cx="188" cy="163" r="2.6"/><circle cx="238" cy="154" r="2.6"/><circle cx="288" cy="145" r="2.6"/>
+            <circle cx="338" cy="137" r="2.6"/><circle cx="388" cy="128" r="2.6"/><circle cx="438" cy="119" r="2.6"/>
+          </g>
+        </g>
+
+        <g class="panelg" style="--tx:34px;--ty:-34px" data-p="collar">
+          <path d="M440,112 C452,92 480,74 520,66 L566,66 C582,72 590,84 592,100 L566,92 C520,88 480,98 458,122 Z" fill="#343430"/>
+        </g>
+
+        <g class="panelg" style="--tx:48px;--ty:12px" data-p="heel">
+          <path d="M452,120 L470,104 L520,90 L570,92 L590,120 L592,170 L584,196 L560,196 L466,186 Z" fill="#0f0f0f"/>
+          <text x="500" y="160" font-family="Archivo, sans-serif" font-weight="900" font-size="19" fill="#d9ff00" letter-spacing="-1">09</text>
+        </g>
+
+        <!-- leader labels -->
+        <g class="leader" font-family="Space Mono, monospace" font-size="10.5" fill="#000">
+          <g stroke="#000" stroke-width="1">
+            <path d="M120,120 L120,96 L232,96"/><path d="M340,74 L400,74"/><path d="M596,242 L630,242"/>
+          </g>
+          <text x="236" y="93">01 TOE CAP · 02 VAMP · 03 EYESTAY</text>
+          <text x="404" y="71">04 COLLAR · 05 HEEL COUNTER · 06 FLASH</text>
+          <text x="634" y="246" text-anchor="end" transform="translate(0,18)">07 QUARTER · 08 MIDSOLE · 09 OUTSOLE · 10 LACE</text>
+        </g>
+      </svg>
+      <button type="button" class="expbtn" id="expBtn" aria-pressed="false">Blow it apart</button>
+    </div>
+    <div class="shoemeta">
+      <div><dt>Silhouette</dt><dd>Meridian Runner</dd></div>
+      <div><dt>Upper</dt><dd>Ripstop / suede</dd></div>
+      <div><dt>Midsole</dt><dd>Compression EVA</dd></div>
+      <div><dt>Drop</dt><dd>8 mm</dd></div>
+      <div><dt>Weight</dt><dd>294 g (US 9)</dd></div>
+      <div><dt>Panels</dt><dd>10, cut separately</dd></div>
+    </div>
+  </div>
+</section>
+
+<section class="terms" aria-labelledby="tm-h">
+  <div class="wrap">
+    <h2 id="tm-h">THE TERMS.<br><span>READ THEM.</span></h2>
+    <div class="tlist">
+      <article><div class="no">01</div><h3>One entry</h3><p>One entry per person, per size, per address. We check. A second entry voids <b>both</b> of them and there is no appeal.</p></article>
+      <article><div class="no">02</div><h3>Four hours</h3><p>Winners get a payment link valid for <b>four hours</b> from the draw. Miss it and the pair rolls into the reserve list at 15:00 UTC.</p></article>
+      <article><div class="no">03</div><h3>No holds</h3><p>We do not hold sizes, we do not take pre-orders, and we do not answer messages asking us to. The run is <b>4400 pairs</b> and that is the run.</p></article>
+      <article><div class="no">04</div><h3>Ships in ten</h3><p>Dispatch begins <b>12 October</b>. Everything ships within ten working days of payment clearing, tracked, signature on delivery.</p></article>
+      <article><div class="no">05</div><h3>Resale is your business</h3><p>We don't police it and we don't endorse it. The <a href="archive.html" style="color:var(--volt)">archive</a> publishes what past drops actually traded at, so you can decide with numbers instead of noise.</p></article>
+      <article><div class="no">06</div><h3>Returns</h3><p>Unworn, 30 days, original box, at your cost. Customised pairs from the <a href="customizer.html" style="color:var(--volt)">builder</a> are made to order and <b>final</b>.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="sizes" aria-label="Sold out sizes ticker"><div class="trk" id="szTrk"></div></div>
+<div class="sizefoot"><div class="wrap" id="szNote">Stock check refreshed every 60 seconds · struck sizes are gone</div></div>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>Drop 09</h4>
+        <a href="archive.html">Previous drops</a><a href="customizer.html">Build your own</a><a href="raffle.html">Raffle entry</a></div>
+      <div><h4>Sizing</h4>
+        <p style="margin:0;color:#8a8a87">US 4 &mdash; US 14, whole and half<br>Fits true. Wide feet: go up a half.</p></div>
+      <div><h4>Contact</h4>
+        <p style="margin:0;color:#8a8a87">Unit 14, Meridian Works<br>Replies inside two working days</p></div>
+      <div><h4>Colophon</h4>
+        <p style="margin:0;color:#8a8a87">HAVOC/FORM is a fictional label invented for this page. Prices, drops, stock figures and resale numbers are all made up.</p></div>
+    </div>
+    <div class="fine">HAVOC/FORM &middot; DROP 09 &middot; MERIDIAN RUNNER &middot; NOT A REAL BRAND &middot; NOTHING HERE IS FOR SALE</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- marquee content ---------- */
+var TERMS = ["DROP 09","MERIDIAN RUNNER","4400 PAIRS","ONE ENTRY","RAFFLE CLOSES 01 OCT","USD 190","NO RESTOCK",
+  "SHIPS 12 OCT","TEN PANELS","BUILT TO ORDER","DRAW IS RANDOM","NO HOLDS","SIGNATURE ON DELIVERY"];
+function fill(el, arr, sep){
+  var one = arr.map(function(t){ return '<span>'+t+'</span>'; }).join(sep||"");
+  el.innerHTML = one + one;
+}
+fill(document.getElementById("marqTrk"), TERMS.map(function(t){ return t + " &#9632;"; }));
+
+/* ---------- sold out sizes ---------- */
+var SIZES = [
+ {s:"4",  n:0},{s:"4.5",n:0},{s:"5",  n:0},{s:"5.5",n:12},{s:"6",  n:0},{s:"6.5",n:0},
+ {s:"7",  n:0},{s:"7.5",n:4},{s:"8",  n:0},{s:"8.5",n:0},{s:"9",  n:0},{s:"9.5",n:0},
+ {s:"10", n:0},{s:"10.5",n:31},{s:"11",n:0},{s:"11.5",n:0},{s:"12",n:9},{s:"13",n:0},{s:"14",n:57}
+];
+function paintSizes(){
+  var html = SIZES.map(function(z){
+    return z.n === 0
+      ? '<span class="sz out">US '+z.s+'</span>'
+      : '<span class="sz left">US '+z.s+' &middot; '+z.n+' LEFT</span>';
+  }).join("");
+  document.getElementById("szTrk").innerHTML = html + html;
+  var left = SIZES.filter(function(z){return z.n>0;});
+  var total = left.reduce(function(a,z){return a+z.n;},0);
+  document.getElementById("szNote").textContent =
+    "Stock check refreshed every 60 seconds · " + left.length + " of " + SIZES.length +
+    " sizes still live · " + total + " pairs unclaimed in the pre-raffle hold · struck sizes are gone";
+}
+paintSizes();
+setInterval(function(){
+  /* stock drains, slowly and believably */
+  var live = SIZES.filter(function(z){ return z.n > 0; });
+  if (!live.length) return;
+  var pick = live[Math.floor(Math.random()*live.length)];
+  pick.n = Math.max(0, pick.n - (1 + Math.floor(Math.random()*3)));
+  paintSizes();
+}, 12000);
+
+/* ---------- countdown ---------- */
+var DROP = Date.UTC(2026, 9, 2, 11, 0, 0);      /* 02 Oct 2026 11:00 UTC */
+var OPEN = Date.UTC(2026, 8, 8, 12, 0, 0);      /* raffle window opened */
+var prev = {};
+function two(n){ return (n<10?"0":"") + n; }
+function tick(){
+  var now = Date.now();
+  var left = DROP - now;
+  var ids = ["cd","ch","cm","cs"];
+  var vals;
+  if (left <= 0){
+    vals = ["00","00","00","00"];
+    document.getElementById("cstat").textContent = "DROP IS LIVE — raffle closed";
+    document.getElementById("cbar").style.width = "100%";
+    document.getElementById("cpct").textContent = "Window closed";
+  } else {
+    var d = Math.floor(left/86400000),
+        h = Math.floor(left/3600000)%24,
+        m = Math.floor(left/60000)%60,
+        s = Math.floor(left/1000)%60;
+    vals = [two(d), two(h), two(m), two(s)];
+    var pct = Math.max(0, Math.min(100, (now-OPEN)/(DROP-OPEN)*100));
+    document.getElementById("cbar").style.width = pct.toFixed(2) + "%";
+    document.getElementById("cpct").textContent = pct.toFixed(1) + "% of the window elapsed";
+    document.getElementById("cstat").textContent = d > 1
+      ? "Raffle window open · " + d + " days of entry left"
+      : "Final hours — entry closes with the clock";
+  }
+  ids.forEach(function(id, i){
+    var el = document.getElementById(id);
+    if (el.textContent !== vals[i]){
+      el.textContent = vals[i];
+      if (!reduced){
+        var cell = el.parentNode;
+        cell.classList.remove("flip");
+        void cell.offsetWidth;
+        cell.classList.add("flip");
+      }
+    }
+  });
+}
+tick();
+var cdTimer = setInterval(tick, 1000);
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden){ clearInterval(cdTimer); cdTimer = null; }
+  else if (!cdTimer){ tick(); cdTimer = setInterval(tick, 1000); }
+});
+
+/* nice date label */
+document.getElementById("relDate").textContent =
+  new Date(DROP).toUTCString().replace(/^\w+, /,"").replace(/ GMT$/," UTC").toUpperCase();
+
+/* ---------- exploded view ---------- */
+var stage = document.getElementById("stage"), expBtn = document.getElementById("expBtn");
+function setExp(on){
+  stage.classList.toggle("exp", on);
+  expBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  expBtn.textContent = on ? "Put it back together" : "Blow it apart";
+}
+stage.addEventListener("mouseenter", function(){ setExp(true); });
+stage.addEventListener("mouseleave", function(){ if (expBtn.getAttribute("data-lock") !== "1") setExp(false); });
+expBtn.addEventListener("click", function(e){
+  e.stopPropagation();
+  var locked = expBtn.getAttribute("data-lock") === "1";
+  expBtn.setAttribute("data-lock", locked ? "0" : "1");
+  setExp(!locked);
+});
+})();
+</script>
+</body>
+</html>

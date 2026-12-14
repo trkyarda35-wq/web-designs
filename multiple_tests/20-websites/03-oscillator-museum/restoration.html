@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench 3: Kaskade Poly-6 — The Oscillator Museum</title>
+<meta name="description" content="A six-stage restoration of a 1979 Kaskade Poly-6, from intake to bench test, with parts lists, condition measurements and the technicians' notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Martian+Mono:wght@300;500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ SHARED SYSTEM ============ */
+:root{
+  --ink:#241a12; --cream:#ece4d0;
+  --orange:#e0620f; --avocado:#7d8c34; --gold:#d3991c; --rust:#9d3a12;
+  --lamp:#ff7a2f;
+  --disp:'Bricolage Grotesque','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'Martian Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --hand:'Caveat','Segoe Script','Bradley Hand',cursive;
+  --bevel: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.30);
+  --lift: 0 1px 0 rgba(255,255,255,.30), 0 6px 18px rgba(0,0,0,.42);
+  --rail-h:74px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:#2c1c10;color:var(--cream);font-family:var(--disp);font-optical-sizing:auto;font-size:17px;line-height:1.55;overflow-x:hidden}
+body::after{
+  content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.24;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='.55'/></svg>");
+}
+.wood{
+  background-color:#4b2c19;
+  background-image:
+    repeating-linear-gradient(89deg, rgba(0,0,0,.24) 0 1px, rgba(255,220,180,.06) 1px 2px, transparent 2px 6px),
+    repeating-linear-gradient(91.4deg, rgba(0,0,0,.14) 0 1px, transparent 1px 15px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 3px, transparent 3px 10px),
+    radial-gradient(140% 70% at 18% -10%, rgba(255,196,124,.16), transparent 62%),
+    linear-gradient(180deg,#5e3821 0%,#3f2412 55%,#573320 100%);
+}
+.alu{
+  background-image:
+    repeating-linear-gradient(96deg, rgba(255,255,255,.11) 0 1px, rgba(0,0,0,.07) 1px 2px, transparent 2px 5px),
+    linear-gradient(177deg,#dbd8d1 0%,#bab6ae 20%,#d2cfc8 46%,#a9a59d 72%,#c8c5be 100%);
+  color:var(--ink);
+}
+.bakelite{background-image:radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.5), transparent 55%),linear-gradient(180deg,#efe7d3,#ddd3ba);color:var(--ink)}
+a{color:inherit}
+::selection{background:var(--orange);color:#fff}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+body{scrollbar-color:#7a4a28 #2c1c10;scrollbar-width:thin}
+body::-webkit-scrollbar{width:13px}
+body::-webkit-scrollbar-track{background:#241609}
+body::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#8a5730,#4e2e18);border:2px solid #241609;border-radius:8px}
+
+.screw{position:absolute;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#f2efe8,#9a968e 46%,#625e57 78%,#3a3733 100%);box-shadow:0 1px 2px rgba(0,0,0,.55), inset 0 -1px 2px rgba(0,0,0,.4)}
+.screw::after{content:"";position:absolute;inset:4px;border-radius:1px;background:linear-gradient(180deg,transparent 44%,#4a463f 44%,#4a463f 56%,transparent 56%);transform:rotate(var(--sc,28deg))}
+.screw.tl{top:11px;left:11px} .screw.tr{top:11px;right:11px}
+.screw.bl{bottom:11px;left:11px} .screw.br{bottom:11px;right:11px}
+.screw.sm{width:10px;height:10px} .screw.sm::after{inset:3px}
+
+.dymo{display:inline-block;position:relative;padding:.5em 1.1em .45em;background:linear-gradient(180deg,#1f5f4a,#123c2f);color:#eaf3ee;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.22em;text-transform:uppercase;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.45), 0 3px 7px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.dymo::before,.dymo::after{content:"";position:absolute;top:0;bottom:0;width:9px;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.55) 38%,transparent 40%);background-size:9px 9px}
+.dymo::before{left:0} .dymo::after{right:0}
+.dymo.orange{background:linear-gradient(180deg,#b8481a,#7e2d0c)}
+.dymo.gold{background:linear-gradient(180deg,#a97c15,#6f4f08)}
+.dymo.sm{font-size:10px;padding:.42em .9em .38em;letter-spacing:.18em}
+
+.led{width:11px;height:11px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 36% 32%,#ffd7b0,var(--lamp) 42%,#8a2f06 100%);box-shadow:0 0 9px 1px rgba(255,110,30,.75), inset 0 -1px 2px rgba(0,0,0,.6)}
+.led.green{background:radial-gradient(circle at 36% 32%,#d6ffcf,#74c34a 42%,#23590f 100%);box-shadow:0 0 9px 1px rgba(120,200,80,.6), inset 0 -1px 2px rgba(0,0,0,.6)}
+.led.off{background:radial-gradient(circle at 36% 32%,#6d5a4d,#3d3129 60%);box-shadow:inset 0 -1px 2px rgba(0,0,0,.6)}
+.slot{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#4d4740;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.knob{--rot:-40deg;width:var(--k,44px);height:var(--k,44px);border-radius:50%;position:relative;flex:none;background-image:repeating-conic-gradient(from 0deg,#3b352e 0 5deg,#221e1a 5deg 10deg),radial-gradient(circle at 50% 40%,#5a534a,#2a251f 70%);box-shadow:0 4px 9px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.10)}
+.knob::before{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 38% 26%,#f3ecdd,#cfc5ae 48%,#8c8371 100%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.4);transform:rotate(var(--rot))}
+.knob::after{content:"";position:absolute;left:calc(50% - 1.5px);top:18%;width:3px;height:22%;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.25);transform-origin:50% 145%;transform:rotate(var(--rot))}
+
+.rail{position:sticky;top:0;z-index:200;min-height:var(--rail-h);display:flex;align-items:center;gap:20px;padding:10px 18px;border-bottom:3px solid #1d130a;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.brandmark{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+.bm-mark{width:34px;height:34px;flex:none}
+.bm-name{font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.25;letter-spacing:.24em;text-transform:uppercase;color:#3a352e;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.rail nav{flex:1;overflow-x:auto;scrollbar-width:none}
+.rail nav::-webkit-scrollbar{display:none}
+.rail ul{display:flex;gap:4px;margin:0;padding:0;list-style:none;justify-content:flex-end}
+.rail a{display:block;padding:9px 14px;border-radius:4px;text-decoration:none;white-space:nowrap;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#3d3830;text-shadow:0 1px 0 rgba(255,255,255,.55);transition:background .2s ease,box-shadow .2s ease}
+.rail a:hover{background:rgba(255,255,255,.28);box-shadow:var(--bevel)}
+.rail a.is-current{background:linear-gradient(180deg,#1f5f4a,#123c2f);color:#eaf3ee;text-shadow:0 1px 0 rgba(0,0,0,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 4px rgba(0,0,0,.4)}
+.rail-power{display:flex;align-items:center;gap:8px;flex:none}
+.rail-power .slot{font-size:8.5px}
+
+.plinth{position:relative;padding:56px 22px 34px;border-top:5px solid #1d130a}
+.plinth-in{max-width:1180px;margin:0 auto;display:grid;gap:34px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.plinth h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+.plinth p,.plinth li{margin:0 0 6px;font-size:14.5px;color:#e2d6bf;opacity:.92}
+.plinth ul{list-style:none;padding:0;margin:0}
+.plinth a{text-decoration:none;border-bottom:1px solid rgba(226,98,15,.55);padding-bottom:1px}
+.plinth a:hover{color:var(--lamp)}
+.plate{margin-top:34px;max-width:1180px;margin-inline:auto;padding:14px 18px;border-radius:5px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;box-shadow:var(--lift),var(--bevel);position:relative}
+.plate span{color:#3f3a33}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1;margin:0}
+
+/* ============ PAGE: RESTORATION ============ */
+.job{max-width:1240px;margin:0 auto;padding:44px 22px 10px}
+.jobcard{position:relative;border-radius:10px;padding:16px;box-shadow:0 26px 52px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,220,180,.2)}
+.jobcard-in{
+  border-radius:5px;padding:30px 28px 26px;position:relative;
+  background-color:#f3edda;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(90,120,110,.14) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, rgba(90,120,110,.10) 0 1px, transparent 1px 26px),
+    radial-gradient(120% 90% at 20% 0%, rgba(255,255,255,.65), transparent 60%);
+  color:var(--ink);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.16), inset 0 -18px 34px rgba(150,120,70,.14);
+}
+.jobcard-in::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,#b8481a,#7e2d0c);
+}
+.job-top{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:flex-start;margin-top:8px}
+.job h1{font-size:clamp(34px,6.2vw,74px);letter-spacing:-.04em;color:#241c14;line-height:.92;max-width:14ch}
+.job h1 em{font-style:normal;color:var(--rust)}
+.stamp{
+  border:3px solid #9d3a12;color:#9d3a12;border-radius:6px;padding:10px 16px;transform:rotate(-7deg);
+  font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  opacity:.82;text-align:center;line-height:1.4;flex:none;
+}
+.stamp b{display:block;font-size:16px}
+.jobgrid{
+  margin-top:28px;display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+  border-top:2px solid rgba(0,0,0,.28);
+}
+.jobgrid div{padding:14px 16px 12px;border-right:1px solid rgba(0,0,0,.16)}
+.jobgrid div:last-child{border-right:0}
+.jobgrid dt{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#7d7365;margin-bottom:5px}
+.jobgrid dd{margin:0;font-size:16px;font-weight:700;color:#2c241b;letter-spacing:-.01em}
+.job-note{margin:26px 0 0;font-family:var(--hand);font-size:23px;line-height:1.35;color:#2c4a6b;max-width:56ch;transform:rotate(-.5deg)}
+
+/* two-column workshop layout */
+.shop{max-width:1240px;margin:0 auto;padding:44px 22px 20px;display:grid;gap:34px;grid-template-columns:210px minmax(0,1fr);align-items:start}
+.ladder{position:sticky;top:calc(var(--rail-h) + 16px);border-radius:9px;padding:13px;box-shadow:0 18px 36px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,220,180,.2)}
+.ladder-in{border-radius:5px;padding:16px 14px}
+.ladder h2{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#2f2a24;margin:0 0 16px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.ladder ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.ladder li{position:relative;margin:0 0 3px}
+.ladder a{
+  display:flex;gap:10px;align-items:center;text-decoration:none;padding:8px 8px;border-radius:4px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#453f37;
+  transition:background .2s ease,color .2s ease;
+}
+.ladder a:hover{background:rgba(255,255,255,.4)}
+.ladder a .dot{
+  width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:rgba(0,0,0,.14);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+  font-size:9px;font-weight:700;color:#4a443c;
+}
+.ladder a.on{background:linear-gradient(180deg,#1f5f4a,#123c2f);color:#eaf3ee;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.ladder a.on .dot{background:var(--lamp);color:#3a1503;box-shadow:0 0 10px rgba(255,122,47,.8)}
+.ladder-foot{margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,0,0,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.ladder-foot .slot{display:block;margin-bottom:7px}
+.hours-bar{height:12px;border-radius:6px;background:rgba(0,0,0,.22);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.hours-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d3991c,#e0620f);transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
+
+.stages{display:flex;flex-direction:column;gap:52px}
+.stage{scroll-margin-top:calc(var(--rail-h) + 20px)}
+.stage-head{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+.stage-no{
+  font-family:var(--mono);font-size:44px;font-weight:700;line-height:.9;color:var(--orange);
+  font-variant-numeric:tabular-nums;flex:none;text-shadow:0 2px 0 rgba(0,0,0,.35);
+}
+.stage-head h2{font-size:clamp(24px,3.4vw,38px);color:var(--cream);letter-spacing:-.03em;max-width:20ch}
+.stage-head .when{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#c0a983;margin:9px 0 0}
+.stage-body{display:grid;gap:22px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.stage-copy p{font-size:15.5px;color:#ddcfb4;margin:0 0 14px}
+
+/* condition meter */
+.meter{border-radius:9px;padding:13px;box-shadow:0 14px 30px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,220,180,.18);position:relative}
+.meter-in{border-radius:5px;padding:17px 16px 15px}
+.meter h3{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#2f2a24;margin:0 0 3px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.meter .metric{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:#7d766c;display:block;margin-bottom:15px}
+.barline{margin-bottom:13px}
+.barline .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#5b5449;margin-bottom:5px}
+.barline .lab b{color:#2c261f;font-variant-numeric:tabular-nums}
+.bartrack{height:15px;border-radius:3px;background:linear-gradient(180deg,#807a6f,#5c564d);box-shadow:inset 0 2px 5px rgba(0,0,0,.55);overflow:hidden;position:relative}
+.bartrack i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.bartrack.before i{background:repeating-linear-gradient(135deg,#a33b12 0 7px,#7d2c0c 7px 14px)}
+.bartrack.after i{background:linear-gradient(90deg,#7d8c34,#a6bb45)}
+.bartrack::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 10%);
+}
+.delta{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#3f6a2c;margin:11px 0 0;padding-top:10px;border-top:1px solid rgba(0,0,0,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* parts table */
+.parts{margin-top:22px;border-radius:8px;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.parts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 15px;background:linear-gradient(180deg,#3a2a1a,#251a10);border-bottom:2px solid #1a1108}
+.parts-head .slot{color:#e2c99f;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.tablewrap{overflow-x:auto;background:#1f150c;scrollbar-width:thin}
+.tablewrap::-webkit-scrollbar{height:9px}
+.tablewrap::-webkit-scrollbar-track{background:#160e07}
+.tablewrap::-webkit-scrollbar-thumb{background:#7a4a28;border-radius:5px}
+table{border-collapse:collapse;width:100%;min-width:540px}
+caption{text-align:left;padding:9px 15px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#9d8a6e;background:#1a1108}
+th,td{padding:10px 15px;text-align:left;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.07)}
+th{font-family:var(--mono);font-size:8.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#c2a87f;background:#2a1c11}
+td{color:#ded1b8}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12px;color:#e8d3ac}
+tbody tr:hover td{background:rgba(224,98,15,.10)}
+tfoot td{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#f0d7ab;background:#241810;border-bottom:0}
+
+/* technician note */
+.note{
+  margin-top:22px;position:relative;padding:24px 26px 22px;border-radius:3px;
+  background-color:#f6f1de;
+  background-image:repeating-linear-gradient(0deg, rgba(70,110,130,.18) 0 1px, transparent 1px 28px);
+  color:#1e3a56;box-shadow:0 14px 28px rgba(0,0,0,.45);
+  transform:rotate(var(--tilt,-.6deg));
+}
+.note::before{
+  content:"";position:absolute;left:26px;top:-11px;width:78px;height:24px;transform:rotate(-3deg);
+  background:linear-gradient(180deg,rgba(226,203,140,.85),rgba(196,168,104,.7));
+  box-shadow:0 2px 5px rgba(0,0,0,.3);
+}
+.note p{font-family:var(--hand);font-size:23px;line-height:1.42;margin:0 0 10px}
+.note p:last-of-type{margin-bottom:0}
+.note .sig{font-family:var(--hand);font-size:21px;text-align:right;color:#7a2f0c;margin-top:14px}
+.note .pin{font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:#7e93a6;position:absolute;right:18px;top:14px}
+
+/* bench test */
+.bench{max-width:1240px;margin:0 auto;padding:70px 22px 90px}
+.benchframe{position:relative;border-radius:12px;padding:18px;box-shadow:0 30px 62px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,220,180,.22)}
+.benchface{border-radius:6px;padding:32px 28px 28px;position:relative}
+.bench-top{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid rgba(0,0,0,.25);padding-bottom:20px;margin-bottom:26px}
+.bench-top h2{font-size:clamp(28px,4.4vw,50px);color:#2a231b;letter-spacing:-.03em}
+.bench-top p{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#5f584e;margin:9px 0 0}
+.runbtn{
+  border:0;cursor:pointer;border-radius:5px;padding:14px 22px;flex:none;
+  background:linear-gradient(180deg,#b8481a,#7e2d0c);color:#fceee2;
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 4px 9px rgba(0,0,0,.45);
+  transition:transform .16s ease, filter .16s ease;
+}
+.runbtn:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.runbtn:active{transform:translateY(1px)}
+.results{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.res{border-radius:6px;padding:16px 15px 14px;background:rgba(0,0,0,.09);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18), 0 1px 0 rgba(255,255,255,.5)}
+.res h3{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#6a6359;margin:0 0 9px}
+.res .val{font-family:var(--mono);font-size:25px;font-weight:700;color:#2a231b;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.res .unit{font-size:13px;color:#6a6359;font-weight:500}
+.res .spec-line{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#7a7268;margin:9px 0 0}
+.res .gauge{height:9px;border-radius:5px;margin-top:11px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
+.res .gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7d8c34,#a6bb45);transition:width .9s cubic-bezier(.2,.9,.3,1)}
+.res.warn .gauge i{background:linear-gradient(90deg,#d3991c,#e0a83a)}
+.res .pass{display:inline-flex;align-items:center;gap:7px;margin-top:11px;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:#3f6a2c}
+.res.warn .pass{color:#8a6410}
+.bench-foot{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px;border-top:2px solid rgba(0,0,0,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.bench-foot p{font-size:14.5px;color:#4b443b;margin:0;max-width:56ch}
+.scope{width:100%;height:auto;display:block;margin-top:22px;border-radius:5px;background:#061510;box-shadow:inset 0 2px 14px rgba(0,0,0,.9)}
+
+@media (max-width:980px){
+  .shop{grid-template-columns:minmax(0,1fr)}
+  .ladder{position:static}
+  .ladder ol{display:flex;gap:6px;overflow-x:auto}
+  .ladder li{flex:none}
+  .stage-body{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="rail alu">
+  <a class="brandmark" href="./index.html" aria-label="The Oscillator Museum, home">
+    <svg class="bm-mark" viewBox="0 0 40 40" role="img" aria-label="Museum mark: a sine wave inside a rounded panel">
+      <rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#2b241c"/>
+      <path d="M5 20c3-11 6-11 9 0s6 11 9 0 6-11 9 0" fill="none" stroke="#e0620f" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="20" cy="32" r="2.2" fill="#d3991c"/>
+    </svg>
+    <span class="bm-name">Oscillator<br>Museum</span>
+  </a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="./index.html">Front Panel</a></li>
+      <li><a href="./collection.html">Collection</a></li>
+      <li><a href="./patchbay.html">Patchbay</a></li>
+      <li><a href="./history.html">History</a></li>
+      <li><a href="./restoration.html" class="is-current" aria-current="page">Restoration</a></li>
+    </ul>
+  </nav>
+  <span class="rail-power"><span class="led" aria-hidden="true"></span><span class="slot">Mains</span></span>
+</header>
+
+<main>
+  <!-- ============ JOB CARD ============ -->
+  <section class="job" aria-labelledby="jobTitle">
+    <div class="jobcard wood">
+      <span class="screw tl" aria-hidden="true"></span><span class="screw tr" style="--sc:53deg" aria-hidden="true"></span>
+      <span class="screw bl" style="--sc:16deg" aria-hidden="true"></span><span class="screw br" style="--sc:72deg" aria-hidden="true"></span>
+      <div class="jobcard-in">
+        <p class="eyebrow" style="color:#8a6b1d">Workshop · Bench 3 · Job card 214/03</p>
+        <div class="job-top">
+          <h1 id="jobTitle">Kaskade <em>Poly-6</em></h1>
+          <div class="stamp"><b>In progress</b>Stage 6 of 6</div>
+        </div>
+        <dl class="jobgrid">
+          <div><dt>Serial</dt><dd>06-1179-K</dd></div>
+          <div><dt>Built</dt><dd>Rotterdam, 1979</dd></div>
+          <div><dt>Arrived</dt><dd>14 Feb 2025</dd></div>
+          <div><dt>Condition in</dt><dd>2 / 5</dd></div>
+          <div><dt>Bench hours</dt><dd>128.5</dd></div>
+          <div><dt>Technicians</dt><dd>R. Okonkwo, D. Mistry</dd></div>
+        </dl>
+        <p class="job-note">Came in on a pallet under a tarpaulin, three keys missing and the lid held on with a luggage strap. Voice 4 silent, voice 2 flat by a semitone and getting worse as it warmed. Battery had let go some time around 1991 and taken half the memory board's ground plane with it. Owner apologised. No need — this is the good kind of broken.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STAGES ============ -->
+  <div class="shop">
+    <nav class="ladder wood" aria-label="Restoration stages">
+      <span class="screw sm tl" aria-hidden="true"></span><span class="screw sm br" style="--sc:38deg" aria-hidden="true"></span>
+      <div class="ladder-in alu">
+        <h2>Stages</h2>
+        <ol>
+          <li><a href="#s1" data-step="s1"><span class="dot">1</span> Intake</a></li>
+          <li><a href="#s2" data-step="s2"><span class="dot">2</span> Teardown</a></li>
+          <li><a href="#s3" data-step="s3"><span class="dot">3</span> Power</a></li>
+          <li><a href="#s4" data-step="s4"><span class="dot">4</span> Voices</a></li>
+          <li><a href="#s5" data-step="s5"><span class="dot">5</span> Keybed</a></li>
+          <li><a href="#s6" data-step="s6"><span class="dot">6</span> Finish</a></li>
+        </ol>
+        <div class="ladder-foot">
+          <span class="slot">Bench hours 128.5 / 140</span>
+          <div class="hours-bar" role="img" aria-label="Bench hours used: 128 and a half of an estimated 140"><i id="hoursFill"></i></div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="stages">
+
+      <!-- STAGE 1 -->
+      <section class="stage" id="s1" aria-labelledby="s1h">
+        <div class="stage-head">
+          <span class="stage-no">01</span>
+          <div>
+            <h2 id="s1h">Intake and assessment</h2>
+            <p class="when">14–19 Feb 2025 · 9.0 bench hours</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-copy">
+            <p>Nothing gets switched on. An instrument that has sat in a garage for fifteen years will happily destroy itself in the first four seconds of mains, so the first week is photography, continuity checks and a slow look at every electrolytic in the box.</p>
+            <p>Forty-one photographs, a full cap survey, and a variac brought up over ninety minutes with a lamp in series. The transformer came up warm and quiet. That was the first good news.</p>
+            <div class="parts">
+              <div class="parts-head"><span class="slot">Parts consumed</span><span class="slot">Stage 01</span></div>
+              <div class="tablewrap">
+                <table>
+                  <caption>Consumables and test gear only — no components fitted at this stage</caption>
+                  <thead><tr><th scope="col">Item</th><th scope="col">Spec</th><th scope="col">Qty</th><th scope="col">Source</th><th scope="col">Cost</th></tr></thead>
+                  <tbody>
+                    <tr><td>Series lamp holder</td><td>60 W incandescent</td><td class="num">1</td><td>Workshop stock</td><td class="num">£0.00</td></tr>
+                    <tr><td>Isopropyl alcohol</td><td>99.8%, 1 L</td><td class="num">1</td><td>Kerrison Ltd</td><td class="num">£8.40</td></tr>
+                    <tr><td>Archival photo sleeves</td><td>A4, 10 pocket</td><td class="num">6</td><td>Museum store</td><td class="num">£4.20</td></tr>
+                  </tbody>
+                  <tfoot><tr><td colspan="4">Stage total</td><td class="num">£12.60</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="meter wood">
+            <span class="screw sm tr" style="--sc:29deg" aria-hidden="true"></span>
+            <div class="meter-in alu">
+              <h3>Condition</h3><span class="metric">Measured: overall serviceability</span>
+              <div class="barline">
+                <div class="lab"><span>Before</span><b>18%</b></div>
+                <div class="bartrack before"><i data-fill="18"></i></div>
+              </div>
+              <div class="barline">
+                <div class="lab"><span>After</span><b>18%</b></div>
+                <div class="bartrack after"><i data-fill="18"></i></div>
+              </div>
+              <p class="delta">No change — assessment only</p>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="--tilt:-.7deg">
+          <span class="pin">Bench 3 · 19/02</span>
+          <p>Do not power this up. Told Dev twice. Told him again with a label.</p>
+          <p>Cap survey: 31 electrolytics, 9 visibly domed, 2 leaking onto the voice board. Transformer reads 1.8 Ω primary — alive. Keybed contacts are a job for later and a bad mood.</p>
+          <p class="sig">— R.O.</p>
+        </div>
+      </section>
+
+      <!-- STAGE 2 -->
+      <section class="stage" id="s2" aria-labelledby="s2h">
+        <div class="stage-head">
+          <span class="stage-no">02</span>
+          <div>
+            <h2 id="s2h">Teardown and documentation</h2>
+            <p class="when">20 Feb – 4 Mar 2025 · 22.5 bench hours</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-copy">
+            <p>Everything comes out and everything gets a bag with a number on it. The Poly-6 has six identical voice cards on a common motherboard, which sounds convenient until you realise all six are hand-trimmed and none are interchangeable without recalibration.</p>
+            <p>We redraw what we take apart. Kaskade's service manual covers revision A; this is a revision C board with two factory bodges and a resistor value that appears nowhere in print.</p>
+            <div class="parts">
+              <div class="parts-head"><span class="slot">Parts consumed</span><span class="slot">Stage 02</span></div>
+              <div class="tablewrap">
+                <table>
+                  <caption>Fixings and handling materials</caption>
+                  <thead><tr><th scope="col">Item</th><th scope="col">Spec</th><th scope="col">Qty</th><th scope="col">Source</th><th scope="col">Cost</th></tr></thead>
+                  <tbody>
+                    <tr><td>Antistatic bags</td><td>200 × 250 mm</td><td class="num">14</td><td>Museum store</td><td class="num">£6.30</td></tr>
+                    <tr><td>M3 × 8 pozi screws</td><td>Black passivated</td><td class="num">24</td><td>Marlowe Fasteners</td><td class="num">£3.60</td></tr>
+                    <tr><td>Nylon PCB standoffs</td><td>6 mm snap-in</td><td class="num">12</td><td>Marlowe Fasteners</td><td class="num">£4.80</td></tr>
+                    <tr><td>Cable ties, waxed</td><td>Period-correct lacing</td><td class="num">1</td><td>Hollins &amp; Co.</td><td class="num">£11.00</td></tr>
+                  </tbody>
+                  <tfoot><tr><td colspan="4">Stage total</td><td class="num">£25.70</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="meter wood">
+            <span class="screw sm tl" style="--sc:61deg" aria-hidden="true"></span>
+            <div class="meter-in alu">
+              <h3>Documentation</h3><span class="metric">Measured: schematic coverage</span>
+              <div class="barline">
+                <div class="lab"><span>Before</span><b>34%</b></div>
+                <div class="bartrack before"><i data-fill="34"></i></div>
+              </div>
+              <div class="barline">
+                <div class="lab"><span>After</span><b>96%</b></div>
+                <div class="bartrack after"><i data-fill="96"></i></div>
+              </div>
+              <p class="delta">+62 pts · 11 sheets redrawn</p>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="--tilt:.5deg">
+          <span class="pin">Bench 3 · 04/03</span>
+          <p>Rev C board. R47 is 82k here, 100k in the book. Both factory bodge wires are original — same solder, same flux residue, so they left Rotterdam like this.</p>
+          <p>Redrawn sheets 1–11 and filed. Anyone restoring one of these after us gets the good drawings.</p>
+          <p class="sig">— D.M.</p>
+        </div>
+      </section>
+
+      <!-- STAGE 3 -->
+      <section class="stage" id="s3" aria-labelledby="s3h">
+        <div class="stage-head">
+          <span class="stage-no">03</span>
+          <div>
+            <h2 id="s3h">Power supply rebuild</h2>
+            <p class="when">5–21 Mar 2025 · 26.0 bench hours</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-copy">
+            <p>Every electrolytic on the supply board is replaced, the bridge rectifier goes because it is cheaper than trusting it, and the ±15 V rails are re-referenced against a fresh precision source. The mains lead is swapped for a modern moulded item; the original is bagged and kept.</p>
+            <p>Rail noise dropped from 84 mV peak-to-peak to 3 mV, which is most of the reason the instrument later sounded like it should.</p>
+            <div class="parts">
+              <div class="parts-head"><span class="slot">Parts fitted</span><span class="slot">Stage 03</span></div>
+              <div class="tablewrap">
+                <table>
+                  <caption>Power supply — all components 105 °C rated where originals were 85 °C</caption>
+                  <thead><tr><th scope="col">Item</th><th scope="col">Spec</th><th scope="col">Qty</th><th scope="col">Source</th><th scope="col">Cost</th></tr></thead>
+                  <tbody>
+                    <tr><td>Reservoir capacitor</td><td>4700 µF 35 V, 105 °C</td><td class="num">2</td><td>Kerrison Ltd</td><td class="num">£14.90</td></tr>
+                    <tr><td>Decoupling capacitors</td><td>100 µF 25 V, low ESR</td><td class="num">18</td><td>Kerrison Ltd</td><td class="num">£10.80</td></tr>
+                    <tr><td>Bridge rectifier</td><td>KBU 6 A 400 V</td><td class="num">1</td><td>Kerrison Ltd</td><td class="num">£2.15</td></tr>
+                    <tr><td>Regulators</td><td>7815 / 7915, TO-220</td><td class="num">2</td><td>Kerrison Ltd</td><td class="num">£3.40</td></tr>
+                    <tr><td>Mains lead</td><td>3-core moulded, 2 m</td><td class="num">1</td><td>Hollins &amp; Co.</td><td class="num">£7.25</td></tr>
+                    <tr><td>Thermal pads</td><td>TO-220 silicone</td><td class="num">4</td><td>Workshop stock</td><td class="num">£1.60</td></tr>
+                  </tbody>
+                  <tfoot><tr><td colspan="4">Stage total</td><td class="num">£40.10</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="meter wood">
+            <span class="screw sm tr" aria-hidden="true"></span>
+            <div class="meter-in alu">
+              <h3>Rail stability</h3><span class="metric">Measured: ±15 V noise + regulation</span>
+              <div class="barline">
+                <div class="lab"><span>Before</span><b>41%</b></div>
+                <div class="bartrack before"><i data-fill="41"></i></div>
+              </div>
+              <div class="barline">
+                <div class="lab"><span>After</span><b>98%</b></div>
+                <div class="bartrack after"><i data-fill="98"></i></div>
+              </div>
+              <p class="delta">84 mV → 3 mV peak-to-peak</p>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="--tilt:-.4deg">
+          <span class="pin">Bench 3 · 21/03</span>
+          <p>Rails up. −15 sat at −14.2 until I replaced the 7915 — original was a house-marked part and had drifted, not died. Sneaky.</p>
+          <p>Kept the old mains lead in the archive box. Brown rubber, cloth-braided, absolutely lethal, historically lovely.</p>
+          <p class="sig">— R.O.</p>
+        </div>
+      </section>
+
+      <!-- STAGE 4 -->
+      <section class="stage" id="s4" aria-labelledby="s4h">
+        <div class="stage-head">
+          <span class="stage-no">04</span>
+          <div>
+            <h2 id="s4h">Voice-card recovery</h2>
+            <p class="when">24 Mar – 30 Apr 2025 · 44.0 bench hours</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-copy">
+            <p>The long stage. Voice 4 was silent because its VCA chip had failed short; voice 2 drifted because thirty-five years of thermal cycling had walked its tuning trimmer out of spec. The battery leak had eaten four vias and a length of ground plane on the memory board, all rebuilt with 0.4 mm wire and patience.</p>
+            <p>Each card is then tuned against the others over a two-hour warm cycle, because tuning a cold synthesizer tells you what it sounds like cold, which is not a thing anyone is listening to.</p>
+            <div class="parts">
+              <div class="parts-head"><span class="slot">Parts fitted</span><span class="slot">Stage 04</span></div>
+              <div class="tablewrap">
+                <table>
+                  <caption>Voice cards 1–6 and memory board repair</caption>
+                  <thead><tr><th scope="col">Item</th><th scope="col">Spec</th><th scope="col">Qty</th><th scope="col">Source</th><th scope="col">Cost</th></tr></thead>
+                  <tbody>
+                    <tr><td>VCA integrated circuit</td><td>OTA, period-correct NOS</td><td class="num">1</td><td>Ashgate Surplus</td><td class="num">£48.00</td></tr>
+                    <tr><td>Tuning trimmers</td><td>25-turn cermet, 100 k</td><td class="num">6</td><td>Kerrison Ltd</td><td class="num">£13.20</td></tr>
+                    <tr><td>Tempco resistor</td><td>2 k, +3500 ppm</td><td class="num">2</td><td>Ashgate Surplus</td><td class="num">£16.50</td></tr>
+                    <tr><td>Via repair wire</td><td>0.4 mm silver-plated</td><td class="num">1</td><td>Workshop stock</td><td class="num">£2.80</td></tr>
+                    <tr><td>Memory battery holder</td><td>CR2032, socketed</td><td class="num">1</td><td>Kerrison Ltd</td><td class="num">£1.95</td></tr>
+                    <tr><td>Socket strips</td><td>14-pin turned pin</td><td class="num">6</td><td>Kerrison Ltd</td><td class="num">£8.70</td></tr>
+                  </tbody>
+                  <tfoot><tr><td colspan="4">Stage total</td><td class="num">£91.15</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="meter wood">
+            <span class="screw sm tl" aria-hidden="true"></span><span class="screw sm br" style="--sc:24deg" aria-hidden="true"></span>
+            <div class="meter-in alu">
+              <h3>Voices alive</h3><span class="metric">Measured: voices tuned within ±3 cents</span>
+              <div class="barline">
+                <div class="lab"><span>Before</span><b>33%</b></div>
+                <div class="bartrack before"><i data-fill="33"></i></div>
+              </div>
+              <div class="barline">
+                <div class="lab"><span>After</span><b>100%</b></div>
+                <div class="bartrack after"><i data-fill="100"></i></div>
+              </div>
+              <p class="delta">2 of 6 → 6 of 6 voices</p>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="--tilt:.8deg">
+          <span class="pin">Bench 3 · 30/04</span>
+          <p>Battery holder is now socketed and mounted off-board on a flying lead. If it ever leaks again it leaks onto a bracket, not onto 1979.</p>
+          <p>Voice 4 came back at 15:40 on the Tuesday. Whole workshop heard it. Dev played the same chord for four minutes.</p>
+          <p class="sig">— R.O.</p>
+        </div>
+      </section>
+
+      <!-- STAGE 5 -->
+      <section class="stage" id="s5" aria-labelledby="s5h">
+        <div class="stage-head">
+          <span class="stage-no">05</span>
+          <div>
+            <h2 id="s5h">Keybed and contacts</h2>
+            <p class="when">6–22 May 2025 · 18.0 bench hours</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-copy">
+            <p>Forty-nine keys off, forty-nine bushings inspected, three keys replaced from a donor keybed we have been picking at since 2011. The contact strip is carbon-on-rubber and does not respond well to solvent, so it is cleaned dry, one contact at a time, with a cotton bud and no enthusiasm.</p>
+            <p>Two keys still bottom out marginally louder than their neighbours. We are leaving them. Replacing a working bushing to satisfy a tidy mind is how museums lose original material.</p>
+            <div class="parts">
+              <div class="parts-head"><span class="slot">Parts fitted</span><span class="slot">Stage 05</span></div>
+              <div class="tablewrap">
+                <table>
+                  <caption>Keybed — donor parts noted where original stock was unavailable</caption>
+                  <thead><tr><th scope="col">Item</th><th scope="col">Spec</th><th scope="col">Qty</th><th scope="col">Source</th><th scope="col">Cost</th></tr></thead>
+                  <tbody>
+                    <tr><td>White key, C–B</td><td>Donor, matched yellowing</td><td class="num">2</td><td>Museum donor stock</td><td class="num">£0.00</td></tr>
+                    <tr><td>Black key</td><td>Donor, F♯</td><td class="num">1</td><td>Museum donor stock</td><td class="num">£0.00</td></tr>
+                    <tr><td>Key bushing felt</td><td>1.6 mm, red</td><td class="num">8</td><td>Hollins &amp; Co.</td><td class="num">£5.60</td></tr>
+                    <tr><td>Return springs</td><td>Stainless, 0.5 mm</td><td class="num">4</td><td>Marlowe Fasteners</td><td class="num">£2.40</td></tr>
+                    <tr><td>Contact strip</td><td>Original, cleaned</td><td class="num">1</td><td>—</td><td class="num">£0.00</td></tr>
+                  </tbody>
+                  <tfoot><tr><td colspan="4">Stage total</td><td class="num">£8.00</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="meter wood">
+            <span class="screw sm tr" style="--sc:47deg" aria-hidden="true"></span>
+            <div class="meter-in alu">
+              <h3>Key response</h3><span class="metric">Measured: keys triggering first press</span>
+              <div class="barline">
+                <div class="lab"><span>Before</span><b>63%</b></div>
+                <div class="bartrack before"><i data-fill="63"></i></div>
+              </div>
+              <div class="barline">
+                <div class="lab"><span>After</span><b>100%</b></div>
+                <div class="bartrack after"><i data-fill="100"></i></div>
+              </div>
+              <p class="delta">31 of 49 → 49 of 49 keys</p>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="--tilt:-.9deg">
+          <span class="pin">Bench 3 · 22/05</span>
+          <p>Nobody enjoys a contact strip. Cotton bud, dry, 49 times, then 49 again because I did the first eight too hard and had to check them.</p>
+          <p>Left the two loud keys alone. They are original and they work. Museum, not showroom.</p>
+          <p class="sig">— D.M.</p>
+        </div>
+      </section>
+
+      <!-- STAGE 6 -->
+      <section class="stage" id="s6" aria-labelledby="s6h">
+        <div class="stage-head">
+          <span class="stage-no">06</span>
+          <div>
+            <h2 id="s6h">Cosmetics and calibration</h2>
+            <p class="when">27 May – 18 Jun 2025 · 9.0 bench hours</p>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="stage-copy">
+            <p>The walnut cheeks are cleaned, not stripped: forty-six years of hand oil is part of the object. One deep gouge on the left cheek is filled with a tinted wax that sits slightly proud, deliberately, so that anyone looking closely can see where we intervened.</p>
+            <p>Then the whole instrument is calibrated warm: oscillator scaling across five octaves, filter tracking, envelope times against the service spec, and output level to 0 dBu. Two hours of warm-up before a single trimmer is touched.</p>
+            <div class="parts">
+              <div class="parts-head"><span class="slot">Parts fitted</span><span class="slot">Stage 06</span></div>
+              <div class="tablewrap">
+                <table>
+                  <caption>Finishing materials — all reversible where possible</caption>
+                  <thead><tr><th scope="col">Item</th><th scope="col">Spec</th><th scope="col">Qty</th><th scope="col">Source</th><th scope="col">Cost</th></tr></thead>
+                  <tbody>
+                    <tr><td>Tinted filler wax</td><td>Walnut, reversible</td><td class="num">1</td><td>Hollins &amp; Co.</td><td class="num">£9.40</td></tr>
+                    <tr><td>Panel cleaner</td><td>pH-neutral, museum grade</td><td class="num">1</td><td>Conservation Supplies</td><td class="num">£12.60</td></tr>
+                    <tr><td>Knob caps</td><td>Donor, cream Bakelite</td><td class="num">3</td><td>Museum donor stock</td><td class="num">£0.00</td></tr>
+                    <tr><td>Rubber feet</td><td>28 mm, reproduction</td><td class="num">4</td><td>Marlowe Fasteners</td><td class="num">£6.80</td></tr>
+                    <tr><td>Dymo tape</td><td>9 mm green, for the log</td><td class="num">1</td><td>Museum store</td><td class="num">£3.10</td></tr>
+                  </tbody>
+                  <tfoot><tr><td colspan="4">Stage total</td><td class="num">£31.90</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="meter wood">
+            <span class="screw sm tl" style="--sc:12deg" aria-hidden="true"></span>
+            <div class="meter-in alu">
+              <h3>Overall condition</h3><span class="metric">Measured: against 1979 service spec</span>
+              <div class="barline">
+                <div class="lab"><span>Before</span><b>18%</b></div>
+                <div class="bartrack before"><i data-fill="18"></i></div>
+              </div>
+              <div class="barline">
+                <div class="lab"><span>After</span><b>94%</b></div>
+                <div class="bartrack after"><i data-fill="94"></i></div>
+              </div>
+              <p class="delta">Condition 2 / 5 → 5 / 5</p>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="--tilt:.4deg">
+          <span class="pin">Bench 3 · 18/06</span>
+          <p>Gouge on the left cheek filled proud on purpose. If you can't see the repair you can't tell the truth about the object.</p>
+          <p>Dymo'd the inside of the lid: <strong>REBUILT 2025 · OKONKWO / MISTRY · RAILS ±15.00</strong>. Next person will want to know.</p>
+          <p class="sig">— R.O.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ BENCH TEST ============ -->
+  <section class="bench" aria-labelledby="benchTitle">
+    <div class="benchframe wood">
+      <span class="screw tl" aria-hidden="true"></span><span class="screw tr" style="--sc:59deg" aria-hidden="true"></span>
+      <span class="screw bl" style="--sc:21deg" aria-hidden="true"></span><span class="screw br" style="--sc:35deg" aria-hidden="true"></span>
+      <div class="benchface alu">
+        <div class="bench-top">
+          <div>
+            <p class="eyebrow" style="color:#7a6b4c">Final measurement · 18 June 2025 · 21.4 °C</p>
+            <h2 id="benchTitle">Bench test results</h2>
+            <p>Instrument warm for 120 minutes before first reading</p>
+          </div>
+          <button class="runbtn" type="button" id="runTest">Run test sequence</button>
+        </div>
+
+        <div class="results" id="results">
+          <div class="res" data-fill="98">
+            <h3>Tuning stability</h3>
+            <div class="val" data-count="1.4" data-dec="1">0.0 <span class="unit">cents / hr</span></div>
+            <p class="spec-line">Spec: ≤ 5 cents / hr</p>
+            <div class="gauge"><i></i></div>
+            <span class="pass"><span class="led green" aria-hidden="true"></span> Pass</span>
+          </div>
+          <div class="res" data-fill="96">
+            <h3>Noise floor</h3>
+            <div class="val" data-count="-84" data-dec="0">0 <span class="unit">dBu</span></div>
+            <p class="spec-line">Spec: ≤ −78 dBu</p>
+            <div class="gauge"><i></i></div>
+            <span class="pass"><span class="led green" aria-hidden="true"></span> Pass</span>
+          </div>
+          <div class="res" data-fill="99">
+            <h3>Filter tracking</h3>
+            <div class="val" data-count="99.2" data-dec="1">0.0 <span class="unit">% over 5 oct</span></div>
+            <p class="spec-line">Spec: ≥ 96 %</p>
+            <div class="gauge"><i></i></div>
+            <span class="pass"><span class="led green" aria-hidden="true"></span> Pass</span>
+          </div>
+          <div class="res warn" data-fill="78">
+            <h3>Voice matching</h3>
+            <div class="val" data-count="2.6" data-dec="1">0.0 <span class="unit">cents spread</span></div>
+            <p class="spec-line">Spec: ≤ 2.0 cents · within tolerance for age</p>
+            <div class="gauge"><i></i></div>
+            <span class="pass"><span class="led" aria-hidden="true"></span> Accepted</span>
+          </div>
+          <div class="res" data-fill="100">
+            <h3>Output level</h3>
+            <div class="val" data-count="0.1" data-dec="1">0.0 <span class="unit">dBu</span></div>
+            <p class="spec-line">Spec: 0 dBu ± 0.5</p>
+            <div class="gauge"><i></i></div>
+            <span class="pass"><span class="led green" aria-hidden="true"></span> Pass</span>
+          </div>
+          <div class="res" data-fill="92">
+            <h3>Rail regulation</h3>
+            <div class="val" data-count="15" data-dec="2">0.00 <span class="unit">V ± rails</span></div>
+            <p class="spec-line">Spec: 15 V ± 0.25</p>
+            <div class="gauge"><i></i></div>
+            <span class="pass"><span class="led green" aria-hidden="true"></span> Pass</span>
+          </div>
+        </div>
+
+        <svg class="scope" viewBox="0 0 800 190" role="img" aria-label="Oscilloscope trace of the restored instrument's sawtooth output, showing four clean cycles with a stable ramp and sharp reset.">
+          <g stroke="rgba(94,240,168,.14)" stroke-width="1">
+            <line x1="0" y1="47.5" x2="800" y2="47.5"/><line x1="0" y1="95" x2="800" y2="95"/><line x1="0" y1="142.5" x2="800" y2="142.5"/>
+            <line x1="200" y1="0" x2="200" y2="190"/><line x1="400" y1="0" x2="400" y2="190"/><line x1="600" y1="0" x2="600" y2="190"/>
+          </g>
+          <path d="M0 150 L190 42 L190 150 L390 42 L390 150 L590 42 L590 150 L790 42 L790 150 L800 145"
+                fill="none" stroke="#5ef0a8" stroke-width="2.6" stroke-linejoin="round" opacity=".95"/>
+          <path d="M0 150 L190 42 L190 150 L390 42 L390 150 L590 42 L590 150 L790 42 L790 150 L800 145"
+                fill="none" stroke="#5ef0a8" stroke-width="7" stroke-linejoin="round" opacity=".16"/>
+          <text x="12" y="20" font-family="monospace" font-size="11" fill="#3f9c74" letter-spacing="2">VOICE 4 · SAW · 220 Hz · 2 V/div · 1 ms/div</text>
+        </svg>
+
+        <div class="bench-foot">
+          <p>Signed off for the gallery floor on 20 June 2025. The instrument now lives in Rack A and is played, by appointment, for fifteen minutes at a time. It will need its trimmers looking at again in about four years, and someone will.</p>
+          <span class="dymo">Cond. 5 / 5 · Playable</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="plinth wood">
+  <div class="plinth-in">
+    <div>
+      <h3>The Museum</h3>
+      <p>Unit 7, Bellhouse Works<br>Cadman Street, Sheffield S4 7ZR</p>
+      <p><a href="./index.html">Back to the front panel</a></p>
+    </div>
+    <div>
+      <h3>Galleries</h3>
+      <ul>
+        <li><a href="./index.html">Front panel</a></li>
+        <li><a href="./collection.html">The catalogue</a></li>
+        <li><a href="./patchbay.html">Hands-on patchbay</a></li>
+        <li><a href="./history.html">1964 → 1984</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>The workshop</h3>
+      <p>Bench 3 is visible from the mezzanine. If the red lamp is on, mains is live and the glass stays shut.</p>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <p>workshop@oscillatormuseum.org<br>0114 496 0024</p>
+    </div>
+  </div>
+  <div class="plate alu">
+    <span class="screw sm tl" style="top:6px;left:6px" aria-hidden="true"></span>
+    <span class="screw sm br" style="bottom:6px;right:6px;--sc:44deg" aria-hidden="true"></span>
+    <span>Mod. OM-5 · Job 214/03</span>
+    <span>Parts total £209.45</span>
+    <span>Made in Sheffield</span>
+    <span>© 1998–2026 The Oscillator Museum</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- condition bars fill when they scroll into view ---- */
+  var bars = Array.prototype.slice.call(document.querySelectorAll('.bartrack i'));
+  var barIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var i = en.target;
+      var v = parseFloat(i.dataset.fill) || 0;
+      if(reduce){ i.style.transition = 'none'; }
+      setTimeout(function(){ i.style.width = v + '%'; }, i.classList.contains('after') ? 0 : 0);
+      barIO.unobserve(i);
+    });
+  }, {threshold:.4});
+  bars.forEach(function(i, idx){
+    i.style.transitionDelay = ((idx % 2) * 220) + 'ms';
+    barIO.observe(i);
+  });
+
+  /* ---- bench hours bar ---- */
+  var hours = document.getElementById('hoursFill');
+  var hoursIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ hours.style.width = '91.8%'; hoursIO.unobserve(en.target); }
+    });
+  }, {threshold:.5});
+  hoursIO.observe(hours);
+
+  /* ---- stage ladder scroll-spy ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.ladder a'));
+  var stages = Array.prototype.slice.call(document.querySelectorAll('.stage'));
+  function spy(){
+    var y = window.scrollY + window.innerHeight * 0.32;
+    var current = stages[0];
+    stages.forEach(function(s){ if(s.offsetTop <= y) current = s; });
+    links.forEach(function(a){ a.classList.toggle('on', a.dataset.step === current.id); });
+  }
+  var raf = null;
+  window.addEventListener('scroll', function(){
+    if(raf) return;
+    raf = requestAnimationFrame(function(){ raf = null; spy(); });
+  });
+  window.addEventListener('resize', spy);
+  spy();
+
+  /* ---- bench test sequence ---- */
+  var btn = document.getElementById('runTest');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.res'));
+  var ran = false;
+
+  function countUp(el, target, dec, dur){
+    var unit = el.querySelector('.unit');
+    var unitHTML = unit ? unit.outerHTML : '';
+    if(reduce || dur === 0){
+      el.innerHTML = target.toFixed(dec) + ' ' + unitHTML;
+      return;
+    }
+    var start = performance.now();
+    function step(now){
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      el.innerHTML = (target * eased).toFixed(dec) + ' ' + unitHTML;
+      if(t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function runTest(){
+    btn.disabled = true;
+    btn.textContent = 'Testing…';
+    cards.forEach(function(c, i){
+      var gauge = c.querySelector('.gauge i');
+      var val = c.querySelector('.val');
+      gauge.style.width = '0%';
+      setTimeout(function(){
+        gauge.style.width = c.dataset.fill + '%';
+        countUp(val, parseFloat(val.dataset.count), parseInt(val.dataset.dec,10), reduce ? 0 : 900);
+        if(i === cards.length - 1){
+          setTimeout(function(){
+            btn.disabled = false;
+            btn.textContent = 'Run test sequence';
+          }, 950);
+        }
+      }, reduce ? 0 : i * 220);
+    });
+    ran = true;
+  }
+
+  btn.addEventListener('click', runTest);
+
+  var benchIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting && !ran){ runTest(); benchIO.unobserve(en.target); }
+    });
+  }, {threshold:.3});
+  benchIO.observe(document.getElementById('results'));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making — Hallstad Verk</title>
+<meta name="description" content="Six people, twelve machines, eight stages from log to delivery, and the honest numbers from last year. A day in the workshop, 06:40 to 16:00.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bone:#f7f5f1;--grey:#e3ded6;--oak:#c9a877;--walnut:#6b4a32;
+  --ink:#1a1917;--petrol:#2b4a52;--rule:#e3ded6;
+  --ink-60:rgba(26,25,23,.60);--ink-38:rgba(26,25,23,.38);
+  --pad:clamp(20px,5vw,80px);
+  --sans:'Manrope','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --serif:'Instrument Serif','Times New Roman',Times,serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bone);color:var(--ink);font-family:var(--sans);font-weight:300;
+  font-size:15px;line-height:24px;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--oak);color:var(--ink)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bone)}
+::-webkit-scrollbar-thumb{background:var(--grey);border:3px solid var(--bone)}
+::-webkit-scrollbar-thumb:hover{background:var(--oak)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,figure,ul,ol,dl,dd,table{margin:0}
+ul,ol{padding:0;list-style:none}
+svg{display:block;max-width:100%}
+:focus-visible{outline:1px solid var(--petrol);outline-offset:3px}
+.wrap{max-width:1560px;margin:0 auto;padding-inline:var(--pad)}
+.lbl{font-size:10px;line-height:16px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-60)}
+.small{font-size:13px;line-height:21px;color:var(--ink-60)}
+.dwg{stroke:var(--ink);fill:none;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.dwg-h{stroke:var(--ink-38)}
+.dim{stroke:var(--petrol);stroke-width:1;fill:none;opacity:.8;vector-effect:non-scaling-stroke}
+.ann{fill:var(--ink-38);font-family:var(--sans);font-size:9px;letter-spacing:.15em;font-weight:500;text-transform:uppercase}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:60;background:rgba(247,245,241,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px}
+.mark{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+.mark svg{width:20px;height:20px;flex:none}
+.mark em{font-style:normal;color:var(--ink-38)}
+.nav ul{display:flex;gap:clamp(14px,2.4vw,34px);align-items:center}
+.nav a.n{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--ink-60);padding:6px 0;position:relative;transition:color .35s}
+.nav a.n::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--ink);transition:right .45s cubic-bezier(.2,.7,.2,1)}
+.nav a.n:hover{color:var(--ink)}.nav a.n:hover::after{right:0}
+.nav a.n[aria-current="page"]{color:var(--ink)}
+.nav a.n[aria-current="page"]::after{right:0;background:var(--oak)}
+
+/* masthead — a single line across the sheet */
+.top{padding-block:clamp(48px,9vh,120px) 0}
+.top h1{font-size:clamp(34px,5.6vw,86px);font-weight:200;letter-spacing:-.035em;line-height:1.02;max-width:20ch}
+.top h1 em{font-family:var(--serif);font-style:italic;color:var(--walnut)}
+.top .sub{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding-top:40px}
+.top .sub p{grid-column:8/span 5;max-width:46ch}
+
+/* honest numbers */
+.figs{margin-top:clamp(48px,8vh,96px);border-top:1px solid var(--ink);display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border-bottom:1px solid var(--rule)}
+.figs > div{background:var(--bone);padding:28px 20px 24px;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.figs b{font-size:clamp(44px,6.6vw,96px);font-weight:200;letter-spacing:-.05em;line-height:.92;display:block}
+.figs b span{font-size:.34em;letter-spacing:-.01em;color:var(--ink-38);margin-left:.15em}
+.figs .cap{margin-top:auto;font-size:12.5px;line-height:19px;color:var(--ink-60);max-width:26ch}
+
+/* people */
+.crew{padding-block:clamp(56px,9vh,120px)}
+.crew-head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;flex-wrap:wrap;
+  border-bottom:1px solid var(--ink);padding-bottom:12px;margin-bottom:0}
+.crew-head h2{font-size:clamp(22px,2.6vw,34px);font-weight:200;letter-spacing:-.03em}
+.crew-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--rule);border-bottom:1px solid var(--rule)}
+.p{background:var(--bone);padding:24px 18px 22px;display:flex;flex-direction:column;gap:12px;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1),background .4s}
+.p:hover{transform:translateY(-2px);background:#fbfaf7}
+.p .tool{height:82px;display:flex;align-items:center}
+.p .tool svg{width:100%;height:82px}
+.p h3{font-size:15.5px;font-weight:400;letter-spacing:-.01em;line-height:1.3}
+.p .trade{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--oak);font-weight:600}
+.p .yrs{font-size:12px;color:var(--ink-38);margin-top:auto;padding-top:10px;border-top:1px solid var(--rule)}
+.p .said{font-size:12.5px;line-height:20px;color:var(--ink-60)}
+
+/* process — horizontal filmstrip */
+.proc{padding-block:clamp(40px,7vh,88px) 0;border-top:1px solid var(--ink)}
+.proc-head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end;padding-bottom:28px}
+.proc-head h2{grid-column:1/span 5;font-size:clamp(24px,3vw,40px);font-weight:200;letter-spacing:-.03em;line-height:1.05}
+.proc-head p{grid-column:7/span 5;max-width:44ch}
+.proc-head .prog{grid-column:1/span 12;margin-top:20px;height:1px;background:var(--grey);position:relative}
+.proc-head .prog i{position:absolute;left:0;top:-1px;height:3px;background:var(--walnut);width:12%;transition:width .25s linear}
+.strip{display:flex;gap:1px;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--rule);
+  border-block:1px solid var(--rule);scrollbar-width:thin}
+.stage{flex:0 0 clamp(280px,26vw,380px);scroll-snap-align:start;background:var(--bone);
+  padding:26px 24px 28px;display:flex;flex-direction:column;gap:14px;min-height:440px}
+.stage .n{font-size:11px;letter-spacing:.2em;color:var(--oak);font-weight:600}
+.stage h3{font-size:18px;font-weight:400;letter-spacing:-.015em}
+.stage .fig{height:150px;display:flex;align-items:center}
+.stage .fig svg{width:100%;height:150px}
+.stage p{font-size:13px;line-height:21px;color:var(--ink-60)}
+.stage .t{margin-top:auto;padding-top:12px;border-top:1px solid var(--rule);font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-38);display:flex;justify-content:space-between;gap:12px}
+.striphint{display:flex;justify-content:space-between;padding-block:12px;gap:16px;flex-wrap:wrap}
+
+/* the day */
+.day{padding-block:clamp(56px,9vh,120px)}
+.day-head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end;padding-bottom:44px}
+.day-head h2{grid-column:1/span 6;font-size:clamp(24px,3vw,42px);font-weight:200;letter-spacing:-.03em;line-height:1.03}
+.day-head h2 em{font-family:var(--serif);font-style:normal}
+.day-head p{grid-column:8/span 5;max-width:44ch}
+.ruler{position:relative;height:280px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ruler .axis{position:absolute;left:0;right:0;top:140px;height:1px;background:var(--ink)}
+.ruler .tick{position:absolute;top:132px;width:1px;height:9px;background:var(--ink-38)}
+.ruler .tick.hr{top:126px;height:15px;background:var(--ink)}
+.ruler .hrlab{position:absolute;top:150px;transform:translateX(-50%);font-size:10px;letter-spacing:.14em;color:var(--ink-38)}
+.ev{position:absolute;transform:translateX(-50%);width:clamp(120px,13vw,190px);cursor:default}
+.ev .stem{position:absolute;left:50%;width:1px;background:var(--grey);transition:background .35s}
+.ev .dot{position:absolute;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:var(--bone);
+  border:1px solid var(--ink);border-radius:50%;transition:background .35s,transform .35s}
+.ev b{display:block;font-size:12px;letter-spacing:.1em;color:var(--walnut);font-weight:600}
+.ev span{display:block;font-size:12.5px;line-height:19px;color:var(--ink-60);transition:color .35s}
+.ev:hover .dot,.ev:focus-within .dot{background:var(--walnut);transform:translate(-50%,-50%) scale(1.35)}
+.ev:hover .stem,.ev:focus-within .stem{background:var(--walnut)}
+.ev:hover span,.ev:focus-within span{color:var(--ink)}
+.ev.up{bottom:150px}
+.ev.up .stem{bottom:-46px;height:46px}
+.ev.up .dot{bottom:-140px}
+.ev.dn{top:172px}
+.ev.dn .stem{top:-40px;height:40px}
+.ev.dn .dot{top:-32px}
+.daylist{display:none}
+.daylist li{display:grid;grid-template-columns:64px 1fr;gap:16px;padding-block:12px;border-bottom:1px solid var(--rule)}
+.daylist b{font-size:12px;letter-spacing:.1em;color:var(--walnut);font-weight:600}
+
+/* machines */
+.mach{padding-block:clamp(48px,8vh,96px);border-top:1px solid var(--ink)}
+.mach-head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end;padding-bottom:24px}
+.mach-head h2{grid-column:1/span 5;font-size:clamp(22px,2.6vw,34px);font-weight:200;letter-spacing:-.03em}
+.mach-head p{grid-column:7/span 6;max-width:52ch}
+.tablewrap{overflow-x:auto;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:12px 20px 12px 0;border-bottom:1px solid var(--rule);font-size:13.5px;line-height:21px;vertical-align:top}
+thead th{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-38);font-weight:500}
+tbody th{font-weight:400;font-size:15px;white-space:nowrap}
+tbody tr{transition:background .3s}
+tbody tr:hover{background:#fbfaf7}
+td.y{color:var(--ink-38);white-space:nowrap}
+
+.foot{border-top:1px solid var(--ink);padding-block:48px 32px;margin-top:clamp(40px,7vh,88px)}
+.foot-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.foot-col{grid-column:span 3;display:flex;flex-direction:column;gap:10px}
+.foot-col h5{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-38);font-weight:500;margin-bottom:6px}
+.foot-col a,.foot-col p{font-size:13px;line-height:22px}
+.foot-col a:hover{color:var(--walnut)}
+.foot-btm{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:48px;padding-top:14px;border-top:1px solid var(--rule)}
+.foot-btm p{font-size:11px;letter-spacing:.06em;color:var(--ink-38)}
+
+.rv{opacity:0;transform:translateY(14px);transition:opacity .85s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:1240px){
+  .crew-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top .sub p,.proc-head h2,.proc-head p,.day-head h2,.day-head p,.mach-head h2,.mach-head p{grid-column:1/span 12}
+}
+@media (max-width:860px){
+  .ruler{display:none}
+  .daylist{display:block}
+  .crew-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .figs{grid-template-columns:1fr}
+  .foot-col{grid-column:span 6}
+  .nav ul{gap:12px}.nav a.n{font-size:9px;letter-spacing:.13em}.mark em{display:none}
+}
+/* ── nav at small widths: icon only, then wrap to two rows ── */
+@media (max-width:860px){
+  .mark span{display:none}
+  .nav ul{gap:clamp(8px,2vw,16px)}
+  .nav a.n{font-size:9.5px;letter-spacing:.12em}
+}
+@media (max-width:560px){
+  .nav-in{height:auto;flex-wrap:wrap;padding-block:9px;row-gap:4px}
+  .mark span{display:inline;font-size:10.5px;letter-spacing:.14em}
+  .mark em{display:none}
+  .nav ul{width:100%;justify-content:space-between;gap:4px}
+  .nav a.n{font-size:9px;letter-spacing:.05em;padding:4px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="mark" href="./index.html" aria-label="Hallstad Verk, home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="dwg" d="M3 20 L3 6 L12 3 L21 6 L21 20"/><path class="dwg" d="M3 13 H21 M12 3 V20"/></svg>
+      <span>Hallstad&nbsp;Verk <em>&nbsp;— Fredrikstad</em></span>
+    </a>
+    <nav aria-label="Primary"><ul>
+      <li><a class="n" href="./index.html">Workshop</a></li>
+      <li><a class="n" href="./collection.html">Collection</a></li>
+      <li><a class="n" href="./materials.html">Materials</a></li>
+      <li><a class="n" href="./workshop.html" aria-current="page">Making</a></li>
+      <li><a class="n" href="./showrooms.html">Visit &amp; Order</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main>
+
+<section class="top wrap" aria-labelledby="wh">
+  <h1 id="wh">A shed of 640 square metres, a wood stove, and <em>six people</em> who have all cut the same joint several thousand times.</h1>
+  <div class="sub">
+    <p class="small">We publish these numbers because most workshops do not, and because the ones that matter to a customer — how long, how much waste, how far the timber travelled — are the ones easiest to be vague about. Everything on this page is from the 2025 book, closed on 31 December and not tidied up.</p>
+  </div>
+
+  <div class="figs rv" id="figs">
+    <div>
+      <p class="lbl">Pieces made in 2025</p>
+      <b class="ct" data-to="214" data-dec="0">0</b>
+      <p class="cap">Of which 96 were chairs and 11 were kitchens. Two were repairs on tables we made in the eighties.</p>
+    </div>
+    <div>
+      <p class="lbl">Average bench hours per piece</p>
+      <b class="ct" data-to="31.4" data-dec="1">0</b>
+      <p class="cap">Machine time excluded. The Lav stool takes two hours; the Klippe island took 118.</p>
+    </div>
+    <div>
+      <p class="lbl">Timber waste</p>
+      <b class="ct" data-to="18.2" data-dec="1">0</b><span class="lbl" style="margin-top:-8px">per cent of board feet bought</span>
+      <p class="cap">Offcuts become pegs, wedges, drawer runners and stool legs. What is left heats the shop.</p>
+    </div>
+    <div>
+      <p class="lbl">Kilometres to the nearest sawmill</p>
+      <b class="ct" data-to="41" data-dec="0">0</b><span class="lbl" style="margin-top:-8px">km · Skiptvet</span>
+      <p class="cap">Two thirds of our oak and all of our ash comes from inside a 90 km circle around the bench.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CREW ══════════ -->
+<section class="crew wrap" aria-labelledby="ch">
+  <div class="crew-head rv">
+    <h2 id="ch">Six people. No subcontractors.</h2>
+    <p class="lbl">Combined 100 years at this bench</p>
+  </div>
+  <div class="crew-grid rv">
+
+    <article class="p">
+      <div class="tool"><svg viewBox="0 0 160 82" role="img" aria-label="A try square">
+        <path class="dwg" d="M20 14 H36 V56 H132 V70 H20 Z"/>
+        <path class="dwg dwg-h" d="M36 56 H20 M36 14 L36 56"/>
+        <path class="dwg dwg-h" d="M46 56 V63 M58 56 V63 M70 56 V63 M82 56 V63 M94 56 V63 M106 56 V63 M118 56 V63"/>
+      </svg></div>
+      <p class="trade">Founder · bench joiner</p>
+      <h3>Sverre Hallstad</h3>
+      <p class="said">Set up in the old net loft in 1978 with a bandsaw bought on credit. Still cuts every trestle for the Fjell.</p>
+      <p class="yrs">48 years</p>
+    </article>
+
+    <article class="p">
+      <div class="tool"><svg viewBox="0 0 160 82" role="img" aria-label="A marking gauge">
+        <path class="dwg" d="M14 34 H128"/>
+        <path class="dwg" d="M42 16 H64 V56 H42 Z"/>
+        <path class="dwg dwg-h" d="M42 26 H64 M42 46 H64"/>
+        <path class="dwg" d="M124 30 L134 34 L124 38"/>
+        <path class="dwg" d="M14 28 V40"/>
+        <path class="dim" d="M64 66 H128 M64 60 V72 M128 60 V72"/>
+      </svg></div>
+      <p class="trade">Workshop lead · cabinetmaker</p>
+      <h3>Ingrid Hallstad-Moe</h3>
+      <p class="said">Reads the whiteboard at 07:20 and decides who does what. Draws every commission before it is quoted.</p>
+      <p class="yrs">21 years</p>
+    </article>
+
+    <article class="p">
+      <div class="tool"><svg viewBox="0 0 160 82" role="img" aria-label="A bandsaw blade and wheel">
+        <circle class="dwg" cx="52" cy="41" r="26"/>
+        <circle class="dwg dwg-h" cx="52" cy="41" r="6"/>
+        <path class="dwg" d="M52 15 H132 M52 67 H132"/>
+        <path class="dwg dwg-h" d="M132 15 V67"/>
+        <path class="dwg" d="M62 67 l4 -5 M74 67 l4 -5 M86 67 l4 -5 M98 67 l4 -5 M110 67 l4 -5 M122 67 l4 -5"/>
+      </svg></div>
+      <p class="trade">Machinist · timber buyer</p>
+      <h3>Tobias Renning</h3>
+      <p class="said">Buys standing trees twice a year and mills them through-and-through, so a table can come from one log.</p>
+      <p class="yrs">14 years</p>
+    </article>
+
+    <article class="p">
+      <div class="tool"><svg viewBox="0 0 160 82" role="img" aria-label="A finishing brush">
+        <path class="dwg" d="M22 36 H86 V46 H22 Z"/>
+        <path class="dwg" d="M86 30 H100 V52 H86 Z"/>
+        <path class="dwg" d="M100 28 L134 24 V58 L100 54 Z"/>
+        <path class="dwg dwg-h" d="M108 26 V56 M116 25 V57 M124 25 V57"/>
+      </svg></div>
+      <p class="trade">Finisher</p>
+      <h3>Marit Løvaas</h3>
+      <p class="said">Runs the finishing room at 20 °C and will not let a piece out before the fifth day. Mixes all our lye herself.</p>
+      <p class="yrs">9 years</p>
+    </article>
+
+    <article class="p">
+      <div class="tool"><svg viewBox="0 0 160 82" role="img" aria-label="A spokeshave">
+        <path class="dwg" d="M30 34 C58 20 102 20 130 34"/>
+        <path class="dwg" d="M30 34 C58 48 102 48 130 34"/>
+        <path class="dwg" d="M20 30 H30 V40 H20 Z M130 30 H140 V40 H130 Z"/>
+        <path class="dwg dwg-h" d="M60 30 H100 V38 H60 Z"/>
+        <path class="dwg" d="M74 22 V30 M86 22 V30"/>
+      </svg></div>
+      <p class="trade">Chairmaker · turner</p>
+      <h3>Kasper Ødegård</h3>
+      <p class="said">Every Vik crest rail is bent by him on a Wednesday, because that is the day the steam box is lit.</p>
+      <p class="yrs">6 years</p>
+    </article>
+
+    <article class="p">
+      <div class="tool"><svg viewBox="0 0 160 82" role="img" aria-label="A bevel-edge chisel and a carpenter's pencil">
+        <path class="dwg" d="M20 30 H74 L92 34 L74 38 H20 Z"/>
+        <path class="dwg dwg-h" d="M74 30 V38"/>
+        <path class="dwg" d="M8 26 H20 V42 H8 Z"/>
+        <path class="dwg" d="M28 54 H120 L134 58 L120 62 H28 Z"/>
+        <path class="dwg dwg-h" d="M120 54 V62 M28 58 H120"/>
+      </svg></div>
+      <p class="trade">Apprentice · third year</p>
+      <h3>Emil Brandt</h3>
+      <p class="said">Cuts practice dovetails every morning before eight. Made his first sold piece — a Lav stool — in March.</p>
+      <p class="yrs">2 years</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- ══════════ PROCESS ══════════ -->
+<section class="proc wrap" aria-labelledby="ph">
+  <div class="proc-head rv">
+    <h2 id="ph">Log to delivery, in eight stages.</h2>
+    <p class="small">Roughly two years pass between the tree coming down and the piece going into a room, and only nine weeks of that is us. Scroll the strip sideways.</p>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+  </div>
+</section>
+<div class="strip" id="strip" tabindex="0" role="region" aria-label="Process stages, scrollable">
+
+  <article class="stage">
+    <span class="n">01</span><h3>Standing tree</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="A standing tree marked for felling">
+      <path class="dwg" d="M20 138 H280"/>
+      <path class="dwg" d="M128 138 V64 C128 46 118 40 112 30 M148 138 V60 C148 44 160 40 168 28"/>
+      <path class="dwg dwg-h" d="M128 96 C112 90 104 78 100 66 M148 84 C166 80 176 68 180 56"/>
+      <circle class="dwg dim" cx="138" cy="112" r="12"/>
+      <path class="dim" d="M138 100 V124 M126 112 H150"/>
+      <text class="ann" x="160" y="118">MARKED</text>
+      <path class="dwg dwg-h" d="M40 138 V110 M56 138 V118 M244 138 V112 M262 138 V120" opacity=".5"/>
+    </svg></div>
+    <p>Tobias walks the felling with the forester in January or February, when the sap is down. We buy the tree, not the plank, so we know what we are getting.</p>
+    <div class="t"><span>Jan–Feb</span><span>Østfold</span></div>
+  </article>
+
+  <article class="stage">
+    <span class="n">02</span><h3>Through-and-through</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="A log sawn through and through into parallel boards">
+      <path class="dwg" d="M40 30 H260 V126 H40 Z"/>
+      <path class="dwg" d="M40 46 H260 M40 62 H260 M40 78 H260 M40 94 H260 M40 110 H260"/>
+      <path class="dwg dwg-h" d="M40 30 C24 46 24 110 40 126 M260 30 C276 46 276 110 260 126"/>
+      <path class="dim" d="M150 12 V26 M144 20 L150 26 L156 20"/>
+      <text class="ann" x="164" y="20">SAW</text>
+      <text class="ann" x="40" y="144">BOARDS KEPT IN ORDER</text>
+    </svg></div>
+    <p>The log is sawn in parallel slices and stacked back in the order it came apart. A tabletop then comes from neighbouring boards and the figure runs across the joint.</p>
+    <div class="t"><span>1 day</span><span>Skiptvet mill</span></div>
+  </article>
+
+  <article class="stage">
+    <span class="n">03</span><h3>Air drying</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="A stack of boards separated by stickers under a roof">
+      <path class="dwg" d="M30 40 L150 16 L270 40"/>
+      <path class="dwg" d="M50 62 H250 M50 78 H250 M50 94 H250 M50 110 H250 M50 126 H250"/>
+      <path class="dwg dwg-h" d="M70 56 V62 M150 56 V62 M230 56 V62 M70 72 V78 M150 72 V78 M230 72 V78 M70 88 V94 M150 88 V94 M230 88 V94 M70 104 V110 M150 104 V110 M230 104 V110"/>
+      <path class="dwg" d="M50 56 H250 M50 72 H250 M50 88 H250 M50 104 H250"/>
+      <text class="ann" x="50" y="146">25 MM STICKERS, 400 CENTRES</text>
+    </svg></div>
+    <p>Stacked on stickers in the open shed for one year per 25 mm of thickness. Nothing accelerates this. A 50 mm table board waits two winters.</p>
+    <div class="t"><span>12–24 months</span><span>Open shed</span></div>
+  </article>
+
+  <article class="stage">
+    <span class="n">04</span><h3>Kiln to eight</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="A dehumidifier kiln bringing boards to eight per cent moisture">
+      <path class="dwg" d="M34 30 H266 V126 H34 Z"/>
+      <path class="dwg dwg-h" d="M34 44 H266"/>
+      <path class="dwg" d="M60 62 H240 M60 78 H240 M60 94 H240 M60 110 H240"/>
+      <circle class="dwg" cx="248" cy="37" r="6"/>
+      <path class="dwg" d="M52 62 V110 M248 62 V110" opacity=".4"/>
+      <text class="ann" x="34" y="146">TARGET 8 % ± 1</text>
+      <path class="dim" d="M150 20 V30"/><text class="ann" x="160" y="24" style="fill:#2b4a52">28 °C</text>
+    </svg></div>
+    <p>Three weeks in the dehumidifier kiln takes the boards from about 18 per cent down to 8, which is where a heated Norwegian room will hold them.</p>
+    <div class="t"><span>3 weeks</span><span>Kiln 2</span></div>
+  </article>
+
+  <article class="stage">
+    <span class="n">05</span><h3>Choosing and chalking</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="Boards on the rack with the cutting layout chalked on">
+      <path class="dwg" d="M26 26 H274 V124 H26 Z"/>
+      <path class="dwg dwg-h" d="M26 58 H274 M26 92 H274"/>
+      <path class="dwg dim" d="M50 34 H150 V50 H50 Z"/>
+      <path class="dwg dim" d="M164 34 H244 V50 H164 Z"/>
+      <path class="dwg dim" d="M46 66 H206 V84 H46 Z"/>
+      <path class="dwg dim" d="M64 100 H130 V116 H64 Z"/>
+      <path class="dim" d="M216 100 L244 116 M244 100 L216 116"/>
+      <text class="ann" x="26" y="144">CHALK LAYOUT · WASTE MARKED X</text>
+    </svg></div>
+    <p>Ingrid lays the drawing over the rack and chalks the parts straight onto the boards. Sapwood, shakes and the knot you do not want are marked out before anything is cut.</p>
+    <div class="t"><span>2–3 hours</span><span>Rack, north wall</span></div>
+  </article>
+
+  <article class="stage">
+    <span class="n">06</span><h3>Machining square</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="A board being faced, edged and thicknessed">
+      <path class="dwg" d="M20 96 H280"/>
+      <path class="dwg" d="M60 96 V70 H130 V96"/>
+      <path class="dwg" d="M130 78 H210 V96"/>
+      <path class="dwg dwg-h" d="M130 70 V78"/>
+      <path class="dwg" d="M50 56 H240 V64 H50 Z"/>
+      <path class="dwg dwg-h" d="M50 60 H240"/>
+      <path class="dim" d="M254 56 V96 M248 56 H260 M248 96 H260"/>
+      <text class="ann" x="20" y="126">FACE · EDGE · THICKNESS · WIDTH</text>
+    </svg></div>
+    <p>Face side, face edge, thickness, width — in that order, always. A part that is not square here will be wrong in every joint that follows it, and no amount of care later fixes it.</p>
+    <div class="t"><span>Day 1–2</span><span>Wadkin / Sedgwick</span></div>
+  </article>
+
+  <article class="stage">
+    <span class="n">07</span><h3>Joinery and dry fit</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="A frame dry-fitted with cramps before glue">
+      <path class="dwg" d="M60 34 H240 V50 H60 Z"/>
+      <path class="dwg" d="M60 106 H240 V122 H60 Z"/>
+      <path class="dwg" d="M70 50 H86 V106 H70 Z"/>
+      <path class="dwg" d="M214 50 H230 V106 H214 Z"/>
+      <path class="dwg dwg-h" d="M70 62 H86 M214 62 H230 M70 94 H86 M214 94 H230"/>
+      <path class="dwg" d="M40 42 H60 M240 42 H260 M40 114 H60 M240 114 H260"/>
+      <path class="dwg" d="M34 34 H42 V50 H34 Z M258 34 H266 V50 H258 Z M34 106 H42 V122 H34 Z M258 106 H266 V122 H258 Z"/>
+      <text class="ann" x="60" y="142">DRY FIT · CHECK DIAGONALS</text>
+    </svg></div>
+    <p>Every joint is cut, fitted and cramped up dry first. The diagonals are measured, the piece stands on a flat board, and only then does anyone open a glue bottle.</p>
+    <div class="t"><span>Day 3–7</span><span>Benches 1–4</span></div>
+  </article>
+
+  <article class="stage">
+    <span class="n">08</span><h3>Finish and carry in</h3>
+    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="A finished piece wrapped in blankets and loaded into a van">
+      <path class="dwg" d="M20 116 H280"/>
+      <path class="dwg" d="M46 116 V64 H150 V116"/>
+      <path class="dwg dwg-h" d="M46 76 H150 M46 92 H150 M98 64 V116"/>
+      <path class="dwg" d="M172 116 V58 H236 L258 78 V116 Z"/>
+      <path class="dwg dwg-h" d="M236 58 V78 H258"/>
+      <circle class="dwg" cx="192" cy="116" r="8"/><circle class="dwg" cx="244" cy="116" r="8"/>
+      <text class="ann" x="20" y="140">WRAPPED · LEVELLED · PACKING TAKEN AWAY</text>
+    </svg></div>
+    <p>Finished, cured five days, wrapped in moving blankets and carried in by two of us. We level it on your floor, sign the underside, and take the wrapping home.</p>
+    <div class="t"><span>Day 8–12</span><span>Finishing room</span></div>
+  </article>
+
+</div>
+<div class="wrap striphint">
+  <p class="lbl">Drag, scroll or use the arrow keys</p>
+  <p class="lbl" id="stageNo">Stage 01 of 08</p>
+</div>
+
+<!-- ══════════ THE DAY ══════════ -->
+<section class="day wrap" aria-labelledby="dh">
+  <div class="day-head rv">
+    <h2 id="dh">A Tuesday, <em>06:40 to 16:00</em>.</h2>
+    <p class="small">The shop runs on a fixed shape. Machines are not allowed on before seven out of respect for the neighbours, and hand tools only between half twelve and half one, because that hour is when mistakes used to happen.</p>
+  </div>
+
+  <div class="ruler rv" id="ruler" role="img" aria-label="Timeline of a workshop day from 06:40 to 16:00, described in the list below">
+    <div class="axis"></div>
+  </div>
+
+  <ol class="daylist" id="daylist"></ol>
+</section>
+
+<!-- ══════════ MACHINES ══════════ -->
+<section class="mach wrap" aria-labelledby="mh">
+  <div class="mach-head rv">
+    <h2 id="mh">Twelve machines, average age 34.</h2>
+    <p class="small">We buy old iron and rebuild it. A 1962 mortiser with new bearings will outlast anything sold this year, it can be repaired with a spanner, and it cost less than the extraction that serves it.</p>
+  </div>
+  <div class="tablewrap rv">
+    <table>
+      <thead><tr><th scope="col">Machine</th><th scope="col">Make and model</th><th scope="col">Built</th><th scope="col">Rebuilt</th><th scope="col">What it does here</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Surface planer</th><td>Wadkin PK, 400 mm</td><td class="y">1974</td><td class="y">2009</td><td>First face and edge on everything</td></tr>
+        <tr><th scope="row">Thicknesser</th><td>Sedgwick MB, 630 mm</td><td class="y">1988</td><td class="y">2016</td><td>Second face, to 0.1 mm</td></tr>
+        <tr><th scope="row">Bandsaw</th><td>Centauro CO 800</td><td class="y">1996</td><td class="y">2021</td><td>Deep ripping, curves, resawing veneers</td></tr>
+        <tr><th scope="row">Panel saw</th><td>Altendorf F45, 3.2 m</td><td class="y">2003</td><td class="y">—</td><td>Sheet goods and long crosscuts</td></tr>
+        <tr><th scope="row">Chisel mortiser</th><td>Multico PM12</td><td class="y">1962</td><td class="y">2011</td><td>Every mortise in the book</td></tr>
+        <tr><th scope="row">Spindle moulder</th><td>Felder AD 941</td><td class="y">2007</td><td class="y">—</td><td>Edge profiles, panel raising</td></tr>
+        <tr><th scope="row">Lathe</th><td>Union Graduate, 1.2 m bed</td><td class="y">1969</td><td class="y">2014</td><td>Stool and table legs, pegs</td></tr>
+        <tr><th scope="row">Wide-belt sander</th><td>Costa 1350</td><td class="y">2007</td><td class="y">2020</td><td>Panels to 150 grit, then hand</td></tr>
+        <tr><th scope="row">Vacuum press</th><td>Built in-house, 2500 × 1300</td><td class="y">2014</td><td class="y">—</td><td>Curved backs, laminations</td></tr>
+        <tr><th scope="row">Steam box</th><td>Built in-house, 3 m</td><td class="y">1991</td><td class="y">2018</td><td>Bending ash — Wednesdays only</td></tr>
+        <tr><th scope="row">Fuming cabinet</th><td>Built in-house, sealed</td><td class="y">2011</td><td class="y">—</td><td>Smoked oak, 36–72 hours</td></tr>
+        <tr><th scope="row">Spray booth</th><td>Water-borne only, extracted</td><td class="y">2018</td><td class="y">—</td><td>Lacquer on kitchen carcasses</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small rv" style="margin-top:16px;max-width:64ch">Extraction runs at 8 500 m³/h and is switched off at 16:00 exactly. The dust goes to a farm in Hobøl for animal bedding; the offcuts go into the stove that heats the shop from October to April.</p>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+  <div class="foot-grid">
+    <div class="foot-col"><h5>Hallstad Verk</h5><p>Verkstedgata 14<br>1607 Fredrikstad<br>Norway</p><p class="small">Org. 918 442 067 MVA</p></div>
+    <div class="foot-col"><h5>Pages</h5>
+      <a href="./index.html">Workshop</a><a href="./collection.html">Collection</a>
+      <a href="./materials.html">Materials &amp; joinery</a><a href="./workshop.html">Making</a>
+      <a href="./showrooms.html">Visit &amp; order</a></div>
+    <div class="foot-col"><h5>Open</h5><p>Tue–Fri 10–17<br>Sat 11–15<br>Mon by appointment</p><a href="./showrooms.html">Oslo &amp; Copenhagen →</a></div>
+    <div class="foot-col"><h5>Contact</h5><a href="mailto:verk@hallstad.no">verk@hallstad.no</a><a href="tel:+4769301478">+47 69 30 14 78</a><p class="small">We answer the telephone between 08 and 16.</p></div>
+  </div>
+  <div class="foot-btm"><p>© 1978–2026 Hallstad Verk AS. Drawn in-house.</p><p>Timber from Østfold, Telemark and Jutland. FSC 100 %.</p></div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveals */
+var rv = document.querySelectorAll('.rv');
+if(reduce){ rv.forEach(function(n){ n.classList.add('in'); }); }
+else{
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },
+    {threshold:.1, rootMargin:'0px 0px -6% 0px'});
+  rv.forEach(function(n){ io.observe(n); });
+}
+
+/* honest numbers count up */
+var figs = document.getElementById('figs');
+function countUp(){
+  figs.querySelectorAll('.ct').forEach(function(el){
+    var to = parseFloat(el.dataset.to), dec = +el.dataset.dec, t0 = null, dur = 1400;
+    if(reduce){ el.textContent = to.toFixed(dec); return; }
+    function step(ts){
+      if(!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (to * e).toFixed(dec);
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+var io2 = new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ countUp(); io2.disconnect(); } });
+},{threshold:.35});
+io2.observe(figs);
+
+/* process strip progress + keyboard */
+var strip = document.getElementById('strip'), bar = document.getElementById('progBar'),
+    no = document.getElementById('stageNo'), n = strip.children.length;
+function onScroll(){
+  var max = strip.scrollWidth - strip.clientWidth;
+  var p = max > 0 ? strip.scrollLeft / max : 0;
+  bar.style.width = (8 + p * 92).toFixed(1) + '%';
+  var card = strip.children[0].getBoundingClientRect().width + 1;
+  var i = Math.min(n, Math.round(strip.scrollLeft / card) + 1);
+  no.textContent = 'Stage ' + String(i).padStart(2,'0') + ' of 0' + n;
+}
+strip.addEventListener('scroll', onScroll, {passive:true});
+strip.addEventListener('keydown', function(e){
+  var card = strip.children[0].getBoundingClientRect().width + 1;
+  if(e.key === 'ArrowRight'){ e.preventDefault(); strip.scrollBy({left:card, behavior: reduce ? 'auto':'smooth'}); }
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); strip.scrollBy({left:-card, behavior: reduce ? 'auto':'smooth'}); }
+});
+onScroll();
+
+/* ── the day ── */
+var DAY = [
+  {t:'06:40', h:'Sverre unlocks', d:'Stove lit, kettle on, extraction checked. He has done this first for forty-eight years.'},
+  {t:'07:00', h:'Machines allowed on', d:'Not a minute earlier — there are flats above the yard on the east side.'},
+  {t:'07:20', h:'The board is read', d:'Ingrid allocates the day out loud in about four minutes. Everyone writes their own list.'},
+  {t:'09:30', h:'Coffee, standing', d:'Fifteen minutes by the stove. Nobody sits down, so nobody stays long.'},
+  {t:'10:15', h:'Glue-ups begin', d:'The shop is at its warmest and driest now, which is when PVA behaves.'},
+  {t:'12:00', h:'Lunch', d:'Thirty minutes at the long bench. Whoever finishes first puts the coffee on.'},
+  {t:'12:30', h:'Hand work only', d:'No machines for an hour. Instituted in 1996 after a bad afternoon; kept ever since.'},
+  {t:'14:00', h:'Finishing room', d:'Marit takes the day’s pieces through. Door shut, nobody walks past with a sander.'},
+  {t:'15:30', h:'Sweep down', d:'Every bench clear, every tool back on its shadow board, floor swept to the wall.'},
+  {t:'16:00', h:'Extraction off', d:'Doors locked. Anything unfinished waits; nothing here is improved by a late evening.'}
+];
+var T0 = 6 * 60 + 20, T1 = 16 * 60 + 20;
+var ruler = document.getElementById('ruler');
+function pct(mins){ return ((mins - T0) / (T1 - T0)) * 100; }
+var html = '';
+for(var m = 7 * 60; m <= 16 * 60; m += 30){
+  var isHr = m % 60 === 0;
+  html += '<span class="tick' + (isHr ? ' hr' : '') + '" style="left:' + pct(m).toFixed(2) + '%"></span>';
+  if(isHr) html += '<span class="hrlab" style="left:' + pct(m).toFixed(2) + '%">' +
+    String(m / 60).padStart(2,'0') + ':00</span>';
+}
+DAY.forEach(function(e, i){
+  var mm = +e.t.slice(0,2) * 60 + +e.t.slice(3);
+  html += '<div class="ev ' + (i % 2 ? 'dn' : 'up') + '" style="left:' + pct(mm).toFixed(2) + '%" tabindex="0">' +
+    '<span class="stem"></span><span class="dot"></span>' +
+    '<b>' + e.t + '</b><span>' + e.h + '. ' + e.d + '</span></div>';
+});
+ruler.insertAdjacentHTML('beforeend', html);
+
+document.getElementById('daylist').innerHTML = DAY.map(function(e){
+  return '<li><b>' + e.t + '</b><span><b style="color:var(--ink);display:inline">' + e.h + '.</b> ' + e.d + '</span></li>';
+}).join('');
+})();
+</script>
+</body>
+</html>

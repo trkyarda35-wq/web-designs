@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The correlation bench — a Bell test you can run — The Interference Institute</title>
+<meta name="description" content="Two detectors, axes of your choosing, entangled pairs fired one at a time. Watch E(a,b) settle onto −cos θ, and run the four canonical CHSH settings until S passes 2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d1424; --ink-2:#131c30; --ink-3:#1b2740; --rule:#2c3a58;
+  --parch:#e9e2d0; --parch-2:#c8c2b0; --parch-3:#8e8b7e;
+  --cyan:#5fc6d8; --cyan-dim:#2f7c8c; --red:#d1523f; --amber:#c9a227;
+  --measure:34rem;
+  --serif:Spectral,"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--parch);font-family:var(--serif);
+  font-size:clamp(16px,.35vw+15px,18px);line-height:1.72;font-weight:300;overflow-x:hidden;
+  background-image:radial-gradient(900px 620px at 12% -6%,rgba(95,198,216,.07),transparent 60%),
+                   radial-gradient(900px 620px at 88% -6%,rgba(209,82,63,.06),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.32;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+h1,h2,h3,h4{font-weight:400;line-height:1.2;margin:0;letter-spacing:.005em}
+p{margin:0 0 1.15em}
+a{color:var(--parch);text-decoration:none;border-bottom:1px solid var(--cyan-dim);transition:border-color .3s,color .3s}
+a:hover{color:var(--cyan);border-color:var(--cyan)}
+::selection{background:rgba(95,198,216,.28)}
+:focus-visible{outline:1px solid var(--cyan);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--parch);color:var(--ink);padding:.5rem 1rem;z-index:300}
+.skip:focus{left:1rem}
+.sc{font-variant:small-caps;letter-spacing:.14em}
+.mono{font-family:var(--mono);font-weight:300}
+
+/* ---------- masthead nav ---------- */
+.top{position:sticky;top:0;z-index:80;background:rgba(13,20,36,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule)}
+.top-in{max-width:1240px;margin:0 auto;padding:.55rem clamp(1rem,4vw,2.6rem);display:flex;align-items:center;gap:1.4rem;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.7rem;border:0;text-decoration:none}
+.brand svg{display:block;flex-shrink:0}
+.brand span{font-family:var(--mono);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--parch);line-height:1.3}
+.brand span i{display:block;font-style:normal;color:var(--parch-3);letter-spacing:.18em;font-size:.6rem}
+nav ul{list-style:none;display:flex;gap:1.4rem;margin:0;padding:0;flex-wrap:wrap}
+nav a{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;border:0;
+  padding-bottom:2px;border-bottom:1px solid transparent;color:var(--parch-2)}
+nav a:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+nav a[aria-current="page"]{color:var(--parch);border-color:var(--red)}
+.navtoggle{display:none;background:transparent;border:1px solid var(--rule);color:var(--parch);
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;padding:.45rem .8rem;cursor:pointer}
+@media(max-width:820px){
+  .navtoggle{display:block}
+  nav{position:absolute;top:100%;left:0;right:0;background:var(--ink-2);border-bottom:1px solid var(--rule);padding:.8rem clamp(1rem,4vw,2.6rem) 1.1rem}
+  nav[hidden]{display:none}
+  nav ul{flex-direction:column;gap:.7rem}
+  nav a{font-size:.78rem}
+}
+
+/* ---------- frame ---------- */
+.page{max-width:1240px;margin:0 auto;padding:0 clamp(1rem,4vw,2.6rem) 5rem}
+.leaf{display:grid;grid-template-columns:minmax(0,var(--measure));gap:0 2.6rem;justify-content:start}
+@media(min-width:1000px){ .leaf{grid-template-columns:minmax(0,var(--measure)) minmax(0,16rem)} }
+.col-main{grid-column:1}
+.col-marg{grid-column:1;margin:0 0 2rem}
+@media(min-width:1000px){ .col-marg{grid-column:2;margin:0} }
+
+/* ---------- title: centred plate, mirrored rules ---------- */
+.plate{text-align:center;padding:clamp(2.4rem,6vw,4.6rem) 0 1.6rem;position:relative}
+.plate .kicker{font-family:var(--mono);font-size:.64rem;letter-spacing:.34em;text-transform:uppercase;color:var(--red)}
+.plate h1{font-size:clamp(1.8rem,4.6vw,3.2rem);font-weight:300;line-height:1.08;letter-spacing:-.012em;margin:1rem auto 0;max-width:22ch}
+.plate h1 em{font-style:italic;color:var(--cyan)}
+.plate .sub{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--parch-3);margin-top:1.2rem}
+.plate .rules{display:flex;align-items:center;gap:1rem;justify-content:center;margin-top:1.6rem}
+.plate .rules span{height:1px;background:var(--rule);flex:0 1 200px}
+.plate .rules b{font-family:var(--mono);font-size:.62rem;letter-spacing:.3em;color:var(--cyan-dim);font-weight:400}
+
+/* ---------- apparatus ---------- */
+.rig{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:1.4rem 0 0}
+@media(min-width:900px){ .rig{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)} }
+.station{background:var(--ink);padding:1.2rem 1rem 1.3rem;text-align:center}
+.station h3{font-family:var(--mono);font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;margin-bottom:.2rem}
+.station .who{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--parch-3);margin-bottom:.9rem}
+.dial{width:min(220px,68vw);margin:0 auto;display:block;cursor:grab;touch-action:none}
+.dial:active{cursor:grabbing}
+.dialval{font-family:var(--mono);font-size:1.5rem;color:var(--cyan);margin-top:.6rem;font-variant-numeric:tabular-nums}
+.dialhint{font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--parch-3);margin-top:.35rem}
+.tally{display:flex;justify-content:center;gap:1.4rem;margin-top:.9rem;font-family:var(--mono);font-size:.72rem}
+.tally i{font-style:normal;color:var(--parch-3);letter-spacing:.14em;font-size:.58rem;display:block;text-transform:uppercase}
+.tally .up{color:var(--cyan)} .tally .dn{color:var(--red)}
+.last{margin-top:.7rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--parch-3)}
+.last b{font-weight:400;font-size:1.05rem;letter-spacing:0}
+.centre{background:var(--ink-2);padding:1.2rem 1rem 1.3rem;display:flex;flex-direction:column;justify-content:center}
+.centre canvas{display:block;width:100%;height:auto}
+.firebar{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin-top:1rem}
+.tinybtn{background:transparent;border:1px solid var(--rule);color:var(--parch-2);font-family:var(--mono);
+  font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;padding:.4rem .75rem;cursor:pointer;transition:all .3s}
+.tinybtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.tinybtn[disabled]{opacity:.4;cursor:not-allowed}
+.tinybtn.primary{border-color:var(--cyan-dim);color:var(--cyan)}
+.tinybtn.primary:hover{background:rgba(95,198,216,.1)}
+.tinybtn.danger{border-color:var(--red);color:var(--red)}
+.srcnote{font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--parch-3);text-align:center;margin-top:.8rem;line-height:1.7}
+
+/* ---------- data row ---------- */
+.datarow{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);border-top:0;margin-bottom:2.8rem}
+@media(min-width:900px){ .datarow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)} }
+.pane{background:var(--ink);padding:1.1rem 1.1rem 1.3rem;min-width:0}
+.pane > h3{font-family:var(--mono);font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--red);margin-bottom:.9rem;
+  display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.pane > h3 em{font-style:normal;color:var(--parch-3);letter-spacing:.14em}
+.pane canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-family:var(--mono);font-size:.6rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--parch-3);margin-top:.7rem}
+.legend i{display:inline-block;width:15px;height:0;border-top:1px solid;vertical-align:middle;margin-right:.35rem}
+.tablewrap{max-height:19rem;overflow:auto;border-top:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.66rem}
+thead th{position:sticky;top:0;background:var(--ink);text-align:right;font-weight:400;color:var(--parch-3);
+  letter-spacing:.14em;text-transform:uppercase;font-size:.56rem;padding:.5rem .35rem;border-bottom:1px solid var(--rule)}
+thead th:first-child{text-align:left}
+tbody td{text-align:right;padding:.32rem .35rem;border-bottom:1px solid rgba(44,58,88,.45);color:var(--parch-2);font-variant-numeric:tabular-nums}
+tbody td:first-child{text-align:left;color:var(--parch-3)}
+tbody tr:first-child td{color:var(--parch)}
+.plus{color:var(--cyan)} .minus{color:var(--red)}
+.tfoot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-top:.7rem;
+  font-family:var(--mono);font-size:.64rem;color:var(--parch-3);letter-spacing:.1em}
+.tfoot b{color:var(--cyan);font-weight:400}
+
+/* ---------- CHSH ---------- */
+.chsh{border:1px solid var(--rule);margin-bottom:2.8rem}
+.chsh-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  padding:.9rem 1.1rem;border-bottom:1px solid var(--rule);background:rgba(27,39,64,.5)}
+.chsh-head h2{font-size:1.1rem;font-weight:300}
+.chsh-head .lbl{font-family:var(--mono);font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--red)}
+.cards{display:grid;gap:1px;background:var(--rule)}
+@media(min-width:700px){ .cards{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.card{background:var(--ink);padding:1rem;transition:background .4s}
+.card.active{background:rgba(95,198,216,.08)}
+.card .nm{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--parch-3)}
+.card .ang{font-family:var(--mono);font-size:.72rem;color:var(--parch-2);margin:.25rem 0 .7rem}
+.card .ev{font-family:var(--mono);font-size:1.7rem;color:var(--cyan);line-height:1;font-variant-numeric:tabular-nums}
+.card .pred{font-family:var(--mono);font-size:.6rem;color:var(--parch-3);letter-spacing:.1em;margin-top:.4rem}
+.card .bar{height:2px;background:var(--rule);margin-top:.7rem;position:relative;overflow:hidden}
+.card .bar span{position:absolute;left:0;top:0;bottom:0;background:var(--cyan-dim);width:0;transition:width .3s}
+.sline{display:grid;gap:1px;background:var(--rule);border-top:1px solid var(--rule)}
+@media(min-width:760px){ .sline{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)} }
+.sbox{background:var(--ink);padding:1.2rem 1.1rem;display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.sbox .big{font-family:var(--mono);font-size:clamp(2.4rem,7vw,3.6rem);line-height:.9;color:var(--parch);font-variant-numeric:tabular-nums}
+.sbox .big.over{color:var(--red)}
+.sbox .cap{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--parch-3);line-height:1.7}
+.sbox .cap b{color:var(--parch-2);font-weight:400}
+.gauge{background:var(--ink);padding:1.4rem 1.1rem 1.2rem;min-width:0}
+.gauge .track{height:26px;border:1px solid var(--rule);position:relative;background:rgba(27,39,64,.5)}
+.gauge .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(95,198,216,.25),rgba(95,198,216,.5));width:0;transition:width .45s}
+.gauge .mark{position:absolute;top:-6px;bottom:-6px;width:1px;background:var(--red)}
+.gauge .mark::after{content:attr(data-l);position:absolute;top:-14px;left:2px;font-family:var(--mono);font-size:.55rem;
+  letter-spacing:.14em;color:var(--red);white-space:nowrap}
+.gauge .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.55rem;letter-spacing:.14em;color:var(--parch-3);margin-top:.4rem}
+
+/* ---------- plain language ---------- */
+.plain{border:1px solid var(--cyan-dim);background:rgba(95,198,216,.045);padding:1.3rem 1.3rem 1.1rem;margin-bottom:3rem}
+.plain h3{font-family:var(--mono);font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--cyan);margin-bottom:.8rem}
+.plain p{font-size:1.02rem;color:var(--parch-2);max-width:60ch}
+.plain p:last-child{margin-bottom:0}
+.plain .num{font-family:var(--mono);color:var(--parch);font-size:.96em}
+.plain .warn{color:var(--red)}
+
+/* ---------- essay ---------- */
+.sect{padding:clamp(1.4rem,4vw,2.6rem) 0 0}
+.secnum{font-family:var(--mono);font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--red);margin-bottom:.8rem}
+h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:300;letter-spacing:-.005em;margin-bottom:1.4rem}
+.dropcap::first-letter{float:left;font-size:4.6em;line-height:.78;padding:.06em .1em 0 0;font-weight:400;color:var(--cyan)}
+.essay .q{font-style:italic;color:var(--parch-2)}
+sup.note{font-family:var(--mono);font-size:.62em;color:var(--cyan);cursor:pointer;padding:0 .12em;vertical-align:super;
+  border:0;background:transparent;transition:color .25s}
+sup.note:hover,sup.note.on{color:var(--red)}
+.marg{border-top:1px solid var(--rule);padding-top:.6rem;margin-bottom:1.6rem;font-size:.79rem;line-height:1.6;
+  color:var(--parch-3);transition:color .35s,border-color .35s,background .35s;padding-left:.6rem;margin-left:-.6rem}
+.marg .n{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;color:var(--cyan-dim);display:block;margin-bottom:.3rem}
+.marg.on{color:var(--parch);border-color:var(--red);background:rgba(209,82,63,.07)}
+.marg.on .n{color:var(--red)}
+.marg code{font-family:var(--mono);font-size:.92em;color:var(--cyan)}
+.pull{border-left:1px solid var(--red);padding-left:1.4rem;margin:2rem 0;font-style:italic;font-size:1.08rem;color:var(--parch-2)}
+.eq{font-family:var(--mono);font-size:.88rem;text-align:center;color:var(--cyan);margin:1.8rem 0;letter-spacing:.02em;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1rem 0;overflow-x:auto}
+.eq span{color:var(--parch-3);float:right;font-size:.72rem;letter-spacing:.16em}
+
+footer{border-top:1px solid var(--rule);margin-top:4rem;padding:2.4rem 0 3rem;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--parch-3);line-height:1.9}
+.footgrid{display:grid;gap:1.6rem;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+footer b{display:block;color:var(--parch-2);letter-spacing:.2em;text-transform:uppercase;font-weight:400;margin-bottom:.4rem;font-size:.62rem}
+footer a{border-bottom-color:var(--rule)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the bench</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html" aria-label="The Interference Institute, front matter">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="14" fill="none" stroke="#2c3a58"/>
+        <g stroke="#5fc6d8" stroke-width="1.1" fill="none">
+          <path d="M15 3v24M9 5.2v19.6M21 5.2v19.6"/>
+        </g>
+        <g stroke="#d1523f" stroke-width="1.1" fill="none" opacity=".85"><path d="M4.4 9.6v10.8M25.6 9.6v10.8"/></g>
+      </svg>
+      <span>The Interference Institute<i>A public course · Michaelmas 2026</i></span>
+    </a>
+    <button class="navtoggle" id="navToggle" aria-expanded="false" aria-controls="mainnav">Contents</button>
+    <nav id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Front matter</a></li>
+        <li><a href="double-slit.html">Double slit</a></li>
+        <li><a href="entanglement.html" aria-current="page">Entanglement</a></li>
+        <li><a href="glossary.html">Glossary</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="page">
+
+<section class="plate">
+  <p class="kicker">Lecture V · The correlation bench</p>
+  <h1>Two answers, decided nowhere, that <em>agree too well</em>.</h1>
+  <p class="sub">Singlet pairs · independent axes · CHSH in four settings</p>
+  <div class="rules"><span></span><b>|S| ≤ 2</b><span></span></div>
+</section>
+
+<div class="rig">
+
+  <section class="station" aria-labelledby="hA">
+    <h3 id="hA" style="color:var(--cyan)">Detector A</h3>
+    <p class="who">Station west · operator: Vantorre</p>
+    <svg class="dial" id="dialA" viewBox="0 0 200 200" role="slider" tabindex="0"
+         aria-label="Detector A measurement axis in degrees" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 degrees">
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#2c3a58"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="rgba(44,58,88,.6)"/>
+      <g id="ticksA" stroke="#2c3a58"></g>
+      <g id="labA" fill="#5c6480" font-family="IBM Plex Mono, monospace" font-size="9"></g>
+      <g id="needleA">
+        <line x1="100" y1="100" x2="100" y2="20" stroke="#5fc6d8" stroke-width="1.4"/>
+        <line x1="100" y1="100" x2="100" y2="180" stroke="rgba(95,198,216,.28)" stroke-width="1"/>
+        <circle cx="100" cy="20" r="7" fill="rgba(95,198,216,.18)" stroke="#5fc6d8" stroke-width="1.2"/>
+      </g>
+      <circle cx="100" cy="100" r="2.5" fill="#e9e2d0"/>
+    </svg>
+    <p class="dialval" id="valA">0°</p>
+    <p class="dialhint">Drag the dial · arrows ±1° · shift ±15°</p>
+    <div class="tally">
+      <div><i>Up</i><span class="up" id="upA">0</span></div>
+      <div><i>Down</i><span class="dn" id="dnA">0</span></div>
+    </div>
+    <p class="last">Last result <b id="lastA" style="color:var(--parch-3)">—</b></p>
+  </section>
+
+  <section class="centre" aria-label="Pair source">
+    <canvas id="beam" width="600" height="180" aria-label="Animation of entangled pairs leaving a central source and travelling to the two detectors."></canvas>
+    <p class="srcnote">Source: cascade emitter, singlet state<br><span style="color:var(--cyan)">(|↑↓⟩ − |↓↑⟩)/√2</span><br>one pair at a time, both arms 4.2 m</p>
+    <div class="firebar">
+      <button class="tinybtn primary" type="button" id="f1">Fire one pair</button>
+      <button class="tinybtn" type="button" id="f100">×100</button>
+      <button class="tinybtn" type="button" id="f1000">×1000</button>
+      <button class="tinybtn danger" type="button" id="fReset">Reset</button>
+    </div>
+    <div class="firebar" style="margin-top:.5rem">
+      <button class="tinybtn" type="button" id="snap0">Set 0° / 45°</button>
+      <button class="tinybtn" type="button" id="snap90">Set 0° / 0°</button>
+      <button class="tinybtn" type="button" id="snap180">Set 0° / 180°</button>
+    </div>
+  </section>
+
+  <section class="station" aria-labelledby="hB">
+    <h3 id="hB" style="color:var(--red)">Detector B</h3>
+    <p class="who">Station east · operator: Kestenbaum</p>
+    <svg class="dial" id="dialB" viewBox="0 0 200 200" role="slider" tabindex="0"
+         aria-label="Detector B measurement axis in degrees" aria-valuemin="0" aria-valuemax="359" aria-valuenow="45" aria-valuetext="45 degrees">
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#2c3a58"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="rgba(44,58,88,.6)"/>
+      <g id="ticksB" stroke="#2c3a58"></g>
+      <g id="labB" fill="#5c6480" font-family="IBM Plex Mono, monospace" font-size="9"></g>
+      <g id="needleB">
+        <line x1="100" y1="100" x2="100" y2="20" stroke="#d1523f" stroke-width="1.4"/>
+        <line x1="100" y1="100" x2="100" y2="180" stroke="rgba(209,82,63,.28)" stroke-width="1"/>
+        <circle cx="100" cy="20" r="7" fill="rgba(209,82,63,.18)" stroke="#d1523f" stroke-width="1.2"/>
+      </g>
+      <circle cx="100" cy="100" r="2.5" fill="#e9e2d0"/>
+    </svg>
+    <p class="dialval" id="valB" style="color:var(--red)">45°</p>
+    <p class="dialhint">Drag the dial · arrows ±1° · shift ±15°</p>
+    <div class="tally">
+      <div><i>Up</i><span class="up" id="upB">0</span></div>
+      <div><i>Down</i><span class="dn" id="dnB">0</span></div>
+    </div>
+    <p class="last">Last result <b id="lastB" style="color:var(--parch-3)">—</b></p>
+  </section>
+
+</div>
+
+<div class="datarow">
+  <div class="pane">
+    <h3>Correlation E(a,b) against axis difference <em id="plotMeta">0 settings measured</em></h3>
+    <canvas id="corr" width="1000" height="420" aria-label="Plot of the correlation E against the angle between the two detector axes, with the quantum prediction minus cosine theta and the classical linear bound drawn for comparison."></canvas>
+    <div class="legend">
+      <span><i style="border-color:#5fc6d8"></i>Quantum: E = −cos θ</span>
+      <span><i style="border-color:#c9a227;border-top-style:dashed"></i>Best local-realist model</span>
+      <span><i style="border-color:#d1523f"></i>Measured, area ∝ pairs</span>
+      <span><i style="border-color:#2c3a58;border-top-style:dotted"></i>Current setting</span>
+    </div>
+  </div>
+  <div class="pane">
+    <h3>Run log <em id="tblMeta">last 16 pairs</em></h3>
+    <div class="tablewrap">
+      <table>
+        <caption class="mono" style="caption-side:bottom;text-align:left;font-size:.58rem;color:var(--parch-3);letter-spacing:.12em;padding-top:.5rem">Newest pair at the top. AB is the product of the two outcomes.</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">a°</th><th scope="col">b°</th><th scope="col">A</th><th scope="col">B</th><th scope="col">AB</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="tfoot">
+      <span>pairs at this setting <b id="nHere">0</b></span>
+      <span>E measured <b id="eHere">—</b></span>
+      <span>E predicted <b id="ePred">−0.707</b></span>
+    </div>
+  </div>
+</div>
+
+<section class="chsh" aria-labelledby="chshH">
+  <div class="chsh-head">
+    <div>
+      <p class="lbl">The experiment proper</p>
+      <h2 id="chshH">CHSH — four settings, one number</h2>
+    </div>
+    <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+      <button class="tinybtn primary" type="button" id="runChsh">Run the CHSH experiment</button>
+      <button class="tinybtn" type="button" id="clearChsh">Clear the four</button>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="sline">
+    <div class="sbox">
+      <span class="big" id="sVal">—</span>
+      <span class="cap"><b>|S|</b><br>S = E(a,b) − E(a,b′)<br>&nbsp;&nbsp;&nbsp;&nbsp;+ E(a′,b) + E(a′,b′)</span>
+    </div>
+    <div class="gauge">
+      <div class="track">
+        <div class="fill" id="sFill"></div>
+        <div class="mark" id="sMark2" data-l="2 · classical" style="left:66.6%"></div>
+        <div class="mark" id="sMarkQ" data-l="2√2" style="left:94.3%;background:var(--cyan)"></div>
+      </div>
+      <div class="scale"><span>0</span><span>1</span><span>2</span><span>3</span></div>
+      <p class="mono" id="sStory" style="font-size:.64rem;letter-spacing:.1em;color:var(--parch-3);margin:.8rem 0 0;line-height:1.7">
+        Press <span style="color:var(--cyan)">Run the CHSH experiment</span> to walk the dials through 0°/45°, 0°/135°, 90°/45° and 90°/135°, four hundred pairs each.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="plain" aria-live="polite" aria-labelledby="plainH">
+  <h3 id="plainH">What just happened, in plain language</h3>
+  <div id="plainBody">
+    <p>Set the two dials, then fire. Nothing has been measured yet.</p>
+  </div>
+</section>
+
+<div class="leaf">
+  <section class="sect col-main essay">
+    <p class="secnum">§ V.1 — The argument, without any physics in it</p>
+    <h2>Why a number above two is the end of the discussion.</h2>
+    <p class="dropcap">Suppose each particle leaves the source carrying a sealed instruction: <span class="q">if asked at 0°, say up; if asked at 45°, say down;</span> and so on for every angle a detector might be set to.<sup class="note" data-n="1">1</sup> Suppose further that what one detector does cannot affect what the other one finds. That is the whole of the assumption. Notice that it contains no physics — no forces, no fields, no waves. It is a claim about bookkeeping.</p>
+    <p>From that assumption alone, and a page of counting, comes a limit: for the particular combination <span class="mono">S</span> of four correlations displayed above, <span class="mono">|S| ≤ 2</span>. Every conceivable sealed-instruction scheme, however baroque, however conspiratorial about which instructions are common and which are rare, obeys it.<sup class="note" data-n="2">2</sup></p>
+    <div class="eq">E(a,b) = −cos(a − b)&nbsp;&nbsp;&nbsp;⟹&nbsp;&nbsp;&nbsp;|S|<sub>max</sub> = 2√2 ≈ 2.828<span>5.2</span></div>
+    <p>Quantum mechanics does not obey it. For the singlet state the correlation is <span class="mono">−cos θ</span>, a curve rather than the straight line the sealed-instruction scheme is stuck with, and at the four canonical angles the curve gives <span class="mono">2√2</span>. Run the experiment on this page and the bar will pass the red mark, given enough pairs.<sup class="note" data-n="3">3</sup></p>
+    <p class="pull">"It is not that we do not know which way the particle was going to answer. It is that there was no answer to know."</p>
+    <p>Two objections arrive every year at this point in the lecture, and both are worth taking seriously. The first: <span class="q">surely one detector signals the other?</span> It cannot, and this is provable rather than asserted — the statistics at A are exactly fifty-fifty regardless of what B is set to, so nothing about B's setting is readable from A's data alone.<sup class="note" data-n="4">4</sup> You can only see the correlation by bringing the two lists together afterwards, by ordinary slow means. The second: <span class="q">surely the sample is biased?</span> That is a real worry, it has a name — the detection loophole — and closing it took experimenters until 2015.<sup class="note" data-n="5">5</sup></p>
+    <p>The bench here is a simulation of the ideal case: perfect detectors, perfect pairs, honest random numbers. Its purpose is not to prove anything about the world but to let you feel how quickly the number climbs past two, and how stubbornly it stays there. When you have finished, the <a href="double-slit.html">double-slit bench</a> makes the same point with a photograph, and <a href="glossary.html">the glossary</a> holds the terms.</p>
+  </section>
+
+  <aside class="col-marg" aria-label="Marginal notes">
+    <div class="marg" data-n="1"><span class="n">Note 1</span>Called a <em>local hidden-variable</em> model. "Hidden" only means we do not read the instruction; "local" means the instruction for one particle does not depend on the far-away setting. Nobody has ever objected to the first half.</div>
+    <div class="marg" data-n="2"><span class="n">Note 2</span>The counting argument: for any single pair with fixed instructions, the quantity <code>AB − AB′ + A′B + A′B′</code> equals <code>A(B − B′) + A′(B + B′)</code>. One of the two brackets is zero and the other is ±2, so the quantity is ±2. Averaging over any mixture cannot exceed 2.</div>
+    <div class="marg" data-n="3"><span class="n">Note 3</span>With four hundred pairs per setting the statistical wobble on each <code>E</code> is about <code>0.05</code>, so <code>|S|</code> lands near <code>2.83 ± 0.10</code>. Ten thousand pairs per setting and it tightens to <code>± 0.02</code>. Run it twice; it is a different experiment each time.</div>
+    <div class="marg" data-n="4"><span class="n">Note 4</span>The no-signalling theorem. Watch the Up and Down tallies at either station as you spin the other dial: they stay balanced. The correlation is real, and it is useless for sending anything.</div>
+    <div class="marg" data-n="5"><span class="n">Note 5</span>If your detectors only catch a fraction of the pairs, a local model can hide in the ones you missed. The loophole-free experiments of 2015 closed detection and locality together, with the settings chosen far enough apart in space that no signal at light speed could connect them.</div>
+    <div class="marg" data-n="6"><span class="n">The dials</span>Each dial sets the axis along which that station measures spin. Only the <em>difference</em> between the two axes matters — turn both by the same amount and every number on this page stays put. That rotational invariance is the singlet state's defining property.</div>
+  </aside>
+</div>
+
+</main>
+
+<footer class="page">
+  <div class="footgrid">
+    <div><b>The Institute</b>14 Fenner Row, second floor<br>Lecture theatre B, through the courtyard<br>Doors 17:40, we start at 18:00 sharp</div>
+    <div><b>Machinery</b><a href="index.html">Front matter</a><br><a href="double-slit.html">Double-slit simulator</a><br><a href="glossary.html">Glossary of terms</a></div>
+    <div><b>This bench</b>Outcomes drawn from the singlet state<br>P(same) = sin²(θ/2), E = −cos θ<br>No data is stored between visits.</div>
+    <div><b>Colophon</b>Set in Spectral and IBM Plex Mono.<br>All figures computed in the browser.<br>A fictional institute; no real body is meant.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- nav ---------------- */
+var nav=document.getElementById('mainnav'),tog=document.getElementById('navToggle');
+function syncNav(){ if(window.innerWidth<=820){ nav.hidden=tog.getAttribute('aria-expanded')!=='true'; } else nav.hidden=false; }
+tog.addEventListener('click',function(){ tog.setAttribute('aria-expanded',String(tog.getAttribute('aria-expanded')!=='true')); syncNav(); });
+window.addEventListener('resize',syncNav); syncNav();
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- marginalia ---------------- */
+var margs={};
+Array.prototype.forEach.call(document.querySelectorAll('.marg'),function(m){ margs[m.dataset.n]=m; });
+Array.prototype.forEach.call(document.querySelectorAll('sup.note'),function(s){
+  s.setAttribute('tabindex','0'); s.setAttribute('role','button');
+  s.setAttribute('aria-label','Marginal note '+s.dataset.n);
+  function on(){ var m=margs[s.dataset.n]; if(m) m.classList.add('on'); s.classList.add('on'); }
+  function off(){ var m=margs[s.dataset.n]; if(m) m.classList.remove('on'); s.classList.remove('on'); }
+  s.addEventListener('mouseenter',on); s.addEventListener('mouseleave',off);
+  s.addEventListener('focus',on); s.addEventListener('blur',off);
+  s.addEventListener('click',function(){ var m=margs[s.dataset.n]; if(m) m.scrollIntoView({behavior:'smooth',block:'center'}); });
+});
+Object.keys(margs).forEach(function(k){
+  var m=margs[k];
+  m.addEventListener('mouseenter',function(){ m.classList.add('on'); });
+  m.addEventListener('mouseleave',function(){ m.classList.remove('on'); });
+});
+
+/* ================= state ================= */
+var A=0, B=45;                 /* detector axes, degrees */
+var pairNo=0;
+var tallyA={u:0,d:0}, tallyB={u:0,d:0};
+var buckets={};                /* key: integer degrees difference -> {n,s} */
+var rows=[];                   /* last 16 outcomes */
+var running=false;             /* CHSH walk in progress */
+
+var CH=[
+  {nm:"E(a,b)",   a:0,  b:45,  sign:+1, n:0, s:0},
+  {nm:"E(a,b′)",  a:0,  b:135, sign:-1, n:0, s:0},
+  {nm:"E(a′,b)",  a:90, b:45,  sign:+1, n:0, s:0},
+  {nm:"E(a′,b′)", a:90, b:135, sign:+1, n:0, s:0}
+];
+
+function diff(){ return ((A-B)%360+360)%360; }
+function predE(theta){ return -Math.cos(theta*Math.PI/180); }
+
+/* ---------------- dials ---------------- */
+function buildDial(tickId,labId){
+  var g=document.getElementById(tickId), lab=document.getElementById(labId), i, html='';
+  for(i=0;i<72;i++){
+    var ang=i*5*Math.PI/180;
+    var long=(i%3===0);
+    var r1=long?70:78, r2=86;
+    var x1=100+Math.sin(ang)*r1, y1=100-Math.cos(ang)*r1;
+    var x2=100+Math.sin(ang)*r2, y2=100-Math.cos(ang)*r2;
+    html+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke-width="'+(long?1:0.6)+'" opacity="'+(long?1:.6)+'"/>';
+  }
+  g.innerHTML=html;
+  var lh='';
+  [0,45,90,135,180,225,270,315].forEach(function(deg){
+    var ang=deg*Math.PI/180;
+    var x=100+Math.sin(ang)*57, y=100-Math.cos(ang)*57+3;
+    lh+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle">'+deg+'</text>';
+  });
+  lab.innerHTML=lh;
+}
+buildDial('ticksA','labA'); buildDial('ticksB','labB');
+
+function setAngle(which,deg,quiet){
+  deg=((Math.round(deg)%360)+360)%360;
+  if(which==='A') A=deg; else B=deg;
+  var svg=document.getElementById('dial'+which);
+  document.getElementById('needle'+which).setAttribute('transform','rotate('+deg+' 100 100)');
+  document.getElementById('val'+which).textContent=deg+'°';
+  svg.setAttribute('aria-valuenow',String(deg));
+  svg.setAttribute('aria-valuetext',deg+' degrees');
+  if(!quiet){ refreshSetting(); }
+}
+function dialFromEvent(svg,e){
+  var r=svg.getBoundingClientRect();
+  var cx=r.left+r.width/2, cy=r.top+r.height/2;
+  var dx=e.clientX-cx, dy=e.clientY-cy;
+  var deg=Math.atan2(dx,-dy)*180/Math.PI;
+  return ((deg%360)+360)%360;
+}
+['A','B'].forEach(function(w){
+  var svg=document.getElementById('dial'+w);
+  var dragging=false;
+  svg.addEventListener('pointerdown',function(e){
+    dragging=true; svg.setPointerCapture(e.pointerId);
+    setAngle(w,dialFromEvent(svg,e)); e.preventDefault();
+  });
+  svg.addEventListener('pointermove',function(e){ if(dragging) setAngle(w,dialFromEvent(svg,e)); });
+  svg.addEventListener('pointerup',function(e){ dragging=false; try{ svg.releasePointerCapture(e.pointerId); }catch(err){} });
+  svg.addEventListener('pointercancel',function(){ dragging=false; });
+  svg.addEventListener('keydown',function(e){
+    var cur=(w==='A'?A:B), step=e.shiftKey?15:1, used=true;
+    switch(e.key){
+      case 'ArrowRight': case 'ArrowUp': setAngle(w,cur+step); break;
+      case 'ArrowLeft': case 'ArrowDown': setAngle(w,cur-step); break;
+      case 'PageUp': setAngle(w,cur+45); break;
+      case 'PageDown': setAngle(w,cur-45); break;
+      case 'Home': setAngle(w,0); break;
+      case 'End': setAngle(w,180); break;
+      default: used=false;
+    }
+    if(used) e.preventDefault();
+  });
+});
+
+/* ---------------- firing ---------------- */
+var flight=[];
+function onePair(animate){
+  var th=diff()*Math.PI/180;
+  var pSame=Math.sin(th/2); pSame=pSame*pSame;
+  var a=Math.random()<0.5?1:-1;
+  var b=(Math.random()<pSame)?a:-a;
+  var rec={n:++pairNo,a:A,b:B,A:a,B:b,ab:a*b,d:diff()};
+  if(animate && !reduced && flight.length<24){ flight.push({t:0,rec:rec}); }
+  else register(rec);
+  return rec;
+}
+function register(rec){
+  if(rec.A>0) tallyA.u++; else tallyA.d++;
+  if(rec.B>0) tallyB.u++; else tallyB.d++;
+  var k=String(rec.d);
+  if(!buckets[k]) buckets[k]={n:0,s:0};
+  buckets[k].n++; buckets[k].s+=rec.ab;
+  for(var i=0;i<CH.length;i++){
+    if(CH[i].a===rec.a && CH[i].b===rec.b){ CH[i].n++; CH[i].s+=rec.ab; }
+  }
+  rows.unshift(rec);
+  if(rows.length>16) rows.pop();
+  dirty=true;
+}
+function fire(n){
+  if(n===1){ onePair(true); }
+  else { for(var i=0;i<n;i++) onePair(false); }
+  dirty=true;
+}
+
+/* ---------------- painting ---------------- */
+var dirty=true;
+function fmt(x,n){ return (x<0?'−':'')+Math.abs(x).toFixed(n); }
+function paintTally(){
+  document.getElementById('upA').textContent=tallyA.u;
+  document.getElementById('dnA').textContent=tallyA.d;
+  document.getElementById('upB').textContent=tallyB.u;
+  document.getElementById('dnB').textContent=tallyB.d;
+  var r=rows[0];
+  var la=document.getElementById('lastA'), lb=document.getElementById('lastB');
+  if(r){
+    la.textContent=r.A>0?'↑ +1':'↓ −1'; la.style.color=r.A>0?'var(--cyan)':'var(--red)';
+    lb.textContent=r.B>0?'↑ +1':'↓ −1'; lb.style.color=r.B>0?'var(--cyan)':'var(--red)';
+  }
+}
+function paintTable(){
+  var tb=document.getElementById('tbody'), html='';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    html+='<tr><td>'+r.n+'</td><td>'+r.a+'</td><td>'+r.b+'</td>'+
+      '<td class="'+(r.A>0?'plus':'minus')+'">'+(r.A>0?'+1':'−1')+'</td>'+
+      '<td class="'+(r.B>0?'plus':'minus')+'">'+(r.B>0?'+1':'−1')+'</td>'+
+      '<td class="'+(r.ab>0?'plus':'minus')+'">'+(r.ab>0?'+1':'−1')+'</td></tr>';
+  }
+  tb.innerHTML=html;
+  document.getElementById('tblMeta').textContent=pairNo.toLocaleString('en-GB')+' pairs fired';
+  var k=String(diff()), bk=buckets[k];
+  document.getElementById('nHere').textContent=bk?bk.n.toLocaleString('en-GB'):'0';
+  document.getElementById('eHere').textContent=(bk&&bk.n>0)?fmt(bk.s/bk.n,3):'—';
+  document.getElementById('ePred').textContent=fmt(predE(diff()),3);
+}
+function paintCards(){
+  var c=document.getElementById('cards'), html='';
+  for(var i=0;i<CH.length;i++){
+    var e=CH[i], E=e.n>0?e.s/e.n:null;
+    var pe=predE(((e.a-e.b)%360+360)%360);
+    var act=(e.a===A&&e.b===B)?' active':'';
+    html+='<div class="card'+act+'"><p class="nm">'+e.nm+(e.sign<0?'  · subtracted':'')+'</p>'+
+      '<p class="ang">a = '+e.a+'°  b = '+e.b+'°  ·  θ = '+(((e.a-e.b)%360+360)%360)+'°</p>'+
+      '<p class="ev">'+(E===null?'—':fmt(E,3))+'</p>'+
+      '<p class="pred">predicted '+fmt(pe,3)+' · n = '+e.n.toLocaleString('en-GB')+'</p>'+
+      '<p class="bar"><span style="width:'+Math.min(100,e.n/4)+'%"></span></p></div>';
+  }
+  c.innerHTML=html;
+  var ready=CH.every(function(e){ return e.n>0; });
+  var sEl=document.getElementById('sVal'), fill=document.getElementById('sFill');
+  if(ready){
+    var S=0;
+    for(var j=0;j<CH.length;j++) S+=CH[j].sign*(CH[j].s/CH[j].n);
+    var aS=Math.abs(S);
+    sEl.textContent=aS.toFixed(3);
+    sEl.className='big'+(aS>2?' over':'');
+    fill.style.width=Math.min(100,aS/3*100)+'%';
+    var min=Math.min.apply(null,CH.map(function(e){return e.n;}));
+    document.getElementById('sStory').innerHTML= aS>2
+      ? 'S = <span style="color:var(--red)">'+aS.toFixed(3)+'</span> from '+min.toLocaleString('en-GB')+
+        ' pairs at the thinnest setting. That is <span style="color:var(--red)">'+((aS-2)/2*100).toFixed(1)+
+        '%</span> above the classical ceiling, and within '+Math.abs(aS-2*Math.SQRT2).toFixed(3)+' of the quantum maximum 2.828.'
+      : 'S = '+aS.toFixed(3)+' — still inside the classical bound. Fire more pairs at each of the four settings; the wobble at small n is large.';
+  } else {
+    sEl.textContent='—'; sEl.className='big'; fill.style.width='0%';
+  }
+}
+function plainLanguage(){
+  var th=diff();
+  var pOpp=Math.cos(th*Math.PI/360); pOpp=pOpp*pOpp;      /* cos²(θ/2) */
+  var pSame=1-pOpp;
+  var k=String(th), bk=buckets[k];
+  var body=document.getElementById('plainBody');
+  var h='';
+  h+='<p>Detector A is set to <span class="num">'+A+'°</span> and detector B to <span class="num">'+B+'°</span>. '+
+     'What matters is only the difference between them: <span class="num">'+th+'°</span>.</p>';
+  h+='<p>For a singlet pair, quantum mechanics says the two outcomes should come out <em>opposite</em> '+
+     '<span class="num">'+(pOpp*100).toFixed(1)+'%</span> of the time and <em>the same</em> '+
+     '<span class="num">'+(pSame*100).toFixed(1)+'%</span> of the time. That gives a correlation of '+
+     '<span class="num">E = '+fmt(predE(th),3)+'</span>';
+  if(th===0) h+=' — perfect disagreement, every single time, no matter how far apart the stations are.';
+  else if(th===180) h+=' — perfect agreement, which is the same fact wearing a different hat.';
+  else h+='.';
+  h+='</p>';
+  if(bk && bk.n>0){
+    var Em=bk.s/bk.n, err=Math.abs(Em-predE(th));
+    h+='<p>You have fired <span class="num">'+bk.n.toLocaleString('en-GB')+'</span> pairs at this exact setting and measured '+
+       '<span class="num">E = '+fmt(Em,3)+'</span>, which is <span class="num">'+err.toFixed(3)+'</span> from the prediction'+
+       (bk.n<200?' — small samples wobble; fire a thousand and watch it settle.':'.')+'</p>';
+  } else {
+    h+='<p>No pairs have been fired at this exact setting yet. Press <em>Fire one pair</em> to add one, or ×1000 to get a number worth trusting.</p>';
+  }
+  var ready=CH.every(function(e){ return e.n>0; });
+  if(ready){
+    var S=0; for(var j=0;j<CH.length;j++) S+=CH[j].sign*(CH[j].s/CH[j].n);
+    var aS=Math.abs(S);
+    h+='<p>Across the four canonical settings your CHSH number is <span class="num">|S| = '+aS.toFixed(3)+'</span>. '+
+       (aS>2 ? '<span class="warn">This is above 2.</span> No arrangement in which each particle left the source already carrying its answers, and in which neither detector influences the other, can produce a number above 2 — so at least one of those two assumptions is false about the world you are simulating.'
+             : 'That is still under 2, so nothing has been ruled out yet. Keep firing.')+'</p>';
+  }
+  body.innerHTML=h;
+}
+function refreshSetting(){ dirty=true; }
+
+/* ---------------- correlation plot ---------------- */
+var cc=document.getElementById('corr'), cx2=cc.getContext('2d');
+var CW=1000,CHt=420, hoverTh=null;
+function resizeCorr(){
+  var r=cc.getBoundingClientRect();
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  CW=Math.max(280,Math.round(r.width));
+  CHt=Math.round(Math.min(430,Math.max(230,r.width*0.46)));
+  cc.width=CW*dpr; cc.height=CHt*dpr; cc.style.height=CHt+'px';
+  cx2.setTransform(dpr,0,0,dpr,0,0);
+}
+function drawCorr(){
+  var padL=34,padR=10,padT=12,padB=44;
+  var W=CW-padL-padR, H=CHt-padT-padB;
+  var X=function(th){ return padL+th/360*W; };
+  var Y=function(e){ return padT+(1-e)/2*H; };
+  cx2.clearRect(0,0,CW,CHt);
+  /* grid */
+  cx2.strokeStyle='rgba(44,58,88,.55)'; cx2.lineWidth=1;
+  [1,0.5,0,-0.5,-1].forEach(function(v){
+    cx2.beginPath(); cx2.moveTo(padL,Y(v)+.5); cx2.lineTo(CW-padR,Y(v)+.5); cx2.stroke();
+  });
+  cx2.font='10px "IBM Plex Mono",monospace'; cx2.fillStyle='#5c6480'; cx2.textAlign='right';
+  [1,0.5,0,-0.5,-1].forEach(function(v){ cx2.fillText((v>0?'+':'')+v.toFixed(1),padL-5,Y(v)+3); });
+  cx2.textAlign='center'; cx2.fillStyle='#8e8b7e';
+  for(var t=0;t<=360;t+=45){
+    cx2.strokeStyle='rgba(44,58,88,.55)';
+    cx2.beginPath(); cx2.moveTo(X(t)+.5,padT); cx2.lineTo(X(t)+.5,padT+H); cx2.stroke();
+    cx2.fillText(t+'°',X(t),padT+H+16);
+  }
+  cx2.textAlign='left';
+  cx2.fillText('AXIS DIFFERENCE θ = a − b',padL,padT+H+32);
+
+  /* zero axis */
+  cx2.strokeStyle='#2c3a58'; cx2.lineWidth=1;
+  cx2.beginPath(); cx2.moveTo(padL,Y(0)+.5); cx2.lineTo(CW-padR,Y(0)+.5); cx2.stroke();
+
+  /* classical linear bound (triangular) */
+  cx2.strokeStyle='rgba(201,162,39,.75)'; cx2.setLineDash([4,4]); cx2.lineWidth=1;
+  cx2.beginPath();
+  cx2.moveTo(X(0),Y(-1)); cx2.lineTo(X(180),Y(1)); cx2.lineTo(X(360),Y(-1));
+  cx2.stroke(); cx2.setLineDash([]);
+
+  /* quantum curve */
+  cx2.strokeStyle='#5fc6d8'; cx2.lineWidth=1.3;
+  cx2.beginPath();
+  for(var q=0;q<=360;q+=2){
+    var yy=Y(predE(q));
+    if(q===0) cx2.moveTo(X(q),yy); else cx2.lineTo(X(q),yy);
+  }
+  cx2.stroke();
+
+  /* current setting marker */
+  cx2.strokeStyle='rgba(233,226,208,.35)'; cx2.setLineDash([1,4]);
+  cx2.beginPath(); cx2.moveTo(X(diff())+.5,padT); cx2.lineTo(X(diff())+.5,padT+H); cx2.stroke();
+  cx2.setLineDash([]);
+
+  /* measured points */
+  var keys=Object.keys(buckets), maxN=1,i;
+  for(i=0;i<keys.length;i++) if(buckets[keys[i]].n>maxN) maxN=buckets[keys[i]].n;
+  for(i=0;i<keys.length;i++){
+    var th=+keys[i], bk=buckets[keys[i]];
+    var E=bk.s/bk.n;
+    var r=2+4.5*Math.sqrt(bk.n/maxN);
+    cx2.fillStyle='rgba(209,82,63,'+(0.35+0.55*Math.min(1,bk.n/120)).toFixed(2)+')';
+    cx2.beginPath(); cx2.arc(X(th),Y(E),r,0,Math.PI*2); cx2.fill();
+  }
+  document.getElementById('plotMeta').textContent=keys.length+' setting'+(keys.length===1?'':'s')+' measured';
+
+  /* hover */
+  if(hoverTh!==null){
+    cx2.strokeStyle='rgba(233,226,208,.5)';
+    cx2.beginPath(); cx2.moveTo(X(hoverTh)+.5,padT); cx2.lineTo(X(hoverTh)+.5,padT+H); cx2.stroke();
+    cx2.fillStyle='#e9e2d0'; cx2.textAlign=hoverTh>250?'right':'left';
+    var tx=hoverTh>250?X(hoverTh)-6:X(hoverTh)+6;
+    cx2.fillText('θ '+Math.round(hoverTh)+'°  E '+fmt(predE(hoverTh),3),tx,padT+14);
+    var bk2=buckets[String(Math.round(hoverTh))];
+    if(bk2) cx2.fillText('measured '+fmt(bk2.s/bk2.n,3)+' from '+bk2.n,tx,padT+27);
+    cx2.textAlign='left';
+  }
+}
+cc.addEventListener('pointermove',function(e){
+  var r=cc.getBoundingClientRect();
+  var frac=(e.clientX-r.left-34)/Math.max(1,r.width-44);
+  hoverTh=Math.max(0,Math.min(360,frac*360));
+  dirty=true;
+});
+cc.addEventListener('pointerleave',function(){ hoverTh=null; dirty=true; });
+
+/* ---------------- beam canvas ---------------- */
+var bc=document.getElementById('beam'), bx=bc.getContext('2d');
+var BW=600,BH=180;
+function resizeBeam(){
+  var r=bc.getBoundingClientRect();
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  BW=Math.max(200,Math.round(r.width));
+  BH=Math.round(Math.min(200,Math.max(120,r.width*0.42)));
+  bc.width=BW*dpr; bc.height=BH*dpr; bc.style.height=BH+'px';
+  bx.setTransform(dpr,0,0,dpr,0,0);
+}
+function drawBeam(){
+  bx.clearRect(0,0,BW,BH);
+  var midY=BH*0.5, cxp=BW/2;
+  bx.strokeStyle='rgba(44,58,88,.9)'; bx.lineWidth=1; bx.setLineDash([3,5]);
+  bx.beginPath(); bx.moveTo(6,midY+.5); bx.lineTo(BW-6,midY+.5); bx.stroke(); bx.setLineDash([]);
+  /* source */
+  var pulse=running?0.8:0.45+0.3*Math.abs(Math.sin(Date.now()/900));
+  bx.strokeStyle='rgba(233,226,208,'+pulse.toFixed(2)+')'; bx.lineWidth=1.2;
+  bx.beginPath(); bx.arc(cxp,midY,11,0,Math.PI*2); bx.stroke();
+  bx.fillStyle='rgba(201,162,39,.18)'; bx.fill();
+  bx.beginPath(); bx.arc(cxp,midY,4,0,Math.PI*2); bx.fillStyle='#c9a227'; bx.fill();
+  bx.font='9px "IBM Plex Mono",monospace'; bx.fillStyle='#8e8b7e'; bx.textAlign='center';
+  bx.fillText('SOURCE',cxp,midY+30);
+  bx.textAlign='left'; bx.fillText('← A',8,midY-14);
+  bx.textAlign='right'; bx.fillText('B →',BW-8,midY-14);
+  bx.textAlign='left';
+  /* detectors as brackets */
+  bx.strokeStyle='#5fc6d8';
+  bx.beginPath(); bx.moveTo(14,midY-16); bx.lineTo(6,midY-16); bx.lineTo(6,midY+16); bx.lineTo(14,midY+16); bx.stroke();
+  bx.strokeStyle='#d1523f';
+  bx.beginPath(); bx.moveTo(BW-14,midY-16); bx.lineTo(BW-6,midY-16); bx.lineTo(BW-6,midY+16); bx.lineTo(BW-14,midY+16); bx.stroke();
+  /* in-flight pairs */
+  for(var i=0;i<flight.length;i++){
+    var f=flight[i], u=f.t;
+    var xl=cxp-(cxp-10)*u, xr=cxp+(cxp-10)*u;
+    bx.fillStyle='rgba(160,230,242,'+(1-u*0.3).toFixed(2)+')';
+    bx.beginPath(); bx.arc(xl,midY,2.6,0,Math.PI*2); bx.fill();
+    bx.fillStyle='rgba(233,150,130,'+(1-u*0.3).toFixed(2)+')';
+    bx.beginPath(); bx.arc(xr,midY,2.6,0,Math.PI*2); bx.fill();
+    bx.strokeStyle='rgba(95,198,216,.10)';
+    bx.beginPath(); bx.moveTo(xl,midY); bx.lineTo(xr,midY); bx.stroke();
+  }
+}
+
+/* ---------------- buttons ---------------- */
+document.getElementById('f1').addEventListener('click',function(){ fire(1); });
+document.getElementById('f100').addEventListener('click',function(){ fire(100); });
+document.getElementById('f1000').addEventListener('click',function(){ fire(1000); });
+document.getElementById('fReset').addEventListener('click',function(){
+  pairNo=0; tallyA={u:0,d:0}; tallyB={u:0,d:0}; buckets={}; rows=[]; flight.length=0;
+  CH.forEach(function(e){ e.n=0; e.s=0; });
+  dirty=true;
+});
+document.getElementById('snap0').addEventListener('click',function(){ setAngle('A',0,true); setAngle('B',45); });
+document.getElementById('snap90').addEventListener('click',function(){ setAngle('A',0,true); setAngle('B',0); });
+document.getElementById('snap180').addEventListener('click',function(){ setAngle('A',0,true); setAngle('B',180); });
+document.getElementById('clearChsh').addEventListener('click',function(){
+  CH.forEach(function(e){ e.n=0; e.s=0; });
+  document.getElementById('sStory').textContent='The four settings have been cleared. Run them again, or dial them by hand.';
+  dirty=true;
+});
+
+/* ---------------- the CHSH walk ---------------- */
+var runBtn=document.getElementById('runChsh');
+var walk=null;
+runBtn.addEventListener('click',function(){
+  if(running) return;
+  CH.forEach(function(e){ e.n=0; e.s=0; });
+  running=true;
+  runBtn.disabled=true; runBtn.textContent='Running…';
+  walk={i:0,fired:0,per:400,chunk:0};
+  step();
+});
+function step(){
+  if(!walk){ return; }
+  var e=CH[walk.i];
+  if(walk.fired===0){
+    setAngle('A',e.a,true); setAngle('B',e.b,true);
+    document.getElementById('sStory').innerHTML='Setting <span style="color:var(--cyan)">'+(walk.i+1)+' of 4</span> — a = '+e.a+'°, b = '+e.b+'°, firing '+walk.per+' pairs…';
+  }
+  var n=Math.min(40,walk.per-walk.fired);
+  for(var i=0;i<n;i++) onePair(false);
+  walk.fired+=n;
+  dirty=true;
+  if(walk.fired>=walk.per){
+    walk.i++; walk.fired=0;
+    if(walk.i>=CH.length){
+      walk=null; running=false;
+      runBtn.disabled=false; runBtn.textContent='Run it again';
+      dirty=true;
+      return;
+    }
+  }
+  setTimeout(step,reduced?0:55);
+}
+
+/* ---------------- loop ---------------- */
+var raf=null, visible=true, last=0;
+function frame(ts){
+  raf=null;
+  if(!visible) return;
+  var dt=last?Math.min(0.1,(ts-last)/1000):0.016; last=ts;
+  for(var f=flight.length-1;f>=0;f--){
+    flight[f].t+=dt*1.6;
+    if(flight[f].t>=1){ register(flight[f].rec); flight.splice(f,1); }
+  }
+  drawBeam();
+  if(dirty){ paintTally(); paintTable(); paintCards(); plainLanguage(); drawCorr(); dirty=false; }
+  else if(hoverTh!==null) drawCorr();
+  raf=requestAnimationFrame(frame);
+}
+function start(){ if(!raf){ last=0; raf=requestAnimationFrame(frame); } }
+function stop(){ if(raf){ cancelAnimationFrame(raf); raf=null; } }
+window.addEventListener('resize',function(){ resizeCorr(); resizeBeam(); dirty=true; drawBeam(); drawCorr(); });
+document.addEventListener('visibilitychange',function(){ visible=!document.hidden; if(visible) start(); else stop(); });
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(es){
+    visible=es[0].isIntersecting && !document.hidden;
+    if(visible) start(); else stop();
+  },{threshold:0}).observe(document.querySelector('main'));
+}
+resizeCorr(); resizeBeam();
+setAngle('A',0,true); setAngle('B',45,true);
+dirty=true;
+paintTally(); paintTable(); paintCards(); plainLanguage(); drawBeam(); drawCorr();
+start();
+})();
+</script>
+</body>
+</html>

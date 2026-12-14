@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Organism catalogue — BATHYAL</title>
+<meta name="description" content="Twelve organisms recorded by the BATHYAL programme between 40 and 10,928 metres.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@200;300;400;500&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sans:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --ink:#dff3f0; --dim:#7fa8a6; --faint:#3d5f63;
+  --bio:#5ffbe0; --bio2:#4bb8ff; --mag:#ff3fa4;
+  --card:#04141c; --line:rgba(120,190,190,.16);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:#010a0f; color:var(--ink); font-family:var(--sans); font-weight:300;
+  letter-spacing:.04em; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(ellipse 90% 60% at 20% 0%, rgba(8,60,72,.55), transparent 60%);
+  background-attachment:fixed;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--bio); outline-offset:3px}
+#grain{position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.14; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");}
+
+header.top{
+  position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:14px 22px; background:rgba(1,10,15,.9); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:baseline; gap:12px; text-decoration:none}
+.brand b{font-weight:400; font-size:15px; letter-spacing:.62em; text-indent:.62em}
+.brand span{font-family:var(--mono); font-size:9.5px; color:var(--faint); letter-spacing:.28em}
+nav.main{display:flex; gap:2px; align-items:center}
+nav.main a{font-family:var(--mono); font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+  text-decoration:none; color:var(--dim); padding:8px 12px; border:1px solid transparent}
+nav.main a:hover{color:var(--bio); border-color:rgba(95,251,224,.28)}
+nav.main a[aria-current="page"]{color:#02131a; background:var(--bio); border-color:var(--bio)}
+.navtoggle{display:none}
+
+.hero{
+  padding:60px clamp(20px,5vw,60px) 34px; border-bottom:1px solid var(--line);
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:40px; align-items:end;
+}
+h1{font-size:clamp(30px,5.4vw,58px); font-weight:200; letter-spacing:.14em; text-transform:uppercase; margin:0 0 12px; line-height:1}
+.hero p{font-family:var(--mono); font-size:11.5px; line-height:2.1; color:var(--dim); letter-spacing:.08em; margin:0; max-width:62ch}
+.hero p b{color:var(--bio); font-weight:400}
+.counter{font-family:var(--mono); text-align:right}
+.counter .big{font-size:52px; font-weight:300; color:var(--bio); line-height:1; display:block}
+.counter .lb{font-size:9px; letter-spacing:.26em; color:var(--faint); text-transform:uppercase}
+
+.controls{
+  position:sticky; top:53px; z-index:45; display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
+  padding:12px clamp(20px,5vw,60px); background:rgba(1,10,15,.94); border-bottom:1px solid var(--line);
+  backdrop-filter:blur(8px);
+}
+.grp{display:flex; gap:4px; align-items:center; flex-wrap:wrap}
+.grp>span{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; color:var(--faint); margin-right:6px; text-transform:uppercase}
+.chip{
+  all:unset; cursor:pointer; font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--dim); padding:6px 11px; border:1px solid var(--line);
+}
+.chip:hover{color:var(--bio); border-color:rgba(95,251,224,.4)}
+.chip[aria-pressed="true"]{background:var(--bio); color:#02131a; border-color:var(--bio)}
+.chip.mag[aria-pressed="true"]{background:var(--mag); color:#12010a; border-color:var(--mag)}
+.count{margin-left:auto; font-family:var(--mono); font-size:9.5px; color:var(--faint); letter-spacing:.18em}
+
+.grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(316px,1fr)); gap:1px;
+  background:var(--line); border-bottom:1px solid var(--line);
+}
+.plate{background:var(--card); padding:22px 22px 20px; position:relative; overflow:hidden; transition:background .4s}
+.plate::after{
+  content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .5s;
+  background:radial-gradient(circle at 50% 34%, var(--gl,rgba(95,251,224,.16)), transparent 62%);
+}
+.plate:hover::after,.plate:focus-within::after{opacity:1}
+.pnum{
+  position:absolute; top:16px; right:18px; font-family:var(--mono); font-size:34px; font-weight:300;
+  color:rgba(120,190,190,.12); line-height:1;
+}
+.art{height:168px; display:flex; align-items:center; justify-content:center; margin-bottom:16px}
+.art svg{width:100%; height:100%; overflow:visible}
+.glowpart{transition:opacity .3s}
+.plate:hover .pulse,.plate:focus-within .pulse{animation:pulse 1.7s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25; filter:none}45%{opacity:1}}
+.halo{r:40px; opacity:0; transform-box:fill-box; transform-origin:center}
+.plate:hover .halo,.plate:focus-within .halo{animation:halo 2.4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:0; transform:scale(.4)}50%{opacity:.65; transform:scale(1)}}
+.cn{font-size:20px; font-weight:300; letter-spacing:.1em; margin:0 0 3px; line-height:1.2}
+.bn{font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--mag); font-style:italic; margin:0 0 14px}
+.meta{display:grid; gap:10px; margin-bottom:14px}
+.bar{position:relative}
+.bar .lbl{display:flex; justify-content:space-between; font-family:var(--mono); font-size:8px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase; margin-bottom:5px}
+.bar .lbl b{color:var(--dim); font-weight:400}
+.scale{height:5px; background:linear-gradient(90deg,#1a8f8a,#0d5470,#062a4c,#02101f,#000206); position:relative; border:1px solid rgba(120,190,190,.12)}
+.scale i{position:absolute; top:-2px; bottom:-2px; background:var(--gl2,var(--bio)); box-shadow:0 0 10px var(--gl2,var(--bio)); min-width:2px}
+.szbar{height:5px; background:rgba(120,190,190,.1); position:relative}
+.szbar i{position:absolute; left:0; top:0; bottom:0; background:rgba(220,255,250,.6)}
+.notes{font-family:var(--mono); font-size:10.5px; line-height:2; color:#9dc4c1; letter-spacing:.03em; margin:0; border-top:1px solid rgba(120,190,190,.1); padding-top:12px}
+.notes b{color:var(--bio); font-weight:400}
+.tags{display:flex; gap:5px; margin-top:12px; flex-wrap:wrap}
+.tag{font-family:var(--mono); font-size:8px; letter-spacing:.16em; color:var(--faint); border:1px solid rgba(120,190,190,.16); padding:3px 7px; text-transform:uppercase}
+.tag.lum{color:var(--bio); border-color:rgba(95,251,224,.3)}
+
+/* lights-out mode */
+body.dark .plate{background:#00060a}
+body.dark .art svg .body{opacity:.10}
+body.dark .cn,body.dark .notes,body.dark .bar,body.dark .pnum{opacity:.35}
+body.dark .glowpart{opacity:1}
+body.dark .plate:hover .cn,body.dark .plate:hover .notes{opacity:1}
+
+.empty{grid-column:1/-1; background:var(--card); padding:70px 30px; text-align:center}
+.empty svg{width:64px; height:64px; opacity:.5; margin-bottom:18px}
+.empty h3{font-weight:200; letter-spacing:.3em; font-size:16px; margin:0 0 8px; text-transform:uppercase}
+.empty p{font-family:var(--mono); font-size:10.5px; color:var(--faint); letter-spacing:.14em; line-height:2; margin:0}
+
+footer{padding:44px clamp(20px,5vw,60px) 80px}
+footer p{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--faint); line-height:2.2; margin:0}
+footer a{color:var(--dim); text-decoration:none; border-bottom:1px solid rgba(120,190,190,.25)}
+footer a:hover{color:var(--bio)}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr; gap:22px; padding-top:40px}
+  .counter{text-align:left}
+  .navtoggle{display:block; all:unset; cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.2em;
+    color:var(--bio); border:1px solid rgba(95,251,224,.35); padding:8px 11px}
+  nav.main{position:absolute; top:54px; right:10px; left:10px; flex-direction:column; align-items:stretch;
+    background:rgba(1,12,18,.97); border:1px solid var(--line); padding:6px; gap:2px}
+  nav.main[hidden]{display:none}
+  .controls{top:53px}
+  .count{margin-left:0; width:100%}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  .plate:hover .pulse,.plate:hover .halo,.plate:focus-within .pulse,.plate:focus-within .halo{animation:none; opacity:.9}
+  .plate::after{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="index.html"><b>BATHYAL</b><span>ORGANISM CATALOGUE · PLATES 01–12</span></a>
+  <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="mainnav">MENU</button>
+  <nav class="main" id="mainnav" aria-label="Primary">
+    <a href="index.html">Descent</a>
+    <a href="creatures.html" aria-current="page">Organisms</a>
+    <a href="vessel.html">Nykta II</a>
+    <a href="log.html">Dive logs</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Twelve<br>observed forms</h1>
+    <p>Every organism on this page was recorded on camera from <b>Nykta&nbsp;II</b> between 40 and 10 928 metres. Plates are drawn from stills, not from specimens; four of the twelve have never been recovered intact, because a body built at six hundred bar does not survive being brought to one. Depth ranges are the observed range for this programme only — not the species' true limits, which nobody knows.</p>
+  </div>
+  <div class="counter"><span class="big" id="bigcount">12</span><span class="lb">plates shown</span></div>
+</section>
+
+<div class="controls">
+  <div class="grp" role="group" aria-label="Filter by zone">
+    <span>Zone</span>
+    <button class="chip" data-z="all" aria-pressed="true">All</button>
+    <button class="chip" data-z="epi" aria-pressed="false">Epipelagic</button>
+    <button class="chip" data-z="meso" aria-pressed="false">Mesopelagic</button>
+    <button class="chip" data-z="bathy" aria-pressed="false">Bathypelagic</button>
+    <button class="chip" data-z="abysso" aria-pressed="false">Abyssopelagic</button>
+    <button class="chip" data-z="hadal" aria-pressed="false">Hadal</button>
+  </div>
+  <div class="grp">
+    <span>Sort</span>
+    <button class="chip" id="sortbtn" aria-pressed="false">By depth ↓</button>
+    <button class="chip mag" id="lights" aria-pressed="false">Lights out</button>
+  </div>
+  <span class="count" id="countline">12 / 12 PLATES · 40 – 10 928 M</span>
+</div>
+
+<main class="grid" id="grid" aria-live="polite"></main>
+
+<footer>
+  <p>Plate illustrations drawn from ROV and port-light stills · nomenclature provisional · BATHYAL is a fictional programme<br>
+  <a href="index.html">Return to the descent</a> · <a href="vessel.html">Vessel cutaway</a> · <a href="log.html">Dive logs</a></p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var ZONES={epi:[0,200],meso:[200,1000],bathy:[1000,4000],abysso:[4000,6000],hadal:[6000,11034]};
+var MAXD=11034;
+
+var DATA=[
+ {n:'Ribbon lanternfish', b:'Myctophum vittarum', a:180, z:1100, sz:0.11, gl:'#7fe3d8', lum:'Ventral photophores, 470 nm',
+  k:'lantern', tags:['Counter-illuminating','Vertical migrator','Abundant'],
+  note:'The commonest vertebrate we see, and the reason the deep scattering layer exists at all. Each fish carries <b>34 ventral photophores</b> whose output is matched, within about 8%, to the downwelling light above it. Rises to 60 m at dusk and is back at 900 m by 05:00.'},
+ {n:'Mirror hatchetfish', b:'Argyropelecus kerani', a:250, z:1400, sz:0.07, gl:'#cfe9ff', lum:'Ventral, 478 nm, steerable',
+  k:'hatchet', tags:['Tubular eyes','Silvered flanks','Counter-illuminating'],
+  note:'Flanks are a biological mirror — guanine platelets stacked at a quarter of the dominant wavelength. Held vertically, it reflects only water. Its eyes point permanently upward: it hunts entirely by silhouette and has, effectively, no downward vision at all.'},
+ {n:'Kerane siphonophore', b:'Praya kerani', a:400, z:2400, sz:9.4, gl:'#5ffbe0', lum:'Whole-colony, cascading',
+  k:'sipho', tags:['Colonial','Longest recorded','Bioluminescent'],
+  note:'Not an animal but a colony of thousands of clonal zooids, each specialised — swimming, feeding, stinging, reproducing. The longest chain measured from <b>Nykta II</b> ran 9.4 m before it left frame. When touched, luminescence runs down the colony as a wave at about 40 cm per second.'},
+ {n:'Cloak squid', b:'Vampyroteuthis palliata', a:600, z:1200, sz:0.30, gl:'#ff3fa4', lum:'Arm-tip organs + mucus cloud',
+  k:'cloak', tags:['Oxygen-minimum specialist','Detritivore','Rare magenta'],
+  note:'Lives inside the oxygen minimum layer where almost nothing else can metabolise. Does not hunt — trails two retractile filaments and eats marine snow. Under threat it inverts its web and ejects a cloud of <b>luminous mucus</b>, the only animal we have filmed doing so at this depth.'},
+ {n:'Pelican gulper', b:'Eurypharynx laxus', a:900, z:3200, sz:1.0, gl:'#79ffd0', lum:'Terminal tail lure, pale green',
+  k:'gulper', tags:['Distensible jaw','Whip tail','Ambush'],
+  note:'The jaw is longer than the rest of the animal and hinges to a pouch that can hold prey larger than the gulper itself. Musculature is negligible; it cannot chase anything. It waits, mouth held open, and the pink lure at the end of its tail does the persuading.'},
+ {n:'Fringed anglerfish', b:'Melanocetus fimbriae', a:1200, z:3900, sz:0.18, gl:'#5ffbe0', lum:'Symbiotic bacterial esca',
+  k:'angler', tags:['Bacterial symbiosis','Sexual parasitism','Ambush'],
+  note:'The lure glows because of bacteria the fish cannot make and must acquire from the water as a juvenile. Males are a twentieth the size, have no gut, and fuse permanently to the female&rsquo;s flank — circulatory systems joined, immune system dissolved. Plate drawn from a female with <b>three</b> attached.'},
+ {n:'Cockatoo glass squid', b:'Cranchia vitrea', a:1500, z:4200, sz:0.24, gl:'#9fd8ff', lum:'Sub-ocular, blue-white',
+  k:'glass', tags:['Transparent','Ammonium buoyancy','Photophore eyes'],
+  note:'Neutrally buoyant by holding ammonium chloride solution in its body cavity — lighter than seawater, and the reason it smells of window cleaner in the rare recoveries. Everything is transparent except the eyes and the gut, so it hangs both vertically to shrink their shadow.'},
+ {n:'Grenadier', b:'Coryphaenoides taeniatus', a:2200, z:6800, sz:0.86, gl:'#8ee8dc', lum:'None recorded',
+  k:'grenadier', tags:['Scavenger','Widest range','Electro-sensitive'],
+  note:'The animal with the broadest vertical range in this catalogue — 4 600 m from top to bottom of its recorded distribution. Follows falls. On four occasions a grenadier reached our bait frame within eleven minutes of the frame touching the sediment, from no visible starting point.'},
+ {n:'Sea pig', b:'Scotoplanes gregaria', a:3800, z:6100, sz:0.15, gl:'#ffb0d8', lum:'None; pink is pigment',
+  k:'seapig', tags:['Herd-forming','Deposit feeder','Tube feet'],
+  note:'A holothurian that walks the sediment on enlarged tube feet, always facing into the current, always in loose herds of 20 to 300. It eats the top few millimetres of ooze and can detect a fresh fall — a fortnight-old whale, for instance — from several hundred metres downstream.'},
+ {n:'Tripod fish', b:'Bathypterois sessilis', a:4200, z:6400, sz:0.33, gl:'#a8f4e6', lum:'None recorded',
+  k:'tripod', tags:['Stationary','Blind','Current-facing'],
+  note:'Stands on three elongated fin rays, each up to a metre long and stiffened with fluid, and faces upstream for hours without moving. Effectively blind. Its pectoral fins are held forward like antennae and it takes whatever the current delivers into them.'},
+ {n:'Hadal snailfish', b:'Pseudoliparis kerani', a:6300, z:8336, sz:0.26, gl:'#d8fff4', lum:'None; body is translucent',
+  k:'snail', tags:['Deepest vertebrate','TMAO-limited','Gelatinous'],
+  note:'The deepest fish anyone has filmed and, we suspect, close to the deepest fish that can exist. Its cells are stabilised against pressure by <b>TMAO</b>, whose concentration rises with depth and reaches the point of osmotic failure at roughly 8 200 m. Below that line the vertebrates simply stop.'},
+ {n:'Trench amphipod', b:'Hirondellea profunda', a:6000, z:11034, sz:0.045, gl:'#ff8fc8', lum:'None',
+  k:'amph', tags:['Full-trench','Aluminium gel armour','Swarming'],
+  note:'Arrives at bait within minutes at any hadal depth, in numbers that make the frame unreadable. Protects its shell from dissolution by secreting an <b>aluminium hydroxide gel</b> from ingested sediment. Tissue from 10 928 m carried more persistent organic pollutant per gram than samples from any industrial estuary we compared against.'}
+];
+
+/* ---------- SVG art ---------- */
+function art(k, gl){
+  var g=gl;
+  var head='<svg viewBox="0 0 300 168" role="img" aria-hidden="true">';
+  var defs='<defs><radialGradient id="gr'+k+'"><stop offset="0" stop-color="'+g+'" stop-opacity=".55"/><stop offset="1" stop-color="'+g+'" stop-opacity="0"/></radialGradient></defs>';
+  var S='stroke="'+g+'" fill="none" stroke-width="1.1" class="body" stroke-linecap="round"';
+  var W='stroke="#cfeeea" fill="none" stroke-width="1" class="body" stroke-linecap="round"';
+  var body='';
+  switch(k){
+    case 'lantern':
+      body='<path '+W+' d="M60 84 C90 58,190 58,232 84 C190 110,90 110,60 84Z"/>'+
+        '<path '+W+' d="M232 84 L268 62 L262 84 L268 106Z"/>'+
+        '<path '+W+' d="M60 84 L44 74 M60 84 L44 94"/>'+
+        '<circle cx="86" cy="79" r="5.5" '+W+'/><circle cx="86" cy="79" r="2" fill="'+g+'"/>'+
+        '<path '+W+' d="M120 62 C140 52,168 52,184 60"/>';
+      for(var i=0;i<11;i++){ body+='<circle class="glowpart pulse" cx="'+(76+i*14)+'" cy="'+(102-Math.abs(i-5)*1.6)+'" r="2.6" fill="'+g+'" opacity=".45"/>'; }
+      body+='<circle class="halo" cx="150" cy="100" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'hatchet':
+      body='<path '+W+' d="M118 40 C158 44,178 74,176 100 C174 126,150 140,132 138 C110 136,98 112,100 86 C102 62,108 44,118 40Z"/>'+
+        '<path '+W+' d="M176 96 L214 78 L206 100 L216 122Z"/>'+
+        '<circle cx="126" cy="66" r="9" '+W+'/><circle cx="126" cy="66" r="4" fill="'+g+'" class="glowpart pulse"/>'+
+        '<path '+W+' d="M120 44 L118 22 M140 46 L146 24"/>';
+      for(var h=0;h<7;h++) body+='<circle class="glowpart pulse" cx="'+(112+h*9)+'" cy="'+(136+Math.sin(h)*2)+'" r="2.4" fill="'+g+'" opacity=".5"/>';
+      body+='<circle class="halo" cx="140" cy="136" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'sipho':
+      body='<path '+W+' d="M150 14 C150 60,150 110,150 158"/>';
+      for(var s=0;s<13;s++){
+        var y=16+s*11.4, r=7.5-s*0.35;
+        body+='<ellipse cx="'+(150+Math.sin(s*0.8)*7)+'" cy="'+y+'" rx="'+r+'" ry="'+(r*0.72)+'" '+W+'/>';
+        body+='<circle class="glowpart pulse" style="animation-delay:'+(s*90)+'ms" cx="'+(150+Math.sin(s*0.8)*7)+'" cy="'+y+'" r="'+(r*0.4)+'" fill="'+g+'" opacity=".5"/>';
+      }
+      body+='<circle class="halo" cx="150" cy="84" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'cloak':
+      body='<path '+W+' d="M150 26 C176 26,190 52,188 78 C186 104,168 118,150 118 C132 118,114 104,112 78 C110 52,124 26,150 26Z"/>'+
+        '<path '+W+' d="M114 74 C96 96,92 128,104 150 M186 74 C204 96,208 128,196 150"/>'+
+        '<path '+W+' d="M132 100 C126 124,128 144,136 156 M168 100 C174 124,172 144,164 156 M150 104 L150 158"/>'+
+        '<circle cx="134" cy="60" r="7" '+W+'/><circle cx="166" cy="60" r="7" '+W+'/>'+
+        '<circle class="glowpart pulse" cx="104" cy="150" r="4" fill="'+g+'"/>'+
+        '<circle class="glowpart pulse" cx="196" cy="150" r="4" fill="'+g+'"/>'+
+        '<circle class="glowpart pulse" cx="150" cy="158" r="3.4" fill="'+g+'"/>'+
+        '<circle class="halo" cx="150" cy="140" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'gulper':
+      body='<path '+W+' d="M40 60 C74 56,112 76,128 92 C112 116,72 128,40 118 C50 98,50 80,40 60Z"/>'+
+        '<path '+W+' d="M128 92 C168 96,206 100,240 106 C256 108,268 112,278 118"/>'+
+        '<path '+W+' d="M128 92 C166 88,204 90,238 96"/>'+
+        '<circle cx="58" cy="86" r="3.4" fill="'+g+'" class="glowpart pulse"/>'+
+        '<circle class="glowpart pulse" cx="278" cy="118" r="5" fill="'+g+'"/>'+
+        '<circle class="halo" cx="278" cy="118" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'angler':
+      body='<path '+W+' d="M108 96 C108 62,140 44,172 46 C210 48,232 76,230 100 C228 128,196 146,164 144 C130 142,108 124,108 96Z"/>'+
+        '<path '+W+' d="M230 104 L262 92 L256 110 L264 128"/>'+
+        '<path '+W+' d="M126 70 C112 40,120 22,140 18"/>'+
+        '<circle cx="144" cy="82" r="7" '+W+'/><circle cx="144" cy="82" r="3" fill="#cfeeea"/>'+
+        '<path '+W+' d="M120 104 l8 12 M134 112 l7 12 M150 118 l6 12 M166 122 l5 12 M182 124 l5 12"/>'+
+        '<circle class="glowpart pulse" cx="142" cy="16" r="7" fill="'+g+'"/>'+
+        '<circle class="halo" cx="142" cy="16" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'glass':
+      body='<path '+W+' d="M150 20 C176 24,190 60,188 96 C186 122,170 136,150 136 C130 136,114 122,112 96 C110 60,124 24,150 20Z" opacity=".7"/>';
+      for(var t=0;t<8;t++){ var ang=(t-3.5)*0.20; body+='<path '+W+' d="M'+(150+Math.sin(ang)*10)+' 132 Q'+(150+Math.sin(ang)*26)+' 148 '+(150+Math.sin(ang)*40)+' 164"/>'; }
+      body+='<circle cx="136" cy="58" r="8" '+W+'/><circle cx="164" cy="58" r="8" '+W+'/>'+
+        '<circle class="glowpart pulse" cx="136" cy="68" r="3.2" fill="'+g+'"/>'+
+        '<circle class="glowpart pulse" cx="164" cy="68" r="3.2" fill="'+g+'"/>'+
+        '<path '+W+' d="M150 44 L150 120" opacity=".4"/>'+
+        '<circle class="halo" cx="150" cy="64" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'grenadier':
+      body='<path '+W+' d="M46 76 C64 54,104 48,132 58 C170 70,214 86,270 108 C222 122,168 128,130 118 C102 110,60 100,46 76Z"/>'+
+        '<path '+W+' d="M70 66 C86 44,116 40,132 50"/>'+
+        '<path '+W+' d="M132 58 C150 44,176 44,190 54"/>'+
+        '<circle cx="70" cy="74" r="7" '+W+'/><circle cx="70" cy="74" r="3" fill="'+g+'" class="glowpart pulse"/>'+
+        '<path '+W+' d="M46 88 C40 100,40 112,48 122"/>'+
+        '<circle class="halo" cx="90" cy="80" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'seapig':
+      body='<path '+W+' d="M84 92 C84 62,116 48,150 48 C186 48,216 62,216 92 C216 116,186 128,150 128 C114 128,84 116,84 92Z"/>';
+      for(var f=0;f<5;f++){ var x=100+f*25; body+='<path '+W+' d="M'+x+' 124 L'+(x-6)+' 152 M'+(x-6)+' 152 l-7 4 M'+(x-6)+' 152 l7 4"/>'; }
+      body+='<path '+W+' d="M104 52 C100 30,106 20,116 18 M196 52 C200 30,194 20,184 18"/>'+
+        '<circle class="glowpart pulse" cx="96" cy="88" r="3" fill="'+g+'"/>'+
+        '<circle class="glowpart pulse" cx="204" cy="88" r="3" fill="'+g+'"/>'+
+        '<circle class="halo" cx="150" cy="90" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'tripod':
+      body='<path '+W+' d="M92 58 C120 44,178 44,208 58 C224 66,232 74,236 80 C214 92,132 94,100 84 C92 78,88 66,92 58Z"/>'+
+        '<path '+W+' d="M236 80 L268 64 L262 82 L270 100"/>'+
+        '<circle cx="112" cy="64" r="4.5" '+W+'/>'+
+        '<path '+W+' d="M104 86 L64 158 M150 90 L150 160 M214 86 L252 158"/>'+
+        '<path '+W+' d="M64 158 l-12 3 M252 158 l12 3 M150 160 l0 4"/>'+
+        '<path '+W+' d="M108 74 C86 62,70 58,54 60 M198 72 C220 60,238 56,252 58" opacity=".7"/>'+
+        '<circle class="glowpart pulse" cx="112" cy="64" r="2.4" fill="'+g+'"/>'+
+        '<circle class="halo" cx="150" cy="110" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'snail':
+      body='<path '+W+' d="M62 84 C82 56,128 46,170 56 C210 66,238 86,246 104 C226 122,178 130,138 122 C100 114,70 102,62 84Z"/>'+
+        '<path '+W+' d="M246 104 C262 106,272 116,276 128 C262 130,250 124,244 116"/>'+
+        '<circle cx="88" cy="80" r="4" '+W+'/>'+
+        '<path '+W+' d="M80 96 C92 106,110 110,126 108" opacity=".7"/>'+
+        '<path '+W+' d="M120 60 C140 50,170 50,190 58" opacity=".5"/>'+
+        '<circle class="glowpart pulse" cx="150" cy="90" r="14" fill="'+g+'" opacity=".14"/>'+
+        '<circle class="halo" cx="150" cy="92" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+    case 'amph':
+      body='<path '+W+' d="M96 66 C130 50,180 54,208 76 C226 90,224 112,204 122 C176 136,124 130,102 108 C90 96,88 76,96 66Z"/>';
+      for(var a2=0;a2<6;a2++){ var xx=110+a2*18; body+='<path '+W+' d="M'+xx+' 118 q6 20 -2 34 M'+xx+' 118 q-4 18 2 30"/>'; }
+      body+='<path '+W+' d="M100 70 l-22 -16 M100 78 l-26 -6"/>'+
+        '<circle cx="108" cy="80" r="3.4" fill="'+g+'" class="glowpart pulse"/>'+
+        '<path '+W+' d="M204 84 C224 76,238 70,252 72" opacity=".6"/>'+
+        '<circle class="halo" cx="150" cy="94" r="0" fill="url(#gr'+k+')" opacity="0"/>';
+      break;
+  }
+  return head+defs+body+'</svg>';
+}
+
+function zoneOf(a,z){
+  var out=[];
+  for(var k in ZONES){ if(z>ZONES[k][0] && a<ZONES[k][1]) out.push(k); }
+  return out;
+}
+function fmt(n){ return n.toLocaleString('en-US'); }
+function sizeLabel(m){ return m<1 ? Math.round(m*100)+' cm' : m.toFixed(1)+' m'; }
+
+var grid=document.getElementById('grid'), countline=document.getElementById('countline'), bigcount=document.getElementById('bigcount');
+var filter='all', sorted=false;
+
+function render(){
+  var list=DATA.slice();
+  list.forEach(function(d,i){ d._i=i; });
+  if(filter!=='all') list=list.filter(function(d){ return zoneOf(d.a,d.z).indexOf(filter)>=0; });
+  if(sorted) list.sort(function(x,y){ return y.z-x.z; });
+  if(!list.length){
+    grid.innerHTML='<div class="empty"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#5ffbe0" stroke-width="1"/><path d="M18 38 q14 -10 28 0" fill="none" stroke="#5ffbe0" stroke-width="1"/><circle cx="24" cy="26" r="2" fill="#5ffbe0"/><circle cx="40" cy="26" r="2" fill="#5ffbe0"/></svg><h3>Empty water</h3><p>NO PLATES RECORDED IN THIS BAND.<br>THE PROGRAMME HAS 214 DIVES AND SOME OF THEM SAW NOTHING AT ALL.</p></div>';
+    countline.textContent='0 / 12 PLATES'; bigcount.textContent='0'; return;
+  }
+  var html='', lo=1e9, hi=0;
+  list.forEach(function(d){
+    lo=Math.min(lo,d.a); hi=Math.max(hi,d.z);
+    var left=(d.a/MAXD*100), w=Math.max(1.2,(d.z-d.a)/MAXD*100);
+    var szw=Math.min(100, Math.pow(d.sz/9.4,0.34)*100);
+    html+='<article class="plate" tabindex="0" style="--gl:'+d.gl+'33;--gl2:'+d.gl+'" aria-label="Plate '+String(d._i+1).padStart(2,'0')+': '+d.n+'">'+
+      '<span class="pnum">'+String(d._i+1).padStart(2,'0')+'</span>'+
+      '<div class="art">'+art(d.k,d.gl)+'</div>'+
+      '<h2 class="cn">'+d.n+'</h2>'+
+      '<p class="bn">'+d.b+'</p>'+
+      '<div class="meta">'+
+        '<div class="bar"><div class="lbl"><span>Depth range</span><b>'+fmt(d.a)+' – '+fmt(d.z)+' m</b></div>'+
+        '<div class="scale"><i style="left:'+left.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i></div></div>'+
+        '<div class="bar"><div class="lbl"><span>Max length</span><b>'+sizeLabel(d.sz)+'</b></div>'+
+        '<div class="szbar"><i style="width:'+szw.toFixed(1)+'%"></i></div></div>'+
+        '<div class="bar"><div class="lbl"><span>Luminescence</span><b>'+d.lum+'</b></div></div>'+
+      '</div>'+
+      '<p class="notes">'+d.note+'</p>'+
+      '<div class="tags">'+d.tags.map(function(t){ return '<span class="tag'+(/lumin|counter|Biolum/i.test(t)?' lum':'')+'">'+t+'</span>'; }).join('')+'</div>'+
+    '</article>';
+  });
+  grid.innerHTML=html;
+  countline.textContent=list.length+' / 12 PLATES · '+fmt(lo)+' – '+fmt(hi)+' M';
+  animateCount(list.length);
+}
+var animRAF=null;
+function animateCount(to){
+  var from=parseInt(bigcount.textContent,10)||0;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ bigcount.textContent=to; return; }
+  if(animRAF) cancelAnimationFrame(animRAF);
+  var t0=performance.now();
+  (function step(t){
+    var p=Math.min(1,(t-t0)/420);
+    bigcount.textContent=Math.round(from+(to-from)*p);
+    if(p<1) animRAF=requestAnimationFrame(step);
+  })(t0);
+}
+
+document.querySelectorAll('.chip[data-z]').forEach(function(b){
+  b.addEventListener('click', function(){
+    filter=b.getAttribute('data-z');
+    document.querySelectorAll('.chip[data-z]').forEach(function(o){ o.setAttribute('aria-pressed', String(o===b)); });
+    render();
+  });
+});
+var sortbtn=document.getElementById('sortbtn');
+sortbtn.addEventListener('click', function(){
+  sorted=!sorted; sortbtn.setAttribute('aria-pressed',String(sorted));
+  sortbtn.textContent = sorted?'By depth ↓':'Plate order';
+  render();
+});
+var lights=document.getElementById('lights');
+lights.addEventListener('click', function(){
+  var on=document.body.classList.toggle('dark');
+  lights.setAttribute('aria-pressed',String(on));
+  lights.textContent = on?'Lights on':'Lights out';
+});
+document.addEventListener('keydown', function(e){
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='l'||e.key==='L') lights.click();
+});
+var nt=document.getElementById('navtoggle'), mn=document.getElementById('mainnav');
+function syncNav(){ if(window.innerWidth<=760){ if(nt.getAttribute('aria-expanded')!=='true') mn.hidden=true; } else mn.hidden=false; }
+nt.addEventListener('click', function(){ var o=nt.getAttribute('aria-expanded')==='true'; nt.setAttribute('aria-expanded',String(!o)); mn.hidden=o; });
+window.addEventListener('resize', syncNav);
+syncNav(); render();
+})();
+</script>
+</body>
+</html>

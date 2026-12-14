@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform Roadmap 2091–2291 — Arcadia Holdings</title>
+<meta name="description" content="A two-hundred-year terraforming roadmap for Arcadia Planitia. Drag the timeline to watch the atmosphere thicken, the caps recede and the planet change colour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rust:#b4553a; --dust:#e0c3a8; --oxide:#5c2a1c; --char:#161311;
+  --cyan:#5fd6d0; --amber:#e8a33d;
+  --char-2:#1d1917; --char-3:#262120;
+  --ink:#f4e7da; --ink-dim:#b8a394; --ink-faint:#8a7869;
+  --line:rgba(224,195,168,.13); --line-2:rgba(224,195,168,.26); --line-3:rgba(224,195,168,.42);
+  --mono:'Roboto Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.16,.84,.28,1);
+  --nav-h:58px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--char);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  overflow-x:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:var(--cyan);color:var(--char)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--char-2)}
+::-webkit-scrollbar-thumb{background:var(--oxide);border:2px solid var(--char-2)}
+::-webkit-scrollbar-thumb:hover{background:var(--rust)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.02em}
+p{margin:0}
+.mono{font-family:var(--mono)}
+
+.grid-overlay{position:fixed;inset:0;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(to right,rgba(224,195,168,.045) 0 1px,transparent 1px 64px),
+             repeating-linear-gradient(to bottom,rgba(224,195,168,.045) 0 1px,transparent 1px 64px);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.2));
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.2))}
+.haze{position:fixed;left:0;right:0;bottom:0;height:24vh;pointer-events:none;z-index:4;
+  background:linear-gradient(to top,rgba(180,85,58,.22) 0%,transparent 100%)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.26;mix-blend-mode:overlay}
+.grain svg{width:100%;height:100%;display:block}
+
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:60;display:flex;align-items:center;gap:22px;
+  padding:0 clamp(14px,3vw,32px);background:rgba(22,19,17,.9);backdrop-filter:blur(14px) saturate(1.2);
+  border-bottom:1px solid var(--line-2)}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand svg{display:block;flex:none}
+.brand b{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;display:block}
+.brand i{font-family:var(--mono);font-size:9px;color:var(--ink-faint);letter-spacing:.16em;display:block;font-style:normal;margin-top:1px}
+@media(max-width:620px){.brand .txt{display:none}}
+.nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);
+  padding:7px 11px;position:relative;white-space:nowrap;transition:color .3s var(--ease)}
+.nav-links a i{font-style:normal;color:var(--ink-faint);margin-right:6px;font-size:9px}
+.nav-links a::after{content:"";position:absolute;left:11px;right:11px;bottom:2px;height:1px;background:var(--cyan);
+  transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-links a.active{color:var(--cyan)}
+.nav-links a.active::after{transform:scaleX(1)}
+.nav-stat{display:none;font-family:var(--mono);font-size:10px;color:var(--ink-faint);letter-spacing:.1em;
+  padding-left:20px;border-left:1px solid var(--line-2);flex:none}
+.nav-stat b{color:var(--cyan);font-weight:400}
+@media(min-width:1180px){.nav-stat{display:block}}
+
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--rust);
+  display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--rust);flex:none}
+
+.title-block{border-top:1px solid var(--line-2);background:var(--char-2);position:relative;z-index:6}
+.tb-grid{display:grid;grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.tb-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.tb-grid{grid-template-columns:2fr repeat(5,1fr)}}
+.tb-cell{padding:16px 18px;border-right:1px solid var(--line);border-top:1px solid var(--line);margin:0}
+.tb-cell dt{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px}
+.tb-cell dd{margin:0;font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.tb-cell.wide dd{font-family:var(--sans);font-size:13px;color:var(--ink-dim);line-height:1.5}
+.tb-foot{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px clamp(14px,3vw,32px) 40px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase}
+.tb-foot a:hover{color:var(--cyan)}
+
+/* ============ PAGE: TERRAFORM ============ */
+main{position:relative;z-index:6;padding-top:var(--nav-h)}
+.intro{padding:clamp(34px,5.5vw,72px) clamp(14px,3vw,32px) clamp(22px,3vw,34px);display:grid;gap:22px;
+  border-bottom:1px solid var(--line-2)}
+@media(min-width:960px){.intro{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;gap:52px}}
+.intro h1{font-size:clamp(38px,7.4vw,104px);line-height:.85;letter-spacing:-.05em;text-transform:uppercase;margin-top:16px}
+.intro h1 em{font-style:normal;color:var(--rust)}
+.intro p{color:var(--ink-dim);line-height:1.68;max-width:56ch;font-size:clamp(14px,1.5vw,16px)}
+
+/* stage */
+.stage{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--line-2);background:
+  radial-gradient(70% 60% at 30% 40%,rgba(92,42,28,.32),transparent 62%),#100e0d}
+@media(min-width:1000px){.stage{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.viz{position:relative;padding:clamp(10px,2vw,26px);border-right:1px solid var(--line);min-height:min(74vh,620px);
+  display:flex;align-items:center;justify-content:center}
+.viz svg{display:block;width:100%;max-width:640px;height:auto}
+.viz .corner{position:absolute;width:16px;height:16px;border:1px solid var(--line-3);pointer-events:none}
+.viz .corner.tl{top:12px;left:12px;border-right:0;border-bottom:0}
+.viz .corner.tr{top:12px;right:12px;border-left:0;border-bottom:0}
+.viz .corner.bl{bottom:12px;left:12px;border-right:0;border-top:0}
+.viz .corner.br{bottom:12px;right:12px;border-left:0;border-top:0}
+.viz .stamp{position:absolute;top:14px;left:36px;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;
+  color:var(--ink-faint);text-transform:uppercase;pointer-events:none}
+
+.readpanel{padding:clamp(20px,3vw,34px) clamp(16px,2.6vw,34px);display:flex;flex-direction:column}
+.yearline{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.yearbig{font-family:var(--mono);font-size:clamp(52px,8vw,92px);line-height:.82;font-weight:500;letter-spacing:-.04em;color:var(--ink)}
+.yearmeta{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);padding-bottom:8px}
+.yearmeta b{display:block;color:var(--cyan);font-weight:400;font-size:12px;margin-top:3px}
+
+.gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+@media(min-width:560px) and (max-width:999px){.gauges{grid-template-columns:repeat(4,1fr)}}
+.g{background:#100e0d;padding:14px 12px 12px;text-align:center}
+.g svg{display:block;margin:0 auto}
+.g .val{font-family:var(--mono);font-size:clamp(17px,2.2vw,22px);font-weight:500;letter-spacing:-.02em;margin-top:-14px}
+.g .val i{font-style:normal;font-size:10px;color:var(--ink-faint);margin-left:2px}
+.g .lab{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-top:8px}
+.g .delta{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-faint);margin-top:3px}
+
+.era{margin-top:24px;flex:1}
+.era .ph{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+.era h2{font-size:clamp(22px,2.8vw,32px);letter-spacing:-.035em;line-height:1.05;margin-top:10px;text-transform:uppercase}
+.era p{color:var(--ink-dim);line-height:1.7;margin-top:14px;font-size:14px}
+.era .fade{transition:opacity .35s var(--ease)}
+.era.swap .fade{opacity:0}
+
+/* scrubber */
+.scrub{position:sticky;bottom:0;z-index:30;background:rgba(22,19,17,.95);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line-2);padding:14px clamp(14px,3vw,32px) 18px}
+.scrub-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.scrub-top .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+.scrub-top .lab b{color:var(--cyan);font-weight:400}
+.playbtn{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid var(--line-3);background:transparent;color:var(--ink);padding:9px 16px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;transition:all .3s var(--ease)}
+.playbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.playbtn .ico{width:9px;height:10px;background:var(--cyan);clip-path:polygon(0 0,100% 50%,0 100%)}
+.playbtn.on .ico{clip-path:none;background:linear-gradient(to right,var(--amber) 0 40%,transparent 40% 60%,var(--amber) 60% 100%)}
+.resetbtn{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--line-2);
+  background:transparent;color:var(--ink-dim);padding:9px 14px;cursor:pointer;transition:all .3s var(--ease)}
+.resetbtn:hover{border-color:var(--rust);color:var(--ink)}
+
+.track-wrap{position:relative;padding-top:18px}
+.eras-bg{position:absolute;left:0;right:0;top:0;height:14px;display:flex;gap:2px}
+.eras-bg div{height:100%;background:rgba(224,195,168,.09);position:relative;transition:background .4s var(--ease)}
+.eras-bg div.cur{background:rgba(180,85,58,.6)}
+.eras-bg div span{position:absolute;left:4px;top:-14px;font-family:var(--mono);font-size:8px;letter-spacing:.14em;
+  color:var(--ink-faint);text-transform:uppercase;white-space:nowrap}
+@media(max-width:760px){.eras-bg div span{display:none}}
+.ticks{position:absolute;left:0;right:0;top:20px;height:12px;pointer-events:none}
+.ticks i{position:absolute;top:0;width:1px;height:6px;background:var(--line-3)}
+.ticks i.major{height:12px;background:var(--line-3)}
+.ticks b{position:absolute;top:14px;transform:translateX(-50%);font-family:var(--mono);font-size:9px;
+  letter-spacing:.1em;color:var(--ink-faint);font-weight:400}
+input[type=range].yr{-webkit-appearance:none;appearance:none;width:100%;background:transparent;margin:34px 0 0;
+  height:34px;cursor:grab;display:block}
+input[type=range].yr:active{cursor:grabbing}
+input[type=range].yr::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--rust),var(--amber),var(--cyan))}
+input[type=range].yr::-moz-range-track{height:2px;background:linear-gradient(to right,var(--rust),var(--amber),var(--cyan))}
+input[type=range].yr::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:2px;height:34px;background:var(--cyan);
+  margin-top:-16px;box-shadow:0 0 0 1px rgba(22,19,17,.9),0 0 14px rgba(95,214,208,.8);border-radius:0;border:0}
+input[type=range].yr::-moz-range-thumb{width:2px;height:34px;background:var(--cyan);border:0;border-radius:0;
+  box-shadow:0 0 0 1px rgba(22,19,17,.9),0 0 14px rgba(95,214,208,.8)}
+input[type=range].yr:focus-visible::-webkit-slider-thumb{background:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+
+/* milestones */
+.miles{padding:clamp(40px,6vw,84px) clamp(14px,3vw,32px) clamp(30px,4vw,54px)}
+.miles h2{font-size:clamp(28px,4vw,52px);letter-spacing:-.04em;text-transform:uppercase;line-height:1;margin-top:14px}
+.miles>p{color:var(--ink-dim);max-width:56ch;margin-top:16px;line-height:1.65}
+.mlist{margin-top:40px;border-top:1px solid var(--line)}
+.m{display:grid;grid-template-columns:74px 1fr;gap:0 18px;padding:16px 0;border-bottom:1px solid var(--line);
+  cursor:pointer;position:relative;transition:background .35s var(--ease),padding-left .35s var(--ease)}
+@media(min-width:820px){.m{grid-template-columns:110px 210px 1fr;gap:0 28px;align-items:baseline}}
+.m:hover{background:var(--char-2);padding-left:10px}
+.m .yr{font-family:var(--mono);font-size:16px;color:var(--rust);font-weight:500;letter-spacing:-.01em}
+.m:hover .yr{color:var(--cyan)}
+.m h3{font-size:16px;letter-spacing:-.015em;grid-column:2;}
+@media(max-width:819px){.m h3{grid-column:2}}
+.m p{color:var(--ink-dim);font-size:13.5px;line-height:1.6;grid-column:2}
+@media(min-width:820px){.m p{grid-column:3;margin-top:0}}
+.m .tagm{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);
+  grid-column:2;margin-top:6px}
+@media(min-width:820px){.m .tagm{grid-column:2;margin-top:4px}}
+.m.done .yr::after{content:"✓";font-size:10px;color:var(--cyan);margin-left:6px;vertical-align:2px}
+
+.disclaim{padding:0 clamp(14px,3vw,32px) clamp(40px,6vw,72px);max-width:74ch}
+.disclaim p{font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--ink-faint);letter-spacing:.02em}
+
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="grid-overlay" aria-hidden="true"></div>
+<div class="haze" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grainf)" opacity="0.5"/></svg>
+</div>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Arcadia Holdings — home">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <circle cx="13" cy="13" r="10.5" fill="none" stroke="#b4553a" stroke-width="1.2"/>
+      <circle cx="13" cy="13" r="4" fill="none" stroke="#5fd6d0" stroke-width="1"/>
+      <path d="M13 0v6M13 20v6M0 13h6M20 13h6" stroke="#e0c3a8" stroke-width="1" opacity=".7"/>
+      <circle cx="13" cy="13" r="1.4" fill="#5fd6d0"/>
+    </svg>
+    <span class="txt"><b>Arcadia Holdings</b><i>Est. 2074 · Reg. AH-0192</i></span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="./index.html"><i>01</i>Overview</a>
+    <a href="./habitats.html"><i>02</i>Habitats</a>
+    <a href="./districts.html"><i>03</i>Districts</a>
+    <a href="./terraform.html" class="active" aria-current="page"><i>04</i>Terraform</a>
+    <a href="./apply.html"><i>05</i>Apply</a>
+  </nav>
+  <div class="nav-stat mono">MODEL <b>AH-TF/12</b> · 200 YR</div>
+</header>
+
+<main>
+<section class="intro">
+  <div>
+    <p class="eyebrow">Section 04 · Long-range projection</p>
+    <h1>Two hundred<br>years of <em>weather</em></h1>
+  </div>
+  <p>Arcadia Holdings does not sell terraforming. We sell houses. But every lease we write is priced against a planet that is being deliberately, slowly, changed &mdash; and our leaseholders are entitled to see the model we price against. Drag the timeline to move through it. The projection below is model AH-TF/12, ensemble mean of 4,000 runs, and it is a projection, not a promise.</p>
+</section>
+
+<div class="stage">
+  <!-- ===================== PLANET CROSS-SECTION ===================== -->
+  <div class="viz">
+    <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+    <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+    <span class="stamp">Fig. 4.1 &mdash; Planetary section, model AH-TF/12</span>
+    <svg viewBox="0 0 620 620" role="img" aria-labelledby="vizTitle vizDesc">
+      <title id="vizTitle">Cross-section of Mars at the selected year</title>
+      <desc id="vizDesc">A schematic planetary disc whose surface colour, atmospheric shell, polar caps, cloud cover and standing water change as the timeline year changes.</desc>
+      <defs>
+        <radialGradient id="surf" cx=".38" cy=".33" r=".78">
+          <stop id="s0" offset="0" stop-color="#c9663f"/>
+          <stop id="s1" offset=".55" stop-color="#a24c31"/>
+          <stop id="s2" offset="1" stop-color="#4a2016"/>
+        </radialGradient>
+        <radialGradient id="atmg" cx=".5" cy=".5" r=".5">
+          <stop offset=".76" stop-color="#5fd6d0" stop-opacity="0"/>
+          <stop id="ag1" offset=".92" stop-color="#5fd6d0" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#5fd6d0" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="discClip"><circle cx="310" cy="310" r="196"/></clipPath>
+      </defs>
+
+      <!-- graticule -->
+      <g stroke="#e0c3a8" stroke-width=".5" opacity=".18" fill="none">
+        <circle cx="310" cy="310" r="252"/><circle cx="310" cy="310" r="286"/>
+        <path d="M310 24 v42 M310 554 v42 M24 310 h42 M554 310 h42"/>
+      </g>
+
+      <!-- atmosphere glow (scaled by pressure) -->
+      <circle id="atmGlow" cx="310" cy="310" r="240" fill="url(#atmg)"/>
+      <!-- atmosphere shell ring -->
+      <circle id="atmRing" cx="310" cy="310" r="204" fill="none" stroke="#5fd6d0" stroke-width="6" opacity=".22"/>
+      <circle id="atmRing2" cx="310" cy="310" r="212" fill="none" stroke="#e8a33d" stroke-width="2" opacity=".14"/>
+
+      <!-- planet disc -->
+      <circle cx="310" cy="310" r="196" fill="url(#surf)"/>
+      <g clip-path="url(#discClip)">
+        <!-- terrain shading -->
+        <g opacity=".45">
+          <ellipse cx="220" cy="240" rx="86" ry="34" fill="#7d3823" opacity=".5"/>
+          <ellipse cx="400" cy="356" rx="110" ry="40" fill="#7d3823" opacity=".4"/>
+          <ellipse cx="270" cy="430" rx="120" ry="36" fill="#3d1c14" opacity=".4"/>
+          <circle cx="418" cy="212" r="30" fill="#3d1c14" opacity=".35"/>
+          <circle cx="176" cy="372" r="22" fill="#3d1c14" opacity=".3"/>
+        </g>
+        <!-- standing water -->
+        <g id="water" opacity="0">
+          <ellipse cx="252" cy="392" rx="98" ry="30" fill="#2f7d99"/>
+          <ellipse cx="404" cy="330" rx="66" ry="22" fill="#2f7d99"/>
+          <ellipse cx="330" cy="452" rx="80" ry="20" fill="#2f7d99"/>
+          <ellipse cx="196" cy="284" rx="44" ry="16" fill="#2f7d99"/>
+        </g>
+        <!-- vegetation -->
+        <g id="veg" opacity="0">
+          <ellipse cx="300" cy="360" rx="130" ry="52" fill="#5c7f42"/>
+          <ellipse cx="220" cy="300" rx="70" ry="30" fill="#6d8f4a"/>
+          <ellipse cx="404" cy="404" rx="76" ry="26" fill="#4f7038"/>
+        </g>
+        <!-- polar caps -->
+        <path id="capN" fill="#e8f4f2" opacity=".92"></path>
+        <path id="capS" fill="#e8f4f2" opacity=".92"></path>
+        <!-- clouds -->
+        <g id="clouds" opacity="0" stroke="#f4efe6" fill="none" stroke-linecap="round">
+          <path d="M120 250 q 60 -18 120 -2 t 130 -6" stroke-width="9" opacity=".55"/>
+          <path d="M150 336 q 70 -14 140 2 t 150 -8" stroke-width="7" opacity=".45"/>
+          <path d="M110 412 q 80 -12 160 4 t 160 -4" stroke-width="8" opacity=".4"/>
+        </g>
+        <!-- terminator -->
+        <ellipse cx="470" cy="310" rx="150" ry="200" fill="#0d0b0a" opacity=".28"/>
+      </g>
+
+      <!-- limb -->
+      <circle cx="310" cy="310" r="196" fill="none" stroke="#e0c3a8" stroke-width="1" opacity=".55"/>
+
+      <!-- callouts -->
+      <g stroke="#5fd6d0" stroke-width=".9" opacity=".85" fill="none">
+        <path id="atmLead" d="M310 106 V 60 H 470"/>
+        <circle id="atmDot" cx="310" cy="106" r="3"/>
+      </g>
+      <text x="476" y="56" font-family="Roboto Mono,monospace" font-size="11" fill="#5fd6d0" letter-spacing="1.6">ATMOSPHERE</text>
+      <text id="atmVal" x="476" y="72" font-family="Roboto Mono,monospace" font-size="10" fill="#b8a394" letter-spacing="1.4">0.64 kPa</text>
+
+      <g stroke="#e8a33d" stroke-width=".9" opacity=".85" fill="none">
+        <path d="M310 508 V 566 H 150"/>
+        <circle cx="310" cy="508" r="3"/>
+      </g>
+      <text x="34" y="562" font-family="Roboto Mono,monospace" font-size="11" fill="#e8a33d" letter-spacing="1.6">SOUTH CAP</text>
+      <text id="capVal" x="34" y="578" font-family="Roboto Mono,monospace" font-size="10" fill="#b8a394" letter-spacing="1.4">EXTENT 100%</text>
+
+      <g stroke="#e0c3a8" stroke-width=".8" opacity=".5" fill="none">
+        <path d="M114 310 H 40"/><path d="M40 302 v16"/>
+      </g>
+      <text x="30" y="296" font-family="Roboto Mono,monospace" font-size="9" fill="#8a7869" letter-spacing="1.4" text-anchor="start">EQUATOR</text>
+    </svg>
+  </div>
+
+  <!-- ===================== READOUT ===================== -->
+  <div class="readpanel">
+    <div class="yearline">
+      <div class="yearbig mono" id="yearBig">2091</div>
+      <div class="yearmeta">Projection year<b id="yearSol">Sol 4,117</b></div>
+      <div class="yearmeta" style="margin-left:auto;text-align:right">Elapsed<b id="yearElapsed">0 years</b></div>
+    </div>
+
+    <div class="gauges" aria-live="polite">
+      <div class="g">
+        <svg width="104" height="60" viewBox="0 0 104 60" aria-hidden="true">
+          <path d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="rgba(224,195,168,.14)" stroke-width="5"/>
+          <path id="gTemp" d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="#e8a33d" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="val" id="vTemp" style="color:var(--amber)">-63<i>&deg;C</i></div>
+        <div class="lab">Mean surface temp</div>
+        <div class="delta" id="dTemp">baseline</div>
+      </div>
+      <div class="g">
+        <svg width="104" height="60" viewBox="0 0 104 60" aria-hidden="true">
+          <path d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="rgba(224,195,168,.14)" stroke-width="5"/>
+          <path id="gPress" d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="#5fd6d0" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="val" id="vPress" style="color:var(--cyan)">0.64<i>kPa</i></div>
+        <div class="lab">Surface pressure</div>
+        <div class="delta" id="dPress">0.6% of Earth</div>
+      </div>
+      <div class="g">
+        <svg width="104" height="60" viewBox="0 0 104 60" aria-hidden="true">
+          <path d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="rgba(224,195,168,.14)" stroke-width="5"/>
+          <path id="gO2" d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="#8fd67a" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="val" id="vO2" style="color:#8fd67a">0.13<i>%</i></div>
+        <div class="lab">Atmospheric O&#8322;</div>
+        <div class="delta" id="dO2">unbreathable</div>
+      </div>
+      <div class="g">
+        <svg width="104" height="60" viewBox="0 0 104 60" aria-hidden="true">
+          <path d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="rgba(224,195,168,.14)" stroke-width="5"/>
+          <path id="gWat" d="M10 54 A 42 42 0 0 1 94 54" fill="none" stroke="#4fa8c8" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="val" id="vWat" style="color:#4fa8c8">0.0<i>%</i></div>
+        <div class="lab">Surface liquid water</div>
+        <div class="delta" id="dWat">none stable</div>
+      </div>
+    </div>
+
+    <div class="era" id="eraBox">
+      <div class="ph fade" id="eraPh">Phase I · 2091 &ndash; 2119</div>
+      <h2 class="fade" id="eraTitle">Groundwork</h2>
+      <p class="fade" id="eraBody">Nothing about the sky changes yet. This is the era of drills, kilns and cable: proving the ice table, printing the first four hundred habitats, and standing up the power farm that everything after depends on. Mars in 2091 is exactly as hostile as Mars in 2074 — the only difference is that 1,846 people now live here on purpose.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCRUBBER ===================== -->
+<div class="scrub" role="group" aria-label="Timeline scrubber">
+  <div class="scrub-top">
+    <span class="lab">Timeline · <b id="scrubYear">2091</b> · model AH-TF/12</span>
+    <button class="resetbtn" id="resetBtn" type="button">Reset to 2091</button>
+    <button class="playbtn" id="playBtn" type="button" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span>Run projection</span></button>
+  </div>
+  <div class="track-wrap">
+    <div class="eras-bg" id="erasBg" aria-hidden="true"></div>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <input class="yr" type="range" id="yearRange" min="2091" max="2291" step="1" value="2091"
+           aria-label="Projection year" aria-valuemin="2091" aria-valuemax="2291" aria-valuenow="2091">
+  </div>
+</div>
+
+<section class="miles reveal" aria-labelledby="mTitle">
+  <p class="eyebrow">Programme milestones</p>
+  <h2 id="mTitle">What has to happen,<br>and roughly when</h2>
+  <p>Select any milestone to move the timeline to that year. Entries marked with a tick have already been delivered; everything else is scheduled, funded to first review, or &mdash; past 2200 &mdash; honestly speculative.</p>
+  <div class="mlist" id="mlist"></div>
+</section>
+
+<div class="disclaim">
+  <p>PROJECTION NOTICE — Model AH-TF/12 is an ensemble mean of 4,000 coupled climate runs commissioned from the Tharsis Institute and re-baselined Sol 4,102. Confidence interval at 2291 is ±38% on pressure and ±11 K on mean surface temperature. Nothing on this page constitutes a representation about the condition of the surface at any future date. Habitat leases are priced on the pressurised envelope only and assume no external atmosphere for the entire term.</p>
+</div>
+</main>
+
+<footer class="title-block">
+  <dl class="tb-grid">
+    <div class="tb-cell wide"><dt>Model</dt><dd>AH-TF/12 ensemble mean, 4,000 runs. Forcing set: orbital mirror array, halocarbon injection, cap sublimation feedback, biological O&#8322; production from 2172.</dd></div>
+    <div class="tb-cell"><dt>Drawing no.</dt><dd>AH-BR-09/04</dd></div>
+    <div class="tb-cell"><dt>Sheet</dt><dd>04 of 05</dd></div>
+    <div class="tb-cell"><dt>Span</dt><dd>200 years</dd></div>
+    <div class="tb-cell"><dt>Revision</dt><dd>12</dd></div>
+    <div class="tb-cell"><dt>Issued</dt><dd>Sol 4117</dd></div>
+  </dl>
+  <div class="tb-foot">
+    <span>&copy; 2091 Arcadia Holdings</span>
+    <a href="./index.html">Overview</a>
+    <a href="./habitats.html">Catalogue</a>
+    <a href="./districts.html">Settlement map</a>
+    <a href="./apply.html">Lease application</a>
+    <span>Projection, not promise</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- the model: keyframes, linearly interpolated ---------- */
+  var KEY = [
+    /* year  temp    press   o2     water  cap   green */
+    [2091,  -63.0,   0.64,   0.13,  0.0,   1.00, 0.00],
+    [2110,  -58.4,   0.92,   0.15,  0.0,   0.98, 0.00],
+    [2135,  -48.2,   2.40,   0.30,  0.2,   0.90, 0.02],
+    [2160,  -34.1,   6.80,   0.80,  1.4,   0.74, 0.06],
+    [2185,  -21.4,  14.20,   1.90,  4.1,   0.55, 0.16],
+    [2210,  -11.2,  26.00,   3.60,  8.0,   0.38, 0.32],
+    [2235,   -3.4,  41.00,   6.20, 12.4,   0.24, 0.52],
+    [2260,    3.1,  58.00,  10.40, 16.1,   0.14, 0.72],
+    [2291,    8.2,  74.00,  15.80, 19.4,   0.08, 0.92]
+  ];
+  function lerp(a,b,t){ return a + (b-a)*t; }
+  function sample(year){
+    if(year <= KEY[0][0]) year = KEY[0][0];
+    if(year >= KEY[KEY.length-1][0]) year = KEY[KEY.length-1][0];
+    var i = 0;
+    while(i < KEY.length-2 && KEY[i+1][0] < year) i++;
+    var a = KEY[i], b = KEY[i+1];
+    var t = (year - a[0]) / (b[0] - a[0]);
+    /* smoothstep between keyframes so the scrub reads as a continuous curve */
+    var s = t*t*(3-2*t);
+    return {
+      temp:  lerp(a[1],b[1],s),
+      press: lerp(a[2],b[2],s),
+      o2:    lerp(a[3],b[3],s),
+      water: lerp(a[4],b[4],s),
+      cap:   lerp(a[5],b[5],s),
+      green: lerp(a[6],b[6],s)
+    };
+  }
+
+  var ERAS = [
+    {from:2091,to:2119,ph:'Phase I',name:'Groundwork',
+     body:'Nothing about the sky changes yet. This is the era of drills, kilns and cable: proving the ice table, printing the first four hundred habitats, and standing up the power farm that everything after depends on. Mars in 2091 is exactly as hostile as Mars in 2074 — the only difference is that 1,846 people now live here on purpose.'},
+    {from:2120,to:2154,ph:'Phase II',name:'The halocarbon decades',
+     body:'Six fluorocarbon plants come online across the northern plains, each one a shed the size of a district producing gases with ten thousand times the warming force of carbon dioxide. The orbital mirror array reaches 900 square kilometres. Pressure creeps from six hundred pascals to over two kilopascals, which is still nothing, and is also the single most important number on this page.'},
+    {from:2155,to:2189,ph:'Phase III',name:'Melt',
+     body:'The feedback catches. Sublimating polar carbon dioxide warms the ground, which sublimates more, and for the first time the model stops needing us to push. Frost patches at the equator persist past noon. In 2168 a melt pond on the Erebus flank holds liquid water at the surface for eleven consecutive sols and is photographed by everyone in Arcadia.'},
+    {from:2190,to:2224,ph:'Phase IV',name:'The wet line',
+     body:'Standing water becomes a permanent feature of the landscape rather than an event. Pressure passes the Armstrong limit — the point at which your blood no longer boils in the open — and surface work no longer requires a full pressure suit, only oxygen and warmth. The first outdoor structures are built without a pressure envelope at all: cold frames, windbreaks, roofless walls.'},
+    {from:2225,to:2259,ph:'Phase V',name:'First breath',
+     body:'Cyanobacterial mats seeded seventy years earlier now cover a measurable fraction of the northern basin, and engineered lichen has crossed from the greenhouses onto open rock. Oxygen climbs past six percent — not breathable, but no longer a rounding error. Rain falls at Arcadia for the first time in three billion years, in 2241, for nineteen minutes.'},
+    {from:2260,to:2291,ph:'Phase VI',name:'Open sky',
+     body:'At the end of the model, Mars has the pressure of Earth at nine kilometres and the temperature of a cold morning in Reykjavík. You would still need supplemental oxygen and you would still be cold. But the mean surface temperature is above freezing, water stands in the northern basin, and the Verdance greenhouses grow their crops with the roof open. Our great-grandchildren will find this ordinary.'}
+  ];
+  function eraFor(y){ for(var i=0;i<ERAS.length;i++){ if(y <= ERAS[i].to) return i; } return ERAS.length-1; }
+
+  var MILES = [
+    [2094,'Orbital mirror array, first segment','Infrastructure','A 40 km² aluminised film reflector parked at L1, adding 1.6 W/m² over the northern plains. It is the cheapest warming we will ever buy.'],
+    [2103,'Perchlorate reduction pilot, Kiln Row','Chemistry','Electrolytic scrubbing of regolith fines at settlement scale, producing potable water and chlorine as a saleable by-product.'],
+    [2118,'Halocarbon plant Alpha online','Atmosphere','First of six. 4,200 tonnes per year of engineered fluorocarbons with an atmospheric lifetime measured in millennia.'],
+    [2131,'Cap sublimation exceeds deposition','Threshold','The south polar cap begins to lose mass year on year without further intervention. The feedback loop closes.'],
+    [2147,'Frost persists past local noon','Threshold','Equatorial ground frost survives the warmest hour of the sol for the first time in recorded observation.'],
+    [2168,'Erebus melt pond, 11 sols','Milestone','Liquid water stands unaided on the Martian surface for eleven consecutive sols and is measured at 3.1 °C.'],
+    [2172,'Cyanobacterial seeding, Verdance basin','Biology','Fourteen engineered strains released across 900 km² of basin floor. Expected doubling time: forty years.'],
+    [2196,'Armstrong limit passed permanently','Threshold','Surface pressure exceeds 6.3 kPa across the whole concession. Unpressurised surface work becomes survivable with oxygen alone.'],
+    [2214,'First roofless greenhouse','Milestone','A cold frame at Verdance, one hectare, no pressure envelope. Yields 40% of a sealed bay and costs a twentieth as much.'],
+    [2241,'Rainfall at Arcadia','Milestone','Nineteen minutes of light rain over District 02. Every school on the concession closes for the afternoon.'],
+    [2263,'Oxygen exceeds 10%','Threshold','Breathable at low altitude for short periods without supplement. The model calls this the halfway point; residents call it the finish line.'],
+    [2291,'Model horizon','Projection','End of the AH-TF/12 projection. Everything past this year is somebody else’s drawing.']
+  ];
+
+  /* ---------- element refs ---------- */
+  var range = document.getElementById('yearRange');
+  var yearBig = document.getElementById('yearBig');
+  var scrubYear = document.getElementById('scrubYear');
+  var yearSol = document.getElementById('yearSol');
+  var yearElapsed = document.getElementById('yearElapsed');
+  var capN = document.getElementById('capN'), capS = document.getElementById('capS');
+  var atmRing = document.getElementById('atmRing'), atmRing2 = document.getElementById('atmRing2');
+  var atmGlow = document.getElementById('atmGlow'), ag1 = document.getElementById('ag1');
+  var s0 = document.getElementById('s0'), s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
+  var water = document.getElementById('water'), veg = document.getElementById('veg'), clouds = document.getElementById('clouds');
+  var atmLead = document.getElementById('atmLead'), atmDot = document.getElementById('atmDot');
+  var atmVal = document.getElementById('atmVal'), capVal = document.getElementById('capVal');
+  var eraBox = document.getElementById('eraBox');
+  var GLEN = Math.PI * 42;   /* semicircular gauge arc length */
+
+  function setGauge(id, frac){
+    var el = document.getElementById(id);
+    frac = Math.max(0, Math.min(1, frac));
+    el.style.strokeDasharray = GLEN + ' ' + GLEN;
+    el.style.strokeDashoffset = (GLEN * (1 - frac)).toFixed(2);
+  }
+  function mix(c1,c2,t){
+    var r = Math.round(lerp(c1[0],c2[0],t)), g = Math.round(lerp(c1[1],c2[1],t)), b = Math.round(lerp(c1[2],c2[2],t));
+    return 'rgb('+r+','+g+','+b+')';
+  }
+  /* surface palette: rust -> ochre -> faint green */
+  var P0 = [[201,102,63],[162,76,49],[74,32,22]];
+  var P1 = [[201,150,79],[168,120,58],[86,54,28]];
+  var P2 = [[150,164,96],[116,138,78],[58,72,42]];
+  function surfaceColor(g, idx){
+    return g < 0.5 ? mix(P0[idx],P1[idx], g/0.5) : mix(P1[idx],P2[idx], (g-0.5)/0.5);
+  }
+  function capPath(halfDeg, south){
+    var r = 196, cx = 310, cy = 310;
+    var h = Math.max(0.6, halfDeg) * Math.PI/180;
+    var base = south ? Math.PI : 0;
+    function pt(th){ return [cx + r*Math.sin(th), cy - r*Math.cos(th)]; }
+    var a = pt(base - h), b = pt(base + h);
+    return 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) +
+           ' A' + r + ' ' + r + ' 0 0 1 ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' Z';
+  }
+
+  var curEra = -1;
+  function update(year, animateEra){
+    var d = sample(year);
+    yearBig.textContent = year;
+    scrubYear.textContent = year;
+    range.setAttribute('aria-valuenow', year);
+    yearElapsed.textContent = (year - 2091) + ' years';
+    yearSol.textContent = 'Sol ' + (4117 + Math.round((year - 2091) * 668.6)).toLocaleString('en-US');
+
+    /* gauges: normalised against the 2291 endpoint */
+    setGauge('gTemp', (d.temp + 70) / 80);
+    setGauge('gPress', d.press / 80);
+    setGauge('gO2', d.o2 / 21);
+    setGauge('gWat', d.water / 22);
+    document.getElementById('vTemp').innerHTML = d.temp.toFixed(1) + '<i>&deg;C</i>';
+    document.getElementById('vPress').innerHTML = d.press.toFixed(2) + '<i>kPa</i>';
+    document.getElementById('vO2').innerHTML = d.o2.toFixed(2) + '<i>%</i>';
+    document.getElementById('vWat').innerHTML = d.water.toFixed(1) + '<i>%</i>';
+    document.getElementById('dTemp').textContent = (year === 2091 ? 'baseline' : (d.temp + 63).toFixed(1) + ' K above baseline');
+    document.getElementById('dPress').textContent = (d.press / 101.3 * 100).toFixed(1) + '% of Earth';
+    document.getElementById('dO2').textContent = d.o2 < 6 ? 'unbreathable' : (d.o2 < 12 ? 'supplement required' : 'breathable below 2 km');
+    document.getElementById('dWat').textContent = d.water < 0.4 ? 'none stable' : d.water.toFixed(1) + '% of surface';
+
+    /* atmosphere */
+    var atmR = 200 + d.press * 0.62;
+    atmRing.setAttribute('r', atmR.toFixed(1));
+    atmRing.setAttribute('stroke-width', (3 + d.press * 0.17).toFixed(2));
+    atmRing.setAttribute('opacity', (0.16 + d.press/74 * 0.5).toFixed(3));
+    atmRing2.setAttribute('r', (atmR + 9 + d.press*0.2).toFixed(1));
+    atmRing2.setAttribute('opacity', (0.08 + d.press/74 * 0.3).toFixed(3));
+    atmGlow.setAttribute('r', (232 + d.press*0.5).toFixed(1));
+    ag1.setAttribute('stop-opacity', (0.1 + d.press/74*0.4).toFixed(3));
+    atmVal.textContent = d.press.toFixed(2) + ' kPa';
+    var leadY = (310 - atmR).toFixed(1);
+    atmLead.setAttribute('d','M310 ' + leadY + ' V 60 H 470');
+    atmDot.setAttribute('cy', leadY);
+
+    /* caps */
+    capN.setAttribute('d', capPath(d.cap * 34, false));
+    capS.setAttribute('d', capPath(d.cap * 40, true));
+    capN.setAttribute('opacity', (0.55 + d.cap*0.4).toFixed(3));
+    capS.setAttribute('opacity', (0.55 + d.cap*0.4).toFixed(3));
+    capVal.textContent = 'EXTENT ' + Math.round(d.cap*100) + '%';
+
+    /* surface colour */
+    s0.setAttribute('stop-color', surfaceColor(d.green, 0));
+    s1.setAttribute('stop-color', surfaceColor(d.green, 1));
+    s2.setAttribute('stop-color', surfaceColor(d.green, 2));
+
+    water.setAttribute('opacity', Math.min(0.88, d.water / 20 * 0.9).toFixed(3));
+    veg.setAttribute('opacity', (d.green * 0.42).toFixed(3));
+    clouds.setAttribute('opacity', Math.min(0.7, d.press / 74 * 0.8).toFixed(3));
+
+    /* era copy */
+    var ei = eraFor(year);
+    if(ei !== curEra){
+      var e = ERAS[ei];
+      var apply = function(){
+        document.getElementById('eraPh').textContent = e.ph + ' · ' + e.from + ' – ' + e.to;
+        document.getElementById('eraTitle').textContent = e.name;
+        document.getElementById('eraBody').textContent = e.body;
+        eraBox.classList.remove('swap');
+      };
+      if(animateEra && !reduced){
+        eraBox.classList.add('swap');
+        setTimeout(apply, 320);
+      } else { apply(); }
+      curEra = ei;
+      Array.prototype.forEach.call(document.querySelectorAll('.eras-bg div'), function(el,i){
+        el.classList.toggle('cur', i === ei);
+      });
+    }
+  }
+
+  /* ---------- scrubber chrome ---------- */
+  var erasBg = document.getElementById('erasBg');
+  ERAS.forEach(function(e){
+    var d = document.createElement('div');
+    d.style.flex = (e.to - e.from + 1);
+    d.innerHTML = '<span>' + e.ph + ' · ' + e.name + '</span>';
+    erasBg.appendChild(d);
+  });
+  var ticks = document.getElementById('ticks');
+  for(var y = 2091; y <= 2291; y += 5){
+    var pct = (y - 2091) / 200 * 100;
+    var i = document.createElement('i');
+    i.style.left = pct + '%';
+    if((y - 2091) % 25 === 0){
+      i.className = 'major';
+      var b = document.createElement('b');
+      b.style.left = pct + '%';
+      b.textContent = y;
+      ticks.appendChild(b);
+    }
+    ticks.appendChild(i);
+  }
+
+  range.addEventListener('input', function(){ update(parseInt(range.value,10), true); });
+
+  /* ---------- play ---------- */
+  var playing = false, rafId = null, last = 0;
+  var playBtn = document.getElementById('playBtn');
+  function step(now){
+    if(!playing) return;
+    if(!last) last = now;
+    var dt = Math.min(64, now - last); last = now;
+    var v = parseFloat(range.value) + dt * 0.035;   /* ~35 years per second */
+    if(v >= 2291){ v = 2291; stop(); }
+    range.value = v;
+    update(Math.round(v), true);
+    if(playing) rafId = requestAnimationFrame(step);
+  }
+  function start(){
+    if(parseInt(range.value,10) >= 2291) { range.value = 2091; update(2091,false); }
+    playing = true; last = 0; playBtn.classList.add('on'); playBtn.setAttribute('aria-pressed','true');
+    playBtn.querySelector('span:last-child').textContent = 'Pause';
+    rafId = requestAnimationFrame(step);
+  }
+  function stop(){
+    playing = false; if(rafId) cancelAnimationFrame(rafId);
+    playBtn.classList.remove('on'); playBtn.setAttribute('aria-pressed','false');
+    playBtn.querySelector('span:last-child').textContent = 'Run projection';
+  }
+  playBtn.addEventListener('click', function(){ playing ? stop() : start(); });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    stop(); range.value = 2091; update(2091, true);
+  });
+  range.addEventListener('pointerdown', stop);
+
+  /* ---------- milestones ---------- */
+  var ml = document.getElementById('mlist');
+  MILES.forEach(function(m){
+    var el = document.createElement('div');
+    el.className = 'm' + (m[0] <= 2091 ? ' done' : '');
+    el.tabIndex = 0;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label','Move timeline to ' + m[0] + ': ' + m[1]);
+    el.innerHTML = '<div class="yr">' + m[0] + '</div><h3>' + m[1] + '</h3>' +
+                   '<div class="tagm">' + m[2] + '</div><p>' + m[3] + '</p>';
+    function go(){
+      stop();
+      var from = parseInt(range.value,10), to = m[0], t0 = performance.now();
+      if(reduced){ range.value = to; update(to, true); return; }
+      (function anim(now){
+        var t = Math.min(1,(now - t0)/900);
+        var e = 1 - Math.pow(1-t,3);
+        var v = Math.round(from + (to-from)*e);
+        range.value = v; update(v, true);
+        if(t<1) requestAnimationFrame(anim);
+      })(t0);
+      document.querySelector('.stage').scrollIntoView({behavior:'smooth', block:'center'});
+    }
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+    ml.appendChild(el);
+  });
+
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  update(2091, false);
+})();
+</script>
+</body>
+</html>

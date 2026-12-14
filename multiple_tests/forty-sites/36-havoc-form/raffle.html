@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raffle — HAVOC/FORM Drop 09 Meridian Runner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --con:#e7e5e0; --con2:#d6d3cc; --blk:#000; --volt:#d9ff00; --alarm:#ff4a00; --grey:#5b5b57;
+  --grot:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"Space Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--con);color:var(--blk);font-family:var(--grot);font-size:15px;line-height:1.45;overflow-x:hidden}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+nav.top{position:sticky;top:0;z-index:60;background:var(--blk);color:var(--con);border-bottom:3px solid var(--volt)}
+nav.top .in{display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:20px;padding:13px 20px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--volt)}
+nav.top ul{list-style:none;display:flex;margin:0;padding:0;flex-wrap:wrap}
+nav.top ul a{display:block;padding:15px 18px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-left:1px solid #242424}
+nav.top ul a:hover{background:#161616;color:var(--volt)}
+nav.top ul a[aria-current="page"]{background:var(--volt);color:#000}
+
+/* ---------- head: orange slab, giant counter ---------- */
+.head{background:var(--alarm);color:#000;position:relative;overflow:hidden;border-bottom:6px solid #000}
+.head::after{content:"";position:absolute;right:-8%;top:0;bottom:0;width:38%;background:#000;transform:skewX(-14deg);transform-origin:top}
+.head .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:20px;align-items:end;padding-top:34px;padding-bottom:30px}
+@media(max-width:900px){.head .wrap{grid-template-columns:minmax(0,1fr)}.head::after{display:none}}
+.kick{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;margin:0 0 10px}
+.head h1{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:-.06em;line-height:.8;font-size:clamp(64px,15vw,230px)}
+.head h1 span{display:block;color:#fff;-webkit-text-stroke:0}
+.counter{color:var(--con);text-align:right}
+@media(max-width:900px){.counter{text-align:left;color:#000}}
+.counter .lab{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--volt)}
+@media(max-width:900px){.counter .lab{color:#000}}
+.counter .num{font-weight:900;letter-spacing:-.06em;line-height:.85;font-size:clamp(54px,9vw,138px);font-variant-numeric:tabular-nums}
+.counter .num.bump{animation:bump .22s steps(2) 1}
+@keyframes bump{0%{color:var(--volt);transform:translateY(-5px)}100%{transform:none}}
+.counter .sub{font-family:var(--mono);font-size:12px;letter-spacing:.08em;margin-top:6px}
+.counter .sub b{color:var(--volt)}
+@media(max-width:900px){.counter .sub b{color:#fff;background:#000;padding:0 4px}}
+
+/* ---------- countdown strip ---------- */
+.clock{background:#000;color:var(--con);border-bottom:3px solid var(--volt)}
+.clock .wrap{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));align-items:stretch}
+@media(max-width:700px){.clock .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}.clock .cl{grid-column:1/-1;border-right:0!important;border-bottom:1px solid #222}}
+.clock .cl{padding:14px 20px 14px 0;border-right:1px solid #222;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a8a8a;max-width:320px}
+.clock .cl b{display:block;color:var(--volt);font-size:13px}
+.clock .u{padding:10px 14px;border-right:1px solid #222;text-align:left}
+.clock .u:last-child{border-right:0}
+.clock .n{font-weight:900;font-size:clamp(36px,6vw,78px);letter-spacing:-.06em;line-height:.9;color:var(--con);font-variant-numeric:tabular-nums}
+.clock .u:nth-child(2) .n{color:var(--volt)}
+.clock .t{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#6f6f6f}
+
+/* ---------- main split ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0;border-bottom:6px solid #000}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.entry{padding:38px 0 46px;background:var(--con)}
+.entry .in{padding:0 20px 0 max(20px,calc((100vw - 1440px)/2 + 20px))}
+.odds{background:#000;color:var(--con);padding:38px 0 46px;clip-path:polygon(40px 0,100% 0,100% 100%,0 100%)}
+@media(max-width:1000px){.odds{clip-path:polygon(0 30px,100% 0,100% 100%,0 100%);padding-top:56px}}
+.odds .in{padding:0 max(20px,calc((100vw - 1440px)/2 + 20px)) 0 60px}
+@media(max-width:1000px){.odds .in{padding:0 20px}}
+h2.big{margin:0 0 6px;font-weight:900;text-transform:uppercase;letter-spacing:-.05em;line-height:.85;font-size:clamp(34px,5.4vw,76px)}
+h2.big em{font-style:normal;color:var(--alarm)}
+.odds h2.big em{color:var(--volt)}
+.lede{font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;color:var(--grey);max-width:56ch;margin:10px 0 24px;line-height:1.7}
+.odds .lede{color:#9a9a97}
+
+/* form */
+.f{margin-bottom:18px}
+.f>label,.f>.lbl{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+.f input[type=text],.f input[type=email],.f select{width:100%;border:3px solid #000;background:#fff;padding:12px 12px;font-size:17px;font-weight:600;border-radius:0;-webkit-appearance:none;appearance:none}
+.f select{background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='10'><path d='M0 0h14L7 10z'/></svg>") no-repeat right 14px center}
+.f [aria-invalid="true"]{border-color:var(--alarm);background-color:#ffe6db}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.err{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--alarm);margin:6px 0 0;letter-spacing:.02em}
+.err:empty{display:none}
+.err::before{content:"■ "}
+.hint{font-family:var(--mono);font-size:11px;color:var(--grey);margin:6px 0 0}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:0;border-top:3px solid #000;border-left:3px solid #000}
+.sizes.bad{border-color:var(--alarm)}
+.sizes label{position:relative;display:block;cursor:pointer;border-right:3px solid #000;border-bottom:3px solid #000;background:#fff}
+.sizes input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sizes span{display:block;padding:9px 4px 7px;text-align:center;font-weight:900;font-size:19px;letter-spacing:-.03em;line-height:1}
+.sizes small{display:block;font-family:var(--mono);font-size:9px;font-weight:400;letter-spacing:.06em;color:var(--grey);margin-top:3px}
+.sizes label:hover span{background:var(--con2)}
+.sizes input:checked+span{background:#000;color:var(--volt)}
+.sizes input:checked+span small{color:var(--con)}
+.sizes input:focus-visible+span{outline:3px solid var(--alarm);outline-offset:-6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-family:var(--mono);font-size:12px;line-height:1.55;cursor:pointer}
+.check input{width:20px;height:20px;margin:0;accent-color:#000;flex:0 0 auto}
+.go{margin-top:6px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.go button{background:#000;color:var(--volt);border:0;padding:18px 26px;font-weight:900;font-size:20px;letter-spacing:-.02em;text-transform:uppercase;cursor:pointer;
+  clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);padding-right:40px}
+.go button:hover{background:var(--alarm);color:#000}
+.go button:disabled{background:#8a8a87;color:#d6d3cc;cursor:not-allowed}
+.go .mono{font-size:11px;color:var(--grey);letter-spacing:.1em;text-transform:uppercase}
+.summary{background:var(--alarm);color:#000;padding:12px 14px;font-weight:800;margin-bottom:18px;text-transform:uppercase;letter-spacing:-.01em}
+.summary span{display:block;font-family:var(--mono);font-weight:400;font-size:11.5px;text-transform:none;letter-spacing:.02em;margin-top:3px}
+
+/* slip */
+.slip{margin-top:28px;background:var(--volt);color:#000;border:3px solid #000;position:relative;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%);animation:slam .3s steps(3) 1}
+@keyframes slam{0%{transform:translateX(-18px)}100%{transform:none}}
+.slip .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:16px 18px 12px;border-bottom:3px solid #000}
+.slip h3{margin:0;font-weight:900;font-size:clamp(28px,4vw,46px);letter-spacing:-.05em;line-height:.85;text-transform:uppercase}
+.slip .code{font-family:var(--mono);font-weight:700;font-size:clamp(18px,2.6vw,26px);letter-spacing:.08em;background:#000;color:var(--volt);padding:5px 10px;word-break:break-all}
+.slip dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.slip dl div{padding:10px 18px;border-bottom:1px solid #000;border-right:1px solid #000}
+.slip dt{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.slip dd{margin:2px 0 0;font-weight:900;font-size:19px;letter-spacing:-.02em;text-transform:uppercase;word-break:break-word}
+.slip .bar{display:flex;height:34px;margin:0 18px;border:2px solid #000;background:#fff;overflow:hidden}
+.slip .bar i{background:#000;flex:0 0 auto}
+.slip .bar i:nth-child(3n){background:transparent}
+.slip p{font-family:var(--mono);font-size:11.5px;margin:12px 18px 16px;line-height:1.6}
+.log{margin-top:22px;border-top:3px solid #000}
+.log h3{margin:10px 0 6px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.log ol{margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:12px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #b9b6af;flex-wrap:wrap}
+.log li b{font-weight:700}
+.log .none{color:var(--grey)}
+
+/* odds table */
+.oddsbar{display:flex;gap:0;flex-wrap:wrap;margin-bottom:14px}
+.oddsbar button{background:transparent;color:var(--con);border:2px solid #333;margin-right:-2px;padding:8px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.oddsbar button[aria-pressed="true"]{background:var(--volt);color:#000;border-color:var(--volt);position:relative;z-index:1}
+.oddsbar button:hover{border-color:var(--volt)}
+.tscroll{overflow-x:auto;border:2px solid #262626}
+table.ot{border-collapse:collapse;width:100%;min-width:520px;font-family:var(--mono);font-size:12.5px}
+.ot th{background:#0f0f0f;color:var(--volt);font-size:10px;letter-spacing:.18em;text-transform:uppercase;text-align:left;padding:9px 10px;border-bottom:2px solid #262626;white-space:nowrap}
+.ot td{padding:7px 10px;border-bottom:1px solid #1d1d1d;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ot td.sz{font-family:var(--grot);font-weight:900;font-size:17px;letter-spacing:-.02em}
+.ot td.r{text-align:right}
+.ot th.r{text-align:right}
+.ot tr.mine td{background:var(--volt);color:#000}
+.ot tr.pick td{background:#1b1b1b}
+.ot tr:hover td{background:#141414}
+.ot tr.mine:hover td{background:var(--volt)}
+.ot .odd{font-weight:700;color:var(--con)}
+.ot tr.mine .odd{color:#000}
+.ot .hot{color:var(--alarm)}
+.ot tr.mine .hot{color:#000}
+.meter{display:block;width:100%;min-width:90px;height:10px;background:#1a1a1a;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--volt)}
+.ot tr.mine .meter{background:#000}
+.ot tr.mine .meter i{background:var(--alarm)}
+.ot tfoot td{border-top:2px solid var(--volt);color:var(--volt);font-weight:700}
+.overall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border:2px solid #262626}
+.overall div{padding:12px 14px;border-right:2px solid #262626}
+.overall div:last-child{border-right:0}
+.overall b{display:block;font-weight:900;font-size:clamp(22px,3vw,36px);letter-spacing:-.04em;line-height:1;color:var(--con);font-variant-numeric:tabular-nums}
+.overall span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7a7a7a}
+@media(max-width:520px){.overall{grid-template-columns:minmax(0,1fr)}.overall div{border-right:0;border-bottom:2px solid #262626}}
+
+/* rules */
+.rules{padding:50px 0 60px;background:var(--con)}
+.rules .grid{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:34px}
+@media(max-width:900px){.rules .grid{grid-template-columns:minmax(0,1fr)}}
+.rules h2.big{font-size:clamp(40px,7vw,104px)}
+.rules ol{list-style:none;margin:0;padding:0;border-top:3px solid #000;counter-reset:r}
+.rules li{counter-increment:r;border-bottom:3px solid #000}
+.rules li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:54px minmax(0,1fr) 30px;gap:12px;width:100%;padding:16px 0;cursor:pointer;align-items:center}
+.rules li button:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.rules li button::before{content:counter(r,decimal-leading-zero);font-family:var(--mono);font-size:13px;font-weight:700;color:var(--alarm)}
+.rules li b{font-weight:900;font-size:clamp(18px,2.3vw,26px);letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+.rules li .pm{font-weight:900;font-size:26px;line-height:1;text-align:right}
+.rules li button:hover b{background:var(--volt)}
+.rules li .body{padding:0 0 18px 66px;max-width:74ch;font-size:15.5px;line-height:1.6}
+@media(max-width:560px){.rules li .body{padding-left:0}}
+.rules li .body p{margin:0 0 8px}
+.rules aside{background:#000;color:var(--con);padding:22px;align-self:start;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+.rules aside h3{margin:0 0 8px;font-weight:900;font-size:22px;letter-spacing:-.03em;text-transform:uppercase;color:var(--volt)}
+.rules aside p{font-family:var(--mono);font-size:12px;line-height:1.7;color:#b0b0ad;margin:0 0 10px}
+.rules aside .ex{font-family:var(--grot);font-weight:900;font-size:clamp(28px,4vw,46px);letter-spacing:-.05em;line-height:.9;color:var(--con)}
+.rules aside .ex span{color:var(--alarm)}
+
+footer{background:#000;color:#6f6f6f;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:0 0 46px}
+footer .wrap{padding-top:26px;border-top:3px solid var(--alarm)}
+footer a{color:#b9b9b6;text-decoration:none}
+footer a:hover{color:var(--volt)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Primary"><div class="wrap"><div class="in">
+  <a class="logo" href="index.html">HAVOC<b>/</b>FORM</a>
+  <ul>
+    <li><a href="index.html">Drop 09</a></li>
+    <li><a href="archive.html">Archive</a></li>
+    <li><a href="customizer.html">Builder</a></li>
+    <li><a href="raffle.html" aria-current="page">Raffle</a></li>
+  </ul>
+</div></div></nav>
+
+<header class="head">
+  <div class="wrap">
+    <div>
+      <p class="kick">Drop 09 / Meridian Runner / 4400 pairs / USD 190</p>
+      <h1>ENTER<span>THE DRAW</span></h1>
+    </div>
+    <div class="counter" aria-live="off">
+      <div class="lab">Entries so far</div>
+      <div class="num" id="liveN">0</div>
+      <div class="sub">for <b>4400</b> pairs · <span id="liveRate">—</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="clock" aria-labelledby="clkH">
+  <div class="wrap">
+    <div class="cl"><h2 class="sr" id="clkH">Countdown to the draw</h2><b>Draw in</b><span id="drawAt">02 OCT 2026 · 11:00 UTC</span><br>entry closes with the clock</div>
+    <div class="u"><div class="n" id="cd">00</div><div class="t">Days</div></div>
+    <div class="u"><div class="n" id="ch">00</div><div class="t">Hours</div></div>
+    <div class="u"><div class="n" id="cm">00</div><div class="t">Minutes</div></div>
+    <div class="u"><div class="n" id="cs">00</div><div class="t">Seconds</div></div>
+  </div>
+</section>
+
+<main>
+<div class="split">
+  <section class="entry" aria-labelledby="entH">
+    <div class="in">
+      <h2 class="big" id="entH">ONE ENTRY.<br><em>ONE SIZE.</em></h2>
+      <p class="lede">Pick the size you actually wear. Your odds are set by how many people want that size against how many pairs of it exist — the table on the right updates as entries land.</p>
+
+      <form id="form" novalidate>
+        <div class="summary" id="sum" hidden tabindex="-1"></div>
+
+        <fieldset class="f" style="border:0;padding:0;margin:0 0 18px">
+          <legend class="lbl" style="display:flex;justify-content:space-between;width:100%;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px;padding:0"><span>Size (US men's)</span><span id="pickOdds" style="color:var(--alarm)"></span></legend>
+          <div class="sizes" id="sizes" role="radiogroup" aria-describedby="eSize"></div>
+          <p class="hint">Fits true to size. Wide feet: go up a half. Women's: subtract 1.5.</p>
+          <p class="err" id="eSize"></p>
+        </fieldset>
+
+        <div class="two">
+          <div class="f"><label for="fName"><span>Full name</span></label>
+            <input type="text" id="fName" autocomplete="name" aria-describedby="eName">
+            <p class="err" id="eName"></p></div>
+          <div class="f"><label for="fRegion"><span>Ship-to region</span></label>
+            <select id="fRegion" aria-describedby="eRegion hRegion">
+              <option value="">Select region</option>
+              <option value="UK">United Kingdom</option>
+              <option value="EU">European Union</option>
+              <option value="NA">United States / Canada</option>
+              <option value="JP">Japan</option>
+              <option value="AU">Australia / New Zealand</option>
+              <option value="OT">Somewhere else</option>
+            </select>
+            <p class="hint" id="hRegion">Winners pay in local currency.</p>
+            <p class="err" id="eRegion"></p></div>
+        </div>
+        <div class="f"><label for="fEmail"><span>Email</span><span style="color:var(--grey);font-weight:400;letter-spacing:.08em">the payment link goes here</span></label>
+          <input type="email" id="fEmail" autocomplete="email" aria-describedby="eEmail">
+          <p class="err" id="eEmail"></p></div>
+        <div class="f">
+          <label class="check" for="fTerms"><input type="checkbox" id="fTerms" aria-describedby="eTerms"> I have read the draw rules below. One entry per person — a second entry voids both.</label>
+          <p class="err" id="eTerms"></p></div>
+        <div class="go">
+          <button type="submit" id="goBtn">Lock the entry</button>
+          <span class="mono" id="goNote">Free to enter · no card now</span>
+        </div>
+      </form>
+
+      <div id="slip" aria-live="polite"></div>
+
+      <div class="log" aria-labelledby="logH">
+        <h3 id="logH">Entries from this session</h3>
+        <ol id="log"><li class="none">None yet. This list forgets everything when you close the tab — the one-entry check does not need to remember any longer than that.</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="odds" aria-labelledby="oddsH">
+    <div class="in">
+      <h2 class="big" id="oddsH">STOCK VS.<br><em>DEMAND</em></h2>
+      <p class="lede">4400 pairs split across nineteen sizes. Odds are pairs ÷ entries for that size, recomputed on every new entry. A size with more pairs than entries would be a certainty; there is no such size.</p>
+      <div class="oddsbar" role="group" aria-label="Sort the table">
+        <button type="button" data-sort="size" aria-pressed="true">By size</button>
+        <button type="button" data-sort="best" aria-pressed="false">Best odds</button>
+        <button type="button" data-sort="worst" aria-pressed="false">Worst odds</button>
+      </div>
+      <div class="tscroll">
+        <table class="ot">
+          <caption class="sr">Stock, entries and odds per size</caption>
+          <thead><tr><th scope="col">Size</th><th scope="col" class="r">Pairs</th><th scope="col" class="r">Entries</th><th scope="col" class="r">Odds</th><th scope="col">Chance</th></tr></thead>
+          <tbody id="otb"></tbody>
+          <tfoot><tr><td>All</td><td class="r" id="ftP">4400</td><td class="r" id="ftE">0</td><td class="r" id="ftO">—</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="overall">
+        <div><b id="ovBest">—</b><span>Best size right now</span></div>
+        <div><b id="ovWorst">—</b><span>Most contested</span></div>
+        <div><b id="ovPerMin">—</b><span>Entries last minute</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="rules" aria-labelledby="rulesH">
+  <div class="wrap grid">
+    <div>
+      <h2 class="big" id="rulesH">DRAW<br><em>RULES</em></h2>
+      <p class="lede">Plain language, no small print. Tap a rule to open it.</p>
+      <aside aria-label="Worked example">
+        <h3>How the odds work</h3>
+        <p>Say US 10 has 400 pairs and 9 200 entries. Every entry in US 10 is one ticket in a hat of 9 200. We pull 400 tickets.</p>
+        <p class="ex">400 ÷ 9 200 = <span>1 in 23</span></p>
+        <p>Entering a quieter size you do not wear improves nothing: the pair will not fit, and returns on raffle pairs are refused.</p>
+      </aside>
+    </div>
+    <ol id="rules">
+      <li><button type="button" aria-expanded="true" aria-controls="r1"><b>One person, one entry</b><span class="pm" aria-hidden="true">−</span></button>
+        <div class="body" id="r1"><p>You get one entry for drop 09, in one size. Not one per size, not one per email address. We match entries on name, email, card and delivery address after the window closes.</p><p>If we find two entries from the same person, both are removed. No warning, no appeal, and it follows you to drop 10.</p></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="r2"><b>The window closes at the draw</b><span class="pm" aria-hidden="true">+</span></button>
+        <div class="body" id="r2" hidden><p>Entry is open until 11:00 UTC on 2 October 2026 — the same moment the countdown on the drop page hits zero. At that moment the form stops accepting entries and the draw runs.</p></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="r3"><b>The draw is random, per size</b><span class="pm" aria-hidden="true">+</span></button>
+        <div class="body" id="r3" hidden><p>Each size is drawn separately. A seeded random shuffle picks winners equal to the number of pairs in that size. The seed is published at 11:05 UTC along with a hash of the full entry list, so anyone can check that nothing was moved after the fact.</p><p>Nobody at HAVOC/FORM can pick a winner. Friends and staff are excluded.</p></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="r4"><b>Winners have four hours</b><span class="pm" aria-hidden="true">+</span></button>
+        <div class="body" id="r4" hidden><p>Winners get an email with a payment link at 11:00 UTC. It works until 15:00 UTC. Pay USD 190 plus local tax and shipping, and the pair is yours.</p><p>Unpaid pairs go to the reserve list — the next 400 names drawn in each size — in the order they were drawn.</p></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="r5"><b>Not winning costs nothing</b><span class="pm" aria-hidden="true">+</span></button>
+        <div class="body" id="r5" hidden><p>No card is taken to enter. If you are not drawn, you hear nothing except one email at 15:30 UTC saying the reserve list has been worked through.</p></div></li>
+      <li><button type="button" aria-expanded="false" aria-controls="r6"><b>Your data is for this draw</b><span class="pm" aria-hidden="true">+</span></button>
+        <div class="body" id="r6" hidden><p>We keep your name, email and region until dispatch finishes on 12 October, then delete everything for anyone who did not buy. No mailing list sign-up hides in here.</p></div></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  HAVOC/FORM &middot; RAFFLE &middot; <a href="index.html">DROP 09</a> &middot; <a href="archive.html">ARCHIVE</a> &middot; <a href="customizer.html">BUILDER</a> &middot; A FICTIONAL LABEL &middot; NO REAL ENTRIES ARE TAKEN
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* same target as the drop page countdown */
+var DROP=Date.UTC(2026,9,2,11,0,0);   /* 02 Oct 2026 11:00 UTC: draw + entry close */
+var OPEN=Date.UTC(2026,8,8,12,0,0);   /* raffle window opened */
+
+/* stock per size: 4400 pairs; demand factor skews entries to the middle sizes */
+var SIZES=[
+ ["4",60,.7],["4.5",70,.7],["5",110,.7],["5.5",130,.75],["6",170,.8],["6.5",200,1],["7",250,1],["7.5",280,1.05],
+ ["8",330,1.1],["8.5",380,1.35],["9",420,1.45],["9.5",400,1.45],["10",400,1.5],["10.5",350,1.4],["11",310,1.3],
+ ["11.5",220,1],["12",180,.9],["13",90,.8],["14",50,.6]
+].map(function(r){ return {s:r[0],stock:r[1],w:r[1]*r[2],entries:0}; });
+var WSUM=SIZES.reduce(function(a,z){return a+z.w;},0);
+function fmt(n){ return Math.round(n).toLocaleString("en-US").replace(/,/g," "); }
+
+/* seed the counter from time elapsed since the window opened, so it is consistent across reloads */
+function baseTotal(t){
+  var el=Math.max(0,Math.min(t,DROP)-OPEN)/1000;
+  return Math.round(18000+el*0.042);
+}
+var total=0;
+(function seed(){
+  var T=baseTotal(Date.now()), acc=0;
+  SIZES.forEach(function(z,i){ z.entries=Math.round(T*z.w/WSUM); acc+=z.entries; });
+  total=acc;
+})();
+var recent=[];   /* timestamps of simulated entries, for the per-minute figure */
+
+/* ---------- sizes picker ---------- */
+var sizesEl=document.getElementById("sizes");
+sizesEl.innerHTML=SIZES.map(function(z,i){
+  return '<label><input type="radio" name="size" value="'+i+'" aria-label="US '+z.s+'"><span>'+z.s+'<small id="so'+i+'">—</small></span></label>';
+}).join("");
+
+/* ---------- table ---------- */
+var sortMode="size", mySize=null, pickSize=null;
+function odds(z){ return z.entries/z.stock; }
+function paint(){
+  var rows=SIZES.map(function(z,i){return i;});
+  if(sortMode==="best") rows.sort(function(a,b){return odds(SIZES[a])-odds(SIZES[b]);});
+  if(sortMode==="worst") rows.sort(function(a,b){return odds(SIZES[b])-odds(SIZES[a]);});
+  var maxP=0; SIZES.forEach(function(z){ maxP=Math.max(maxP,z.stock/z.entries); });
+  document.getElementById("otb").innerHTML=rows.map(function(i){
+    var z=SIZES[i], o=odds(z), pc=z.stock/z.entries*100;
+    return '<tr class="'+(i===mySize?"mine":i===pickSize?"pick":"")+'"><td class="sz">US '+z.s+(i===mySize?" ◆":"")+'</td><td class="r">'+z.stock+'</td><td class="r">'+fmt(z.entries)+'</td>'
+     +'<td class="r odd'+(o>22?" hot":"")+'">1 in '+o.toFixed(1)+'</td>'
+     +'<td><span class="meter" role="img" aria-label="'+pc.toFixed(1)+' percent chance"><i style="width:'+(pc/(maxP*100)*100).toFixed(1)+'%"></i></span></td></tr>';
+  }).join("");
+  SIZES.forEach(function(z,i){ document.getElementById("so"+i).textContent="1:"+Math.round(odds(z)); });
+  document.getElementById("ftE").textContent=fmt(total);
+  document.getElementById("ftO").textContent="1 in "+(total/4400).toFixed(1);
+  var best=SIZES.slice().sort(function(a,b){return odds(a)-odds(b);});
+  document.getElementById("ovBest").textContent="US "+best[0].s;
+  document.getElementById("ovWorst").textContent="US "+best[best.length-1].s;
+  var now=Date.now(); recent=recent.filter(function(t){return now-t<60000;});
+  document.getElementById("ovPerMin").textContent=recent.length;
+  if(pickSize!=null){ var p=SIZES[pickSize]; document.getElementById("pickOdds").textContent="US "+p.s+" · 1 in "+odds(p).toFixed(1); }
+  else document.getElementById("pickOdds").textContent="";
+}
+[].forEach.call(document.querySelectorAll(".oddsbar button"),function(b){
+  b.addEventListener("click",function(){
+    sortMode=b.dataset.sort;
+    [].forEach.call(document.querySelectorAll(".oddsbar button"),function(o){o.setAttribute("aria-pressed",String(o===b));});
+    paint();
+  });
+});
+sizesEl.addEventListener("change",function(e){ pickSize=+e.target.value; setErr([],"eSize",""); sizesEl.classList.remove("bad"); paint(); });
+
+/* ---------- live counter ---------- */
+var numEl=document.getElementById("liveN"), shown=total;
+numEl.textContent=fmt(total);
+function showCount(){
+  var from=shown, to=total; shown=total;
+  if(reduced||from===to){ numEl.textContent=fmt(to); return; }
+  numEl.classList.remove("bump"); void numEl.offsetWidth; numEl.classList.add("bump");
+  var t0=performance.now();
+  (function st(t){ var k=Math.min(1,(t-t0)/400); numEl.textContent=fmt(from+(to-from)*k); if(k<1) requestAnimationFrame(st); })(t0);
+}
+function pickWeighted(){
+  var r=Math.random()*WSUM;
+  for(var i=0;i<SIZES.length;i++){ r-=SIZES[i].w; if(r<=0) return i; }
+  return SIZES.length-1;
+}
+var tickT=null;
+function tickEntries(){
+  if(Date.now()<DROP){
+    var n=1+Math.floor(Math.random()*3);
+    for(var k=0;k<n;k++){ SIZES[pickWeighted()].entries++; total++; recent.push(Date.now()); }
+    showCount(); paint();
+  }
+  tickT=setTimeout(tickEntries,900+Math.random()*1800);
+}
+/* seed the last-minute figure so it is not zero on load */
+for(var q=0;q<48;q++) recent.push(Date.now()-Math.random()*60000);
+document.getElementById("liveRate").textContent="window open since 08 SEP";
+
+/* ---------- countdown (identical maths to the drop page) ---------- */
+function two(n){ return (n<10?"0":"")+n; }
+var closed=false;
+function clock(){
+  var left=DROP-Date.now(), v;
+  if(left<=0){
+    v=["00","00","00","00"];
+    if(!closed){ closed=true; closeEntry(); }
+  } else {
+    v=[two(Math.floor(left/86400000)),two(Math.floor(left/3600000)%24),two(Math.floor(left/60000)%60),two(Math.floor(left/1000)%60)];
+  }
+  ["cd","ch","cm","cs"].forEach(function(id,i){ var el=document.getElementById(id); if(el.textContent!==v[i]) el.textContent=v[i]; });
+}
+document.getElementById("drawAt").textContent=new Date(DROP).toUTCString().replace(/^\w+, /,"").replace(/:00 GMT$/," UTC").toUpperCase();
+function closeEntry(){
+  document.getElementById("goBtn").disabled=true;
+  document.getElementById("goNote").textContent="Entry closed — the draw has run";
+  document.getElementById("liveRate").textContent="window closed";
+}
+var clockT=null;
+function startTimers(){ clock(); if(!clockT) clockT=setInterval(clock,1000); if(!tickT) tickEntries(); }
+function stopTimers(){ clearInterval(clockT); clockT=null; clearTimeout(tickT); tickT=null; }
+document.addEventListener("visibilitychange",function(){ if(document.hidden) stopTimers(); else startTimers(); });
+
+/* ---------- validation + one-entry rule ---------- */
+var entries=[];   /* this session only, in memory */
+function normEmail(e){
+  e=e.trim().toLowerCase(); var at=e.lastIndexOf("@"); if(at<0) return e;
+  var local=e.slice(0,at).split("+")[0], dom=e.slice(at+1);
+  if(dom==="gmail.com"||dom==="googlemail.com"){ local=local.replace(/\./g,""); dom="gmail.com"; }
+  return local+"@"+dom;
+}
+function normName(n){ return n.trim().toLowerCase().replace(/[^a-zÀ-ɏ]+/g," ").trim(); }
+function setErr(els,id,msg){
+  document.getElementById(id).textContent=msg||"";
+  els.forEach(function(el){ el.setAttribute("aria-invalid",msg?"true":"false"); });
+  return !!msg;
+}
+var form=document.getElementById("form");
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(closed) return;
+  var name=document.getElementById("fName"), em=document.getElementById("fEmail"), reg=document.getElementById("fRegion"), terms=document.getElementById("fTerms");
+  var checked=form.querySelector('input[name="size"]:checked');
+  var bad=[], first=null;
+  function chk(cond,els,id,msg,focusEl){ if(setErr(els,id,cond?"":msg)){ bad.push(msg); if(!first) first=focusEl||els[0]; } }
+  chk(!!checked,[],"eSize","Pick a size. One size, the one you wear.",sizesEl.querySelector("input"));
+  sizesEl.classList.toggle("bad",!checked);
+  var nv=name.value.trim();
+  chk(/\S+\s+\S+/.test(nv)&&nv.replace(/[^A-Za-zÀ-ɏ]/g,"").length>=3,[name],"eName","First and last name, as on your card. Winners are matched on it.");
+  chk(!!reg.value,[reg],"eRegion","Choose where the pair ships to.");
+  var ev=em.value.trim(), emsg="";
+  if(!ev) emsg="Email is required — the payment link goes there.";
+  else if(!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(ev)||/\.\./.test(ev)) emsg="That is not a complete email address.";
+  else if(/@(mailinator|guerrillamail|10minutemail|trashmail)\./i.test(ev)) emsg="Disposable inboxes are not accepted. Use one you will check at 11:00 UTC.";
+  chk(!emsg,[em],"eEmail",emsg);
+  chk(terms.checked,[terms],"eTerms","Tick to confirm you have read the rules.");
+
+  /* one-entry rule: this session's entries, matched on normalised email or name */
+  if(!bad.length){
+    var ne=normEmail(ev), nn=normName(nv), dup=null, why="";
+    entries.forEach(function(x){ if(!dup&&x.email===ne){dup=x;why="email";} else if(!dup&&x.name===nn){dup=x;why="name";} });
+    if(dup){
+      var msg="Already entered: "+dup.code+" (US "+SIZES[dup.size].s+"). One entry per person"+(why==="email"?" — that email is the same inbox, dots and plus-tags included":" — that name already has an entry")+". A second would void both.";
+      setErr(why==="email"?[em]:[name],why==="email"?"eEmail":"eName",msg); bad.push(msg); first=why==="email"?em:name;
+    }
+  }
+  var sum=document.getElementById("sum");
+  if(bad.length){
+    sum.hidden=false;
+    sum.innerHTML="Entry not locked — "+bad.length+" problem"+(bad.length===1?"":"s")+"<span>Fix the fields marked in orange and try again.</span>";
+    if(first) first.focus();
+    return;
+  }
+  sum.hidden=true;
+  var si=+checked.value, z=SIZES[si];
+  z.entries++; total++; recent.push(Date.now()); mySize=si;
+  var code="HF09-"+z.s.replace(".","H")+"-"+reg.value+"-"+Math.random().toString(36).slice(2,6).toUpperCase().replace(/[O0]/g,"X");
+  var entry={code:code,size:si,name:nn,email:ne,region:reg.options[reg.selectedIndex].text,at:new Date(),display:nv};
+  entries.push(entry);
+  showCount(); paint(); renderSlip(entry); renderLog();
+  form.reset(); pickSize=null; paint();
+});
+function renderSlip(x){
+  var z=SIZES[x.size], bars="";
+  for(var i=0;i<46;i++){ var c=x.code.charCodeAt(i%x.code.length); bars+='<i style="width:'+(1+(c*(i+3))%4)+'px;margin-right:'+(1+(c+i)%3)+'px"></i>'; }
+  document.getElementById("slip").innerHTML='<article class="slip" tabindex="-1" id="slipCard" aria-labelledby="slipH">'
+   +'<div class="top"><h3 id="slipH">ENTRY<br>CONFIRMED</h3><span class="code">'+x.code+'</span></div>'
+   +'<dl><div><dt>Name</dt><dd>'+x.display.replace(/</g,"&lt;")+'</dd></div>'
+   +'<div><dt>Size</dt><dd>US '+z.s+'</dd></div>'
+   +'<div><dt>Ships to</dt><dd>'+x.region+'</dd></div>'
+   +'<div><dt>Your odds now</dt><dd>1 in '+odds(z).toFixed(1)+'</dd></div>'
+   +'<div><dt>Entry number</dt><dd>'+fmt(total)+'</dd></div>'
+   +'<div><dt>Draw</dt><dd>02 Oct · 11:00 UTC</dd></div></dl>'
+   +'<div class="bar" aria-hidden="true" style="margin-top:14px">'+bars+'</div>'
+   +'<p>Keep this code. If you are drawn, the payment link arrives at 11:00 UTC and dies at 15:00 UTC. Do not enter again — a second entry voids this one.</p></article>';
+  var card=document.getElementById("slipCard"); card.focus({preventScroll:true}); card.scrollIntoView({block:"nearest",behavior:reduced?"auto":"smooth"});
+}
+function renderLog(){
+  document.getElementById("log").innerHTML=entries.map(function(x){
+    return '<li><b>'+x.code+'</b><span>US '+SIZES[x.size].s+' · '+x.region+' · '+x.at.toISOString().slice(11,19)+' UTC</span></li>';
+  }).join("");
+}
+
+/* ---------- rules accordion ---------- */
+document.getElementById("rules").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  var open=b.getAttribute("aria-expanded")!=="true";
+  b.setAttribute("aria-expanded",String(open));
+  document.getElementById(b.getAttribute("aria-controls")).hidden=!open;
+  b.querySelector(".pm").textContent=open?"−":"+";
+});
+
+paint(); startTimers();
+})();
+</script>
+</body>
+</html>

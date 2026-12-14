@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’Atelier — the composition table — Maison Verrine</title>
+<meta name="description" content="Compose a perfume at the Maison Verrine table: choose top, heart and base notes, set their proportions, and read its longevity, sillage, family and evaporation over twelve hours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --alabaster:#f6f2ec; --paper:#fbf9f5; --myrtle:#1f3a31; --myrtle-soft:#2f5147;
+  --gold:#b08d4f; --gold-pale:#d8c49a; --ink:#243029; --grey:#7c8a83; --rust:#a4553a;
+  --f-display:"Bodoni Moda","Didot","Bodoni MT",Georgia,serif;
+  --f-text:"Cormorant Garamond","EB Garamond",Garamond,Georgia,serif;
+  --pad:clamp(22px,7vw,124px); --fade:700ms;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--alabaster);color:var(--ink);font-family:var(--f-text);font-size:19px;line-height:1.72;overflow-x:hidden}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;color:var(--myrtle)}
+a{color:inherit}button{font-family:var(--f-text);color:inherit}
+:focus-visible{outline:1.5px solid var(--gold);outline-offset:4px}
+.caps{font-family:var(--f-text);text-transform:uppercase;letter-spacing:.34em;font-size:10.5px;font-weight:600;color:var(--gold)}
+.caps.dim{color:var(--grey)}
+.hr{height:1px;background:var(--gold);opacity:.42;border:0;margin:0}
+header.top{padding:26px var(--pad) 0}
+.topin{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:16px}
+.mark{display:flex;align-items:center;gap:14px;text-decoration:none}
+.mark .nm{font-family:var(--f-display);font-size:25px;letter-spacing:.1em;color:var(--myrtle);line-height:1}
+.mark .sub{display:block;font-size:9.5px;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+nav.n a{text-decoration:none;text-transform:uppercase;letter-spacing:.3em;font-size:10.5px;font-weight:600;color:var(--grey);
+  margin-left:30px;padding-bottom:4px;border-bottom:1px solid transparent;transition:color var(--fade),border-color var(--fade)}
+nav.n a:first-child{margin-left:0}
+nav.n a:hover{color:var(--myrtle)}
+nav.n a[aria-current="page"]{color:var(--myrtle);border-bottom-color:var(--gold)}
+@media(max-width:620px){nav.n{width:100%}nav.n a{margin:0 22px 0 0;display:inline-block}}
+footer{padding:clamp(56px,8vw,110px) var(--pad) 70px}
+.footin{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:36px;padding-top:34px;border-top:1px solid rgba(176,141,79,.34)}
+footer h4{font-family:var(--f-text);text-transform:uppercase;letter-spacing:.3em;font-size:10px;color:var(--gold);margin:0 0 10px;font-weight:600}
+footer p{margin:0;font-size:15.5px;color:#4a564e;line-height:1.7}
+
+/* ---------- head ---------- */
+.ahead{padding:clamp(44px,8vw,104px) var(--pad) clamp(34px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,6vw,90px);align-items:end}
+@media(max-width:980px){.ahead{grid-template-columns:minmax(0,1fr)}}
+.ahead h1{font-size:clamp(40px,6.6vw,88px);line-height:.98;letter-spacing:-.015em}
+.ahead h1 em{font-style:italic;color:var(--gold)}
+.ahead .lede{margin:22px 0 0;max-width:44ch;color:#4a564e;font-size:18px}
+.house-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid rgba(176,141,79,.4);border-bottom:1px solid rgba(176,141,79,.4)}
+@media(max-width:560px){.house-f{grid-template-columns:minmax(0,1fr)}}
+.hf{background:none;border:0;border-left:1px solid rgba(176,141,79,.25);text-align:left;padding:18px 18px 20px;cursor:pointer;transition:background var(--fade)}
+.hf:first-child{border-left:0}
+@media(max-width:560px){.hf{border-left:0;border-top:1px solid rgba(176,141,79,.25)}.hf:first-child{border-top:0}}
+.hf:hover{background:rgba(176,141,79,.08)}
+.hf[aria-pressed="true"]{background:rgba(31,58,49,.06)}
+.hf .y{display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.hf .t{display:block;font-family:var(--f-display);font-size:21px;color:var(--myrtle);line-height:1.15;margin-top:6px}
+.hf .d{display:block;font-size:14px;color:var(--grey);font-style:italic;margin-top:4px;line-height:1.4}
+.concrow{display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;margin-top:18px}
+.seg{background:none;border:0;padding:5px 0 6px;cursor:pointer;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--grey);border-bottom:1px solid transparent;transition:color var(--fade),border-color var(--fade)}
+.seg:hover{color:var(--myrtle)}
+.seg[aria-pressed="true"]{color:var(--myrtle);border-bottom-color:var(--gold)}
+
+/* ---------- the table (myrtle baize) ---------- */
+.table{background:var(--myrtle);color:#e9e2d4;position:relative;padding:clamp(40px,6vw,80px) var(--pad);
+  background-image:radial-gradient(900px 500px at 50% 40%,rgba(255,255,255,.05),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);}
+.table::before,.table::after{content:"";position:absolute;left:var(--pad);right:var(--pad);height:1px;background:var(--gold);opacity:.55}
+.table::before{top:14px}.table::after{bottom:14px}
+.tgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr);gap:clamp(22px,3.4vw,56px);align-items:start}
+@media(max-width:1180px){.tgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.lib{grid-column:1/-1;order:3}}
+@media(max-width:760px){.tgrid{grid-template-columns:minmax(0,1fr)}.lib{order:3}}
+.table h2{font-size:clamp(22px,2.4vw,28px);color:#f3ecdf;font-style:italic}
+.table .caps{color:var(--gold-pale)}
+.table .hint{font-size:15px;color:#a9b8ae;font-style:italic;margin:6px 0 18px;line-height:1.5}
+
+.tgrp{margin-bottom:22px}
+.tgrp .caps{display:flex;justify-content:space-between;border-bottom:1px solid rgba(216,196,154,.28);padding-bottom:6px;margin:0 0 10px}
+.tgrp .caps span{color:#a9b8ae;letter-spacing:.2em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(216,196,154,.3);color:#e9e2d4;
+  padding:5px 11px 6px;font-size:15.5px;cursor:pointer;line-height:1.2;transition:background var(--fade),border-color var(--fade),color var(--fade),opacity var(--fade)}
+.chip i{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.chip:hover{border-color:var(--gold-pale)}
+.chip[aria-pressed="true"]{background:#f3ecdf;color:var(--myrtle);border-color:#f3ecdf}
+.chip.full{opacity:.42}
+.msg{min-height:1.5em;font-size:15px;font-style:italic;color:var(--gold-pale);margin-top:4px}
+
+.pyrbox{position:relative}
+#pyr{width:100%;height:auto;display:block}
+.status{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(216,196,154,.35);padding-top:14px;margin-top:6px}
+.tot{font-family:var(--f-display);font-size:40px;line-height:1;color:#f3ecdf;font-variant-numeric:lining-nums tabular-nums}
+.tot small{font-size:15px;color:var(--gold-pale);margin-left:4px}
+.rem{display:block;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:#a9b8ae;margin-top:6px}
+.rem.over{color:#e7a78d}.rem.ok{color:var(--gold-pale)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:transparent;border:1px solid var(--gold);color:#f3ecdf;padding:9px 14px 10px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:background var(--fade),color var(--fade),opacity var(--fade)}
+.btn:hover{background:var(--gold);color:var(--myrtle)}
+.btn:disabled{opacity:.35;cursor:default;background:transparent;color:#f3ecdf}
+.btn.ghost{border-color:rgba(216,196,154,.3);color:#a9b8ae}
+
+.sheet .stier{margin-bottom:18px}
+.sheet .stl{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(216,196,154,.28);padding-bottom:6px;margin:0 0 4px}
+.sheet .stl b{font-family:var(--f-display);font-weight:400;font-size:17px;color:#f3ecdf;letter-spacing:0;text-transform:none}
+.srow{display:grid;grid-template-columns:10px minmax(0,1fr) 62px 26px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px dotted rgba(216,196,154,.18)}
+.srow .dot{width:9px;height:9px;border-radius:50%}
+.srow .nm{font-size:17px;color:#f3ecdf;line-height:1.2}
+.srow .nm span{display:block;font-size:12.5px;color:#a9b8ae;font-style:italic}
+.dial{width:62px;height:62px;cursor:ns-resize;touch-action:none;border-radius:50%;display:block}
+.dial svg{width:62px;height:62px;display:block}
+.dial:focus-visible{outline:1.5px solid var(--gold-pale);outline-offset:2px}
+.rm{width:26px;height:26px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center;opacity:.6;transition:opacity var(--fade)}
+.rm:hover{opacity:1}
+.nonote{font-size:15px;font-style:italic;color:#8fa298;padding:8px 0}
+
+/* ---------- reading ---------- */
+.reading{padding:clamp(56px,8vw,110px) var(--pad) 0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+@media(max-width:1020px){.reading{grid-template-columns:minmax(0,1fr)}}
+.reading h2{font-size:clamp(26px,3.2vw,38px);line-height:1.08}
+.reading h2 em{font-style:italic;color:var(--gold)}
+.gwrap{position:relative;margin-top:24px;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#evap{width:100%;height:auto;display:block}
+.blotter{position:absolute;top:2%;width:24px;height:78%;transform:translateX(-50%);cursor:grab;touch-action:none;
+  background:linear-gradient(180deg,#fffdf8 0%,#fbf7ee 55%,var(--stain,#d8c49a) 100%);
+  box-shadow:0 1px 0 rgba(31,58,49,.25),2px 6px 16px rgba(31,58,49,.16);border:1px solid rgba(176,141,79,.5);
+  clip-path:polygon(0 6%,50% 0,100% 6%,100% 100%,0 100%);transition:background var(--fade)}
+.blotter::after{content:"";position:absolute;left:50%;bottom:-12px;width:1px;height:12px;background:var(--gold)}
+.blotter:active{cursor:grabbing}
+.blotter:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);font-weight:600;margin-top:12px}
+.legend i{display:inline-block;width:18px;height:8px;margin-right:8px;vertical-align:middle}
+.sample{margin-top:26px;border-left:1px solid var(--gold);padding-left:clamp(16px,2.4vw,28px);min-height:150px}
+.sample .hr-t{font-family:var(--f-display);font-size:clamp(22px,2.6vw,30px);color:var(--myrtle);line-height:1.15}
+.sample .hr-t i{color:var(--gold)}
+.sample p{margin:10px 0 0;font-size:17.5px;color:#3c473f;max-width:60ch}
+.shares{display:flex;height:6px;margin-top:14px;max-width:520px;background:rgba(124,138,131,.14)}
+.shares span{display:block;height:100%;transition:width var(--fade) ease}
+
+.fiche{border:1px solid rgba(176,141,79,.42);padding:clamp(22px,3vw,40px);background:var(--paper);position:relative}
+.fiche::before{content:"";position:absolute;inset:6px;border:1px solid rgba(176,141,79,.18);pointer-events:none}
+.fiche .no{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey);font-weight:600}
+.fiche h3{font-size:clamp(30px,3.4vw,44px);line-height:1.02;font-style:italic;margin-top:10px;transition:opacity var(--fade)}
+.fiche .fam{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-top:12px}
+.fiche .acc{font-size:17px;color:#3c473f;margin:14px 0 0;line-height:1.7}
+.meter{margin-top:18px}
+.meter .k{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--grey);font-weight:600}
+.meter .k b{font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:0;text-transform:none;color:var(--myrtle)}
+.meter .tr{height:1px;background:rgba(124,138,131,.4);margin-top:8px;position:relative}
+.meter .tr i{position:absolute;left:0;top:-2px;height:5px;width:0;transition:width var(--fade) cubic-bezier(.2,.8,.3,1)}
+.meter .tr i::after{content:"";position:absolute;right:-4px;top:-3px;width:1px;height:11px;background:var(--myrtle)}
+.meter .sc{display:flex;justify-content:space-between;font-size:11px;color:var(--grey);font-style:italic;margin-top:4px}
+.warn{margin-top:22px;padding:14px 16px;border-left:2px solid var(--rust);background:rgba(164,85,58,.06);font-size:15.5px;line-height:1.55;color:#5b3527}
+.warn.good{border-left-color:var(--myrtle-soft);background:rgba(47,81,71,.06);color:#2f4a40}
+.warn b{display:block;font-size:10px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.warn ul{margin:6px 0 0;padding-left:18px}
+.near{margin-top:18px;font-size:15px;color:var(--grey);font-style:italic}
+.near a{color:var(--myrtle);text-decoration-color:var(--gold)}
+
+/* ---------- matrix ---------- */
+.matrix{padding:clamp(56px,8vw,110px) var(--pad) 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+@media(max-width:1020px){.matrix{grid-template-columns:minmax(0,1fr)}}
+.matrix h2{font-size:clamp(24px,3vw,36px)}
+.matrix .intro{font-size:17px;color:#4a564e;max-width:48ch;margin:12px 0 22px}
+.mxwrap{overflow-x:auto;padding-bottom:6px}
+.mx{display:grid;grid-template-columns:128px repeat(9,38px);gap:2px;min-width:480px}
+.mx div{height:34px;display:grid;place-items:center;font-size:13px;font-family:var(--f-display);transition:outline-color var(--fade),opacity var(--fade)}
+.mx .h{font-family:var(--f-text);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);font-weight:600}
+.mx .rh{justify-items:start;padding-left:4px}
+.mx .rh.on,.mx .h.on{color:var(--myrtle)}
+.mx .c{outline:1.5px solid transparent;outline-offset:-1.5px}
+.mx .c.act{outline-color:var(--gold)}
+.mx.live .c:not(.rel){opacity:.35}
+.pairs{list-style:none;margin:0;padding:0;columns:1}
+.pairs li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid rgba(176,141,79,.2);font-size:15.5px;line-height:1.45;color:#3c473f;transition:background var(--fade)}
+.pairs li.on{background:rgba(176,141,79,.12)}
+.pairs .v{font-family:var(--f-display);font-size:18px}
+.pairs .v.neg{color:var(--rust)}.pairs .v.pos{color:var(--myrtle-soft)}
+.pairs b{font-weight:500;color:var(--myrtle)}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <a class="mark" href="index.html">
+      <svg width="40" height="46" viewBox="0 0 40 46" aria-hidden="true">
+        <path d="M12 6 h16 l-2 7 c6 3 9 8 9 15 0 9-7 15-15 15S5 37 5 28c0-7 3-12 9-15z" fill="none" stroke="#1f3a31" stroke-width="1.1"/>
+        <path d="M14 2 h12 v4 h-12z" fill="none" stroke="#b08d4f" stroke-width="1.1"/>
+        <path d="M20 20 c4 4 4 9 0 13 -4-4-4-9 0-13z" fill="#b08d4f" opacity=".55"/>
+      </svg>
+      <span><span class="nm">MAISON VERRINE</span><span class="sub">Parfumeur &middot; Grasse &middot; 1928</span></span>
+    </a>
+    <nav class="n" aria-label="Primary">
+      <a href="index.html">La Maison</a>
+      <a href="collection.html">Collection</a>
+      <a href="atelier.html" aria-current="page">L&rsquo;Atelier</a>
+      <a href="notes.html">Matières</a>
+    </nav>
+  </div>
+  <hr class="hr">
+</header>
+
+<main>
+  <section class="ahead">
+    <div>
+      <p class="caps" style="margin:0 0 22px">L&rsquo;atelier &middot; table nº 3 &middot; second floor, north light</p>
+      <h1>The composition <em>table</em></h1>
+      <p class="lede">Choose up to three materials for each tier, then turn the dials until the formula weighs exactly one hundred. The table will tell you how long it lasts, how far it carries, which family it belongs to &mdash; and, without tact, when two of your materials will not share a bottle.</p>
+    </div>
+    <div>
+      <p class="caps dim" style="margin:0 0 12px">Begin from a house formula</p>
+      <div class="house-f" id="house"></div>
+      <div class="concrow" role="group" aria-label="Concentration">
+        <span class="caps dim">Concentration</span>
+        <button class="seg" data-c="edt" aria-pressed="false">Eau de toilette</button>
+        <button class="seg" data-c="edp" aria-pressed="true">Eau de parfum</button>
+        <button class="seg" data-c="ext" aria-pressed="false">Extrait</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="table" aria-label="Composition table">
+    <div class="tgrid">
+      <div class="lib">
+        <p class="caps" style="margin:0 0 6px">I &middot; La bibliothèque</p>
+        <h2>Thirty materials</h2>
+        <p class="hint">Tap to place a material on the table, tap again to return it to the cellar. Every one is described in the <a href="notes.html" style="color:var(--gold-pale)">matières register</a>.</p>
+        <div id="lib"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="pyrbox">
+        <p class="caps" style="margin:0 0 6px">II &middot; La pyramide</p>
+        <h2>The formula, weighed</h2>
+        <svg id="pyr" viewBox="0 0 560 440" role="img" aria-label="Scent pyramid: each band is one material, its thickness the proportion in the formula."></svg>
+        <div class="status">
+          <div><span class="tot" id="tot">0<small>%</small></span><span class="rem" id="rem" aria-live="polite">&nbsp;</span></div>
+          <div class="acts">
+            <button class="btn" id="bal">Balance proportionally</button>
+            <button class="btn ghost" id="clr">Clear the table</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet">
+        <p class="caps" style="margin:0 0 6px">III &middot; La formule</p>
+        <h2>Proportions</h2>
+        <p class="hint">Drag a dial up or right to increase it; arrow keys work too, Page&nbsp;Up for five.</p>
+        <div id="sheet"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reading">
+    <div>
+      <p class="caps">IV &middot; Évaporation</p>
+      <h2>Twelve hours on a <em>paper blotter</em></h2>
+      <p style="margin:12px 0 0;max-width:52ch;color:#4a564e;font-size:17px">Each material leaves the skin at its own rate &mdash; citrus in minutes, resins over a day. The curves are the sum of every note&rsquo;s decay, weighted by your proportions. Drag the blotter along the hours to smell the formula as it will be then.</p>
+      <div class="gwrap" id="gwrap">
+        <svg id="evap" viewBox="0 0 720 300" aria-hidden="true"></svg>
+        <div class="blotter" id="blotter" role="slider" tabindex="0" aria-label="Blotter: hour to sample" aria-valuemin="0" aria-valuemax="12" aria-valuenow="2"></div>
+      </div>
+      <div class="legend"><span><i style="background:#e3cf9f"></i>Top notes</span><span><i style="background:#c9918f"></i>Heart</span><span><i style="background:#2f5147"></i>Base</span><span><i style="height:0;border-top:1px dashed #a4553a"></i>Threshold of perception</span></div>
+      <div class="sample" id="sample" aria-live="polite"></div>
+    </div>
+    <aside class="fiche" aria-label="Formula card">
+      <div class="no" id="fno">Formule</div>
+      <h3 id="fname">&nbsp;</h3>
+      <div class="fam" id="ffam"></div>
+      <p class="acc" id="facc"></p>
+      <div class="meter"><div class="k">Longevity on skin <b id="mlong">&ndash;</b></div><div class="tr"><i id="blong" style="background:linear-gradient(90deg,#d8c49a,#b08d4f)"></i></div><div class="sc"><span>fleeting</span><span>8 h</span><span>16 h</span></div></div>
+      <div class="meter"><div class="k">Sillage <b id="msil">&ndash;</b></div><div class="tr"><i id="bsil" style="background:linear-gradient(90deg,#9fb3a8,#2f5147)"></i></div><div class="sc"><span>intimate</span><span>present</span><span>enormous</span></div></div>
+      <div class="meter"><div class="k">Accord harmony <b id="mhar">&ndash;</b></div><div class="tr"><i id="bhar" style="background:linear-gradient(90deg,#c98f7e,#b08d4f,#2f5147)"></i></div><div class="sc"><span>quarrelsome</span><span>civil</span><span>seamless</span></div></div>
+      <div id="warn"></div>
+      <p class="near" id="near"></p>
+    </aside>
+  </section>
+
+  <section class="matrix">
+    <div>
+      <p class="caps">V &middot; La matrice</p>
+      <h2>Which families will share a bottle</h2>
+      <p class="intro">The clash warning is not a matter of taste; it is read from this table, compiled by Mireille Aubanel in 1996 and argued over ever since. Families score from &minus;2 to +2; a pairing clashes at &minus;2 or worse, or at &minus;1 when both are weighed above 12&nbsp;%. The named pairs on the right override it wherever they meet. Cells outlined in gold are the pairings in your formula.</p>
+      <div class="mxwrap"><div class="mx" id="mx"></div></div>
+    </div>
+    <div>
+      <p class="caps dim" style="margin:0 0 10px">Named pairs &middot; overriding the families</p>
+      <ul class="pairs" id="pairs"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footin">
+    <div><h4>At the real table</h4><p>A formula at the house is weighed to the hundredth of a gram and rested eleven weeks before anyone is allowed an opinion.</p></div>
+    <div><h4>The collection</h4><p>Eight perfumes the house has signed.<br><a href="collection.html" style="color:var(--gold)">See the collection &rarr;</a></p></div>
+    <div><h4>The materials</h4><p>Origins, extractions and cross-references for all thirty.<br><a href="notes.html" style="color:var(--gold)">Consult the matières &rarr;</a></p></div>
+    <div><h4>Mentions</h4><p>An invented house. The model is a model: real evaporation is messier, and so are real perfumers.</p></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ==== shared register: identical in atelier.html and notes.html ==== */
+var FAMS=[
+ {id:"hesp",n:"Hespéridé",en:"citrus",c:"#d6b35e"},
+ {id:"epice",n:"Épicé",en:"spiced",c:"#bf7a52"},
+ {id:"vert",n:"Vert",en:"green",c:"#8ea26b"},
+ {id:"arom",n:"Aromatique",en:"aromatic",c:"#8e9db0"},
+ {id:"floral",n:"Floral",en:"floral",c:"#c9918f"},
+ {id:"blanc",n:"Fleurs blanches",en:"white floral",c:"#dccaa0"},
+ {id:"bois",n:"Boisé & mousse",en:"woody",c:"#7f6a4c"},
+ {id:"ambre",n:"Ambré",en:"balsamic",c:"#a8733d"},
+ {id:"musc",n:"Cuir & musc",en:"leathery",c:"#5f4d44"}
+];
+/* tau = evaporation time-constant on skin (h); imp = odour impact 1-10; sil = diffusion 1-10 */
+var MAT=[
+ {id:"bergamote",n:"Bergamot",fr:"Bergamote",tier:"top",fam:"hesp",tau:.9,imp:6,sil:6,acc:"tea-bright bergamot",w:"Aube",
+  origin:"Reggio di Calabria, Italy",ext:"Cold expression of the rind (sfumatura)",desc:"Bright, tea-like and faintly bitter: the green edge of an unripe citrus, with a floral lift that lemon lacks.",like:"Earl Grey steam, the pith of an orange",x:["petitgrain","citron","neroli"]},
+ {id:"citron",n:"Sicilian lemon",fr:"Citron de Sicile",tier:"top",fam:"hesp",tau:.55,imp:7,sil:7,acc:"a spark of lemon peel",w:"Éclat",
+  origin:"Siracusa, Sicily",ext:"Cold expression of the peel, December harvest",desc:"Sharp, zesty and sparkling, with a waxy, aldehydic curl at the very edge.",like:"a zester dragged across a lemon, freshly ironed cotton",x:["bergamote","basilic","petitgrain"]},
+ {id:"petitgrain",n:"Petitgrain",fr:"Petitgrain bigarade",tier:"top",fam:"hesp",tau:1.2,imp:5,sil:5,acc:"dry bitter-orange leaf",w:"Rameau",
+  origin:"Paraguay, and the house terraces above Grasse",ext:"Steam distillation of bitter-orange leaf and twig",desc:"Dry, woody-green and faintly bitter, with orange blossom somewhere behind a closed door.",like:"a snapped orange twig, a clean leather wallet",x:["neroli","bergamote","geranium"]},
+ {id:"poivre",n:"Pink pepper",fr:"Baie rose",tier:"top",fam:"epice",tau:.6,imp:6,sil:7,acc:"a crackle of pink pepper",w:"Étincelle",
+  origin:"Saint-Paul, La Réunion",ext:"Supercritical CO₂ extraction of the dried berry",desc:"Rosy, crackling, resinous-peppery, and gone within the hour.",like:"crushed peppercorns folded into a rose petal, fizzing",x:["cardamome","roseotto","citron"]},
+ {id:"cardamome",n:"Cardamom",fr:"Cardamome",tier:"top",fam:"epice",tau:1.0,imp:6,sil:6,acc:"cool cardamom",w:"Caravane",
+  origin:"Alta Verapaz, Guatemala",ext:"Steam distillation of the seed",desc:"Camphorous and cool over something warm and bready: eucalyptus left in a bakery.",like:"a cardamom bun, cold eucalyptus",x:["poivre","lavande","feve"]},
+ {id:"galbanum",n:"Galbanum",fr:"Galbanum",tier:"top",fam:"vert",tau:1.4,imp:9,sil:8,acc:"savage galbanum green",w:"Orage",
+  origin:"Zagros foothills, Iran",ext:"Steam distillation of the gum resin",desc:"Savage green: cut grass, capsicum and snapped stems, bitter enough to make the eyes water.",like:"green bell pepper, a lawn mowed wet",x:["violette","basilic","chene"]},
+ {id:"violette",n:"Violet leaf",fr:"Feuille de violette",tier:"top",fam:"vert",tau:1.3,imp:8,sil:5,acc:"inky violet leaf",w:"Encre",
+  origin:"Tourrettes-sur-Loup, Alpes-Maritimes",ext:"Solvent extraction to absolute",desc:"Cucumber, ink and cold metal. The leaf, not the flower, and nothing like it.",like:"cucumber skin, a fountain pen, wet iron railings",x:["galbanum","iris","basilic"]},
+ {id:"basilic",n:"Basil",fr:"Basilic grand vert",tier:"top",fam:"vert",tau:.8,imp:6,sil:5,acc:"torn basil",w:"Potager",
+  origin:"Anjouan, Comoros",ext:"Steam distillation of the flowering tops",desc:"Anise and green stem; a sweet herbal coolness with a clove edge.",like:"a basil leaf torn over tomatoes, liquorice root",x:["lavande","citron","galbanum"]},
+ {id:"lavande",n:"Lavender",fr:"Lavande fine",tier:"top",fam:"arom",tau:1.8,imp:6,sil:6,acc:"cold high-altitude lavender",w:"Plateau",
+  origin:"Plateau d'Albion, 1,100 m",ext:"Steam distillation of the flowering spike",desc:"Cool, herbal and clean, faintly fruity, with a hay-like warmth as it dries.",like:"an airing cupboard, clean linen, a bale of hay",x:["sauge","feve","geranium"]},
+ {id:"neroli",n:"Neroli",fr:"Néroli",tier:"heart",fam:"blanc",tau:2.2,imp:6,sil:6,acc:"soapy, luminous neroli",w:"Lumière",
+  origin:"Nabeul, Tunisia",ext:"Steam distillation of bitter-orange blossom",desc:"Soapy-luminous, honeyed and green at once: the whitest member of the citrus tree.",like:"a new bar of soap, orange-flower water",x:["petitgrain","bergamote","jasmin"]},
+ {id:"rosemai",n:"Rose de Mai",fr:"Rose centifolia",tier:"heart",fam:"floral",tau:4,imp:7,sil:7,acc:"honeyed May rose",w:"Mai",
+  origin:"Pégomas fields, Grasse",ext:"Solvent extraction to absolute, May harvest",desc:"Honeyed, green-tea and lychee-skinned; a rose rounder and brighter than otto.",like:"a rose garden after rain, green tea with honey",x:["roseotto","geranium","osmanthe"]},
+ {id:"roseotto",n:"Rose otto",fr:"Rose de Damas",tier:"heart",fam:"floral",tau:4.5,imp:8,sil:7,acc:"spiced rose otto",w:"Kazanlak",
+  origin:"Kazanlak valley, Bulgaria",ext:"Water-steam distillation of fresh petals",desc:"Spiced, deep and lemony-metallic: the rose with a clove in its pocket.",like:"a copper bowl of petals, a clove",x:["rosemai","geranium","poivre"]},
+ {id:"jasmin",n:"Jasmine sambac",fr:"Jasmin sambac",tier:"heart",fam:"blanc",tau:5,imp:9,sil:8,acc:"indolic jasmine sambac",w:"Minuit",
+  origin:"Madurai, Tamil Nadu",ext:"Solvent extraction to absolute, picked before 5 a.m.",desc:"Indolic, fruity and animal: tea, green banana and warm skin.",like:"a garland at a temple door, overripe fruit",x:["tubereuse","ylang","neroli"]},
+ {id:"tubereuse",n:"Tuberose",fr:"Tubéreuse",tier:"heart",fam:"blanc",tau:5.5,imp:10,sil:10,acc:"narcotic tuberose",w:"Velours",
+  origin:"Coimbatore, India",ext:"Solvent extraction to absolute",desc:"Creamy, narcotic, green-camphor and faintly rotting, with buttery coconut beneath.",like:"gardenia, coconut milk, a mint in a velvet pocket",x:["jasmin","ylang","vanille"]},
+ {id:"ylang",n:"Ylang-ylang",fr:"Ylang-ylang extra",tier:"heart",fam:"blanc",tau:4.5,imp:8,sil:7,acc:"custardy ylang",w:"Île",
+  origin:"Nosy Be, Madagascar",ext:"Fractional steam distillation, first fraction",desc:"Banana, custard and clove: a heavy, sweet flower with an oily sheen.",like:"banana custard, a clove-studded orange",x:["jasmin","tubereuse","benjoin"]},
+ {id:"iris",n:"Orris",fr:"Beurre d'iris",tier:"heart",fam:"floral",tau:7,imp:5,sil:4,acc:"cold orris powder",w:"Poudre",
+  origin:"Hills above Florence, Tuscany",ext:"Steam distillation of rhizomes aged five years",desc:"Cold violet, raw carrot and suede: powdery, silvery and very expensive.",like:"lipstick, a suede glove, raw carrot",x:["violette","ambrette","osmanthe"]},
+ {id:"osmanthe",n:"Osmanthus",fr:"Osmanthe",tier:"heart",fam:"floral",tau:5,imp:7,sil:6,acc:"apricot-skin osmanthus",w:"Thé d'or",
+  origin:"Guilin terraces, Guangxi",ext:"Solvent extraction to absolute",desc:"Apricot skin and black tea, with a suede-leather undertone.",like:"dried apricots, oolong, soft leather",x:["rosemai","iris","cuir"]},
+ {id:"geranium",n:"Geranium",fr:"Géranium Bourbon",tier:"heart",fam:"arom",tau:3,imp:7,sil:6,acc:"rose-mint geranium",w:"Serre",
+  origin:"Hauts de l'Ouest, La Réunion",ext:"Steam distillation of leaf and stem",desc:"Rose-mint and green, faintly metallic: a rose that has spent time in the herb garden.",like:"a rose leaf rubbed with mint",x:["rosemai","lavande","petitgrain"]},
+ {id:"sauge",n:"Clary sage",fr:"Sauge sclarée",tier:"heart",fam:"arom",tau:3.5,imp:6,sil:5,acc:"hay-warm clary sage",w:"Fenaison",
+  origin:"Drôme provençale",ext:"Steam distillation of the flowering tops",desc:"Hay, ambergris and dried fruit, with a muscatel edge; warm and herbal.",like:"a hayloft, muscat wine, tobacco leaf",x:["lavande","feve","labdanum"]},
+ {id:"chene",n:"Oakmoss",fr:"Mousse de chêne",tier:"base",fam:"bois",tau:12,imp:7,sil:5,acc:"damp oakmoss",w:"Sous-bois",
+  origin:"Massif des Maures, Var (low-atranol grade)",ext:"Solvent extraction of the lichen to absolute",desc:"Forest floor, ink and seawater: the damp shadow under every chypre.",like:"a wet forest floor, seaweed, old books",x:["patchouli","vetiver","galbanum"]},
+ {id:"patchouli",n:"Patchouli",fr:"Patchouli",tier:"base",fam:"bois",tau:13,imp:8,sil:7,acc:"cocoa-dark patchouli",w:"Cave",
+  origin:"Sulawesi, aged three years",ext:"Steam distillation of fermented leaf",desc:"Earth, cocoa and camphor; wine-dark once it has aged.",like:"a cellar floor, dark chocolate",x:["chene","vetiver","labdanum"]},
+ {id:"vetiver",n:"Vetiver",fr:"Vétiver",tier:"base",fam:"bois",tau:11,imp:6,sil:5,acc:"grapefruit-rind vetiver",w:"Racine",
+  origin:"Les Cayes, Haiti",ext:"Steam distillation of the root, twenty-four hours",desc:"Grapefruit rind over wet root; smoky, nutty and earthy.",like:"wet earth, grapefruit peel, a hazelnut shell",x:["cedre","patchouli","chene"]},
+ {id:"santal",n:"Sandalwood",fr:"Santal",tier:"base",fam:"bois",tau:14,imp:4,sil:3,acc:"milky sandalwood",w:"Lait",
+  origin:"Western Australia, plantation-grown",ext:"Steam distillation of the heartwood",desc:"Milk, cream and warm wood: soft and long, it never raises its voice.",like:"warm milk, a pencil shaving, skin after a bath",x:["cedre","ambrette","vanille"]},
+ {id:"cedre",n:"Atlas cedar",fr:"Cèdre de l'Atlas",tier:"base",fam:"bois",tau:9,imp:5,sil:5,acc:"dry cedar",w:"Atlas",
+  origin:"Middle Atlas, Morocco",ext:"Steam distillation of wood chips",desc:"Dry pencil, resin and clean sawdust. Straight lines.",like:"a pencil sharpener, a cedar chest",x:["vetiver","santal","petitgrain"]},
+ {id:"labdanum",n:"Labdanum",fr:"Ciste labdanum",tier:"base",fam:"ambre",tau:15,imp:8,sil:7,acc:"leathery labdanum",w:"Ciste",
+  origin:"Sierra Morena, Andalusia",ext:"Solvent extraction of rock-rose gum to absolute",desc:"Amber, leather and dried plum: the warm core of every ambre.",like:"dried plums, warm leather, church incense",x:["benjoin","cuir","vanille"]},
+ {id:"benjoin",n:"Benzoin",fr:"Benjoin de Siam",tier:"base",fam:"ambre",tau:16,imp:5,sil:4,acc:"almond-soft benzoin",w:"Siam",
+  origin:"Luang Prabang, Laos",ext:"Solvent extraction of the resin to resinoid",desc:"Vanilla-almond resin, balsamic and soft.",like:"vanilla sugar, marzipan, warm resin",x:["vanille","feve","labdanum"]},
+ {id:"feve",n:"Tonka bean",fr:"Fève tonka",tier:"base",fam:"ambre",tau:12,imp:6,sil:6,acc:"hay-sweet tonka",w:"Fève",
+  origin:"Caura river, Venezuela",ext:"Solvent extraction of the rum-cured bean",desc:"Coumarin: hay, almond, pipe tobacco and a faint cherry.",like:"fresh-cut hay, almond paste, pipe tobacco",x:["lavande","benjoin","sauge"]},
+ {id:"vanille",n:"Vanilla",fr:"Vanille Bourbon",tier:"base",fam:"ambre",tau:18,imp:7,sil:6,acc:"dark whole-pod vanilla",w:"Gousse",
+  origin:"Sava coast, Madagascar",ext:"Whole-pod tincture, rested one year",desc:"Leather, not sugar: smoky and dark, with a boozy rum edge.",like:"a split vanilla pod, dark rum, pipe smoke",x:["benjoin","feve","tubereuse"]},
+ {id:"ambrette",n:"Ambrette",fr:"Graine d'ambrette",tier:"base",fam:"musc",tau:11,imp:3,sil:3,acc:"pear-skin ambrette",w:"Peau",
+  origin:"Basse-Terre, Guadeloupe",ext:"Steam distillation of the seed, butter grade",desc:"Pear-skin musk, vegetal; smells of skin and of pear at once.",like:"pear skin, warm skin, a clean pillowcase",x:["iris","santal","osmanthe"]},
+ {id:"cuir",n:"Birch leather",fr:"Cuir de bouleau",tier:"base",fam:"musc",tau:17,imp:9,sil:8,acc:"smoked birch leather",w:"Selle",
+  origin:"Finnish birch bark, rectified in the courtyard still",ext:"Dry distillation of bark to tar, then rectified",desc:"Tar, smoke and saddle: a leather you can hear.",like:"a dead campfire, a new saddle, railway sleepers",x:["labdanum","osmanthe","vetiver"]}
+];
+/* the eight perfumes of collection.html, notes exactly as listed there */
+var FRAG=[
+ {id:"osmanthe",n:"Osmanthe 1928",yr:1928,fam:"Floral — fruity",top:["bergamote","poivre"],heart:["osmanthe","rosemai","iris"],base:["benjoin","santal"]},
+ {id:"vert",n:"Vert Antique",yr:1931,fam:"Chypre — green",top:["galbanum","bergamote","violette"],heart:["rosemai","geranium","iris"],base:["chene","labdanum","patchouli"]},
+ {id:"cuir",n:"Cuir de Grasse",yr:1949,fam:"Chypre — leather",top:["bergamote","cardamome"],heart:["jasmin","roseotto"],base:["cuir","labdanum","chene","feve"]},
+ {id:"fougere",n:"Fougère d'Hiver",yr:1958,fam:"Fougère — aromatic",top:["lavande","petitgrain","citron"],heart:["sauge","geranium","iris"],base:["feve","chene","vetiver"]},
+ {id:"jardin",n:"Le Jardin Clos",yr:1972,fam:"Green — vegetal",top:["violette","basilic","petitgrain"],heart:["geranium","neroli"],base:["vetiver","cedre","ambrette"]},
+ {id:"nuit",n:"Nuit sans Fin",yr:1994,fam:"Oriental — balsamic",top:["cardamome","bergamote"],heart:["roseotto","ylang"],base:["labdanum","benjoin","vanille","santal"]},
+ {id:"blanc",n:"Blanc de Sel",yr:2006,fam:"Floral — white, saline",top:["neroli","citron"],heart:["jasmin","iris","ylang"],base:["ambrette","santal","cedre"]},
+ {id:"tubereuse",n:"Tubéreuse Obscure",yr:2019,fam:"Oriental — white floral",top:["poivre","cardamome"],heart:["tubereuse","ylang","jasmin"],base:["santal","vanille","ambrette"]}
+];
+var M={}; MAT.forEach(function(m,i){ m.no=i+1; M[m.id]=m; });
+var FM={}; FAMS.forEach(function(f,i){ f.i=i; FM[f.id]=f; });
+function fragsWith(id){ return FRAG.filter(function(f){ return f.top.concat(f.heart,f.base).indexOf(id)>-1; }); }
+
+var RISE={top:.04,heart:.35,base:1.1};
+function E(m,t){ return Math.exp(-t/m.tau)*(1-Math.exp(-(t+.02)/RISE[m.tier])); }
+
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var TIERS=["top","heart","base"], TN={top:"Tête",heart:"Cœur",base:"Fond"}, TEN={top:"Top",heart:"Heart",base:"Base"};
+var TCOL={top:"#e3cf9f",heart:"#c9918f",base:"#2f5147"};
+var CONC={edt:{f:.7,n:"Eau de toilette",c:"EdT"},edp:{f:.85,n:"Eau de parfum",c:"EdP"},ext:{f:1,n:"Extrait",c:"Ex"}};
+var THRESH=12, MAXN=3;
+var HOUSE=[
+ {id:"osmanthe",n:"Osmanthe 1928",yr:1928,conc:"ext",d:"Apricot, tea and orris",f:{bergamote:12,poivre:6,osmanthe:24,rosemai:14,iris:12,benjoin:18,santal:14}},
+ {id:"vert",n:"Vert Antique",yr:1931,conc:"edp",d:"Galbanum over oakmoss",f:{galbanum:8,bergamote:12,violette:5,rosemai:12,geranium:8,iris:7,chene:16,labdanum:17,patchouli:15}},
+ {id:"jardin",n:"Le Jardin Clos",yr:1972,conc:"edt",d:"Wet leaf and basil",f:{violette:8,basilic:10,petitgrain:14,geranium:16,neroli:16,vetiver:16,cedre:12,ambrette:8}}
+];
+/* ---- compatibility: family matrix + named pairs ---- */
+var MX=[
+ [ 1, 1, 1, 2, 1, 2, 1,-1, 0],
+ [ 1, 0,-1, 1, 2, 1, 2, 2, 1],
+ [ 1,-1, 1, 1, 1,-1, 2,-1, 0],
+ [ 2, 1, 1, 1, 1,-1, 1, 2, 1],
+ [ 1, 2, 1, 1, 2, 1, 2, 1, 2],
+ [ 2, 1,-1,-1, 1, 1, 1, 1, 1],
+ [ 1, 2, 2, 1, 2, 1, 1, 2, 2],
+ [-1, 2,-1, 2, 1, 1, 2, 1, 2],
+ [ 0, 1, 0, 1, 2, 1, 2, 2, 0]
+];
+var FAMWHY={
+ "hesp|ambre":"citrus peel on heavy balsam turns to marmalade",
+ "epice|vert":"pepper and raw green fight over the same first minute, and neither wins",
+ "vert|blanc":"raw green curdles the cream of the white flowers",
+ "vert|ambre":"bitter green over vanilla-balsam reads as a sweet salad",
+ "arom|blanc":"aromatic camphor makes the white flowers smell medicinal"
+};
+var PAIRS=[
+ ["citron","vanille",-3,"Lemon over vanilla is lemon curd: a dessert, not a perfume."],
+ ["galbanum","tubereuse",-3,"Galbanum's capsicum sours the cream of tuberose — a vase left a week too long."],
+ ["galbanum","vanille",-3,"Savage green on sweet vanilla: a salad dressed in custard."],
+ ["cuir","neroli",-3,"Birch tar over neroli smells of smoked soap. No one has ever wanted that."],
+ ["basilic","vanille",-2,"Anise-basil on vanilla drifts straight to liquorice sweets."],
+ ["violette","ylang",-2,"Violet-leaf cucumber curdles ylang's custard."],
+ ["lavande","tubereuse",-2,"Two camphors at once: lavender and tuberose recall a hospital corridor."],
+ ["citron","cuir",-2,"Tar and lemon peel: a floor cleaner."],
+ ["galbanum","benjoin",-2,"Galbanum on benzoin: cut grass pressed into marzipan."],
+ ["neroli","patchouli",-1,"Patchouli's cellar earth muddies neroli's light."],
+ ["feve","lavande",3,"The fougère axis: lavender's hay meeting coumarin's hay."],
+ ["bergamote","chene",3,"The chypre axis, since 1917: bright citrus over damp moss."],
+ ["chene","labdanum",3,"Moss and rock-rose, the dark floor of every chypre."],
+ ["patchouli","rosemai",3,"Rose and patchouli: wine poured over earth."],
+ ["cuir","osmanthe",3,"Osmanthus already smells of suede; birch finishes the sentence."],
+ ["neroli","petitgrain",3,"Flower and twig of the same tree."],
+ ["iris","violette",2,"Violet leaf and orris: cold ink on suede."],
+ ["jasmin","santal",2,"Jasmine's animal edge softened in sandalwood milk."],
+ ["benjoin","vanille",2,"The two sweet resins, doubling each other."],
+ ["geranium","rosemai",2,"Geranium lends the rose its green stem."],
+ ["bergamote","labdanum",2,"Bergamot over labdanum: the oldest amber accord in the ledger."],
+ ["bergamote","benjoin",1,"Bergamot lifts benzoin before its sweetness settles."],
+ ["geranium","neroli",1,"Rose-mint geranium keeps neroli from turning to soap."]
+];
+function pk(a,b){ return a<b?a+"|"+b:b+"|"+a; }
+var PAIR={}; PAIRS.forEach(function(p){ PAIR[pk(p[0],p[1])]={v:p[2],t:p[3]}; });
+function score(a,b){
+  var o=PAIR[pk(a,b)]; if(o) return {v:o.v,t:o.t,named:true};
+  var fa=M[a].fam, fb=M[b].fam, v=MX[FM[fa].i][FM[fb].i];
+  var why=FAMWHY[fa+"|"+fb]||FAMWHY[fb+"|"+fa]||"";
+  return {v:v,t:why?why.charAt(0).toUpperCase()+why.slice(1)+".":"",named:false};
+}
+
+/* ---- per-material peak of its own curve, for the pyramid's hour shading ---- */
+var PEAK={}; MAT.forEach(function(m){ var mx=0; for(var t=0;t<=12;t+=.1){ mx=Math.max(mx,E(m,t)); } PEAK[m.id]=mx; });
+
+/* ---- state ---- */
+var sel={top:[],heart:[],base:[]}, pct={}, conc="edp", hour=2, loaded=null;
+var disp={}; /* displayed (animated) proportions */
+function all(){ return sel.top.concat(sel.heart,sel.base); }
+function total(){ return all().reduce(function(s,id){ return s+(pct[id]||0); },0); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function fmtH(t){ var h=Math.floor(t+1e-6), m=Math.round((t-h)*60); if(m===60){h++;m=0;} return h+" h"+(m?" "+(m<10?"0":"")+m:""); }
+
+/* ---- library ---- */
+function buildLib(){
+  $("lib").innerHTML=TIERS.map(function(t){
+    var ms=MAT.filter(function(m){return m.tier===t;});
+    return '<div class="tgrp"><p class="caps">'+TN[t]+' &middot; '+TEN[t]+' <span>'+ms.length+' materials</span></p><div class="chips">'+
+      ms.map(function(m){ return '<button class="chip" data-id="'+m.id+'" aria-pressed="false" title="'+esc(m.desc)+'"><i style="background:'+FM[m.fam].c+'"></i>'+m.n+'</button>'; }).join("")+
+      '</div></div>';
+  }).join("");
+  $("lib").addEventListener("click",function(e){
+    var b=e.target.closest(".chip"); if(b) toggle(b.getAttribute("data-id"));
+  });
+}
+function syncLib(){
+  document.querySelectorAll(".chip").forEach(function(b){
+    var id=b.getAttribute("data-id"), on=sel[M[id].tier].indexOf(id)>-1;
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.classList.toggle("full",!on&&sel[M[id].tier].length>=MAXN);
+  });
+}
+var msgT;
+function say(t){ $("msg").textContent=t; clearTimeout(msgT); msgT=setTimeout(function(){ $("msg").textContent=""; },4200); }
+function toggle(id){
+  var m=M[id], arr=sel[m.tier], i=arr.indexOf(id);
+  if(i>-1){ arr.splice(i,1); delete pct[id]; say(m.n+" returned to the cellar."); }
+  else{
+    if(arr.length>=MAXN){ say("Three "+TEN[m.tier].toLowerCase()+" notes is the house limit. Return one to the cellar first."); return; }
+    var rem=100-total();
+    arr.push(id); pct[id]=rem>=5?Math.min(rem,15):8; disp[id]=0;
+    say(m.n+" placed on the table at "+pct[id]+" %.");
+  }
+  markHouse(null); rebuild();
+}
+
+/* ---- dials ---- */
+var DA0=135, DSW=270;
+function polar(cx,cy,r,a){ var rad=(a-90)*Math.PI/180; return [cx+r*Math.cos(rad),cy+r*Math.sin(rad)]; }
+function arc(cx,cy,r,a0,a1){
+  var p0=polar(cx,cy,r,a0), p1=polar(cx,cy,r,a1), large=(a1-a0)>180?1:0;
+  return "M"+p0[0].toFixed(2)+" "+p0[1].toFixed(2)+" A"+r+" "+r+" 0 "+large+" 1 "+p1[0].toFixed(2)+" "+p1[1].toFixed(2);
+}
+function dialSVG(id){
+  var c=FM[M[id].fam].c;
+  return '<svg viewBox="0 0 62 62" aria-hidden="true">'+
+    '<circle cx="31" cy="31" r="20" fill="rgba(255,255,255,.04)" stroke="rgba(216,196,154,.25)" stroke-width=".8"/>'+
+    '<path d="'+arc(31,31,26,DA0+90,DA0+90+DSW)+'" fill="none" stroke="rgba(216,196,154,.3)" stroke-width="1"/>'+
+    '<path class="va" d="" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/>'+
+    '<circle class="kn" r="3" fill="#f3ecdf"/>'+
+    '<text class="vt" x="31" y="35.5" text-anchor="middle" font-family="Bodoni Moda,Didot,Georgia,serif" font-size="13" fill="#f3ecdf"></text></svg>';
+}
+function setDial(el,v){
+  var a1=DA0+90+DSW*v/100, a0=DA0+90;
+  el.querySelector(".va").setAttribute("d",v>0.4?arc(31,31,26,a0,a1):"");
+  var p=polar(31,31,26,a1); var k=el.querySelector(".kn"); k.setAttribute("cx",p[0].toFixed(2)); k.setAttribute("cy",p[1].toFixed(2));
+  el.querySelector(".vt").textContent=v;
+  el.setAttribute("aria-valuenow",v); el.setAttribute("aria-valuetext",v+" percent");
+}
+function buildSheet(){
+  $("sheet").innerHTML=TIERS.map(function(t){
+    var rows=sel[t].map(function(id){
+      var m=M[id];
+      return '<div class="srow" data-id="'+id+'"><span class="dot" style="background:'+FM[m.fam].c+'"></span>'+
+        '<div class="nm">'+m.n+'<span>'+m.fr+' &middot; '+FM[m.fam].en+'</span></div>'+
+        '<div class="dial" role="slider" tabindex="0" data-id="'+id+'" aria-label="Proportion of '+esc(m.n)+'" aria-valuemin="0" aria-valuemax="100">'+dialSVG(id)+'</div>'+
+        '<button class="rm" data-id="'+id+'" aria-label="Remove '+esc(m.n)+'"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#d8c49a" stroke-width="1"/></svg></button></div>';
+    }).join("");
+    if(!rows) rows='<div class="nonote">'+(t==="top"?"No top note: the perfume will open flat, straight onto the heart.":t==="heart"?"No heart: the top will fall straight through to the base.":"No base: nothing will be left on the skin by lunchtime.")+'</div>';
+    return '<div class="stier"><div class="stl caps">'+TN[t]+' &middot; '+TEN[t]+' <b data-tsum="'+t+'">0 %</b></div>'+rows+'</div>';
+  }).join("");
+  document.querySelectorAll("#sheet .dial").forEach(function(d){ setDial(d,pct[d.getAttribute("data-id")]); bindDial(d); });
+}
+function bindDial(d){
+  var id=d.getAttribute("data-id"), sx=0, sy=0, sv=0, drag=false;
+  d.addEventListener("pointerdown",function(e){ drag=true; sx=e.clientX; sy=e.clientY; sv=pct[id]; d.setPointerCapture(e.pointerId); e.preventDefault(); d.focus(); });
+  d.addEventListener("pointermove",function(e){ if(!drag) return; var v=Math.round(sv+((e.clientX-sx)-(e.clientY-sy))/2.2); setPct(id,v); });
+  function end(){ drag=false; }
+  d.addEventListener("pointerup",end); d.addEventListener("pointercancel",end);
+  d.addEventListener("keydown",function(e){
+    var v=pct[id], k=e.key;
+    if(k==="ArrowUp"||k==="ArrowRight") v+=1; else if(k==="ArrowDown"||k==="ArrowLeft") v-=1;
+    else if(k==="PageUp") v+=5; else if(k==="PageDown") v-=5; else if(k==="Home") v=0; else if(k==="End") v=100; else return;
+    e.preventDefault(); setPct(id,v);
+  });
+}
+function setPct(id,v){
+  v=Math.max(0,Math.min(100,v)); if(pct[id]===v) return;
+  pct[id]=v; var d=document.querySelector('#sheet .dial[data-id="'+id+'"]'); if(d) setDial(d,v);
+  markHouse(null); update();
+}
+$("sheet").addEventListener("click",function(e){ var b=e.target.closest(".rm"); if(b) toggle(b.getAttribute("data-id")); });
+
+/* ---- balance ---- */
+function balance(){
+  var ids=all(); if(!ids.length) return;
+  var t=total(), raw=ids.map(function(id){ return t>0?pct[id]*100/t:100/ids.length; });
+  var fl=raw.map(Math.floor), left=100-fl.reduce(function(a,b){return a+b;},0);
+  var order=raw.map(function(v,i){return [v-fl[i],i];}).sort(function(a,b){return b[0]-a[0];});
+  for(var k=0;k<left;k++) fl[order[k%order.length][1]]++;
+  ids.forEach(function(id,i){ pct[id]=fl[i]; });
+  document.querySelectorAll("#sheet .dial").forEach(function(d){ setDial(d,pct[d.getAttribute("data-id")]); });
+  say("Balanced to one hundred, every ratio kept."); update();
+}
+$("bal").addEventListener("click",balance);
+$("clr").addEventListener("click",function(){ sel={top:[],heart:[],base:[]}; pct={}; markHouse(null); rebuild(); say("The table is clear."); });
+
+/* ---- house formulas & concentration ---- */
+$("house").innerHTML=HOUSE.map(function(h){
+  return '<button class="hf" data-h="'+h.id+'" aria-pressed="false"><span class="y">'+h.yr+' &middot; '+CONC[h.conc].c+'</span><span class="t">'+h.n+'</span><span class="d">'+h.d+'</span></button>';
+}).join("");
+function markHouse(id){ loaded=id; document.querySelectorAll(".hf").forEach(function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-h")===id?"true":"false"); }); }
+function loadHouse(id){
+  var h=HOUSE.filter(function(x){return x.id===id;})[0];
+  sel={top:[],heart:[],base:[]}; pct={};
+  Object.keys(h.f).forEach(function(k){ sel[M[k].tier].push(k); pct[k]=h.f[k]; if(disp[k]==null) disp[k]=0; });
+  setConc(h.conc,true); markHouse(id); rebuild();
+}
+$("house").addEventListener("click",function(e){ var b=e.target.closest(".hf"); if(b){ loadHouse(b.getAttribute("data-h")); say(b.querySelector(".t").textContent+" loaded from the ledger. Change anything you like."); } });
+function setConc(c,quiet){
+  conc=c; document.querySelectorAll(".seg").forEach(function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-c")===c?"true":"false"); });
+  if(!quiet) update();
+}
+document.querySelectorAll(".seg").forEach(function(b){ b.addEventListener("click",function(){ setConc(b.getAttribute("data-c")); }); });
+
+/* ---- analysis ---- */
+function I(id,t){ var m=M[id]; return (pct[id]||0)*m.imp/10*CONC[conc].f*E(m,t); }
+function totalAt(t){ return all().reduce(function(s,id){ return s+I(id,t); },0); }
+function analyse(){
+  var ids=all().filter(function(id){return pct[id]>0;}), A={ids:ids};
+  if(!ids.length) return A;
+  /* longevity */
+  var last=0; for(var t=.2;t<=24.001;t+=.05){ if(totalAt(t)>=THRESH) last=t; }
+  A.long=last; A.longPlus=totalAt(24)>=THRESH;
+  /* sillage: diffusion of what is on the skin at 90 min, scaled by strength */
+  var s1=0,s2=0; ids.forEach(function(id){ var v=I(id,1.5); s1+=v*M[id].sil; s2+=v; });
+  A.sil=s2?Math.min(10,(s1/s2)*Math.min(1,Math.sqrt(s2/34))):0;
+  /* family */
+  var fp={}; FAMS.forEach(function(f){fp[f.id]=0;});
+  var TW={top:.8,heart:1.1,base:1};
+  ids.forEach(function(id){ var m=M[id]; fp[m.fam]+=pct[id]*m.imp*TW[m.tier]; });
+  function has(id){ return (pct[id]||0)>=4; }
+  var main, own;
+  if(has("chene")&&(has("bergamote")||has("citron"))&&(has("labdanum")||has("patchouli")||has("cuir"))){ main="Chypre"; own=["bois","ambre","hesp"]; }
+  else if(has("lavande")&&has("feve")){ main="Fougère"; own=["arom","ambre"]; }
+  else if((pct.cuir||0)>=8){ main="Leather"; own=["musc"]; }
+  else if(((pct.galbanum||0)+(pct.violette||0)+(pct.basilic||0))>=15){ main="Green"; own=["vert"]; }
+  else{
+    var G={Floral:fp.floral+fp.blanc,Oriental:fp.ambre+fp.epice*.5,Woody:fp.bois,Green:fp.vert,Citrus:fp.hesp+fp.arom*.4,Aromatic:fp.arom,Musky:fp.musc};
+    var OWN={Floral:["floral","blanc"],Oriental:["ambre","epice"],Woody:["bois"],Green:["vert"],Citrus:["hesp"],Aromatic:["arom"],Musky:["musc"]};
+    main=Object.keys(G).sort(function(a,b){return G[b]-G[a];})[0]; own=OWN[main];
+  }
+  var rest=FAMS.filter(function(f){return own.indexOf(f.id)<0&&fp[f.id]>0;}).sort(function(a,b){return fp[b.id]-fp[a.id];});
+  if(main==="Floral"&&fp.blanc>fp.floral*1.3) rest.unshift({en:"white"});
+  A.main=main; A.sub=rest.length?rest[0].en:"";
+  A.fp=fp;
+  /* compatibility */
+  var cl=[], fr=[], best=null, hn=0, hd=0;
+  for(var i=0;i<ids.length;i++) for(var j=i+1;j<ids.length;j++){
+    var a=ids[i], b=ids[j], sc=score(a,b), w=Math.min(pct[a],pct[b]);
+    hn+=sc.v*pct[a]*pct[b]; hd+=pct[a]*pct[b];
+    if((sc.v<=-2&&w>=4)||(sc.v<0&&w>12)) cl.push({a:a,b:b,v:sc.v,t:sc.t,sev:-sc.v*w});
+    else if(sc.v<0&&w>=4) fr.push({a:a,b:b,v:sc.v});
+    if(sc.v>=2&&(!best||sc.v*w>best.v*best.w)) best={a:a,b:b,v:sc.v,t:sc.t,w:w};
+  }
+  cl.sort(function(x,y){return y.sev-x.sev;});
+  A.clash=cl; A.fric=fr; A.best=best; A.har=hd?((hn/hd)+3)/6*10:5;
+  /* nearest perfume in the collection */
+  var nb=null; FRAG.forEach(function(f){
+    var fs=f.top.concat(f.heart,f.base), inter=fs.filter(function(x){return ids.indexOf(x)>-1;}).length;
+    var j=inter/(fs.length+ids.length-inter); if(!nb||j>nb.j) nb={f:f,j:j};
+  });
+  A.near=nb;
+  /* name */
+  var key=ids.map(function(id){return id+pct[id];}).join("")+conc, h=0;
+  for(var k=0;k<key.length;k++) h=(h*31+key.charCodeAt(k))>>>0;
+  var hb=ids.filter(function(id){return M[id].tier!=="top";}); if(!hb.length) hb=ids;
+  var dom=hb.slice().sort(function(a,b){return I(b,3)-I(a,3);})[0];
+  var QUAL={Chypre:["d'Automne","des Maures","sous la Pluie"],"Fougère":["d'Hiver","du Plateau","à l'Aube"],Leather:["de Grasse","au Feu","de Voyage"],
+    Floral:["à Midi","au Jardin","du Matin"],Oriental:["des Nuits","sans Fin","d'Orient"],Woody:["en Forêt","du Soir","d'Écorce"],Green:["sous Verre","au Petit Jour","après l'Averse"],
+    Citrus:["de Sicile","d'Été","à Midi"],Aromatic:["des Collines","de Garrigue","du Linge"],Musky:["de Peau","à Nu","du Linge"]};
+  var q=QUAL[main]||QUAL.Floral, qi=h%3;
+  A.name=M[dom].w+" "+q[qi]; A.no="Formule nº "+(1000+h%9000)+" · "+CONC[conc].n; A.dom=dom;
+  /* description */
+  function list(t){ var a=sel[t].filter(function(id){return pct[id]>0;}).sort(function(x,y){return pct[y]-pct[x];}).map(function(id){return M[id].acc;});
+    return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]; }
+  var tp=list("top"), hr=list("heart"), bs=list("base"), d="";
+  d+=tp?"Opens on "+tp+"; ":"Opens with no top to lift it, straight onto the heart; ";
+  d+=hr?"within the hour it turns to "+hr:"it has no heart, so the opening falls through";
+  d+=bs?", and by the fourth hour it has dried down to "+bs+".":", and it has no base to land on: by the fourth hour there is very little left.";
+  var sw=A.sil<2.5?"intimate":A.sil<4.5?"discreet":A.sil<6.5?"present":A.sil<8?"ample":"enormous";
+  d+=" A"+(/^[aeiou]/i.test(A.sub||main)?"n ":" ")+(A.sub?A.sub+" ":"")+main.toLowerCase()+" of "+sw+" sillage, holding for "+(A.longPlus?"more than a day":"about "+fmtH(Math.round(A.long*4)/4))+" on skin.";
+  A.desc=d; A.sw=sw;
+  return A;
+}
+
+/* ---- pyramid ---- */
+var PY={ax:180,ay:26,by:414,hw:162};
+function hwAt(y){ return (y-PY.ay)/(PY.by-PY.ay)*PY.hw; }
+function trap(y0,y1){
+  var a=hwAt(y0), b=hwAt(y1);
+  return (PY.ax-a).toFixed(1)+","+y0.toFixed(1)+" "+(PY.ax+a).toFixed(1)+","+y0.toFixed(1)+" "+(PY.ax+b).toFixed(1)+","+y1.toFixed(1)+" "+(PY.ax-b).toFixed(1)+","+y1.toFixed(1);
+}
+var PYDEFS='<defs><linearGradient id="pglass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".3" stop-color="#fff" stop-opacity=".28"/><stop offset=".48" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>'+
+ '<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#d8c49a" stroke-width=".6" opacity=".5"/></pattern></defs>';
+function drawPyr(){
+  var H=PY.by-PY.ay, t=total(), sc=t>100?100/t:1, y=PY.by, bands=[], out=[PYDEFS];
+  /* graduation */
+  for(var g=0;g<=100;g+=10){ var gy=PY.by-g/100*H, gx=PY.ax+hwAt(gy);
+    out.push('<line x1="'+(gx+4).toFixed(1)+'" y1="'+gy.toFixed(1)+'" x2="'+(gx+(g%50?8:13)).toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="#b08d4f" stroke-width=".7" opacity=".7"/>'); }
+  ["base","heart","top"].forEach(function(tr){
+    var y0t=y;
+    sel[tr].forEach(function(id){
+      var v=(disp[id]||0)*sc, h=v/100*H, y0=y-h, m=M[id];
+      var op=.3+.7*Math.min(1,E(m,hour)/PEAK[id]);
+      if(h>0.2){
+        out.push('<polygon points="'+trap(y0,y)+'" fill="'+FM[m.fam].c+'" opacity="'+op.toFixed(2)+'"/>');
+        out.push('<line x1="'+(PY.ax-hwAt(y0)).toFixed(1)+'" y1="'+y0.toFixed(1)+'" x2="'+(PY.ax+hwAt(y0)).toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="#1f3a31" stroke-width=".8" opacity=".55"/>');
+      }
+      bands.push({id:id,y:(y0+y)/2,v:pct[id],tr:tr,ey:y0});
+      y=y0;
+    });
+    if(y0t!==y) out.push('<line x1="'+(PY.ax-hwAt(y)-10).toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(PY.ax+hwAt(y)).toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#d8c49a" stroke-width="1"/>'+
+      '<text x="'+(PY.ax-hwAt(y)-14).toFixed(1)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-family="Cormorant Garamond,Georgia,serif" font-size="9.5" letter-spacing="2.4" font-weight="600" fill="#d8c49a">'+TN[tr].toUpperCase()+'</text>');
+  });
+  /* glass overlay on the filled part */
+  if(y<PY.by-0.5) out.push('<polygon points="'+trap(y,PY.by)+'" fill="url(#pglass)"/>');
+  /* remainder */
+  if(t<100&&y>PY.ay+1){
+    out.push('<polygon points="'+trap(PY.ay,y)+'" fill="url(#hatch)"/>');
+    if(y-PY.ay>44) out.push('<text x="'+PY.ax+'" y="'+(PY.ay+(y-PY.ay)*.68).toFixed(1)+'" text-anchor="middle" font-family="Bodoni Moda,Didot,Georgia,serif" font-style="italic" font-size="15" fill="#d8c49a">reste '+(100-t)+' %</text>');
+  }
+  /* outline */
+  out.push('<polygon points="'+PY.ax+','+PY.ay+' '+(PY.ax+PY.hw)+','+PY.by+' '+(PY.ax-PY.hw)+','+PY.by+'" fill="none" stroke="'+(t>100?"#e7a78d":"#b08d4f")+'" stroke-width="1.1"/>');
+  if(t>100) out.push('<text x="'+PY.ax+'" y="'+(PY.ay-8)+'" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="11" letter-spacing="2" fill="#e7a78d">OVER BY '+(t-100)+' % &#8212; SHOWN SCALED</text>');
+  /* labels, de-collided */
+  var ls=bands.slice().sort(function(a,b){return b.y-a.y;}), prev=1e9;
+  ls.forEach(function(b){ b.ly=Math.min(b.y,prev-17); prev=b.ly; });
+  var minY=ls.length?ls[ls.length-1].ly:0; if(minY<14){ var sh=14-minY; ls.forEach(function(b){b.ly+=sh;}); }
+  ls.forEach(function(b){
+    var ex=PY.ax+hwAt(b.y)+2, m=M[b.id];
+    out.push('<path d="M'+ex.toFixed(1)+' '+b.y.toFixed(1)+' L'+(372).toFixed(1)+' '+b.ly.toFixed(1)+' L380 '+b.ly.toFixed(1)+'" fill="none" stroke="#b08d4f" stroke-width=".6" opacity=".75"/>'+
+      '<circle cx="'+ex.toFixed(1)+'" cy="'+b.y.toFixed(1)+'" r="1.6" fill="#d8c49a"/>'+
+      '<text x="386" y="'+(b.ly+4).toFixed(1)+'" font-family="Cormorant Garamond,Georgia,serif" font-size="14.5" fill="#f3ecdf">'+m.n+
+      ' <tspan fill="#d8c49a" font-family="Bodoni Moda,Didot,Georgia,serif" font-size="12">'+b.v+'%</tspan></text>');
+  });
+  if(!all().length) out.push('<text x="'+PY.ax+'" y="250" text-anchor="middle" font-family="Bodoni Moda,Didot,Georgia,serif" font-style="italic" font-size="17" fill="#d8c49a">an empty flacon</text>');
+  $("pyr").innerHTML=out.join("");
+}
+var praf=null;
+function animPyr(){
+  if(praf) return;
+  function step(){
+    var moving=false;
+    all().forEach(function(id){ var tg=pct[id]||0, c=disp[id]||0, n=reduce?tg:c+(tg-c)*.16; if(Math.abs(tg-n)<.05) n=tg; else moving=true; disp[id]=n; });
+    drawPyr();
+    praf=moving?requestAnimationFrame(step):null;
+  }
+  praf=requestAnimationFrame(step);
+}
+
+/* ---- evaporation graph ---- */
+var G={w:720,h:300,ml:44,mr:30,mt:16,mb:36}; G.pw=G.w-G.ml-G.mr; G.ph=G.h-G.mt-G.mb;
+var ymax=1;
+function gx(t){ return G.ml+t/12*G.pw; }
+function gy(v){ return G.mt+G.ph-Math.min(v/ymax,1.02)*G.ph; }
+function drawGraph(A){
+  var out=[], N=120, tiers={top:[],heart:[],base:[]}, peak=0;
+  for(var k=0;k<=N;k++){ var t=k/N*12;
+    TIERS.forEach(function(tr){ tiers[tr].push(sel[tr].reduce(function(s,id){return s+I(id,t);},0)); });
+    peak=Math.max(peak,tiers.top[k]+tiers.heart[k]+tiers.base[k]); }
+  ymax=Math.max(peak*1.08,THRESH*2.2);
+  for(var g=0;g<=12;g+=2){ out.push('<line x1="'+gx(g)+'" y1="'+G.mt+'" x2="'+gx(g)+'" y2="'+(G.mt+G.ph)+'" stroke="#b08d4f" stroke-width=".5" opacity=".25"/>'+
+    '<text x="'+gx(g)+'" y="'+(G.h-12)+'" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="13" fill="#7c8a83">'+g+' h</text>'); }
+  out.push('<line x1="'+G.ml+'" y1="'+(G.mt+G.ph)+'" x2="'+(G.ml+G.pw)+'" y2="'+(G.mt+G.ph)+'" stroke="#b08d4f" stroke-width=".8"/>');
+  out.push('<text transform="translate(16 '+(G.mt+G.ph/2)+') rotate(-90)" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="10" letter-spacing="2.5" fill="#7c8a83">INTENSITY</text>');
+  /* stacked areas: base, heart, top */
+  var lower=new Array(N+1).fill(0);
+  ["base","heart","top"].forEach(function(tr){
+    var up=lower.map(function(v,k){return v+tiers[tr][k];});
+    var d="M"+gx(0)+" "+gy(lower[0]).toFixed(1);
+    for(var k=0;k<=N;k++) d+=" L"+gx(k/N*12).toFixed(1)+" "+gy(up[k]).toFixed(1);
+    for(var k2=N;k2>=0;k2--) d+=" L"+gx(k2/N*12).toFixed(1)+" "+gy(lower[k2]).toFixed(1);
+    out.push('<path d="'+d+'Z" fill="'+TCOL[tr]+'" opacity="'+(tr==="base"?.85:.8)+'"/>');
+    lower=up;
+  });
+  var dl="M"; for(var k3=0;k3<=N;k3++) dl+=(k3?" L":"")+gx(k3/N*12).toFixed(1)+" "+gy(lower[k3]).toFixed(1);
+  out.push('<path d="'+dl+'" fill="none" stroke="#1f3a31" stroke-width="1.2"/>');
+  /* threshold & longevity */
+  out.push('<line x1="'+G.ml+'" y1="'+gy(THRESH).toFixed(1)+'" x2="'+(G.ml+G.pw)+'" y2="'+gy(THRESH).toFixed(1)+'" stroke="#a4553a" stroke-width=".9" stroke-dasharray="4 4"/>');
+  if(A&&A.ids&&A.long>0&&A.long<=12){ out.push('<line x1="'+gx(A.long).toFixed(1)+'" y1="'+G.mt+'" x2="'+gx(A.long).toFixed(1)+'" y2="'+(G.mt+G.ph)+'" stroke="#a4553a" stroke-width=".8" opacity=".7"/>'+
+    '<text x="'+(gx(A.long)-6).toFixed(1)+'" y="'+(G.mt+12)+'" text-anchor="end" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-size="13" fill="#a4553a">gone at '+fmtH(A.long)+'</text>'); }
+  out.push('<line id="cur" x1="0" y1="'+G.mt+'" x2="0" y2="'+(G.mt+G.ph)+'" stroke="#1f3a31" stroke-width=".8" opacity=".6"/>');
+  if(!all().length) out.push('<text x="'+(G.ml+G.pw/2)+'" y="'+(G.mt+G.ph/2)+'" text-anchor="middle" font-family="Bodoni Moda,Didot,Georgia,serif" font-style="italic" font-size="18" fill="#7c8a83">Nothing on the blotter yet</text>');
+  $("evap").innerHTML=out.join("");
+}
+
+/* ---- blotter ---- */
+function placeBlotter(){
+  var pctX=gx(hour)/G.w*100;
+  $("blotter").style.left=pctX+"%";
+  $("blotter").setAttribute("aria-valuenow",hour.toFixed(2)); $("blotter").setAttribute("aria-valuetext","Hour "+fmtH(hour));
+  var c=$("cur"); if(c){ c.setAttribute("x1",gx(hour)); c.setAttribute("x2",gx(hour)); }
+}
+function sample(){
+  var ids=all().filter(function(id){return pct[id]>0;}), el=$("sample");
+  if(!ids.length){ el.innerHTML='<div class="hr-t">Hour '+fmtH(hour)+' <i>&mdash; a clean blotter</i></div><p>Place a material on the table and the paper will take it.</p>'; $("blotter").style.setProperty("--stain","#fbf7ee"); return; }
+  var vals=ids.map(function(id){return {id:id,v:I(id,hour)};}).sort(function(a,b){return b.v-a.v;});
+  var S=vals.reduce(function(s,x){return s+x.v;},0), ts={top:0,heart:0,base:0};
+  vals.forEach(function(x){ ts[M[x.id].tier]+=x.v; });
+  var tier=TIERS.slice().sort(function(a,b){return ts[b]-ts[a];})[0], d=vals[0], m=M[d.id];
+  var sh=function(x){return Math.round(x.v/S*100);};
+  var others=vals.slice(1,3).filter(function(x){return sh(x)>=3;}).map(function(x){return M[x.id].n+" ("+sh(x)+" %)";});
+  var word={top:"the top notes still have the blotter",heart:"the heart holds the blotter",base:"the base has the blotter to itself"}[tier];
+  if(tier==="base"&&ts.heart/S>.2) word="the base is taking the blotter from the heart";
+  var faint=S<THRESH;
+  var p=m.n+" leads with "+sh(d)+" % of what remains"+(others.length?", "+others.join(" and ")+" beneath it":"")+". "+m.desc;
+  if(faint) p="Below the threshold now: you would have to press the paper to your nose. What is left is mostly "+m.n.toLowerCase()+" &mdash; "+m.desc.charAt(0).toLowerCase()+m.desc.slice(1);
+  el.innerHTML='<div class="hr-t">Hour '+fmtH(hour)+' <i>&mdash; '+(faint?"a ghost on the paper":word)+'</i></div><p>'+p+'</p>'+
+    '<div class="shares" aria-hidden="true">'+vals.map(function(x){return '<span style="width:'+(x.v/S*100).toFixed(2)+'%;background:'+FM[M[x.id].fam].c+'" title="'+esc(M[x.id].n)+'"></span>';}).join("")+'</div>';
+  $("blotter").style.setProperty("--stain",faint?"#efe6d2":TCOL[tier]==="#2f5147"?"#8fa08c":TCOL[tier]);
+}
+function setHour(t){ hour=Math.max(0,Math.min(12,t)); placeBlotter(); sample(); animPyr(); }
+(function(){
+  var gw=$("gwrap"), drag=false;
+  function fromX(cx){ var r=gw.getBoundingClientRect(); var x=(cx-r.left)/r.width*G.w; setHour((x-G.ml)/G.pw*12); }
+  gw.addEventListener("pointerdown",function(e){ drag=true; gw.setPointerCapture(e.pointerId); fromX(e.clientX); });
+  gw.addEventListener("pointermove",function(e){ if(drag) fromX(e.clientX); });
+  gw.addEventListener("pointerup",function(){drag=false;}); gw.addEventListener("pointercancel",function(){drag=false;});
+  $("blotter").addEventListener("keydown",function(e){
+    var k=e.key, t=hour;
+    if(k==="ArrowRight"||k==="ArrowUp") t+=.25; else if(k==="ArrowLeft"||k==="ArrowDown") t-=.25; else if(k==="PageUp") t+=1; else if(k==="PageDown") t-=1; else if(k==="Home") t=0; else if(k==="End") t=12; else return;
+    e.preventDefault(); setHour(t);
+  });
+})();
+
+/* ---- matrix ---- */
+function mxColor(v){ return v>=2?"rgba(47,81,71,.78)":v===1?"rgba(47,81,71,.32)":v===0?"rgba(124,138,131,.1)":v===-1?"rgba(164,85,58,.3)":"rgba(164,85,58,.72)"; }
+function buildMatrix(){
+  var h='<div class="h"></div>'+FAMS.map(function(f){return '<div class="h" data-f="'+f.id+'" title="'+f.n+'">'+f.n.slice(0,3)+'</div>';}).join("");
+  FAMS.forEach(function(f,i){
+    h+='<div class="h rh" data-f="'+f.id+'">'+f.n+'</div>';
+    FAMS.forEach(function(g,j){ var v=MX[i][j];
+      h+='<div class="c" data-a="'+f.id+'" data-b="'+g.id+'" style="background:'+mxColor(v)+';color:'+(Math.abs(v)>=2?"#f6f2ec":"#243029")+'" title="'+f.n+' × '+g.n+': '+(v>0?"+":"")+v+'">'+(v>0?"+":v<0?"&minus;":"")+Math.abs(v)+'</div>'; });
+  });
+  $("mx").innerHTML=h;
+  $("pairs").innerHTML=PAIRS.slice().sort(function(a,b){return a[2]-b[2];}).map(function(p){
+    return '<li data-k="'+pk(p[0],p[1])+'"><span class="v '+(p[2]<0?"neg":"pos")+'">'+(p[2]>0?"+":"&minus;")+Math.abs(p[2])+'</span><span><b>'+M[p[0]].n+' &times; '+M[p[1]].n+'</b> &mdash; '+p[3]+'</span></li>';
+  }).join("");
+}
+function syncMatrix(){
+  var ids=all().filter(function(id){return pct[id]>0;}), fams={}, pairs={}, keys={};
+  ids.forEach(function(id){ fams[M[id].fam]=1; });
+  for(var i=0;i<ids.length;i++) for(var j=i+1;j<ids.length;j++){ var a=M[ids[i]].fam,b=M[ids[j]].fam; pairs[a+"|"+b]=pairs[b+"|"+a]=1; keys[pk(ids[i],ids[j])]=1; }
+  $("mx").classList.toggle("live",ids.length>1);
+  document.querySelectorAll("#mx .c").forEach(function(c){ var k=c.getAttribute("data-a")+"|"+c.getAttribute("data-b"); c.classList.toggle("act",!!pairs[k]); c.classList.toggle("rel",!!pairs[k]); });
+  document.querySelectorAll("#mx .h[data-f]").forEach(function(c){ c.classList.toggle("on",!!fams[c.getAttribute("data-f")]); });
+  document.querySelectorAll("#pairs li").forEach(function(li){ li.classList.toggle("on",!!keys[li.getAttribute("data-k")]); });
+}
+
+/* ---- fiche ---- */
+function fiche(A){
+  if(!A.ids.length){
+    $("fno").textContent="Formule — unwritten"; $("fname").textContent="An empty flacon"; $("ffam").textContent="No family yet";
+    $("facc").textContent="Nothing has been weighed. Choose a house formula above, or begin with a single material from the library.";
+    ["long","sil","har"].forEach(function(k){ $("m"+k).innerHTML="&ndash;"; $("b"+k).style.width="0"; });
+    $("warn").innerHTML=""; $("near").innerHTML=""; return;
+  }
+  $("fno").textContent=A.no; $("fname").textContent=A.name;
+  $("ffam").textContent=A.main+(A.sub?" — "+A.sub:"");
+  $("facc").textContent=A.desc;
+  $("mlong").textContent=A.longPlus?"24 h +":A.long<.3?"under 20 min":fmtH(Math.round(A.long*4)/4);
+  $("blong").style.width=Math.min(100,A.long/16*100)+"%";
+  $("msil").textContent=A.sil.toFixed(1)+" · "+A.sw; $("bsil").style.width=(A.sil*10)+"%";
+  var hw=A.har<4?"quarrelsome":A.har<6?"civil":A.har<7.6?"agreeable":"seamless";
+  $("mhar").textContent=A.har.toFixed(1)+" · "+hw; $("bhar").style.width=(A.har*10)+"%";
+  var w="";
+  if(A.clash.length){
+    var c=A.clash[0];
+    w='<div class="warn"><b>Clash &middot; '+M[c.a].n+' &times; '+M[c.b].n+' ('+(c.v)+')</b>'+(c.t||"These two families score against each other in the matrix.")+
+      (A.clash.length>1?'<ul>'+A.clash.slice(1,3).map(function(x){return '<li>'+M[x.a].n+' &times; '+M[x.b].n+' ('+x.v+')</li>';}).join("")+'</ul>':'')+
+      '<div style="margin-top:6px;font-style:italic">Lower one of them to quiet it, or take one off the table.</div></div>';
+  } else if(A.best){
+    w='<div class="warn good"><b>No clash &middot; strongest affinity</b>'+M[A.best.a].n+' &times; '+M[A.best.b].n+(A.best.t?": "+A.best.t:": the matrix scores them +"+A.best.v+".")+(A.fric.length?'<div style="margin-top:6px;font-style:italic">Slight friction, below the level of a clash: '+A.fric.slice(0,2).map(function(x){return M[x.a].n+' &times; '+M[x.b].n;}).join(", ")+'.</div>':'')+'</div>';
+  } else w='<div class="warn good"><b>No clash</b>Nothing on the table argues with anything else.</div>';
+  var t=total(); if(t!==100) w+='<div class="warn"><b>Unbalanced &middot; '+t+' %</b>'+(t<100?"The formula is light by "+(100-t)+" %. Every reading above is taken as weighed.":"The formula is heavy by "+(t-100)+" %. Balance it before the house will sign it.")+'</div>';
+  $("warn").innerHTML=w;
+  $("near").innerHTML=A.near&&A.near.j>0?'Nearest in the collection: <a href="collection.html#p-'+A.near.f.id+'">'+A.near.f.n+'</a> ('+A.near.f.yr+'), '+Math.round(A.near.j*100)+' % of materials shared.':"Nothing in the collection shares a single material with this.";
+}
+
+/* ---- status ---- */
+function status(){
+  var t=total(), r=$("rem");
+  $("tot").innerHTML=t+"<small>%</small>";
+  r.className="rem"+(t===100?" ok":t>100?" over":"");
+  r.textContent=!all().length?"The table is empty":t===100?"Balanced — one hundred exactly":t<100?"Reste "+(100-t)+" % to place":"Over by "+(t-100)+" %";
+  $("bal").disabled=!all().length||t===100;
+  TIERS.forEach(function(tr){ var s=sel[tr].reduce(function(a,id){return a+(pct[id]||0);},0); var el=document.querySelector('[data-tsum="'+tr+'"]'); if(el) el.textContent=s+" %"; });
+}
+function update(){
+  var A=analyse(); status(); drawGraph(A); placeBlotter(); sample(); fiche(A); syncMatrix(); animPyr();
+}
+function rebuild(){ syncLib(); buildSheet(); update(); }
+
+buildLib(); buildMatrix();
+loadHouse("osmanthe");
+document.addEventListener("visibilitychange",function(){ if(document.hidden&&praf){ cancelAnimationFrame(praf); praf=null; } });
+})();
+</script>
+</body>
+</html>

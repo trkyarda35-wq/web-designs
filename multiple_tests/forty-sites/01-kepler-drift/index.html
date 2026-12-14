@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEPLER DRIFT SURVEY — Extrasolar Biosignature Registry</title>
+<meta name="description" content="Kepler Drift Survey: extrasolar biosignature registry, array status and orbital solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300;400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060a; --bg2:#080a10; --panel:#080b11;
+  --ink:#cad4de; --ink2:#8b98a5; --dim:#54626f; --faint:#2c3540;
+  --cy:#63f2e0; --am:#ffb347; --red:#ff5f56;
+  --line:#151b23; --line2:#212a34;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --grot:"Space Grotesk", "JetBrains Mono", system-ui, sans-serif;
+  --rail:264px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--mono); font-size:13px; line-height:1.55;
+  font-weight:300; letter-spacing:.01em; overflow-x:hidden;
+}
+::selection{background:var(--cy); color:#04121a}
+a{color:inherit}
+h1,h2,h3,h4{margin:0; font-weight:400; letter-spacing:.04em}
+.mono-label{font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--dim)}
+.cy{color:var(--cy)} .am{color:var(--am)}
+
+/* ---------- background layers ---------- */
+#stars{position:fixed; inset:0; width:100%; height:100%; z-index:0; display:block}
+.vignette{position:fixed; inset:0; z-index:1; pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 38%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.9) 100%);}
+.scan{position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.35;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.028) 0 1px, rgba(0,0,0,0) 1px 3px);}
+.grain{position:fixed; inset:-50%; z-index:2; pointer-events:none; opacity:.05;
+  background-image:radial-gradient(rgba(255,255,255,.7) .5px, transparent .6px);
+  background-size:3px 3px; animation:drift 6s steps(6) infinite}
+@keyframes drift{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(2px,2px)}100%{transform:translate(0,0)}}
+
+/* ---------- rail ---------- */
+.rail{
+  position:fixed; top:0; left:0; bottom:0; width:var(--rail); z-index:20;
+  border-right:1px solid var(--line2); background:linear-gradient(180deg,#070910,#05060a 60%);
+  display:flex; flex-direction:column; padding:18px 0 0;
+}
+.brand{padding:0 16px 14px; border-bottom:1px solid var(--line2)}
+.brand svg{display:block}
+.brand .t1{font-size:12px; letter-spacing:.3em; color:var(--ink); margin-top:9px}
+.brand .t2{font-size:9.5px; letter-spacing:.2em; color:var(--dim); margin-top:3px}
+.railmeta{padding:12px 16px; border-bottom:1px solid var(--line); font-size:10px; letter-spacing:.1em; color:var(--dim)}
+.railmeta dl{margin:0; display:grid; grid-template-columns:1fr auto; gap:4px 8px}
+.railmeta dt{color:var(--faint); text-transform:uppercase; letter-spacing:.16em}
+.railmeta dd{margin:0; color:var(--ink2); text-align:right; font-variant-numeric:tabular-nums}
+nav.mainnav{padding:10px 0; border-bottom:1px solid var(--line); flex:0 0 auto}
+nav.mainnav a{
+  display:flex; align-items:center; gap:10px; padding:8px 16px; text-decoration:none;
+  font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink2);
+  border-left:2px solid transparent; transition:background .15s, color .15s, border-color .15s;
+}
+nav.mainnav a .idx{font-size:9px; color:var(--faint)}
+nav.mainnav a:hover{background:#0b1017; color:var(--cy)}
+nav.mainnav a.on{color:var(--cy); border-left-color:var(--cy); background:#080e14}
+nav.mainnav a.on .idx{color:var(--cy)}
+nav.mainnav a:focus-visible, .btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible{
+  outline:1px solid var(--cy); outline-offset:2px}
+.railscroll{overflow-y:auto; flex:1 1 auto; scrollbar-width:thin}
+.railfoot{border-top:1px solid var(--line2); padding:10px 16px; font-size:9.5px; letter-spacing:.14em; color:var(--faint)}
+.led{display:inline-block; width:6px; height:6px; background:var(--cy); margin-right:6px;
+  box-shadow:0 0 8px var(--cy); animation:blink 2.6s infinite}
+@keyframes blink{0%,88%{opacity:1}92%{opacity:.15}100%{opacity:1}}
+.ticks{display:flex; gap:3px; padding:10px 16px; border-bottom:1px solid var(--line)}
+.ticks i{display:block; width:2px; height:10px; background:var(--faint)}
+.ticks i:nth-child(5n+1){height:16px; background:var(--line2)}
+
+/* mobile nav bar */
+.mobar{display:none; position:sticky; top:0; z-index:30; background:#05060acc;
+  backdrop-filter:blur(6px); border-bottom:1px solid var(--line2); padding:9px 14px;
+  align-items:center; justify-content:space-between}
+.mobar b{font-size:11px; letter-spacing:.26em; font-weight:400}
+.hamb{background:transparent; border:1px solid var(--line2); color:var(--cy); padding:6px 9px; cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.2em}
+
+/* ---------- content ---------- */
+main{position:relative; z-index:5; margin-left:var(--rail); padding:0 0 80px}
+.wrap{max-width:1280px; padding:0 clamp(16px,3vw,46px)}
+.hr{height:1px; background:var(--line2); margin:0}
+.hr.dot{background:repeating-linear-gradient(to right,var(--line2) 0 3px,transparent 3px 8px)}
+
+.topstrip{display:flex; flex-wrap:wrap; gap:18px; align-items:baseline; padding:14px clamp(16px,3vw,46px);
+  border-bottom:1px solid var(--line2); font-size:10px; letter-spacing:.18em; color:var(--dim); text-transform:uppercase}
+.topstrip span b{color:var(--ink2); font-weight:400}
+
+.hero{padding:clamp(34px,6vw,84px) clamp(16px,3vw,46px) clamp(26px,4vw,54px); position:relative}
+.hero .eyebrow{font-size:10px; letter-spacing:.34em; color:var(--am); text-transform:uppercase}
+.hero h1{font-family:var(--grot); font-weight:500; letter-spacing:-.02em; line-height:.94;
+  font-size:clamp(38px,7.6vw,104px); margin:16px 0 0; max-width:16ch}
+.hero h1 em{font-style:normal; color:var(--cy)}
+.hero .sub{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,320px); gap:clamp(20px,4vw,60px); margin-top:30px; align-items:start}
+.hero p{margin:0; max-width:62ch; color:var(--ink2); font-size:13.5px; line-height:1.75}
+.hero p + p{margin-top:14px}
+.coordbox{border:1px solid var(--line2); padding:12px 14px; background:#070a0fcc}
+.coordbox .row{display:flex; justify-content:space-between; gap:10px; font-size:10.5px; padding:3px 0; letter-spacing:.1em}
+.coordbox .row span:first-child{color:var(--faint); text-transform:uppercase; letter-spacing:.16em}
+.coordbox .row span:last-child{color:var(--cy); font-variant-numeric:tabular-nums}
+
+/* stats */
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); border-top:1px solid var(--line2); border-bottom:1px solid var(--line2)}
+.stat{padding:20px clamp(16px,2.4vw,28px); border-right:1px solid var(--line); position:relative}
+.stat:last-child{border-right:0}
+.stat .n{font-family:var(--grot); font-size:clamp(28px,3.6vw,44px); line-height:1; color:var(--ink); font-variant-numeric:tabular-nums}
+.stat .n.a{color:var(--am)}
+.stat .l{margin-top:9px; font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
+.stat .bar{height:2px; margin-top:12px; background:var(--line2); position:relative; overflow:hidden}
+.stat .bar i{position:absolute; inset:0 100% 0 0; background:var(--cy); transition:right 1.6s cubic-bezier(.16,1,.3,1)}
+.stat.amber .bar i{background:var(--am)}
+
+/* section head */
+.sechead{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  padding:clamp(30px,5vw,64px) clamp(16px,3vw,46px) 14px}
+.sechead h2{font-family:var(--grot); font-size:clamp(19px,2.4vw,27px); letter-spacing:-.005em; font-weight:500}
+.sechead .n{font-size:10px; letter-spacing:.24em; color:var(--faint)}
+
+/* orbit widget */
+.orbwrap{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:0;
+  border-top:1px solid var(--line2); border-bottom:1px solid var(--line2)}
+.orbstage{position:relative; border-right:1px solid var(--line); min-height:400px; background:
+  radial-gradient(circle at 50% 50%, #070c12 0%, #05060a 70%)}
+#orbit{display:block; width:100%; height:100%}
+.orbside{padding:18px clamp(16px,2.4vw,26px); display:flex; flex-direction:column; gap:14px}
+.ctl{display:flex; flex-direction:column; gap:7px}
+.ctl .lab{display:flex; justify-content:space-between; font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
+.ctl .lab b{color:var(--cy); font-weight:400; font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:22px; background:transparent; cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:2px; background:var(--line2)}
+input[type=range]::-moz-range-track{height:2px; background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:10px; height:16px; background:var(--cy); margin-top:-7px; border:0}
+input[type=range]::-moz-range-thumb{width:10px; height:16px; background:var(--cy); border:0; border-radius:0}
+.btnrow{display:flex; gap:6px; flex-wrap:wrap}
+.btn{font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+  background:transparent; color:var(--ink2); border:1px solid var(--line2); padding:6px 11px; cursor:pointer;
+  transition:.15s}
+.btn:hover{border-color:var(--cy); color:var(--cy)}
+.btn[aria-pressed=true], .btn.on{background:var(--cy); color:#04121a; border-color:var(--cy)}
+.plist{border-top:1px solid var(--line)}
+.plist button{display:grid; grid-template-columns:14px 1fr auto; gap:10px; align-items:center; width:100%;
+  background:transparent; border:0; border-bottom:1px solid var(--line); color:var(--ink2);
+  font-family:var(--mono); font-size:11px; letter-spacing:.1em; padding:9px 2px; cursor:pointer; text-align:left}
+.plist button:hover{color:var(--cy)}
+.plist button.on{color:var(--cy)}
+.plist .dot{width:8px; height:8px; border-radius:50%}
+.plist .p{font-variant-numeric:tabular-nums; color:var(--faint); font-size:10px}
+.readout{border:1px solid var(--line2); padding:12px; background:#070a0f}
+.readout h4{font-size:11px; letter-spacing:.2em; color:var(--am); text-transform:uppercase}
+.readout dl{margin:10px 0 0; display:grid; grid-template-columns:1fr auto; gap:5px 10px; font-size:10.5px}
+.readout dt{color:var(--faint); text-transform:uppercase; letter-spacing:.14em}
+.readout dd{margin:0; text-align:right; color:var(--ink); font-variant-numeric:tabular-nums}
+
+/* detections */
+.detgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); border-bottom:1px solid var(--line2)}
+.det{border-right:1px solid var(--line); border-top:1px solid var(--line); padding:16px clamp(16px,2.2vw,24px);
+  position:relative; transition:background .2s}
+.det:hover{background:#080d13}
+.det:hover .dnum{color:var(--am)}
+.dnum{font-size:9.5px; letter-spacing:.22em; color:var(--faint)}
+.det h3{font-family:var(--grot); font-size:17px; margin:8px 0 6px; letter-spacing:0}
+.det p{margin:0; font-size:11.5px; color:var(--ink2); line-height:1.65}
+.det .tag{display:inline-block; margin-top:11px; font-size:9px; letter-spacing:.2em; text-transform:uppercase;
+  border:1px solid var(--line2); padding:3px 7px; color:var(--dim)}
+.det .tag.hot{color:var(--am); border-color:#3a2c15}
+.det .tag.good{color:var(--cy); border-color:#0f3a36}
+
+/* array status */
+.arr{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:0; border-bottom:1px solid var(--line2)}
+.ap{border-right:1px solid var(--line); padding:16px clamp(16px,2.2vw,24px)}
+.ap:last-child{border-right:0}
+.ap .id{font-size:10px; letter-spacing:.22em; color:var(--cy)}
+.ap .nm{font-size:11.5px; color:var(--ink2); margin-top:5px}
+.bars{display:flex; gap:2px; align-items:flex-end; height:38px; margin-top:12px}
+.bars i{flex:1; background:var(--line2); transition:height .45s ease, background .45s}
+.wave{width:100%; height:1px; background:var(--line2); margin-top:12px}
+
+footer{padding:34px clamp(16px,3vw,46px) 0; border-top:1px solid var(--line2); margin-top:10px;
+  display:flex; flex-wrap:wrap; gap:20px; justify-content:space-between; font-size:10px; letter-spacing:.16em; color:var(--faint); text-transform:uppercase}
+footer a{color:var(--dim); text-decoration:none}
+footer a:hover{color:var(--cy)}
+
+@media (max-width:900px){
+  :root{--rail:0px}
+  .mobar{display:flex}
+  .rail{position:static; width:100%; height:auto; border-right:0; border-bottom:1px solid var(--line2);
+    display:none; padding-top:0}
+  .rail.open{display:flex}
+  main{margin-left:0}
+  .hero .sub{grid-template-columns:1fr}
+  .orbwrap{grid-template-columns:1fr}
+  .orbstage{border-right:0; border-bottom:1px solid var(--line); min-height:330px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+  .grain{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="mobar">
+  <b>KEPLER DRIFT</b>
+  <button class="hamb" id="hamb" aria-expanded="false" aria-controls="rail" aria-label="Toggle survey navigation">MENU</button>
+</div>
+
+<aside class="rail" id="rail">
+  <div class="railscroll">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+        <circle cx="21" cy="21" r="19.5" fill="none" stroke="#212a34"/>
+        <ellipse cx="21" cy="21" rx="19" ry="7" fill="none" stroke="#63f2e0" stroke-width=".8" transform="rotate(-22 21 21)"/>
+        <ellipse cx="21" cy="21" rx="12" ry="4.4" fill="none" stroke="#ffb347" stroke-width=".8" transform="rotate(14 21 21)"/>
+        <circle cx="21" cy="21" r="3.2" fill="#63f2e0"/>
+        <circle cx="37.5" cy="14.5" r="1.6" fill="#ffb347"/>
+      </svg>
+      <div class="t1">KEPLER DRIFT</div>
+      <div class="t2">EXTRASOLAR BIOSIGNATURE REGISTRY</div>
+    </div>
+    <div class="ticks" aria-hidden="true"></div>
+    <div class="railmeta">
+      <dl>
+        <dt>Survey</dt><dd>KDS-IV</dd>
+        <dt>Epoch</dt><dd>2149.612</dd>
+        <dt>Array</dt><dd>L2 · 4×8.4m</dd>
+        <dt>Baseline</dt><dd>1 412 m</dd>
+        <dt>Uptime</dt><dd id="uptime">00:00:00</dd>
+        <dt>Frame</dt><dd>ICRS J2000</dd>
+      </dl>
+    </div>
+    <nav class="mainnav" aria-label="Survey sections">
+      <a href="index.html" class="on" aria-current="page"><span class="idx">01</span> Overview</a>
+      <a href="catalog.html"><span class="idx">02</span> Catalogue</a>
+      <a href="specimen.html"><span class="idx">03</span> Specimen 9c</a>
+      <a href="transmission.html"><span class="idx">04</span> Transmission</a>
+    </nav>
+    <div class="railmeta" style="border-bottom:0">
+      <dl>
+        <dt>Targets</dt><dd>1 284</dd>
+        <dt>Confirmed</dt><dd>316</dd>
+        <dt>Flagged</dt><dd class="am" style="color:var(--am)">37</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="railfoot"><span class="led"></span>LINK NOMINAL · 8.4 Gb/s</div>
+</aside>
+
+<main>
+  <div class="topstrip">
+    <span><b>RA</b> 19h 24m 47.1s</span>
+    <span><b>DEC</b> +44° 31′ 09″</span>
+    <span><b>FIELD</b> CYGNUS-DRIFT 04</span>
+    <span><b>INT.</b> 118 402 h</span>
+    <span><b>SEEING</b> DIFFRACTION LIMITED</span>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">SURVEY OVERVIEW / RELEASE 14.2 / 2149-08-11</div>
+    <h1>We are reading the <em>air</em> of worlds we will never touch.</h1>
+    <div class="sub">
+      <div>
+        <p>The Kepler Drift Survey is a four-aperture nulling interferometer parked in a halo orbit about Sun–Earth L2. It does one thing: it holds a starlight null deep enough — 1 part in 10<sup>6</sup> at 4 µm — that the thermal glow of a rocky planet survives beside it. Everything in this registry follows from that null.</p>
+        <p>Release 14.2 publishes 316 confirmed worlds across 1 284 resolved systems, 37 of which carry an atmospheric feature the pipeline could not explain with photochemistry alone. We do not call those detections. We call them <span class="am">unresolved disequilibria</span>, and we publish every one, including the eleven that later collapsed under re-observation.</p>
+        <p>The instrument does not have opinions. Neither does this archive. Numbers, error bars, and the raw spectral cubes are below.</p>
+      </div>
+      <div class="coordbox">
+        <div class="row"><span>Node</span><span>KDS-L2-A</span></div>
+        <div class="row"><span>Null depth</span><span>1.04e-6</span></div>
+        <div class="row"><span>Band</span><span>0.55–5.10 µm</span></div>
+        <div class="row"><span>Resolving pwr</span><span>R ≈ 620</span></div>
+        <div class="row"><span>Cadence</span><span>412 s</span></div>
+        <div class="row"><span>Detector T</span><span id="dett">6.81 K</span></div>
+        <div class="row"><span>Pointing rms</span><span id="prms">0.42 mas</span></div>
+        <div class="row"><span>Data rate</span><span id="drate">8.41 Gb/s</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" id="stats" aria-label="Survey statistics">
+    <div class="stat"><div class="n" data-to="1284">0</div><div class="l">Systems resolved</div><div class="bar"><i data-w="92"></i></div></div>
+    <div class="stat"><div class="n" data-to="316">0</div><div class="l">Confirmed worlds</div><div class="bar"><i data-w="71"></i></div></div>
+    <div class="stat amber"><div class="n a" data-to="37">0</div><div class="l">Unresolved disequilibria</div><div class="bar"><i data-w="34"></i></div></div>
+    <div class="stat"><div class="n" data-to="94" data-dec="1" data-suffix=" pc">0</div><div class="l">Median distance</div><div class="bar"><i data-w="58"></i></div></div>
+    <div class="stat"><div class="n" data-to="118402">0</div><div class="l">Integration hours</div><div class="bar"><i data-w="88"></i></div></div>
+  </section>
+
+  <div class="sechead">
+    <h2>Orbital solution — KD-9 system</h2>
+    <div class="n">FIG. 01 / N-BODY FIT, 5 BODIES / χ² 1.07</div>
+  </div>
+
+  <section class="orbwrap">
+    <div class="orbstage"><canvas id="orbit" aria-label="Animated orbital diagram of the KD-9 system"></canvas></div>
+    <div class="orbside">
+      <div class="ctl">
+        <div class="lab"><span>Epoch scrub</span><b id="tlab">T + 0.0 d</b></div>
+        <input id="scrub" type="range" min="0" max="820" step="0.5" value="0" aria-label="Scrub orbital epoch in days">
+      </div>
+      <div class="ctl">
+        <div class="lab"><span>Rate</span><b id="ratelab">1.00 d/s</b></div>
+        <input id="rate" type="range" min="0.1" max="12" step="0.1" value="2.4" aria-label="Simulation rate in days per second">
+      </div>
+      <div class="btnrow">
+        <button class="btn on" id="play" aria-pressed="true">PAUSE</button>
+        <button class="btn" id="trails" aria-pressed="true">TRAILS</button>
+        <button class="btn" id="hz" aria-pressed="true">HZ BAND</button>
+        <button class="btn" id="reset">RESET</button>
+      </div>
+      <div class="plist" id="plist" role="group" aria-label="Select a body"></div>
+      <div class="readout" id="readout">
+        <h4 id="rname">KD-9c</h4>
+        <dl id="rdl"></dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="sechead">
+    <h2>Latest entries in the registry</h2>
+    <div class="n">FEED / LAST 40 DAYS</div>
+  </div>
+  <section class="detgrid">
+    <article class="det"><div class="dnum">2149-08-09 · KD-9c · CUBE 4471</div><h3>Third methane epoch holds</h3><p>The 3.31 µm band returns at 41 ppm against a CO₂-dominated continuum for the third consecutive transit window. Photochemical lifetime under KD-9's UV output is 118 years; the band is not.</p><span class="tag good">DISEQUILIBRIUM</span> <span class="tag">CONF 0.88</span></article>
+    <article class="det"><div class="dnum">2149-08-04 · KD-217b · CUBE 4463</div><h3>Sulphur haze, not biology</h3><p>Retrieval converged on an SO₂/H₂S aerosol deck at 40 mbar. Earlier "O₂ shoulder" is an instrumental fringe at the detector seam. Entry demoted from candidate to null.</p><span class="tag hot">DEMOTED</span> <span class="tag">CONF 0.09</span></article>
+    <article class="det"><div class="dnum">2149-07-28 · KD-51d · CUBE 4448</div><h3>Ocean glint at quadrature</h3><p>Phase curve asymmetry of 2.4 σ, peaking near 0.78 µm, consistent with specular reflection from a liquid surface covering ≈ 31 % of the illuminated disc. Awaiting second season.</p><span class="tag good">GLINT</span> <span class="tag">CONF 0.62</span></article>
+    <article class="det"><div class="dnum">2149-07-19 · KD-88 A/B · CUBE 4431</div><h3>Circumbinary world confirmed</h3><p>Transit timing variations of ±37 min across 14 epochs resolve into a 214.6 d circumbinary orbit. Radius 1.71 R⊕, bulk density 5.9 g/cm³. Designated KD-88(AB)c.</p><span class="tag">NEW WORLD</span> <span class="tag">CONF 0.97</span></article>
+    <article class="det"><div class="dnum">2149-07-11 · KD-9e · CUBE 4419</div><h3>Ammonia in the outer atmosphere</h3><p>NH₃ at 3.00 µm, 12 ppm. Consistent with a cold reducing envelope. No disequilibrium claim — the reservoir is large enough to sustain the band abiotically for gigayears.</p><span class="tag">ROUTINE</span> <span class="tag">CONF 0.94</span></article>
+    <article class="det"><div class="dnum">2149-07-02 · FIELD 04 · CAL</div><h3>Aperture D re-phased</h3><p>Delay line D drifted 41 nm over 62 days; re-phased against the reference laser comb. Null depth recovered from 4.1e-6 to 1.04e-6. All Field 04 cubes before 2149-06-28 re-reduced.</p><span class="tag">CALIBRATION</span></article>
+  </section>
+
+  <div class="sechead">
+    <h2>Array status</h2>
+    <div class="n">LIVE / 4 APERTURES / PHASED</div>
+  </div>
+  <section class="arr" id="arr">
+    <div class="ap"><div class="id">APERTURE A</div><div class="nm">Delay 0 nm · lock 99.98 %</div><div class="bars"></div><div class="wave"></div></div>
+    <div class="ap"><div class="id">APERTURE B</div><div class="nm">Delay +12 nm · lock 99.91 %</div><div class="bars"></div><div class="wave"></div></div>
+    <div class="ap"><div class="id">APERTURE C</div><div class="nm">Delay −7 nm · lock 99.96 %</div><div class="bars"></div><div class="wave"></div></div>
+    <div class="ap"><div class="id">APERTURE D</div><div class="nm">Delay +3 nm · lock 99.89 %</div><div class="bars"></div><div class="wave"></div></div>
+  </section>
+
+  <footer>
+    <span>KEPLER DRIFT SURVEY · RELEASE 14.2 · L2 NODE A</span>
+    <span><a href="catalog.html">CATALOGUE</a> · <a href="specimen.html">SPECIMEN 9C</a> · <a href="transmission.html">TRANSMISSION</a></span>
+    <span>ALL FIGURES SYNTHETIC · FICTIONAL SURVEY</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- rail ticks ---------- */
+var ticks = document.querySelector(".ticks");
+if(ticks){ var s=""; for(var i=0;i<46;i++) s+="<i></i>"; ticks.innerHTML=s; }
+
+/* ---------- mobile nav ---------- */
+var hamb=document.getElementById("hamb"), rail=document.getElementById("rail");
+hamb.addEventListener("click",function(){
+  var open=rail.classList.toggle("open");
+  hamb.setAttribute("aria-expanded",open?"true":"false");
+  hamb.textContent=open?"CLOSE":"MENU";
+});
+
+/* ---------- uptime ---------- */
+var t0=Date.now()-((11*3600+42*60+9)*1000);
+setInterval(function(){
+  var d=Math.floor((Date.now()-t0)/1000);
+  var h=String(Math.floor(d/3600)).padStart(2,"0");
+  var m=String(Math.floor(d/60)%60).padStart(2,"0");
+  var s=String(d%60).padStart(2,"0");
+  var el=document.getElementById("uptime"); if(el) el.textContent=h+":"+m+":"+s;
+},1000);
+
+/* ---------- jittering telemetry ---------- */
+function jitter(id, base, spread, dec, suffix){
+  var el=document.getElementById(id); if(!el) return;
+  setInterval(function(){
+    if(document.hidden) return;
+    el.textContent=(base+(Math.random()-.5)*spread).toFixed(dec)+suffix;
+  }, 1400+Math.random()*900);
+}
+jitter("dett",6.81,.06,2," K");
+jitter("prms",0.42,.12,2," mas");
+jitter("drate",8.41,.22,2," Gb/s");
+
+/* ---------- starfield ---------- */
+var cv=document.getElementById("stars"), cx=cv.getContext("2d");
+var W=0,H=0,DPR=1, layers=[];
+function buildStars(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0);
+  var density=Math.min(1,(W*H)/(1600*900));
+  layers=[
+    {n:Math.round(150*density+60), sp:0.010, r:[0.35,0.8], a:[.16,.42], px:6,  st:[]},
+    {n:Math.round(80*density+34),  sp:0.026, r:[0.5,1.15], a:[.28,.62], px:14, st:[]},
+    {n:Math.round(30*density+14),  sp:0.055, r:[0.8,1.7],  a:[.45,.95], px:26, st:[]}
+  ];
+  layers.forEach(function(L){
+    for(var i=0;i<L.n;i++){
+      L.st.push({x:Math.random()*W, y:Math.random()*H,
+        r:L.r[0]+Math.random()*(L.r[1]-L.r[0]),
+        a:L.a[0]+Math.random()*(L.a[1]-L.a[0]),
+        ph:Math.random()*6.283, tw:0.4+Math.random()*1.6,
+        c:Math.random()<0.06?"#ffb347":(Math.random()<0.12?"#63f2e0":"#dfe9f2")});
+    }
+  });
+}
+var mx=0,my=0,tmx=0,tmy=0;
+window.addEventListener("mousemove",function(e){ tmx=(e.clientX/window.innerWidth-.5); tmy=(e.clientY/window.innerHeight-.5); },{passive:true});
+var last=0, running=true;
+function drawStars(ts){
+  if(!running) return;
+  requestAnimationFrame(drawStars);
+  if(document.hidden) return;
+  var dt=Math.min(50,ts-last); last=ts;
+  mx+=(tmx-mx)*0.045; my+=(tmy-my)*0.045;
+  cx.clearRect(0,0,W,H);
+  for(var l=0;l<layers.length;l++){
+    var L=layers[l], off=L.px;
+    for(var i=0;i<L.st.length;i++){
+      var s=L.st[i];
+      if(!reduce){ s.y+=L.sp*dt*0.06; if(s.y>H+2) { s.y=-2; s.x=Math.random()*W; } }
+      var tw = reduce?1:(0.72+0.28*Math.sin(ts*0.0012*s.tw+s.ph));
+      cx.globalAlpha=s.a*tw;
+      cx.fillStyle=s.c;
+      var px=s.x - mx*off, py=s.y - my*off;
+      if(s.r>1.2){
+        cx.beginPath(); cx.arc(px,py,s.r,0,6.283); cx.fill();
+        cx.globalAlpha=s.a*tw*.18; cx.beginPath(); cx.arc(px,py,s.r*3.6,0,6.283); cx.fill();
+      } else {
+        cx.fillRect(px,py,s.r*1.6,s.r*1.6);
+      }
+    }
+  }
+  cx.globalAlpha=1;
+}
+buildStars();
+requestAnimationFrame(drawStars);
+var rz; window.addEventListener("resize",function(){ clearTimeout(rz); rz=setTimeout(buildStars,180); });
+
+/* ---------- count-up stats ---------- */
+var statEls=[].slice.call(document.querySelectorAll("#stats .n"));
+var bars=[].slice.call(document.querySelectorAll("#stats .bar i"));
+function runCount(){
+  statEls.forEach(function(el){
+    var to=parseFloat(el.getAttribute("data-to"));
+    var dec=parseInt(el.getAttribute("data-dec")||"0",10);
+    var suf=el.getAttribute("data-suffix")||"";
+    var div=dec>0?Math.pow(10,dec):1;
+    var start=performance.now(), dur=1500+Math.random()*500;
+    function step(now){
+      var p=Math.min(1,(now-start)/dur);
+      var e=1-Math.pow(1-p,3);
+      var v=(to*e)/div;
+      el.textContent=(dec>0? v.toFixed(dec) : Math.round(v).toLocaleString("en-US").replace(/,/g," "))+suf;
+      if(p<1) requestAnimationFrame(step);
+    }
+    if(reduce){ el.textContent=(dec>0?(to/div).toFixed(dec):to.toLocaleString("en-US").replace(/,/g," "))+suf; }
+    else requestAnimationFrame(step);
+  });
+  bars.forEach(function(b){ b.style.right=(100-parseFloat(b.getAttribute("data-w")))+"%"; });
+}
+var statsSec=document.getElementById("stats"), fired=false;
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting && !fired){ fired=true; runCount(); } }); },{threshold:.35}).observe(statsSec);
+} else runCount();
+
+/* ---------- array bars ---------- */
+var apBars=[].slice.call(document.querySelectorAll(".ap .bars"));
+apBars.forEach(function(b){ var h=""; for(var i=0;i<22;i++) h+="<i style='height:20%'></i>"; b.innerHTML=h; });
+setInterval(function(){
+  if(document.hidden) return;
+  apBars.forEach(function(b,bi){
+    [].slice.call(b.children).forEach(function(el,i){
+      var v=18+Math.abs(Math.sin(i*0.7+bi+Date.now()*0.0007))*72*(0.5+Math.random()*0.5);
+      el.style.height=v.toFixed(0)+"%";
+      el.style.background = v>72 ? "#63f2e0" : (v>46 ? "#2b6f68" : "#212a34");
+    });
+  });
+}, reduce?4000:420);
+
+/* ---------- orbital system ---------- */
+var BODIES=[
+  {n:"KD-9b", a:0.041, per:4.12,  r:0.94, col:"#8fa4b6", T:1140, cls:"Hot rock",   m:"0.71 M⊕", ecc:0.01},
+  {n:"KD-9c", a:0.089, per:11.63, r:1.31, col:"#63f2e0", T:271,  cls:"Temperate ocean", m:"1.84 M⊕", ecc:0.04},
+  {n:"KD-9d", a:0.176, per:31.72, r:1.08, col:"#ffb347", T:198,  cls:"Cold terrestrial", m:"1.02 M⊕", ecc:0.11},
+  {n:"KD-9e", a:0.341, per:88.20, r:3.42, col:"#7f8ea0", T:121,  cls:"Ice giant",  m:"11.4 M⊕", ecc:0.07},
+  {n:"KD-9f", a:0.612, per:204.5, r:2.10, col:"#4d5a68", T:88,   cls:"Cold sub-Neptune", m:"5.6 M⊕", ecc:0.19}
+];
+var oc=document.getElementById("orbit"), ox=oc.getContext("2d");
+var OW=0,OH=0,ODPR=1, sel=1, T=0, playing=true, showTrails=true, showHZ=true;
+var scrub=document.getElementById("scrub"), rate=document.getElementById("rate");
+var tlab=document.getElementById("tlab"), ratelab=document.getElementById("ratelab");
+
+function sizeOrbit(){
+  var box=oc.parentNode.getBoundingClientRect();
+  ODPR=Math.min(window.devicePixelRatio||1,2);
+  OW=Math.max(240,box.width); OH=Math.max(280,box.height);
+  oc.width=OW*ODPR; oc.height=OH*ODPR; ox.setTransform(ODPR,0,0,ODPR,0,0);
+}
+function posOf(b,t){
+  var M=(t/b.per)*6.283185;
+  var E=M, i;
+  for(i=0;i<5;i++){ E=E-(E-b.ecc*Math.sin(E)-M)/(1-b.ecc*Math.cos(E)); }
+  var xx=Math.cos(E)-b.ecc, yy=Math.sqrt(1-b.ecc*b.ecc)*Math.sin(E);
+  return {x:xx,y:yy};
+}
+function drawOrbit(){
+  var cxp=OW*0.5, cyp=OH*0.5;
+  var maxA=BODIES[BODIES.length-1].a*(1+BODIES[BODIES.length-1].ecc);
+  var scale=Math.min(OW,OH)*0.42/maxA;
+  ox.clearRect(0,0,OW,OH);
+  // grid ticks
+  ox.strokeStyle="#111820"; ox.lineWidth=1;
+  ox.beginPath();
+  for(var g=0;g<12;g++){ var ang=g/12*6.283; ox.moveTo(cxp+Math.cos(ang)*30, cyp+Math.sin(ang)*30); ox.lineTo(cxp+Math.cos(ang)*Math.min(OW,OH)*0.47, cyp+Math.sin(ang)*Math.min(OW,OH)*0.47); }
+  ox.stroke();
+  // habitable zone annulus
+  if(showHZ){
+    var inner=0.068*scale, outer=0.132*scale;
+    ox.save(); ox.globalAlpha=.10; ox.fillStyle="#63f2e0";
+    ox.beginPath(); ox.arc(cxp,cyp,outer,0,6.283); ox.arc(cxp,cyp,inner,0,6.283,true); ox.fill(); ox.restore();
+    ox.strokeStyle="rgba(99,242,224,.28)"; ox.setLineDash([2,4]);
+    ox.beginPath(); ox.arc(cxp,cyp,inner,0,6.283); ox.stroke();
+    ox.beginPath(); ox.arc(cxp,cyp,outer,0,6.283); ox.stroke(); ox.setLineDash([]);
+    ox.fillStyle="rgba(99,242,224,.55)"; ox.font="9px 'JetBrains Mono', monospace";
+    ox.fillText("HZ", cxp+outer+5, cyp-3);
+  }
+  // star
+  var gr=ox.createRadialGradient(cxp,cyp,0,cxp,cyp,26);
+  gr.addColorStop(0,"#fff6e0"); gr.addColorStop(.35,"#ffd89a"); gr.addColorStop(1,"rgba(255,179,71,0)");
+  ox.fillStyle=gr; ox.beginPath(); ox.arc(cxp,cyp,26,0,6.283); ox.fill();
+  ox.fillStyle="#fff3d6"; ox.beginPath(); ox.arc(cxp,cyp,4.6,0,6.283); ox.fill();
+
+  for(var i=0;i<BODIES.length;i++){
+    var b=BODIES[i], A=b.a*scale, B=b.a*Math.sqrt(1-b.ecc*b.ecc)*scale;
+    var focus=b.a*b.ecc*scale;
+    // orbit path
+    ox.strokeStyle = (i===sel)? "rgba(99,242,224,.55)" : "#1a222b";
+    ox.lineWidth = (i===sel)?1.2:1;
+    ox.beginPath(); ox.ellipse(cxp-focus, cyp, A, B, 0, 0, 6.283); ox.stroke();
+    // trail
+    var p=posOf(b,T);
+    var px=cxp-focus+p.x*A, py=cyp+p.y*B;
+    if(showTrails){
+      ox.beginPath();
+      for(var k=0;k<26;k++){
+        var pp=posOf(b, T-k*(b.per/90));
+        var qx=cxp-focus+pp.x*A, qy=cyp+pp.y*B;
+        if(k===0) ox.moveTo(qx,qy); else ox.lineTo(qx,qy);
+      }
+      ox.strokeStyle=b.col; ox.globalAlpha=.30; ox.lineWidth=1.4; ox.stroke(); ox.globalAlpha=1;
+    }
+    // planet
+    var rad=Math.max(2.6, Math.min(9, b.r*2.2));
+    if(i===sel){ ox.globalAlpha=.16; ox.fillStyle=b.col; ox.beginPath(); ox.arc(px,py,rad*3.4,0,6.283); ox.fill(); ox.globalAlpha=1; }
+    ox.fillStyle=b.col; ox.beginPath(); ox.arc(px,py,rad,0,6.283); ox.fill();
+    if(i===sel){
+      ox.strokeStyle="#63f2e0"; ox.lineWidth=1;
+      ox.beginPath(); ox.arc(px,py,rad+6,0,6.283); ox.stroke();
+      ox.beginPath(); ox.moveTo(px+rad+8,py); ox.lineTo(px+rad+22,py); ox.stroke();
+      ox.fillStyle="#63f2e0"; ox.font="9.5px 'JetBrains Mono', monospace";
+      ox.fillText(b.n, px+rad+26, py+3);
+    } else {
+      ox.fillStyle="#3f4b57"; ox.font="9px 'JetBrains Mono', monospace";
+      ox.fillText(b.n, px+rad+5, py-5);
+    }
+  }
+  // corner readouts
+  ox.fillStyle="#2f3945"; ox.font="9px 'JetBrains Mono', monospace";
+  ox.fillText("KD-9 · M2V · 0.41 M☉ · 9.2 pc", 12, 18);
+  ox.fillText("T = "+T.toFixed(1)+" d", 12, OH-12);
+  ox.fillText("SCALE 1 AU = "+scale.toFixed(0)+" px", OW-150, OH-12);
+}
+function renderList(){
+  var h="";
+  BODIES.forEach(function(b,i){
+    h+='<button type="button" data-i="'+i+'" class="'+(i===sel?"on":"")+'" aria-pressed="'+(i===sel)+'">'+
+       '<span class="dot" style="background:'+b.col+'"></span><span>'+b.n+' · '+b.cls+'</span><span class="p">'+b.per.toFixed(2)+' d</span></button>';
+  });
+  document.getElementById("plist").innerHTML=h;
+}
+function renderReadout(){
+  var b=BODIES[sel];
+  var p=posOf(b,T);
+  var A=b.a, rr=Math.sqrt(p.x*p.x*A*A + p.y*p.y*A*A*(1-b.ecc*b.ecc));
+  var phase=((T/b.per)%1+1)%1;
+  document.getElementById("rname").textContent=b.n+" — "+b.cls;
+  document.getElementById("rdl").innerHTML=
+    "<dt>Semi-major</dt><dd>"+b.a.toFixed(3)+" AU</dd>"+
+    "<dt>Period</dt><dd>"+b.per.toFixed(2)+" d</dd>"+
+    "<dt>Radius</dt><dd>"+b.r.toFixed(2)+" R⊕</dd>"+
+    "<dt>Mass</dt><dd>"+b.m+"</dd>"+
+    "<dt>Eccentricity</dt><dd>"+b.ecc.toFixed(3)+"</dd>"+
+    "<dt>T<sub>eq</sub></dt><dd>"+b.T+" K</dd>"+
+    "<dt>Sep. now</dt><dd>"+rr.toFixed(4)+" AU</dd>"+
+    "<dt>Phase</dt><dd>"+(phase*360).toFixed(1)+"°</dd>";
+}
+document.getElementById("plist").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-i]"); if(!b) return;
+  sel=parseInt(b.getAttribute("data-i"),10); renderList(); renderReadout(); drawOrbit();
+});
+oc.addEventListener("click",function(e){
+  var r=oc.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
+  var cxp=OW*0.5, cyp=OH*0.5, maxA=BODIES[BODIES.length-1].a*1.19, scale=Math.min(OW,OH)*0.42/maxA;
+  var best=-1, bd=1e9;
+  BODIES.forEach(function(b,i){
+    var A=b.a*scale, B=b.a*Math.sqrt(1-b.ecc*b.ecc)*scale, f=b.a*b.ecc*scale;
+    var p=posOf(b,T), qx=cxp-f+p.x*A, qy=cyp+p.y*B;
+    var d=Math.hypot(qx-px,qy-py); if(d<bd && d<26){ bd=d; best=i; }
+  });
+  if(best>=0){ sel=best; renderList(); renderReadout(); drawOrbit(); }
+});
+scrub.addEventListener("input",function(){ T=parseFloat(scrub.value); tlab.textContent="T + "+T.toFixed(1)+" d"; renderReadout(); drawOrbit(); });
+rate.addEventListener("input",function(){ ratelab.textContent=parseFloat(rate.value).toFixed(2)+" d/s"; });
+var playBtn=document.getElementById("play");
+playBtn.addEventListener("click",function(){
+  playing=!playing; playBtn.setAttribute("aria-pressed",playing?"true":"false");
+  playBtn.classList.toggle("on",playing); playBtn.textContent=playing?"PAUSE":"PLAY";
+});
+var trBtn=document.getElementById("trails");
+trBtn.classList.add("on");
+trBtn.addEventListener("click",function(){ showTrails=!showTrails; trBtn.setAttribute("aria-pressed",showTrails); trBtn.classList.toggle("on",showTrails); drawOrbit(); });
+var hzBtn=document.getElementById("hz");
+hzBtn.classList.add("on");
+hzBtn.addEventListener("click",function(){ showHZ=!showHZ; hzBtn.setAttribute("aria-pressed",showHZ); hzBtn.classList.toggle("on",showHZ); drawOrbit(); });
+document.getElementById("reset").addEventListener("click",function(){ T=0; scrub.value=0; tlab.textContent="T + 0.0 d"; renderReadout(); drawOrbit(); });
+
+var orbVisible=true;
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(en){ en.forEach(function(x){ orbVisible=x.isIntersecting; }); },{threshold:.02}).observe(oc.parentNode);
+}
+var olast=0;
+function orbLoop(ts){
+  requestAnimationFrame(orbLoop);
+  if(document.hidden || !orbVisible){ olast=ts; return; }
+  var dt=(ts-olast)/1000; olast=ts;
+  if(playing && !reduce && dt<0.4){
+    T+=dt*parseFloat(rate.value);
+    if(T>820) T-=820;
+    scrub.value=T.toFixed(1); tlab.textContent="T + "+T.toFixed(1)+" d";
+    renderReadout();
+  }
+  drawOrbit();
+}
+sizeOrbit(); renderList(); renderReadout(); drawOrbit();
+requestAnimationFrame(orbLoop);
+window.addEventListener("resize",function(){ clearTimeout(rz); setTimeout(function(){ sizeOrbit(); drawOrbit(); },200); });
+
+/* keyboard shortcut */
+document.addEventListener("keydown",function(e){
+  if(e.target.matches("input,select,textarea,[contenteditable]")) return;
+  if(e.key===" "){ e.preventDefault(); playBtn.click(); }
+  if(e.key==="ArrowDown"){ sel=(sel+1)%BODIES.length; renderList(); renderReadout(); drawOrbit(); }
+  if(e.key==="ArrowUp"){ sel=(sel-1+BODIES.length)%BODIES.length; renderList(); renderReadout(); drawOrbit(); }
+});
+})();
+</script>
+</body>
+</html>

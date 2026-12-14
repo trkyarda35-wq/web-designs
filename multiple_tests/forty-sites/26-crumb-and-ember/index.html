@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumb &amp; Ember — a two-oven sourdough bakery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --flour:#faf6ee; --flour-2:#f3ead9; --cream:#efe0c7;
+  --crust:#b5702f; --crust-d:#8d5320;
+  --rye:#5c4630; --rye-d:#41301f;
+  --ember:#e8702a; --ember-l:#f6a24a; --ember-glow:#ffd9a0;
+  --char:#2b2016; --chalk:#f7f1e4;
+  --ink:#3a2c1e;
+  --d:"Fraunces",Georgia,"Times New Roman",serif;
+  --s:"Nunito","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--flour);color:var(--ink);
+  font-family:var(--s);font-size:17px;line-height:1.62;overflow-x:hidden;
+}
+/* flour speckle */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.5;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(255,255,255,.9) 0 1.1px, transparent 1.6px),
+    radial-gradient(circle at 61% 8%,  rgba(255,255,255,.8) 0 .9px, transparent 1.4px),
+    radial-gradient(circle at 84% 47%, rgba(255,255,255,.85) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at 34% 71%, rgba(255,255,255,.75) 0 .8px, transparent 1.3px),
+    radial-gradient(circle at 8% 89%,  rgba(255,255,255,.8) 0 1.2px, transparent 1.7px);
+  background-size:190px 190px,145px 145px,225px 225px,170px 170px,205px 205px;
+}
+a{color:var(--crust-d)}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--d);font-weight:800;line-height:1.04;letter-spacing:-.015em;margin:0}
+p{margin:0 0 1rem}
+
+/* ── nav ────────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:50;background:rgba(250,246,238,.94);
+  backdrop-filter:saturate(1.2);
+  border-bottom:2px solid rgba(92,70,48,.14);
+}
+.topbar .inner{
+  max-width:1220px;margin:0 auto;padding:.7rem clamp(.9rem,3vw,2rem);
+  display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--rye)}
+.brand svg{width:40px;height:40px;flex:0 0 40px}
+.brand b{font-family:var(--d);font-size:1.26rem;font-weight:800;letter-spacing:-.02em;display:block;line-height:1}
+.brand i{font-style:normal;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--crust);display:block;margin-top:.16rem}
+.nav{display:flex;flex-wrap:wrap;gap:.3rem}
+.nav a{
+  font-family:var(--s);font-weight:700;font-size:.94rem;text-decoration:none;color:var(--rye);
+  padding:.45rem .85rem;border-radius:999px;position:relative;transition:.2s;
+}
+.nav a:hover{background:var(--cream)}
+.nav a[aria-current="page"]{background:var(--rye);color:var(--flour)}
+.nav a[aria-current="page"]::after{
+  content:"";position:absolute;left:12%;right:12%;bottom:-7px;height:6px;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6'><path d='M1 4 q8-4 15 0 t15 0 t15 0 t13 0' fill='none' stroke='%23e8702a' stroke-width='2.4' stroke-linecap='round'/></svg>") no-repeat center/100% 100%;
+}
+
+/* ── hero ───────────────────────────────────────────── */
+.hero{
+  max-width:1220px;margin:0 auto;padding:clamp(1.4rem,4vw,3rem) clamp(.9rem,3vw,2rem) 0;
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  gap:clamp(1.2rem,4vw,3rem);align-items:center;
+}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(2.5rem,7.4vw,4.9rem)}
+.hero h1 em{font-style:italic;font-weight:600;color:var(--ember)}
+.hero .say{font-size:clamp(1.05rem,2.2vw,1.3rem);max-width:36ch;margin-top:1rem;color:var(--rye)}
+.stamp{
+  display:inline-flex;align-items:center;gap:.5rem;background:var(--rye);color:var(--flour);
+  border-radius:999px;padding:.34rem .9rem .34rem .5rem;font-weight:700;font-size:.82rem;
+  letter-spacing:.05em;text-transform:uppercase;
+}
+.stamp span{width:9px;height:9px;border-radius:50%;background:var(--ember-l)}
+.loafart{position:relative}
+.loafart svg{width:100%;height:auto;display:block;filter:drop-shadow(0 22px 26px rgba(92,70,48,.22))}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.btn{
+  font-family:var(--s);font-weight:700;font-size:.98rem;border:0;cursor:pointer;
+  padding:.72rem 1.3rem;border-radius:999px;text-decoration:none;display:inline-block;transition:.2s;
+}
+.btn-p{background:var(--ember);color:#fff;box-shadow:0 8px 0 -2px var(--crust-d)}
+.btn-p:hover{background:var(--crust);transform:translateY(2px);box-shadow:0 6px 0 -2px var(--crust-d)}
+.btn-s{background:transparent;color:var(--rye);box-shadow:inset 0 0 0 2.5px var(--rye)}
+.btn-s:hover{background:var(--rye);color:var(--flour)}
+
+/* ── wobble rule ────────────────────────────────────── */
+.rule{display:block;width:100%;height:16px;margin:clamp(2rem,5vw,3.4rem) 0}
+.rule svg{display:block;width:100%;height:16px}
+
+.band{max-width:1220px;margin:0 auto;padding:0 clamp(.9rem,3vw,2rem)}
+.eyebrow{
+  font-family:var(--s);font-weight:700;font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--crust);margin:0 0 .4rem;display:flex;align-items:center;gap:.5rem;
+}
+.eyebrow::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--ember)}
+h2.big{font-size:clamp(1.8rem,4.4vw,3rem);margin-bottom:.4rem}
+.lede{font-size:1.1rem;max-width:60ch;color:var(--rye)}
+
+/* ── ovens ──────────────────────────────────────────── */
+.ovens{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:1.2rem;margin-top:1.6rem}
+.oven{
+  background:var(--flour-2);border-radius:28px 28px 30px 30px;padding:1.2rem 1.3rem 1.4rem;
+  box-shadow:inset 0 0 0 2.5px rgba(92,70,48,.15);position:relative;overflow:hidden;
+}
+.oven h3{font-size:1.3rem;margin-bottom:.2rem}
+.oven .who{font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--crust);margin-bottom:.7rem}
+.oven p{font-size:.96rem;margin-bottom:.6rem}
+.oven svg{width:74px;height:74px;position:absolute;right:.8rem;top:.8rem;opacity:.9}
+.oven dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .7rem;margin:.6rem 0 0;font-size:.9rem}
+.oven dt{font-weight:700;color:var(--rye)}
+.oven dd{margin:0;color:var(--crust-d)}
+
+/* ── chalkboard bake list ───────────────────────────── */
+.board{
+  background:
+    radial-gradient(120% 90% at 30% 10%, rgba(255,255,255,.07), transparent 60%),
+    linear-gradient(165deg,#33291f,#221a12);
+  border-radius:30px;padding:clamp(1.2rem,3vw,2.1rem);color:var(--chalk);
+  box-shadow:0 20px 44px -26px rgba(43,32,22,.9), inset 0 0 0 7px #6b4a2b, inset 0 0 0 10px #3a2a1c;
+  position:relative;overflow:hidden;
+}
+.board::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;
+  background-image:radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.5px),
+                   radial-gradient(circle at 70% 60%, #fff 0 .8px, transparent 1.2px);
+  background-size:120px 120px, 90px 90px;
+}
+.board h2{font-family:var(--d);font-style:italic;font-weight:600;font-size:clamp(1.6rem,4vw,2.5rem);color:var(--chalk)}
+.board .sub{font-size:.95rem;color:#d8c6ab;margin:.2rem 0 1.2rem}
+.daypick{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.2rem;position:relative;z-index:2}
+.daypick button{
+  font-family:var(--s);font-weight:700;font-size:.88rem;background:transparent;color:#e6d7bf;
+  border:2px dashed rgba(247,241,228,.35);border-radius:999px;padding:.34rem .85rem;cursor:pointer;transition:.18s;
+}
+.daypick button:hover{border-color:var(--ember-l);color:#fff}
+.daypick button[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#fff;border-style:solid}
+.bakelist{list-style:none;margin:0;padding:0;position:relative;z-index:2}
+.bakelist li{
+  display:grid;grid-template-columns:auto 1fr auto auto;gap:.4rem .8rem;align-items:baseline;
+  padding:.62rem 0;border-bottom:1px dotted rgba(247,241,228,.25);
+}
+.bakelist .nm{font-family:var(--d);font-weight:600;font-size:1.16rem}
+.bakelist .dots{border-bottom:2px dotted rgba(247,241,228,.3);transform:translateY(-.3em)}
+.bakelist .pr{font-family:var(--d);font-weight:600;font-size:1.06rem;white-space:nowrap}
+.bakelist .st{
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border-radius:999px;padding:.16rem .6rem;white-space:nowrap;
+}
+.st.ok{background:rgba(160,200,150,.2);color:#b9dcab}
+.st.few{background:rgba(246,162,74,.22);color:var(--ember-l)}
+.st.out{background:rgba(247,241,228,.12);color:#9c8a74;text-decoration:line-through}
+.bakelist li.gone .nm{opacity:.5}
+.boardfoot{margin-top:1.1rem;font-size:.9rem;color:#cbb89c;position:relative;z-index:2}
+.boardfoot b{color:var(--ember-l)}
+
+/* ── starter story ──────────────────────────────────── */
+.starter{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.4rem);align-items:start;margin-top:1.6rem}
+@media(max-width:760px){.starter{grid-template-columns:1fr}}
+.jar svg{width:100%;height:auto;max-width:250px;display:block;margin:0 auto}
+.starter .card{background:var(--flour-2);border-radius:26px;padding:1.3rem 1.4rem;box-shadow:inset 0 0 0 2.5px rgba(92,70,48,.15)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.9rem;margin-top:1.1rem}
+.fact{background:var(--flour);border-radius:20px;padding:.75rem .9rem;box-shadow:0 3px 0 rgba(92,70,48,.13)}
+.fact b{display:block;font-family:var(--d);font-size:1.5rem;font-weight:800;color:var(--crust-d);line-height:1}
+.fact span{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rye);opacity:.8}
+blockquote{
+  margin:1.2rem 0 0;padding:.9rem 0 .9rem 1.2rem;border-left:5px solid var(--ember);
+  font-family:var(--d);font-style:italic;font-size:1.16rem;color:var(--rye);
+}
+blockquote footer{font-family:var(--s);font-style:normal;font-size:.84rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--crust);margin-top:.5rem}
+
+/* ── footer ─────────────────────────────────────────── */
+.pagefoot{
+  margin-top:clamp(2.4rem,6vw,4rem);background:var(--rye);color:#f0e3d0;
+  border-radius:40px 40px 0 0;padding:clamp(1.6rem,4vw,2.8rem) clamp(.9rem,3vw,2rem) 2.4rem;
+}
+.pagefoot .inner{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.6rem}
+.pagefoot h3{font-family:var(--d);font-size:1.16rem;font-weight:600;margin-bottom:.4rem;color:#fff}
+.pagefoot a{color:var(--ember-l)}
+.pagefoot ul{list-style:none;margin:0;padding:0}
+.pagefoot li{margin-bottom:.28rem}
+.pagefoot .fine{max-width:1220px;margin:1.6rem auto 0;font-size:.8rem;color:#c4ae94;border-top:1px solid rgba(240,227,208,.2);padding-top:.9rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:.6rem;top:.6rem;z-index:99;background:var(--ember);color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700}
+@keyframes steam{0%{opacity:0;transform:translateY(6px) scaleY(.86)}35%{opacity:.85}100%{opacity:0;transform:translateY(-34px) scaleY(1.2)}}
+.steam path{animation:steam 4.4s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:1.4s}
+.steam path:nth-child(3){animation-delay:2.8s}
+@media (prefers-reduced-motion: reduce){
+  .steam path{animation:none;opacity:.45}
+  *{transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the bake list</a>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M8 38 q2-20 22-22 q20-2 22 18 q2 16 -22 17 q-24 1 -22-13 Z" fill="#b5702f" stroke="#5c4630" stroke-width="2.6"/>
+        <path d="M17 26 q6-6 11 1 M28 22 q6-6 11 2 M38 24 q5-5 8 3" fill="none" stroke="#f3ead9" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M30 12 q-5-6 0-10 M36 13 q-4-5 0-8" fill="none" stroke="#e8702a" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span><b>Crumb &amp; Ember</b><i>Two ovens · Tue–Sat</i></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Bakery</a>
+      <a href="breads.html">Breads</a>
+      <a href="schedule.html">Bake Calculator</a>
+      <a href="visit.html">Visit &amp; Pre-order</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="stamp"><span></span>Baking today until we run out</span>
+    <h1>Two ovens,<br>one <em>stubborn</em><br>starter.</h1>
+    <p class="say">We bake sixty-odd loaves a day in a converted stable on Pellet Lane. No delivery,
+    no wholesale, no second shift. When the rack is empty it is empty, and we go and have a sit down.</p>
+    <div class="cta">
+      <a class="btn btn-p" href="visit.html">Pre-order a loaf</a>
+      <a class="btn btn-s" href="schedule.html">Plan your own bake</a>
+    </div>
+  </div>
+  <div class="loafart">
+    <svg viewBox="0 0 480 380" role="img" aria-label="A freshly baked round sourdough loaf with an open crumb, steam curling above it">
+      <defs>
+        <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+        <radialGradient id="crustg" cx="42%" cy="34%"><stop offset="0" stop-color="#d89148"/><stop offset="1" stop-color="#a9631f"/></radialGradient>
+        <radialGradient id="crumbg" cx="45%" cy="40%"><stop offset="0" stop-color="#f7eddc"/><stop offset="1" stop-color="#e9d8bc"/></radialGradient>
+      </defs>
+      <ellipse cx="242" cy="344" rx="168" ry="20" fill="#e7d8c0"/>
+      <g filter="url(#wobble)">
+        <path d="M64 250 q-14-96 78-124 q96-30 176 6 q86 39 66 122 q-16 66 -160 68 q-146 2 -160-72 Z"
+              fill="url(#crustg)" stroke="#5c4630" stroke-width="5"/>
+        <path d="M132 176 q56-30 122-16 q58 12 84 44" fill="none" stroke="#f6dfb6" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+        <path d="M96 232 q68 22 150 16 q76-6 122-30" fill="none" stroke="#7e4a1a" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+      </g>
+      <!-- cut face with open crumb -->
+      <g filter="url(#wobble)">
+        <path d="M150 268 q-40-70 26-108 q66-38 152-8 q72 25 56 96 q-12 52 -120 54 q-102 2 -114-34 Z" fill="url(#crumbg)" stroke="#5c4630" stroke-width="4.5"/>
+      </g>
+      <g id="crumbCells" fill="#dcc7a4" opacity=".95"></g>
+      <!-- scoring ear -->
+      <path d="M118 206 q64-48 152-30 q54 10 76 40" fill="none" stroke="#6d3f14" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+      <g class="steam" stroke="#c6b79f" stroke-width="6" fill="none" stroke-linecap="round">
+        <path d="M198 108 q-16-22 2-40 q16-16 2-36"/>
+        <path d="M254 96 q-18-24 0-42 q18-18 2-38"/>
+        <path d="M308 112 q-14-20 2-36 q14-14 2-32"/>
+      </g>
+      <text x="404" y="330" font-family="Fraunces,serif" font-style="italic" font-size="19" fill="#8d5320">no. 1</text>
+    </svg>
+  </div>
+</section>
+
+<div class="rule" aria-hidden="true">
+  <svg viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M2 10 q40-9 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="#b5702f" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
+</div>
+
+<main id="main">
+
+<section class="band">
+  <p class="eyebrow">The room</p>
+  <h2 class="big">Two ovens with names and opinions</h2>
+  <p class="lede">Everything here comes out of one of these two. They disagree constantly, which is
+  why the bake list changes and why we can never promise you a baguette on a Thursday.</p>
+  <div class="ovens">
+    <article class="oven">
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="6" y="14" width="68" height="54" rx="14" fill="#b5702f" stroke="#5c4630" stroke-width="3"/>
+        <rect x="16" y="26" width="48" height="30" rx="10" fill="#2b2016"/>
+        <path d="M22 44 q10-10 20 0 q10 10 18-2" fill="none" stroke="#e8702a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="40" cy="10" r="4" fill="#5c4630"/>
+      </svg>
+      <h3>Ember</h3>
+      <p class="who">Wood-fired · built 1954</p>
+      <p>A brick deck oven with a firebox that eats a wheelbarrow of beech a week. We light her at
+      half past three and she holds heat until the last bake at eleven.</p>
+      <dl>
+        <dt>Deck</dt><dd>1.9 m², firebrick</dd>
+        <dt>Peak</dt><dd>290°C falling to 210°C</dd>
+        <dt>Bakes</dt><dd>Country, rye, the big rounds</dd>
+      </dl>
+    </article>
+    <article class="oven">
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="8" y="10" width="64" height="62" rx="12" fill="#f3ead9" stroke="#5c4630" stroke-width="3"/>
+        <rect x="16" y="18" width="48" height="20" rx="6" fill="#5c4630"/>
+        <rect x="16" y="44" width="48" height="20" rx="6" fill="#5c4630"/>
+        <path d="M22 28 h36 M22 54 h36" stroke="#f6a24a" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h3>Small Mercy</h3>
+      <p class="who">Electric · two decks · 2019</p>
+      <p>Steam-injected, boringly reliable, and the only reason the baguettes exist. She does the
+      enriched doughs and anything that needs a temperature we can actually name.</p>
+      <dl>
+        <dt>Decks</dt><dd>2 × 0.6 m²</dd>
+        <dt>Range</dt><dd>140–260°C, steam</dd>
+        <dt>Bakes</dt><dd>Baguette, bun, focaccia</dd>
+      </dl>
+    </article>
+    <article class="oven">
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M14 62 q-4-30 26-34 q30-4 28 26 q2 18 -28 18 q-28 0 -26-10 Z" fill="#efe0c7" stroke="#5c4630" stroke-width="3"/>
+        <path d="M26 42 q6-6 10 1 M40 38 q6-6 10 2" fill="none" stroke="#b5702f" stroke-width="3" stroke-linecap="round"/>
+        <path d="M40 22 q-5-6 0-12" fill="none" stroke="#e8702a" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h3>The rack</h3>
+      <p class="who">Not an oven · still the boss</p>
+      <p>Sixteen shelves of cooling wire by the door. If a loaf is on the rack it is for sale; if the
+      rack is bare, so is the shop. We do not keep loaves back, ever, for anyone.</p>
+      <dl>
+        <dt>Capacity</dt><dd>64 loaves</dd>
+        <dt>Usual sell-out</dt><dd>13:40 on a Saturday</dd>
+        <dt>Record</dt><dd>11:05, Christmas Eve</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<div class="rule" aria-hidden="true">
+  <svg viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M2 8 q40 9 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="#5c4630" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg>
+</div>
+
+<section class="band">
+  <div class="board">
+    <h2>This week's bake list</h2>
+    <p class="sub" id="boardSub">Prices in pounds. Sold-out states update as the day goes on — we bake once.</p>
+    <div class="daypick" role="group" aria-label="Choose a day" id="daypick"></div>
+    <ul class="bakelist" id="bakelist"></ul>
+    <p class="boardfoot" id="boardfoot"></p>
+  </div>
+</section>
+
+<div class="rule" aria-hidden="true">
+  <svg viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M2 10 q40-9 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="#e8702a" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>
+</div>
+
+<section class="band">
+  <p class="eyebrow">Since the sixth of March</p>
+  <h2 class="big">Meet Bramwell</h2>
+  <div class="starter">
+    <div class="jar">
+      <svg viewBox="0 0 200 300" role="img" aria-label="A glass jar of bubbling sourdough starter with a rubber band marking the rise">
+        <defs><filter id="wob2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="n2"/><feDisplacementMap in="SourceGraphic" in2="n2" scale="3"/></filter></defs>
+        <g filter="url(#wob2)">
+          <path d="M46 60 h108 v190 q0 22 -24 22 h-60 q-24 0 -24-22 Z" fill="#f3ead9" stroke="#5c4630" stroke-width="4"/>
+          <path d="M40 48 h120 q8 0 8 10 t-8 10 h-120 q-8 0 -8-10 t8-10 Z" fill="#d8c6ab" stroke="#5c4630" stroke-width="4"/>
+          <path d="M52 150 q22-10 46 0 q24 10 46-2 v96 q0 16 -18 16 h-58 q-16 0 -16-16 Z" fill="#e3c894" stroke="#b5702f" stroke-width="3"/>
+        </g>
+        <g fill="#f7f1e4" opacity=".85" id="bubbles"></g>
+        <rect x="42" y="126" width="116" height="9" rx="4" fill="#e8702a"/>
+        <text x="168" y="134" font-family="Nunito,sans-serif" font-size="13" font-weight="700" fill="#e8702a">fed</text>
+        <text x="100" y="292" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="17" fill="#5c4630">Bramwell</text>
+      </svg>
+    </div>
+    <div class="card">
+      <p>Bramwell was started on the sixth of March 2011 in a jam jar on a radiator shelf, from
+      stoneground flour and the water out of the tap on Pellet Lane. He is named after the man who
+      sold us the flour and who said, correctly, that it would not work.</p>
+      <p>He is fed twice a day at 1:2:2 — one part Bramwell, two parts water, two parts flour — with
+      a blend of strong white and a spoon of wholemeal rye to keep him interested. He doubles in about
+      five hours at 24°C and smells like a green apple that has been thinking.</p>
+      <p>He has been on a train twice, spent a fortnight in a fridge in Aberdeen during the 2019
+      flood, and has never once been thrown out, though there was a Tuesday in 2016 when it was
+      discussed at length.</p>
+      <div class="facts">
+        <div class="fact"><b id="ageYears">—</b><span>years old</span></div>
+        <div class="fact"><b id="ageFeeds">—</b><span>feeds, roughly</span></div>
+        <div class="fact"><b>1:2:2</b><span>feed ratio</span></div>
+        <div class="fact"><b>5h 00</b><span>to double at 24°C</span></div>
+      </div>
+      <blockquote>
+        “A starter is not a pet and it is not a science project. It's a lodger. You feed it, it
+        pays rent in bread, and you both pretend not to notice the smell.”
+        <footer>— Nessa Okonjo, who lights the fire</footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pagefoot">
+  <div class="inner">
+    <div>
+      <h3>Crumb &amp; Ember</h3>
+      <p>14b Pellet Lane, behind the ironmonger's.<br>The blue door with the flour on it.</p>
+      <p style="color:var(--ember-l);font-weight:700">Tuesday to Saturday, 8 till sold out</p>
+    </div>
+    <div>
+      <h3>Have a look</h3>
+      <ul>
+        <li><a href="breads.html">All ten breads, with hydration</a></li>
+        <li><a href="schedule.html">The bake schedule calculator</a></li>
+        <li><a href="visit.html">Opening hours &amp; pre-order</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Who's in</h3>
+      <ul>
+        <li>Nessa Okonjo — fire, shaping</li>
+        <li>Teodor Vance — mixing, Bramwell</li>
+        <li>Prue Hatterly — counter, Saturdays</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Things we don't do</h3>
+      <p>Deliver. Freeze. Take card under £3. Sell you the last loaf if someone pre-ordered it.</p>
+    </div>
+  </div>
+  <p class="fine">Crumb &amp; Ember is an invented bakery; the lane, the ovens, the starter and the staff
+  are fictional, and nothing here is for sale. Every loaf, jar and oven above is drawn in SVG.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── open crumb cells on the hero loaf ─────────────── */
+  function rnd(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+  (function(){
+    var host=document.getElementById('crumbCells'); if(!host) return;
+    var r=rnd(20110306), out='', cells=[];
+    for(var i=0;i<120;i++){
+      var x=150+r()*228, y=178+r()*102;
+      var dx=(x-262)/128, dy=(y-228)/58;
+      if(dx*dx+dy*dy>0.95) continue;
+      var rad=2.2+Math.pow(r(),2.1)*13;
+      var clash=cells.some(function(c){return Math.hypot(c[0]-x,c[1]-y)<(c[2]+rad)*0.92;});
+      if(clash) continue;
+      cells.push([x,y,rad]);
+      var pts='';
+      for(var k=0;k<7;k++){
+        var a=k/7*Math.PI*2, rr=rad*(0.7+r()*0.6);
+        pts+=(k?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr*0.86).toFixed(1);
+      }
+      out+='<path d="'+pts+'Z"/>';
+    }
+    host.innerHTML=out;
+  })();
+
+  /* ── bubbles in the jar ────────────────────────────── */
+  (function(){
+    var host=document.getElementById('bubbles'); if(!host) return;
+    var r=rnd(773), out='';
+    for(var i=0;i<34;i++){
+      var x=56+r()*88, y=156+r()*92, rad=1.6+r()*5;
+      out+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'"/>';
+    }
+    host.innerHTML=out;
+  })();
+
+  /* ── starter age ───────────────────────────────────── */
+  (function(){
+    var born=new Date(2011,2,6), now=new Date();
+    var days=Math.floor((now-born)/86400000);
+    document.getElementById('ageYears').textContent=(days/365.25).toFixed(1);
+    document.getElementById('ageFeeds').textContent=(Math.round(days*2/100)*100).toLocaleString('en-GB');
+  })();
+
+  /* ── the bake list ─────────────────────────────────── */
+  var DAYS=[
+    {k:2,n:"Tuesday"},{k:3,n:"Wednesday"},{k:4,n:"Thursday"},{k:5,n:"Friday"},{k:6,n:"Saturday"}
+  ];
+  var BAKES=[
+    {n:"Pellet Lane Country",     p:4.80, qty:{2:26,3:26,4:28,5:32,6:38}, out:{2:13.4,3:13.2,4:12.9,5:12.4,6:11.6}, note:"80% white, 12% wholemeal, 8% rye"},
+    {n:"Black Rye & Caraway",     p:5.40, qty:{2:10,3:0,4:12,5:12,6:14},  out:{2:12.6,3:0,4:12.4,5:12.0,6:11.4}, note:"100% rye, 36-hour sour"},
+    {n:"Ember Baguette",          p:2.60, qty:{2:18,3:20,4:20,5:26,6:30}, out:{2:11.8,3:11.9,4:11.6,5:11.2,6:10.9}, note:"Two bakes, 8:30 and 11:30"},
+    {n:"Seeded Spelt Batard",     p:5.10, qty:{2:0,3:14,4:14,5:16,6:18},  out:{2:0,3:13.0,4:12.8,5:12.3,6:11.8}, note:"Linseed, sunflower, a lot of sesame"},
+    {n:"Olive & Rosemary Fougasse",p:4.20,qty:{2:0,3:0,4:10,5:12,6:14},   out:{2:0,3:0,4:12.2,5:11.7,6:11.1}, note:"Only when the oven's hot enough"},
+    {n:"Buckwheat Ember Loaf",    p:5.60, qty:{2:8,3:8,4:0,5:10,6:12},    out:{2:12.9,3:12.7,4:0,5:12.2,6:11.5}, note:"Dense, dark, best on day two"},
+    {n:"Morning Bun (cardamom)",  p:3.40, qty:{2:16,3:16,4:16,5:22,6:28}, out:{2:10.9,3:10.8,4:10.7,5:10.4,6:10.1}, note:"Gone by eleven, always"},
+    {n:"Focaccia, by the slab",   p:3.20, qty:{2:12,3:12,4:14,5:16,6:20}, out:{2:13.8,3:13.6,4:13.2,5:12.8,6:12.2}, note:"Sold by weight after 12:30"}
+  ];
+
+  var today=new Date().getDay();
+  var sel = DAYS.some(function(d){return d.k===today;}) ? today : 6;
+  var pick=document.getElementById('daypick');
+  pick.innerHTML=DAYS.map(function(d){
+    return '<button type="button" data-d="'+d.k+'" aria-pressed="'+(d.k===sel)+'">'+d.n+(d.k===today?' · today':'')+'</button>';
+  }).join('');
+  pick.addEventListener('click',function(e){
+    var b=e.target.closest('[data-d]'); if(!b) return;
+    sel=+b.dataset.d;
+    Array.prototype.forEach.call(pick.children,function(x){x.setAttribute('aria-pressed',String(+x.dataset.d===sel));});
+    renderBoard();
+  });
+
+  function renderBoard(){
+    var now=new Date(), hour=now.getHours()+now.getMinutes()/60;
+    var isToday = sel===today;
+    var list=document.getElementById('bakelist');
+    var soldToday=0, total=0;
+    list.innerHTML=BAKES.map(function(b){
+      var qty=b.qty[sel]||0;
+      var state, cls;
+      if(qty===0){ state='not baked'; cls='out'; }
+      else if(!isToday){ state=qty+' baked'; cls='ok'; }
+      else {
+        var end=b.out[sel], start=8;
+        var frac=Math.max(0,Math.min(1,(hour-start)/Math.max(0.5,end-start)));
+        var left=Math.max(0,Math.round(qty*(1-frac)));
+        total+=qty; soldToday+=qty-left;
+        if(hour<start){ state=qty+' coming out at 8'; cls='ok'; }
+        else if(left===0){ state='sold out'; cls='out'; }
+        else if(left<=Math.max(2,qty*0.22)){ state='only '+left+' left'; cls='few'; }
+        else { state=left+' on the rack'; cls='ok'; }
+      }
+      return '<li'+(cls==='out'?' class="gone"':'')+'>'+
+        '<span class="nm">'+b.n+'</span>'+
+        '<span class="dots"></span>'+
+        '<span class="st '+cls+'">'+state+'</span>'+
+        '<span class="pr">£'+b.p.toFixed(2)+'</span>'+
+        '<span style="grid-column:1/-1;font-size:.84rem;color:#c0ac91;margin-top:-.2rem">'+b.note+'</span>'+
+        '</li>';
+    }).join('');
+    var dayName=DAYS.filter(function(d){return d.k===sel;})[0].n;
+    document.getElementById('boardfoot').innerHTML = isToday
+      ? 'It is <b>'+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</b> on '+dayName+
+        '. About <b>'+soldToday+'</b> of today\'s <b>'+total+'</b> have gone. Pre-orders are held behind the counter until 12.'
+      : 'Planned for <b>'+dayName+'</b>. Numbers are what we intend to bake, not a promise — the fire has views.';
+  }
+  renderBoard();
+  var tick=setInterval(function(){ if(!document.hidden && sel===today) renderBoard(); }, 60000);
+  window.addEventListener('pagehide',function(){clearInterval(tick);});
+})();
+</script>
+</body>
+</html>

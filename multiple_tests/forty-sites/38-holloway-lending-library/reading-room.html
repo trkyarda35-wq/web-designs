@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Room &amp; Services — Holloway Lending Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --manila:#e6ddc8; --manila-dk:#d8cdb2; --card:#f1ead9;
+  --buckram:#2f4b3f; --buckram-lt:#476a5b;
+  --violet:#5b3a8e; --stamp:#b0352c;
+  --ink:#2b2620; --pencil:#6b6455;
+  --rule:#c3b79a; --redrule:#c58f86;
+  --oak:#7a5432; --oak-d:#5c3d22; --brass:#c39a3e;
+  --baize:#34503f; --baize-d:#243a2e;
+  --f-type:"Courier Prime","Courier New",monospace;
+  --f-serif:"EB Garamond",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--manila);color:var(--ink);font-family:var(--f-serif);font-size:18px;line-height:1.6;overflow-x:hidden}
+.paper{position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.45;mix-blend-mode:multiply}
+a{color:var(--buckram)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.top{background:var(--buckram);color:#efe8d8;border-bottom:6px solid var(--ink)}
+.top .inner{max-width:1280px;margin:0 auto;padding:16px 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.crest{width:52px;height:52px;flex:0 0 auto}
+.title h1{margin:0;font-weight:600;font-size:clamp(21px,3.1vw,30px);letter-spacing:.04em;line-height:1.05}
+.title .sub{font-family:var(--f-type);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#a9c4b6;margin-top:4px}
+nav.cat{display:flex;flex-wrap:wrap;background:#263d33;border-top:1px solid var(--buckram-lt)}
+nav.cat a{flex:1 1 auto;text-align:center;padding:12px 16px;text-decoration:none;color:#d6e0d9;font-family:var(--f-type);font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-right:1px solid var(--buckram-lt);position:relative}
+nav.cat a:last-child{border-right:none}
+nav.cat a:hover{background:var(--buckram-lt);color:#fff}
+nav.cat a[aria-current="page"]{background:var(--manila);color:var(--ink);font-weight:700}
+nav.cat a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:6px;width:7px;height:7px;margin-left:-3.5px;background:var(--violet);border-radius:50%}
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+.bt{background:var(--card);border:2px solid var(--ink);color:var(--ink);font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.bt:hover{background:var(--violet);color:#fff;border-color:var(--violet)}
+.bt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.bt.g{background:var(--buckram);color:#eef2ee}
+.bt.g:hover{background:var(--violet)}
+.bt[disabled]{opacity:.45;cursor:not-allowed;background:var(--card);color:var(--ink);border-color:var(--ink)}
+.imp{display:inline-block;font-family:var(--f-type);font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--violet);border:2px solid var(--violet);padding:5px 8px;opacity:.85;mix-blend-mode:multiply;animation:thud .22s ease-out;transform:rotate(var(--r,-3deg))}
+.imp.red{color:var(--stamp);border-color:var(--stamp)}
+@keyframes thud{0%{transform:scale(1.5) rotate(var(--r,-3deg));opacity:0}60%{transform:scale(.96) rotate(var(--r,-3deg));opacity:.95}100%{transform:scale(1) rotate(var(--r,-3deg));opacity:.85}}
+.pencil{color:var(--pencil);font-family:var(--f-type);font-size:12px;transform:rotate(-1.2deg);display:inline-block;border-bottom:1px solid var(--pencil)}
+.kicker{font-family:var(--f-type);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--buckram)}
+.hole{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--manila);box-shadow:inset 0 1px 2px rgba(43,38,32,.45);border:1px solid #b9ad90}
+
+/* ================= opener: lectern + guide cards ================= */
+.opener{padding:34px 0 0}
+.opener .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:34px;align-items:end}
+@media(max-width:900px){.opener .wrap{grid-template-columns:1fr}}
+.opener h2{margin:6px 0 12px;font-size:clamp(38px,6.4vw,78px);line-height:.95;font-weight:500;letter-spacing:-.01em}
+.opener h2 i{color:var(--buckram)}
+.opener p{margin:0 0 14px;max-width:58ch}
+.rules-strip{font-family:var(--f-type);font-size:11.5px;line-height:1.8;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding:9px 0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:6px 20px}
+.rules-strip span::before{content:"\25AA  ";color:var(--stamp)}
+.guides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:end;padding-top:30px}
+@media(max-width:560px){.guides{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:34px}}
+.guide{position:relative;display:block;text-decoration:none;color:var(--ink);background:var(--manila-dk);border:1px solid #b0a488;border-bottom:none;padding:16px 12px 18px;min-height:150px;margin-right:-1px;transition:transform .2s cubic-bezier(.3,1.3,.5,1),background .2s}
+.guide .tab{position:absolute;top:-27px;height:28px;width:58%;background:inherit;border:1px solid #b0a488;border-bottom:none;font-family:var(--f-type);font-size:10.5px;letter-spacing:.18em;text-align:center;line-height:27px;font-weight:700}
+.guide:nth-child(1) .tab{left:0}.guide:nth-child(2) .tab{left:14%}.guide:nth-child(3) .tab{left:28%}.guide:nth-child(4) .tab{left:42%}
+.guide:nth-child(2){background:#dfd4b8}.guide:nth-child(3){background:#d3c7a6}.guide:nth-child(4){background:#cbbd9a}
+.guide b{display:block;font-family:var(--f-serif);font-size:22px;line-height:1.1;font-weight:600;margin-bottom:6px}
+.guide span.s{font-family:var(--f-type);font-size:11px;line-height:1.55;color:var(--pencil);display:block}
+.guide:hover,.guide:focus-visible{transform:translateY(-10px)}
+.guide .n{position:absolute;right:10px;bottom:8px;font-family:var(--f-type);font-size:10px;color:var(--stamp)}
+
+/* ================= band heads ================= */
+.bandhead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:22px;border-bottom:3px double currentColor}
+.bandhead h2{margin:0;font-size:clamp(28px,4vw,44px);font-weight:500;line-height:1}
+.bandhead .no{font-family:var(--f-type);font-size:12px;letter-spacing:.2em;border:2px solid currentColor;padding:3px 7px}
+.bandhead .tag{margin-left:auto;font-family:var(--f-type);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+
+/* ================= I. programme on baize ================= */
+.baize{background:var(--baize);color:#e9efe9;padding:44px 0 50px;position:relative;border-top:10px solid var(--oak);border-bottom:10px solid var(--oak);
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.4px),radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.4px);background-size:5px 5px,7px 7px;box-shadow:inset 0 0 70px rgba(0,0,0,.4)}
+.baize .bandhead .tag{color:#b9cfc2}
+.baize p.lede{margin:0 0 20px;max-width:74ch;color:#d8e3dc}
+.filters{display:flex;flex-wrap:wrap;gap:18px 26px;margin-bottom:26px;align-items:flex-start}
+.fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fgroup .fl{font-family:var(--f-type);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#b9cfc2;margin-right:4px;width:100%}
+.chip{background:transparent;border:1px solid #9db8a9;color:#e9efe9;font-family:var(--f-type);font-size:11px;letter-spacing:.08em;padding:6px 10px;cursor:pointer}
+.chip:hover{background:rgba(255,255,255,.1)}
+.chip[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--card);font-weight:700}
+.chip .d{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:1px}
+#progCount{font-family:var(--f-type);font-size:11px;letter-spacing:.14em;color:#e5d3ac;align-self:flex-end;margin-left:auto}
+.board{columns:4 250px;column-gap:22px}
+.notice{break-inside:avoid;display:inline-block;width:100%;margin:0 0 26px;background:var(--card);color:var(--ink);padding:24px 16px 16px;position:relative;box-shadow:2px 4px 0 rgba(0,0,0,.25),0 10px 18px rgba(0,0,0,.25);transform:rotate(var(--tilt,0deg));transition:transform .2s ease;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 23px,#dccfb2 23px 24px);background-position:0 70px}
+.notice:hover{transform:rotate(0deg) translateY(-3px)}
+.notice::before{content:"";position:absolute;top:8px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8c877,var(--brass) 45%,#6b5115);box-shadow:1px 2px 2px rgba(0,0,0,.4)}
+.notice .when{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-type);font-size:11px;letter-spacing:.06em;border-bottom:1px solid var(--redrule);padding-bottom:6px;margin-bottom:8px}
+.notice .when b{color:var(--violet)}
+.notice .ty{font-family:var(--f-type);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;padding:2px 6px;color:#fff}
+.notice h3{margin:4px 0 4px;font-size:22px;line-height:1.12;font-weight:600}
+.notice .who{font-family:var(--f-type);font-size:11.5px;color:var(--pencil);margin-bottom:8px}
+.notice p{margin:0 0 10px;font-size:16px;line-height:24px}
+.notice .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--f-type);font-size:11px;border-top:1px dotted var(--rule);padding-top:8px}
+.notice .place{background:none;border:1px solid var(--ink);font-family:var(--f-type);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;cursor:pointer;color:var(--ink)}
+.notice .place:hover{background:var(--buckram);color:#fff}
+.notice .place[aria-pressed="true"]{border-color:var(--violet);color:var(--violet);background:transparent}
+.notice .noted{position:absolute;right:10px;top:52px}
+.notice.hide{display:none}
+.emptyboard{display:none;border:2px dashed #9db8a9;padding:30px 20px;text-align:center;font-family:var(--f-type);font-size:12px;color:#d8e3dc}
+.emptyboard.on{display:block}
+.emptyboard b{display:block;font-family:var(--f-serif);font-size:24px;font-weight:500;color:#fff;margin-bottom:6px}
+
+/* ================= II. desks ================= */
+.desks{padding:46px 0 50px}
+.desks .bandhead{color:var(--ink)}
+.desks .bandhead .tag{color:var(--buckram)}
+.desk-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,.9fr);gap:28px;align-items:start;margin-bottom:22px}
+@media(max-width:900px){.desk-top{grid-template-columns:1fr}}
+.desk-top p{margin:0 0 12px;max-width:66ch}
+.plan{background:var(--card);border:1px solid #b0a488;box-shadow:2px 3px 0 rgba(43,38,32,.14);padding:10px 12px}
+.plan svg{display:block;width:100%;height:auto}
+.plan .cap{font-family:var(--f-type);font-size:10.5px;letter-spacing:.1em;color:var(--pencil);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.days{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--ink)}
+.day{background:var(--manila-dk);border:1px solid #b0a488;border-bottom:none;margin-right:4px;padding:8px 14px 7px;font-family:var(--f-type);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;color:var(--ink);position:relative;top:0}
+.day small{display:block;font-size:10px;letter-spacing:.06em;text-transform:none;color:var(--pencil)}
+.day:hover{background:var(--card)}
+.day[aria-selected="true"]{background:var(--buckram);color:#eef2ee;border-color:var(--buckram)}
+.day[aria-selected="true"] small{color:#b9cfc2}
+.day.shut{color:var(--stamp);text-decoration:line-through}
+.day.shut small{text-decoration:none;color:var(--stamp)}
+.bookgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px);gap:24px;align-items:start;margin-top:0}
+@media(max-width:980px){.bookgrid{grid-template-columns:minmax(0,1fr)}}
+.gridbox{background:var(--card);border:1px solid #b0a488;border-top:none;padding:12px}
+.gridscroll{overflow-x:auto;padding-bottom:4px}
+table.slots{border-collapse:separate;border-spacing:3px;min-width:640px;width:100%;font-family:var(--f-type)}
+table.slots th{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 2px;text-align:center;color:var(--buckram);white-space:nowrap}
+table.slots th.dk{text-align:left;font-weight:400;color:var(--ink);padding-right:8px;min-width:118px}
+table.slots th.dk b{display:block;font-size:11.5px}
+table.slots th.dk span{font-size:9.5px;color:var(--pencil);letter-spacing:.02em}
+table.slots td{padding:0}
+.cell{display:block;width:100%;min-width:40px;height:36px;border:1px solid #b9ad90;background:#f8f3e6;cursor:pointer;font-family:var(--f-type);font-size:9.5px;color:transparent;padding:0;transition:background .12s}
+.cell:hover{background:#ece2c9;color:var(--pencil)}
+.cell.busy{background:repeating-linear-gradient(135deg,#d9cfe6 0 4px,#c7b8dc 4px 8px);border-color:#9d8bbd;color:var(--violet);font-weight:700}
+.cell.mine{background:var(--buckram);border-color:var(--ink);color:#eef2ee;font-weight:700}
+.cell.sel{background:#f2d98f;border:2px solid var(--ink);color:var(--ink)}
+.cell.sel.busy{background:repeating-linear-gradient(135deg,#f2c1b9 0 4px,#e39a8f 4px 8px);border-color:var(--stamp);color:var(--stamp)}
+.cell.anchor{box-shadow:inset 0 0 0 2px var(--violet)}
+tr.occ th{font-weight:400;color:var(--pencil);font-size:9.5px;text-align:left}
+tr.occ td{vertical-align:bottom;height:38px}
+.occbar{display:block;margin:0 auto;width:60%;background:var(--violet);opacity:.75}
+.occn{display:block;text-align:center;font-size:9.5px;color:var(--pencil)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--f-type);font-size:10.5px;color:var(--pencil);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:12px;border:1px solid #b9ad90;vertical-align:-2px;margin-right:5px}
+.closedsign{display:none;padding:40px 16px;text-align:center}
+.closedsign.on{display:block}
+.closedsign .imp{font-size:clamp(20px,4vw,34px);padding:10px 18px;border-width:4px;--r:-6deg}
+.closedsign p{font-family:var(--f-type);font-size:12px;max-width:52ch;margin:18px auto 0;line-height:1.8;color:var(--pencil)}
+.pending{background:var(--manila);border:2px solid var(--ink);padding:14px 14px 16px;box-shadow:4px 4px 0 rgba(43,38,32,.25)}
+.pending h3{margin:0 0 8px;font-family:var(--f-type);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--buckram)}
+#selText{font-family:var(--f-serif);font-size:21px;line-height:1.25;margin:0 0 8px}
+#selHelp{font-family:var(--f-type);font-size:11.5px;line-height:1.65;color:var(--pencil);margin:0 0 10px}
+.meter{height:12px;border:1px solid var(--ink);background:var(--card);display:flex;margin:6px 0 4px}
+.meter span{flex:1 1 0;border-right:1px solid var(--ink)}
+.meter span:last-child{border-right:none}
+.meter span.u{background:var(--buckram)}
+.meter span.p{background:repeating-linear-gradient(135deg,#f2d98f 0 3px,#d9b85a 3px 6px)}
+.meter span.over{background:var(--stamp)}
+.meterlab{font-family:var(--f-type);font-size:10.5px;letter-spacing:.06em;color:var(--pencil)}
+#warn{margin:10px 0;font-family:var(--f-type);font-size:11.5px;line-height:1.6;min-height:10px}
+#warn .w{border-left:4px solid var(--stamp);color:var(--stamp);padding:4px 0 4px 10px;margin-bottom:6px;background:rgba(176,53,44,.06)}
+#warn .ok{border-left:4px solid var(--buckram);color:var(--buckram);padding:4px 0 4px 10px}
+.pending .row{display:flex;gap:8px;flex-wrap:wrap}
+/* stamped reservation card */
+.rescard{position:relative;background:var(--card);border:1px solid #b9ad90;box-shadow:2px 3px 0 rgba(43,38,32,.13),0 10px 22px rgba(43,38,32,.10);margin-top:22px;padding:14px 16px 42px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px);background-position:0 54px}
+.rescard::before{content:"";position:absolute;left:0;right:0;top:44px;height:1px;background:var(--redrule)}
+.rescard h3{margin:0 0 18px;font-family:var(--f-type);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--buckram);display:flex;justify-content:space-between;gap:8px}
+.rescard ul{list-style:none;margin:0;padding:0}
+.rescard li{display:flex;gap:8px;align-items:center;min-height:28px;font-family:var(--f-type);font-size:12px;line-height:28px}
+.rescard li .imp{font-size:10px;padding:0 5px;line-height:18px;border-width:1.5px;flex:0 0 auto}
+.rescard li .what{flex:1 1 auto;min-width:0}
+.rescard li button{background:none;border:1px solid var(--stamp);color:var(--stamp);font-family:var(--f-type);font-size:10px;letter-spacing:.08em;padding:1px 6px;line-height:18px;cursor:pointer;text-transform:uppercase}
+.rescard li button:hover{background:var(--stamp);color:#fff}
+.rescard .empty{font-family:var(--f-serif);font-style:italic;color:var(--pencil);font-size:16px;line-height:28px}
+.rescard .big{position:absolute;right:12px;bottom:34px;--r:-11deg;font-size:15px;padding:6px 10px;border-width:3px;pointer-events:none}
+.rescard .holes{position:absolute;left:0;right:0;bottom:8px;text-align:center}
+#deskStatus{font-family:var(--f-type);font-size:11.5px;color:var(--violet);margin-top:10px;min-height:20px}
+
+/* ================= III. interlibrary loan ================= */
+.ill{background:var(--manila-dk);padding:46px 0 54px;border-top:1px solid #b0a488;border-bottom:1px solid #b0a488;
+  background-image:repeating-linear-gradient(90deg,transparent 0 38px,rgba(43,38,32,.035) 38px 39px)}
+.ill .bandhead{color:var(--ink)}
+.ill .bandhead .tag{color:var(--stamp)}
+.illgrid{display:grid;grid-template-columns:minmax(220px,.62fr) minmax(0,1.38fr);gap:30px;align-items:start}
+@media(max-width:900px){.illgrid{grid-template-columns:1fr}}
+.illnotes p{margin:0 0 14px}
+.illnotes ol{margin:0;padding:0;list-style:none;font-family:var(--f-type);font-size:12px;line-height:1.7;counter-reset:s}
+.illnotes li{counter-increment:s;padding:7px 0 7px 30px;border-bottom:1px dotted var(--rule);position:relative}
+.illnotes li::before{content:counter(s) ".";position:absolute;left:0;color:var(--violet);font-weight:700}
+.formsheet{background:#f6f0e2;border:1px solid #a89b7c;box-shadow:3px 4px 0 rgba(43,38,32,.18);position:relative}
+.formsheet .fhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--stamp);color:#f6efe2;font-family:var(--f-type);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;padding:9px 14px}
+.formsheet form{padding:16px 16px 18px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 14px}
+.fld{grid-column:span 6;display:flex;flex-direction:column;min-width:0}
+.fld.h{grid-column:span 3}.fld.t{grid-column:span 2}.fld.q{grid-column:span 4}
+@media(max-width:600px){.fld.h,.fld.t,.fld.q{grid-column:span 6}}
+.fld label{font-family:var(--f-type);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--buckram);margin-bottom:3px}
+.fld label em{font-style:normal;color:var(--stamp)}
+.fld input,.fld select,.fld textarea{width:100%;min-width:0;background:transparent;border:none;border-bottom:1.5px solid var(--ink);font-family:var(--f-type);font-size:15px;color:var(--ink);padding:6px 2px;border-radius:0}
+.fld textarea{resize:vertical;min-height:62px;border:1.5px solid var(--ink);background:repeating-linear-gradient(to bottom,transparent 0 23px,#dccfb2 23px 24px);line-height:24px}
+.fld input[aria-invalid="true"],.fld textarea[aria-invalid="true"]{border-color:var(--stamp);background:rgba(176,53,44,.06)}
+.fld .hint{font-family:var(--f-type);font-size:10.5px;color:var(--pencil);margin-top:3px;line-height:1.5}
+.fld .err{font-family:var(--f-type);font-size:11px;color:var(--stamp);margin-top:3px;min-height:0;line-height:1.45;font-weight:700}
+.fld .good{color:var(--buckram)}
+.chk{grid-column:span 6;display:flex;gap:10px;align-items:flex-start;font-family:var(--f-type);font-size:12px;line-height:1.6}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--buckram);flex:0 0 auto}
+.formfoot{grid-column:span 6;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:2px solid var(--ink);padding-top:14px}
+#formSummary{font-family:var(--f-type);font-size:11.5px;color:var(--stamp);flex:1 1 200px}
+.slipconf{display:none;background:#fbf7ec;border:1px dashed var(--ink);margin:0 16px 16px;padding:16px;position:relative;font-family:var(--f-type);font-size:12px;line-height:1.7;overflow:hidden}
+.slipconf.on{display:block;animation:drop .35s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.slipconf h4{margin:0 0 10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.slipconf dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;margin:0 0 12px}
+.slipconf dt{color:var(--buckram);border-bottom:1px dotted var(--rule)}
+.slipconf dd{margin:0;border-bottom:1px dotted var(--rule);overflow-wrap:anywhere}
+.slipconf .stamps{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.slipconf .imp.v{font-size:13px;padding:8px 12px;border-width:3px;text-align:center;line-height:1.35;--r:-7deg;border-radius:3px}
+.slipconf .perf{position:absolute;left:0;right:0;top:-1px;height:6px;background:radial-gradient(circle at 5px 0,var(--manila-dk) 3px,transparent 3.5px);background-size:10px 6px}
+
+/* ================= IV. local history ================= */
+.local{position:relative;padding:0 0 30px}
+.endband{position:relative;height:170px;overflow:hidden;border-bottom:4px solid var(--ink)}
+.endband svg{position:absolute;inset:0;width:100%;height:100%}
+.endband .lbl{position:absolute;left:22px;bottom:12px;background:rgba(47,75,63,.92);color:#eef2ee;font-family:var(--f-type);font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:5px 9px}
+.localcard{position:relative;margin-top:-70px;background:var(--card);border:1px solid #b0a488;box-shadow:3px 4px 0 rgba(43,38,32,.18);padding:22px 22px 26px}
+.localcard .bandhead{color:var(--ink)}
+.localcard .bandhead .tag{color:var(--buckram)}
+.lhintro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-bottom:26px}
+@media(max-width:860px){.lhintro{grid-template-columns:1fr}}
+.lhintro p{margin:0 0 12px}
+.lhintro .drop::first-letter{float:left;font-size:64px;line-height:.85;padding:4px 8px 0 0;color:var(--buckram);font-weight:600}
+.lhfacts{font-family:var(--f-type);font-size:12px;line-height:1.7;margin:0;border-top:2px solid var(--ink)}
+.lhfacts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--rule);padding:5px 0}
+.lhfacts dt{color:var(--buckram)}
+.lhfacts dd{margin:0;text-align:right}
+details.handle{margin-top:12px;border:1px solid var(--rule);background:var(--manila)}
+details.handle summary{cursor:pointer;font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:8px 10px;color:var(--stamp)}
+details.handle div{padding:0 12px 10px;font-size:16px}
+.archive{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.boxshelf{background:#4a3320;border:3px solid #2e1f11;box-shadow:inset 0 0 34px rgba(0,0,0,.5);padding:18px 14px 0}
+.boxes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+@media(max-width:820px){.boxes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.abox{background:none;border:none;padding:0;cursor:pointer;display:block;width:100%}
+.abox svg{display:block;width:100%;height:auto;overflow:visible}
+.abox .lid{transition:transform .3s cubic-bezier(.3,1.3,.5,1);transform-origin:10px 30px}
+.abox:hover .lid{transform:translateY(-4px)}
+.abox[aria-pressed="true"] .lid{transform:translateY(-14px) rotate(-8deg)}
+.boxboard{height:16px;background:linear-gradient(to bottom,#8a6a42,#6d5231 60%,#4e3a22);border-top:2px solid #3a2a17;margin:0 -14px}
+.opened{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0;border:1px solid #b0a488;border-top:none;background:var(--manila)}
+@media(max-width:760px){.opened{grid-template-columns:1fr}}
+.folders{padding:12px;border-right:1px solid #b0a488}
+@media(max-width:760px){.folders{border-right:none;border-bottom:1px solid #b0a488}}
+.folders h3{margin:0 0 10px;font-family:var(--f-type);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--buckram)}
+.folder{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:#e9dcb8;border:1px solid #b39f6c;border-left:10px solid #cdb67a;margin-bottom:6px;padding:8px 10px;font-family:var(--f-type);font-size:12px;cursor:pointer;color:var(--ink);transition:transform .15s}
+.folder:hover{transform:translateX(5px)}
+.folder[aria-pressed="true"]{border-left-color:var(--violet);background:var(--card);transform:translateX(10px)}
+.folder .ref{color:var(--stamp);font-weight:700;flex:0 0 auto}
+.itemview{padding:16px 18px;min-height:230px}
+.itemview .t{font-family:var(--f-serif);font-size:25px;line-height:1.15;display:block;margin:4px 0 8px}
+.itemview dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;font-family:var(--f-type);font-size:11.5px;margin:0 0 12px}
+.itemview dt{color:var(--buckram);border-bottom:1px dotted var(--rule);padding:3px 0}
+.itemview dd{margin:0;border-bottom:1px dotted var(--rule);padding:3px 0}
+.itemview p{margin:0 0 12px;font-size:17px}
+#lhStatus{font-family:var(--f-type);font-size:11.5px;color:var(--violet);margin-top:10px;min-height:18px}
+footer{background:var(--buckram);color:#cfdcd4;margin-top:40px;border-top:6px solid var(--ink)}
+footer .fw{max-width:1280px;margin:0 auto;padding:30px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px;font-family:var(--f-type);font-size:12px;line-height:1.9}
+footer h4{margin:0 0 8px;font-family:var(--f-type);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#9dbdab;font-weight:700}
+footer a{color:#e9efe9;text-decoration:none;border-bottom:1px dotted #7d9c8c}
+footer a:hover{border-bottom-style:solid;color:#fff}
+.colophon{border-top:1px solid var(--buckram-lt);padding:12px 22px 26px;max-width:1280px;margin:0 auto;font-family:var(--f-type);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8ea79a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(max-width:480px){.wrap{padding:0 16px}.localcard{padding:18px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<svg class="paper" aria-hidden="true"><filter id="pp"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#pp)" opacity="0.4"/></svg>
+
+<header class="top">
+  <div class="inner">
+    <svg class="crest" viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="2" width="48" height="48" fill="none" stroke="#a9c4b6" stroke-width="1.5"/><path d="M8 40 L26 10 L44 40 Z" fill="none" stroke="#e9efe9" stroke-width="1.5"/><path d="M14 40h24M18 34h16" stroke="#e9efe9" stroke-width="1.5"/><rect x="20" y="22" width="12" height="14" fill="#b0352c"/><path d="M26 22v14" stroke="#e9efe9" stroke-width="1"/><circle cx="26" cy="15" r="2.5" fill="#5b3a8e"/></svg>
+    <div class="title"><h1>Holloway Lending Library</h1><div class="sub">Established 1902 · Closed Wednesdays · Borough of Ashcombe</div></div>
+  </div>
+  <nav class="cat" aria-label="Main">
+    <a href="index.html">The Library</a>
+    <a href="catalogue.html">Card Catalogue</a>
+    <a href="shelves.html">Shelves &amp; Dewey</a>
+    <a href="reading-room.html" aria-current="page">Reading Room</a>
+  </nav>
+</header>
+
+<main>
+  <section class="opener" aria-labelledby="rrTitle">
+    <div class="wrap">
+      <div>
+        <div class="kicker">First floor · up the oak stair · twelve desks</div>
+        <h2 id="rrTitle">The Reading <i>Room</i></h2>
+        <p>The reading room runs the whole length of the first floor, under a skylight that was painted over in 1956 after the roof leaked twice in one winter; the green-shaded lamps on every desk date from that same winter and have outlived two Borough Engineers. Talks are given here on Thursday evenings, classes on Tuesday mornings, and the junior library borrows the far end on Saturdays and is not quiet about it.</p>
+        <p>This page is the counter's own noticeboard: the term's programme, the desk book, the interlibrary loan form, and the local history boxes, which live in the locked press behind the enquiry desk.</p>
+      </div>
+      <nav class="guides" aria-label="Reading room services">
+        <a class="guide" href="#programme"><span class="tab">I · TALKS</span><b>The term's programme</b><span class="s">Talks, classes, story hours. 17 notices.</span><span class="n">p. 1</span></a>
+        <a class="guide" href="#desks"><span class="tab">II · DESKS</span><b>Book a study desk</b><span class="s">Twelve desks, by the hour.</span><span class="n">p. 2</span></a>
+        <a class="guide" href="#ill"><span class="tab">III · LOANS</span><b>Interlibrary loan</b><span class="s">Any book in the country, eventually.</span><span class="n">p. 3</span></a>
+        <a class="guide" href="#local"><span class="tab">IV · ARCHIVE</span><b>Local history</b><span class="s">Six boxes, one locked press.</span><span class="n">p. 4</span></a>
+      </nav>
+    </div>
+    <div class="wrap">
+      <div class="rules-strip" aria-label="Reading room rules">
+        <span>Pencil only at the local history table</span><span>Silence after the first bell</span><span>No coats on the backs of chairs</span><span>Bags at Counter 2</span><span>Lamps off when you leave</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= I. PROGRAMME ================= -->
+  <section class="baize" id="programme" aria-labelledby="progH">
+    <div class="wrap">
+      <div class="bandhead"><span class="no">I</span><h2 id="progH">Summer term, 1974</h2><span class="tag">Pinned by A. Ferris · Monday 22 April</span></div>
+      <p class="lede">Six weeks of talks and classes, all free unless marked, all in the reading room unless the notice says otherwise. Places are limited by the number of chairs, which is forty-four, and by the fire officer, who says forty. Note your place and the counter will hold it until ten minutes past the hour.</p>
+      <div class="filters">
+        <div class="fgroup" role="group" aria-label="Filter by week" id="weekChips"><span class="fl">Week</span></div>
+        <div class="fgroup" role="group" aria-label="Filter by type" id="typeChips"><span class="fl">Kind of notice</span></div>
+        <span id="progCount" role="status"></span>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="emptyboard" id="emptyBoard"><b>Nothing pinned here.</b>No notices of that kind in that week. Try another week, or ask at Counter 2 whether anything has been added since Monday &mdash; things usually have.</div>
+    </div>
+  </section>
+
+  <!-- ================= II. DESKS ================= -->
+  <section class="desks" id="desks" aria-labelledby="deskH">
+    <div class="wrap">
+      <div class="bandhead"><span class="no">II</span><h2 id="deskH">The desk book</h2><span class="tag">Week of 22 April · three hours per reader</span></div>
+      <div class="desk-top">
+        <div>
+          <p>Twelve desks, each with a lamp and a blotter, and one of them with the only typewriter the public may use (bring your own ribbon; the library&rsquo;s ribbon is for cards). The desk book used to be a ledger on the counter; it is still a ledger, but you may now fill it in from here.</p>
+          <p style="font-family:var(--f-type);font-size:12.5px;line-height:1.75;color:var(--pencil)">Choose a day. Click a desk at the hour you want to start, then click the same desk at the hour you want to finish. Shaded violet: already in the book. No reader may hold more than <b style="color:var(--ink)">three hours</b> in the book at once. Desks unclaimed ten minutes after the hour are released to the room.</p>
+        </div>
+        <figure class="plan" style="margin:0">
+          <svg id="plan" viewBox="0 0 320 190" role="img" aria-label="Floor plan of the reading room showing which desks are taken at the hour being inspected"></svg>
+          <figcaption class="cap"><span id="planCap">Plan at 09:00</span><span>hover a column to inspect</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="days" role="tablist" aria-label="Day" id="days"></div>
+      <div class="bookgrid">
+        <div class="gridbox">
+          <div class="gridscroll" id="gridScroll">
+            <table class="slots" id="slots"></table>
+          </div>
+          <div class="closedsign" id="closedSign">
+            <span class="imp red">CLOSED &mdash; WEDNESDAY</span>
+            <p>The library has closed on Wednesdays since 1902, when the first librarian&rsquo;s contract gave him a half-day for the market and a whole day for his nerves. The half-day was abolished in 1919. The Wednesday stands. Choose another day.</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i style="background:#f8f3e6"></i>free</span>
+            <span><i style="background:repeating-linear-gradient(135deg,#d9cfe6 0 4px,#c7b8dc 4px 8px)"></i>in the book</span>
+            <span><i style="background:#f2d98f;border-color:var(--ink)"></i>your choice</span>
+            <span><i style="background:var(--buckram)"></i>yours</span>
+            <span>bars: desks taken each hour</span>
+          </div>
+        </div>
+
+        <aside>
+          <div class="pending" aria-live="polite">
+            <h3>Pencilled in, not yet inked</h3>
+            <p id="selText">No desk chosen.</p>
+            <p id="selHelp">Click a square in the grid to begin.</p>
+            <div class="meterlab" id="meterLab">0 of 3 hours in the book</div>
+            <div class="meter" id="meter" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div id="warn"></div>
+            <div class="row">
+              <button class="bt g" id="reserveBtn" disabled>Ink it in</button>
+              <button class="bt" id="clearSelBtn">Rub out</button>
+            </div>
+          </div>
+          <div class="rescard">
+            <h3><span>Reader AS 104 772</span><span>Desk card</span></h3>
+            <ul id="resList"></ul>
+            <div class="holes" aria-hidden="true"><span class="hole"></span></div>
+            <span id="bigStamp"></span>
+          </div>
+          <div id="deskStatus" role="status"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= III. INTERLIBRARY LOAN ================= -->
+  <section class="ill" id="ill" aria-labelledby="illH">
+    <div class="wrap">
+      <div class="bandhead"><span class="no">III</span><h2 id="illH">Interlibrary loan</h2><span class="tag">Form ILL/3 · fee 10p</span></div>
+      <div class="illgrid">
+        <div class="illnotes">
+          <p>If the book is not in Ashcombe it is somewhere, and the Western Counties Regional Bureau will find where. Your request goes by the Tuesday van; the book comes back by whichever van it catches. Most arrive in three to five weeks. Some arrive from the British Lending Library at Boston Spa with a yellow band round them, and those must be read in this building.</p>
+          <ol>
+            <li>Your reader number is on the front of your ticket: two letters, AS, and six figures.</li>
+            <li>Give the title as it appears on the title page, not as you remember it.</li>
+            <li>An ISBN saves a week. Books published before 1970 will not have one; leave it blank.</li>
+            <li>The fee is refunded if the book cannot be traced.</li>
+            <li>We will send a postcard when it arrives. It will be held for ten days, not counting Wednesdays.</li>
+          </ol>
+          <p style="margin-top:14px"><span class="pencil">Requests this term: 212. Traced: 197. Still looking for the Welsh hymnal.</span></p>
+        </div>
+
+        <div class="formsheet">
+          <div class="fhead"><span>Request for loan from another library</span><span>Holloway · Counter 2</span></div>
+          <form id="illForm" novalidate>
+            <div class="fld h">
+              <label for="fReader">Reader number <em>*</em></label>
+              <input id="fReader" name="reader" autocomplete="off" placeholder="AS 104 772" aria-describedby="eReader hReader">
+              <span class="hint" id="hReader">AS followed by six figures</span>
+              <span class="err" id="eReader"></span>
+            </div>
+            <div class="fld h">
+              <label for="fName">Name of reader <em>*</em></label>
+              <input id="fName" name="name" autocomplete="name" placeholder="Surname, initials" aria-describedby="eName">
+              <span class="err" id="eName"></span>
+            </div>
+            <div class="fld">
+              <label for="fTitle">Title <em>*</em></label>
+              <input id="fTitle" name="title" autocomplete="off" placeholder="As on the title page" aria-describedby="eTitle">
+              <span class="err" id="eTitle"></span>
+            </div>
+            <div class="fld q">
+              <label for="fAuthor">Author or editor <em>*</em></label>
+              <input id="fAuthor" name="author" autocomplete="off" placeholder="Surname, forenames" aria-describedby="eAuthor">
+              <span class="err" id="eAuthor"></span>
+            </div>
+            <div class="fld t">
+              <label for="fYear">Year</label>
+              <input id="fYear" name="year" inputmode="numeric" autocomplete="off" placeholder="1968" aria-describedby="eYear">
+              <span class="err" id="eYear"></span>
+            </div>
+            <div class="fld q">
+              <label for="fIsbn">ISBN (10 or 13 figures)</label>
+              <input id="fIsbn" name="isbn" autocomplete="off" placeholder="0-306-40615-2" aria-describedby="eIsbn hIsbn">
+              <span class="hint" id="hIsbn">Hyphens and spaces are ignored. The last figure is a check digit, and we check it.</span>
+              <span class="err" id="eIsbn"></span>
+            </div>
+            <div class="fld t">
+              <label for="fWhere">Deliver to</label>
+              <select id="fWhere" name="where" class="fld-sel">
+                <option>Counter 2</option>
+                <option>Reading room</option>
+                <option>Junior library</option>
+              </select>
+            </div>
+            <div class="fld">
+              <label for="fNotes">Notes for the bureau</label>
+              <textarea id="fNotes" name="notes" rows="2" placeholder="Edition, volume, or where you saw it cited"></textarea>
+            </div>
+            <label class="chk"><input type="checkbox" id="fFee" aria-describedby="eFee"><span>I will pay the fee of 10p at the counter, refundable if the item cannot be traced. <span class="err" id="eFee" style="display:block;font-family:var(--f-type);font-size:11px;color:var(--stamp);font-weight:700"></span></span></label>
+            <div class="formfoot">
+              <button class="bt g" type="submit">Hand in the form</button>
+              <button class="bt" type="reset" id="illReset">Tear up &amp; start again</button>
+              <span id="formSummary" role="status"></span>
+            </div>
+          </form>
+          <div class="slipconf" id="slipConf" tabindex="-1" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IV. LOCAL HISTORY ================= -->
+  <section class="local" id="local" aria-labelledby="lhH">
+    <div class="endband" aria-hidden="true">
+      <svg viewBox="0 0 400 170" preserveAspectRatio="none">
+        <defs><filter id="marb2"><feTurbulence type="turbulence" baseFrequency="0.02 0.045" numOctaves="4" seed="19" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="48" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+        <g filter="url(#marb2)">
+          <rect width="400" height="170" fill="#e2d6b6"/>
+          <rect x="0" width="16" height="170" fill="#5b3a8e"/><rect x="22" width="10" height="170" fill="#b0352c"/><rect x="38" width="18" height="170" fill="#2f4b3f"/><rect x="62" width="8" height="170" fill="#c39a3e"/>
+          <rect x="76" width="16" height="170" fill="#5b3a8e"/><rect x="98" width="12" height="170" fill="#2f4b3f"/><rect x="116" width="9" height="170" fill="#b0352c"/><rect x="131" width="17" height="170" fill="#2f4b3f"/>
+          <rect x="154" width="8" height="170" fill="#c39a3e"/><rect x="168" width="15" height="170" fill="#5b3a8e"/><rect x="189" width="11" height="170" fill="#b0352c"/><rect x="206" width="18" height="170" fill="#2f4b3f"/>
+          <rect x="230" width="9" height="170" fill="#c39a3e"/><rect x="245" width="16" height="170" fill="#5b3a8e"/><rect x="267" width="10" height="170" fill="#b0352c"/><rect x="283" width="17" height="170" fill="#2f4b3f"/>
+          <rect x="306" width="8" height="170" fill="#c39a3e"/><rect x="320" width="15" height="170" fill="#5b3a8e"/><rect x="341" width="12" height="170" fill="#b0352c"/><rect x="359" width="18" height="170" fill="#2f4b3f"/><rect x="383" width="17" height="170" fill="#5b3a8e"/>
+        </g>
+      </svg>
+      <span class="lbl">Endpaper, bindery pattern no. 7 &middot; used for the local history volumes only</span>
+    </div>
+    <div class="wrap">
+      <div class="localcard">
+        <div class="bandhead"><span class="no">IV</span><h2 id="lhH">The local history collection</h2><span class="tag">By appointment · the locked press</span></div>
+        <div class="lhintro">
+          <div>
+            <p class="drop">Ashcombe has been a market town, a tram town, a railway town and, for eleven years between the wars, a bell-founding town, and the library has kept something from each of them. The collection began in 1911 with a gift of forty photographs from the widow of the Holloway Press&rsquo;s first compositor, and it has grown by the same means ever since: people clear out a loft and bring us the box.</p>
+            <p>Nothing in the press may be borrowed. Everything in it may be seen, at the long table under the north window, in pencil, by appointment with the Borough Librarian or, on Thursdays, with whoever is on the reference desk. Open a box below to see what the finding list says is inside it.</p>
+          </div>
+          <div>
+            <dl class="lhfacts">
+              <div><dt>Boxes</dt><dd>6 (and a seventh, unlisted)</dd></div>
+              <div><dt>Photographs</dt><dd>1,140 prints, 212 glass negatives</dd></div>
+              <div><dt>Maps and plans</dt><dd>86 sheets, 3 rolled</dd></div>
+              <div><dt>Earliest item</dt><dd>Vestry minute, 1741</dd></div>
+              <div><dt>Latest accession</dt><dd>Tram ticket, 4 March 1974</dd></div>
+              <div><dt>Finding list</dt><dd>typed by A. Ferris, 1971&ndash;</dd></div>
+            </dl>
+            <details class="handle">
+              <summary>Handling rules (read before the box is opened)</summary>
+              <div>Wash your hands at the basin by the stair. Turn pages from the corner, not the edge. Photographs by the margins, glass negatives not at all &mdash; the librarian will hold them to the light for you. If a thing is brittle, say so; if it breaks, say so sooner.</div>
+            </details>
+          </div>
+        </div>
+
+        <div class="archive">
+          <div class="boxshelf">
+            <div class="boxes" id="boxes"></div>
+            <div class="boxboard"></div>
+          </div>
+          <div class="opened">
+            <div class="folders" id="folders"><h3>Finding list</h3><p style="font-family:var(--f-type);font-size:12px;color:var(--pencil);margin:0">Choose a box from the press above.</p></div>
+            <div class="itemview" id="itemView" aria-live="polite">
+              <span class="kicker">Nothing on the table</span>
+              <span class="t">The long table is clear.</span>
+              <p>When you choose a folder its description will appear here, as it does on the finding list, with the reference you would quote on an appointment slip.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fw">
+    <div>
+      <h4>Holloway Lending Library</h4>
+      14 Holloway Green<br>Ashcombe AS2 7QD<br>Telephone: Ashcombe 4417<br>Closed Wednesdays
+    </div>
+    <div>
+      <h4>Departments</h4>
+      <a href="index.html">The library &amp; hours</a><br>
+      <a href="catalogue.html">Card catalogue</a><br>
+      <a href="shelves.html">Open shelves, 000–900</a><br>
+      <a href="reading-room.html#ill">Interlibrary loans</a>
+    </div>
+    <div>
+      <h4>Reading room</h4>
+      Talks: Thursdays, 18:30<br>
+      Classes: Tuesdays, 10:00<br>
+      Story hour: Saturdays, 10:30<br>
+      Local history: by appointment
+    </div>
+  </div>
+  <div class="colophon"><span>Form HLL-4 · Reading room &amp; services</span><span>A wholly fictional library</span></div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function pad(n){return String(n).padStart(2,"0");}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+var DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+/* ======================= I. PROGRAMME ======================= */
+var TERM0=new Date(1974,3,22); /* Monday 22 April 1974 */
+var TYPES={talk:{n:"Talk",c:"#5b3a8e"},cls:{n:"Class",c:"#2f4b3f"},kid:{n:"Junior",c:"#b0352c"},lh:{n:"Local history",c:"#7a5432"}};
+var EV=[
+ {w:1,d:1,t:"10:00",ty:"cls",h:"The card catalogue: an hour for new readers",by:"A. Ferris, Cataloguer",room:"Catalogue hall",fee:"Free",b:"How to read a card, what the tracings are for, and why the pencil corrections are more reliable than the typing."},
+ {w:1,d:3,t:"18:30",ty:"lh",h:"The Ashcombe tramways, 1899–1937",by:"Mrs H. Pengelly, Ashcombe Local History Society",room:"Reading room",fee:"Free",b:"With lantern slides from box LH/1 and the last conductor's ticket rack, lent by his grandson."},
+ {w:1,d:5,t:"10:30",ty:"kid",h:"Story hour: lighthouses and the sea",by:"M. Oyelaran, Junior Library",room:"Far end, reading room",fee:"Free",b:"For readers aged five to nine. Grown-ups may stay if they sit on the small chairs."},
+ {w:2,d:0,t:"14:00",ty:"cls",h:"Writing to the Council: the official letter",by:"D. Kettleby",room:"Reading room",fee:"Free",b:"Salutations, reference numbers, and how to be firm on one side of foolscap. Bring the letter you have been meaning to send."},
+ {w:2,d:3,t:"18:30",ty:"talk",h:"Wireless in the front room",by:"Grace Nkemelu, author",room:"Reading room",fee:"Free",b:"The author of Wireless: a domestic history on the valve set, the licence, and the evening the whole street listened through one open window."},
+ {w:2,d:4,t:"10:00",ty:"lh",h:"Reading the 1841 tithe map",by:"J. Whelan, Porter & Stack",room:"Local history table",fee:"Free",b:"Six places only; the map is large and the table is not. Mr Whelan will unroll it and nobody else will."},
+ {w:3,d:1,t:"10:00",ty:"cls",h:"Typewriting for beginners, I of III",by:"Miss P. Adeyemi, Ashcombe Commercial College",room:"Typewriter desk and annexe",fee:"30p the course",b:"Home keys, carriage return, and the correct way to change a ribbon without inking your cuffs."},
+ {w:3,d:3,t:"18:30",ty:"talk",h:"Bees on the allotment",by:"W. Pardoe",room:"Reading room",fee:"Free",b:"The author of Bee-keeping for the Allotment, with an empty observation hive. It will be empty. He has promised."},
+ {w:3,d:5,t:"10:30",ty:"kid",h:"Make your own bookplate",by:"M. Oyelaran",room:"Far end, reading room",fee:"2p for card",b:"Potato-print bookplates, 'Ex Libris' lettered by hand. Aprons provided; mothers warned."},
+ {w:4,d:1,t:"10:00",ty:"cls",h:"Typewriting for beginners, II of III",by:"Miss P. Adeyemi",room:"Typewriter desk and annexe",fee:"(course)",b:"Tabulation, margins, and the business letter. Speed is not the point yet."},
+ {w:4,d:3,t:"18:30",ty:"talk",h:"Chalk downland in May",by:"Dr M. P. Ivanova",room:"Reading room",fee:"Free",b:"Orchids, cowslips, and why the sheep matter more than the botanists. Slides; no specimens, by request of the cataloguer."},
+ {w:4,d:4,t:"14:00",ty:"lh",h:"Family history from the parish registers",by:"D. Kettleby",room:"Local history table",fee:"Free",b:"Using Coltraine's guide and the Ashcombe transcripts. Bring the names you know and one you don't."},
+ {w:5,d:1,t:"10:00",ty:"cls",h:"Typewriting for beginners, III of III",by:"Miss P. Adeyemi",room:"Typewriter desk and annexe",fee:"(course)",b:"A timed passage and a certificate typed, fittingly, by the candidate."},
+ {w:5,d:3,t:"18:30",ty:"talk",h:"Why a library closes on Wednesdays",by:"D. Kettleby, Borough Librarian",room:"Reading room",fee:"Free",b:"A short history of the 1902 contract, the market, and seventy-two years of readers trying the door anyway."},
+ {w:5,d:5,t:"10:30",ty:"kid",h:"Story hour: engines and branch lines",by:"M. Oyelaran",room:"Far end, reading room",fee:"Free",b:"With the photographs from Steam on the Branch Lines, since the junior library's own copy has still not arrived."},
+ {w:6,d:3,t:"18:30",ty:"talk",h:"Finishing properly: chess endings",by:"A. Moresby",room:"Reading room",fee:"Free",b:"Club night, with demonstration board. King and pawn against king, and the art of resigning gracefully."},
+ {w:6,d:5,t:"10:30",ty:"kid",h:"The summer reading scheme begins",by:"Junior Library",room:"Junior library",fee:"Free",b:"Eight books by the end of August earns a stamped certificate. The stamp is the red one."}
+];
+EV.forEach(function(e,i){
+  var dt=new Date(TERM0.getTime()+((e.w-1)*7+e.d)*86400000);
+  if(dt.getDay()===3)throw new Error("Wednesday event");
+  e.date=dt; e.id=i; e.tilt=((i*37)%7-3)*0.6;
+});
+var fWeek=0,fType="all",noted={};
+var weekChips=$("weekChips"),typeChips=$("typeChips");
+var wk='<button class="chip" data-w="0" aria-pressed="true">All six</button>';
+for(var w=1;w<=6;w++){var m=new Date(TERM0.getTime()+(w-1)*7*86400000);wk+='<button class="chip" data-w="'+w+'" aria-pressed="false">Wk '+w+' &middot; '+m.getDate()+' '+MON[m.getMonth()].charAt(0)+MON[m.getMonth()].slice(1).toLowerCase()+'</button>';}
+weekChips.insertAdjacentHTML("beforeend",wk);
+var tc='<button class="chip" data-t="all" aria-pressed="true">Everything</button>';
+Object.keys(TYPES).forEach(function(k){tc+='<button class="chip" data-t="'+k+'" aria-pressed="false"><span class="d" style="background:'+TYPES[k].c+'"></span>'+TYPES[k].n+'</button>';});
+typeChips.insertAdjacentHTML("beforeend",tc);
+var board=$("board");
+board.innerHTML=EV.map(function(e){
+  var T=TYPES[e.ty];
+  return '<article class="notice" data-i="'+e.id+'" style="--tilt:'+e.tilt+'deg">'+
+   '<div class="when"><span><b>'+DN[e.date.getDay()].slice(0,3).toUpperCase()+' '+pad(e.date.getDate())+' '+MON[e.date.getMonth()]+'</b> &middot; '+e.t+'</span><span class="ty" style="background:'+T.c+'">'+T.n+'</span></div>'+
+   '<h3>'+esc(e.h)+'</h3><div class="who">'+esc(e.by)+'</div><p>'+esc(e.b)+'</p>'+
+   '<div class="foot"><span>'+esc(e.room)+' &middot; '+esc(e.fee)+'</span><button class="place" aria-pressed="false" data-i="'+e.id+'">Note my place</button></div></article>';
+}).join("");
+function filterBoard(){
+  var n=0;
+  EV.forEach(function(e){
+    var show=(fWeek===0||e.w===fWeek)&&(fType==="all"||e.ty===fType);
+    board.querySelector('.notice[data-i="'+e.id+'"]').classList.toggle("hide",!show);
+    if(show)n++;
+  });
+  $("progCount").textContent=n+" of "+EV.length+" notices";
+  $("emptyBoard").classList.toggle("on",n===0);
+}
+weekChips.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;fWeek=+b.dataset.w;weekChips.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c===b?"true":"false");});filterBoard();});
+typeChips.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;fType=b.dataset.t;typeChips.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c===b?"true":"false");});filterBoard();});
+board.addEventListener("click",function(e){
+  var b=e.target.closest(".place");if(!b)return;
+  var i=b.dataset.i,card=b.closest(".notice"),on=!noted[i];noted[i]=on;
+  b.setAttribute("aria-pressed",on?"true":"false");
+  b.textContent=on?"Place noted — cancel":"Note my place";
+  var s=card.querySelector(".noted");
+  if(on&&!s){s=document.createElement("span");s.className="imp noted";s.style.setProperty("--r",(Math.random()*10-8).toFixed(1)+"deg");s.textContent="PLACE HELD";card.appendChild(s);}
+  if(!on&&s)s.remove();
+});
+filterBoard();
+
+/* ======================= II. DESK BOOK ======================= */
+function hrs(a,b){var o=[];for(var h=a;h<b;h++)o.push(h);return o;}
+var DAYS=[
+ {n:"Monday",s:"Mon",dt:22,slots:hrs(9,18),p:.26},
+ {n:"Tuesday",s:"Tue",dt:23,slots:hrs(9,18),p:.3},
+ {n:"Wednesday",s:"Wed",dt:24,slots:[],closed:true},
+ {n:"Thursday",s:"Thu",dt:25,slots:hrs(9,20),p:.36},
+ {n:"Friday",s:"Fri",dt:26,slots:hrs(9,18),p:.28},
+ {n:"Saturday",s:"Sat",dt:27,slots:[9.5,10.5,11.5,12.5,13.5,14.5],p:.44}
+];
+var DESKS=[
+ {n:"North window",x:"lamp, best light"},{n:"North window",x:"lamp"},{n:"North window",x:"lamp, draught"},{n:"By the stair",x:"lamp"},
+ {n:"Centre row",x:"lamp"},{n:"Centre row",x:"lamp, wobbles"},{n:"Centre row",x:"lamp"},{n:"Centre row",x:"lamp, power point"},
+ {n:"Typewriter desk",x:"Imperial 58"},{n:"South wall",x:"lamp"},{n:"South wall",x:"quietest"},{n:"Map table",x:"double width"}
+];
+var INIT=["R.K.","B.O.","E.T.","H.P.","W.S.","J.M.","C.A.","N.D.","F.L.","T.G.","P.Y.","L.R.","S.I.","M.W."];
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var BUSY=DAYS.map(function(day,di){
+  return DESKS.map(function(dk,k){
+    var r=rng(di*131+k*17+7),row=day.slots.map(function(){return null;}),i=0;
+    while(i<day.slots.length){
+      var h=day.slots[i],p=day.p+(h>=13?.12:0)+(h>=18?.15:0)-(k===11?.15:0);
+      if(r()<p){var len=1+Math.floor(r()*3),who=INIT[Math.floor(r()*INIT.length)];for(var j=0;j<len&&i<day.slots.length;j++,i++)row[i]=who;i++;}
+      else i++;
+    }
+    return row;
+  });
+});
+var curDay=0,sel=null,mine=[],inspect=0,resSeq=1;
+function hm(h){var H=Math.floor(h),M=Math.round((h-H)*60);return pad(H)+":"+pad(M);}
+function span(day,a,b){var d=DAYS[day];return hm(d.slots[a])+"–"+hm(d.slots[b]+1);}
+function usedHours(){return mine.reduce(function(s,m){return s+(m.b-m.a+1);},0);}
+function mineAt(day,desk,s){for(var i=0;i<mine.length;i++){var m=mine[i];if(m.day===day&&m.desk===desk&&s>=m.a&&s<=m.b)return m;}return null;}
+
+var daysEl=$("days");
+daysEl.innerHTML=DAYS.map(function(d,i){
+  return '<button class="day'+(d.closed?" shut":"")+'" role="tab" data-d="'+i+'" aria-selected="'+(i===0)+'">'+d.s+' '+d.dt+'<small>'+(d.closed?"closed":(d.slots.length+" hours"))+'</small></button>';
+}).join("");
+daysEl.addEventListener("click",function(e){var b=e.target.closest(".day");if(!b)return;curDay=+b.dataset.d;sel=null;inspect=0;
+  daysEl.querySelectorAll(".day").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});renderGrid();renderSel();});
+
+function renderGrid(){
+  var d=DAYS[curDay],t=$("slots");
+  $("closedSign").classList.toggle("on",!!d.closed);
+  $("gridScroll").style.display=d.closed?"none":"";
+  if(d.closed){renderPlan();return;}
+  var h='<caption class="sr">Study desks, '+d.n+' '+d.dt+' April 1974</caption><thead><tr><th class="dk" scope="col">Desk</th>';
+  d.slots.forEach(function(s,i){h+='<th scope="col" data-s="'+i+'">'+hm(s)+'</th>';});
+  h+='</tr></thead><tbody>';
+  DESKS.forEach(function(dk,k){
+    h+='<tr><th class="dk" scope="row"><b>'+(k+1)+' &middot; '+dk.n+'</b><span>'+dk.x+'</span></th>';
+    d.slots.forEach(function(s,i){
+      var busy=BUSY[curDay][k][i],my=mineAt(curDay,k,i),inSel=sel&&sel.desk===k&&i>=sel.a&&i<=sel.b;
+      var cls="cell"+(busy?" busy":"")+(my?" mine":"")+(inSel?" sel":"")+(sel&&sel.desk===k&&sel.anchor===i?" anchor":"");
+      var lab="Desk "+(k+1)+", "+hm(s)+(busy?", taken":my?", yours":", free");
+      h+='<td><button class="'+cls+'" data-k="'+k+'" data-s="'+i+'" aria-label="'+lab+'">'+(busy?busy:my?"YOU":"+")+'</button></td>';
+    });
+    h+='</tr>';
+  });
+  h+='<tr class="occ"><th>desks taken</th>';
+  d.slots.forEach(function(s,i){var c=0;for(var k=0;k<12;k++)if(BUSY[curDay][k][i]||mineAt(curDay,k,i))c++;
+    h+='<td><span class="occbar" style="height:'+Math.round(c/12*26)+'px"></span><span class="occn">'+c+'/12</span></td>';});
+  h+='</tr></tbody>';
+  t.innerHTML=h;
+  renderPlan();
+}
+$("slots").addEventListener("click",function(e){
+  var c=e.target.closest(".cell");if(!c)return;
+  var k=+c.dataset.k,s=+c.dataset.s;
+  if(sel&&sel.desk===k&&sel.a===sel.b&&s!==sel.anchor&&!e.shiftKey){sel={desk:k,anchor:sel.anchor,a:Math.min(sel.anchor,s),b:Math.max(sel.anchor,s)};}
+  else if(sel&&sel.desk===k&&e.shiftKey){sel={desk:k,anchor:sel.anchor,a:Math.min(sel.anchor,s),b:Math.max(sel.anchor,s)};}
+  else sel={desk:k,anchor:s,a:s,b:s};
+  inspect=sel.a;renderGrid();renderSel();
+});
+$("slots").addEventListener("mouseover",function(e){var c=e.target.closest("[data-s]");if(!c)return;var s=+c.dataset.s;if(s!==inspect){inspect=s;renderPlan();}});
+
+function check(){
+  var out=[];if(!sel)return out;
+  var d=DAYS[curDay],len=sel.b-sel.a+1,taken=[];
+  for(var i=sel.a;i<=sel.b;i++)if(BUSY[curDay][sel.desk][i])taken.push(hm(d.slots[i])+" ("+BUSY[curDay][sel.desk][i]+")");
+  if(taken.length)out.push("Clash: desk "+(sel.desk+1)+" is already in the book at "+taken.join(", ")+".");
+  mine.forEach(function(m){if(m.day===curDay&&!(m.b<sel.a||m.a>sel.b))out.push(m.desk===sel.desk?"You already hold desk "+(m.desk+1)+" for part of that time.":"Clash: you are booked at desk "+(m.desk+1)+", "+span(m.day,m.a,m.b)+". One reader, one chair.");});
+  var used=usedHours();
+  if(used+len>3)out.push("Over the limit: that is "+len+" hour"+(len>1?"s":"")+", and you already hold "+used+". Three hours per reader. Rub something out first.");
+  return out;
+}
+function renderSel(){
+  var used=usedHours(),len=sel?sel.b-sel.a+1:0,w=check();
+  if(!sel){$("selText").textContent="No desk chosen.";$("selHelp").textContent=DAYS[curDay].closed?"Wednesday: the building is shut.":"Click a square in the grid to begin.";}
+  else{
+    var d=DAYS[curDay];
+    $("selText").textContent="Desk "+(sel.desk+1)+", "+DESKS[sel.desk].n+" — "+d.n+" "+d.dt+" April, "+span(curDay,sel.a,sel.b);
+    $("selHelp").textContent=sel.a===sel.b?"One hour pencilled. Click the same desk at a later (or earlier) hour to widen it; shift-click to adjust.":len+" hours pencilled. Click any square to start again.";
+  }
+  var ms=$("meter").children;
+  for(var i=0;i<3;i++){ms[i].className=i<used?"u":(i<used+len?"p":"");}
+  if(used+len>3)ms[2].className="over";
+  $("meterLab").textContent=used+" of 3 hours in the book"+(len?" · +"+len+" pencilled":"");
+  $("warn").innerHTML=w.map(function(x){return '<div class="w">'+esc(x)+'</div>';}).join("")||(sel?'<div class="ok">No clash. The desk is free and within your three hours.</div>':"");
+  $("reserveBtn").disabled=!sel||w.length>0;
+}
+$("reserveBtn").addEventListener("click",function(){
+  if(!sel||check().length)return;
+  var r={id:resSeq++,day:curDay,desk:sel.desk,a:sel.a,b:sel.b};mine.push(r);
+  $("deskStatus").textContent="Inked in: desk "+(r.desk+1)+", "+DAYS[r.day].n+" "+span(r.day,r.a,r.b)+". Claim it within ten minutes of the hour.";
+  sel=null;renderGrid();renderSel();renderRes(r.id);
+});
+$("clearSelBtn").addEventListener("click",function(){sel=null;renderGrid();renderSel();});
+function renderRes(fresh){
+  var ul=$("resList");
+  if(!mine.length){ul.innerHTML='<li class="empty">No desks held. The card is blank and so is the ledger.</li>';$("bigStamp").innerHTML="";return;}
+  var sorted=mine.slice().sort(function(x,y){return x.day-y.day||x.a-y.a;});
+  ul.innerHTML=sorted.map(function(m,i){
+    var d=DAYS[m.day];
+    return '<li><span class="imp"'+(m.id===fresh?"":' style="animation:none"')+'>'+pad(d.dt)+' APR</span><span class="what">'+d.s+' &middot; desk '+(m.desk+1)+' &middot; '+span(m.day,m.a,m.b)+'</span><button data-id="'+m.id+'" aria-label="Cancel desk '+(m.desk+1)+', '+d.n+' '+span(m.day,m.a,m.b)+'">Cancel</button></li>';
+  }).join("");
+  var used=usedHours();
+  $("bigStamp").innerHTML='<span class="imp red big"'+(fresh?"":' style="animation:none"')+'>'+(used>=3?"LIMIT REACHED":"RESERVED")+'<br><small style="font-size:10px">'+used+' H OF 3</small></span>';
+}
+$("resList").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-id]");if(!b)return;var id=+b.dataset.id;
+  var m=mine.filter(function(x){return x.id===id;})[0];
+  mine=mine.filter(function(x){return x.id!==id;});
+  $("deskStatus").textContent="Cancelled: desk "+(m.desk+1)+", "+DAYS[m.day].n+" "+span(m.day,m.a,m.b)+". Struck through in the ledger and released to the room.";
+  renderGrid();renderSel();renderRes(0);
+});
+
+/* floor plan: 12 desks in three rows around the painted skylight */
+var POS=[[30,26],[100,26],[170,26],[240,26],[30,82],[100,82],[170,82],[240,82],[30,138],[100,138],[170,138],[240,138]];
+function renderPlan(){
+  var d=DAYS[curDay],svg=$("plan"),s=inspect;
+  var o='<rect x="2" y="2" width="316" height="186" fill="#f6f0e2" stroke="#2b2620" stroke-width="2"/>'+
+   '<rect x="120" y="66" width="80" height="4" fill="#c3b79a"/><rect x="18" y="8" width="284" height="3" fill="#8fb0c4"/>'+
+   '<text x="160" y="20" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-size="7" fill="#6b6455">NORTH WINDOWS</text>'+
+   '<rect x="296" y="150" width="20" height="36" fill="#d8cdb2" stroke="#2b2620"/><text x="306" y="146" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-size="6.5" fill="#6b6455">STAIR</text>';
+  POS.forEach(function(p,k){
+    var st="closed";
+    if(!d.closed){st=BUSY[curDay][k][s]?"busy":mineAt(curDay,k,s)?"mine":"free";if(sel&&sel.desk===k&&s>=sel.a&&s<=sel.b)st="sel";}
+    var fill={free:"#efe8d8",busy:"#c7b8dc",mine:"#2f4b3f",sel:"#f2d98f",closed:"#d8cdb2"}[st];
+    var w=k===11?66:50;
+    o+='<g><rect x="'+p[0]+'" y="'+p[1]+'" width="'+w+'" height="30" fill="'+fill+'" stroke="#2b2620" stroke-width="1.2"/>'+
+      '<circle cx="'+(p[0]+w-8)+'" cy="'+(p[1]+8)+'" r="4" fill="'+(st==="free"||st==="closed"?"#9aa89f":"#e8c877")+'" stroke="#2b2620" stroke-width=".8"/>'+
+      '<rect x="'+(p[0]+w/2-8)+'" y="'+(p[1]+33)+'" width="16" height="8" fill="none" stroke="#6b6455"/>'+
+      '<text x="'+(p[0]+7)+'" y="'+(p[1]+20)+'" font-family="Courier Prime,Courier New,monospace" font-size="11" font-weight="700" fill="'+(st==="mine"?"#eef2ee":"#2b2620")+'">'+(k+1)+'</text></g>';
+  });
+  if(d.closed)o+='<g transform="rotate(-8 160 95)"><rect x="70" y="76" width="180" height="36" fill="none" stroke="#b0352c" stroke-width="3"/><text x="160" y="100" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-size="16" font-weight="700" fill="#b0352c" letter-spacing="2">CLOSED</text></g>';
+  svg.innerHTML=o;
+  if(d.closed){$("planCap").textContent="Wednesday: shut";return;}
+  var c=0;for(var k=0;k<12;k++)if(BUSY[curDay][k][s]||mineAt(curDay,k,s))c++;
+  $("planCap").textContent="Plan at "+hm(d.slots[s])+", "+d.s+" — "+(12-c)+" of 12 free";
+}
+renderGrid();renderSel();renderRes(0);
+
+/* ======================= III. INTERLIBRARY LOAN ======================= */
+function isbnCheck(raw){
+  var s=raw.replace(/[\s-]/g,"").toUpperCase();
+  if(!s)return {ok:true,empty:true};
+  if(/[^0-9X]/.test(s))return {ok:false,msg:"An ISBN contains only figures (and perhaps a final X)."};
+  var i,sum=0;
+  if(s.length===10){
+    if(!/^\d{9}[\dX]$/.test(s))return {ok:false,msg:"X may only appear as the last character of an ISBN-10."};
+    for(i=0;i<9;i++)sum+=(10-i)*(+s[i]);
+    var want=(11-sum%11)%11,wc=want===10?"X":String(want);
+    return s[9]===wc?{ok:true,kind:"ISBN-10",s:s}:{ok:false,msg:"ISBN-10 check digit fails: the figures before it call for "+wc+", not "+s[9]+". Check your copying."};
+  }
+  if(s.length===13){
+    if(s.indexOf("X")>=0)return {ok:false,msg:"An ISBN-13 has no X."};
+    if(!/^97[89]/.test(s))return {ok:false,msg:"An ISBN-13 begins 978 or 979."};
+    for(i=0;i<12;i++)sum+=(+s[i])*(i%2?3:1);
+    var w13=(10-sum%10)%10;
+    return +s[12]===w13?{ok:true,kind:"ISBN-13",s:s}:{ok:false,msg:"ISBN-13 check digit fails: expected "+w13+", found "+s[12]+"."};
+  }
+  return {ok:false,msg:"That is "+s.length+" figures. An ISBN has 10 or 13."};
+}
+var V={
+  fReader:function(v){v=v.trim();if(!v)return "Your reader number, please.";if(!/^AS\s?\d{3}\s?\d{3}$/i.test(v))return "Format is AS and six figures, e.g. AS 104 772.";return "";},
+  fName:function(v){v=v.trim();if(!v)return "Your name, as on your ticket.";if(v.length<2||!/[A-Za-z]/.test(v))return "That does not look like a name.";return "";},
+  fTitle:function(v){v=v.trim();if(!v)return "A title is required; the bureau cannot search for a feeling.";if(v.length<2)return "Give the title in full.";return "";},
+  fAuthor:function(v){v=v.trim();if(!v)return "Author or editor is required (write ‘anon.’ if there is none).";if(!/[A-Za-z]/.test(v))return "Give the author's name in letters.";return "";},
+  fYear:function(v){v=v.trim();if(!v)return "";if(!/^\d{4}$/.test(v))return "Four figures, or leave it blank.";if(+v<1450||+v>1974)return "Between 1450 and this year, 1974.";return "";},
+  fIsbn:function(v){var r=isbnCheck(v);return r.ok?"":r.msg;}
+};
+function showErr(id,msg){
+  var el=$(id),e=$("e"+id.slice(1));
+  el.setAttribute("aria-invalid",msg?"true":"false");
+  e.classList.remove("good");e.textContent=msg;
+  if(!msg&&id==="fIsbn"){var r=isbnCheck(el.value);if(!r.empty){e.textContent="✓ "+r.kind+" — check digit good.";e.classList.add("good");}}
+}
+Object.keys(V).forEach(function(id){
+  var el=$(id),touched=false;
+  el.addEventListener("blur",function(){touched=true;showErr(id,V[id](el.value));});
+  el.addEventListener("input",function(){if(touched||id==="fIsbn"){var m=V[id](el.value);if(id==="fIsbn"&&!touched){var s=el.value.replace(/[\s-]/g,"");if(s.length<10&&m){$("eIsbn").textContent="";el.removeAttribute("aria-invalid");return;}}showErr(id,m);}});
+});
+var reqNo=412;
+$("illForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var bad=[];
+  Object.keys(V).forEach(function(id){var m=V[id]($(id).value);showErr(id,m);if(m)bad.push(id);});
+  var fee=$("fFee").checked;$("eFee").textContent=fee?"":"Tick to accept the fee.";$("fFee").setAttribute("aria-invalid",fee?"false":"true");if(!fee)bad.push("fFee");
+  if(bad.length){$("formSummary").textContent=bad.length+" field"+(bad.length>1?"s":"")+" need"+(bad.length>1?"":"s")+" attention before the counter will take this.";$(bad[0]).focus();return;}
+  $("formSummary").textContent="";
+  reqNo++;
+  var ib=isbnCheck($("fIsbn").value),rd=$("fReader").value.trim().toUpperCase().replace(/^AS\s?(\d{3})\s?(\d{3})$/,"AS $1 $2");
+  var year=$("fYear").value.trim();
+  var slip=$("slipConf");
+  slip.innerHTML='<div class="perf"></div><h4><span>Receipt &middot; ILL/74/'+pad(reqNo).padStart(4,"0")+'</span><span>Keep this slip</span></h4>'+
+   '<dl><dt>Reader</dt><dd>'+esc(rd)+' &middot; '+esc($("fName").value.trim())+'</dd>'+
+   '<dt>Title</dt><dd>'+esc($("fTitle").value.trim())+(year?" ("+esc(year)+")":"")+'</dd>'+
+   '<dt>Author</dt><dd>'+esc($("fAuthor").value.trim())+'</dd>'+
+   '<dt>ISBN</dt><dd>'+(ib.empty?"none given &mdash; searched by title":esc(ib.s)+" &middot; "+ib.kind+" verified")+'</dd>'+
+   '<dt>Collect at</dt><dd>'+esc($("fWhere").value)+'</dd>'+
+   '<dt>Van</dt><dd>Tuesday 30 April, to the Western Counties Bureau</dd></dl>'+
+   '<div class="stamps"><span class="imp v">RECEIVED<br>25 APR 1974<br>HOLLOWAY L.L.</span><span class="imp red" style="--r:4deg">FEE 10p</span><span class="pencil">expect a postcard in 3&ndash;5 weeks</span></div>'+
+   '<div style="margin-top:14px"><button class="bt" type="button" id="anotherBtn">Another request</button></div>';
+  slip.classList.remove("on");void slip.offsetWidth;slip.classList.add("on");slip.focus();
+  $("anotherBtn").addEventListener("click",function(){$("illForm").reset();clearForm();$("fTitle").focus();});
+});
+function clearForm(){Object.keys(V).forEach(function(id){$(id).removeAttribute("aria-invalid");$("e"+id.slice(1)).textContent="";});$("eFee").textContent="";$("formSummary").textContent="";}
+$("illReset").addEventListener("click",function(){clearForm();$("slipConf").classList.remove("on");});
+
+/* ======================= IV. ARCHIVE BOXES ======================= */
+var BOX=[
+ {ref:"LH/1",lab:"TRAMS",col:"#5f6b62",t:"Trams & transport",items:[
+   {r:"LH/1/1",t:"Ashcombe Corporation Tramways, fare tables",d:"1899–1937",x:"14 printed sheets",n:"Every fare revision from the first penny stage to the last, annotated by the manager's clerk in two colours of ink."},
+   {r:"LH/1/2",t:"Conductor's waybills, route 3 (Holloway Green)",d:"1931–1932",x:"1 bundle",n:"Daily takings of a single conductor, Mr E. Rudd, who wrote a weather note at the foot of each sheet."},
+   {r:"LH/1/3",t:"Last-day tickets, souvenir issue",d:"31 Mar 1937",x:"23 tickets",n:"Punched by hand on the final run. One is signed by the driver; the counter will show you which."},
+   {r:"LH/1/4",t:"Photographs of the depot fire",d:"1924",x:"9 prints",n:"Taken the morning after. Car 11 can be seen, badly scorched, which is the car that later ran until 1937."}]},
+ {ref:"LH/2",lab:"PARISH",col:"#6a5a45",t:"Poor law & parish",items:[
+   {r:"LH/2/1",t:"St Anne's vestry minutes",d:"1741–1802",x:"1 vol., fragile",n:"The earliest item in the collection. Consult the typed transcript first; the original is produced only with good reason."},
+   {r:"LH/2/2",t:"Overseers' accounts",d:"1788–1834",x:"3 vols.",n:"Payments for shoes, coals and one coffin a month, on average. Indexed by surname in pencil, A–M only."},
+   {r:"LH/2/3",t:"Workhouse admission register (copy)",d:"1834–1871",x:"microfilm, 1 reel",n:"The original is at the county record office. The reader is in the annexe and takes some encouragement."},
+   {r:"LH/2/4",t:"Settlement examinations",d:"1760–1830",x:"41 papers",n:"Where a pauper said they came from, and why. The best single source for who moved to Ashcombe and when."}]},
+ {ref:"LH/3",lab:"PHOTOS",col:"#3f4d58",t:"Photographs, 1890–1939",items:[
+   {r:"LH/3/1",t:"The Pengelly gift: market and high street",d:"c. 1890–1911",x:"40 prints",n:"The founding gift of 1911, from the widow of the Holloway Press's first compositor. Mounted on grey card, captioned in her hand."},
+   {r:"LH/3/2",t:"Whitchurch bell foundry, workers and castings",d:"1922–1933",x:"62 prints",n:"The eleven years of Ashcombe's bell-founding, including the tenor for St Anne's being loaded onto a dray."},
+   {r:"LH/3/3",t:"Holloway Green in snow",d:"Feb 1929",x:"6 glass negatives",n:"Not handled by readers. The librarian will hold them to the window. The library is visible in the fourth, with its skylight still clear."},
+   {r:"LH/3/4",t:"School groups, Ashcombe Board School",d:"1902–1938",x:"118 prints",n:"Most are named on the back. Many readers find a grandparent; a few find themselves."}]},
+ {ref:"LH/4",lab:"MAPS",col:"#4f5f45",t:"Maps & plans",items:[
+   {r:"LH/4/1",t:"Tithe map of the parish of Ashcombe",d:"1841",x:"1 sheet, rolled, 2.1 m",n:"Unrolled by Mr Whelan only, on the long table, with the four lead weights. Apportionment book filed with it."},
+   {r:"LH/4/2",t:"Ordnance Survey 25-inch, town sheets",d:"1886, 1912, 1938",x:"18 sheets",n:"Three editions of the same streets. Laid side by side they show the tramway arriving and leaving."},
+   {r:"LH/4/3",t:"Architect's plans, Holloway Lending Library",d:"1901",x:"7 sheets",n:"Ink on linen. The skylight is drawn twice the size it was built, for reasons the committee minutes do not explain."}]},
+ {ref:"LH/5",lab:"EPHEMERA",col:"#6b4a4a",t:"Ephemera",items:[
+   {r:"LH/5/1",t:"Ashcombe Hiring Fair handbills",d:"1868–1901",x:"12 bills",n:"Printed at the Holloway Press. Two are misprinted with the wrong year and were used anyway."},
+   {r:"LH/5/2",t:"Coronation programme and souvenir mug label",d:"1953",x:"1 programme, 1 label",n:"The mug itself was offered and declined. The label was kept."},
+   {r:"LH/5/3",t:"Tram ticket, found in a floorboard",d:"acc. 4 Mar 1974",x:"1 ticket",n:"The latest accession. Brought in by a joiner working on a house in Canal Street. A penny fare, route 3, date unknown."}]},
+ {ref:"LH/6",lab:"LIBRARY",col:"#2f4b3f",t:"This library's own records",items:[
+   {r:"LH/6/1",t:"The 1902 contract of the first librarian",d:"1902",x:"2 leaves",n:"Clause 9 grants the Wednesday. It is the reason for everything you see on the day tabs above."},
+   {r:"LH/6/2",t:"Accession registers, vols. 1–4",d:"1902–1961",x:"4 vols.",n:"Every book received, in order, with price and supplier. Volume 5 is still in use at Counter 2."},
+   {r:"LH/6/3",t:"Desk book, reading room",d:"1956–1973",x:"9 ledgers",n:"The ledger this page now keeps for you. Signatures of three future mayors, and one novelist, in the 1960s."},
+   {r:"LH/6/4",t:"Correspondence re: the typewriter",d:"1961–1973",x:"1 file",n:"Two offers from the Borough Engineer to replace the Imperial 66, and two replies. Both replies are short."}]}
+];
+function boxSVG(b,i){
+  return '<svg viewBox="0 0 150 132" aria-hidden="true">'+
+   '<rect x="6" y="30" width="138" height="98" fill="'+b.col+'" stroke="#1f1a14" stroke-width="1.5"/>'+
+   '<path d="M6 34h138" stroke="rgba(0,0,0,.35)" stroke-width="3"/>'+
+   '<rect x="30" y="56" width="90" height="34" rx="2" fill="#c39a3e" stroke="#8a6a1e" stroke-width="1.5"/>'+
+   '<rect x="34" y="60" width="82" height="26" fill="#f2ecd8" stroke="#8a6a1e"/>'+
+   '<text x="75" y="72" text-anchor="middle" font-family="Courier Prime, Courier New, monospace" font-size="9" font-weight="700" fill="#b0352c">'+b.ref+'</text>'+
+   '<text x="75" y="82" text-anchor="middle" font-family="Courier Prime, Courier New, monospace" font-size="8.5" letter-spacing="1" fill="#2b2620">'+b.lab+'</text>'+
+   '<circle cx="30" cy="73" r="2.5" fill="#8a6a1e"/><circle cx="120" cy="73" r="2.5" fill="#8a6a1e"/>'+
+   '<path d="M75 104 v24" stroke="#e8dfc6" stroke-width="2"/><circle cx="75" cy="108" r="4" fill="none" stroke="#e8dfc6" stroke-width="1.5"/>'+
+   '<text x="12" y="122" font-family="Courier Prime, Courier New, monospace" font-size="8" fill="#e5d3ac" opacity=".75">'+b.items.length+' files</text>'+
+   '<g class="lid"><rect x="2" y="14" width="146" height="20" fill="'+b.col+'" stroke="#1f1a14" stroke-width="1.5"/><rect x="2" y="14" width="146" height="5" fill="rgba(255,255,255,.14)"/>'+
+   '<path d="M75 14 v20" stroke="#e8dfc6" stroke-width="2"/></g>'+
+   '</svg>';
+}
+var boxesEl=$("boxes");
+boxesEl.innerHTML=BOX.map(function(b,i){return '<button class="abox" data-b="'+i+'" aria-pressed="false" aria-label="Open box '+b.ref+', '+b.t.replace("&","and")+'">'+boxSVG(b,i)+'</button>';}).join("");
+var curBox=-1;
+boxesEl.addEventListener("click",function(e){
+  var bt=e.target.closest(".abox");if(!bt)return;var i=+bt.dataset.b;curBox=i;
+  boxesEl.querySelectorAll(".abox").forEach(function(x){x.setAttribute("aria-pressed",x===bt?"true":"false");});
+  var b=BOX[i];
+  $("folders").innerHTML='<h3>'+b.ref+' &middot; '+esc(b.t)+'</h3>'+b.items.map(function(it,j){return '<button class="folder" data-j="'+j+'" aria-pressed="false"><span class="ref">'+it.r+'</span><span>'+esc(it.t)+'</span></button>';}).join("");
+  showItem(0);
+});
+$("folders").addEventListener("click",function(e){var f=e.target.closest(".folder");if(f)showItem(+f.dataset.j);});
+function showItem(j){
+  var it=BOX[curBox].items[j];
+  $("folders").querySelectorAll(".folder").forEach(function(x){x.setAttribute("aria-pressed",+x.dataset.j===j?"true":"false");});
+  $("itemView").innerHTML='<span class="kicker">'+it.r+' &middot; on the long table</span><span class="t">'+esc(it.t)+'</span>'+
+   '<dl><dt>Date</dt><dd>'+esc(it.d)+'</dd><dt>Extent</dt><dd>'+esc(it.x)+'</dd><dt>Access</dt><dd>reading room, pencil only</dd></dl><p>'+esc(it.n)+'</p>'+
+   '<button class="bt" type="button" id="apptBtn">Ask for it on Thursday</button><div id="lhStatus" role="status"></div>';
+  $("apptBtn").addEventListener("click",function(){$("lhStatus").innerHTML='<span class="imp" style="--r:-2deg">APPT. THU 25 APR &middot; '+it.r+'</span> &nbsp;The box will be on the long table at 14:00.';});
+}
+})();
+</script>
+</body>
+</html>

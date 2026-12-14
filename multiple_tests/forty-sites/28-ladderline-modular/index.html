@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LADDERLINE — modular synthesis instruments</title>
+<meta name="description" content="Modular synthesis instruments, built in small runs in Sheffield. The range, the build philosophy, and current lead times.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --case:#111213; --case-2:#191a1c;
+  --al-hi:#4c5053; --al:#35383b; --al-lo:#26282b; --al-edge:#0b0c0d;
+  --silk:#edebe5; --silk-2:#a7a9ab; --silk-3:#6d7073;
+  --yellow:#f2c211; --yellow-dim:#8e740c;
+  --ox:#7d1f27; --ox-hi:#b4343f;
+  --led:#ffd23a; --led-red:#ff5a46; --led-grn:#63e08a;
+  --hp:7.2px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--case);color:var(--silk);
+  font-family:"Saira Semi Condensed","Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5;
+  background-image:radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.05),transparent 60%);}
+h1,h2,h3,h4{margin:0;font-family:"Saira Condensed",Arial,sans-serif;font-weight:600;letter-spacing:.02em}
+a{color:var(--yellow);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+p{max-width:66ch}
+.leg{font-family:"Saira Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.18em}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.spec6{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.04em;color:var(--silk-3);line-height:1.6}
+
+/* ===== rack frame ===== */
+.rack{display:flex;max-width:1440px;margin:0 auto;background:var(--case-2);
+  box-shadow:0 0 0 1px #000, 0 30px 80px rgba(0,0,0,.6)}
+.rail{width:26px;flex:0 0 26px;position:relative;
+  background:linear-gradient(90deg,#1b1d1f,#42464a 42%,#26292c)}
+.rail::after{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle 3.4px at 13px 14px,#08090a 97%,transparent 100%);
+  background-size:26px 30px}
+.rail::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%,rgba(0,0,0,.35))}
+.rack-body{flex:1;min-width:0;padding:0}
+@media (max-width:700px){.rail{width:12px;flex:0 0 12px}.rail::after{background-size:12px 26px;background-image:radial-gradient(circle 2.4px at 6px 12px,#08090a 97%,transparent 100%)}}
+
+/* ===== panel surface ===== */
+.panel{position:relative;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.16) 45%,rgba(0,0,0,.3)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.03) 1px 2px,transparent 2px 4px),
+    linear-gradient(104deg,#3e4245,#2c2f32 52%,#383c3f);
+  border:1px solid var(--al-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.5);}
+.panel.anod-ox{background:
+    linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.2) 45%,rgba(0,0,0,.34)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),
+    linear-gradient(104deg,#4a2226,#2b1417 52%,#40202a);}
+.panel.anod-y{background:
+    linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.18) 45%,rgba(0,0,0,.32)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(104deg,#4a4226,#2f2b18 52%,#42391f);}
+.screw{width:12px;height:12px;border-radius:50%;display:inline-block;position:relative;flex:0 0 auto;
+  background:radial-gradient(circle at 34% 28%,#9aa0a4,#4b5053 58%,#1e2123);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),0 1px 1px rgba(255,255,255,.1)}
+.screw::after{content:"";position:absolute;inset:1px;border-radius:50%;
+  background:linear-gradient(90deg,transparent 43%,#15181a 43% 57%,transparent 57%);transform:rotate(var(--r,32deg))}
+.screws{position:absolute;inset:7px;pointer-events:none}
+.screws .screw{position:absolute}
+.screws .s1{left:0;top:0} .screws .s2{right:0;top:0}
+.screws .s3{left:0;bottom:0} .screws .s4{right:0;bottom:0}
+
+.led{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto;
+  background:#3a2e10;box-shadow:inset 0 0 2px rgba(0,0,0,.9)}
+.led.on{background:var(--led);box-shadow:0 0 7px 2px rgba(255,210,58,.55),inset 0 0 2px rgba(255,255,255,.7)}
+.led.red.on{background:var(--led-red);box-shadow:0 0 7px 2px rgba(255,90,70,.5)}
+.led.grn.on{background:var(--led-grn);box-shadow:0 0 7px 2px rgba(99,224,138,.5)}
+
+/* ===== top strip / nav ===== */
+.topstrip{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#26292c,#141517);
+  border-bottom:1px solid #000;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.topstrip .in{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:8px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px}
+.brand svg{display:block}
+.brand .nm{font-family:"Saira Condensed",Arial,sans-serif;font-weight:700;font-size:19px;letter-spacing:.3em;color:var(--silk)}
+.brand .sub{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.22em;color:var(--silk-3);display:block;margin-top:-3px}
+nav.main{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{font-family:"Saira Condensed",Arial,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--silk-2);padding:7px 12px;border:1px solid #0b0c0d;background:linear-gradient(180deg,#33373a,#222527);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+nav.main a:hover{color:var(--silk);background:linear-gradient(180deg,#3d4245,#2a2e30);text-decoration:none}
+nav.main a[aria-current="page"]{color:#1b1300;background:linear-gradient(180deg,#ffd94a,#d7a406);border-color:#000;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px rgba(242,194,17,.35)}
+
+/* ===== hero unit ===== */
+.hero{padding:26px 22px 20px;border-bottom:1px solid #000}
+@media (max-width:700px){.hero{padding:20px 12px}}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start}
+@media (max-width:960px){.hero-grid{grid-template-columns:1fr}}
+h1.big{font-size:clamp(34px,6vw,76px);line-height:.92;letter-spacing:-.01em;font-weight:700;
+  text-transform:uppercase;color:var(--silk)}
+h1.big em{font-style:normal;color:var(--yellow)}
+.kick{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.26em;color:var(--yellow);margin-bottom:12px}
+.hero p.lede{font-size:18px;color:#cfd1d2;margin:14px 0 0}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.14em;padding:4px 9px;
+  border:1px solid #4a4e51;color:var(--silk-2);background:rgba(0,0,0,.25)}
+
+/* power block */
+.powerblock{padding:14px}
+.powerblock .row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.rocker{width:56px;height:30px;border:1px solid #000;background:#1a1c1e;position:relative;cursor:pointer;padding:0;
+  box-shadow:inset 0 0 8px rgba(0,0,0,.8)}
+.rocker span{position:absolute;left:2px;top:2px;width:26px;height:24px;
+  background:linear-gradient(180deg,#5a5f63,#2e3235);border:1px solid #0a0b0c;transition:transform .16s ease}
+.rocker[aria-pressed="true"] span{transform:translateX(24px);background:linear-gradient(180deg,#ffd94a,#c99a06)}
+.rocker:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.vu{width:100%;height:auto;display:block;background:#0d0e0f;border:1px solid #000}
+.meterlabel{display:flex;justify-content:space-between;margin-top:8px}
+
+/* ===== range rack ===== */
+.section{padding:28px 22px}
+@media (max-width:700px){.section{padding:22px 12px}}
+.section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid #000;
+  padding-bottom:9px;margin-bottom:20px;box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.section-head h2{font-size:clamp(20px,3vw,32px);text-transform:uppercase;letter-spacing:.06em}
+.section-head .n{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--yellow);letter-spacing:.2em}
+.section-head .r{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--silk-3);letter-spacing:.14em}
+
+.unit{margin-bottom:14px;position:relative}
+.unit .face{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:16px 26px}
+@media (max-width:760px){.unit .face{grid-template-columns:1fr;padding:14px 20px}}
+.unit .nm{font-family:"Saira Condensed",Arial,sans-serif;font-size:clamp(19px,3vw,30px);font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;line-height:1}
+.unit .nm small{display:block;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.2em;
+  color:var(--silk-3);text-transform:none;margin-top:5px;font-weight:400}
+.unit .ctrls{display:flex;align-items:center;gap:14px}
+.unit .price{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--yellow);white-space:nowrap}
+.unit button.expand{font:inherit;font-family:"Saira Condensed",Arial,sans-serif;font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;background:linear-gradient(180deg,#3a3e41,#25282b);color:var(--silk);
+  border:1px solid #000;padding:7px 13px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.unit button.expand:hover{background:linear-gradient(180deg,#474c4f,#2c3033)}
+.unit button.expand[aria-expanded="true"]{background:linear-gradient(180deg,#ffd94a,#c99a06);color:#1b1300}
+.unit .drawer{display:none;border-top:1px solid rgba(0,0,0,.6);
+  background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.2));padding:16px 26px 20px}
+.unit .drawer.open{display:block}
+.unit .drawer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.unit .drawer h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow);margin-bottom:6px}
+.unit .drawer p{font-size:13.5px;color:#c6c8ca;margin:0}
+.unit .drawer dl{margin:0;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--silk-2)}
+.unit .drawer dl div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted #3b3f42}
+.unit .drawer dt{color:var(--silk-3)}
+.faceplate-svg{display:block;width:100%;height:auto;max-width:420px}
+
+/* ===== philosophy ===== */
+.philo{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:0;border:1px solid #000}
+.philo article{padding:20px;border-right:1px solid rgba(0,0,0,.6);position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.18))}
+.philo article:last-child{border-right:0}
+.philo .num{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--yellow);letter-spacing:.2em}
+.philo h3{font-size:19px;text-transform:uppercase;letter-spacing:.05em;margin:6px 0 8px}
+.philo p{font-size:13.5px;color:#bfc1c3;margin:0}
+
+/* ===== lead times ===== */
+.tblwrap{overflow-x:auto;border:1px solid #000;background:rgba(0,0,0,.3)}
+table{border-collapse:collapse;width:100%;min-width:580px;font-family:"IBM Plex Mono",monospace;font-size:12px}
+thead th{background:linear-gradient(180deg,#33373a,#212426);color:var(--silk);text-align:left;
+  font-family:"Saira Condensed",Arial,sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  padding:9px 12px;border-bottom:1px solid #000;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.06);color:#c9cbcc;vertical-align:middle}
+tbody tr:hover{background:rgba(242,194,17,.07)}
+.queue{display:flex;align-items:center;gap:8px}
+.queuebar{height:7px;background:linear-gradient(90deg,var(--yellow),var(--ox-hi));min-width:3px;
+  box-shadow:0 0 6px rgba(242,194,17,.35)}
+.stat-ok{color:var(--led-grn)} .stat-wait{color:var(--yellow)} .stat-shut{color:var(--led-red)}
+
+/* ===== footer plate ===== */
+.plate{margin:0;padding:20px 22px;border-top:1px solid #000;
+  display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;
+  background:linear-gradient(180deg,#232629,#17191b)}
+.plate div{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--silk-3);letter-spacing:.08em;line-height:1.8}
+.plate b{color:var(--silk-2);font-weight:500}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<div class="topstrip">
+  <div class="in">
+    <span class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="Ladderline mark">
+        <rect x="4" y="2" width="3" height="22" fill="#f2c211"/>
+        <rect x="19" y="2" width="3" height="22" fill="#f2c211"/>
+        <rect x="7" y="6" width="12" height="2.6" fill="#edebe5"/>
+        <rect x="7" y="12" width="12" height="2.6" fill="#edebe5"/>
+        <rect x="7" y="18" width="12" height="2.6" fill="#edebe5"/>
+      </svg>
+      <span><span class="nm">LADDERLINE</span><span class="sub">MODULAR INSTRUMENTS · SHEFFIELD</span></span>
+    </span>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" aria-current="page">Workshop</a>
+      <a href="modules.html">Modules</a>
+      <a href="patchbay.html">Patchbay</a>
+      <a href="manual.html">Manual</a>
+    </nav>
+  </div>
+</div>
+
+<div class="rack">
+  <div class="rail" aria-hidden="true"></div>
+  <main class="rack-body">
+
+    <section class="hero panel" style="border-left:0;border-right:0">
+      <div class="screws"><span class="screw s1"></span><span class="screw s2" style="--r:70deg"></span><span class="screw s3" style="--r:12deg"></span><span class="screw s4" style="--r:50deg"></span></div>
+      <div class="hero-grid">
+        <div>
+          <div class="kick">EST. 2011 · BATCH NO. 41 IN PROGRESS · 11 SEP 2026</div>
+          <h1 class="big">Instruments,<br>not <em>products</em></h1>
+          <p class="lede">We build voltage-controlled instruments in runs of forty. Each panel is machined, anodised and silkscreened two streets from the bench it is assembled on, and every one is calibrated by ear as well as by meter before it is boxed.</p>
+          <div class="tagrow">
+            <span class="tag">EURORACK 3U</span><span class="tag">±12V / +5V</span>
+            <span class="tag">THROUGH-HOLE</span><span class="tag">HAND-CALIBRATED</span>
+            <span class="tag">10-YEAR PARTS</span>
+          </div>
+          <p style="margin-top:18px;color:#b4b7b9;font-size:14px">Everything on this site is patchable in the browser. The <a href="patchbay.html">patchbay</a> runs the real signal chain — oscillator into filter into amplifier, with the LFO, envelope and sequencer doing exactly what the front panels say they do.</p>
+        </div>
+        <div class="panel powerblock">
+          <div class="row" style="margin-bottom:12px">
+            <div>
+              <div class="leg" style="font-size:10px;color:var(--silk-2)">BENCH MONITOR</div>
+              <div class="spec6">VU · 0 dB = +4 dBu · BALLISTICS 300 ms</div>
+            </div>
+            <button class="rocker" id="power" aria-pressed="true" aria-label="Rack power"><span></span></button>
+          </div>
+          <canvas class="vu" id="vu" width="560" height="260" aria-label="Breathing VU meter on the workshop bench"></canvas>
+          <div class="meterlabel">
+            <span class="spec6">PWR <span class="led on" id="ledPwr" style="vertical-align:-1px"></span></span>
+            <span class="spec6">SIG <span class="led grn on" id="ledSig" style="vertical-align:-1px"></span></span>
+            <span class="spec6">OVL <span class="led red" id="ledOvl" style="vertical-align:-1px"></span></span>
+            <span class="spec6" id="vuRead">-12.0 dB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="n">01</span><h2>The range</h2>
+        <span class="r">4 INSTRUMENTS · RACKED FOR VIEWING</span>
+      </div>
+      <div id="range"></div>
+      <p class="spec6" style="margin-top:14px">Prices ex-VAT, ex-works Sheffield. Cases are supplied with a 4-amp linear supply and a printed patch book. Individual modules are listed on the <a href="modules.html">modules page</a>.</p>
+    </section>
+
+    <section class="section" style="border-top:1px solid #000">
+      <div class="section-head">
+        <span class="n">02</span><h2>How we build</h2>
+        <span class="r">FIVE RULES OF THE BENCH</span>
+      </div>
+      <div class="philo">
+        <article><div class="num">R-01</div><h3>Forty at a time</h3><p>A run is forty units. We order forty sets of parts, cut forty panels, and stop. If the run sells out we do it again in about fourteen weeks. Nothing is ever &ldquo;in stock&rdquo; in the sense a shop means it.</p></article>
+        <article><div class="num">R-02</div><h3>Through-hole, on purpose</h3><p>Every board is through-hole except where a part only exists in surface mount. It is slower to build and enormously easier to repair on a kitchen table in fifteen years, which is the point.</p></article>
+        <article><div class="num">R-03</div><h3>The panel is the manual</h3><p>If a control needs a legend longer than two words, the circuit is wrong. We have thrown away four finished designs on this rule and do not regret any of them.</p></article>
+        <article><div class="num">R-04</div><h3>Calibrated by ear</h3><p>Scaling is trimmed on a meter to 1V/oct within 3 cents across six octaves, and then the oscillator is played against a tuning fork by somebody who will say if it sounds wrong anyway.</p></article>
+        <article><div class="num">R-05</div><h3>Parts for ten years</h3><p>We hold spare panels, pots, jacks and a stock of every custom transformer for ten years past the last unit of a run. Send it back; we will fix it; you pay postage.</p></article>
+      </div>
+    </section>
+
+    <section class="section" style="border-top:1px solid #000">
+      <div class="section-head">
+        <span class="n">03</span><h2>Lead times</h2>
+        <span class="r">UPDATED EVERY FRIDAY · QUEUE READ AT 16:00</span>
+      </div>
+      <div class="tblwrap">
+        <table>
+          <caption class="spec6" style="text-align:left;padding:9px 12px;caption-side:top">CURRENT BENCH QUEUE — CLICK A ROW TO SEE WHAT IS HOLDING IT UP</caption>
+          <thead><tr><th scope="col">Instrument</th><th scope="col">Batch</th><th scope="col">In queue</th><th scope="col">Lead</th><th scope="col">Status</th></tr></thead>
+          <tbody id="leadBody"></tbody>
+        </table>
+      </div>
+      <div id="leadNote" class="spec6" style="margin-top:10px;min-height:34px;border-left:2px solid var(--yellow);padding-left:10px">
+        Select a row. The bench note explains what the hold-up actually is, which is usually a single component with a twenty-week lead of its own.
+      </div>
+    </section>
+
+    <footer class="plate">
+      <div><b>LADDERLINE INSTRUMENTS LTD</b><br>Unit 6, Bardwell Works<br>Neepsend, Sheffield S3 8AF</div>
+      <div><b>BENCH HOURS</b><br>Tue–Thu 10:00–17:00<br>Visits by arrangement only</div>
+      <div><b>SUPPORT</b><br>Repairs accepted for any unit ever built<br>Schematics posted with every instrument</div>
+      <div><b>SERIAL FORMAT</b><br>LL-[model]-[batch]-[unit]<br>e.g. LL-TER-41-017</div>
+    </footer>
+  </main>
+  <div class="rail" aria-hidden="true"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ===================== the range ===================== */
+var RANGE=[
+ {id:'one',nm:'LADDERLINE ONE',sub:'6U PERFORMANCE CASE · 12 MODULES · 168HP',price:'£2,480',anod:'',
+  desc:'The whole idea in one lid. Two oscillators, the ladder filter, two envelopes, a dual LFO, the eight-step sequencer, a mixer and the output stage, wired and calibrated as a single instrument rather than a shelf of parts.',
+  specs:[['Width','2 × 84HP'],['Depth','62 mm'],['Supply','4A +12 / 3A −12 / 1.5A +5'],['Weight','8.4 kg'],['Case','Ash, oiled'],['Lead time','14 weeks']],
+  note:'Supplied with 24 cables, the printed patch book, and a card listing every trimmer position as it left the bench.'},
+ {id:'terrace',nm:'THE TERRACE',sub:'84HP SKIFF · 2 ROWS · BRING YOUR OWN MODULES',price:'£1,180',anod:'anod-y',
+  desc:'A shallow two-row skiff for people who already own more modules than sense. Linear supply, no switching noise anywhere near the rails, and a genuinely flat busboard with 28 headers.',
+  specs:[['Width','2 × 84HP'],['Depth','44 mm'],['Supply','3A +12 / 2A −12 / 1A +5'],['Weight','3.9 kg'],['Case','Powder-coat steel'],['Lead time','6 weeks']],
+  note:'The rails are drilled for both M3 and imperial. We have opinions about this and have kept them to ourselves.'},
+ {id:'ladder6',nm:'LADDER-6',sub:'DESKTOP VOICE · SEMI-MODULAR · 26 JACKS',price:'£640',anod:'anod-ox',
+  desc:'One voice, normalled end to end, every normalisation breakable at a jack. Switch it on and it makes a sound; patch one cable and it stops being a preset. This is the instrument most people start with and a surprising number end with.',
+  specs:[['Format','Desktop / 42HP'],['Voices','1'],['Filter','24 dB ladder'],['Jacks','26 × 3.5 mm'],['Power','12V DC 500 mA'],['Lead time','4 weeks']],
+  note:'Panel is the same anodised oxblood as the filter module. It fades, slowly and unevenly, and we consider that finished rather than faulty.'},
+ {id:'slow',nm:'SLOW MACHINE',sub:'GENERATIVE CLOCK & SEQUENCING BOX · 34HP',price:'£890',anod:'',
+  desc:'Four related clock divisions, two probability gates, a shift register and a quantiser that knows eleven scales and refuses to learn a twelfth. Built for patches that run for an hour without anybody touching them.',
+  specs:[['Width','34HP'],['Outputs','8 gate / 4 CV'],['Clock','20 BPM – 900 BPM'],['Scales','11 (fixed)'],['Memory','None, deliberately'],['Lead time','11 weeks']],
+  note:'There is no save function. Every patch you make on it is gone when the power goes, and people either love this or return it within the month.'}
+];
+function faceplate(id){
+  /* a small drawn front panel: knobs, jacks, LEDs, tick marks */
+  var s='<svg class="faceplate-svg" viewBox="0 0 420 92" role="img" aria-label="Front panel detail">';
+  s+='<defs><radialGradient id="kg-'+id+'" cx="35%" cy="28%"><stop offset="0" stop-color="#6a6f73"/><stop offset="55%" stop-color="#33373a"/><stop offset="100%" stop-color="#15181a"/></radialGradient>'+
+     '<radialGradient id="jg-'+id+'" cx="40%" cy="32%"><stop offset="0" stop-color="#4a4e51"/><stop offset="70%" stop-color="#1c1f21"/><stop offset="100%" stop-color="#0a0b0c"/></radialGradient></defs>';
+  var kx=[34,96,158],i,a;
+  for(i=0;i<kx.length;i++){
+    var cx=kx[i],cy=40;
+    for(a=-135;a<=135;a+=33.75){
+      var r=a*Math.PI/180;
+      s+='<path d="M'+(cx+Math.sin(r)*25).toFixed(1)+' '+(cy-Math.cos(r)*25).toFixed(1)+
+         'L'+(cx+Math.sin(r)*29).toFixed(1)+' '+(cy-Math.cos(r)*29).toFixed(1)+'" stroke="#8d9194" stroke-width="1.1"/>';
+    }
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="url(#kg-'+id+')" stroke="#0a0b0c" stroke-width="1.4"/>';
+    var ia=(-110+i*62)*Math.PI/180;
+    s+='<path d="M'+cx+' '+cy+'L'+(cx+Math.sin(ia)*17).toFixed(1)+' '+(cy-Math.cos(ia)*17).toFixed(1)+'" stroke="#f2c211" stroke-width="2.4" stroke-linecap="round"/>';
+    s+='<text x="'+cx+'" y="78" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-size="9" letter-spacing="1.6" fill="#a7a9ab">'+['FREQ','RES','LEVEL'][i]+'</text>';
+  }
+  for(i=0;i<6;i++){
+    var jx=212+i*34, jy=(i<3)?30:62;
+    jx=212+(i%3)*36;
+    s+='<circle cx="'+jx+'" cy="'+jy+'" r="10.5" fill="url(#jg-'+id+')" stroke="#0a0b0c" stroke-width="1.2"/>';
+    s+='<circle cx="'+jx+'" cy="'+jy+'" r="4" fill="#080909"/>';
+    s+='<circle cx="'+jx+'" cy="'+jy+'" r="11.8" fill="none" stroke="#5d6265" stroke-width="0.8"/>';
+  }
+  s+='<text x="212" y="12" font-family="Saira Condensed,sans-serif" font-size="8.5" letter-spacing="2" fill="#6d7073">IN  CV  GATE</text>';
+  s+='<text x="212" y="84" font-family="Saira Condensed,sans-serif" font-size="8.5" letter-spacing="2" fill="#6d7073">OUT SUB NOISE</text>';
+  s+='<circle cx="330" cy="30" r="4.5" fill="#ffd23a" opacity=".9"/><circle cx="330" cy="30" r="8" fill="#ffd23a" opacity=".18"/>';
+  s+='<rect x="348" y="20" width="58" height="52" fill="none" stroke="#4b4f52" stroke-width="1"/>';
+  s+='<text x="377" y="40" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#6d7073">LL</text>';
+  s+='<text x="377" y="52" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#6d7073">BATCH 41</text>';
+  s+='<text x="377" y="64" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#6d7073">SHEFFIELD</text>';
+  s+='</svg>';
+  return s;
+}
+var rangeEl=document.getElementById('range');
+RANGE.forEach(function(u,i){
+  var d=document.createElement('div');
+  d.className='unit panel '+u.anod;
+  d.innerHTML='<div class="screws"><span class="screw s1"></span><span class="screw s2" style="--r:64deg"></span>'+
+    '<span class="screw s3" style="--r:18deg"></span><span class="screw s4" style="--r:44deg"></span></div>'+
+    '<div class="face">'+
+      '<div><div class="nm">'+u.nm+'<small>'+u.sub+'</small></div></div>'+
+      '<div class="ctrls">'+faceplate(u.id)+
+        '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">'+
+        '<span class="price">'+u.price+'</span>'+
+        '<button class="expand" type="button" aria-expanded="false" data-i="'+i+'">Detail</button></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="drawer" id="dr-'+u.id+'"><div class="cols">'+
+      '<div><h4>What it is</h4><p>'+u.desc+'</p><p style="margin-top:10px;color:#9a9c9e;font-size:12.5px">'+u.note+'</p></div>'+
+      '<div><h4>Specification</h4><dl>'+u.specs.map(function(s){
+        return '<div><dt>'+s[0]+'</dt><dd style="margin:0">'+s[1]+'</dd></div>';}).join('')+'</dl></div>'+
+    '</div></div>';
+  rangeEl.appendChild(d);
+});
+rangeEl.addEventListener('click',function(e){
+  var b=e.target.closest('button.expand'); if(!b) return;
+  var u=RANGE[+b.dataset.i], dr=document.getElementById('dr-'+u.id);
+  var open=b.getAttribute('aria-expanded')==='true';
+  b.setAttribute('aria-expanded',open?'false':'true');
+  b.textContent=open?'Detail':'Close';
+  dr.classList.toggle('open',!open);
+});
+
+/* ===================== lead times ===================== */
+var LEAD=[
+ ['LADDERLINE ONE','41',11,'14 weeks','wait','Waiting on the 2N3819 JFETs for the second oscillator board. Three hundred are in a container somewhere between Rotterdam and Immingham and have been for five weeks.'],
+ ['THE TERRACE','41',4,'6 weeks','ok','Moving normally. Panels came back from the anodisers on 28 August and are already drilled.'],
+ ['LADDER-6','40',19,'4 weeks','ok','The only thing we build continuously. Nineteen in the queue is a normal Friday and clears in about a month.'],
+ ['SLOW MACHINE','39',7,'11 weeks','wait','Held on the quantiser firmware, which is finished, and on the shift-register ICs, which are not obtainable at any price we are willing to describe in public.'],
+ ['LADDER-6 / OXBLOOD','—',0,'closed','shut','Run closed 12 June 2026. The dye lot is gone and the replacement is not the same colour, so we would rather stop than pretend.']
+];
+var body=document.getElementById('leadBody'), note=document.getElementById('leadNote');
+var maxQ=19;
+LEAD.forEach(function(r,i){
+  var tr=document.createElement('tr');
+  tr.tabIndex=0; tr.dataset.i=i; tr.style.cursor='pointer';
+  var cls=r[4]==='ok'?'stat-ok':(r[4]==='wait'?'stat-wait':'stat-shut');
+  var lbl=r[4]==='ok'?'ON SCHEDULE':(r[4]==='wait'?'PART HOLD':'RUN CLOSED');
+  tr.innerHTML='<td style="color:#edebe5">'+r[0]+'</td><td>'+r[1]+'</td>'+
+   '<td><span class="queue"><span class="queuebar" style="width:'+Math.round(r[2]/maxQ*90+3)+'px"></span>'+r[2]+'</span></td>'+
+   '<td>'+r[3]+'</td><td class="'+cls+'">'+lbl+'</td>';
+  body.appendChild(tr);
+});
+function pick(i){
+  Array.prototype.forEach.call(body.children,function(tr,k){
+    tr.style.background=k===i?'rgba(242,194,17,.12)':'';
+  });
+  note.innerHTML='<span style="color:#f2c211">'+LEAD[i][0]+' · BATCH '+LEAD[i][1]+'</span><br>'+LEAD[i][5];
+}
+body.addEventListener('click',function(e){ var tr=e.target.closest('tr'); if(tr) pick(+tr.dataset.i); });
+body.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ') return;
+  var tr=e.target.closest('tr'); if(tr){ e.preventDefault(); pick(+tr.dataset.i); }
+});
+
+/* ===================== breathing VU meter ===================== */
+var cv=document.getElementById('vu'), ctx=cv.getContext('2d');
+var W=cv.width,H=cv.height;
+var powered=true, needle=-14, target=-14, phase=0, rafId=null, visible=true;
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ledSig=document.getElementById('ledSig'), ledOvl=document.getElementById('ledOvl'), ledPwr=document.getElementById('ledPwr');
+var readout=document.getElementById('vuRead');
+
+function dbToAngle(db){ /* -20..+3 mapped to -52°..+52° */
+  var t=(db+20)/23; t=Math.max(0,Math.min(1,t));
+  return (-52+t*104)*Math.PI/180;
+}
+function drawVU(){
+  ctx.clearRect(0,0,W,H);
+  // backlit face
+  var g=ctx.createLinearGradient(0,0,0,H);
+  if(powered){ g.addColorStop(0,'#efe2b4'); g.addColorStop(.55,'#e3d199'); g.addColorStop(1,'#c9b277'); }
+  else { g.addColorStop(0,'#3b3a35'); g.addColorStop(1,'#2a2926'); }
+  ctx.fillStyle=g; ctx.fillRect(8,8,W-16,H-16);
+  ctx.strokeStyle='#0a0b0c'; ctx.lineWidth=3; ctx.strokeRect(8,8,W-16,H-16);
+  var cx=W/2, cy=H*0.95, R=H*0.74;
+  // scale arc
+  ctx.save();
+  ctx.lineWidth=2.4;
+  ctx.strokeStyle=powered?'#2b2620':'#4a4842';
+  ctx.beginPath(); ctx.arc(cx,cy,R,-Math.PI/2+dbToAngle(-20),-Math.PI/2+dbToAngle(0)); ctx.stroke();
+  ctx.strokeStyle=powered?'#9e2119':'#4a4842';
+  ctx.beginPath(); ctx.arc(cx,cy,R,-Math.PI/2+dbToAngle(0),-Math.PI/2+dbToAngle(3)); ctx.stroke();
+  // ticks
+  var marks=[-20,-10,-7,-5,-3,-2,-1,0,1,2,3];
+  ctx.font='500 15px "IBM Plex Mono", monospace';
+  ctx.textAlign='center';
+  marks.forEach(function(m){
+    var a=-Math.PI/2+dbToAngle(m);
+    var x1=cx+Math.cos(a)*R, y1=cy+Math.sin(a)*R;
+    var len=(m===0||m===-20||m===-10)?16:10;
+    var x2=cx+Math.cos(a)*(R-len), y2=cy+Math.sin(a)*(R-len);
+    ctx.strokeStyle=powered?(m>=0?'#9e2119':'#2b2620'):'#4a4842';
+    ctx.lineWidth=(m===0)?3:1.6;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    if(m===-20||m===-10||m===-5||m===0||m===3){
+      var tx=cx+Math.cos(a)*(R-32), ty=cy+Math.sin(a)*(R-32)+5;
+      ctx.fillStyle=powered?(m>=0?'#9e2119':'#2b2620'):'#4a4842';
+      ctx.fillText((m>0?'+':'')+m,tx,ty);
+    }
+  });
+  ctx.restore();
+  // legends
+  ctx.font='600 13px "Saira Condensed", sans-serif';
+  ctx.fillStyle=powered?'#5d554a':'#4a4842';
+  ctx.textAlign='left'; ctx.fillText('VU',28,H-26);
+  ctx.textAlign='right'; ctx.fillText('LADDERLINE  BM-2',W-28,H-26);
+  ctx.textAlign='center';
+  ctx.font='400 11px "IBM Plex Mono", monospace';
+  ctx.fillText('MADE IN SHEFFIELD',cx,44);
+  // needle
+  var a2=-Math.PI/2+dbToAngle(needle);
+  ctx.save();
+  ctx.strokeStyle=powered?'#141210':'#3c3a36';
+  ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a2)*(R+6),cy+Math.sin(a2)*(R+6)); ctx.stroke();
+  ctx.fillStyle=powered?'#141210':'#3c3a36';
+  ctx.beginPath(); ctx.arc(cx,cy,11,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=powered?'#f2c211':'#5a5750';
+  ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function tick(){
+  rafId=null;
+  if(!visible) return;
+  if(powered){
+    phase+=0.0125;
+    target=-13 + Math.sin(phase)*5.2 + Math.sin(phase*2.37)*2.1 + Math.sin(phase*5.1)*0.9;
+    needle+=(target-needle)*0.09;
+    readout.textContent=(needle>=0?'+':'')+needle.toFixed(1)+' dB';
+    ledSig.classList.toggle('on',needle>-17);
+    ledOvl.classList.toggle('on',needle>0.5);
+  } else {
+    needle+=(-20.5-needle)*0.06;
+    readout.textContent='—— dB';
+    ledSig.classList.remove('on'); ledOvl.classList.remove('on');
+  }
+  drawVU();
+  if(!reduce||Math.abs(target-needle)>0.05) rafId=requestAnimationFrame(tick);
+}
+function start(){ if(!rafId&&visible) rafId=requestAnimationFrame(tick); }
+function stop(){ if(rafId){ cancelAnimationFrame(rafId); rafId=null; } }
+document.getElementById('power').addEventListener('click',function(){
+  powered=!powered;
+  this.setAttribute('aria-pressed',powered?'true':'false');
+  ledPwr.classList.toggle('on',powered);
+  start();
+});
+document.addEventListener('visibilitychange',function(){
+  visible=!document.hidden; if(visible) start(); else stop();
+});
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(en){
+    visible=en[0].isIntersecting&&!document.hidden;
+    if(visible) start(); else stop();
+  },{threshold:0}).observe(cv);
+}
+drawVU(); start();
+})();
+</script>
+</body>
+</html>

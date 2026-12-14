@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Station — Hadal Station Aurelia</title>
+<meta name="description" content="Cutaway of Hadal Station Aurelia: module specifications, crew roster and live systems board at 6,400 metres.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss-0:#03080e; --abyss-1:#06121c; --abyss-2:#0a1f2c;
+  --ink:#dbe8ef; --ink-dim:#8ba0ac; --ink-faint:#57707e;
+  --cyan:#4ff0d0; --violet:#8b6cff; --amber:#ffb95e;
+  --hair:rgba(180,220,232,.15); --hair-soft:rgba(180,220,232,.07);
+  --sans:'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace;
+  --gut:clamp(18px,4vw,64px);
+}
+*{box-sizing:border-box}
+body{margin:0; background:#04101a; color:var(--ink); font-family:var(--sans); font-weight:300;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  background-image:radial-gradient(70% 45% at 50% 0%, rgba(79,240,208,.09), transparent 62%),
+    radial-gradient(60% 50% at 12% 60%, rgba(139,108,255,.07), transparent 68%);
+  background-attachment:fixed;}
+::selection{background:rgba(79,240,208,.28); color:#eafff9}
+::-webkit-scrollbar{width:9px; height:9px}
+::-webkit-scrollbar-track{background:#04101a}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1d4b52,#2a2f6b); border-radius:9px}
+a{color:inherit; text-decoration:none}
+:focus-visible{outline:1px solid var(--cyan); outline-offset:3px}
+h1,h2,h3{font-weight:400; margin:0; letter-spacing:-.02em}
+p{margin:0}
+button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
+.tag{font-family:var(--mono); font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-faint)}
+
+#snow{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.4}
+.vignette{position:fixed; inset:0; z-index:2; pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 45%, transparent 42%, rgba(0,0,0,.5) 100%)}
+.grain{position:fixed; inset:-50%; z-index:2; pointer-events:none; opacity:.028; mix-blend-mode:screen}
+
+/* NAV */
+.nav{position:fixed; top:0; left:0; right:0; z-index:60; display:flex; align-items:center;
+  gap:clamp(10px,2vw,28px); padding:14px var(--gut); border-bottom:1px solid var(--hair-soft);
+  background:linear-gradient(180deg,rgba(3,8,14,.94),rgba(3,8,14,.4) 70%,transparent); backdrop-filter:blur(7px)}
+.brand{display:flex; align-items:center; gap:10px; margin-right:auto}
+.brand svg{filter:drop-shadow(0 0 6px rgba(79,240,208,.7))}
+.brand b{font-weight:500; font-size:13px; letter-spacing:.22em; text-transform:uppercase}
+.brand span span{display:block; font-family:var(--mono); font-size:9px; letter-spacing:.24em; color:var(--ink-faint)}
+.nav a.n{font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-dim); padding:6px 2px; position:relative; transition:color .3s}
+.nav a.n::after{content:''; position:absolute; left:0; right:100%; bottom:0; height:1px;
+  background:var(--cyan); box-shadow:0 0 8px var(--cyan); transition:right .35s cubic-bezier(.2,.8,.2,1)}
+.nav a.n:hover{color:var(--ink)} .nav a.n:hover::after{right:0}
+.nav a.n[aria-current="page"]{color:var(--cyan)} .nav a.n[aria-current="page"]::after{right:0}
+@media(max-width:820px){.nav{flex-wrap:wrap; padding:10px 16px; gap:8px 14px} .nav a.n{font-size:9.5px; letter-spacing:.14em}}
+
+main{position:relative; z-index:5}
+
+/* ---- HERO band: horizontal spec ribbon ---- */
+.vhead{padding:clamp(108px,16vh,168px) var(--gut) 0; max-width:1620px; margin:0 auto}
+.vhead .kicker{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:26px}
+.vhead h1{font-size:clamp(40px,8.6vw,124px); line-height:.86; letter-spacing:-.05em; text-transform:uppercase; font-weight:300;
+  max-width:16ch}
+.vhead h1 b{font-weight:300; color:var(--cyan); text-shadow:0 0 44px rgba(79,240,208,.35)}
+.vribbon{display:flex; gap:0; margin-top:36px; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair-soft);
+  overflow-x:auto; scrollbar-width:thin}
+.vribbon div{flex:1 0 auto; min-width:150px; padding:16px 20px 18px; border-right:1px solid var(--hair-soft)}
+.vribbon .k{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-faint)}
+.vribbon .v{font-family:var(--mono); font-size:19px; margin-top:7px}
+.vribbon .v small{font-size:10.5px; color:var(--ink-faint); margin-left:3px}
+
+/* ---- CUTAWAY ---- */
+.cut{max-width:1620px; margin:clamp(40px,7vh,88px) auto 0; padding:0 var(--gut);
+  display:grid; grid-template-columns:1fr minmax(300px,400px); gap:clamp(20px,3vw,48px); align-items:start}
+@media(max-width:1080px){.cut{grid-template-columns:1fr}}
+.cutbox{border:1px solid var(--hair-soft); background:
+  linear-gradient(180deg, rgba(10,31,44,.55), rgba(3,8,14,.85)); padding:8px; position:relative; overflow-x:auto}
+.cutbox svg{width:100%; min-width:640px; height:auto; display:block}
+.cuthint{position:absolute; left:14px; top:12px; font-family:var(--mono); font-size:9px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--ink-faint)}
+
+/* hotspots */
+.hot{cursor:pointer}
+.hot .ring{fill:rgba(79,240,208,.06); stroke:#4ff0d0; stroke-width:1; transition:all .4s}
+.hot .dot{fill:#4ff0d0; transition:all .4s}
+.hot .lbl{font-family:'IBM Plex Mono',monospace; font-size:8.5px; letter-spacing:1.6px; fill:#8ba0ac; transition:fill .4s}
+.hot:hover .ring, .hot:focus .ring{fill:rgba(79,240,208,.2); stroke-width:1.6}
+.hot:hover .lbl, .hot:focus .lbl{fill:#dbe8ef}
+.hot.active .ring{fill:rgba(255,185,94,.2); stroke:#ffb95e}
+.hot.active .dot{fill:#ffb95e}
+.hot.active .lbl{fill:#ffb95e}
+.hot:focus{outline:none}
+.hot:focus .ring{stroke-dasharray:2 2}
+@media(prefers-reduced-motion:no-preference){
+  .pinger{animation:ping 3.4s ease-out infinite}
+  @keyframes ping{0%{r:9;opacity:.55}100%{r:26;opacity:0}}
+  .blink{animation:blink 2.8s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  .drift{animation:drift 9s ease-in-out infinite}
+  @keyframes drift{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important} .rv{opacity:1!important;transform:none!important}}
+
+/* module panel */
+.modpanel{border:1px solid var(--hair-soft); background:rgba(255,255,255,.014); position:sticky; top:88px}
+.modpanel .mp-top{padding:20px 22px 16px; border-bottom:1px solid var(--hair-soft)}
+.modpanel .mp-id{font-family:var(--mono); font-size:9.5px; letter-spacing:.24em; color:var(--amber)}
+.modpanel h3{font-size:clamp(20px,2.4vw,28px); margin-top:10px; letter-spacing:-.02em}
+.modpanel .mp-body{padding:18px 22px 24px}
+.modpanel p{font-size:13.5px; line-height:1.85; color:var(--ink-dim)}
+.modpanel dl{margin:18px 0 0}
+.mrow{display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--hair-soft)}
+.mrow dt{font-family:var(--mono); font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-faint)}
+.mrow dd{font-family:var(--mono); font-size:11.5px; margin:0; text-align:right; color:var(--ink)}
+.modlist{display:flex; gap:6px; flex-wrap:wrap; padding:14px 22px 20px; border-top:1px solid var(--hair-soft)}
+.modlist button{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase;
+  border:1px solid var(--hair-soft); padding:6px 10px; color:var(--ink-dim); transition:all .3s}
+.modlist button:hover{border-color:rgba(79,240,208,.5); color:var(--ink)}
+.modlist button[aria-pressed="true"]{border-color:var(--amber); color:var(--amber); box-shadow:0 0 18px rgba(255,185,94,.16)}
+
+/* ---- CREW ---- */
+.crew{border-top:1px solid var(--hair-soft); margin-top:clamp(60px,10vh,120px);
+  padding:clamp(50px,8vh,92px) var(--gut) clamp(50px,8vh,90px)}
+.crew-in{max-width:1620px; margin:0 auto}
+.sechead{display:flex; align-items:baseline; gap:20px; flex-wrap:wrap; margin-bottom:34px}
+.sechead h2{font-size:clamp(26px,4.6vw,58px); letter-spacing:-.035em; text-transform:uppercase; font-weight:300}
+.sechead p{font-size:13.5px; line-height:1.8; color:var(--ink-dim); max-width:44ch; margin-left:auto}
+.crewscroll{overflow-x:auto; padding-bottom:8px}
+.crewgrid{display:grid; grid-template-columns:repeat(6,minmax(210px,1fr)); gap:1px; background:var(--hair-soft);
+  border:1px solid var(--hair-soft); min-width:900px}
+.person{background:#04101a; padding:20px 18px 22px; position:relative; transition:background .5s}
+.person:hover{background:#07202c}
+.person .av{width:100%; aspect-ratio:1; border:1px solid var(--hair-soft); margin-bottom:16px; position:relative;
+  background:radial-gradient(70% 70% at 50% 30%, rgba(79,240,208,.10), rgba(3,8,14,.9))}
+.person .av svg{width:100%; height:100%; display:block}
+.person .rl{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--cyan)}
+.person h3{font-size:17px; margin-top:9px; letter-spacing:-.01em}
+.person .bio{font-size:12.5px; line-height:1.7; color:var(--ink-dim); margin-top:10px}
+.person dl{margin:14px 0 0}
+.person .prow{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--hair-soft);
+  font-family:var(--mono); font-size:10px; letter-spacing:.08em}
+.person .prow dt{color:var(--ink-faint)} .person .prow dd{margin:0; color:var(--ink)}
+.person .onboard{position:absolute; right:16px; top:16px; width:7px; height:7px; border-radius:50%;
+  background:var(--cyan); box-shadow:0 0 12px var(--cyan)}
+.person.off .onboard{background:var(--ink-faint); box-shadow:none}
+.person.off .av{filter:saturate(.35) brightness(.75)}
+
+/* rotation bar */
+.rot{margin-top:34px; border:1px solid var(--hair-soft); padding:18px 20px 24px; overflow-x:auto}
+.rot h4{font-family:var(--mono); font-size:9px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-faint);
+  margin:0 0 16px; font-weight:400}
+.rotrow{display:grid; grid-template-columns:130px 1fr; gap:14px; align-items:center; margin-bottom:9px; min-width:620px}
+.rotrow .nm{font-family:var(--mono); font-size:10.5px; color:var(--ink-dim); letter-spacing:.06em}
+.rottrack{position:relative; height:12px; background:rgba(255,255,255,.03); border:1px solid var(--hair-soft); border-radius:2px}
+.rotseg{position:absolute; top:0; bottom:0; border-radius:2px; background:linear-gradient(90deg,rgba(79,240,208,.65),rgba(139,108,255,.6));
+  box-shadow:0 0 14px rgba(79,240,208,.28)}
+.rotseg.past{background:rgba(180,220,232,.16); box-shadow:none}
+.rotscale{display:flex; justify-content:space-between; margin-top:12px; margin-left:144px; min-width:480px;
+  font-family:var(--mono); font-size:8.5px; letter-spacing:.14em; color:var(--ink-faint)}
+
+/* ---- SYSTEMS ---- */
+.systems{border-top:1px solid var(--hair-soft); padding:clamp(50px,8vh,92px) var(--gut) 100px;
+  background:linear-gradient(180deg,rgba(6,18,28,.6),transparent)}
+.sys-in{max-width:1620px; margin:0 auto}
+.sysgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--hair-soft); border:1px solid var(--hair-soft)}
+@media(max-width:1080px){.sysgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.sysgrid{grid-template-columns:1fr}}
+.sys{background:#04101a; padding:18px 18px 20px; position:relative}
+.sys .hd{display:flex; align-items:center; gap:9px}
+.sys .lamp{width:7px; height:7px; border-radius:50%; flex:0 0 auto}
+.sys .nm{font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim)}
+.sys .st{margin-left:auto; font-family:var(--mono); font-size:8.5px; letter-spacing:.2em; text-transform:uppercase}
+.sys .val{font-family:var(--mono); font-size:clamp(20px,2.4vw,28px); margin-top:14px; font-variant-numeric:tabular-nums}
+.sys .val small{font-size:11px; color:var(--ink-faint); margin-left:4px}
+.sys .meter{height:3px; background:rgba(255,255,255,.05); margin-top:14px; position:relative; overflow:hidden}
+.sys .mfill{position:absolute; top:0; bottom:0; left:0; transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.sys .note{font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; color:var(--ink-faint); margin-top:11px; line-height:1.6}
+.ok{color:var(--cyan)} .ok-bg{background:var(--cyan); box-shadow:0 0 10px var(--cyan)}
+.watch{color:var(--amber)} .watch-bg{background:var(--amber); box-shadow:0 0 10px var(--amber)}
+.fault{color:#ff7b7b} .fault-bg{background:#ff7b7b; box-shadow:0 0 10px #ff7b7b}
+
+.rv{opacity:0; transform:translateY(22px); transition:opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1; transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+
+/* FOOTER */
+.foot{position:relative; z-index:10; border-top:1px solid var(--hair-soft);
+  padding:56px var(--gut) 40px; background:linear-gradient(180deg,transparent,rgba(2,6,10,.9))}
+.foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:36px; max-width:1400px; margin:0 auto}
+.foot h4{font-family:var(--mono); font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px; font-weight:400}
+.foot ul{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+.foot li a{font-size:13.5px; color:var(--ink-dim); transition:color .3s, transform .3s; display:inline-block}
+.foot li a:hover{color:var(--cyan); transform:translateX(4px)}
+.foot .lede{font-size:14px; line-height:1.7; color:var(--ink-dim); max-width:38ch}
+.foot .coord{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:18px; line-height:2}
+.foot-base{max-width:1400px; margin:44px auto 0; padding-top:18px; border-top:1px solid var(--hair-soft);
+  display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--ink-faint); text-transform:uppercase}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<svg class="grain" aria-hidden="true"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Hadal Station Aurelia, home">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <circle cx="13" cy="13" r="6.5" fill="none" stroke="#4ff0d0" stroke-width="1"/>
+      <circle cx="13" cy="13" r="2.2" fill="#4ff0d0"/>
+      <path d="M13 1.5v4M13 20.5v4M1.5 13h4M20.5 13h4" stroke="#4ff0d0" stroke-width=".8" opacity=".7"/>
+      <circle cx="13" cy="13" r="11.5" fill="none" stroke="#8b6cff" stroke-width=".6" opacity=".55"/>
+    </svg>
+    <span><b>Aurelia</b><span>Hadal Station · KRM-6400</span></span>
+  </a>
+  <nav aria-label="Primary">
+    <a class="n" href="./index.html">Descent</a>
+    <a class="n" href="./dives.html">Dives</a>
+    <a class="n" href="./species.html">Catalogue</a>
+    <a class="n" href="./vessel.html" aria-current="page">Station</a>
+    <a class="n" href="./transmissions.html">Transmissions</a>
+  </nav>
+</header>
+
+<main>
+<section class="vhead">
+  <div class="kicker rv in">
+    <span class="tag">Section 04 · Engineering</span>
+    <span class="tag" style="color:var(--cyan)">Continuously crewed since 14 Mar 2029</span>
+  </div>
+  <h1 class="rv in d1">Nine hundred tonnes of <b>refusal to be crushed</b></h1>
+  <div class="vribbon rv in d2">
+    <div><div class="k">Dry mass</div><div class="v">904<small>t</small></div></div>
+    <div><div class="k">Pressure hulls</div><div class="v">04</div></div>
+    <div><div class="k">Habitable volume</div><div class="v">118<small>m³</small></div></div>
+    <div><div class="k">Design depth</div><div class="v">7,000<small>m</small></div></div>
+    <div><div class="k">Hull material</div><div class="v">Ti-6Al-4V</div></div>
+    <div><div class="k">Wall thickness</div><div class="v">91<small>mm</small></div></div>
+    <div><div class="k">Power</div><div class="v">RTG + cell</div></div>
+  </div>
+</section>
+
+<!-- ---- CUTAWAY ---- -->
+<section class="cut" id="cutaway" aria-label="Station cutaway diagram">
+  <div class="cutbox rv">
+    <span class="cuthint">Cutaway · select a module</span>
+    <svg viewBox="0 0 920 560" role="group" aria-label="Labelled cutaway diagram of Hadal Station Aurelia with five selectable modules">
+      <defs>
+        <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#143444"/><stop offset="1" stop-color="#061219"/>
+        </linearGradient>
+        <linearGradient id="seabed" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0a1c26"/><stop offset="1" stop-color="#04101a"/>
+        </linearGradient>
+        <radialGradient id="lamp" cx=".5" cy=".5">
+          <stop offset="0" stop-color="#ffb95e" stop-opacity=".55"/><stop offset="1" stop-color="#ffb95e" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lampc" cx=".5" cy=".5">
+          <stop offset="0" stop-color="#4ff0d0" stop-opacity=".45"/><stop offset="1" stop-color="#4ff0d0" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="sg" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- water column ticks -->
+      <g font-family="IBM Plex Mono" font-size="8" fill="#3f5866" letter-spacing="1.4">
+        <line x1="34" y1="30" x2="34" y2="500" stroke="rgba(180,220,232,.1)"/>
+        <line x1="30" y1="60"  x2="42" y2="60"  stroke="rgba(180,220,232,.18)"/><text x="46" y="63">6,380 m</text>
+        <line x1="30" y1="200" x2="42" y2="200" stroke="rgba(180,220,232,.18)"/><text x="46" y="203">6,392 m</text>
+        <line x1="30" y1="340" x2="42" y2="340" stroke="rgba(180,220,232,.18)"/><text x="46" y="343">6,400 m</text>
+        <line x1="30" y1="470" x2="42" y2="470" stroke="rgba(180,220,232,.18)"/><text x="46" y="473">6,412 m · SEABED</text>
+      </g>
+
+      <!-- seabed -->
+      <path d="M0 470 Q160 452 330 466 T640 458 T920 470 L920 560 L0 560Z" fill="url(#seabed)" stroke="rgba(180,220,232,.14)"/>
+      <g stroke="rgba(180,220,232,.07)" stroke-width="1">
+        <path d="M60 494 q90 -8 180 0M320 508 q120 -10 230 2M600 490 q120 -8 250 4"/>
+      </g>
+      <ellipse cx="470" cy="474" rx="250" ry="26" fill="url(#lampc)" opacity=".7"/>
+
+      <!-- legs / skirt -->
+      <g stroke="#2a616b" stroke-width="4" fill="none" stroke-linecap="round">
+        <path d="M370 400 L318 462M570 400 L622 462M430 412 L404 466M510 412 L536 466"/>
+      </g>
+      <g stroke="#1d4a53" stroke-width="2" fill="none">
+        <path d="M318 462 h-26M622 462 h26M404 466 h-20M536 466 h20"/>
+      </g>
+
+      <!-- ballast skirt -->
+      <g class="hot" data-mod="ballast" tabindex="0" role="button" aria-label="Ballast and foundation module">
+        <rect x="392" y="404" width="156" height="34" rx="8" fill="url(#hull)" stroke="#8b6cff" stroke-width="1.3"/>
+        <g stroke="rgba(139,108,255,.5)" stroke-width="1"><path d="M412 404v34M442 404v34M472 404v34M502 404v34M532 404v34"/></g>
+        <circle class="ring" cx="470" cy="421" r="12"/><circle class="dot" cx="470" cy="421" r="3"/>
+        <text class="lbl" x="560" y="425">BALLAST · 220 t</text>
+      </g>
+
+      <!-- moon pool trunk -->
+      <g class="hot" data-mod="moonpool" tabindex="0" role="button" aria-label="Moon pool and wet porch module">
+        <rect x="248" y="300" width="118" height="120" rx="6" fill="url(#hull)" stroke="#ffb95e" stroke-width="1.3"/>
+        <rect x="266" y="330" width="82" height="74" rx="4" fill="#020a10" stroke="rgba(255,185,94,.45)" stroke-width="1"/>
+        <path d="M266 372 h82" stroke="#4ff0d0" stroke-width="1.2" opacity=".8"/>
+        <g class="drift" fill="none" stroke="#4ff0d0" stroke-width="1" opacity=".8">
+          <ellipse cx="307" cy="352" rx="20" ry="9"/><circle cx="295" cy="352" r="4"/>
+        </g>
+        <ellipse cx="307" cy="390" rx="34" ry="18" fill="url(#lamp)"/>
+        <circle class="ring" cx="307" cy="316" r="12"/><circle class="dot" cx="307" cy="316" r="3"/>
+        <text class="lbl" x="150" y="320">MOON POOL</text>
+        <g font-family="IBM Plex Mono" font-size="7.5" fill="#3f5866" letter-spacing="1.2">
+          <text x="256" y="418">WET PORCH · 1 ATM SEAL</text>
+        </g>
+      </g>
+
+      <!-- habitat sphere -->
+      <g class="hot active" data-mod="sphere" tabindex="0" role="button" aria-label="Habitat sphere module">
+        <circle cx="470" cy="300" r="104" fill="url(#hull)" stroke="#4ff0d0" stroke-width="1.6"/>
+        <circle cx="470" cy="300" r="92" fill="none" stroke="rgba(79,240,208,.22)" stroke-width="1"/>
+        <!-- decks -->
+        <g stroke="rgba(180,220,232,.28)" stroke-width="1">
+          <path d="M386 258 h168M382 300 h176M392 344 h154"/>
+        </g>
+        <g font-family="IBM Plex Mono" font-size="7" fill="#5f7f8d" letter-spacing="1.2">
+          <text x="398" y="248">DECK 3 · SLEEP × 6</text>
+          <text x="398" y="290">DECK 2 · GALLEY / OPS</text>
+          <text x="400" y="334">DECK 1 · LAB / STORES</text>
+        </g>
+        <!-- bunks -->
+        <g fill="none" stroke="rgba(180,220,232,.22)" stroke-width=".9">
+          <rect x="398" y="230" width="22" height="13"/><rect x="424" y="230" width="22" height="13"/>
+          <rect x="450" y="230" width="22" height="13"/><rect x="476" y="230" width="22" height="13"/>
+          <rect x="502" y="230" width="22" height="13"/><rect x="528" y="228" width="18" height="15"/>
+        </g>
+        <!-- ops console -->
+        <rect x="500" y="268" width="44" height="26" rx="2" fill="#071a24" stroke="rgba(79,240,208,.5)"/>
+        <g stroke="#4ff0d0" stroke-width=".8" opacity=".8" class="blink"><path d="M506 276h32M506 282h22M506 288h28"/></g>
+        <!-- viewports -->
+        <g filter="url(#sg)">
+          <circle cx="392" cy="300" r="9" fill="#ffb95e" opacity=".85"/>
+          <circle cx="470" cy="204" r="6" fill="#4ff0d0" opacity=".8"/>
+          <circle cx="546" cy="322" r="7" fill="#ffb95e" opacity=".6"/>
+        </g>
+        <circle class="ring" cx="470" cy="300" r="13"/><circle class="dot" cx="470" cy="300" r="3.4"/>
+        <circle class="pinger" cx="470" cy="300" r="9" fill="none" stroke="#4ff0d0" stroke-width="1"/>
+      </g>
+
+      <!-- life support module -->
+      <g class="hot" data-mod="lifesupport" tabindex="0" role="button" aria-label="Life support module">
+        <rect x="586" y="252" width="150" height="92" rx="24" fill="url(#hull)" stroke="#4ff0d0" stroke-width="1.3"/>
+        <g stroke="rgba(79,240,208,.4)" stroke-width="1" fill="none">
+          <circle cx="620" cy="298" r="15"/><circle cx="656" cy="284" r="11"/><circle cx="660" cy="316" r="9"/>
+          <path d="M676 284 h44M676 298 h44M676 312 h34"/>
+        </g>
+        <rect x="700" y="268" width="24" height="58" rx="4" fill="#071a24" stroke="rgba(79,240,208,.5)"/>
+        <path d="M560 296 h26" stroke="#4ff0d0" stroke-width="2"/>
+        <circle class="ring" cx="662" cy="252" r="12"/><circle class="dot" cx="662" cy="252" r="3"/>
+        <text class="lbl" x="600" y="238">LIFE SUPPORT · CO₂ / O₂</text>
+      </g>
+
+      <!-- comms buoy + mast -->
+      <g class="hot" data-mod="comms" tabindex="0" role="button" aria-label="Communications mast and tethered buoy">
+        <path d="M470 196 V96" stroke="#4ff0d0" stroke-width="2"/>
+        <path d="M470 96 q-4 -34 26 -46" stroke="rgba(79,240,208,.5)" stroke-width="1.2" fill="none" stroke-dasharray="4 5"/>
+        <g class="drift">
+          <ellipse cx="510" cy="44" rx="26" ry="15" fill="url(#hull)" stroke="#4ff0d0" stroke-width="1.3"/>
+          <path d="M510 29 v-13" stroke="#4ff0d0" stroke-width="1.2"/>
+          <circle cx="510" cy="14" r="4" fill="#4ff0d0" filter="url(#sg)" class="blink"/>
+          <g stroke="rgba(79,240,208,.35)" fill="none">
+            <circle cx="510" cy="44" r="34"><animate attributeName="r" values="16;54" dur="4.6s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".6;0" dur="4.6s" repeatCount="indefinite"/></circle>
+          </g>
+        </g>
+        <g stroke="rgba(79,240,208,.5)" stroke-width="1" fill="none">
+          <path d="M456 130 h28M456 150 h28M458 170 h24"/>
+        </g>
+        <circle class="ring" cx="470" cy="130" r="12"/><circle class="dot" cx="470" cy="130" r="3"/>
+        <text class="lbl" x="304" y="134">COMMS MAST · 3 kHz ACOUSTIC</text>
+        <text class="lbl" x="548" y="48">TETHERED BUOY</text>
+      </g>
+
+      <!-- ROV garage detail -->
+      <g opacity=".8">
+        <rect x="196" y="352" width="52" height="34" rx="4" fill="url(#hull)" stroke="rgba(180,220,232,.25)"/>
+        <text x="150" y="400" font-family="IBM Plex Mono" font-size="7.5" fill="#3f5866" letter-spacing="1.2">ROV GARAGE</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="modpanel rv d1" aria-live="polite">
+    <div class="mp-top">
+      <span class="mp-id" id="modId">MOD-01</span>
+      <h3 id="modName">Habitat Sphere</h3>
+    </div>
+    <div class="mp-body">
+      <p id="modDesc">—</p>
+      <dl id="modSpecs"></dl>
+    </div>
+    <div class="modlist" id="modList" role="group" aria-label="Choose module"></div>
+  </div>
+</section>
+
+<!-- ---- CREW ---- -->
+<section class="crew" id="crew">
+  <div class="crew-in">
+    <div class="sechead rv">
+      <h2>Crew of Six</h2>
+      <p>Rotation 41 began 8 August 2036. Four aboard, two in shore decompression and debrief.
+        Nobody stays longer than 41 days; the record attempt in 2032 ended it as policy.</p>
+    </div>
+    <div class="crewscroll">
+      <div class="crewgrid" id="crewGrid"></div>
+    </div>
+
+    <div class="rot rv d1">
+      <h4>Rotation 39–42 · station occupancy</h4>
+      <div id="rotChart"></div>
+      <div class="rotscale"><span>Mar 2036</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span><span>Jan 2037</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- SYSTEMS ---- -->
+<section class="systems" id="systems">
+  <div class="sys-in">
+    <div class="sechead rv">
+      <h2>Systems Board</h2>
+      <p>Refreshed on the 4-second station tick. Amber is a watch item, not a fault — the board
+        has shown amber on the starboard viewport since January 2035 and will until it is replaced.</p>
+    </div>
+    <div class="sysgrid" id="sysGrid"></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div>
+      <h4>Hadal Station Aurelia</h4>
+      <p class="lede">Structural certification by Lloyd's Register (Deep Submergence) to 7,000 m,
+        recertified annually by acoustic hull survey. No welded joint below 6,000 m is field-repairable.</p>
+      <p class="coord">31°06′14″S · 177°42′51″W<br>Vestibule shelf · bearing 014° from trench axis<br>Emergency ascent: 4 h 20 m</p>
+    </div>
+    <div>
+      <h4>Sections</h4>
+      <ul>
+        <li><a href="./index.html">Descent</a></li>
+        <li><a href="./dives.html">Dive Log</a></li>
+        <li><a href="./species.html">Species Catalogue</a></li>
+        <li><a href="./vessel.html">The Station</a></li>
+        <li><a href="./transmissions.html">Transmissions</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Engineering</h4>
+      <ul>
+        <li><a href="#cutaway">Module cutaway</a></li>
+        <li><a href="#crew">Crew rotation</a></li>
+        <li><a href="#systems">Systems board</a></li>
+        <li><a href="./dives.html#fleet">Vehicle fleet</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© 2036 Southern Trench Consortium</span>
+    <span>The sphere shrinks 11 mm on the way down</span>
+    <span>Cycle 41 · Day 27</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- MODULES ---------------- */
+  var MODULES = {
+    sphere:{ id:'MOD-01', name:'Habitat Sphere', short:'Sphere',
+      desc:'The only part of Aurelia that holds a human atmosphere. A 3.10 m titanium sphere forged in two '+
+           'hemispheres and electron-beam welded at the equator, carrying three decks on a suspended aluminium '+
+           'frame that touches the hull at only six points. At depth the sphere loses 11.2 mm of diameter; the '+
+           'internal frame is designed to float inside that movement rather than fight it.',
+      specs:[['Internal Ø','3.10 m'],['Wall','91 mm Ti-6Al-4V'],['Decks','3'],['Volume','15.6 m³'],
+             ['Design depth','7,000 m'],['Collapse (calc.)','9,240 m'],['Viewports','3 × 180 mm'],['Cabin pressure','1 atm']] },
+    moonpool:{ id:'MOD-02', name:'Moon Pool & Wet Porch', short:'Moon pool',
+      desc:'A flooded shaft open to the trench at the bottom and sealed from the habitat by a hard hatch at the '+
+           'top. Vehicles enter and leave through it; the water surface inside sits at ambient pressure and does '+
+           'not move, because there is nothing at 6,400 m to make it move. Crew work the porch in atmospheric '+
+           'suits, never in the water.',
+      specs:[['Aperture','1.90 m'],['Shaft depth','4.2 m'],['Cycle time','38 min'],['Handling','2 t A-frame'],
+             ['Water temp','1.4 °C'],['Lighting','6 × 18,000 lm'],['Vehicle bays','2'],['Hatch','Ti, 240 mm']] },
+    lifesupport:{ id:'MOD-03', name:'Life Support', short:'Life support',
+      desc:'A closed-loop atmosphere plant sized for six people and forty-one days, with a ninety-six hour '+
+           'unpowered reserve. CO₂ is captured on a regenerable amine bed and vented to sea; oxygen comes from '+
+           'electrolysis of the same water the reverse-osmosis unit is drinking. The hardest problem is not air '+
+           'or water. It is heat: the trench is 1.4 °C and takes warmth away faster than six bodies make it.',
+      specs:[['O₂ generation','5.4 kg/day'],['CO₂ removal','6.1 kg/day'],['Water recovery','93 %'],
+             ['Cabin temp','21.0 °C'],['Humidity','48 %'],['Reserve','96 h'],['Scrubber beds','2 + 1 spare'],['Trace filter','Catalytic']] },
+    ballast:{ id:'MOD-04', name:'Ballast & Foundation', short:'Ballast',
+      desc:'220 tonnes of iron shot in eight releasable hoppers, plus a load-spreading skirt that keeps the '+
+           'station from sinking into clay that will accept 200 kPa and no more. In an emergency the hoppers open '+
+           'in pairs and the whole station becomes buoyant — a four-hour, twenty-minute ascent that has been '+
+           'tested twice, both times without crew.',
+      specs:[['Ballast mass','220 t'],['Hoppers','8 × 27.5 t'],['Release','Pyrotechnic + manual'],
+             ['Bearing pressure','142 kPa'],['Skirt Ø','9.4 m'],['Settlement (7 yr)','41 mm'],
+             ['Reserve buoyancy','+38 t'],['Ascent rate','0.42 m/s']] },
+    comms:{ id:'MOD-05', name:'Comms Mast & Buoy', short:'Comms',
+      desc:'Everything Aurelia says leaves as sound. A 3 kHz acoustic modem on the mast talks to the relay buoy '+
+           '“Coral Gate” at 3,020 m, which talks to the surface. Bandwidth is 2.4 kilobits per second on a good '+
+           'day — enough for text, telemetry and a still image every eleven minutes. Voice is possible and '+
+           'sounds like someone speaking through a wall in another building.',
+      specs:[['Carrier','3.0 kHz'],['Bandwidth','2.4 kb/s'],['Latency','4.3 s to surface'],
+             ['Mast height','12 m'],['Buoy depth','3,020 m'],['Backup','Emergency 8 kHz beacon'],
+             ['Hydrophones','4 (array)'],['Uptime (2036)','98.1 %']] }
+  };
+  var ORDER = ['sphere','moonpool','lifesupport','ballast','comms'];
+
+  var modId=document.getElementById('modId'), modName=document.getElementById('modName'),
+      modDesc=document.getElementById('modDesc'), modSpecs=document.getElementById('modSpecs'),
+      modList=document.getElementById('modList');
+
+  function showMod(key){
+    var m = MODULES[key];
+    modId.textContent = m.id; modName.textContent = m.name; modDesc.textContent = m.desc;
+    modSpecs.innerHTML = m.specs.map(function(s){
+      return '<div class="mrow"><dt>'+s[0]+'</dt><dd>'+s[1]+'</dd></div>';
+    }).join('');
+    document.querySelectorAll('.hot').forEach(function(h){ h.classList.toggle('active', h.dataset.mod===key); });
+    modList.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.mod===key)); });
+  }
+  ORDER.forEach(function(k){
+    var b=document.createElement('button'); b.textContent=MODULES[k].short; b.dataset.mod=k;
+    b.setAttribute('aria-pressed', String(k==='sphere'));
+    b.addEventListener('click', function(){ showMod(k); });
+    modList.appendChild(b);
+  });
+  document.querySelectorAll('.hot').forEach(function(h){
+    h.addEventListener('click', function(){ showMod(h.dataset.mod); });
+    h.addEventListener('keydown', function(e){
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); showMod(h.dataset.mod); h.focus(); }
+    });
+  });
+  showMod('sphere');
+
+  /* ---------------- CREW ---------------- */
+  var CREW = [
+    { n:'Ines Okonkwo', role:'Station Commander · Pilot', on:true, seed:11,
+      bio:'Twelve years in deep submergence, four of them here. Flies Thalassa and signs off every dive plan.',
+      rows:[['Aboard since','08 Aug 2036'],['Rotation ends','18 Sep 2036'],['Cycles','07'],['Hours at depth','8,940']] },
+    { n:'Tama Mahuika', role:'Chief Pilot · Vehicles', on:true, seed:29,
+      bio:'Grew up on Raoul Island, forty nautical miles up the arc. Aborted the 6,984 m dive in eleven seconds.',
+      rows:[['Aboard since','08 Aug 2036'],['Rotation ends','18 Sep 2036'],['Cycles','06'],['Hours at depth','7,110']] },
+    { n:'Dr Halla Lindqvist', role:'Chief Scientist · Geochemistry', on:true, seed:47,
+      bio:'Runs the seep programme. Plans the AUV missions and reads the sub-bottom profiles nobody else can.',
+      rows:[['Aboard since','08 Aug 2036'],['Rotation ends','18 Sep 2036'],['Cycles','05'],['Hours at depth','5,880']] },
+    { n:'Nadia Sarraf', role:'Systems Engineer · Life Support', on:true, seed:63,
+      bio:'Rebuilt the amine bed regenerator at depth in 2035 using parts from the spare CTD winch.',
+      rows:[['Aboard since','08 Aug 2036'],['Rotation ends','18 Sep 2036'],['Cycles','04'],['Hours at depth','4,320']] },
+    { n:'Dr Renata Ferreira', role:'Biologist · Illustrator', on:false, seed:81,
+      bio:'Draws every organism in the catalogue by hand from footage. Ashore in Wellington until October.',
+      rows:[['Ashore since','27 Jun 2036'],['Returns','10 Oct 2036'],['Cycles','06'],['Hours at depth','6,240']] },
+    { n:'Yusuf Adeyemi', role:'Medical Officer · Diver', on:false, seed:97,
+      bio:'The only person who has been aboard for every rotation since 2031. Ashore on mandated stand-down.',
+      rows:[['Ashore since','27 Jun 2036'],['Returns','10 Oct 2036'],['Cycles','11'],['Hours at depth','12,480']] }
+  ];
+
+  /* generative portrait: a sonar-ish abstract face plate, deterministic per seed */
+  function portrait(seed){
+    function rnd(){ seed = (seed*9301 + 49297) % 233280; return seed/233280; }
+    var g='', i, cx=50, cy=50;
+    for(i=0;i<7;i++){
+      var r = 8 + i*5.4 + rnd()*3;
+      g += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r.toFixed(1)+'" fill="none" stroke="rgba(79,240,208,'+(0.32-i*0.035).toFixed(2)+')" stroke-width="'+(0.7+rnd()*0.5).toFixed(2)+'"/>';
+    }
+    for(i=0;i<14;i++){
+      var a = rnd()*6.2832, rr = 10+rnd()*36;
+      var x = (cx+Math.cos(a)*rr).toFixed(1), y = (cy+Math.sin(a)*rr).toFixed(1);
+      var col = rnd()>0.72 ? '#ffb95e' : (rnd()>0.5 ? '#8b6cff' : '#4ff0d0');
+      g += '<circle cx="'+x+'" cy="'+y+'" r="'+(0.8+rnd()*1.5).toFixed(2)+'" fill="'+col+'" opacity="'+(0.4+rnd()*0.55).toFixed(2)+'"/>';
+    }
+    g += '<path d="M8 '+(28+rnd()*20).toFixed(0)+' H92" stroke="rgba(180,220,232,.16)" stroke-width=".7"/>';
+    g += '<path d="M8 '+(58+rnd()*20).toFixed(0)+' H92" stroke="rgba(180,220,232,.10)" stroke-width=".7"/>';
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'+g+'</svg>';
+  }
+
+  var cg = document.getElementById('crewGrid');
+  CREW.forEach(function(p){
+    var el = document.createElement('article');
+    el.className = 'person' + (p.on ? '' : ' off');
+    el.innerHTML =
+      '<span class="onboard" title="'+(p.on?'Aboard':'Ashore')+'"></span>'+
+      '<div class="av">'+portrait(p.seed)+'</div>'+
+      '<div class="rl">'+p.role+'</div>'+
+      '<h3>'+p.n+'</h3>'+
+      '<p class="bio">'+p.bio+'</p>'+
+      '<dl>'+p.rows.map(function(r){ return '<div class="prow"><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'; }).join('')+'</dl>';
+    cg.appendChild(el);
+  });
+
+  /* rotation chart: percentages across Mar 2036 – Jan 2037 */
+  var ROT = [
+    ['Okonkwo',   [[6,20,'past'],[43,20,'now'],[80,18,'plan']]],
+    ['Mahuika',   [[6,20,'past'],[43,20,'now'],[80,18,'plan']]],
+    ['Lindqvist', [[27,16,'past'],[43,20,'now']]],
+    ['Sarraf',    [[43,20,'now'],[80,18,'plan']]],
+    ['Ferreira',  [[6,20,'past'],[27,16,'past'],[68,20,'plan']]],
+    ['Adeyemi',   [[6,20,'past'],[27,16,'past'],[68,20,'plan']]]
+  ];
+  var rc = document.getElementById('rotChart');
+  ROT.forEach(function(r){
+    var row = document.createElement('div'); row.className='rotrow';
+    var segs = r[1].map(function(s){
+      return '<span class="rotseg'+(s[2]==='past'?' past':'')+'" style="left:'+s[0]+'%;width:'+s[1]+'%"></span>';
+    }).join('');
+    row.innerHTML = '<span class="nm">'+r[0]+'</span><span class="rottrack">'+segs+'</span>';
+    rc.appendChild(row);
+  });
+
+  /* ---------------- SYSTEMS BOARD ---------------- */
+  var SYS = [
+    {n:'Hull integrity', st:'ok', unit:'µε', v:1841, lo:1820, hi:1860, pct:.62, note:'Strain gauges 1–18 within envelope. Last acoustic survey 02 Aug.'},
+    {n:'Cabin O₂', st:'ok', unit:'%', v:20.9, lo:20.6, hi:21.1, dec:1, pct:.71, note:'Electrolyser A on line. B in standby, 41 h since last cycle.'},
+    {n:'CO₂ partial', st:'ok', unit:'%', v:0.31, lo:0.24, hi:0.42, dec:2, pct:.34, note:'Bed 1 loading 61 %. Regeneration scheduled 03:20.'},
+    {n:'Cabin temp', st:'ok', unit:'°C', v:21.0, lo:20.7, hi:21.3, dec:1, pct:.55, note:'Heat loss 4.1 kW to hull. Two of three loops running.'},
+    {n:'Stbd viewport', st:'watch', unit:'mm', v:60, lo:60, hi:60, pct:.88, note:'Crazing arc 60 mm, static since Jan 2035. Replacement scheduled 2037.'},
+    {n:'Power bus', st:'ok', unit:'kW', v:8.4, lo:8.0, hi:8.9, dec:1, pct:.58, note:'RTG 6.2 kW + fuel cell 2.2 kW. Battery 96 %.'},
+    {n:'Acoustic link', st:'watch', unit:'kb/s', v:1.9, lo:1.4, hi:2.4, dec:1, pct:.42, note:'Degraded since 14:02. Thermocline scattering at relay depth.'},
+    {n:'Moon pool', st:'ok', unit:'°C', v:1.4, lo:1.3, hi:1.5, dec:1, pct:.2, note:'Sealed. Hatch cycles today: 0. Kōpū garaged and charging.'}
+  ];
+  var sg = document.getElementById('sysGrid');
+  SYS.forEach(function(s, i){
+    var el = document.createElement('div'); el.className='sys';
+    el.innerHTML =
+      '<div class="hd"><span class="lamp '+s.st+'-bg"></span><span class="nm">'+s.n+'</span>'+
+      '<span class="st '+s.st+'">'+(s.st==='ok'?'Nominal':s.st==='watch'?'Watch':'Fault')+'</span></div>'+
+      '<div class="val" data-i="'+i+'">'+(s.dec?s.v.toFixed(s.dec):s.v)+'<small>'+s.unit+'</small></div>'+
+      '<div class="meter"><span class="mfill '+s.st+'-bg" style="width:'+(s.pct*100)+'%"></span></div>'+
+      '<div class="note">'+s.note+'</div>';
+    sg.appendChild(el);
+  });
+  var vals = sg.querySelectorAll('.val');
+  setInterval(function(){
+    SYS.forEach(function(s,i){
+      if(s.lo===s.hi) return;
+      var span = s.hi - s.lo;
+      s.v += (Math.random()-.5) * span * .28;
+      if(s.v < s.lo) s.v = s.lo + Math.random()*span*.15;
+      if(s.v > s.hi) s.v = s.hi - Math.random()*span*.15;
+      vals[i].innerHTML = (s.dec ? s.v.toFixed(s.dec) : Math.round(s.v).toLocaleString()) + '<small>'+s.unit+'</small>';
+      var f = sg.children[i].querySelector('.mfill');
+      f.style.width = Math.max(4, Math.min(97, (s.v - s.lo)/span*100)).toFixed(1)+'%';
+    });
+  }, 4000);
+
+  /* ---------------- reveal + snow ---------------- */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.1});
+  document.querySelectorAll('.rv').forEach(function(n){ io.observe(n); });
+
+  var cv=document.getElementById('snow'), ctx=cv.getContext('2d'), parts=[], W=0,H=0, dpr=Math.min(2,devicePixelRatio||1);
+  function resize(){
+    W=cv.width=Math.floor(innerWidth*dpr); H=cv.height=Math.floor(innerHeight*dpr);
+    cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+    var n=Math.round(Math.min(130, innerWidth*innerHeight/13000)); parts=[];
+    for(var i=0;i<n;i++) parts.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.3+.3)*dpr,
+      v:(Math.random()*.24+.05)*dpr, d:(Math.random()-.5)*.09*dpr, a:Math.random()*.4+.1, ph:Math.random()*6.28});
+  }
+  resize(); addEventListener('resize', resize);
+  function loop(ts){
+    var t=ts/1000; ctx.clearRect(0,0,W,H);
+    for(var i=0;i<parts.length;i++){ var p=parts[i];
+      if(!reduce){ p.y+=p.v; p.x+=p.d+Math.sin(t*.3+p.ph)*.09*dpr; }
+      if(p.y>H+4){p.y=-4;p.x=Math.random()*W;}
+      ctx.beginPath(); ctx.fillStyle='rgba(198,232,240,'+(p.a*(.7+Math.sin(t*.7+p.ph)*.3)*.45)+')';
+      ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licensing &amp; Price Builder — Voltaik Type Foundry</title>
+<meta name="description" content="Build a Voltaik licence: pick desktop, web, app or broadcast, pick your company size tier, and watch the price update. Itemised cart, comparison table and licensing FAQ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a0a;--paper:#f2f0eb;--red:#ff2d00;
+  --line:rgba(10,10,10,.14);--line-2:rgba(10,10,10,.30);
+  --ink-60:rgba(10,10,10,.60);--ink-40:rgba(10,10,10,.40);
+  --pad:clamp(14px,2.6vw,40px);--rail:clamp(28px,3.4vw,46px);--gut:clamp(10px,1.4vw,24px);--nav:52px;
+  --sans:'Archivo','Helvetica Neue',Helvetica,Arial,'Liberation Sans',sans-serif;
+  --mono:'Space Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;border-radius:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.36;
+  font-synthesis:none;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+button,input,select{font:inherit;color:inherit;background:none;border:0}
+::selection{background:var(--red);color:var(--paper)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--paper);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:var(--ink)}
+::-webkit-scrollbar-thumb:hover{background:var(--red)}
+.mono{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
+.num{font-variant-numeric:tabular-nums lining-nums}
+
+.gridlines{position:fixed;inset:0;z-index:2;pointer-events:none;
+  padding-left:calc(var(--rail) + var(--pad));padding-right:var(--pad);
+  display:grid;grid-template-columns:repeat(12,1fr);transition:opacity .35s}
+.gridlines i{border-left:1px solid var(--line)}
+.gridlines i:last-child{border-right:1px solid var(--line)}
+body.baseline .gridlines::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 24px)}
+body.nogrid .gridlines{opacity:0}
+
+.rail{position:fixed;top:0;left:0;bottom:0;width:var(--rail);z-index:6;border-right:1px solid var(--line-2);
+  background:var(--paper);display:flex;align-items:center;justify-content:center}
+.rail span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-size:9px;
+  letter-spacing:.42em;text-transform:uppercase;color:var(--ink-60);white-space:nowrap}
+.rail span b{color:var(--red);font-weight:400}
+.rail::before,.rail::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:7px;height:7px;background:var(--ink)}
+.rail::before{top:calc(var(--nav) + 14px)}
+.rail::after{bottom:14px;background:var(--red)}
+
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:9;background:var(--paper);
+  border-bottom:1px solid var(--ink);display:flex;align-items:stretch;padding-left:var(--rail)}
+.brand{display:flex;align-items:center;gap:9px;padding:0 clamp(10px,1.6vw,20px);border-right:1px solid var(--line-2);flex:0 0 auto}
+.brand .bmark{width:15px;height:15px;flex:0 0 auto}
+.brand b{font-weight:800;font-size:15px;letter-spacing:-.03em;font-stretch:118%;text-transform:uppercase}
+.brand i{font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--ink-40);text-transform:uppercase}
+.navlinks{display:flex;align-items:stretch;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{display:flex;align-items:center;gap:6px;padding:0 clamp(9px,1.3vw,18px);font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;border-right:1px solid var(--line);white-space:nowrap;transition:background .16s,color .16s}
+.navlinks a em{font-style:normal;color:var(--ink-40);font-size:8px}
+.navlinks a:hover{background:var(--ink);color:var(--paper)}
+.navlinks a:hover em{color:var(--red)}
+.navlinks a[aria-current="page"]{background:var(--red);color:var(--paper)}
+.navlinks a[aria-current="page"] em{color:rgba(242,240,235,.65)}
+.navtools{display:flex;align-items:stretch;border-left:1px solid var(--line-2);flex:0 0 auto}
+.navtools button{padding:0 clamp(8px,1.2vw,14px);font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;cursor:pointer;border-left:1px solid var(--line);transition:background .16s,color .16s}
+.navtools button:first-child{border-left:0}
+.navtools button:hover{background:var(--ink);color:var(--paper)}
+.navtools button[aria-pressed="true"]{background:var(--red);color:var(--paper)}
+.navtools #tCart.has{background:var(--red);color:var(--paper)}
+@media(max-width:760px){.navtools button.opt{display:none}}
+
+main{padding-left:calc(var(--rail) + var(--pad));padding-right:var(--pad);position:relative;z-index:3;padding-top:var(--nav)}
+.reg{width:20px;height:20px}
+.reg circle,.reg line{stroke:var(--ink);stroke-width:1;fill:none}
+.slug{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.slug .sq{width:8px;height:8px;background:var(--red);flex:0 0 auto;align-self:center}
+.slug h2{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.slug p{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40);margin-left:auto}
+
+/* ══════════ HEAD — invoice-style masthead ══════════ */
+.invoice{border-bottom:1px solid var(--ink);padding-top:14px}
+.invoice h1{font-size:clamp(40px,10vw,150px);line-height:.78;font-weight:900;letter-spacing:-.058em;
+  font-stretch:125%;text-transform:uppercase;margin-left:-.03em}
+.invoice h1 b{color:var(--red)}
+.irow{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px}
+.irow div{flex:1 1 160px;padding:9px 12px 11px;border-right:1px solid var(--line);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-40)}
+.irow div:last-child{border-right:0}
+.irow div b{display:block;margin-top:5px;font-size:12px;letter-spacing:.02em;color:var(--ink);font-weight:700}
+
+/* ══════════ BUILDER ══════════ */
+.builder{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);border-bottom:1px solid var(--ink)}
+.steps{grid-column:1/8;border-right:1px solid var(--line);padding-right:14px}
+.panel{grid-column:8/13;position:relative}
+@media(max-width:960px){.steps{grid-column:1/13;border-right:0;padding-right:0}.panel{grid-column:1/13}}
+
+.step{border-bottom:1px solid var(--line);padding:16px 0 18px}
+.step:last-child{border-bottom:0}
+.step .h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.step .h b{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--red)}
+.step .h h3{font-size:15px;font-weight:800;letter-spacing:-.02em;font-stretch:110%;text-transform:uppercase}
+.step .h span{margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-40)}
+
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.opts.four{grid-template-columns:repeat(2,1fr)}
+.opt-b{
+  display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;
+  padding:11px 12px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  cursor:pointer;transition:background .15s,color .15s;position:relative;
+}
+.opt-b:hover{background:rgba(255,45,0,.08)}
+.opt-b[aria-pressed="true"],.opt-b[aria-checked="true"]{background:var(--ink);color:var(--paper)}
+.opt-b[aria-pressed="true"] .sub,.opt-b[aria-checked="true"] .sub{color:rgba(242,240,235,.6)}
+.opt-b[aria-pressed="true"] .mult,.opt-b[aria-checked="true"] .mult{color:var(--red)}
+.opt-b .t{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.opt-b .sub{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40);line-height:1.5}
+.opt-b .mult{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-60);margin-top:2px}
+@media(max-width:560px){.opts,.opts.four{grid-template-columns:1fr}}
+
+.wrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.wrow input[type=range]{flex:1 1 180px;accent-color:var(--red);cursor:pointer}
+.wrow output{font-family:var(--mono);font-size:20px;font-weight:700}
+.wrow .note{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);flex:1 1 100%}
+
+/* GRID BREAK 05 — the price readout escapes the right margin */
+.readout{
+  position:sticky;top:calc(var(--nav) + 12px);
+  background:var(--ink);color:var(--paper);padding:16px 16px 18px;
+  margin-right:calc(-1 * var(--pad));margin-top:16px;
+  border:1px solid var(--ink);box-shadow:-8px 8px 0 var(--red);
+}
+.readout::before{content:"Off-grid 05 · live quote";position:absolute;top:-10px;left:12px;background:var(--red);
+  color:var(--paper);font-family:var(--mono);font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;padding:2px 6px}
+.readout .fam{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(242,240,235,.6)}
+.readout .amount{font-size:clamp(40px,6.4vw,78px);line-height:.86;font-weight:900;letter-spacing:-.05em;
+  font-stretch:120%;margin:10px 0 4px;transition:color .2s}
+.readout .amount.flash{color:var(--red)}
+.readout .per{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,240,235,.6)}
+.readout ul{list-style:none;margin:14px 0 0;border-top:1px solid rgba(242,240,235,.24)}
+.readout li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(242,240,235,.12);
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(242,240,235,.72)}
+.readout li b{color:var(--paper);font-weight:400}
+.readout button.add{width:100%;margin-top:14px;background:var(--red);color:var(--paper);padding:12px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;
+  border:1px solid var(--red);transition:background .16s,color .16s}
+.readout button.add:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.readout .warn{margin-top:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--red);line-height:1.5}
+@media(max-width:960px){.readout{position:static;margin-right:0;box-shadow:-6px 6px 0 var(--red)}}
+
+/* ══════════ CART ══════════ */
+.cart{border-bottom:1px solid var(--ink)}
+.citem{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);align-items:center;
+  padding:11px 0;border-bottom:1px solid var(--line)}
+.citem .c1{grid-column:1/5}
+.citem .c2{grid-column:5/9}
+.citem .c3{grid-column:9/12;text-align:right}
+.citem .c4{grid-column:12/13;text-align:right}
+.citem .name{font-size:14px;font-weight:800;letter-spacing:-.02em;font-stretch:110%;text-transform:uppercase}
+.citem .det{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40);margin-top:3px;line-height:1.5}
+.citem .amt{font-family:var(--mono);font-size:15px;font-weight:700}
+.citem .rm{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+  border:1px solid var(--line-2);padding:4px 7px;transition:background .15s,color .15s,border-color .15s}
+.citem .rm:hover{background:var(--red);color:var(--paper);border-color:var(--red)}
+@media(max-width:760px){.citem .c1,.citem .c2{grid-column:1/13}.citem .c2{margin-top:6px}
+  .citem .c3{grid-column:1/10;text-align:left;margin-top:8px}.citem .c4{grid-column:10/13;margin-top:8px}}
+.cempty{padding:26px 0;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-40)}
+.totals{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding:14px 0 22px}
+.totals .sp{grid-column:1/7}
+.totals .sp p{font-size:12.5px;line-height:1.6;color:var(--ink-60);max-width:44ch}
+.totals .tt{grid-column:8/13}
+.totals dl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase}
+.totals dt{color:var(--ink-40)}
+.totals dd{text-align:right}
+.totals .grand{border-top:1px solid var(--ink);margin-top:12px;padding-top:12px;display:flex;
+  align-items:baseline;justify-content:space-between;gap:14px}
+.totals .grand span{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-40)}
+.totals .grand b{font-size:clamp(30px,4.6vw,54px);line-height:.9;font-weight:900;letter-spacing:-.05em;font-stretch:118%}
+.totals a.checkout{display:inline-flex;align-items:center;gap:9px;margin-top:14px;background:var(--ink);color:var(--paper);
+  padding:11px 16px;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  transition:background .16s,transform .16s}
+.totals a.checkout:hover{background:var(--red);transform:translate(2px,-2px)}
+@media(max-width:800px){.totals .sp{grid-column:1/13;margin-bottom:20px}.totals .tt{grid-column:1/13}}
+
+/* ══════════ COMPARISON TABLE ══════════ */
+.tablewrap{overflow-x:auto;border-bottom:1px solid var(--ink);padding-bottom:2px}
+table{border-collapse:collapse;min-width:760px;width:100%;font-size:12.5px}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th:last-child,td:last-child{border-right:0}
+thead th{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);position:sticky;top:0;white-space:nowrap}
+thead th:first-child{text-align:left}
+tbody th{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40);
+  font-weight:400;white-space:nowrap;width:190px}
+tbody tr:hover td{background:rgba(255,45,0,.06)}
+td.y{color:var(--ink);font-weight:700}
+td.n{color:var(--ink-40)}
+td .k{display:inline-block;width:12px;height:12px;background:var(--red);margin-right:6px;vertical-align:-1px}
+td .kn{display:inline-block;width:12px;height:12px;border:1px solid var(--line-2);margin-right:6px;vertical-align:-1px}
+
+/* ══════════ FAQ ══════════ */
+.faq{border-bottom:1px solid var(--ink)}
+.q{border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q button{width:100%;display:flex;align-items:baseline;gap:14px;padding:14px 0;cursor:pointer;text-align:left;
+  transition:padding-left .25s,color .2s}
+.q button:hover{padding-left:10px;color:var(--red)}
+.q button .n{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ink-40);flex:0 0 34px}
+.q button .t{font-size:clamp(15px,2vw,23px);font-weight:700;letter-spacing:-.024em;font-stretch:108%;flex:1 1 auto}
+.q button .pm{font-family:var(--mono);font-size:17px;line-height:1;transition:transform .3s}
+.q button[aria-expanded="true"] .pm{transform:rotate(45deg);color:var(--red)}
+.q .a{max-height:0;overflow:hidden;transition:max-height .38s cubic-bezier(.4,0,.2,1)}
+.q .a p{padding:0 0 16px 48px;font-size:13px;line-height:1.66;color:var(--ink-60);max-width:76ch}
+@media(max-width:600px){.q .a p{padding-left:0}}
+
+footer{background:var(--ink);color:var(--paper);padding:clamp(26px,4vw,54px) var(--pad) 0 calc(var(--rail) + var(--pad));position:relative;z-index:3}
+.fgrid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding-bottom:26px}
+.fgrid .fbig{grid-column:1/7}
+.fgrid .fbig h4{font-size:clamp(38px,7.6vw,104px);line-height:.82;font-weight:900;letter-spacing:-.055em;font-stretch:125%;text-transform:uppercase}
+.fgrid .fbig p{margin-top:14px;font-size:12.5px;line-height:1.55;color:rgba(242,240,235,.62);max-width:34ch}
+.fcol{grid-column:span 2}
+.fcol h5{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.fcol a,.fcol p{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(242,240,235,.72);padding:3px 0;transition:color .15s,padding-left .15s}
+.fcol a:hover{color:var(--paper);padding-left:5px}
+@media(max-width:860px){.fgrid .fbig{grid-column:1/13;margin-bottom:22px}.fcol{grid-column:span 6}}
+.fbar{border-top:1px solid rgba(242,240,235,.24);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
+  padding:11px 0;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,240,235,.5)}
+.fbar .reg circle,.fbar .reg line{stroke:rgba(242,240,235,.5)}
+.fbar b{color:var(--paper);font-weight:400}
+.crops{position:absolute;inset:8px;pointer-events:none}
+.crops i{position:absolute;width:13px;height:13px;border:1px solid rgba(242,240,235,.4)}
+.crops i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+.crops i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.crops i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+.crops i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+
+@media(max-width:760px){.gridlines{grid-template-columns:repeat(6,1fr)}.gridlines i:nth-child(n+7){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="rail" aria-hidden="true"><span>Licensing <b>◆</b> Perpetual <b>◆</b> No Subscription <b>◆</b> Rate Card 2026</span></div>
+
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="Voltaik Type Foundry, home">
+    <svg class="bmark" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0h20v20H0z" fill="#0a0a0a"/><path d="M4 4h5l1.6 7.4L12 4h4l-3.4 12H7.4z" fill="#f2f0eb"/><path d="M0 17h20v3H0z" fill="#ff2d00"/></svg>
+    <b>Voltaik</b><i>TF</i>
+  </a>
+  <nav class="navlinks" aria-label="Primary">
+    <a href="./index.html"><em>01</em> Foundry</a>
+    <a href="./typefaces.html"><em>02</em> Typefaces</a>
+    <a href="./specimen.html"><em>03</em> Specimen</a>
+    <a href="./foundry.html"><em>04</em> Studio</a>
+    <a href="./licensing.html" aria-current="page"><em>05</em> Licensing</a>
+  </nav>
+  <div class="navtools">
+    <button id="tGrid" class="opt" aria-pressed="false">Grid</button>
+    <button id="tBase" class="opt" aria-pressed="false">Baseline</button>
+    <button id="tCart">Cart <span class="num" id="cartN">0</span></button>
+  </div>
+</header>
+
+<main>
+
+  <section class="invoice">
+    <p class="mono" style="color:var(--ink-40);margin-bottom:10px">Rate card 2026 · Perpetual licences · All prices net of VAT</p>
+    <h1>Licence<br><b>builder</b></h1>
+    <div class="irow">
+      <div>Base rate<b>€280 / weight</b></div>
+      <div>Term<b>Perpetual</b></div>
+      <div>Upgrades<b>Free, forever</b></div>
+      <div>Trials<b>14 days, complete</b></div>
+      <div>Invoice<b>Net 30 · SEPA</b></div>
+    </div>
+  </section>
+
+  <!-- ══ BUILDER ══ -->
+  <section class="builder" aria-labelledby="lb-h">
+    <div style="grid-column:1/13"><div class="slug"><span class="sq"></span><h2 id="lb-h">01 — Build Your Licence</h2><p>Price updates as you choose</p></div></div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="h"><b>Step 01</b><h3>Family</h3><span>Choose one</span></div>
+        <div class="opts" id="famOpts" role="radiogroup" aria-label="Typeface family">
+          <button class="opt-b fam" role="radio" aria-checked="true" data-base="280" data-max="18" data-name="Voltaik Grotesk">
+            <span class="t">Voltaik Grotesk</span><span class="sub">18 styles · Grotesk · Variable</span><span class="mult">€280 base</span></button>
+          <button class="opt-b fam" role="radio" aria-checked="false" data-base="280" data-max="12" data-name="Ferrite Text">
+            <span class="t">Ferrite Text</span><span class="sub">12 styles · Serif · Optical</span><span class="mult">€280 base</span></button>
+          <button class="opt-b fam" role="radio" aria-checked="false" data-base="240" data-max="8" data-name="Kessler Mono">
+            <span class="t">Kessler Mono</span><span class="sub">8 styles · Mono · Code</span><span class="mult">€240 base</span></button>
+          <button class="opt-b fam" role="radio" aria-checked="false" data-base="320" data-max="6" data-name="Halbton Display">
+            <span class="t">Halbton Display</span><span class="sub">6 styles · Display · Poster</span><span class="mult">€320 base</span></button>
+          <button class="opt-b fam" role="radio" aria-checked="false" data-base="300" data-max="20" data-name="Tramline Sans">
+            <span class="t">Tramline Sans</span><span class="sub">20 styles · Grotesk · 3 axes</span><span class="mult">€300 base</span></button>
+          <button class="opt-b fam" role="radio" aria-checked="false" data-base="300" data-max="22" data-name="Ostend Wide">
+            <span class="t">Ostend Wide</span><span class="sub">22 styles · Grotesk · Variable</span><span class="mult">€300 base</span></button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="h"><b>Step 02</b><h3>Licence type</h3><span>Choose one or more</span></div>
+        <div class="opts four" id="typeOpts" role="group" aria-label="Licence types">
+          <button class="opt-b typ" aria-pressed="true" data-key="desktop" data-mult="1" data-name="Desktop">
+            <span class="t">Desktop</span><span class="sub">OTF/TTF · install on workstations · print &amp; static artwork</span><span class="mult">× 1.00</span></button>
+          <button class="opt-b typ" aria-pressed="false" data-key="web" data-mult="1" data-name="Web">
+            <span class="t">Web</span><span class="sub">WOFF2 · self-hosted · unmetered pageviews</span><span class="mult">× 1.00</span></button>
+          <button class="opt-b typ" aria-pressed="false" data-key="app" data-mult="2.5" data-name="App">
+            <span class="t">App</span><span class="sub">Embedded in one iOS/Android/desktop product</span><span class="mult">× 2.50</span></button>
+          <button class="opt-b typ" aria-pressed="false" data-key="broadcast" data-mult="3.5" data-name="Broadcast">
+            <span class="t">Broadcast</span><span class="sub">TV, streaming idents, film titles, out-of-home motion</span><span class="mult">× 3.50</span></button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="h"><b>Step 03</b><h3>Company size</h3><span>Tier by headcount</span></div>
+        <div class="opts" id="tierOpts" role="radiogroup" aria-label="Company size tier">
+          <button class="opt-b tier" role="radio" aria-checked="true" data-mult="1" data-name="Tier A · 1–5">
+            <span class="t">1 – 5 people</span><span class="sub">Studios, freelancers, students</span><span class="mult">× 1.00</span></button>
+          <button class="opt-b tier" role="radio" aria-checked="false" data-mult="1.6" data-name="Tier B · 6–25">
+            <span class="t">6 – 25 people</span><span class="sub">Small agencies and product teams</span><span class="mult">× 1.60</span></button>
+          <button class="opt-b tier" role="radio" aria-checked="false" data-mult="2.6" data-name="Tier C · 26–100">
+            <span class="t">26 – 100 people</span><span class="sub">Mid-size companies</span><span class="mult">× 2.60</span></button>
+          <button class="opt-b tier" role="radio" aria-checked="false" data-mult="4.2" data-name="Tier D · 101–500">
+            <span class="t">101 – 500 people</span><span class="sub">Large organisations</span><span class="mult">× 4.20</span></button>
+          <button class="opt-b tier" role="radio" aria-checked="false" data-mult="7" data-name="Tier E · 500+">
+            <span class="t">500 + people</span><span class="sub">Enterprise, group licence</span><span class="mult">× 7.00</span></button>
+          <button class="opt-b tier" role="radio" aria-checked="false" data-mult="0.35" data-name="Education">
+            <span class="t">Education</span><span class="sub">Accredited schools, verified students</span><span class="mult">× 0.35</span></button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="h"><b>Step 04</b><h3>Weights</h3><span>Bundle caps at 8</span></div>
+        <div class="wrow">
+          <label for="wCount" class="sr">Number of weights</label>
+          <input type="range" id="wCount" min="1" max="18" value="3" step="1">
+          <output id="wOut" class="num">3</output>
+          <span class="note" id="wNote">Eight or more weights is billed as a full family bundle</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <div class="readout" aria-live="polite">
+        <p class="fam" id="rFam">Voltaik Grotesk · 3 weights</p>
+        <p class="amount num" id="rAmount">€840</p>
+        <p class="per" id="rPer">Net, perpetual · €280 per weight</p>
+        <ul>
+          <li><span>Base rate</span><b class="num" id="rBase">€280</b></li>
+          <li><span id="rTypeLbl">Licence type</span><b class="num" id="rType">Desktop × 1.00</b></li>
+          <li><span>Size tier</span><b class="num" id="rTier">Tier A × 1.00</b></li>
+          <li><span>Weights</span><b class="num" id="rW">3</b></li>
+          <li><span>Per weight</span><b class="num" id="rUnit">€280</b></li>
+        </ul>
+        <button class="add" id="addBtn">Add to cart</button>
+        <p class="warn" id="rWarn" hidden>Family bundle applied — you are being charged for 8 weights, not 18</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ CART ══ -->
+  <section class="cart" aria-labelledby="ct-h">
+    <div class="slug"><span class="sq"></span><h2 id="ct-h">02 — Itemised Cart</h2><p id="ctCount">0 line items</p></div>
+    <div id="cartList"><p class="cempty" id="cartEmpty">Cart empty — build a licence above and add it</p></div>
+    <div class="totals">
+      <div class="sp">
+        <p><b>What you receive.</b> OTF, TTF and variable OTF for desktop; WOFF2 and CSS for web; a static and variable build for app embedding. Files are delivered by download link within one working hour of payment clearing, with a PDF licence naming your company and the exact styles covered.</p>
+        <p style="margin-top:12px">Purchase orders and net-30 invoicing are available for tier C and above. EU VAT is reverse-charged with a valid VAT ID.</p>
+      </div>
+      <div class="tt">
+        <dl>
+          <dt>Subtotal, net</dt><dd class="num" id="tSub">€0</dd>
+          <dt>Multi-licence discount <span id="tDiscPc">0%</span></dt><dd class="num" id="tDisc">−€0</dd>
+          <dt>VAT (DE 19%)</dt><dd class="num" id="tVat">€0</dd>
+        </dl>
+        <div class="grand"><span>Total due</span><b class="num" id="tGrand">€0</b></div>
+        <a class="checkout" href="./licensing.html" id="checkout">Request invoice <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ COMPARISON ══ -->
+  <section aria-labelledby="cp-h">
+    <div class="slug"><span class="sq"></span><h2 id="cp-h">03 — What Each Licence Covers</h2><p>Scroll the table sideways</p></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Licence comparison table, scrollable">
+      <table>
+        <caption class="sr">Comparison of desktop, web, app and broadcast licence terms</caption>
+        <thead>
+          <tr><th scope="col">Right granted</th><th scope="col">Desktop</th><th scope="col">Web</th><th scope="col">App</th><th scope="col">Broadcast</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Install on workstations</th>
+            <td class="y"><span class="k"></span>Up to headcount tier</td><td class="n"><span class="kn"></span>Not included</td>
+            <td class="y"><span class="k"></span>5 build machines</td><td class="y"><span class="k"></span>5 edit suites</td></tr>
+          <tr><th scope="row">Print &amp; static artwork</th>
+            <td class="y"><span class="k"></span>Unlimited</td><td class="n"><span class="kn"></span>Not included</td>
+            <td class="n"><span class="kn"></span>Not included</td><td class="y"><span class="k"></span>Promotional only</td></tr>
+          <tr><th scope="row">Self-hosted webfonts</th>
+            <td class="n"><span class="kn"></span>Not included</td><td class="y"><span class="k"></span>Unmetered pageviews</td>
+            <td class="y"><span class="k"></span>In-app webviews</td><td class="n"><span class="kn"></span>Not included</td></tr>
+          <tr><th scope="row">Embedding in a product binary</th>
+            <td class="n"><span class="kn"></span>Not included</td><td class="n"><span class="kn"></span>Not included</td>
+            <td class="y"><span class="k"></span>One named product</td><td class="n"><span class="kn"></span>Not included</td></tr>
+          <tr><th scope="row">Moving image &amp; titles</th>
+            <td class="y"><span class="k"></span>Social &amp; owned channels</td><td class="n"><span class="kn"></span>Not included</td>
+            <td class="y"><span class="k"></span>In-product motion</td><td class="y"><span class="k"></span>All media, worldwide</td></tr>
+          <tr><th scope="row">Logotype &amp; wordmark use</th>
+            <td class="y"><span class="k"></span>Permitted, unmodified</td><td class="y"><span class="k"></span>Permitted, unmodified</td>
+            <td class="y"><span class="k"></span>Permitted, unmodified</td><td class="y"><span class="k"></span>Permitted, unmodified</td></tr>
+          <tr><th scope="row">Outlining &amp; modification</th>
+            <td class="y"><span class="k"></span>Outlining OK</td><td class="y"><span class="k"></span>Subsetting OK</td>
+            <td class="y"><span class="k"></span>Subsetting OK</td><td class="y"><span class="k"></span>Outlining OK</td></tr>
+          <tr><th scope="row">Sharing with contractors</th>
+            <td class="y"><span class="k"></span>Named, under NDA</td><td class="y"><span class="k"></span>Named, under NDA</td>
+            <td class="y"><span class="k"></span>Named, under NDA</td><td class="y"><span class="k"></span>Named, under NDA</td></tr>
+          <tr><th scope="row">Term</th>
+            <td class="y">Perpetual</td><td class="y">Perpetual</td><td class="y">Perpetual</td><td class="y">Perpetual</td></tr>
+          <tr><th scope="row">Free version upgrades</th>
+            <td class="y"><span class="k"></span>Yes, forever</td><td class="y"><span class="k"></span>Yes, forever</td>
+            <td class="y"><span class="k"></span>Yes, forever</td><td class="y"><span class="k"></span>Yes, forever</td></tr>
+          <tr><th scope="row">Multiplier on base rate</th>
+            <td class="num">× 1.00</td><td class="num">× 1.00</td><td class="num">× 2.50</td><td class="num">× 3.50</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ FAQ ══ -->
+  <section class="faq" aria-labelledby="fq-h" style="margin-top:26px">
+    <div class="slug"><span class="sq"></span><h2 id="fq-h">04 — Licensing Questions</h2><p>Eight answers, no lawyers</p></div>
+
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a1"><span class="n">01</span><span class="t">What exactly is a "weight"?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a1"><p>One weight is one named style — Regular, or Bold Italic, or Condensed Light. An upright and its italic are two weights. A variable font covering a whole axis range counts as the number of named instances you intend to use, and if that is the whole family we bill it as the eight-weight bundle regardless of how many instances exist.</p></div>
+    </div>
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a2"><span class="n">02</span><span class="t">Why does the price go up with company size?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a2"><p>Because a two-person studio and a five-hundred-person bank get very different amounts of value out of the same file, and pricing them identically means either overcharging the studio or undercharging the bank. Headcount is a blunt instrument but it is honest, checkable and does not require us to audit your revenue.</p></div>
+    </div>
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a3"><span class="n">03</span><span class="t">What happens when we grow past our tier?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a3"><p>You pay the difference between the two tiers, once, and we reissue the licence PDF. There is no back-dating, no penalty and no interest. We do not monitor your headcount — this runs on you telling us, which has worked for twelve years.</p></div>
+    </div>
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a4"><span class="n">04</span><span class="t">Is there a subscription?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a4"><p>No. Every Voltaik licence is perpetual. You pay once, the files are yours, and if we shut the foundry tomorrow your licence continues to be valid and your fonts continue to work. We also do not meter web pageviews, which means you never get an invoice because a post did well.</p></div>
+    </div>
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a5"><span class="n">05</span><span class="t">Can I use the fonts in a client's project?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a5"><p>You can design with them and deliver outlined artwork. If the client needs live font files — for their own designers, their website or their app — the client buys their own licence at their own tier. We will happily invoice them directly and keep you out of it, and we do not charge a handling fee for that.</p></div>
+    </div>
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a6"><span class="n">06</span><span class="t">Do you offer trials?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a6"><p>Fourteen days, the complete font, every glyph, every axis, every OpenType feature. Trial fonts are watermark-free and are for evaluation and internal presentation only — not for published work. Write to trials@voltaik.type with the family name and we send a link, usually within the hour during Berlin office hours.</p></div>
+    </div>
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a7"><span class="n">07</span><span class="t">What is the multi-licence discount?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a7"><p>Five per cent off the net subtotal from two line items, ten per cent from three, and fifteen per cent from five. It applies across families, so a desktop and a web licence for the same typeface counts as two items. It is applied automatically in the cart above and it is capped at fifteen — we would rather give a straightforward discount than run a pricing puzzle.</p></div>
+    </div>
+    <div class="q">
+      <button aria-expanded="false" aria-controls="a8"><span class="n">08</span><span class="t">Something is wrong with the font. Now what?</span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="a" id="a8"><p>Send us the string, the software and the size. Real bugs — a broken kern pair, a mispositioned accent, a feature that fails in InDesign — get fixed and reissued free, to every licensee, usually within two weeks. Twelve years in, we have reissued nine times and not once charged for it.</p></div>
+    </div>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);padding:30px 0 46px">
+    <div style="grid-column:1/6">
+      <svg class="reg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="10" y1="0" x2="10" y2="20"/><line x1="0" y1="10" x2="20" y2="10"/></svg>
+      <p class="mono" style="margin-top:10px;color:var(--ink-40)">Still not sure</p>
+      <p style="margin-top:8px;font-size:13px;line-height:1.6;color:var(--ink-60)">Describe what you are making and we will tell you which licence you need — including telling you that you need a smaller one than you thought, which happens more often than you would expect.</p>
+      <p style="margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.1em">studio@voltaik.type</p>
+    </div>
+    <div style="grid-column:7/13">
+      <p class="mono" style="color:var(--ink-40)">Back to</p>
+      <a href="./typefaces.html" style="display:block;margin-top:8px;font-size:clamp(26px,5.2vw,68px);line-height:.9;font-weight:900;letter-spacing:-.05em;font-stretch:120%;text-transform:uppercase" onmouseover="this.style.color='#ff2d00'" onmouseout="this.style.color=''">The Catalogue →</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="crops" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="fgrid">
+    <div class="fbig">
+      <h4>Set it<br>properly.</h4>
+      <p>Voltaik Type Foundry · Prenzlauer Allee 44, 10405 Berlin · Rua da Boavista 112, 1200-069 Lisbon. Trials, licences and custom commissions answered within two working days by an actual human.</p>
+    </div>
+    <div class="fcol">
+      <h5>Catalogue</h5>
+      <a href="./typefaces.html">All typefaces</a>
+      <a href="./specimen.html">Voltaik Grotesk</a>
+      <a href="./typefaces.html">Variable families</a>
+      <a href="./index.html">Foundry front</a>
+    </div>
+    <div class="fcol">
+      <h5>Foundry</h5>
+      <a href="./foundry.html">About &amp; timeline</a>
+      <a href="./foundry.html">How we draw</a>
+      <a href="./foundry.html">Custom work</a>
+      <a href="./licensing.html">Licensing</a>
+    </div>
+    <div class="fcol">
+      <h5>Contact</h5>
+      <p>studio@voltaik.type</p>
+      <p>+49 30 5544 8120</p>
+      <p>Mon–Thu 10–18 CET</p>
+    </div>
+  </div>
+  <div class="fbar">
+    <svg class="reg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="10" y1="0" x2="10" y2="20"/><line x1="0" y1="10" x2="20" y2="10"/></svg>
+    <span>© 2014–2026 Voltaik Type Foundry GmbH</span>
+    <span>Rate card <b class="num">2026.1</b></span>
+    <span>All prices net of VAT</span>
+    <span style="margin-left:auto">Page <b>05 / 05</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var tG=document.getElementById('tGrid'),tB=document.getElementById('tBase');
+  tG.addEventListener('click',function(){var on=document.body.classList.toggle('nogrid');
+    tG.setAttribute('aria-pressed',on?'false':'true');tG.textContent=on?'Grid off':'Grid';});
+  tB.addEventListener('click',function(){tB.setAttribute('aria-pressed',String(document.body.classList.toggle('baseline')));});
+
+  var eur=function(n){ return '€'+Math.round(n).toLocaleString('en-GB'); };
+
+  /* ══ SIGNATURE INTERACTIVE: licence price builder ══ */
+  var BUNDLE=8;                               /* weights at which a family bundle caps the price */
+  var famBtns=[].slice.call(document.querySelectorAll('.fam'));
+  var typBtns=[].slice.call(document.querySelectorAll('.typ'));
+  var tierBtns=[].slice.call(document.querySelectorAll('.tier'));
+  var wCount=document.getElementById('wCount'), wOut=document.getElementById('wOut'), wNote=document.getElementById('wNote');
+
+  var rFam=document.getElementById('rFam'), rAmount=document.getElementById('rAmount'), rPer=document.getElementById('rPer'),
+      rBase=document.getElementById('rBase'), rType=document.getElementById('rType'), rTypeLbl=document.getElementById('rTypeLbl'),
+      rTier=document.getElementById('rTier'), rW=document.getElementById('rW'), rUnit=document.getElementById('rUnit'),
+      rWarn=document.getElementById('rWarn');
+
+  var C={ fam:famBtns[0], types:['desktop'], tier:tierBtns[0], weights:3 };
+
+  function activeTypes(){ return typBtns.filter(function(b){return b.getAttribute('aria-pressed')==='true';}); }
+
+  function quote(){
+    var base=parseFloat(C.fam.getAttribute('data-base'));
+    var tierM=parseFloat(C.tier.getAttribute('data-mult'));
+    var types=activeTypes();
+    var typeM=types.reduce(function(s,b){return s+parseFloat(b.getAttribute('data-mult'));},0);
+    var billed=Math.min(C.weights,BUNDLE);
+    var unit=base*typeM*tierM;
+    return {
+      base:base, tierM:tierM, typeM:typeM, types:types, unit:unit,
+      billed:billed, capped:C.weights>BUNDLE, total:unit*billed
+    };
+  }
+
+  function paint(){
+    var max=parseInt(C.fam.getAttribute('data-max'),10);
+    wCount.max=max;
+    if(C.weights>max){ C.weights=max; wCount.value=max; }
+    wOut.textContent=C.weights;
+
+    var q=quote();
+    var names=q.types.map(function(b){return b.getAttribute('data-name');});
+    rFam.textContent=C.fam.getAttribute('data-name')+' · '+C.weights+' weight'+(C.weights===1?'':'s');
+    rAmount.textContent=q.types.length?eur(q.total):'€0';
+    rPer.textContent=q.types.length
+      ? 'Net, perpetual · '+eur(q.unit)+' per weight'
+      : 'Pick at least one licence type';
+    rBase.textContent=eur(q.base);
+    rTypeLbl.textContent=q.types.length>1?'Licence types ('+q.types.length+')':'Licence type';
+    rType.textContent=(names.join(' + ')||'None')+' × '+q.typeM.toFixed(2);
+    rTier.textContent=C.tier.getAttribute('data-name')+' × '+q.tierM.toFixed(2);
+    rW.textContent=q.capped?(C.weights+' → billed '+q.billed):String(C.weights);
+    rUnit.textContent=eur(q.unit);
+    rWarn.hidden=!q.capped;
+    wNote.textContent = q.capped
+      ? 'Family bundle: billed at 8 weights, you receive all '+C.weights
+      : (C.weights===BUNDLE ? 'Full family bundle reached — extra weights are free'
+                            : (BUNDLE-C.weights)+' more weights until the bundle caps the price');
+    rAmount.classList.add('flash');
+    setTimeout(function(){rAmount.classList.remove('flash');},220);
+    document.getElementById('addBtn').disabled=!q.types.length;
+    document.getElementById('addBtn').style.opacity=q.types.length?'':'.4';
+  }
+
+  famBtns.forEach(function(b){ b.addEventListener('click',function(){
+    C.fam=b; famBtns.forEach(function(o){o.setAttribute('aria-checked',String(o===b));}); paint(); }); });
+  tierBtns.forEach(function(b){ b.addEventListener('click',function(){
+    C.tier=b; tierBtns.forEach(function(o){o.setAttribute('aria-checked',String(o===b));}); paint(); }); });
+  typBtns.forEach(function(b){ b.addEventListener('click',function(){
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true'?'false':'true'); paint(); }); });
+  wCount.addEventListener('input',function(){ C.weights=parseInt(wCount.value,10); paint(); });
+
+  /* keyboard: arrow keys move within each radiogroup */
+  [famBtns,tierBtns].forEach(function(group){
+    group.forEach(function(b,i){
+      b.addEventListener('keydown',function(e){
+        var d = e.key==='ArrowDown'||e.key==='ArrowRight' ? 1 : (e.key==='ArrowUp'||e.key==='ArrowLeft' ? -1 : 0);
+        if(!d) return; e.preventDefault();
+        var n=group[(i+d+group.length)%group.length]; n.focus(); n.click();
+      });
+    });
+  });
+
+  /* ══ CART ══ */
+  var cart=[], seq=0;
+  var listEl=document.getElementById('cartList'), emptyEl=document.getElementById('cartEmpty');
+  var tSub=document.getElementById('tSub'),tDisc=document.getElementById('tDisc'),tDiscPc=document.getElementById('tDiscPc'),
+      tVat=document.getElementById('tVat'),tGrand=document.getElementById('tGrand'),
+      cartN=document.getElementById('cartN'), ctCount=document.getElementById('ctCount'), tCart=document.getElementById('tCart');
+
+  function discountRate(n){ return n>=5?0.15:(n>=3?0.10:(n>=2?0.05:0)); }
+
+  function renderCart(){
+    listEl.innerHTML='';
+    if(!cart.length){
+      var p=document.createElement('p'); p.className='cempty';
+      p.textContent='Cart empty — build a licence above and add it';
+      listEl.appendChild(p);
+    } else {
+      cart.forEach(function(it){
+        var row=document.createElement('div'); row.className='citem';
+        row.innerHTML=
+          '<div class="c1"><div class="name">'+it.fam+'</div><div class="det">'+it.weights+' weight'+(it.weights===1?'':'s')+
+            (it.capped?' · bundle capped at 8':'')+'</div></div>'+
+          '<div class="c2"><div class="det">'+it.types+'</div><div class="det">'+it.tier+' · '+eur(it.unit)+' per weight</div></div>'+
+          '<div class="c3"><span class="amt num">'+eur(it.total)+'</span></div>'+
+          '<div class="c4"><button class="rm" data-id="'+it.id+'" aria-label="Remove '+it.fam+' licence from cart">Remove</button></div>';
+        listEl.appendChild(row);
+      });
+    }
+    var sub=cart.reduce(function(s,i){return s+i.total;},0);
+    var dr=discountRate(cart.length), disc=sub*dr, net=sub-disc, vat=net*0.19;
+    tSub.textContent=eur(sub);
+    tDiscPc.textContent=Math.round(dr*100)+'%';
+    tDisc.textContent='−'+eur(disc);
+    tVat.textContent=eur(vat);
+    tGrand.textContent=eur(net+vat);
+    cartN.textContent=cart.length;
+    tCart.classList.toggle('has',cart.length>0);
+    ctCount.textContent=cart.length+' line item'+(cart.length===1?'':'s');
+  }
+
+  document.getElementById('addBtn').addEventListener('click',function(){
+    var q=quote(); if(!q.types.length) return;
+    cart.push({
+      id:++seq,
+      fam:C.fam.getAttribute('data-name'),
+      types:q.types.map(function(b){return b.getAttribute('data-name');}).join(' + '),
+      tier:C.tier.getAttribute('data-name'),
+      weights:C.weights, capped:q.capped, unit:q.unit, total:q.total
+    });
+    renderCart();
+    document.getElementById('ct-h').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+  listEl.addEventListener('click',function(e){
+    var b=e.target.closest('.rm'); if(!b) return;
+    var id=parseInt(b.getAttribute('data-id'),10);
+    cart=cart.filter(function(i){return i.id!==id;});
+    renderCart();
+  });
+
+  document.getElementById('checkout').addEventListener('click',function(e){
+    e.preventDefault();
+    var n=cart.length;
+    this.innerHTML = n ? 'Invoice for '+n+' item'+(n===1?'':'s')+' — we will email you <span aria-hidden="true">✓</span>'
+                       : 'Add a licence first <span aria-hidden="true">↑</span>';
+    var self=this;
+    setTimeout(function(){ self.innerHTML='Request invoice <span aria-hidden="true">→</span>'; },2600);
+  });
+
+  tCart.addEventListener('click',function(){ document.getElementById('ct-h').scrollIntoView({behavior:'smooth',block:'center'}); });
+
+  /* ══ FAQ accordion ══ */
+  [].slice.call(document.querySelectorAll('.q button')).forEach(function(b){
+    var panel=document.getElementById(b.getAttribute('aria-controls'));
+    b.addEventListener('click',function(){
+      var open=b.getAttribute('aria-expanded')==='true';
+      document.querySelectorAll('.q button').forEach(function(o){
+        if(o===b) return;
+        o.setAttribute('aria-expanded','false');
+        document.getElementById(o.getAttribute('aria-controls')).style.maxHeight='0px';
+      });
+      b.setAttribute('aria-expanded',String(!open));
+      panel.style.maxHeight = open ? '0px' : (panel.scrollHeight+8)+'px';
+    });
+  });
+
+  paint(); renderCart();
+})();
+</script>
+</body>
+</html>

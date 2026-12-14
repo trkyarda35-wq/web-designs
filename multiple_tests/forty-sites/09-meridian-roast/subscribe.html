@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscribe — Meridian Roast Works</title>
+<meta name="description" content="Build a coffee subscription: grind, bag size, cadence and number of origins, with live pricing, delivery dates and a four-question palate quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,900&family=Spectral:ital,wght@0,300;0,400;0,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#faf7f1;--paper:#f2ebdf;--espresso:#241a14;--orange:#c2542a;--moss:#5b7a5e;
+  --rule:rgba(36,26,20,.22);--rule-strong:rgba(36,26,20,.55);--mute:rgba(36,26,20,.62);
+  --serif:"Fraunces","Playfair Display",Georgia,serif;
+  --body:"Spectral",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --gut:clamp(18px,4vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--espresso);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.42;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.27'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--gut)}
+
+.topbar{position:sticky;top:0;z-index:800;background:rgba(250,247,241,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule-strong)}
+.topbar .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:20px;min-height:54px;padding-top:12px;padding-bottom:12px}
+.brandmark{font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.brandmark b{font-weight:500}.brandmark span{color:var(--orange)}
+nav.main ul{list-style:none;display:flex;gap:clamp(12px,2.4vw,34px);margin:0;padding:0}
+nav.main a{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding-bottom:3px;border-bottom:1px solid transparent}
+nav.main a:hover,nav.main a[aria-current="page"]{color:var(--espresso);border-bottom-color:var(--orange)}
+.navtoggle{display:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;background:none;border:1px solid var(--rule-strong);padding:7px 12px;cursor:pointer;color:var(--espresso)}
+@media (max-width:760px){
+  .navtoggle{display:block}
+  .brandmark{white-space:normal;line-height:1.5}
+  nav.main{position:absolute;left:0;right:0;top:100%;background:var(--ivory);border-bottom:1px solid var(--rule-strong);display:none}
+  nav.main.open{display:block}
+  nav.main ul{flex-direction:column;gap:0;padding:6px var(--gut) 18px}
+  nav.main a{display:block;padding:12px 0;border-bottom:1px solid var(--rule);font-size:12px}
+}
+
+/* ---- head ---- */
+.head{padding:clamp(36px,5.5vw,80px) 0 clamp(22px,3vw,40px)}
+.head h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,9.2vw,124px);line-height:.85;letter-spacing:-.03em;margin:14px 0 0;text-transform:uppercase}
+.head h1 em{font-style:italic;font-weight:300;color:var(--orange)}
+.head .two{display:grid;gap:20px clamp(24px,5vw,70px);grid-template-columns:1fr;margin-top:22px;border-top:1px solid var(--rule-strong);padding-top:20px}
+@media(min-width:860px){.head .two{grid-template-columns:1.1fr .9fr}}
+.head p{margin:0;max-width:54ch}
+
+/* ---- builder ---- */
+.builder{display:grid;gap:clamp(22px,3.4vw,52px);grid-template-columns:1fr;padding-bottom:clamp(36px,5vw,72px)}
+@media(min-width:980px){.builder{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
+fieldset{border:0;padding:0;margin:0 0 30px}
+legend{padding:0;width:100%}
+.legrow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid var(--espresso);padding-bottom:8px;margin-bottom:2px}
+.legrow h2{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3vw,32px);margin:0;letter-spacing:-.02em}
+.opts{margin:0}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px dotted var(--rule);cursor:pointer;transition:padding-left .2s,background .2s}
+.opt:hover{padding-left:8px;background:rgba(194,84,42,.045)}
+.opt input{margin:5px 0 0;accent-color:var(--orange);width:16px;height:16px;flex:0 0 auto}
+.opt .txt{flex:1}
+.opt .name{font-family:var(--serif);font-size:19px;line-height:1.2;display:block}
+.opt .desc{display:block;font-size:14px;color:rgba(36,26,20,.68);margin-top:3px}
+.opt .price{font-family:var(--mono);font-size:12px;letter-spacing:.1em;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+.opt input:checked ~ .txt .name{color:var(--orange)}
+.opt:has(input:checked){background:rgba(194,84,42,.07);padding-left:8px}
+
+/* summary */
+.summary{border:1px solid var(--rule-strong);background:var(--paper)}
+@media(min-width:980px){.summary{position:sticky;top:78px}}
+.summary .top{background:var(--espresso);color:var(--ivory);padding:20px}
+.summary .top .lbl{color:rgba(250,247,241,.55)}
+.priceBig{font-family:var(--serif);font-weight:900;font-size:clamp(44px,7vw,68px);line-height:.9;letter-spacing:-.035em;margin:8px 0 2px;transition:color .2s}
+.priceBig .cur{font-size:.44em;vertical-align:.5em;margin-right:2px}
+.summary .top .per{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(250,247,241,.7)}
+.summary .rows{padding:16px 20px}
+.srow{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dotted var(--rule);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.srow span:first-child{color:var(--mute);letter-spacing:.14em;text-transform:uppercase;font-size:10px}
+.srow.total{border-bottom:0;border-top:1px solid var(--rule-strong);margin-top:6px;padding-top:12px;font-size:14px}
+.taste{padding:0 20px 20px}
+.taste h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:14px 0 8px;letter-spacing:-.02em}
+.taste p{margin:0 0 .8em;font-size:15px;color:rgba(36,26,20,.8)}
+.tastenote{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.3;border-left:2px solid var(--orange);padding-left:14px;margin:12px 0 0}
+.datelist{list-style:none;margin:10px 0 0;padding:0}
+.datelist li{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11.5px;padding:7px 0;border-bottom:1px dotted var(--rule)}
+.datelist li b{font-weight:500}
+.datelist li:first-child{color:var(--orange)}
+.cta{display:block;width:100%;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;background:var(--orange);color:var(--ivory);border:0;padding:16px;cursor:pointer;transition:background .2s}
+.cta:hover{background:var(--espresso)}
+.ctanote{padding:10px 20px 18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:center}
+.originchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.originchips span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--orange);color:var(--orange);padding:5px 9px}
+
+/* ---- quiz ---- */
+.quiz{background:var(--espresso);color:var(--ivory);padding:clamp(40px,6vw,90px) 0}
+.quiz .lbl{color:rgba(250,247,241,.55)}
+.quiz h2{font-family:var(--serif);font-weight:300;font-style:italic;font-size:clamp(28px,4.6vw,56px);line-height:1.05;margin:12px 0 6px;letter-spacing:-.02em}
+.quiz .intro{max-width:52ch;color:rgba(250,247,241,.8);margin:0 0 30px}
+.qcard{border:1px solid rgba(250,247,241,.3);max-width:840px}
+.qcard .qtop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(250,247,241,.3)}
+.dots{display:flex;gap:7px}
+.dots i{width:9px;height:9px;border:1px solid rgba(250,247,241,.55);display:block;border-radius:50%}
+.dots i.on{background:#e79a71;border-color:#e79a71}
+.dots i.now{background:var(--ivory);border-color:var(--ivory)}
+.qbody{padding:clamp(20px,3vw,34px) 20px}
+.qbody h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.4vw,36px);line-height:1.1;margin:0 0 22px;letter-spacing:-.02em;max-width:22ch}
+.answers{display:grid;gap:10px}
+.ans{display:flex;gap:14px;align-items:flex-start;text-align:left;background:none;border:1px solid rgba(250,247,241,.28);color:var(--ivory);padding:15px 17px;cursor:pointer;font:inherit;transition:background .18s,border-color .18s,transform .18s}
+.ans:hover{background:rgba(250,247,241,.09);border-color:#e79a71;transform:translateX(4px)}
+.ans .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#e79a71;padding-top:4px}
+.ans .a{flex:1}
+.ans .a b{font-weight:400;font-family:var(--serif);font-size:19px;display:block;line-height:1.25}
+.ans .a small{display:block;font-size:13.5px;color:rgba(250,247,241,.7);margin-top:3px}
+.qnav{display:flex;justify-content:space-between;gap:12px;padding:0 20px 20px}
+.qbtn{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;background:none;border:1px solid rgba(250,247,241,.4);color:var(--ivory);padding:10px 15px;cursor:pointer}
+.qbtn:disabled{opacity:.3;cursor:default}
+.qbtn:hover:not(:disabled){background:var(--ivory);color:var(--espresso)}
+.result{display:none}
+.result.show{display:block}
+.result .plan{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5.6vw,62px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase;margin:6px 0 12px}
+.result .plan em{font-style:italic;font-weight:300;color:#e79a71}
+.result .why{max-width:50ch;color:rgba(250,247,241,.84)}
+.specgrid{display:grid;gap:14px 30px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:22px 0;border-top:1px solid rgba(250,247,241,.3);padding-top:16px}
+.specgrid div p{margin:5px 0 0;font-family:var(--serif);font-size:20px}
+.scorebars{margin:20px 0 0;max-width:460px}
+.sb{margin-bottom:10px}
+.sb .t{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(250,247,241,.7)}
+.sb .tr{height:6px;background:rgba(250,247,241,.15);margin-top:5px;position:relative}
+.sb .fl{position:absolute;left:0;top:0;bottom:0;background:#e79a71;width:0;transition:width .6s cubic-bezier(.22,1,.36,1)}
+
+footer.pagefoot{padding:34px 0 46px;border-top:1px solid var(--rule-strong)}
+footer.pagefoot .row{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between}
+footer.pagefoot a{text-decoration:none;color:var(--mute)}
+footer.pagefoot a:hover{color:var(--orange)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brandmark" href="index.html"><b>Meridian</b> Roast Works <span>&#9679;</span> Est. 2011</a>
+    <button class="navtoggle" aria-expanded="false" aria-controls="mainnav">Index</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Cover</a></li>
+        <li><a href="origins.html">Origins</a></li>
+        <li><a href="roast-lab.html">Roast Lab</a></li>
+        <li><a href="subscribe.html" aria-current="page">Subscribe</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="head wrap">
+  <span class="lbl">Order form &nbsp;/&nbsp; Issue XI insert</span>
+  <h1>Build a <em>box</em></h1>
+  <div class="two">
+    <p>Four decisions and a price that moves while you make them. We roast on Tuesday and Wednesday, rest for twelve hours, and dispatch on Thursday morning. Nothing sits in a warehouse; if we have not roasted it this week, you are not getting it this week.</p>
+    <p style="font-size:15px;color:rgba(36,26,20,.72)">Not sure? The <a href="#quiz" style="color:var(--orange)">four&#8209;question palate quiz</a> at the bottom of this page will build the box for you and drop the answer straight into the form.</p>
+  </div>
+</section>
+
+<section class="wrap builder">
+  <form id="builder" aria-label="Subscription builder">
+
+    <fieldset>
+      <legend><div class="legrow"><h2>01 &nbsp;Grind</h2><span class="lbl">Burr-set to order</span></div></legend>
+      <div class="opts" role="radiogroup" aria-label="Grind">
+        <label class="opt"><input type="radio" name="grind" value="whole" checked>
+          <span class="txt"><span class="name">Whole bean</span><span class="desc">The only way we can guarantee what we sold you. Bag is one-way valved and nitrogen flushed.</span></span><span class="price">£0.00</span></label>
+        <label class="opt"><input type="radio" name="grind" value="filter">
+          <span class="txt"><span class="name">Filter — medium</span><span class="desc">EK-43 at 8.5. Suits V60, Kalita, batch brew. Ground the morning of dispatch.</span></span><span class="price">£0.00</span></label>
+        <label class="opt"><input type="radio" name="grind" value="cafetiere">
+          <span class="txt"><span class="name">Cafeti&#232;re — coarse</span><span class="desc">EK-43 at 11. Fewer fines, cleaner cup, four-minute steep.</span></span><span class="price">£0.00</span></label>
+        <label class="opt"><input type="radio" name="grind" value="espresso">
+          <span class="txt"><span class="name">Espresso — fine, calibrated</span><span class="desc">Dialled against your machine on a 1:2.2 ratio in 28 seconds. Tell us the model at checkout.</span></span><span class="price">+£0.60</span></label>
+        <label class="opt"><input type="radio" name="grind" value="aeropress">
+          <span class="txt"><span class="name">AeroPress — fine-medium</span><span class="desc">EK-43 at 6. Slightly finer than filter; built for a 2:30 inverted brew.</span></span><span class="price">+£0.60</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><div class="legrow"><h2>02 &nbsp;Bag size</h2><span class="lbl">Price per bag</span></div></legend>
+      <div class="opts" role="radiogroup" aria-label="Bag size">
+        <label class="opt"><input type="radio" name="size" value="250" checked>
+          <span class="txt"><span class="name">250 g</span><span class="desc">Sixteen 15 g filter brews, or about nine doubles. Our standard retail bag.</span></span><span class="price">£11.50</span></label>
+        <label class="opt"><input type="radio" name="size" value="340">
+          <span class="txt"><span class="name">340 g</span><span class="desc">The subscription size. Twenty-two brews and a slightly better rate per gram.</span></span><span class="price">£14.20</span></label>
+        <label class="opt"><input type="radio" name="size" value="1000">
+          <span class="txt"><span class="name">1 kg</span><span class="desc">For cafés, offices and people who are honest with themselves. Kraft sack, valved.</span></span><span class="price">£36.00</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><div class="legrow"><h2>03 &nbsp;Frequency</h2><span class="lbl">Dispatch Thursdays</span></div></legend>
+      <div class="opts" role="radiogroup" aria-label="Frequency">
+        <label class="opt"><input type="radio" name="freq" value="1">
+          <span class="txt"><span class="name">Every week</span><span class="desc">Roasted Wednesday, in your hands Friday. The freshest option and the largest discount.</span></span><span class="price">&#8722;8%</span></label>
+        <label class="opt"><input type="radio" name="freq" value="2" checked>
+          <span class="txt"><span class="name">Every fortnight</span><span class="desc">What most subscribers land on. Coffee stays inside its best window without piling up.</span></span><span class="price">&#8722;4%</span></label>
+        <label class="opt"><input type="radio" name="freq" value="4">
+          <span class="txt"><span class="name">Every four weeks</span><span class="desc">Fine for whole bean, less good for pre-ground. No discount, no judgement.</span></span><span class="price">&#8722;0%</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset style="margin-bottom:0">
+      <legend><div class="legrow"><h2>04 &nbsp;Origins per box</h2><span class="lbl">One bag each</span></div></legend>
+      <div class="opts" role="radiogroup" aria-label="Number of origins">
+        <label class="opt"><input type="radio" name="origins" value="1">
+          <span class="txt"><span class="name">One</span><span class="desc">A single lot, rotating each delivery. The way to actually learn a coffee.</span></span><span class="price">1 bag</span></label>
+        <label class="opt"><input type="radio" name="origins" value="2" checked>
+          <span class="txt"><span class="name">Two</span><span class="desc">One bright, one round. The house recommendation and the most-ordered box.</span></span><span class="price">2 bags</span></label>
+        <label class="opt"><input type="radio" name="origins" value="3">
+          <span class="txt"><span class="name">Three</span><span class="desc">Adds the current espresso lot. Enough range to cup side by side at home.</span></span><span class="price">3 bags</span></label>
+        <label class="opt"><input type="radio" name="origins" value="4">
+          <span class="txt"><span class="name">Four — the full bench</span><span class="desc">Everything on the schedule that week, including the odd trial lot we cannot sell twice.</span></span><span class="price">4 bags</span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <aside class="summary" aria-live="polite" aria-label="Order summary">
+    <div class="top">
+      <span class="lbl">Per delivery</span>
+      <div class="priceBig" id="pBig"><span class="cur">£</span>27.26</div>
+      <div class="per" id="pPer">2 bags &#183; every fortnight</div>
+    </div>
+    <div class="rows">
+      <div class="srow"><span>Bags</span><span id="sBags">2 × 250 g</span></div>
+      <div class="srow"><span>Subtotal</span><span id="sSub">£23.00</span></div>
+      <div class="srow"><span>Grind</span><span id="sGrind">Whole bean · £0.00</span></div>
+      <div class="srow"><span>Cadence discount</span><span id="sDisc">−4% · −£0.92</span></div>
+      <div class="srow"><span>Shipping</span><span id="sShip">Free</span></div>
+      <div class="srow total"><span>Per delivery</span><span id="sTot">£22.08</span></div>
+      <div class="srow"><span>Monthly equivalent</span><span id="sMon">£47.84</span></div>
+      <div class="srow"><span>Coffee per month</span><span id="sGram">1,083 g</span></div>
+      <div class="srow"><span>Cost per 15 g brew</span><span id="sCup">£0.66</span></div>
+    </div>
+    <div class="taste">
+      <span class="lbl">Next dispatches</span>
+      <ul class="datelist" id="dates"></ul>
+      <h3>What you&#8217;ll taste</h3>
+      <div class="originchips" id="chips"></div>
+      <p class="tastenote" id="tasteNote">&mdash;</p>
+      <p id="tasteWhy" style="margin-top:14px;font-size:14.5px;color:rgba(36,26,20,.7)"></p>
+    </div>
+    <button class="cta" id="cta" type="button">Start this subscription</button>
+    <div class="ctanote" id="ctanote">Pause or cancel from any dispatch email &#183; no minimum</div>
+  </aside>
+</section>
+
+<section class="quiz" id="quiz">
+  <div class="wrap">
+    <span class="lbl">Four questions &nbsp;/&nbsp; palate calibration</span>
+    <h2>Tell us how you actually drink it.</h2>
+    <p class="intro">No wrong answers, and nothing here is a personality test. We are working out two things: how much acidity you enjoy, and how much body you need. Then we build the box.</p>
+
+    <div class="qcard">
+      <div class="qtop">
+        <span class="lbl" id="qcount">Question 1 of 4</span>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+      <div class="qbody" id="qbody"></div>
+      <div class="qnav">
+        <button class="qbtn" id="qback" disabled>&#8592; Previous</button>
+        <button class="qbtn" id="qreset">Start again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="pagefoot wrap">
+  <div class="row">
+    <span class="lbl">Meridian Roast Works &#183; Lot Hall 4 &#183; Roasting Tue&ndash;Wed, dispatch Thu</span>
+    <span class="lbl"><a href="index.html">Cover</a> &nbsp;&#183;&nbsp; <a href="origins.html">Origins</a> &nbsp;&#183;&nbsp; <a href="roast-lab.html">Roast Lab</a></span>
+    <span class="lbl">Prices in GBP &#183; a fictional roastery</span>
+  </div>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var tog=document.querySelector('.navtoggle'), nav=document.getElementById('mainnav');
+tog.addEventListener('click',function(){var o=nav.classList.toggle('open');tog.setAttribute('aria-expanded',o?'true':'false');tog.textContent=o?'Close':'Index';});
+
+/* ================= data ================= */
+var SIZE={ '250':{p:11.50,g:250,label:'250 g'}, '340':{p:14.20,g:340,label:'340 g'}, '1000':{p:36.00,g:1000,label:'1 kg'} };
+var GRIND={
+  whole:{p:0,label:'Whole bean'}, filter:{p:0,label:'Filter, medium'}, cafetiere:{p:0,label:'Cafetière, coarse'},
+  espresso:{p:0.60,label:'Espresso, fine'}, aeropress:{p:0.60,label:'AeroPress, fine-medium'}
+};
+var FREQ={ '1':{w:1,d:0.08,label:'every week'}, '2':{w:2,d:0.04,label:'every fortnight'}, '4':{w:4,d:0,label:'every four weeks'} };
+var ROTATION=[
+  {n:'Yirgacheffe — Konga', t:'jasmine, white peach, bergamot', axis:'bright'},
+  {n:'Huila — La Esperanza', t:'red apple, panela, orange peel', axis:'balanced'},
+  {n:'Antigua — El Zarzal', t:'cocoa nib, toasted almond, apple skin', axis:'rich'},
+  {n:'Kayanza — Gaharo Hill', t:'blackcurrant, grapefruit, liquorice', axis:'bright'}
+];
+var SHIP_FREE=24.00, SHIP=3.50;
+var f=document.getElementById('builder');
+function val(n){ var el=f.querySelector('[name="'+n+'"]:checked'); return el?el.value:null; }
+function gbp(v){ return '£'+v.toFixed(2); }
+
+function nextDispatch(from){
+  var d=new Date(from.getTime());
+  d.setHours(9,0,0,0);
+  d.setDate(d.getDate()+2);           // two days lead
+  while(d.getDay()!==4) d.setDate(d.getDate()+1);  // Thursday
+  return d;
+}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function fdate(d){ return DAY[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(); }
+
+function compute(){
+  var size=SIZE[val('size')], grind=GRIND[val('grind')], freq=FREQ[val('freq')], n=parseInt(val('origins'),10);
+  var sub = size.p*n;
+  var grindCost = grind.p*n;
+  var pre = sub+grindCost;
+  var disc = pre*freq.d;
+  var afterDisc = pre-disc;
+  var ship = afterDisc>=SHIP_FREE ? 0 : SHIP;
+  var total = afterDisc+ship;
+  var perMonth = total*(4/freq.w);
+  var gramsMonth = size.g*n*(4/freq.w);
+  var brews = size.g*n/15;
+  var perCup = total/brews;
+
+  document.getElementById('pBig').innerHTML='<span class="cur">£</span>'+total.toFixed(2);
+  document.getElementById('pPer').textContent = n+' bag'+(n>1?'s':'')+' · '+freq.label;
+  document.getElementById('sBags').textContent = n+' × '+size.label;
+  document.getElementById('sSub').textContent = gbp(sub);
+  document.getElementById('sGrind').textContent = grind.label+' · '+(grindCost?('+'+gbp(grindCost)):'£0.00');
+  document.getElementById('sDisc').textContent = freq.d ? ('−'+(freq.d*100)+'% · −'+gbp(disc)) : 'None';
+  document.getElementById('sShip').textContent = ship? gbp(ship)+' (under £24)' : 'Free';
+  document.getElementById('sTot').textContent = gbp(total);
+  document.getElementById('sMon').textContent = gbp(perMonth);
+  document.getElementById('sGram').textContent = Math.round(gramsMonth).toLocaleString()+' g';
+  document.getElementById('sCup').textContent = gbp(perCup);
+
+  /* dates */
+  var d0=nextDispatch(new Date()), rows='';
+  for(var i=0;i<4;i++){
+    var d=new Date(d0.getTime()); d.setDate(d.getDate()+i*7*freq.w);
+    var roast=new Date(d.getTime()); roast.setDate(roast.getDate()-1);
+    rows+='<li><b>'+(i===0?'Next · ':'')+fdate(d)+'</b><span>roasted '+DAY[roast.getDay()]+' '+roast.getDate()+' '+MON[roast.getMonth()]+'</span></li>';
+  }
+  document.getElementById('dates').innerHTML=rows;
+
+  /* what you'll taste */
+  var picks=ROTATION.slice(0,n);
+  document.getElementById('chips').innerHTML=picks.map(function(p){return '<span>'+p.n+'</span>';}).join('');
+  var notes=[];
+  picks.forEach(function(p){ p.t.split(', ').forEach(function(x){ if(notes.indexOf(x)<0) notes.push(x); }); });
+  var joined=notes.slice(0,6);
+  document.getElementById('tasteNote').textContent = joined.slice(0,-1).join(', ')+' and '+joined[joined.length-1]+'.';
+
+  var why;
+  if(n===1) why='A single lot each delivery, rotating through the schedule. You will meet the same coffee three or four times and start noticing what the roast is doing to it.';
+  else if(n===2) why='One high-acid washed lot against one rounder, sweeter lot — the pairing our own staff take home. Brew them the same way on the same morning and the difference is impossible to miss.';
+  else if(n===3) why='Adds the current espresso lot, so you get a coffee built for pressure alongside two built for a paper filter. Good if there is more than one brewer in the house.';
+  else why='Everything on the bench that week, trial lots included. Expect at least one coffee a fortnight that we would not put on the shelf twice.';
+  var g=val('grind');
+  if(g==='espresso') why+=' Ground fine and calibrated, so brew it within ten days.';
+  else if(g!=='whole') why+=' Pre-ground coffee stales roughly four times faster than whole bean — we would keep the cadence tight.';
+  document.getElementById('tasteWhy').textContent=why;
+}
+f.addEventListener('change',compute);
+compute();
+
+document.getElementById('cta').addEventListener('click',function(){
+  var note=document.getElementById('ctanote');
+  this.textContent='Box reserved · lot hall 4';
+  note.textContent='This is a fictional roastery — nothing was charged, and no coffee is on its way. Sorry.';
+  note.style.color='var(--orange)';
+});
+
+/* ================= palate quiz ================= */
+var Q=[
+  {q:'It is seven in the morning. What is in the cup?',
+   a:[
+     ['Filter, black, in a mug I do not measure.', 'You want a coffee that survives being made badly.', {body:2,acid:1,rich:1}],
+     ['A V60 I weighed to the tenth of a gram.', 'You are already tasting for clarity.', {acid:3,clarity:2}],
+     ['A double espresso, standing up.', 'Concentration and sweetness over delicacy.', {rich:3,body:2}],
+     ['Flat white, and it needs to cut through the milk.', 'Body and roast, or it disappears.', {rich:3,body:3,acid:-1}]
+   ]},
+  {q:'A coffee tastes of grapefruit and blackcurrant. Your reaction?',
+   a:[
+     ['That is exactly what I am paying for.', 'High acidity, high clarity.', {acid:3,clarity:3}],
+     ['Lovely, but I would want sugar behind it.', 'Acidity is fine when sweetness carries it.', {acid:1,sweet:3}],
+     ['A bit sharp. Where is the chocolate?', 'You read acidity as sourness past a point.', {rich:3,acid:-2}],
+     ['I would need to taste it next to something else to know.', 'A cupper in the making.', {clarity:2,acid:1}]
+   ]},
+  {q:'How quickly does a bag disappear in your house?',
+   a:[
+     ['Under a week. Sometimes considerably under.', 'Frequent, larger deliveries.', {volume:3}],
+     ['About a fortnight.', 'The standard cadence.', {volume:2}],
+     ['A month, maybe more.', 'Whole bean and a slower rhythm.', {volume:0}],
+     ['There are four of us and a machine that never cools down.', 'Kilo bags, weekly.', {volume:4,rich:1}]
+   ]},
+  {q:'Which sentence would you rather read on a bag?',
+   a:[
+     ['Jasmine, white peach, bergamot — tea-like and long.', 'Bright and delicate.', {acid:3,clarity:3,body:-1}],
+     ['Red apple, panela, orange peel — balanced and sweet.', 'The middle of the road, in the best sense.', {sweet:3,acid:1}],
+     ['Cocoa nib, toasted almond, apple skin — dense and round.', 'Rich and structured.', {rich:3,body:3}],
+     ['Molasses, dark chocolate, cedar — old-fashioned and strong.', 'You want the drum, not the mountain.', {rich:4,body:2,acid:-2}]
+   ]}
+];
+var PLANS={
+  bright:{name:'The Konga Box', em:'bright', grind:'filter', size:'340', origins:'2',
+    why:'Your answers point hard at clarity and acidity. Two origins, both washed and both high-grown, ground for a paper filter and delivered before the aromatics have anywhere to go.'},
+  balanced:{name:'The Ridge Box', em:'balanced', grind:'whole', size:'340', origins:'2',
+    why:'You like acidity when there is sugar underneath it. Two lots — one bright, one round — whole bean so you can push either way with the grinder.'},
+  rich:{name:'The Zarzal Box', em:'rich', grind:'espresso', size:'340', origins:'3',
+    why:'Body and sweetness over delicacy, and something that will not vanish in milk. Three origins including the current espresso lot, calibrated fine.'},
+  house:{name:'The Bench Box', em:'everything', grind:'whole', size:'1000', origins:'4',
+    why:'You are getting through serious volume and you want range. The full bench, kilo bags, whole bean, weekly.'}
+};
+var qi=0, scores={acid:0,rich:0,body:0,sweet:0,clarity:0,volume:0}, answers=[];
+var qbody=document.getElementById('qbody'), dots=document.getElementById('dots'),
+    qcount=document.getElementById('qcount'), qback=document.getElementById('qback');
+
+function drawDots(){
+  dots.innerHTML=Q.map(function(_,i){
+    return '<i class="'+(i<qi?'on':(i===qi?'now':''))+'"></i>';
+  }).join('')+'<i class="'+(qi>=Q.length?'now':'')+'"></i>';
+}
+function renderQ(){
+  drawDots();
+  qback.disabled = qi===0;
+  if(qi>=Q.length){ renderResult(); return; }
+  qcount.textContent='Question '+(qi+1)+' of '+Q.length;
+  var q=Q[qi];
+  qbody.innerHTML='<h3>'+q.q+'</h3><div class="answers">'+
+    q.a.map(function(a,i){
+      return '<button class="ans" data-i="'+i+'" type="button"><span class="k">'+String.fromCharCode(65+i)+'</span>'+
+             '<span class="a"><b>'+a[0]+'</b><small>'+a[1]+'</small></span></button>';
+    }).join('')+'</div>';
+  qbody.querySelectorAll('.ans').forEach(function(b){
+    b.addEventListener('click',function(){
+      var w=Q[qi].a[+b.dataset.i][2];
+      answers[qi]=+b.dataset.i;
+      for(var k in w){ scores[k]=(scores[k]||0)+w[k]; }
+      qi++; renderQ();
+    });
+  });
+}
+function pickPlan(){
+  if(scores.volume>=4) return 'house';
+  var bright=scores.acid+scores.clarity, rich=scores.rich+scores.body;
+  if(bright-rich>=4) return 'bright';
+  if(rich-bright>=4) return 'rich';
+  return 'balanced';
+}
+function renderResult(){
+  qcount.textContent='Result';
+  var key=pickPlan(), p=PLANS[key];
+  var bright=Math.max(0,scores.acid+scores.clarity), rich=Math.max(0,scores.rich+scores.body), sweet=Math.max(0,scores.sweet);
+  var mx=Math.max(6,bright,rich,sweet,scores.volume);
+  qbody.innerHTML=
+    '<div class="result show">'+
+    '<span class="lbl">Recommended plan</span>'+
+    '<div class="plan">'+p.name.replace(/^The /,'The <em>')+(p.name.indexOf('The ')===0?'</em>':'')+'</div>'+
+    '<p class="why">'+p.why+'</p>'+
+    '<div class="specgrid">'+
+      '<div><span class="lbl">Grind</span><p>'+GRIND[p.grind].label+'</p></div>'+
+      '<div><span class="lbl">Bag size</span><p>'+SIZE[p.size].label+'</p></div>'+
+      '<div><span class="lbl">Origins</span><p>'+p.origins+' per box</p></div>'+
+      '<div><span class="lbl">Cadence</span><p>'+(scores.volume>=3?'Weekly':(scores.volume>=2?'Fortnightly':'Every 4 weeks'))+'</p></div>'+
+    '</div>'+
+    '<div class="scorebars">'+
+      bar('Acidity &amp; clarity',bright,mx)+bar('Body &amp; roast',rich,mx)+bar('Sweetness',sweet,mx)+bar('Volume',Math.max(0,scores.volume),mx)+
+    '</div>'+
+    '<div style="margin-top:26px;display:flex;flex-wrap:wrap;gap:10px">'+
+      '<button class="qbtn" id="apply" style="border-color:#e79a71;color:#e79a71">Apply to the order form &#8593;</button>'+
+    '</div></div>';
+  requestAnimationFrame(function(){
+    qbody.querySelectorAll('.fl').forEach(function(el){ el.style.width=el.dataset.w+'%'; });
+  });
+  document.getElementById('apply').addEventListener('click',function(){
+    f.querySelector('[name="grind"][value="'+p.grind+'"]').checked=true;
+    f.querySelector('[name="size"][value="'+p.size+'"]').checked=true;
+    f.querySelector('[name="origins"][value="'+p.origins+'"]').checked=true;
+    var fr = scores.volume>=3?'1':(scores.volume>=2?'2':'4');
+    f.querySelector('[name="freq"][value="'+fr+'"]').checked=true;
+    compute();
+    document.getElementById('builder').scrollIntoView({behavior:'smooth',block:'start'});
+    this.textContent='Applied — see the form above';
+    this.disabled=true;
+  });
+  drawDots();
+}
+function bar(label,v,mx){
+  var pct=Math.round(v/mx*100);
+  return '<div class="sb"><div class="t"><span>'+label+'</span><span>'+v+'</span></div>'+
+         '<div class="tr"><span class="fl" data-w="'+pct+'"></span></div></div>';
+}
+qback.addEventListener('click',function(){
+  if(qi===0) return;
+  qi--;
+  var w=Q[qi].a[answers[qi]] ? Q[qi].a[answers[qi]][2] : null;
+  if(w){ for(var k in w){ scores[k]-=w[k]; } }
+  renderQ();
+});
+document.getElementById('qreset').addEventListener('click',function(){
+  qi=0; answers=[]; scores={acid:0,rich:0,body:0,sweet:0,clarity:0,volume:0}; renderQ();
+});
+renderQ();
+})();
+</script>
+</body>
+</html>

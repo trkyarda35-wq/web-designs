@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hangar — Six Airframes | The Meridian Air Museum</title>
+<meta name="description" content="Six airframes of 1919–1939 in true side elevation, with works specifications and a comparison bench that overlays any two at true relative scale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#141c2e; --navy-d:#0a0f1c; --navy-l:#1e2a44;
+  --brass:#c9a227; --brass-l:#e8c85a; --brass-d:#8a6f16;
+  --cream:#f2e8d5; --cream-2:#d8caa9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy-d);color:var(--cream);font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(1rem,.95rem + .2vw,1.1rem);line-height:1.6;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.14;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+h1,h2,h3,h4{font-family:"Josefin Sans",Futura,"Century Gothic",sans-serif;font-weight:400;letter-spacing:.22em;text-transform:uppercase;margin:0}
+.display{font-family:"Limelight","Josefin Sans",serif;letter-spacing:.05em;text-transform:uppercase}
+a{color:var(--brass-l)}
+:focus-visible{outline:2px solid var(--brass-l);outline-offset:3px}
+.wrap{width:min(1420px,94vw);margin-inline:auto}
+
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--navy-d),var(--navy-l) 70%,var(--navy-d));border-bottom:1px solid var(--brass-d);box-shadow:0 2px 0 rgba(201,162,39,.28)}
+.topbar .wrap{display:flex;align-items:center;gap:1rem;min-height:74px}
+.mono{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--cream)}
+.mono b{font-family:"Josefin Sans",sans-serif;font-weight:600;letter-spacing:.3em;font-size:.78rem;text-transform:uppercase;line-height:1.1}
+.mono i{display:block;font-style:normal;font-family:"Josefin Sans",sans-serif;font-weight:300;letter-spacing:.34em;font-size:.56rem;color:var(--brass)}
+nav.main{margin-left:auto}
+nav.main ul{list-style:none;display:flex;gap:.2rem;margin:0;padding:0}
+nav.main a{display:block;padding:.75rem 1.05rem;color:var(--cream);text-decoration:none;font-family:"Josefin Sans",sans-serif;font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;position:relative}
+nav.main a::after{content:"";position:absolute;left:50%;right:50%;bottom:.45rem;height:2px;background:var(--brass-l);transition:left .28s,right .28s}
+nav.main a:hover::after,nav.main a:focus-visible::after{left:1rem;right:1rem}
+nav.main a[aria-current="page"]{color:var(--brass-l)}
+nav.main a[aria-current="page"]::after{left:1rem;right:1rem;background:var(--brass)}
+nav.main a[aria-current="page"]::before{content:"";position:absolute;left:50%;top:.34rem;width:9px;height:9px;margin-left:-4.5px;background:var(--brass);transform:rotate(45deg)}
+.burger{display:none;background:none;border:1px solid var(--brass-d);color:var(--brass-l);padding:.5rem .7rem;font-family:"Josefin Sans",sans-serif;letter-spacing:.2em;font-size:.72rem;cursor:pointer}
+@media(max-width:940px){
+  nav.main{position:absolute;top:74px;left:0;right:0;background:var(--navy-d);border-bottom:2px solid var(--brass-d);display:none}
+  nav.main.open{display:block}
+  nav.main ul{flex-direction:column}
+  nav.main a{padding:1rem 5vw;border-bottom:1px solid rgba(201,162,39,.2)}
+  .burger{display:block;margin-left:auto}
+}
+.chev{height:12px;background:repeating-linear-gradient(135deg,var(--brass) 0 2px,transparent 2px 9px);opacity:.6}
+
+/* page head */
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.4rem;padding:2.4rem 0 1.6rem;border-bottom:1px solid rgba(201,162,39,.3)}
+.pagehead h1{font-size:clamp(1.5rem,4vw,2.7rem);color:var(--cream)}
+.pagehead p{margin:0;color:var(--cream-2);max-width:52ch}
+.modes{margin-left:auto;display:flex;gap:.5rem}
+.tab{font-family:"Josefin Sans",sans-serif;letter-spacing:.24em;text-transform:uppercase;font-size:.7rem;padding:.7rem 1.1rem;background:#131c30;border:1px solid var(--brass-d);color:var(--cream-2);cursor:pointer}
+.tab[aria-selected="true"]{background:linear-gradient(180deg,var(--brass-l),var(--brass));color:#171203;font-weight:600}
+
+/* layout: rail + stage */
+.bench{display:grid;grid-template-columns:290px 1fr;gap:0;border:1px solid var(--brass-d);border-top:none;margin-bottom:4rem;background:linear-gradient(180deg,#0d1424,#0a0f1c)}
+@media(max-width:1000px){.bench{grid-template-columns:1fr}}
+.rail{border-right:1px solid rgba(201,162,39,.35);background:linear-gradient(180deg,#111a2c,#0b1120)}
+@media(max-width:1000px){.rail{border-right:none;border-bottom:1px solid rgba(201,162,39,.35)}}
+.railhead{padding:1rem 1.1rem .7rem;border-bottom:1px solid rgba(201,162,39,.25);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.railhead h2{font-size:.66rem;color:var(--brass);letter-spacing:.3em}
+.sortsel{margin-left:auto;background:#0a1020;color:var(--cream);border:1px solid #35446a;font-family:"Josefin Sans",sans-serif;font-size:.66rem;letter-spacing:.14em;padding:.3rem .4rem}
+.railitem{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(201,162,39,.16);color:var(--cream-2);padding:.85rem 1.1rem;cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:1.02rem;display:block;position:relative;transition:background .2s}
+.railitem:hover{background:rgba(201,162,39,.08)}
+.railitem b{display:block;font-family:"Josefin Sans",sans-serif;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
+.railitem span{font-size:.9rem;opacity:.75}
+.railitem[aria-pressed="true"]{background:linear-gradient(90deg,rgba(201,162,39,.22),transparent)}
+.railitem[aria-pressed="true"] b{color:var(--brass-l)}
+.railitem[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brass)}
+.railitem .no{position:absolute;right:1rem;top:.9rem;font-family:"Josefin Sans",sans-serif;font-size:.6rem;letter-spacing:.2em;color:var(--brass-d)}
+
+.stage{padding:clamp(1rem,2.6vw,2rem);min-width:0}
+.stagetop{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;border-bottom:1px solid rgba(201,162,39,.25);padding-bottom:1rem;margin-bottom:1.2rem}
+.stagetop h3{font-size:clamp(1.1rem,2.6vw,1.9rem);color:var(--brass-l)}
+.stagetop .meta{font-family:"Josefin Sans",sans-serif;font-size:.66rem;letter-spacing:.26em;color:var(--cream-2);text-transform:uppercase}
+.dimtoggle{margin-left:auto;font-family:"Josefin Sans",sans-serif;font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;background:#131c30;border:1px solid var(--brass-d);color:var(--cream-2);padding:.5rem .8rem;cursor:pointer}
+.dimtoggle[aria-pressed="true"]{color:var(--brass-l);border-color:var(--brass)}
+.drawing{background:
+  linear-gradient(#0a1120,#0a1120) padding-box,
+  repeating-linear-gradient(0deg,rgba(201,162,39,.07) 0 1px,transparent 1px 28px),
+  repeating-linear-gradient(90deg,rgba(201,162,39,.07) 0 1px,transparent 1px 28px);
+  border:1px solid rgba(201,162,39,.3);padding:.5rem;overflow-x:auto}
+.drawing svg{display:block;width:100%;height:auto;min-width:520px}
+.dimg{opacity:0;transition:opacity .3s}
+.dimg.on{opacity:1}
+
+.specwrap{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1rem,3vw,2.4rem);margin-top:1.6rem}
+@media(max-width:900px){.specwrap{grid-template-columns:1fr}}
+table.spec{width:100%;border-collapse:collapse;font-family:"Josefin Sans",sans-serif;font-size:.78rem;letter-spacing:.06em}
+table.spec caption{text-align:left;font-size:.62rem;letter-spacing:.3em;color:var(--brass);text-transform:uppercase;padding-bottom:.6rem}
+table.spec th{text-align:left;font-weight:300;color:var(--cream-2);width:44%;padding:.42rem 0;border-bottom:1px dotted rgba(201,162,39,.22);text-transform:uppercase;font-size:.64rem;letter-spacing:.2em}
+table.spec td{padding:.42rem 0;border-bottom:1px dotted rgba(201,162,39,.22);color:var(--cream)}
+.notes p{margin:0 0 1rem}
+.notes .tag{display:inline-block;font-family:"Josefin Sans",sans-serif;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;border:1px solid var(--brass-d);color:var(--brass-l);padding:.28rem .6rem;margin:0 .4rem .5rem 0}
+
+/* comparison */
+.compare{display:none;border:1px solid var(--brass-d);border-top:none;margin-bottom:4rem;background:linear-gradient(180deg,#0d1424,#0a0f1c);padding:clamp(1rem,2.6vw,2rem)}
+.compare.on{display:block}
+.bench.off{display:none}
+.pickrow{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-end;margin-bottom:1.2rem}
+.pick{display:flex;flex-direction:column;gap:.35rem}
+.pick label{font-family:"Josefin Sans",sans-serif;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
+.pick select{background:#0a1020;color:var(--cream);border:1px solid #35446a;font-family:"Josefin Sans",sans-serif;font-size:.78rem;letter-spacing:.1em;padding:.5rem .6rem;min-width:min(260px,60vw)}
+.swatchA,.swatchB{display:inline-block;width:12px;height:12px;margin-right:.4rem;vertical-align:middle}
+.swatchA{background:#e8c85a}.swatchB{background:#5fb2d8}
+.cmpdelta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(201,162,39,.3);border:1px solid rgba(201,162,39,.3);margin-top:1.4rem}
+.cmpdelta div{background:#0c1322;padding:.9rem 1rem}
+.cmpdelta span{display:block;font-family:"Josefin Sans",sans-serif;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--cream-2)}
+.cmpdelta b{font-family:"Josefin Sans",sans-serif;font-size:1.25rem;color:var(--brass-l);letter-spacing:.02em}
+.cmpdelta em{font-style:normal;font-size:.86rem;color:#7fc7ea;display:block}
+
+footer{border-top:1px solid var(--brass-d);background:#080d18;padding:2.4rem 0 3rem}
+.footgrid{display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;font-family:"Josefin Sans",sans-serif;font-size:.72rem;letter-spacing:.16em;color:var(--cream-2)}
+.footgrid a{color:var(--brass-l);text-decoration:none;display:block;padding:.16rem 0}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="mono" href="index.html" aria-label="The Meridian Air Museum, home">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18.5" fill="none" stroke="#c9a227"/><circle cx="20" cy="20" r="15" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".6"/>
+        <path d="M20 5.5 L23 12 L20 10.6 L17 12 Z" fill="#c9a227"/><path d="M8 22 L20 17 L32 22 L20 20.4 Z" fill="#e8c85a"/>
+        <path d="M13 25.5h14l-7 6z" fill="#c9a227" opacity=".8"/><path d="M20 12v14" stroke="#f2e8d5"/>
+      </svg>
+      <span><b>The Meridian</b><i>Air Museum</i></span>
+    </a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Entrance</a></li>
+        <li><a href="hangar.html" aria-current="page">Hangar</a></li>
+        <li><a href="cockpit.html">Cockpit</a></li>
+        <li><a href="timeline.html">Timeline</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="chev" aria-hidden="true"></div>
+
+<main class="wrap">
+  <div class="pagehead">
+    <div>
+      <h1 class="display">The Hangar</h1>
+      <p>Six airframes, drawn to the works elevations held in the Calder Fields drawing office. Every figure below is transcribed from the maker's plate or the type certificate.</p>
+    </div>
+    <div class="modes" role="tablist" aria-label="Hangar view">
+      <button class="tab" id="tab-single" role="tab" aria-selected="true" aria-controls="bench">Single airframe</button>
+      <button class="tab" id="tab-compare" role="tab" aria-selected="false" aria-controls="comparepanel">Comparison bench</button>
+    </div>
+  </div>
+
+  <section class="bench" id="bench" role="tabpanel" aria-labelledby="tab-single">
+    <div class="rail">
+      <div class="railhead">
+        <h2>Airframes</h2>
+        <select class="sortsel" id="sort" aria-label="Sort airframes by">
+          <option value="year">By year</option>
+          <option value="span">By span</option>
+          <option value="length">By length</option>
+          <option value="ceiling">By ceiling</option>
+          <option value="speed">By top speed</option>
+        </select>
+      </div>
+      <div id="raillist"></div>
+    </div>
+    <div class="stage">
+      <div class="stagetop">
+        <div>
+          <h3 class="display" id="acName">—</h3>
+          <p class="meta" id="acMeta">—</p>
+        </div>
+        <button class="dimtoggle" id="dimtoggle" aria-pressed="true">Dimension lines</button>
+      </div>
+      <div class="drawing"><div id="draw"></div></div>
+      <div class="specwrap">
+        <div>
+          <table class="spec"><caption>Works specification</caption><tbody id="specbody"></tbody></table>
+        </div>
+        <div class="notes" id="notes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="compare" id="comparepanel" role="tabpanel" aria-labelledby="tab-compare">
+    <div class="pickrow">
+      <div class="pick">
+        <label for="selA"><span class="swatchA"></span>Airframe A</label>
+        <select id="selA"></select>
+      </div>
+      <div class="pick">
+        <label for="selB"><span class="swatchB"></span>Airframe B</label>
+        <select id="selB"></select>
+      </div>
+      <p style="margin:0 0 .3rem;color:var(--cream-2);font-size:.95rem;max-width:40ch">Both silhouettes are laid over one another at true relative scale, nose to nose, wheels on the same floor line.</p>
+    </div>
+    <div class="drawing"><div id="cmpdraw"></div></div>
+    <div class="cmpdelta" id="cmpdelta"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footgrid">
+    <div><p style="margin:0 0 .5rem;color:var(--brass-l);letter-spacing:.3em">THE MERIDIAN AIR MUSEUM</p><p style="margin:0">Calder Fields Aerodrome, Nether Calder, Wold Riding CF7 2AR</p></div>
+    <div><p style="margin:0 0 .4rem;color:var(--brass)">Galleries</p><a href="index.html">Entrance Hall</a><a href="cockpit.html">Instrument Bench</a><a href="timeline.html">1919–1939 Ribbon</a></div>
+    <div><p style="margin:0 0 .4rem;color:var(--brass)">Drawing office</p><p style="margin:0">Elevations redrawn 1997–2004<br>Sheet series CF/EL/01–06</p></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var burger=document.getElementById('burger'),nav=document.getElementById('mainnav');
+burger.addEventListener('click',function(){var o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',o?'true':'false');});
+
+// ---------- drawing helpers (units = decimetres, ground at y=0, up is negative) ----------
+function wheel(cx,r,strut){
+  var s='';
+  if(strut) s+='<path d="'+strut+'" stroke="currentColor" stroke-width="1.1" fill="none"/>';
+  s+='<circle cx="'+cx+'" cy="'+(-r)+'" r="'+r+'" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+  s+='<circle cx="'+cx+'" cy="'+(-r)+'" r="'+(r*0.35).toFixed(1)+'" fill="currentColor" opacity=".55"/>';
+  return s;
+}
+function prop(x,cy,r){
+  return '<path d="M'+x+','+(cy-r)+' C'+(x+2.2)+','+(cy-r*0.5)+' '+(x+2.2)+','+(cy+r*0.5)+' '+x+','+(cy+r)+
+         ' C'+(x-2.2)+','+(cy+r*0.5)+' '+(x-2.2)+','+(cy-r*0.5)+' '+x+','+(cy-r)+'Z" fill="currentColor" opacity=".75"/>'+
+         '<line x1="'+(x-3)+'" y1="'+cy+'" x2="'+(x+3)+'" y2="'+cy+'" stroke="currentColor" stroke-width="2"/>';
+}
+function radial(x,cy,r){
+  var s='<path d="M'+x+','+(cy-r)+' q'+(r*0.9)+',0 '+(r*0.9)+','+(r*0.55)+' v'+(r*0.9)+' q0,'+(r*0.55)+' -'+(r*0.9)+','+(r*0.55)+'" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+  for(var i=-2;i<=2;i++) s+='<line x1="'+(x+2)+'" y1="'+(cy+i*r*0.34)+'" x2="'+(x+r*0.8)+'" y2="'+(cy+i*r*0.34)+'" stroke="currentColor" stroke-width=".7" opacity=".6"/>';
+  return s;
+}
+
+// ---------- the collection ----------
+var FLEET=[
+{
+  id:'c7', no:'CF/EL/01', name:'Cassel-Rowe C.7 “Marlin”', year:1923, cls:'Single-seat racing biplane',
+  span:8.4,length:6.9,height:3.0,area:19.4,
+  engine:'Rowe Vulcan V-12, 450 hp at 2,100 rpm',
+  speed:307,ceiling:5800,range:640,crew:'1',built:'11 built, 3 survive',
+  empty:712,mtow:1043,
+  reg:'G-EBQM · works no. 7-04',cond:'Airworthy — engine runs, taxi only',
+  tags:['Gallery 1','Airworthy','Racing'],
+  notes:['Rowe Brothers of Nether Calder built engines; Cassel built airframes; between 1921 and 1926 the two firms shared a shed roof and a telephone. The C.7 is what that arrangement produced — a fuselage designed backwards from a V-12 that was already too heavy for it.',
+         'Our aircraft is the third machine, flown to second place in the 1924 Bellhaven Cup at an average of 291 km/h and then dropped on its nose at Rudmoor in 1925 by a pilot who admitted in writing that he had "simply forgotten the tail was there".',
+         'Restored 1994–2001. The wing ribs are original; the fabric is not, and the dope is a modern butyrate that smells wrong to anyone who remembers the real thing.'],
+  draw:function(){
+    var c='';
+    c+='<path d="M6,-20 C7,-26 13,-28.5 22,-27.5 L38,-26.5 C50,-25 60,-23 68,-21 L68,-17 C58,-15 44,-12.5 28,-12.5 C16,-12.5 8,-15 6,-16 Z" fill="none" stroke="currentColor" stroke-width="1.7"/>';
+    c+='<path d="M8,-25.5 C16,-27 30,-26 44,-24" fill="none" stroke="currentColor" stroke-width=".7" opacity=".5"/>';
+    c+='<path d="M34,-27 q5,-3.6 10,0 l0,1.2 q-5,-2.6 -10,0 Z" fill="currentColor" opacity=".85"/>'; // cockpit coaming
+    c+='<path d="M44,-26.6 q3,-2.4 5.4,.4 l0,2.2 q-2.6,-2 -5.4,-.6Z" fill="currentColor" opacity=".5"/>'; // headrest
+    c+='<path d="M6,-24 L14,-25 L14,-14.5 L6,-15.5Z" fill="currentColor" opacity=".28"/>'; // cowl
+    c+=prop(4,-19.5,13);
+    // lower wing
+    c+='<path d="M19,-13.8 C26,-14.6 32,-14.6 37,-13.6 C32,-12.4 26,-12.4 19,-13Z" fill="currentColor" opacity=".65"/>';
+    // upper wing
+    c+='<path d="M15,-32.4 C24,-33.4 32,-33.4 39,-32.2 C32,-30.8 24,-30.8 15,-31.6Z" fill="currentColor" opacity=".8"/>';
+    // struts
+    c+='<g stroke="currentColor" stroke-width="1.2" fill="none"><line x1="20" y1="-31.8" x2="21" y2="-13.6"/><line x1="35" y1="-32" x2="35" y2="-13.8"/><line x1="25" y1="-32.4" x2="30" y2="-26.6"/><line x1="33" y1="-32.4" x2="29" y2="-26.6"/></g>';
+    c+='<g stroke="currentColor" stroke-width=".6" opacity=".7"><line x1="21" y1="-13.6" x2="35" y2="-32"/><line x1="20" y1="-31.8" x2="35" y2="-13.8"/></g>';
+    // fin + rudder + tailplane
+    c+='<path d="M56,-22.5 C60,-30 64,-32.5 68,-33 L69,-19.6 L59,-20.6Z" fill="currentColor" opacity=".55" stroke="currentColor" stroke-width="1.2"/>';
+    c+='<path d="M55,-20.4 C60,-21.4 65,-21.6 68.5,-21 C65,-19.6 60,-19.4 55,-19.6Z" fill="currentColor" opacity=".7"/>';
+    c+='<line x1="67" y1="-17.5" x2="68.5" y2="-4" stroke="currentColor" stroke-width="1.2"/><circle cx="68.5" cy="-3" r="1.6" fill="currentColor"/>';
+    c+=wheel(26,4.4,'M21,-13.6 L25.4,-4.4 M32,-13.8 L26.6,-4.4 M18,-13.2 L25,-4.6');
+    return c;
+  }
+},
+{
+  id:'t40', no:'CF/EL/02', name:'Vandermere Type 40 “Albatross Mail”', year:1926, cls:'Two-seat mail & light freight monoplane',
+  span:14.2,length:10.1,height:3.4,area:32.8,
+  engine:'Bexley Cyclone IV, 9-cyl radial, 420 hp',
+  speed:212,ceiling:4900,range:1180,crew:'2 (pilot, loader)',built:'96 built, 7 survive',
+  empty:1180,mtow:2090,
+  reg:'G-AAHL · works no. 40-063',cond:'Static, engine preserved',
+  tags:['Gallery 2','Night mail','Static'],
+  notes:['The Type 40 carried the overnight bag from Calder Fields to Ossling and back six nights a week for nine years, and it is the aeroplane Iris Calder-Hale flew more than any other — 3,411 recorded hours in the museum\'s own logbook, which is on the shelf under this drawing.',
+         'The parasol wing was chosen so the loader could stand upright at the hatch. Everything about the design is a concession to the fact that mail is heavy, arrives late, and does not care about aerodynamics.',
+         'Our airframe was recovered from a barn at Hallow Grange in 1988 with a hay elevator bolted through the rear spar. The spar is new. The rest is what came out of the barn.'],
+  draw:function(){
+    var c='';
+    c+='<path d="M9,-26 C11,-31 18,-33 30,-33 L62,-32 C78,-31 90,-29 99,-26 L99,-21 C88,-18 74,-16 52,-15.5 L26,-15.6 C15,-16.4 10,-19 9,-21Z" fill="none" stroke="currentColor" stroke-width="1.7"/>';
+    c+='<path d="M9,-27 L20,-28.5 L20,-19 L9,-20Z" fill="currentColor" opacity=".25"/>';
+    c+=radial(10,-23.5,9);
+    c+=prop(7,-23.5,15);
+    c+='<rect x="34" y="-31.6" width="9" height="6.2" fill="currentColor" opacity=".8"/>';
+    c+='<rect x="46" y="-30.6" width="6" height="5" fill="currentColor" opacity=".45"/><rect x="55" y="-30.4" width="6" height="5" fill="currentColor" opacity=".45"/>';
+    c+='<path d="M22,-36.6 C40,-38 60,-38 72,-36.2 C60,-34.6 40,-34.6 22,-35.6Z" fill="currentColor" opacity=".8"/>';
+    c+='<g stroke="currentColor" stroke-width="1.2" fill="none"><line x1="27" y1="-35.8" x2="24" y2="-31.6"/><line x1="27" y1="-35.8" x2="33" y2="-31.4"/><line x1="66" y1="-35.4" x2="60" y2="-31"/><line x1="45" y1="-36.4" x2="45" y2="-31.2"/></g>';
+    c+='<path d="M84,-30.5 C88,-38 93,-41.5 98,-42.5 L99.5,-25 L88,-27Z" fill="currentColor" opacity=".5" stroke="currentColor" stroke-width="1.2"/>';
+    c+='<path d="M82,-26.6 C88,-28 95,-28.4 100,-27.4 C95,-25.6 88,-25.2 82,-25.4Z" fill="currentColor" opacity=".7"/>';
+    c+='<line x1="97" y1="-21" x2="99" y2="-4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="99" cy="-3.2" r="1.9" fill="currentColor"/>';
+    c+=wheel(30,5.6,'M22,-17 L28.6,-5.6 M38,-17.2 L31.4,-5.6 M30,-16.6 L30,-5.6');
+    return c;
+  }
+},
+{
+  id:'mer8', no:'CF/EL/03', name:'Ashgrove Meridian VIII', year:1931, cls:'Four-engined passenger flying boat',
+  span:28.6,length:19.4,height:6.1,area:148.0,
+  engine:'4 × Bexley Tempest IX, 9-cyl radial, 585 hp each',
+  speed:236,ceiling:4200,range:1450,crew:'5 + 18 passengers',built:'14 built, 2 survive',
+  empty:7840,mtow:12600,
+  reg:'G-ABWS “Skerry Light” · hull no. 8-11',cond:'Static, hull only — wings in reserve at Whitmoor',
+  tags:['Gallery 3','Flying boat','Hull only'],
+  notes:['The museum is named after this aeroplane, and not the other way round. The Meridian VIII opened the Skerry Light route in 1932: Calder Water to Ballanogue in four hours forty, with a hot lunch served at 900 metres by a steward who was, by all accounts, unflappable.',
+         'The hull is a two-step planing bottom of riveted duralumin, and it is the single largest object in the museum. It arrived by low-loader in 1971 and the north wall of the Long Shed was rebuilt around it.',
+         'You may walk through the cabin on Saturdays. Mind the sill: it is 41 cm high and it has caught out three curators.'],
+  draw:function(){
+    var c='';
+    c+='<path d="M6,-30 C8,-42 20,-49 44,-50 L120,-49 C150,-47 176,-42 191,-35 L192,-27 C176,-24 150,-21.5 120,-20.8 L64,-20.5 L60,-12 L44,-11.6 L30,-13 C14,-17 6,-22 6,-27Z" fill="none" stroke="currentColor" stroke-width="1.8"/>';
+    c+='<path d="M28,-14 L64,-20.3 L64,-15 L44,-11.6Z" fill="currentColor" opacity=".18"/>';
+    for(var i=0;i<9;i++) c+='<rect x="'+(34+i*13)+'" y="-44" width="6.4" height="5.4" fill="currentColor" opacity=".62"/>';
+    c+='<path d="M20,-46 C24,-49 30,-50.4 38,-50.6 L38,-44 L22,-42Z" fill="currentColor" opacity=".3"/>';
+    c+='<path d="M40,-58 C80,-60 130,-60 168,-57.4 C130,-55 80,-55 40,-56.4Z" fill="currentColor" opacity=".8"/>';
+    c+='<g stroke="currentColor" stroke-width="1.4" fill="none"><line x1="56" y1="-56.6" x2="50" y2="-48.6"/><line x1="56" y1="-56.6" x2="64" y2="-48.4"/><line x1="128" y1="-56" x2="120" y2="-48"/><line x1="128" y1="-56" x2="136" y2="-47.9"/></g>';
+    c+='<g><rect x="62" y="-62.4" width="20" height="7.4" rx="3" fill="currentColor" opacity=".7"/>'+prop(60,-58.8,11)+'</g>';
+    c+='<g><rect x="104" y="-62" width="20" height="7.4" rx="3" fill="currentColor" opacity=".45"/>'+prop(102,-58.4,11)+'</g>';
+    c+='<path d="M168,-40 C176,-56 184,-64 191,-66 L193,-32 L176,-35Z" fill="currentColor" opacity=".5" stroke="currentColor" stroke-width="1.3"/>';
+    c+='<path d="M164,-42 C174,-44.6 186,-45.4 194,-43.8 C186,-41 174,-40 164,-40Z" fill="currentColor" opacity=".7"/>';
+    c+='<g stroke="currentColor" stroke-width=".8" opacity=".55"><line x1="6" y1="-27" x2="192" y2="-27"/></g>';
+    c+='<path d="M96,-56 C100,-50 100,-46 98,-44 L94,-44 C92,-46 92,-50 96,-56Z" fill="none" stroke="currentColor" stroke-width="1"/>';
+    return c;
+  }
+},
+{
+  id:'tm12', no:'CF/EL/04', name:'Trent & Meade TM-12 “Sextant”', year:1929, cls:'Three-engined cabin airliner',
+  span:21.0,length:15.3,height:4.4,area:78.5,
+  engine:'3 × Bexley Cyclone VI, 9-cyl radial, 460 hp each',
+  speed:224,ceiling:5200,range:920,crew:'3 + 12 passengers',built:'38 built, 4 survive',
+  empty:3960,mtow:6350,
+  reg:'G-AAQT “Cordelia” · works no. 12-27',cond:'Static, taxiable',
+  tags:['Gallery 3','Corrugated skin','Taxiable'],
+  notes:['Corrugated skin, three engines, and a cabin ceiling exactly 1.68 m high — the Sextant is the aeroplane that taught the north of the country that flying was a thing ordinary people did on a Tuesday, providing they were not tall.',
+         '"Cordelia" flew the Calder–Ossling–Ballanogue circuit for Northern Meridian Airways from 1930 to 1937, then hauled surveying gear until 1951, then sat on a farm as a chicken house until 1969. There are still nail holes in the cabin floor from the perches.',
+         'The centre engine is a running exhibit. The outboards are period cores with wooden dummy pistons — a fact we mention because someone always asks.'],
+  draw:function(){
+    var c='';
+    c+='<path d="M8,-30 C10,-38 22,-42 42,-42.5 L104,-42 C126,-40 142,-36 152,-31 L153,-24 C140,-21 120,-19 92,-18.6 L40,-18.6 C18,-19.4 9,-23 8,-26Z" fill="none" stroke="currentColor" stroke-width="1.7"/>';
+    for(var i=0;i<26;i++) c+='<line x1="'+(16+i*5.2)+'" y1="-41" x2="'+(16+i*5.2)+'" y2="-20" stroke="currentColor" stroke-width=".45" opacity=".35"/>';
+    c+=radial(9,-27,10);c+=prop(6,-27,17);
+    c+='<rect x="30" y="-40.4" width="10" height="6.6" fill="currentColor" opacity=".8"/>';
+    for(var j=0;j<6;j++) c+='<rect x="'+(48+j*11)+'" y="-38.6" width="6.6" height="5.6" fill="currentColor" opacity=".5"/>';
+    c+='<path d="M36,-33.6 C58,-35 88,-35 108,-33.2 C88,-31 58,-31 36,-32.4Z" fill="currentColor" opacity=".75"/>';
+    c+='<g><rect x="44" y="-38" width="17" height="7" rx="3.2" fill="currentColor" opacity=".55"/>'+prop(42,-34.5,16)+'</g>';
+    c+='<path d="M128,-36 C136,-48 144,-53 151,-54.6 L153,-29 L138,-31.4Z" fill="currentColor" opacity=".5" stroke="currentColor" stroke-width="1.2"/>';
+    c+='<path d="M124,-33.6 C134,-36 146,-36.6 154,-35 C146,-32.4 134,-31.6 124,-31.6Z" fill="currentColor" opacity=".7"/>';
+    c+=wheel(44,6.8,'M34,-20 L41,-6.8 M56,-21 L47,-6.8 M44,-19.6 L44,-6.8');
+    c+='<line x1="150" y1="-24" x2="152" y2="-5" stroke="currentColor" stroke-width="1.3"/><circle cx="152" cy="-3.4" r="2.2" fill="currentColor"/>';
+    return c;
+  }
+},
+{
+  id:'h3', no:'CF/EL/05', name:'Halloway H.3 “Silver Dart”', year:1934, cls:'Single-seat record & racing monoplane',
+  span:9.1,length:7.6,height:2.6,area:13.2,
+  engine:'Rowe Vulcan RS, supercharged V-12, 1,150 hp',
+  speed:534,ceiling:7600,range:520,crew:'1',built:'2 built, 1 survives',
+  empty:1290,mtow:1810,
+  reg:'G-ADPN · works no. H3-2',cond:'Airworthy — flown at Flying Days',
+  tags:['Gallery 4','Record holder','Airworthy'],
+  notes:['On 3 August 1935 the Silver Dart was timed over the Calder straight at 534 km/h, which stood as the national closed-circuit figure for four years and made a national celebrity of a man who disliked being spoken to.',
+         'The stressed-skin wing was built without a single external rivet head — every one is flush and filled, then polished. It took the works nineteen weeks to build a wing that a mechanic can now dent with a thumb.',
+         'The surviving aircraft is the second airframe. The first is at the bottom of Skerry Water and has been since the fog of 11 October 1936.'],
+  draw:function(){
+    var c='';
+    c+='<path d="M4,-16 C6,-22 12,-24.6 22,-25 L44,-24.4 C58,-23.6 68,-21.6 75,-19 L76,-15 C68,-13 56,-11.6 40,-11.4 L20,-11.6 C10,-12.2 5,-13.6 4,-15Z" fill="none" stroke="currentColor" stroke-width="1.7"/>';
+    c+='<path d="M4,-19.4 L15,-21.4 L15,-13 L4,-14.4Z" fill="currentColor" opacity=".3"/>';
+    c+=prop(2.5,-16.6,12.5);
+    c+='<path d="M28,-25.4 q7,-4.4 15,-.6 l0,1.6 q-7.6,-3 -15,.6Z" fill="currentColor" opacity=".9"/>';
+    c+='<path d="M43,-25 C50,-24.6 54,-23.6 56,-22.4 L44,-22.6Z" fill="currentColor" opacity=".5"/>';
+    c+='<path d="M22,-12.2 C32,-13.4 42,-13.6 50,-12.4 C42,-10.8 32,-10.6 22,-11.2Z" fill="currentColor" opacity=".8"/>';
+    c+='<path d="M62,-16 C66,-22.6 70,-25.4 75,-26.4 L76.5,-13.6 L66,-15Z" fill="currentColor" opacity=".5" stroke="currentColor" stroke-width="1.1"/>';
+    c+='<path d="M60,-14.6 C66,-15.8 72,-16.2 77,-15.4 C72,-13.8 66,-13.4 60,-13.4Z" fill="currentColor" opacity=".7"/>';
+    // spatted gear
+    c+='<path d="M26,-11.4 C22,-8 21,-4.4 23,-1.4 L31,-1.4 C33,-4.4 32,-8 29,-11.4Z" fill="currentColor" opacity=".45" stroke="currentColor" stroke-width="1.1"/>';
+    c+='<circle cx="27" cy="-3.2" r="3.2" fill="none" stroke="currentColor" stroke-width="1"/>';
+    c+='<line x1="74" y1="-15.4" x2="75.5" y2="-3" stroke="currentColor" stroke-width="1.1"/><circle cx="75.5" cy="-2.2" r="1.4" fill="currentColor"/>';
+    return c;
+  }
+},
+{
+  id:'f9', no:'CF/EL/06', name:'Ferrand Coupé F.9', year:1937, cls:'Four-seat twin-engined touring monoplane',
+  span:12.8,length:9.6,height:2.9,area:22.6,
+  engine:'2 × Ferrand Étoile 6R, inverted inline, 215 hp each',
+  speed:328,ceiling:6100,range:1340,crew:'1 + 3',built:'54 built, 21 survive',
+  empty:1420,mtow:2280,
+  reg:'G-AEXW · works no. 9-118',cond:'Airworthy — museum hack, flies weekly',
+  tags:['Gallery 4','Retractable gear','Airworthy'],
+  notes:['The last aeroplane in the museum\'s chronology, and the only one with a heater that works. The F.9 is a 1937 tourer built for people with money and somewhere to be, and it is the machine the museum actually uses when it has to be somewhere.',
+         'Retractable gear, flaps, a variable-pitch propeller on each side, and a cabin trimmed in a green leather that has faded to the colour of a pond. Everything the 1919 machines at the other end of the shed did not have, arriving all at once.',
+         'Stand at the Cassel-Rowe and look down the length of the hall at this one. Fourteen years separate them. That is the entire exhibition, in one sightline.'],
+  draw:function(){
+    var c='';
+    c+='<path d="M6,-19 C8,-26 16,-29.4 28,-29.8 L56,-29 C74,-27.6 86,-24.6 95,-21 L96,-16.6 C86,-14 72,-12.4 50,-12.2 L26,-12.4 C14,-13 7,-15.4 6,-17.2Z" fill="none" stroke="currentColor" stroke-width="1.7"/>';
+    c+='<path d="M20,-28.4 C28,-31.6 40,-31.8 48,-29.2 L48,-24.6 L20,-25Z" fill="currentColor" opacity=".28" stroke="currentColor" stroke-width=".9"/>';
+    c+='<line x1="31" y1="-30.6" x2="31" y2="-25" stroke="currentColor" stroke-width=".8"/><line x1="40" y1="-30.8" x2="40" y2="-24.8" stroke="currentColor" stroke-width=".8"/>';
+    c+='<path d="M22,-14 C34,-15.6 48,-15.8 58,-14 C48,-12 34,-11.8 22,-12.8Z" fill="currentColor" opacity=".75"/>';
+    c+='<path d="M14,-21.8 C22,-23.4 32,-23.4 38,-21.6 C32,-19.2 22,-19.2 14,-20.4Z" fill="currentColor" opacity=".55" stroke="currentColor" stroke-width=".9"/>';
+    c+=prop(11,-21.4,13);
+    c+='<path d="M80,-22 C84,-31.6 88,-35.4 94,-36.6 L96,-18.4 L84,-20.2Z" fill="currentColor" opacity=".5" stroke="currentColor" stroke-width="1.2"/>';
+    c+='<path d="M76,-20.4 C84,-22 92,-22.6 97,-21.4 C92,-19.2 84,-18.6 76,-18.6Z" fill="currentColor" opacity=".7"/>';
+    c+='<g stroke="currentColor" stroke-width="1" fill="none" opacity=".85"><path d="M24,-19.8 L26,-4.6"/><path d="M30,-19.6 L26.6,-4.6"/></g>';
+    c+=wheel(26,4.4,'');
+    c+='<circle cx="93" cy="-2.6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="93" y1="-16" x2="93" y2="-5.2" stroke="currentColor" stroke-width="1"/>';
+    return c;
+  }
+}];
+
+// ---------- render one elevation ----------
+function elevation(ac,color,dims){
+  var L=ac.length*10, H=ac.height*10;
+  var padL=14,padR=14,padT=22,padB=34;
+  var vw=L+padL+padR, vh=H+padT+padB;
+  var s='<svg viewBox="'+(-padL)+' '+(-(H+padT))+' '+vw+' '+vh+'" role="img" aria-label="Side elevation of the '+ac.name.replace(/"/g,'')+'">';
+  s+='<line x1="'+(-padL+2)+'" y1="0" x2="'+(L+padR-2)+'" y2="0" stroke="'+color+'" stroke-width=".8" opacity=".55"/>';
+  s+='<g stroke-dasharray="0" opacity=".35"><line x1="'+(-padL+2)+'" y1="2.6" x2="'+(L+padR-2)+'" y2="2.6" stroke="'+color+'" stroke-width=".4"/></g>';
+  s+='<g color="'+color+'" fill="none">'+ac.draw()+'</g>';
+  s+='<g class="dimg'+(dims?' on':'')+'" stroke="#7fc7ea" fill="#7fc7ea" font-family="Josefin Sans, sans-serif" font-size="5">';
+  s+='<line x1="0" y1="'+(-H-14)+'" x2="'+L+'" y2="'+(-H-14)+'" stroke-width=".7"/>';
+  s+='<line x1="0" y1="'+(-H-17)+'" x2="0" y2="'+(-H-11)+'" stroke-width=".7"/><line x1="'+L+'" y1="'+(-H-17)+'" x2="'+L+'" y2="'+(-H-11)+'" stroke-width=".7"/>';
+  s+='<text x="'+(L/2)+'" y="'+(-H-16.5)+'" text-anchor="middle" stroke="none">LENGTH '+ac.length.toFixed(1)+' m</text>';
+  s+='<line x1="'+(L+7)+'" y1="0" x2="'+(L+7)+'" y2="'+(-H)+'" stroke-width=".7"/>';
+  s+='<text x="'+(L+9)+'" y="'+(-H/2)+'" stroke="none" font-size="4.4">'+ac.height.toFixed(1)+' m</text>';
+  s+='<text x="'+(-padL+3)+'" y="10" stroke="none" font-size="4.4" opacity=".8">SHEET '+ac.no+' — SCALE 1:100 AT 1000 px</text>';
+  s+='</g></svg>';
+  return s;
+}
+
+// ---------- state ----------
+var current=FLEET[0], dims=true;
+var raillist=document.getElementById('raillist');
+function buildRail(order){
+  var list=FLEET.slice();
+  var cmp={year:function(a,b){return a.year-b.year},span:function(a,b){return b.span-a.span},
+    length:function(a,b){return b.length-a.length},ceiling:function(a,b){return b.ceiling-a.ceiling},
+    speed:function(a,b){return b.speed-a.speed}}[order];
+  list.sort(cmp);
+  raillist.innerHTML=list.map(function(a){
+    var extra={year:a.year,span:a.span.toFixed(1)+' m span',length:a.length.toFixed(1)+' m long',
+      ceiling:(a.ceiling/1000).toFixed(1)+' km ceiling',speed:a.speed+' km/h'}[order];
+    return '<button class="railitem" data-id="'+a.id+'" aria-pressed="'+(a.id===current.id)+'">'+
+      '<span class="no">'+a.no.split('/')[2]+'</span><b>'+a.name+'</b><span>'+a.cls+' · '+extra+'</span></button>';
+  }).join('');
+}
+function show(ac){
+  current=ac;
+  document.getElementById('acName').textContent=ac.name;
+  document.getElementById('acMeta').textContent=ac.year+' · '+ac.cls+' · '+ac.reg;
+  document.getElementById('draw').innerHTML=elevation(ac,'#e8c85a',dims);
+  var rows=[['First flight',ac.year],['Class',ac.cls],['Span',ac.span.toFixed(1)+' m'],['Length',ac.length.toFixed(1)+' m'],
+    ['Height',ac.height.toFixed(1)+' m'],['Wing area',ac.area.toFixed(1)+' m²'],['Powerplant',ac.engine],
+    ['Maximum speed',ac.speed+' km/h'],['Service ceiling',ac.ceiling.toLocaleString()+' m'],['Range',ac.range+' km'],
+    ['Empty weight',ac.empty.toLocaleString()+' kg'],['Loaded weight',ac.mtow.toLocaleString()+' kg'],
+    ['Accommodation',ac.crew],['Production',ac.built],['Museum airframe',ac.reg],['Condition',ac.cond]];
+  document.getElementById('specbody').innerHTML=rows.map(function(r){return '<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td></tr>';}).join('');
+  document.getElementById('notes').innerHTML=ac.tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join('')+
+    ac.notes.map(function(p){return '<p>'+p+'</p>';}).join('');
+  [].forEach.call(raillist.querySelectorAll('.railitem'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-id')===ac.id);});
+}
+raillist.addEventListener('click',function(e){
+  var b=e.target.closest('.railitem'); if(!b)return;
+  var ac=FLEET.filter(function(a){return a.id===b.getAttribute('data-id')})[0];
+  if(ac)show(ac);
+});
+document.getElementById('sort').addEventListener('change',function(){buildRail(this.value);show(current);});
+var dimBtn=document.getElementById('dimtoggle');
+dimBtn.addEventListener('click',function(){
+  dims=!dims; dimBtn.setAttribute('aria-pressed',dims);
+  var g=document.querySelector('#draw .dimg'); if(g)g.classList.toggle('on',dims);
+});
+buildRail('year'); show(FLEET[0]);
+
+// ---------- comparison bench ----------
+var selA=document.getElementById('selA'),selB=document.getElementById('selB');
+FLEET.forEach(function(a){
+  selA.insertAdjacentHTML('beforeend','<option value="'+a.id+'">'+a.name+'</option>');
+  selB.insertAdjacentHTML('beforeend','<option value="'+a.id+'">'+a.name+'</option>');
+});
+selA.value='c7'; selB.value='mer8';
+function byId(id){return FLEET.filter(function(a){return a.id===id})[0];}
+function drawCompare(){
+  var A=byId(selA.value),B=byId(selB.value);
+  var L=Math.max(A.length,B.length)*10, H=Math.max(A.height,B.height)*10;
+  var padL=16,padR=20,padT=26,padB=40;
+  var s='<svg viewBox="'+(-padL)+' '+(-(H+padT))+' '+(L+padL+padR)+' '+(H+padT+padB)+'" role="img" aria-label="True-scale comparison of the '+A.name.replace(/"/g,'')+' and the '+B.name.replace(/"/g,'')+'">';
+  s+='<line x1="'+(-padL+2)+'" y1="0" x2="'+(L+padR-4)+'" y2="0" stroke="#c9a227" stroke-width=".8" opacity=".6"/>';
+  // metre scale bar
+  var bar=Math.max(5,Math.round(L/10/5)*5);
+  s+='<g stroke="#f2e8d5" fill="#f2e8d5" opacity=".75" font-family="Josefin Sans, sans-serif" font-size="4.4">';
+  s+='<line x1="0" y1="9" x2="'+(bar*10)+'" y2="9" stroke-width=".7"/>';
+  for(var m=0;m<=bar;m++){s+='<line x1="'+(m*10)+'" y1="'+(m%5===0?6:7.4)+'" x2="'+(m*10)+'" y2="9" stroke-width=".5"/>';}
+  s+='<text x="'+(bar*10+3)+'" y="10.4" stroke="none">'+bar+' m</text></g>';
+  s+='<g color="#5fb2d8" fill="none" opacity=".9">'+B.draw()+'</g>';
+  s+='<g color="#e8c85a" fill="none">'+A.draw()+'</g>';
+  s+='<g font-family="Josefin Sans, sans-serif" font-size="5" fill="#e8c85a"><text x="0" y="'+(-H-16)+'">A · '+A.name.replace(/[“”]/g,'')+'</text></g>';
+  s+='<g font-family="Josefin Sans, sans-serif" font-size="5" fill="#5fb2d8"><text x="0" y="'+(-H-8)+'">B · '+B.name.replace(/[“”]/g,'')+'</text></g>';
+  s+='</svg>';
+  document.getElementById('cmpdraw').innerHTML=s;
+  var fields=[['Span','span','m',1],['Length','length','m',1],['Height','height','m',1],['Wing area','area','m²',1],
+    ['Top speed','speed','km/h',0],['Ceiling','ceiling','m',0],['Loaded weight','mtow','kg',0]];
+  document.getElementById('cmpdelta').innerHTML=fields.map(function(f){
+    var a=A[f[1]],b=B[f[1]],ratio=(a/b);
+    return '<div><span>'+f[0]+'</span><b>'+a.toFixed(f[3])+' '+f[2]+'</b><em>'+b.toFixed(f[3])+' '+f[2]+
+      ' &nbsp;·&nbsp; A is '+(ratio>=1?(ratio).toFixed(2)+'×':'0'+(ratio).toFixed(2).slice(1)+'×')+'</em></div>';
+  }).join('');
+}
+selA.addEventListener('change',drawCompare); selB.addEventListener('change',drawCompare);
+drawCompare();
+
+// ---------- tabs ----------
+var tS=document.getElementById('tab-single'),tC=document.getElementById('tab-compare'),
+    pS=document.getElementById('bench'),pC=document.getElementById('comparepanel');
+function mode(single){
+  tS.setAttribute('aria-selected',single); tC.setAttribute('aria-selected',!single);
+  pS.classList.toggle('off',!single); pC.classList.toggle('on',!single);
+  if(!single)drawCompare();
+}
+tS.addEventListener('click',function(){mode(true)});
+tC.addEventListener('click',function(){mode(false)});
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+  if(e.key==='c'||e.key==='C'){mode(tC.getAttribute('aria-selected')!=='true');}
+  if(pS.classList.contains('off'))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    var ids=[].map.call(raillist.querySelectorAll('.railitem'),function(b){return b.getAttribute('data-id')});
+    var i=ids.indexOf(current.id); if(i<0)return;
+    i=(i+(e.key==='ArrowDown'?1:ids.length-1))%ids.length;
+    show(byId(ids[i])); e.preventDefault();
+  }
+});
+})();
+</script>
+</body>
+</html>

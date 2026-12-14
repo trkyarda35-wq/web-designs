@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NINEFOLD — nine hand-dyed yarns, with dye lots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--wool:#f3efe6;--wool-2:#e9e3d6;--indigo:#35496b;--madder:#a9483a;--weld:#c9a227;--walnut:#6b563f;
+  --ink:#241f1a;--pencil:#7d7263;--line:rgba(107,86,63,.22);--line-strong:rgba(107,86,63,.44)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--wool);font-family:"Karla",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),
+    linear-gradient(rgba(53,73,107,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(53,73,107,.09) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+::selection{background:var(--weld)}
+:focus-visible{outline:2px solid var(--madder);outline-offset:3px}
+a{color:var(--indigo)}
+.skip{position:absolute;left:-9999px}.skip:focus{position:fixed;left:10px;top:10px;z-index:99;background:var(--indigo);color:var(--wool);padding:8px 12px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 26px}
+header.site{padding:22px 0 0}
+.brandrow{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.mark svg{width:46px;height:46px;flex:0 0 46px}
+.mark .wordmark{font-weight:700;font-size:26px;letter-spacing:.30em;line-height:1;text-transform:uppercase}
+.mark .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--pencil);display:block;margin-top:4px}
+nav.site{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+nav.site a{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink);padding:7px 13px;border-bottom:2px dotted transparent}
+nav.site a:hover{border-bottom-color:var(--madder);color:var(--madder)}
+nav.site a[aria-current="page"]{border-bottom:2px solid var(--indigo);color:var(--indigo);font-weight:600}
+.rule-stitch{height:10px;margin:16px 0 0;background-repeat:repeat-x;background-size:18px 10px;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10'%3E%3Cpath d='M0 9 L9 1 L18 9' fill='none' stroke='%236b563f' stroke-opacity='.5' stroke-width='1.4'/%3E%3C/svg%3E")}
+/* ---- page head ---- */
+.pagehead{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:34px;align-items:end;padding:38px 0 26px}
+.pagehead h1{font-size:clamp(30px,4.2vw,50px);line-height:1.03;margin:0 0 12px;letter-spacing:-.018em;max-width:16ch}
+.pagehead p{margin:0;max-width:56ch;color:#3a332b}
+.lotcard{border:1px solid var(--line-strong);background:var(--wool-2);padding:14px;position:relative}
+.lotcard h4{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--madder);margin:0 0 7px}
+.lotcard p{font-size:13.5px;margin:0 0 6px}
+.lotcard .pen{font-family:"Caveat",cursive;font-size:19px;color:var(--walnut);line-height:1.2}
+/* ---- filters ---- */
+.filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 0 14px;border-top:1px solid var(--line-strong);
+  border-bottom:1px solid var(--line-strong);margin-bottom:0}
+.filters span.lbl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--pencil)}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--line-strong);background:transparent;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--madder);color:var(--madder)}
+.chip[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--wool)}
+.count{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;color:var(--pencil);text-transform:uppercase}
+/* ---- yarn table ---- */
+.tablewrap{overflow-x:auto;margin:0 0 8px}
+table.yarns{border-collapse:collapse;width:100%;min-width:780px}
+table.yarns caption{text-align:left;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--pencil);padding:12px 0 8px}
+table.yarns th{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--pencil);font-weight:500;text-align:right;padding:6px 10px;border-bottom:1px solid var(--line-strong)}
+table.yarns th:first-child,table.yarns td:first-child{text-align:left}
+table.yarns td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;
+  font-family:"IBM Plex Mono",monospace;font-size:13px;vertical-align:middle;white-space:nowrap}
+table.yarns td:first-child{white-space:normal;font-family:"Karla",sans-serif}
+table.yarns tr.row.hidden{display:none}
+table.yarns tr.row{cursor:pointer}
+table.yarns tr.row:hover td{background:rgba(201,162,39,.13)}
+table.yarns tr.row.open td{background:rgba(53,73,107,.08)}
+.ycell{display:flex;align-items:center;gap:12px}
+.chipcol{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(36,31,26,.35)}
+.ycell b{display:block;font-size:15.5px;line-height:1.2}
+.ycell small{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;color:var(--pencil);text-transform:uppercase}
+.stock{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.stock.in{color:#4a6b3f}.stock.low{color:var(--weld)}.stock.out{color:var(--madder)}
+tr.detail td{background:var(--wool-2) !important;padding:0;border-bottom:1px solid var(--line-strong)}
+.detail-in{display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:22px;padding:18px 14px;text-align:left}
+.detail-in .sw{border:1px solid var(--line-strong);background:var(--wool);padding:6px}
+.detail-in .sw svg{width:100%;height:auto;display:block}
+.detail-in h4{margin:0 0 6px;font-size:18px}
+.detail-in p{margin:0 0 9px;font-size:14.5px;font-family:"Karla",sans-serif;white-space:normal}
+.detail-in .pen{font-family:"Caveat",cursive;font-size:19px;color:var(--walnut);line-height:1.22}
+.detail-in dl{margin:0;font-family:"IBM Plex Mono",monospace;font-size:11.5px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.detail-in dt{color:var(--pencil);text-transform:uppercase;font-size:9.5px;letter-spacing:.12em;align-self:center}
+.detail-in dd{margin:0;text-align:right}
+.addcmp{margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--indigo);color:var(--indigo);background:none;padding:6px 12px;cursor:pointer;width:100%}
+.addcmp:hover{background:var(--indigo);color:var(--wool)}
+/* ---- sections ---- */
+section{padding:44px 0;border-top:1px solid var(--line-strong)}
+.sec-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--madder);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.sec-label::before{content:"";width:26px;height:1px;background:var(--madder)}
+h2.sec{font-size:clamp(23px,3vw,33px);font-weight:700;letter-spacing:-.012em;margin:0 0 8px;max-width:24ch}
+p.sec-intro{max-width:64ch;margin:0 0 22px;color:#3a332b}
+/* ---- compare ---- */
+.cmp-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.cmp-pick button{border:1px solid var(--line-strong);background:none;cursor:pointer;padding:5px 10px 5px 5px;
+  display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.cmp-pick button:hover{border-color:var(--madder)}
+.cmp-pick button[aria-pressed="true"]{border-color:var(--indigo);background:rgba(53,73,107,.1);font-weight:600}
+.cmp-pick .dot{width:18px;height:18px;border:1px solid rgba(36,31,26,.35)}
+.cmp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cmp-col{border:1px solid var(--line-strong);background:var(--wool-2)}
+.cmp-col .big{height:150px}
+.cmp-col .big svg{width:100%;height:100%;display:block}
+.cmp-col .pad{padding:14px}
+.cmp-col h3{margin:0 0 2px;font-size:18px}
+.cmp-col .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--pencil);margin:0 0 10px}
+.cmp-col dl{margin:0;font-family:"IBM Plex Mono",monospace;font-size:11.5px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.cmp-col dt{color:var(--pencil);text-transform:uppercase;font-size:9px;letter-spacing:.12em}
+.cmp-col dd{margin:0;text-align:right}
+.cmp-empty{border:1px dashed var(--line-strong);display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:280px;color:var(--pencil);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;padding:20px;line-height:1.8}
+.cmp-note{margin-top:18px;border-left:3px solid var(--weld);padding:4px 0 4px 14px;font-size:15px;max-width:72ch}
+.cmp-note b{color:var(--indigo)}
+/* ---- calculator ---- */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.calc-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--pencil)}
+.field select{width:100%;min-width:0}
+.field select,.field input[type=number]{font-family:"Karla",sans-serif;font-size:15px;padding:8px 9px;background:var(--wool);
+  border:1px solid var(--line-strong);color:var(--ink)}
+.field.full{grid-column:1/-1}
+.ease-row{display:flex;align-items:center;gap:12px}
+.ease-row input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:24px;background:transparent;cursor:pointer;min-width:0}
+.ease-row input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line-strong)}
+.ease-row input[type=range]::-moz-range-track{height:3px;background:var(--line-strong)}
+.ease-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--madder);margin-top:-6px;border:2px solid var(--wool)}
+.ease-row input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--madder);border:2px solid var(--wool)}
+.ease-val{font-family:"IBM Plex Mono",monospace;font-size:12px;min-width:74px;text-align:right}
+.chkrow{display:flex;align-items:center;gap:9px;font-size:14px;grid-column:1/-1}
+.result{border:1px solid var(--indigo);background:var(--wool-2);padding:20px}
+.result .headline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line-strong);padding-bottom:12px;margin-bottom:12px}
+.result .big{font-size:58px;font-weight:700;line-height:.9;color:var(--indigo);font-family:"IBM Plex Mono",monospace}
+.result .unit{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--pencil)}
+.result dl{margin:0 0 14px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}
+.result dt{color:var(--pencil);text-transform:uppercase;font-size:10px;letter-spacing:.12em;align-self:center}
+.result dd{margin:0;text-align:right}
+.warn{border-left:3px solid var(--madder);padding:8px 0 8px 13px;font-size:14.5px;margin-bottom:10px;background:rgba(169,72,58,.06)}
+.warn b{color:var(--madder)}
+.ok-note{border-left:3px solid #4a6b3f;padding:8px 0 8px 13px;font-size:14.5px;background:rgba(74,107,63,.07)}
+footer.site{border-top:1px solid var(--line-strong);padding:28px 0 44px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px;font-size:13.5px}
+footer.site h4{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--madder);margin:0 0 8px}
+footer.site p{margin:0 0 6px;color:#443c33}
+footer.site a{text-decoration:none;border-bottom:1px dotted var(--indigo)}
+@media (max-width:1000px){
+  .pagehead{grid-template-columns:1fr}
+  .cmp-grid{grid-template-columns:1fr}
+  .calc{grid-template-columns:minmax(0,1fr)}
+  .detail-in{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  nav.site{margin-left:0;width:100%}
+  nav.site a{padding:7px 9px;font-size:10.5px}
+  .calc-form{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#yarnlist">Skip to the yarn list</a>
+<div class="wrap">
+<header class="site">
+  <div class="brandrow">
+    <a class="mark" href="index.html" aria-label="Ninefold, home">
+      <svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke-linecap="round">
+        <path d="M12 52 C12 22 24 8 30 8 C36 8 48 22 48 52" stroke="#35496b" stroke-width="3"/>
+        <path d="M18 52 C18 26 25 14 30 14 C35 14 42 26 42 52" stroke="#a9483a" stroke-width="2.4"/>
+        <path d="M24 52 C24 32 27 21 30 21 C33 21 36 32 36 52" stroke="#c9a227" stroke-width="2"/>
+        <path d="M8 46 q22 -9 44 0" stroke="#6b563f" stroke-width="1.6" stroke-dasharray="3 4"/></g></svg>
+      <span><span class="wordmark">Ninefold</span><span class="sub">hand-dyed yarn · stitch patterns</span></span>
+    </a>
+    <nav class="site" aria-label="Main">
+      <a href="index.html">Studio</a>
+      <a href="yarns.html" aria-current="page">Yarns</a>
+      <a href="chart.html">Chart editor</a>
+      <a href="patterns.html">Patterns</a>
+    </nav>
+  </div>
+  <div class="rule-stitch" aria-hidden="true"></div>
+</header>
+
+<main>
+<div class="pagehead">
+  <div>
+    <h1>Nine yarns, dyed in lots of eight to eleven skeins.</h1>
+    <p>Every figure below is measured, not taken from the mill's sheet: we wind, weigh and count our own metres, and we knit a gauge swatch from every dye lot before it goes on the shelf. Tap any row to open it. Numbers in <span style="font-family:'IBM Plex Mono',monospace">mono</span> are ours; anything vague is the sheep's fault.</p>
+  </div>
+  <aside class="lotcard">
+    <h4>About dye lots</h4>
+    <p>A lot is one vat, one afternoon. Two lots of the same colourway will differ by more than a photograph can show — usually in depth rather than hue.</p>
+    <p class="pen">If in doubt buy one more skein than you need. We do not restock a lot, ever.</p>
+  </aside>
+</div>
+
+<section id="yarnlist" style="border-top:0;padding-top:0" aria-labelledby="list-h">
+  <h2 id="list-h" style="position:absolute;left:-9999px">The nine yarns</h2>
+  <div class="filters" id="filters" role="group" aria-label="Filter the yarn list">
+    <span class="lbl">Weight</span>
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="Lace" aria-pressed="false">Lace</button>
+    <button class="chip" data-f="Fingering" aria-pressed="false">Fingering</button>
+    <button class="chip" data-f="Sport" aria-pressed="false">Sport</button>
+    <button class="chip" data-f="DK" aria-pressed="false">DK</button>
+    <button class="chip" data-f="Aran" aria-pressed="false">Aran</button>
+    <button class="chip" data-f="Chunky" aria-pressed="false">Chunky</button>
+    <button class="chip" id="stockOnly" data-f="stock" aria-pressed="false">In stock only</button>
+    <span class="count" id="listCount"></span>
+  </div>
+  <div class="tablewrap">
+    <table class="yarns">
+      <caption>Prices per 100 g skein. Metreage measured on a niddy-noddy, three skeins per lot, averaged.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Yarn &amp; colourway</th>
+          <th scope="col">Weight</th>
+          <th scope="col">m / 100 g</th>
+          <th scope="col">Needles</th>
+          <th scope="col">Gauge</th>
+          <th scope="col">Dye lot</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Price</th>
+        </tr>
+      </thead>
+      <tbody id="yarnBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="cmp-h">
+  <p class="sec-label">Colour comparison</p>
+  <h2 class="sec" id="cmp-h">Put any three beside one another</h2>
+  <p class="sec-intro">Colour is a liar on its own. Choose up to three and we will knit them side by side in stocking stitch at their own gauge, and tell you honestly whether they will read apart from across a room.</p>
+  <div class="cmp-pick" id="cmpPick" role="group" aria-label="Choose up to three yarns to compare"></div>
+  <div class="cmp-grid" id="cmpGrid"></div>
+  <p class="cmp-note" id="cmpNote"></p>
+</section>
+
+<section aria-labelledby="calc-h">
+  <p class="sec-label">How much do I need</p>
+  <h2 class="sec" id="calc-h">The calculator we actually use in the studio</h2>
+  <p class="sec-intro">Built from our own pattern yardages, which means it assumes our gauge, our ease and our habit of making bodies two centimetres longer than the schematic. It rounds up. It always rounds up.</p>
+  <div class="calc">
+    <form class="calc-form" id="calcForm" novalidate>
+      <div class="field">
+        <label for="garment">Garment</label>
+        <select id="garment">
+          <option value="shawl">Triangular shawl</option>
+          <option value="hat">Hat, ribbed brim</option>
+          <option value="socks">Socks, a pair</option>
+          <option value="vest">Sleeveless vest</option>
+          <option value="pullover" selected>Pullover, long sleeve</option>
+          <option value="cardigan">Cardigan, buttoned</option>
+          <option value="blanket">Blanket, 120 × 160</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="size">Size (chest, finished)</label>
+        <select id="size">
+          <option value="0">XS — 81 cm</option>
+          <option value="1">S — 91 cm</option>
+          <option value="2" selected>M — 101 cm</option>
+          <option value="3">L — 112 cm</option>
+          <option value="4">XL — 122 cm</option>
+          <option value="5">2XL — 132 cm</option>
+          <option value="6">3XL — 142 cm</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="ease">Ease over the body</label>
+        <div class="ease-row">
+          <input type="range" id="ease" min="-5" max="20" step="1" value="6">
+          <span class="ease-val" id="easeVal">+6 cm</span>
+        </div>
+      </div>
+      <div class="field full">
+        <label for="yarnSel">Yarn</label>
+        <select id="yarnSel"></select>
+      </div>
+      <div class="chkrow">
+        <input type="checkbox" id="longer"><label for="longer" style="font-family:Karla,sans-serif;font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--ink)">Add 10% — swatching, a longer body, and peace of mind</label>
+      </div>
+      <div class="chkrow">
+        <input type="checkbox" id="colourwork"><label for="colourwork" style="font-family:Karla,sans-serif;font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--ink)">Stranded colourwork yoke (adds a third again to the yoke)</label>
+      </div>
+    </form>
+    <div class="result" id="calcOut" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div><h4>The studio</h4><p>Ninefold, the old turbine house<br>Weir Lane, Nethercombe</p><p>Thursdays 10–4.</p></div>
+  <div><h4>Elsewhere</h4><p><a href="index.html">The studio &amp; swatch wall</a></p><p><a href="chart.html">The chart editor</a></p><p><a href="patterns.html">Six patterns</a></p></div>
+  <div><h4>Returns</h4><p>Unwound skeins back within 30 days. Once it is a ball we assume you have made your decision.</p></div>
+  <div><h4>Small print</h4><p style="font-family:'Caveat',cursive;font-size:19px;color:var(--walnut)">Measure your own gauge. Ours is only ours.</p></div>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+function shade(hex,amt){
+  var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.max(0,Math.min(255,r+amt));g=Math.max(0,Math.min(255,g+amt));b=Math.max(0,Math.min(255,b+amt));
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function lum(hex){
+  var n=parseInt(hex.slice(1),16),c=[(n>>16)&255,(n>>8)&255,n&255].map(function(v){
+    v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+}
+function hue(hex){
+  var n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
+  if(!d) return 0;
+  if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
+  h*=60; if(h<0)h+=360; return h;
+}
+function knitSVG(cols,rows,col,cw,ch){
+  var W=cols*cw,H=rows*ch,lw=Math.max(2,cw*0.34),light=shade(col,34);
+  var out='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">';
+  out+='<rect width="'+W+'" height="'+H+'" fill="'+shade(col,-56)+'"/>';
+  for(var y=0;y<rows;y++) for(var x=0;x<cols;x++){
+    var px=x*cw,py=y*ch,cx=px+cw/2;
+    out+='<path d="M'+px+' '+(py+ch)+' Q'+cx+' '+(py+ch*0.12)+' '+(px+cw)+' '+(py+ch)+'" fill="none" stroke="'+col+'" stroke-width="'+lw+'" stroke-linecap="round"/>';
+    out+='<path d="M'+(px+cw*0.14)+' '+(py+ch*0.9)+' Q'+cx+' '+(py+ch*0.32)+' '+(px+cw*0.86)+' '+(py+ch*0.9)+'" fill="none" stroke="'+light+'" stroke-width="'+(lw*0.3)+'" opacity=".5" stroke-linecap="round"/>';
+  }
+  return out+'</svg>';
+}
+
+/* ================= DATA ================= */
+var YARNS=[
+ {id:"cormorant",n:"Cormorant DK",cw:"9-dip indigo",c:"#35496b",fib:"100% Corriedale",w:"DK",wf:1.0,m:225,nd:"4.0–4.5 mm",g:"22 sts / 30 rows",lot:"CM-0924",stock:"in",qty:34,p:19.5,
+  note:"Our workhorse. Corriedale is round, springy and stupidly forgiving — it evens out an uneven hand better than any merino. Nine dips, an hour of air between each, dyed over three Thursdays in September.",
+  pen:"lot CM-0924 is a shade deeper than the June lot. We like it better."},
+ {id:"fenlace",n:"Fen Lace",cw:"Lichen",c:"#8a9a6b",fib:"70% Shetland / 30% tussah silk",w:"Lace",wf:1.9,m:800,nd:"3.0–3.75 mm",g:"28 sts / 38 rows",lot:"FL-0911",stock:"low",qty:6,p:26.0,
+  note:"The silk stops Shetland from fulling and gives it a hard, dry shine. Blocks to within an inch of its life and stays there. Lichen is a slow bath — three days on the stove at a temperature we will not disclose.",
+  pen:"6 skeins left of this lot, then it's gone."},
+ {id:"quarry",n:"Quarry Aran",cw:"Walnut hull",c:"#6b563f",fib:"100% Jacob",w:"Aran",wf:0.78,m:160,nd:"5.0–6.0 mm",g:"17 sts / 23 rows",lot:"QA-0903",stock:"in",qty:52,p:17.0,
+  note:"Three fleeces from one flock over the hill, spun woollen and left a little hairy. This is the cable yarn: the stitches stand up off the fabric and stay standing after a wash. Walnut is the only dye we gather ourselves.",
+  pen:"smells faintly of the hedge for the first wash. This is correct."},
+ {id:"wick",n:"Wick Fingering",cw:"Madder root",c:"#a9483a",fib:"80% merino / 20% yak",w:"Fingering",wf:1.5,m:365,nd:"2.75–3.25 mm",g:"26 sts / 36 rows",lot:"WK-0918",stock:"in",qty:28,p:23.0,
+  note:"Yak gives it warmth without weight and knocks the merino shine back to something matte. Madder over an alum mordant, two baths — the second bath is where the orange goes out of it and the brick comes in.",
+  pen:"the first exhaust of this lot is on the wall as swatch 10."},
+ {id:"gansey",n:"Gansey 5-ply",cw:"Weld",c:"#c9a227",fib:"100% Romney",w:"Sport",wf:1.25,m:250,nd:"3.25–3.75 mm",g:"24 sts / 32 rows",lot:"GN-0907",stock:"in",qty:41,p:18.0,
+  note:"Five plies, spun hard and worsted, exactly as a fisherman's gansey wants. It shows a purl stitch from the other side of the room, which is why every knit-and-purl pattern in our book is charted for it.",
+  pen:"weld is the most light-fast yellow there is. It will outlive us."},
+ {id:"tussock",n:"Tussock Chunky",cw:"Logwood grey",c:"#5b5563",fib:"100% Herdwick",w:"Chunky",wf:0.55,m:100,nd:"6.5–8.0 mm",g:"12 sts / 17 rows",lot:"TU-0829",stock:"out",qty:0,p:15.0,
+  note:"Herdwick is not soft and does not pretend to be. It is for outerwear, cushions and things that must survive a dog. Logwood with an iron after-bath, which is what makes the grey go cold rather than purple.",
+  pen:"back in November when the fleece comes down."},
+ {id:"bell",n:"Bell Mohair",cw:"Onion skin",c:"#c07a3e",fib:"72% kid mohair / 28% silk",w:"Lace",wf:1.9,m:420,nd:"3.5–4.5 mm",g:"held double",lot:"BM-0915",stock:"low",qty:9,p:21.0,
+  note:"Almost always held with something else — a strand of this against Wick Fingering makes a fabric that weighs nothing and blocks a size larger. On its own it wants big needles and a simple stitch.",
+  pen:"onion skin from the greengrocer on Weir Lane. He keeps them for us."},
+ {id:"hollow",n:"Hollow DK",cw:"Woad half-dip",c:"#6d87a6",fib:"60% alpaca / 40% Falkland",w:"DK",wf:1.0,m:210,nd:"4.0 mm",g:"21 sts / 29 rows",lot:"HW-0912",stock:"in",qty:22,p:20.0,
+  note:"Alpaca has no memory, so this drapes where Cormorant would stand. Do not knit a rib in it and expect the rib to hold. Four or five dips only — woad and indigo are the same blue, but woad comes up softer.",
+  pen:"grows about 4 cm in length after blocking. Plan for it."},
+ {id:"byre",n:"Byre Undyed",cw:"Natural Jacob grey",c:"#cfc6b4",fib:"55% Jacob / 45% Shetland",w:"Aran",wf:0.78,m:180,nd:"4.5–5.0 mm",g:"18 sts / 25 rows",lot:"—",stock:"in",qty:60,p:14.0,
+  note:"Nothing in the pot at all. The colour is three fleeces blended at the mill: two grey, one moorit. It will not fade because there is nothing in it to fade, and it takes a dye beautifully if you want to do it yourself.",
+  pen:"the only yarn here with no lot number. Buy it whenever."}
+];
+var STOCKTXT={in:"In stock",low:"Low",out:"Out"};
+
+/* ================= TABLE ================= */
+var body=document.getElementById("yarnBody");
+var filterW="all", stockOnly=false, openId=null;
+function draw(){
+  var shown=0;
+  body.innerHTML=YARNS.map(function(y,i){
+    var vis=(filterW==="all"||y.w===filterW)&&(!stockOnly||y.stock!=="out");
+    if(vis) shown++;
+    var rows='<tr class="row'+(vis?"":" hidden")+(openId===y.id?" open":"")+'" data-id="'+y.id+'" tabindex="0" role="button" aria-expanded="'+(openId===y.id)+'" aria-label="'+y.n+', '+y.cw+' — open details">'+
+      '<td><span class="ycell"><span class="chipcol" style="background:'+y.c+'"></span>'+
+        '<span><b>'+y.n+'</b><small>'+y.cw+' · '+y.fib+'</small></span></span></td>'+
+      '<td>'+y.w+'</td><td>'+y.m+'</td><td>'+y.nd+'</td><td>'+y.g+'</td><td>'+y.lot+'</td>'+
+      '<td><span class="stock '+y.stock+'">'+STOCKTXT[y.stock]+(y.stock==="low"?" ("+y.qty+")":"")+'</span></td>'+
+      '<td>£'+y.p.toFixed(2)+'</td></tr>';
+    if(openId===y.id&&vis){
+      rows+='<tr class="detail"><td colspan="8"><div class="detail-in">'+
+        '<div class="sw">'+knitSVG(13,11,y.c,15,13)+'</div>'+
+        '<div><h4>'+y.n+' — '+y.cw+'</h4><p>'+y.note+'</p><p class="pen">'+y.pen+'</p></div>'+
+        '<div><dl><dt>Fibre</dt><dd>'+y.fib+'</dd><dt>Weight</dt><dd>'+y.w+'</dd>'+
+        '<dt>Length</dt><dd>'+y.m+' m</dd><dt>Needles</dt><dd>'+y.nd+'</dd>'+
+        '<dt>Gauge</dt><dd>'+y.g+'</dd><dt>Lot</dt><dd>'+y.lot+'</dd>'+
+        '<dt>Skeins left</dt><dd>'+(y.qty||"—")+'</dd><dt>Price</dt><dd>£'+y.p.toFixed(2)+'</dd></dl>'+
+        '<button class="addcmp" type="button" data-cmp="'+y.id+'">Put in the comparison</button></div>'+
+        '</div></td></tr>';
+    }
+    return rows;
+  }).join("");
+  document.getElementById("listCount").textContent=shown+" of "+YARNS.length+" shown";
+}
+body.addEventListener("click",function(e){
+  var add=e.target.closest("[data-cmp]");
+  if(add){ toggleCmp(add.getAttribute("data-cmp"),true); e.stopPropagation();
+    document.getElementById("cmpPick").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  var r=e.target.closest("tr.row"); if(!r) return;
+  var id=r.getAttribute("data-id");
+  openId=(openId===id)?null:id;
+  draw();
+});
+body.addEventListener("keydown",function(e){
+  var r=e.target.closest("tr.row"); if(!r) return;
+  if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openId=(openId===r.getAttribute("data-id"))?null:r.getAttribute("data-id"); draw(); }
+});
+document.getElementById("filters").addEventListener("click",function(e){
+  var b=e.target.closest(".chip"); if(!b) return;
+  if(b.id==="stockOnly"){ stockOnly=!stockOnly; b.setAttribute("aria-pressed",stockOnly); draw(); return; }
+  filterW=b.getAttribute("data-f");
+  Array.prototype.forEach.call(this.querySelectorAll(".chip"),function(c){
+    if(c.id!=="stockOnly") c.setAttribute("aria-pressed",c===b?"true":"false");
+  });
+  draw();
+});
+draw();
+
+/* ================= COMPARISON ================= */
+var chosen=["cormorant","wick","gansey"];
+var pick=document.getElementById("cmpPick");
+pick.innerHTML=YARNS.map(function(y){
+  return '<button type="button" data-id="'+y.id+'" aria-pressed="false"><span class="dot" style="background:'+y.c+'"></span>'+y.n+'</button>';
+}).join("");
+function toggleCmp(id,force){
+  var i=chosen.indexOf(id);
+  if(i>=0&&!force){ chosen.splice(i,1); }
+  else if(i<0){ if(chosen.length>=3) chosen.shift(); chosen.push(id); }
+  drawCmp();
+}
+pick.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-id]"); if(!b) return;
+  toggleCmp(b.getAttribute("data-id"));
+});
+function byId(id){ return YARNS.filter(function(y){return y.id===id;})[0]; }
+function drawCmp(){
+  Array.prototype.forEach.call(pick.querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed",chosen.indexOf(b.getAttribute("data-id"))>=0?"true":"false");
+  });
+  var g=document.getElementById("cmpGrid"),h="";
+  for(var i=0;i<3;i++){
+    var y=chosen[i]?byId(chosen[i]):null;
+    if(!y){ h+='<div class="cmp-empty">Slot '+(i+1)+' empty<br>choose a yarn above</div>'; continue; }
+    h+='<article class="cmp-col"><div class="big">'+knitSVG(16,12,y.c,18,15)+'</div><div class="pad">'+
+      '<h3>'+y.n+'</h3><p class="sub">'+y.cw+' · lot '+y.lot+'</p>'+
+      '<dl><dt>Fibre</dt><dd>'+y.fib+'</dd><dt>Weight</dt><dd>'+y.w+'</dd><dt>Metres</dt><dd>'+y.m+' / 100 g</dd>'+
+      '<dt>Needles</dt><dd>'+y.nd+'</dd><dt>Value</dt><dd>'+Math.round(lum(y.c)*100)+' / 100</dd>'+
+      '<dt>Price</dt><dd>£'+y.p.toFixed(2)+'</dd></dl></div></article>';
+  }
+  g.innerHTML=h;
+  /* the note */
+  var sel=chosen.map(byId).filter(Boolean),note="";
+  if(sel.length<2){ note="Choose at least two and we will tell you how they sit together."; }
+  else{
+    var ls=sel.map(function(y){return lum(y.c);});
+    var minL=Math.min.apply(null,ls),maxL=Math.max.apply(null,ls);
+    var spread=maxL-minL;
+    var hs=sel.map(function(y){return hue(y.c);});
+    var hspread=Math.max.apply(null,hs)-Math.min.apply(null,hs);
+    var names=sel.map(function(y){return y.n;});
+    if(spread<0.07) note="<b>These three are the same value.</b> "+names.join(", ")+" differ in hue but not in lightness, which means at four paces — or in a photograph, or to anyone colour-blind — they will blur into one another. Lovely as a tonal set; hopeless for stranded colourwork.";
+    else if(spread>0.34) note="<b>Strong value contrast.</b> "+names.join(" and ")+" are far enough apart in lightness to carry any colourwork pattern you like, including two-stitch floats. The lighter one will look bigger than it is; plan a smaller motif for it.";
+    else note="<b>Workable, with care.</b> A value spread of "+Math.round(spread*100)+" points: enough for a bold motif at aran weight, not enough for fine peerie bands. Swatch it and photograph the swatch in black and white — if you can still see the pattern, you are fine.";
+    if(hspread<40&&sel.length===3) note+=" All three sit in the same corner of the wheel, so the set will read as one family — which is exactly what you want for a gradient shawl and exactly what you do not want for a yoke.";
+    var weights={};
+    sel.forEach(function(y){weights[y.w]=1;});
+    if(Object.keys(weights).length>1) note+=" Note that these are <b>not the same weight</b>: "+sel.map(function(y){return y.n+" is "+y.w;}).join(", ")+". Held together in one fabric they will fight.";
+  }
+  document.getElementById("cmpNote").innerHTML=note;
+}
+drawCmp();
+
+/* ================= CALCULATOR ================= */
+var GARMENTS={
+ shawl:{n:"triangular shawl",base:780,sizes:false,note:"A shawl has no size, only an appetite."},
+ hat:{n:"hat",base:175,sizes:true,scale:.35},
+ socks:{n:"pair of socks",base:380,sizes:true,scale:.4},
+ vest:{n:"sleeveless vest",base:720,sizes:true,scale:1},
+ pullover:{n:"long-sleeved pullover",base:1150,sizes:true,scale:1},
+ cardigan:{n:"buttoned cardigan",base:1320,sizes:true,scale:1},
+ blanket:{n:"blanket",base:2100,sizes:false,note:"120 × 160 cm, garter stitch, edge included."}
+};
+var SIZEMULT=[0.80,0.90,1.00,1.13,1.26,1.41,1.57];
+var SIZENAME=["XS","S","M","L","XL","2XL","3XL"];
+var ysel=document.getElementById("yarnSel");
+ysel.innerHTML=YARNS.map(function(y){
+  return '<option value="'+y.id+'"'+(y.id==="cormorant"?" selected":"")+'>'+y.n+" — "+y.cw+" ("+y.w+", "+y.m+" m)"+(y.stock==="out"?" — out of stock":"")+'</option>';
+}).join("");
+var F=["garment","size","ease","yarnSel","longer","colourwork"];
+F.forEach(function(id){ document.getElementById(id).addEventListener("input",calc); });
+function calc(){
+  var gk=document.getElementById("garment").value, G=GARMENTS[gk];
+  var si=+document.getElementById("size").value;
+  var ease=+document.getElementById("ease").value;
+  var y=byId(document.getElementById("yarnSel").value);
+  var longer=document.getElementById("longer").checked;
+  var cwk=document.getElementById("colourwork").checked;
+  document.getElementById("easeVal").textContent=(ease>0?"+":"")+ease+" cm";
+
+  var m=G.base;
+  if(G.sizes) m*=1+(SIZEMULT[si]-1)*(G.scale||1);
+  /* ease adds circumference, which adds stitches, which adds metres */
+  if(G.sizes&&G.scale===1) m*=1+Math.max(-0.06,(ease-6)*0.011);
+  m*=y.wf;
+  if(cwk&&(gk==="pullover"||gk==="cardigan"||gk==="vest"||gk==="hat")) m*=1.18;
+  if(longer) m*=1.10;
+  m=Math.round(m/5)*5;
+  var skeins=Math.ceil(m/y.m);
+  var grams=skeins*100;
+  var cost=skeins*y.p;
+  var lots=Math.ceil(skeins/9);
+
+  var warn="";
+  if(y.stock==="out"){
+    warn+='<div class="warn"><b>'+y.n+' is out of stock.</b> Lot '+y.lot+' is finished and we do not repeat a lot. The next Herdwick comes down off the fell in November; write to the studio and we will put your name against it.</div>';
+  } else if(skeins>y.qty && y.qty){
+    warn+='<div class="warn"><b>We have '+y.qty+' skeins of lot '+y.lot+' and you need '+skeins+'.</b> The shortfall would have to come from a second lot, dyed on a different afternoon — visibly deeper or shallower in a large plain area. Consider a smaller size, a contrast yoke, or a different base.</div>';
+  }
+  if(skeins>=4&&y.lot!=="—"&&y.stock!=="out"){
+    warn+='<div class="warn"><b>Buy all '+skeins+' skeins in one go.</b> At this quantity you are committed to lot '+y.lot+'. If you must mix two lots, alternate two rows from each skein for ten centimetres at the change — the join will be invisible and everyone will think you clever.</div>';
+  }
+  if(y.lot==="—"){
+    warn+='<div class="ok-note"><b>No lot to worry about.</b> Byre is undyed: the colour comes from the fleece blend and every bag matches every other bag. Order as you go.</div>';
+  }
+  if(!warn) warn='<div class="ok-note"><b>Comfortably within one lot.</b> '+skeins+' skein'+(skeins===1?"":"s")+' of '+y.lot+' is no trouble at all.</div>';
+
+  document.getElementById("calcOut").innerHTML=
+   '<div class="headline"><span class="big">'+skeins+'</span><span class="unit">skein'+(skeins===1?"":"s")+' of<br>'+y.n+'</span>'+
+   '<span style="margin-left:auto;text-align:right"><span class="big" style="font-size:30px;color:var(--walnut)">£'+cost.toFixed(2)+'</span><br><span class="unit">total</span></span></div>'+
+   '<dl><dt>Garment</dt><dd>'+G.n+(G.sizes?", size "+SIZENAME[si]:"")+'</dd>'+
+   '<dt>Yarn needed</dt><dd>'+m+' m · '+grams+' g</dd>'+
+   '<dt>Ease allowed</dt><dd>'+(G.sizes&&G.scale===1?((ease>0?"+":"")+ease+" cm"):"n/a")+'</dd>'+
+   '<dt>Weight factor</dt><dd>'+y.w+' × '+y.wf.toFixed(2)+'</dd>'+
+   '<dt>Dye lots</dt><dd>'+(y.lot==="—"?"undyed":lots+" lot"+(lots===1?"":"s")+" ("+y.lot+")")+'</dd>'+
+   '<dt>Spare</dt><dd>'+(skeins*y.m-m)+' m over</dd></dl>'+
+   warn+
+   (G.note?'<p style="font-family:Caveat,cursive;font-size:19px;color:var(--walnut);margin:12px 0 0">'+G.note+'</p>':'');
+}
+calc();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditions Board — NORDWAND EXPEDITIONS</title>
+<meta name="description" content="Seven-day mountain conditions for the Vasser massif: wind, temperature, freezing level, snowpack, avalanche rose and a computed go / no-go verdict for each guided route.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slate:#2b3138; --slate-2:#20252b; --slate-3:#161a1f; --slate-4:#39424b;
+  --ice:#eef2f4; --ice-2:#c4cfd6; --ice-3:#8b98a3;
+  --orange:#ff6a1f; --orange-dim:#c14e13;
+  --green:#79c98f; --amber:#ffd166; --hot:#ff8c1a; --red:#ff4d4d; --deep:#7a1717;
+  --line:rgba(196,207,214,.18);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,Segoe UI,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--slate-3); color:var(--ice); font-family:var(--body); font-size:16px; line-height:1.6; overflow-x:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='none' stroke='%23c4cfd6' stroke-width='.6' opacity='.05'%3E%3Cpath d='M0 0h260M0 65h260M0 130h260M0 195h260M0 0v260M65 0v260M130 0v260M195 0v260'/%3E%3C/g%3E%3C/svg%3E");}
+a{color:var(--orange)}
+h1,h2,h3,h4{font-family:var(--cond); font-weight:600; margin:0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--orange); outline-offset:2px}
+.wrap{max-width:1520px; margin:0 auto; padding:0 20px}
+
+header.site{position:sticky; top:0; z-index:40; background:rgba(22,26,31,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--line)}
+.bar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 20px; max-width:1520px; margin:0 auto}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ice)}
+.brand .bn{font-family:var(--cond); font-size:19px; font-weight:700; letter-spacing:.18em; line-height:1}
+.brand .bs{font-family:var(--mono); font-size:9px; color:var(--ice-3); letter-spacing:.24em; display:block; margin-top:3px}
+nav.main ul{display:flex; list-style:none; margin:0; padding:0; gap:2px; flex-wrap:wrap}
+nav.main a{display:flex; align-items:baseline; gap:6px; text-decoration:none; color:var(--ice-2); padding:8px 12px; font-family:var(--cond); font-size:15px; letter-spacing:.14em; text-transform:uppercase; border-bottom:2px solid transparent}
+nav.main a .ix{font-family:var(--mono); font-size:9px; color:var(--ice-3)}
+nav.main a:hover{color:var(--ice); background:rgba(196,207,214,.06)}
+nav.main a[aria-current="page"]{color:var(--orange); border-bottom-color:var(--orange)}
+nav.main a[aria-current="page"] .ix{color:var(--orange-dim)}
+
+.pagehead{padding:26px 0 16px; display:flex; gap:28px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap}
+.pagehead .no{font-family:var(--mono); font-size:10px; letter-spacing:.34em; color:var(--orange)}
+.pagehead h1{font-size:clamp(28px,5vw,54px); text-transform:uppercase; line-height:1; margin:9px 0 6px}
+.pagehead p{margin:0; color:var(--ice-3); max-width:54ch; font-size:14.5px}
+.station{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--ice-3); text-align:right; line-height:1.9; white-space:nowrap}
+.station b{color:var(--ice-2); font-weight:500}
+.station .dot{display:inline-block; width:7px; height:7px; background:var(--orange); margin-right:7px; transform:translateY(-1px)}
+@media(max-width:760px){.station{text-align:left; white-space:normal}}
+
+/* ---------- day rail ---------- */
+.dayrail{border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--slate-2)}
+.days{display:flex; gap:0; overflow-x:auto; max-width:1520px; margin:0 auto; padding:0 20px; scrollbar-width:thin}
+.day{flex:1 0 152px; background:transparent; border:0; border-right:1px solid var(--line); color:var(--ice-2); cursor:pointer;
+  padding:13px 14px 12px; text-align:left; position:relative; min-width:152px}
+.day:first-child{border-left:1px solid var(--line)}
+.day .dw{font-family:var(--mono); font-size:9.5px; letter-spacing:.22em; color:var(--ice-3)}
+.day .dd{font-family:var(--cond); font-size:24px; font-weight:600; line-height:1.05; letter-spacing:.03em; margin-top:2px}
+.day .dd small{font-size:.55em; color:var(--ice-3); letter-spacing:.12em}
+.day .dt{font-family:var(--mono); font-size:11px; color:var(--ice-3); margin-top:4px; display:block}
+.day .dbar{display:flex; gap:2px; margin-top:9px}
+.day .dbar i{height:4px; flex:1; background:rgba(196,207,214,.16)}
+.day:hover{background:rgba(196,207,214,.05)}
+.day[aria-pressed="true"]{background:rgba(255,106,31,.12)}
+.day[aria-pressed="true"] .dd{color:var(--orange)}
+.day[aria-pressed="true"]::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--orange)}
+.day .verdictdot{position:absolute; top:12px; right:12px; width:9px; height:9px; border-radius:50%}
+
+/* ---------- board ---------- */
+.board{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:1px; background:var(--line);
+  border-bottom:1px solid var(--line); max-width:1520px; margin:0 auto; border-left:1px solid var(--line); border-right:1px solid var(--line)}
+.panel{background:var(--slate); padding:18px 20px 22px; min-width:0}
+.p12{grid-column:span 12} .p7{grid-column:span 7} .p5{grid-column:span 5}
+@media(max-width:1100px){.p7,.p5{grid-column:span 12}}
+.ph{display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap; border-bottom:1px dashed var(--line); padding-bottom:9px; margin-bottom:16px}
+.ph h2{font-size:20px; text-transform:uppercase; letter-spacing:.06em; line-height:1}
+.ph .hint{font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; color:var(--ice-3)}
+
+/* gauges */
+.gaugerow{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line)}
+@media(max-width:1100px){.gaugerow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.gaugerow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.gaugerow{grid-template-columns:1fr}}
+.gcell{background:var(--slate-2); padding:12px 12px 14px; text-align:center}
+.gcell svg{display:block; width:100%; height:auto; max-width:210px; margin:0 auto}
+.gcell .gv{font-family:var(--cond); font-size:34px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; margin-top:2px}
+.gcell .gl{font-family:var(--mono); font-size:8.5px; letter-spacing:.2em; color:var(--ice-3); margin-top:7px}
+.gcell .gs{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--ice-2); margin-top:5px; min-height:18px}
+.needle{transition:none}
+
+/* avalanche steps */
+.steps{display:flex; flex-direction:column-reverse; gap:3px; margin-top:6px; align-items:center}
+.step{width:100%; display:flex; align-items:center; gap:8px; opacity:.34; transition:opacity .35s, transform .35s}
+.step .sbar{height:13px; background:currentColor; transition:width .5s cubic-bezier(.2,.8,.3,1)}
+.step .sn{font-family:var(--mono); font-size:9px; letter-spacing:.14em; color:var(--ice-3); width:14px; text-align:right; flex:0 0 14px}
+.step .st{font-family:var(--mono); font-size:8.5px; letter-spacing:.13em; color:var(--ice-3); white-space:nowrap}
+.step.on{opacity:1}
+.step.on .st{color:var(--ice)}
+.step.on .sn{color:var(--ice)}
+
+/* rose */
+.rosewrap{display:grid; grid-template-columns:minmax(0,1fr) 168px; gap:18px; align-items:start}
+@media(max-width:1400px){.rosewrap{grid-template-columns:1fr}}
+.rosewrap svg{display:block; width:100%; height:auto; max-width:380px; margin:0 auto}
+.cell{cursor:pointer; transition:fill .5s ease, stroke .2s}
+.cell:hover,.cell.sel{stroke:#eef2f4; stroke-width:2}
+.roseKey div{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; color:var(--ice-3); margin-bottom:6px}
+.roseKey i{width:15px; height:11px; display:block; flex:0 0 15px}
+.roseRead{border:1px solid var(--line); background:var(--slate-3); padding:10px 12px; margin-top:14px; min-height:92px}
+.roseRead .k{font-family:var(--mono); font-size:9px; letter-spacing:.2em; color:var(--orange); display:block; margin-bottom:5px}
+.roseRead p{margin:0; font-size:13px; color:var(--ice-2); line-height:1.45}
+
+/* hourly */
+.chartbox svg{display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; transition:opacity .18s}
+.modeseg{display:flex; border:1px solid var(--line)}
+.modeseg button{background:transparent; border:0; color:var(--ice-3); padding:5px 11px; cursor:pointer; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em}
+.modeseg button + button{border-left:1px solid var(--line)}
+.modeseg button[aria-pressed="true"]{background:var(--orange); color:#160b04}
+.hread{display:flex; gap:22px; flex-wrap:wrap; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--ice-3); margin-top:10px; border-top:1px dashed var(--line); padding-top:9px}
+.hread b{color:var(--ice); font-weight:500}
+
+/* verdict */
+.verdict{border:1px solid var(--line); background:var(--slate-3); padding:16px 18px}
+.verdict .vw{font-family:var(--cond); font-size:clamp(40px,6vw,64px); font-weight:700; line-height:.94; letter-spacing:.01em; text-transform:uppercase}
+.verdict.go .vw{color:var(--green)} .verdict.cond .vw{color:var(--amber)} .verdict.no .vw{color:var(--red)}
+.verdict .vs{font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--ice-3); margin-top:8px}
+.verdict .vsum{font-size:14.5px; color:var(--ice-2); margin:12px 0 0; line-height:1.5}
+.checks{list-style:none; margin:16px 0 0; padding:0}
+.checks li{display:grid; grid-template-columns:22px 1fr auto; gap:10px; align-items:baseline; padding:8px 0; border-bottom:1px dotted rgba(196,207,214,.15); font-size:13.5px; color:var(--ice-2)}
+.checks .mk{font-family:var(--mono); font-size:12px; line-height:1}
+.checks .ok .mk{color:var(--green)} .checks .warn .mk{color:var(--amber)} .checks .bad .mk{color:var(--red)}
+.checks .pen{font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--ice-3); white-space:nowrap}
+.checks li.bad .pen{color:var(--red)}
+.checks li.warn .pen{color:var(--amber)}
+.rule{margin-top:14px; border-left:2px solid var(--orange); padding-left:12px; font-size:13px; color:var(--ice-3)}
+.rule b{color:var(--orange); font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; display:block; margin-bottom:3px}
+
+/* route board */
+.rtfilters{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin-bottom:14px}
+.chip{background:transparent; border:1px solid var(--line); color:var(--ice-2); padding:5px 11px; cursor:pointer; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em}
+.chip:hover{border-color:var(--ice-3)}
+.chip[aria-pressed="true"]{background:var(--orange); border-color:var(--orange); color:#160b04}
+.rtscroll{overflow-x:auto}
+table.rt{width:100%; border-collapse:collapse; min-width:660px}
+table.rt th{font-family:var(--mono); font-size:9px; letter-spacing:.18em; color:var(--ice-3); text-align:left; font-weight:500; border-bottom:1px solid var(--ice-3); padding:8px 9px}
+table.rt td{padding:11px 9px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:top}
+table.rt td.m{font-family:var(--mono); font-size:12px; color:var(--ice-2); white-space:nowrap}
+table.rt tr:hover td{background:rgba(255,106,31,.06)}
+.rname{font-family:var(--cond); font-size:19px; letter-spacing:.02em; line-height:1.1; display:block}
+.rname small{font-family:var(--mono); font-size:9px; letter-spacing:.16em; color:var(--ice-3); display:block; margin-top:3px}
+.pill{display:inline-block; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; padding:3px 8px; border:1px solid currentColor; white-space:nowrap}
+.pill.in{color:var(--green)} .pill.marg{color:var(--amber)} .pill.out{color:var(--red)}
+.why{margin:6px 0 0; padding:0; list-style:none}
+.why li{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; color:var(--ice-3); line-height:1.55}
+.why li b{color:var(--ice-2); font-weight:500}
+.why li.f{color:var(--red)}
+.g-TD{color:#7fc4a8} .g-ED1{color:#ffd166} .g-ED2{color:var(--orange)} .g-ABO{color:#ff4d4d}
+.norow{padding:24px; border:1px dashed var(--line); text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:var(--ice-3)}
+
+footer.site{padding:40px 0 58px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--ice-3)}
+footer.site .cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:28px}
+footer.site b{color:var(--ice-2); font-weight:500; display:block; margin-bottom:8px; letter-spacing:.24em; font-size:9.5px}
+footer.site a{color:var(--ice-2); text-decoration:none} footer.site a:hover{color:var(--orange)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M2 26L15 4l13 22z" fill="none" stroke="#ff6a1f" stroke-width="1.6"/>
+        <path d="M8 18l7-11 7 11z" fill="#ff6a1f" opacity=".28"/>
+        <path d="M2 26h26" stroke="#eef2f4" stroke-width="1"/>
+      </svg>
+      <span><span class="bn">NORDWAND</span><span class="bs">EXPEDITIONS · EST. 1961</span></span>
+    </a>
+    <nav class="main" aria-label="Primary"><ul>
+      <li><a href="index.html"><span class="ix">01</span>Massif</a></li>
+      <li><a href="routes.html"><span class="ix">02</span>Routes</a></li>
+      <li><a href="gear.html"><span class="ix">03</span>Gear</a></li>
+      <li><a href="conditions.html" aria-current="page"><span class="ix">04</span>Conditions</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <span class="no">04 / CONDITIONS BOARD · UPDATED 06:00 DAILY</span>
+      <h1>What the mountain is doing</h1>
+      <p>Everything on this board comes from the automatic station at the Vasserhütte, the 06:00 snowpit, and the
+         guide on the hill. Pick a day. The verdict at the bottom is computed from these numbers, not from how
+         much anybody wants to climb.</p>
+    </div>
+    <div class="station">
+      <span class="dot" aria-hidden="true"></span>STATION <b>VASSERHÜTTE 2 940 M</b><br>
+      SNOWPIT <b>3 010 M, N ASPECT, 05.09.2026 06:10</b><br>
+      OBSERVER <b>M. SUTER, GUIDE</b><br>
+      SHEET <b>1247 III · CH1903+ / LV95</b>
+    </div>
+  </div>
+</div>
+
+<section class="dayrail" aria-label="Seven day selector">
+  <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+</section>
+
+<div class="board">
+
+  <!-- ============ GAUGES ============ -->
+  <section class="panel p12" aria-labelledby="g-h">
+    <div class="ph">
+      <h2 id="g-h">Instrument bank</h2>
+      <span class="hint" id="gHint">SAT 05 SEP · READINGS AT 3 000 M · NEEDLES SWEEP ON DAY CHANGE</span>
+    </div>
+    <div class="gaugerow">
+      <div class="gcell" id="gc-wind"></div>
+      <div class="gcell" id="gc-temp"></div>
+      <div class="gcell" id="gc-fl"></div>
+      <div class="gcell" id="gc-snow"></div>
+      <div class="gcell" id="gc-av">
+        <div class="gl" style="margin:0 0 8px">AVALANCHE DANGER · EAWS SCALE</div>
+        <div class="steps" id="avSteps"></div>
+        <div class="gv" id="avV" style="margin-top:10px">—</div>
+        <div class="gs" id="avS"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROSE ============ -->
+  <section class="panel p5" aria-labelledby="r-h">
+    <div class="ph">
+      <h2 id="r-h">Aspect &amp; elevation rose</h2>
+      <span class="hint">HOVER A SECTOR</span>
+    </div>
+    <div class="rosewrap">
+      <svg id="rose" viewBox="0 0 340 340" role="img" aria-label="Avalanche danger by aspect and elevation band for the selected day.">
+        <g id="roseCells"></g>
+        <g id="roseFrame"></g>
+        <g id="roseLabels"></g>
+      </svg>
+      <div>
+        <div class="roseKey" id="roseKey"></div>
+        <div class="roseRead" role="status">
+          <span class="k" id="rrK">SECTOR READOUT</span>
+          <p id="rrP">The shaded sectors are where the problem is. Hover or tab into a sector for the snowpit note behind the rating.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOURLY ============ -->
+  <section class="panel p7 chartbox" aria-labelledby="h-h">
+    <div class="ph">
+      <h2 id="h-h">Hourly, 00:00 – 23:00</h2>
+      <div class="modeseg" role="group" aria-label="Chart series">
+        <button type="button" class="mbtn" data-m="both" aria-pressed="true">BOTH</button>
+        <button type="button" class="mbtn" data-m="temp" aria-pressed="false">TEMP</button>
+        <button type="button" class="mbtn" data-m="wind" aria-pressed="false">WIND</button>
+      </div>
+    </div>
+    <svg id="hourly" viewBox="0 0 920 320" role="slider" tabindex="0"
+         aria-label="Hourly temperature and wind. Use the arrow keys to move through the hours."
+         aria-valuemin="0" aria-valuemax="23" aria-valuenow="9">
+      <g id="hGrid"></g>
+      <path id="hArea" fill="rgba(255,106,31,.13)" d=""/>
+      <path id="hLine" fill="none" stroke="#ff6a1f" stroke-width="2" d=""/>
+      <g id="hBars"></g>
+      <g id="hAxis"></g>
+      <path id="hScan" d="" stroke="#eef2f4" stroke-width="1" stroke-dasharray="4 4" opacity=".75"/>
+      <circle id="hDot" r="5" fill="#ff6a1f" stroke="#160b04" stroke-width="1.4" cx="-20" cy="0"/>
+    </svg>
+    <div class="hread">
+      <span>AT <b id="hrT">09:00</b></span>
+      <span>AIR <b id="hrTemp">—</b></span>
+      <span>WIND <b id="hrWind">—</b></span>
+      <span>GUST <b id="hrGust">—</b></span>
+      <span>DAY RANGE <b id="hrRange">—</b></span>
+    </div>
+  </section>
+
+  <!-- ============ VERDICT ============ -->
+  <section class="panel p5" aria-labelledby="v-h">
+    <div class="ph">
+      <h2 id="v-h">Go / no-go</h2>
+      <span class="hint">COMPUTED, NOT VOTED ON</span>
+    </div>
+    <div class="verdict" id="verdict" role="status">
+      <div class="vw" id="vWord">—</div>
+      <div class="vs" id="vScore"></div>
+      <p class="vsum" id="vSum"></p>
+      <ul class="checks" id="vChecks"></ul>
+      <div class="rule">
+        <b>STANDING ORDER 1961/04</b>
+        <span id="vRule">We do not guide above avalanche level 3, and the turn-around time is written at the hut before we leave it.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROUTE BOARD ============ -->
+  <section class="panel p7" aria-labelledby="rt-h">
+    <div class="ph">
+      <h2 id="rt-h">Which of the five is in</h2>
+      <span class="hint" id="rtHint">FIVE LINES · SEE <a href="routes.html" style="color:var(--orange)">02 ROUTES</a></span>
+    </div>
+    <div class="rtfilters" role="group" aria-label="Filter routes by condition">
+      <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--ice-3)">SHOW</span>
+      <button class="chip" type="button" data-f="all" aria-pressed="true">ALL FIVE</button>
+      <button class="chip" type="button" data-f="in" aria-pressed="false">IN CONDITION</button>
+      <button class="chip" type="button" data-f="marg" aria-pressed="false">MARGINAL</button>
+      <button class="chip" type="button" data-f="out" aria-pressed="false">OUT</button>
+    </div>
+    <div class="rtscroll">
+      <table class="rt">
+        <thead><tr>
+          <th>ROUTE</th><th>GRADE</th><th>ASPECT</th><th>HIGH PT</th><th>STATE</th><th>WHY</th>
+        </tr></thead>
+        <tbody id="rtBody"></tbody>
+      </table>
+    </div>
+    <div class="norow" id="rtNone" hidden>NOTHING IN THAT STATE TODAY. THE FACE ONLY HAS FIVE LINES ON IT.</div>
+    <p style="font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ice-3);margin:14px 0 0">
+      PACK FOR IT AT <a href="gear.html">03 GEAR</a> · DEPARTURE LIST ON <a href="index.html">01 MASSIF</a>
+    </p>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap"><div class="cols">
+    <div><b>SOURCES</b>Station Vasserhütte 2 940 m<br>06:00 snowpit, rotating aspect<br>Guide observation from the hill</div>
+    <div><b>SCALE</b>European avalanche danger 1–5<br>Rose: 8 aspects, 3 elevation bands<br>Freezing level from the 06:00 sounding</div>
+    <div><b>PAGES</b><a href="index.html">01 Massif</a> · <a href="routes.html">02 Routes</a><br><a href="gear.html">03 Gear</a> · <a href="conditions.html">04 Conditions</a></div>
+    <div><b>NOTICE</b>A forecast is not a guarantee.<br>The guide on the hill overrules this board.<br>We reserve the right to turn around.</div>
+  </div></div>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================================================================= DATA */
+var ASPECTS=["N","NE","E","SE","S","SW","W","NW"];
+var BANDS=[{n:"ABOVE 3 400 M",s:"above 3 400 m"},{n:"2 800 – 3 400 M",s:"2 800 – 3 400 m"},{n:"BELOW 2 800 M",s:"below 2 800 m"}];
+var DCOL=["#5b6774","#79c98f","#ffd166","#ff8c1a","#ff4d4d","#7a1717"];
+var DNAME=["—","LOW","MODERATE","CONSIDERABLE","HIGH","VERY HIGH"];
+
+/* rose: three strings of eight digits, high band first, aspects N NE E SE S SW W NW */
+var DAYS=[
+{d:"05.09.2026", dow:"SAT", wind:38, gust:54, dir:"NNW", temp:-14.2, fl:1980, snow:214, new24:0,  av:3, vis:4000,
+ sky:"CLEAR, HIGH CIRRUS", swing:6.5,
+ rose:["22333322","22333222","11222111"],
+ note:"Settled and cold. The wind slab from Thursday is still sitting in the south-east lee and it is not bonding.",
+ pit:"Snowpit 3 010 m N: 14 cm of wind-affected snow over a 4 cm crust at 62 cm. Compression test moderate, sudden planar."},
+{d:"06.09.2026", dow:"SUN", wind:52, gust:71, dir:"NNW", temp:-11.5, fl:2240, snow:218, new24:8, av:3, vis:2500,
+ sky:"THICKENING CLOUD, WIND RISING", swing:4.5,
+ rose:["23333332","22333322","11222211"],
+ note:"Wind builds through the morning ahead of the front. Eight centimetres of new snow being moved as fast as it falls.",
+ pit:"Fresh transport on all lee aspects above 3 000 m. New slab forming on the same crust; it has not settled."},
+{d:"07.09.2026", dow:"MON", wind:68, gust:96, dir:"NW", temp:-6.8, fl:2620, snow:252, new24:35, av:4, vis:200,
+ sky:"SNOW, HEAVY, VISIBILITY NIL", swing:2.0,
+ rose:["34444443","33444433","22333322"],
+ note:"The front. Thirty-five centimetres in twenty-four hours with ninety-six kilometre gusts on the ridge. Nobody is on the hill.",
+ pit:"No pit dug. The guide's note reads: 'walked forty metres from the hut door and came back.'"},
+{d:"08.09.2026", dow:"TUE", wind:30, gust:44, dir:"NW", temp:-13.4, fl:2050, snow:258, new24:6, av:4, vis:1500,
+ sky:"CLEARING, SNOW SHOWERS", swing:5.0,
+ rose:["34444433","33444333","22333222"],
+ note:"Clearing behind the front and it looks beautiful, which is exactly the problem. Yesterday's slab has had one cold night.",
+ pit:"Snowpit 2 980 m NE: 40 cm slab, density 180 kg/m³, over the 05.09 crust. Extended column test propagated at 14 taps."},
+{d:"09.09.2026", dow:"WED", wind:22, gust:31, dir:"N", temp:-17.6, fl:1740, snow:256, new24:0, av:3, vis:6000,
+ sky:"CLEAR, COLD, LIGHT NORTHERLY", swing:7.0,
+ rose:["33322233","33222233","22111122"],
+ note:"Second cold day. The slab is settling but the north and north-east still hold the old wind board from Monday.",
+ pit:"Snowpit 3 040 m N: slab now 34 cm, density 240 kg/m³. Compression test hard, resistant planar. Improving, not improved."},
+{d:"10.09.2026", dow:"THU", wind:46, gust:68, dir:"S",  temp:1.2,  fl:3320, snow:241, new24:0, av:3, vis:3000,
+ sky:"FÖHN, CLOUD ON THE RIDGES", swing:3.5,
+ rose:["33333333","33333333","22222222"],
+ note:"Föhn. Freezing level to 3 320 m and above zero on the summit ridge at midday. Everything wet, everything moving.",
+ pit:"Snowpit abandoned at 3 000 m — free water in the top 30 cm by 10:20. Wet loose and glide cracks on the sunny side."},
+{d:"11.09.2026", dow:"FRI", wind:14, gust:22, dir:"NE", temp:-16.1, fl:2110, snow:236, new24:2, av:2, vis:8000,
+ sky:"CLEAR, COLD, ALMOST NO WIND", swing:8.0,
+ rose:["21112222","21111122","11111111"],
+ note:"The day of the week. Cold, still, refrozen after the föhn, and the slab has finally taken a set. Book it.",
+ pit:"Snowpit 3 020 m N: no significant weak layer in the top metre. Compression test no result to 30 taps. This is what we wait for."}
+];
+
+/* routes mirror the five lines on 02 / ROUTES */
+var ROUTES=[
+ {id:"dir", name:"Nordwand Direttissima", sub:"PIZ VASSER · NORTH FACE, DIRECT", grade:"ED2", aspect:0, base:2660, top:3842,
+  kind:"ice and mixed", need:{tmax:-4, tmin:-26, wind:45, new24:12, rose:3, fl:2800}},
+ {id:"eis", name:"Eisrinne Central", sub:"PIZ VASSER · CENTRAL ICE COULOIR", grade:"ED1", aspect:0, base:2660, top:3842,
+  kind:"ice couloir", need:{tmax:-2, tmin:-28, wind:50, new24:8, rose:2, fl:2900}},
+ {id:"krz", name:"Kreuzgrat Integral", sub:"KREUZGRAT · FULL RIDGE, 22 PITCHES", grade:"TD", aspect:1, base:2660, top:3204,
+  kind:"rock ridge", need:{tmax:0, tmin:-24, wind:40, new24:20, rose:3, fl:3400}},
+ {id:"fer", name:"Fer Pillar", sub:"DENT DE FER · NORTH PILLAR", grade:"ED2", aspect:7, base:2660, top:3611,
+  kind:"mixed pillar", need:{tmax:-5, tmin:-26, wind:45, new24:12, rose:3, fl:2800}},
+ {id:"nkt", name:"Vasser Nordkante", sub:"PIZ VASSER · NORTH ARÊTE, MIXED", grade:"ABO", aspect:0, base:2660, top:3842,
+  kind:"committing arête", need:{tmax:-6, tmin:-20, wind:35, new24:5, rose:2, fl:2700}}
+];
+
+/* ================================================================= hourly synthesis */
+function lcg(seed){ var s=seed>>>0; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+DAYS.forEach(function(day,di){
+  var rnd=lcg(9161+di*7717), t=[], w=[], g=[];
+  for(var h=0;h<24;h++){
+    var diurnal=-Math.cos((h-4)/24*2*Math.PI)*day.swing/2;
+    var wob=(rnd()-0.5)*0.9;
+    t.push(Math.round((day.temp+diurnal+wob)*10)/10);
+    var wf=1+0.30*Math.sin((h-7)/24*2*Math.PI)+(rnd()-0.5)*0.24;
+    var ww=Math.max(2,Math.round(day.wind*wf));
+    w.push(ww);
+    g.push(Math.max(ww+2,Math.round(ww*(day.gust/day.wind)*(0.92+rnd()*0.2))));
+  }
+  day.hT=t; day.hW=w; day.hG=g;
+});
+
+/* ================================================================= verdict */
+function verdictFor(day){
+  var checks=[], score=0, hard=false;
+  function add(state,label,val,pen,text){
+    checks.push({state:state,label:label,val:val,pen:pen,text:text});
+    if(pen<99) score+=pen;
+  }
+  /* avalanche */
+  if(day.av>=4){ hard=true;
+    add("bad","Avalanche danger",day.av+" / 5 "+DNAME[day.av],99,
+      "Level "+day.av+". Standing order 1961/04: we do not guide above level 3. This is not a judgement call.");
+  }else if(day.av===3){ add("warn","Avalanche danger","3 / 5 CONSIDERABLE",2,
+      "Considerable. Guided only on the lines whose aspect is out of the loaded sectors, and only with the rose in front of you.");
+  }else if(day.av===2){ add("warn","Avalanche danger","2 / 5 MODERATE",1,
+      "Moderate. Normal caution, normal spacing, normal route choice.");
+  }else{ add("ok","Avalanche danger",day.av+" / 5 "+DNAME[day.av],0,"Low. Rare in this massif before March."); }
+
+  /* wind */
+  if(day.wind>=60){ hard=true;
+    add("bad","Wind at 3 000 m",day.wind+" km/h, gust "+day.gust,99,
+      "Sixty and over. You cannot stand on the summit ridge, belay commands are gone, and the face is loading behind you.");
+  }else if(day.wind>=45){ add("bad","Wind at 3 000 m",day.wind+" km/h, gust "+day.gust,2,
+      "Hard wind. Spindrift down every runnel and cold that goes straight through a belay parka.");
+  }else if(day.wind>=30){ add("warn","Wind at 3 000 m",day.wind+" km/h, gust "+day.gust,1,
+      "Workable but it will cost you on the exposed pitches and it is actively building slab in the lee.");
+  }else{ add("ok","Wind at 3 000 m",day.wind+" km/h, gust "+day.gust,0,"Light. The face will feel ten degrees warmer than the number says."); }
+
+  /* new snow */
+  if(day.new24>=30){ add("bad","New snow, 24 h",day.new24+" cm",3,
+      day.new24+" cm in a day. Trail-breaking to the schrund alone is three hours and everything above is loaded.");
+  }else if(day.new24>=15){ add("bad","New snow, 24 h",day.new24+" cm",2,"Enough to load the lee and hide the old surface.");
+  }else if(day.new24>=5){ add("warn","New snow, 24 h",day.new24+" cm",1,"A modest load, but it needs a day and a cold night on it.");
+  }else{ add("ok","New snow, 24 h",day.new24+" cm",0,"Nothing new on the surface to move."); }
+
+  /* freezing level */
+  if(day.fl>=3200){ add("bad","Freezing level",day.fl+" m",3,
+      "Above the summit. The ice is running, the face is dropping rock, and nothing refreezes overnight.");
+  }else if(day.fl>=2900){ add("bad","Freezing level",day.fl+" m",2,"Above the schrund and into the routes. Wet snow and poor screws.");
+  }else if(day.fl>=2600){ add("warn","Freezing level",day.fl+" m",1,"At the glacier. The lower pitches will be soft by afternoon.");
+  }else{ add("ok","Freezing level",day.fl+" m",0,"Well below the routes. Everything stays frozen all day."); }
+
+  /* temperature */
+  if(day.temp>0){ add("bad","Air temperature",day.temp.toFixed(1)+" °C",2,
+      "Above zero at 3 000 m. Thaw conditions on a north face mean rockfall, not comfort.");
+  }else if(day.temp<-22){ add("bad","Air temperature",day.temp.toFixed(1)+" °C",2,
+      "Colder than −22. Frostbite territory on a twelve-hour route, and the ice becomes brittle and unscrewable.");
+  }else if(day.temp<-18){ add("warn","Air temperature",day.temp.toFixed(1)+" °C",1,"Cold. Doable, but nobody stops moving and belays are short.");
+  }else{ add("ok","Air temperature",day.temp.toFixed(1)+" °C",0,"In the band we like: cold enough to bond the ice, warm enough to climb in."); }
+
+  /* visibility */
+  if(day.vis<400){ add("bad","Visibility",day.vis+" m",2,"You cannot navigate the summit ridge or find the abseil stations.");
+  }else if(day.vis<1000){ add("warn","Visibility",day.vis+" m",1,"Marginal for the descent, which is the part that goes wrong.");
+  }else{ add("ok","Visibility",(day.vis/1000).toFixed(1)+" km",0,"Enough to read the face and find the way off it."); }
+
+  var word,cls,sum;
+  if(hard||score>=6){ word="NO-GO"; cls="no"; }
+  else if(score>=3){ word="CONDITIONAL"; cls="cond"; }
+  else { word="GO"; cls="go"; }
+
+  if(hard){
+    sum="Hard stop. One of the readings above is outside what the company guides in, and no combination of the "+
+        "others makes up for it. The teams stay at the hut and the coffee gets drunk at the wrong altitude.";
+  }else if(word==="NO-GO"){
+    sum="No single reading rules the day out, but the total does: "+score+" penalty points against a limit of 6. "+
+        "Too many things are wrong at once, which is how accidents on this face are usually assembled.";
+  }else if(word==="CONDITIONAL"){
+    sum="Guided, with conditions. "+score+" penalty points. Route choice does the work here — check the rose against "+
+        "the aspect of the line you want, and expect a turn-around time earlier than you would like.";
+  }else{
+    sum="Cleared. "+score+" penalty points against a limit of 3 for conditional. Normal starts, normal ratios, "+
+        "normal turn-around times. Days like this are why the season is only six months long.";
+  }
+  /* turn-around, derived from the same numbers */
+  var ta=15 - Math.min(4, Math.round(score/1.6)) - (day.vis<1000?1:0) - (day.wind>=45?1:0);
+  return {word:word,cls:cls,score:score,hard:hard,checks:checks,sum:sum,turn:Math.max(9,ta)};
+}
+
+/* ================================================================= route condition */
+function roseAt(day,aspect,band){ return parseInt(day.rose[band].charAt(aspect),10); }
+function bandsFor(r){
+  var b=[];
+  if(r.top>3400) b.push(0);
+  if(r.top>2800) b.push(1);
+  b.push(2);
+  return b;
+}
+function routeState(day,r){
+  var pts=0, why=[];
+  if(day.av>=4){
+    pts+=3;
+    why.push({f:true,t:"Regional danger "+day.av+" / 5 — standing order 1961/04 stops every guided line above level 3."});
+  }
+  var bands=bandsFor(r), maxD=0, worstBand=1;
+  bands.forEach(function(bi){ var d=roseAt(day,r.aspect,bi); if(d>maxD){ maxD=d; worstBand=bi; } });
+  if(maxD>r.need.rose+1){ pts+=2; why.push({f:true,t:"Rose "+ASPECTS[r.aspect]+" "+BANDS[worstBand].s+" at danger "+maxD+" — the line needs "+r.need.rose+" or less."}); }
+  else if(maxD>r.need.rose){ pts+=1; why.push({f:true,t:"Rose "+ASPECTS[r.aspect]+" "+BANDS[worstBand].s+" at danger "+maxD+", one step above the line's limit of "+r.need.rose+"."}); }
+  else why.push({f:false,t:"Aspect "+ASPECTS[r.aspect]+" clear at danger "+maxD+" (limit "+r.need.rose+")."});
+
+  if(day.wind>r.need.wind+15){ pts+=2; why.push({f:true,t:"Wind "+day.wind+" km/h, far over the "+r.need.wind+" this "+r.kind+" tolerates."}); }
+  else if(day.wind>r.need.wind){ pts+=1; why.push({f:true,t:"Wind "+day.wind+" km/h against a working limit of "+r.need.wind+"."}); }
+  else why.push({f:false,t:"Wind "+day.wind+" km/h, inside the "+r.need.wind+" limit."});
+
+  if(day.temp>r.need.tmax+4){ pts+=2; why.push({f:true,t:"At "+day.temp.toFixed(1)+" °C the "+r.kind+" is not frozen; needs "+r.need.tmax+" °C or colder."}); }
+  else if(day.temp>r.need.tmax){ pts+=1; why.push({f:true,t:day.temp.toFixed(1)+" °C is marginal — this line wants "+r.need.tmax+" °C or colder."}); }
+  else if(day.temp<r.need.tmin){ pts+=1; why.push({f:true,t:day.temp.toFixed(1)+" °C is below the "+r.need.tmin+" °C at which the ice goes brittle here."}); }
+  else why.push({f:false,t:"Temperature "+day.temp.toFixed(1)+" °C sits in this line's window."});
+
+  if(day.new24>r.need.new24*2){ pts+=2; why.push({f:true,t:day.new24+" cm of new snow; "+r.need.new24+" cm is the working limit."}); }
+  else if(day.new24>r.need.new24){ pts+=1; why.push({f:true,t:day.new24+" cm new, just over the "+r.need.new24+" cm limit."}); }
+
+  if(day.fl>r.need.fl){ pts+=1; why.push({f:true,t:"Freezing level "+day.fl+" m is above the line's "+r.need.fl+" m."}); }
+
+  var state = pts===0 ? "in" : (pts<=2 ? "marg" : "out");
+  return {pts:pts, state:state, why:why};
+}
+
+/* ================================================================= gauges */
+function polar(cx,cy,r,deg){ var a=(deg-90)*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }
+function arcPath(cx,cy,r,d0,d1){
+  var p0=polar(cx,cy,r,d0), p1=polar(cx,cy,r,d1), big=(d1-d0)>180?1:0;
+  return "M"+p0[0].toFixed(2)+" "+p0[1].toFixed(2)+"A"+r+" "+r+" 0 "+big+" 1 "+p1[0].toFixed(2)+" "+p1[1].toFixed(2);
+}
+var A0=-130, A1=130, CX=100, CY=104, RR=76;
+function tAngle(t){ return A0+(A1-A0)*Math.max(0,Math.min(1,t)); }
+
+var GAUGES=[
+ {id:"wind", cell:"gc-wind", label:"WIND AT 3 000 M", unit:"KM/H", min:0, max:100,
+  zones:[[0,30,"#79c98f"],[30,45,"#ffd166"],[45,60,"#ff8c1a"],[60,100,"#ff4d4d"]],
+  ticks:[0,20,40,60,80,100], get:function(d){return d.wind;}, fmt:function(v){return Math.round(v);},
+  sub:function(d){return d.dir+" · GUST "+d.gust;}},
+ {id:"temp", cell:"gc-temp", label:"AIR TEMPERATURE", unit:"°C", min:-30, max:6,
+  zones:[[-30,-22,"#8fb4ff"],[-22,-4,"#79c98f"],[-4,0,"#ffd166"],[0,6,"#ff4d4d"]],
+  ticks:[-30,-20,-10,0], get:function(d){return d.temp;}, fmt:function(v){return v.toFixed(1);},
+  sub:function(d){return "SWING ±"+(d.swing/2).toFixed(1)+" °C";}},
+ {id:"fl", cell:"gc-fl", label:"FREEZING LEVEL", unit:"M", min:1500, max:3900,
+  zones:[[1500,2600,"#79c98f"],[2600,2900,"#ffd166"],[2900,3200,"#ff8c1a"],[3200,3900,"#ff4d4d"]],
+  ticks:[1500,2100,2700,3300,3900], get:function(d){return d.fl;},
+  fmt:function(v){return String(Math.round(v/10)*10).replace(/\B(?=(\d{3})+(?!\d))/g," ");},
+  sub:function(d){return d.fl>3204?"ABOVE THE KREUZGRAT":"BELOW THE ROUTES";}},
+ {id:"snow", cell:"gc-snow", label:"SNOWPACK AT 3 000 M", unit:"CM", min:0, max:400,
+  zones:[[0,120,"#5b6774"],[120,240,"#8fb4ff"],[240,320,"#79c98f"],[320,400,"#ffd166"]],
+  ticks:[0,100,200,300,400], get:function(d){return d.snow;}, fmt:function(v){return Math.round(v);},
+  sub:function(d){return "NEW 24 H · "+d.new24+" CM";}}
+];
+
+var gEls={};
+GAUGES.forEach(function(g){
+  var cell=document.getElementById(g.cell);
+  var svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 200 150");
+  svg.setAttribute("role","img");
+  svg.setAttribute("aria-label",g.label);
+  /* zones */
+  g.zones.forEach(function(z){
+    var t0=(z[0]-g.min)/(g.max-g.min), t1=(z[1]-g.min)/(g.max-g.min);
+    var p=document.createElementNS(NS,"path");
+    p.setAttribute("d",arcPath(CX,CY,RR,tAngle(t0),tAngle(t1)));
+    p.setAttribute("stroke",z[2]); p.setAttribute("stroke-width","9"); p.setAttribute("fill","none");
+    p.setAttribute("opacity",".55");
+    svg.appendChild(p);
+  });
+  /* inner hairline */
+  var hair=document.createElementNS(NS,"path");
+  hair.setAttribute("d",arcPath(CX,CY,RR-8,A0,A1));
+  hair.setAttribute("stroke","#c4cfd6"); hair.setAttribute("stroke-width",".7");
+  hair.setAttribute("fill","none"); hair.setAttribute("opacity",".3");
+  svg.appendChild(hair);
+  /* ticks + labels */
+  g.ticks.forEach(function(tv){
+    var t=(tv-g.min)/(g.max-g.min), a=tAngle(t);
+    var p0=polar(CX,CY,RR-13,a), p1=polar(CX,CY,RR-21,a), pl=polar(CX,CY,RR-32,a);
+    var l=document.createElementNS(NS,"path");
+    l.setAttribute("d","M"+p0[0].toFixed(1)+" "+p0[1].toFixed(1)+"L"+p1[0].toFixed(1)+" "+p1[1].toFixed(1));
+    l.setAttribute("stroke","#8b98a3"); l.setAttribute("stroke-width","1");
+    svg.appendChild(l);
+    var tx=document.createElementNS(NS,"text");
+    tx.setAttribute("x",pl[0].toFixed(1)); tx.setAttribute("y",(pl[1]+3).toFixed(1));
+    tx.setAttribute("text-anchor","middle"); tx.setAttribute("font-family","IBM Plex Mono, monospace");
+    tx.setAttribute("font-size","8"); tx.setAttribute("fill","#5b6774");
+    tx.textContent=tv;
+    svg.appendChild(tx);
+  });
+  /* needle */
+  var nd=document.createElementNS(NS,"g");
+  nd.setAttribute("class","needle");
+  var np=document.createElementNS(NS,"path");
+  np.setAttribute("d","M"+CX+" "+(CY-RR+13)+"L"+(CX-4)+" "+(CY+6)+"L"+(CX+4)+" "+(CY+6)+"Z");
+  np.setAttribute("fill","#eef2f4");
+  nd.appendChild(np);
+  var tail=document.createElementNS(NS,"path");
+  tail.setAttribute("d","M"+(CX-3)+" "+(CY+6)+"L"+(CX+3)+" "+(CY+6)+"L"+(CX+2)+" "+(CY+18)+"L"+(CX-2)+" "+(CY+18)+"Z");
+  tail.setAttribute("fill","#8b98a3");
+  nd.appendChild(tail);
+  svg.appendChild(nd);
+  var hub=document.createElementNS(NS,"circle");
+  hub.setAttribute("cx",CX); hub.setAttribute("cy",CY); hub.setAttribute("r","6");
+  hub.setAttribute("fill","#161a1f"); hub.setAttribute("stroke","#ff6a1f"); hub.setAttribute("stroke-width","1.6");
+  svg.appendChild(hub);
+  cell.appendChild(svg);
+
+  var v=document.createElement("div"); v.className="gv"; v.textContent="—";
+  var sub=document.createElement("div"); sub.className="gs"; sub.textContent="";
+  var lab=document.createElement("div"); lab.className="gl"; lab.textContent=g.label+" · "+g.unit;
+  cell.appendChild(v); cell.appendChild(sub); cell.appendChild(lab);
+  gEls[g.id]={needle:nd, val:v, sub:sub, cur:(g.min+g.max)/2, shown:(g.min+g.max)/2};
+});
+
+/* avalanche steps */
+(function(){
+  var host=document.getElementById("avSteps");
+  for(var i=1;i<=5;i++){
+    var row=document.createElement("div");
+    row.className="step"; row.setAttribute("data-s",i);
+    row.style.color=DCOL[i];
+    row.innerHTML='<span class="sn">'+i+'</span><span class="sbar" style="width:'+(24+i*14)+'%"></span>'+
+                  '<span class="st">'+DNAME[i]+'</span>';
+    host.appendChild(row);
+  }
+})();
+
+/* ================================================================= rose */
+var ROSE_R=[[92,150],[56,92],[22,56]];
+function sectorPath(cx,cy,r0,r1,d0,d1){
+  var p1=polar(cx,cy,r1,d0), p2=polar(cx,cy,r1,d1), p3=polar(cx,cy,r0,d1), p4=polar(cx,cy,r0,d0);
+  return "M"+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+
+         "A"+r1+" "+r1+" 0 0 1 "+p2[0].toFixed(2)+" "+p2[1].toFixed(2)+
+         "L"+p3[0].toFixed(2)+" "+p3[1].toFixed(2)+
+         "A"+r0+" "+r0+" 0 0 0 "+p4[0].toFixed(2)+" "+p4[1].toFixed(2)+"Z";
+}
+var roseCells={};
+(function(){
+  var g=document.getElementById("roseCells"), fr=document.getElementById("roseFrame"), lb=document.getElementById("roseLabels");
+  var CXR=170, CYR=170;
+  for(var b=0;b<3;b++){
+    for(var a=0;a<8;a++){
+      var p=document.createElementNS(NS,"path");
+      p.setAttribute("d",sectorPath(CXR,CYR,ROSE_R[b][0],ROSE_R[b][1],a*45-22.5,a*45+22.5));
+      p.setAttribute("class","cell");
+      p.setAttribute("fill",DCOL[1]);
+      p.setAttribute("stroke","#161a1f"); p.setAttribute("stroke-width","1");
+      p.setAttribute("tabindex","0"); p.setAttribute("role","button");
+      (function(aa,bb,el){
+        function read(){ readSector(aa,bb,el); }
+        el.addEventListener("mouseenter",read);
+        el.addEventListener("focus",read);
+        el.addEventListener("click",read);
+      })(a,b,p);
+      g.appendChild(p);
+      roseCells[b+"-"+a]=p;
+    }
+  }
+  /* frame: rings and spokes */
+  [ROSE_R[0][1],ROSE_R[1][1],ROSE_R[2][1],ROSE_R[2][0]].forEach(function(r){
+    var c=document.createElementNS(NS,"circle");
+    c.setAttribute("cx",CXR); c.setAttribute("cy",CYR); c.setAttribute("r",r);
+    c.setAttribute("fill","none"); c.setAttribute("stroke","#c4cfd6"); c.setAttribute("stroke-width",".7");
+    c.setAttribute("opacity",".35"); c.setAttribute("pointer-events","none");
+    fr.appendChild(c);
+  });
+  for(var s=0;s<8;s++){
+    var pa=polar(CXR,CYR,ROSE_R[2][0],s*45+22.5), pb=polar(CXR,CYR,ROSE_R[0][1],s*45+22.5);
+    var l=document.createElementNS(NS,"path");
+    l.setAttribute("d","M"+pa[0].toFixed(1)+" "+pa[1].toFixed(1)+"L"+pb[0].toFixed(1)+" "+pb[1].toFixed(1));
+    l.setAttribute("stroke","#161a1f"); l.setAttribute("stroke-width","1"); l.setAttribute("pointer-events","none");
+    fr.appendChild(l);
+  }
+  /* aspect labels */
+  ASPECTS.forEach(function(nm,i){
+    var p=polar(CXR,CYR,163,i*45);
+    var t=document.createElementNS(NS,"text");
+    t.setAttribute("x",p[0].toFixed(1)); t.setAttribute("y",(p[1]+3.5).toFixed(1));
+    t.setAttribute("text-anchor","middle"); t.setAttribute("font-family","IBM Plex Mono, monospace");
+    t.setAttribute("font-size","11"); t.setAttribute("letter-spacing","1");
+    t.setAttribute("fill", i===0 ? "#ff6a1f" : "#c4cfd6");
+    t.textContent=nm;
+    lb.appendChild(t);
+  });
+  var nn=document.createElementNS(NS,"text");
+  nn.setAttribute("x","170"); nn.setAttribute("y","338"); nn.setAttribute("text-anchor","middle");
+  nn.setAttribute("font-family","IBM Plex Mono, monospace"); nn.setAttribute("font-size","8.5");
+  nn.setAttribute("fill","#5b6774"); nn.setAttribute("letter-spacing","1.4");
+  nn.textContent="OUTER RING ABOVE 3 400 M · INNER BELOW 2 800 M";
+  lb.appendChild(nn);
+  /* key */
+  var key=document.getElementById("roseKey");
+  for(var k=1;k<=5;k++){
+    var d=document.createElement("div");
+    d.innerHTML='<i style="background:'+DCOL[k]+'"></i><span>'+k+' · '+DNAME[k]+'</span>';
+    key.appendChild(d);
+  }
+})();
+function readSector(a,b,el){
+  var day=DAYS[cur], lvl=roseAt(day,a,b);
+  var all=document.querySelectorAll(".cell");
+  for(var i=0;i<all.length;i++) all[i].classList.remove("sel");
+  if(el) el.classList.add("sel");
+  document.getElementById("rrK").textContent=ASPECTS[a]+" · "+BANDS[b].n+" · DANGER "+lvl+" "+DNAME[lvl];
+  var lines=[
+    "Nothing to move on this aspect at this height. Normal spacing.",
+    "Isolated pockets only, and you can see them from below.",
+    "Wind slab on the lee side of every roll. This is where the accidents on the Vasser happen.",
+    "Triggered by one climber, and it will run the full height of the band.",
+    "Natural avalanche activity expected. Nobody is on the glacier, never mind the face."
+  ];
+  var affected=[];
+  ROUTES.forEach(function(r){ if(r.aspect===a && bandsFor(r).indexOf(b)>=0) affected.push(r.name); });
+  document.getElementById("rrP").textContent=lines[Math.max(0,lvl-1)]+
+    (affected.length ? " Lines on this sector: "+affected.join(", ")+"." : " No guided line takes this sector.");
+}
+
+/* ================================================================= hourly chart */
+var HX0=58, HX1=896, HTY0=26, HTY1=176, HWY0=200, HWY1=278;
+var hourly=document.getElementById("hourly");
+var hGrid=document.getElementById("hGrid"), hArea=document.getElementById("hArea"), hLine=document.getElementById("hLine"),
+    hBars=document.getElementById("hBars"), hAxis=document.getElementById("hAxis"),
+    hScan=document.getElementById("hScan"), hDot=document.getElementById("hDot");
+var hour=9, hMode="both";
+function hx(i){ return HX0+(i/23)*(HX1-HX0); }
+function drawHourly(day){
+  var tmin=Math.min.apply(null,day.hT), tmax=Math.max.apply(null,day.hT);
+  var lo=Math.floor((tmin-1.5)/2)*2, hi=Math.ceil((tmax+1.5)/2)*2;
+  if(hi-lo<6){ hi=lo+6; }
+  day._lo=lo; day._hi=hi;
+  function ty(v){ return HTY1-((v-lo)/(hi-lo))*(HTY1-HTY0); }
+  day._ty=ty;
+  var wmax=Math.max(20,Math.ceil(Math.max.apply(null,day.hG)/10)*10);
+  day._wmax=wmax;
+  hGrid.innerHTML=""; hBars.innerHTML=""; hAxis.innerHTML="";
+  function txt(x,y,s,size,fill,anchor){
+    var t=document.createElementNS(NS,"text");
+    t.setAttribute("x",x); t.setAttribute("y",y); t.setAttribute("font-family","IBM Plex Mono, monospace");
+    t.setAttribute("font-size",size||9); t.setAttribute("fill",fill||"#8b98a3");
+    t.setAttribute("letter-spacing",".6");
+    if(anchor) t.setAttribute("text-anchor",anchor);
+    t.textContent=s; return t;
+  }
+  function line(d,stroke,w,op,dash){
+    var p=document.createElementNS(NS,"path");
+    p.setAttribute("d",d); p.setAttribute("stroke",stroke); p.setAttribute("stroke-width",w);
+    p.setAttribute("fill","none"); p.setAttribute("opacity",op);
+    if(dash) p.setAttribute("stroke-dasharray",dash);
+    return p;
+  }
+  /* temp gridlines */
+  for(var v=lo; v<=hi; v+=2){
+    var y=ty(v);
+    hGrid.appendChild(line("M"+HX0+" "+y.toFixed(1)+"H"+HX1,"#c4cfd6",".5", v===0?".45":".14", v===0?"5 4":null));
+    hGrid.appendChild(txt(HX0-8,y+3.5,v+"°",9,v===0?"#ff6a1f":"#5b6774","end"));
+  }
+  /* wind gridlines */
+  [0,wmax/2,wmax].forEach(function(v){
+    var y=HWY1-(v/wmax)*(HWY1-HWY0);
+    hGrid.appendChild(line("M"+HX0+" "+y.toFixed(1)+"H"+HX1,"#c4cfd6",".5",".14"));
+    hGrid.appendChild(txt(HX0-8,y+3.5,Math.round(v),9,"#5b6774","end"));
+  });
+  hGrid.appendChild(txt(HX0-8,HTY0-10,"°C",8.5,"#8b98a3","end"));
+  hGrid.appendChild(txt(HX0-8,HWY0-8,"KM/H",8.5,"#8b98a3","end"));
+  /* wind bars: gust behind, mean in front */
+  var bw=(HX1-HX0)/23*0.56;
+  for(var i=0;i<24;i++){
+    var x=hx(i)-bw/2;
+    var gh=(day.hG[i]/wmax)*(HWY1-HWY0), wh=(day.hW[i]/wmax)*(HWY1-HWY0);
+    var rg=document.createElementNS(NS,"rect");
+    rg.setAttribute("x",x.toFixed(1)); rg.setAttribute("y",(HWY1-gh).toFixed(1));
+    rg.setAttribute("width",bw.toFixed(1)); rg.setAttribute("height",gh.toFixed(1));
+    rg.setAttribute("fill","#8fb4ff"); rg.setAttribute("opacity",".26");
+    hBars.appendChild(rg);
+    var rw=document.createElementNS(NS,"rect");
+    rw.setAttribute("x",x.toFixed(1)); rw.setAttribute("y",(HWY1-wh).toFixed(1));
+    rw.setAttribute("width",bw.toFixed(1)); rw.setAttribute("height",wh.toFixed(1));
+    rw.setAttribute("fill","#8fb4ff"); rw.setAttribute("opacity",".8");
+    hBars.appendChild(rw);
+  }
+  /* temp line */
+  var d="";
+  for(var j=0;j<24;j++){ d+=(j?"L":"M")+hx(j).toFixed(1)+" "+ty(day.hT[j]).toFixed(1); }
+  hLine.setAttribute("d",d);
+  hArea.setAttribute("d",d+"L"+HX1+" "+HTY1+"L"+HX0+" "+HTY1+"Z");
+  /* x axis */
+  hAxis.appendChild(line("M"+HX0+" "+HWY1+"H"+HX1,"#8b98a3","1",".5"));
+  for(var h=0;h<24;h+=3){
+    hAxis.appendChild(txt(hx(h),HWY1+18,(h<10?"0":"")+h+":00",9,"#8b98a3","middle"));
+  }
+  hAxis.appendChild(txt(HX1,HWY1+34,"HOURS · LOCAL · STATION 2 940 M ADJUSTED TO 3 000 M",8.5,"#5b6774","end"));
+  applyMode();
+  setHour(hour,true);
+}
+function applyMode(){
+  var showT=hMode!=="wind", showW=hMode!=="temp";
+  hLine.style.display=showT?"":"none";
+  hArea.style.display=showT?"":"none";
+  hBars.style.display=showW?"":"none";
+  hDot.style.display=showT?"":"none";
+}
+function setHour(h,quiet){
+  var day=DAYS[cur];
+  /* the redraw is deferred for the cross-fade; if a reading is asked for before it
+     lands, build this day's scales now so nothing reads off the previous day. */
+  if(!day._ty){ drawHourly(day); return; }
+  hour=Math.max(0,Math.min(23,h));
+  var x=hx(hour);
+  hScan.setAttribute("d","M"+x.toFixed(1)+" "+HTY0+"V"+(HWY1+4));
+  hDot.setAttribute("cx",x.toFixed(1));
+  hDot.setAttribute("cy",day._ty(day.hT[hour]).toFixed(1));
+  document.getElementById("hrT").textContent=(hour<10?"0":"")+hour+":00";
+  document.getElementById("hrTemp").textContent=day.hT[hour].toFixed(1)+" °C";
+  document.getElementById("hrWind").textContent=day.hW[hour]+" km/h "+day.dir;
+  document.getElementById("hrGust").textContent=day.hG[hour]+" km/h";
+  document.getElementById("hrRange").textContent=
+    Math.min.apply(null,day.hT).toFixed(1)+" to "+Math.max.apply(null,day.hT).toFixed(1)+" °C";
+  hourly.setAttribute("aria-valuenow",String(hour));
+  hourly.setAttribute("aria-valuetext",hour+":00, "+day.hT[hour].toFixed(1)+" degrees, wind "+day.hW[hour]+" kilometres per hour");
+}
+function hourFromEvent(e){
+  var rect=hourly.getBoundingClientRect();
+  var x=(e.clientX-rect.left)/rect.width*920;
+  return Math.round((x-HX0)/(HX1-HX0)*23);
+}
+var hDrag=false;
+hourly.addEventListener("pointerdown",function(e){
+  hDrag=true; if(hourly.setPointerCapture) hourly.setPointerCapture(e.pointerId);
+  setHour(hourFromEvent(e)); e.preventDefault();
+});
+hourly.addEventListener("pointermove",function(e){ if(hDrag) setHour(hourFromEvent(e)); });
+function endH(e){
+  if(!hDrag) return; hDrag=false;
+  if(hourly.hasPointerCapture && e.pointerId!==undefined && hourly.hasPointerCapture(e.pointerId)) hourly.releasePointerCapture(e.pointerId);
+}
+hourly.addEventListener("pointerup",endH);
+hourly.addEventListener("pointercancel",endH);
+hourly.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"||e.key==="ArrowUp"){ setHour(hour+1); e.preventDefault(); }
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){ setHour(hour-1); e.preventDefault(); }
+  else if(e.key==="Home"){ setHour(0); e.preventDefault(); }
+  else if(e.key==="End"){ setHour(23); e.preventDefault(); }
+});
+var mbtns=document.querySelectorAll(".mbtn");
+for(var mi=0;mi<mbtns.length;mi++){
+  mbtns[mi].addEventListener("click",function(){
+    hMode=this.getAttribute("data-m");
+    for(var j=0;j<mbtns.length;j++) mbtns[j].setAttribute("aria-pressed", mbtns[j]===this?"true":"false");
+    applyMode();
+  });
+}
+
+/* ================================================================= day rail */
+var cur=0;
+(function(){
+  var host=document.getElementById("days");
+  DAYS.forEach(function(day,i){
+    var v=verdictFor(day);
+    var b=document.createElement("button");
+    b.type="button"; b.className="day"; b.setAttribute("data-i",i);
+    b.setAttribute("aria-pressed", i===0?"true":"false");
+    var col = v.cls==="go" ? "#79c98f" : (v.cls==="cond" ? "#ffd166" : "#ff4d4d");
+    var bars="";
+    for(var k=1;k<=5;k++) bars+='<i style="background:'+(k<=day.av?DCOL[day.av]:"rgba(196,207,214,.16)")+'"></i>';
+    b.innerHTML='<span class="verdictdot" style="background:'+col+'"></span>'+
+      '<span class="dw">'+day.dow+'</span>'+
+      '<span class="dd">'+day.d.slice(0,2)+'<small> '+monthName(day.d)+'</small></span>'+
+      '<span class="dt">'+(day.temp>0?"+":"")+day.temp.toFixed(1)+' °C · '+day.wind+' KM/H</span>'+
+      '<span class="dbar">'+bars+'</span>';
+    b.setAttribute("aria-label",day.dow+" "+day.d+", "+day.temp.toFixed(1)+" degrees, wind "+day.wind+
+      " kilometres per hour, avalanche "+day.av+" of 5, verdict "+v.word);
+    b.addEventListener("click",function(){ selectDay(i); });
+    b.addEventListener("keydown",function(e){
+      if(e.key==="ArrowRight"){ selectDay(Math.min(DAYS.length-1,i+1),true); e.preventDefault(); }
+      if(e.key==="ArrowLeft"){ selectDay(Math.max(0,i-1),true); e.preventDefault(); }
+    });
+    host.appendChild(b);
+  });
+})();
+function monthName(d){
+  var M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  return M[parseInt(d.slice(3,5),10)-1];
+}
+
+/* needle tween */
+var tweenRaf=null;
+function tweenGauges(){
+  var day=DAYS[cur];
+  GAUGES.forEach(function(g){ gEls[g.id].cur=g.get(day); });
+  if(tweenRaf) cancelAnimationFrame(tweenRaf);
+  var from={}, t0=null, dur=reduce?0:900;
+  GAUGES.forEach(function(g){ from[g.id]=gEls[g.id].shown; });
+  function step(ts){
+    if(t0===null) t0=ts;
+    var k=dur? Math.min(1,(ts-t0)/dur) : 1;
+    var e=1-Math.pow(1-k,3);
+    GAUGES.forEach(function(g){
+      var st=gEls[g.id];
+      var v=from[g.id]+(st.cur-from[g.id])*e;
+      st.shown=v;
+      var t=(v-g.min)/(g.max-g.min);
+      st.needle.setAttribute("transform","rotate("+tAngle(t).toFixed(2)+" "+CX+" "+CY+")");
+      st.val.textContent=(g.id==="temp"&&v>0?"+":"")+g.fmt(v);
+    });
+    if(k<1) tweenRaf=requestAnimationFrame(step); else tweenRaf=null;
+  }
+  tweenRaf=requestAnimationFrame(step);
+  GAUGES.forEach(function(g){
+    gEls[g.id].sub.textContent=g.sub(day);
+    var col="#eef2f4";
+    for(var i=0;i<g.zones.length;i++){
+      if(g.get(day)>=g.zones[i][0]&&g.get(day)<g.zones[i][1]) col=g.zones[i][2];
+    }
+    gEls[g.id].val.style.color=col;
+  });
+}
+
+function selectDay(i,focus){
+  cur=i;
+  var day=DAYS[i];
+  var btns=document.querySelectorAll(".day");
+  for(var j=0;j<btns.length;j++) btns[j].setAttribute("aria-pressed", j===i?"true":"false");
+  if(focus&&btns[i]) btns[i].focus();
+  document.getElementById("gHint").textContent=day.dow+" "+day.d+" · "+day.sky+" · READINGS AT 3 000 M";
+
+  tweenGauges();
+
+  /* avalanche steps */
+  var steps=document.querySelectorAll(".step");
+  for(var s=0;s<steps.length;s++) steps[s].classList.toggle("on", parseInt(steps[s].getAttribute("data-s"),10)===day.av);
+  document.getElementById("avV").textContent=day.av+" / 5";
+  document.getElementById("avV").style.color=DCOL[day.av];
+  document.getElementById("avS").textContent=DNAME[day.av];
+
+  /* rose */
+  for(var b=0;b<3;b++){
+    for(var a=0;a<8;a++){
+      roseCells[b+"-"+a].setAttribute("fill",DCOL[roseAt(day,a,b)]);
+    }
+  }
+  document.getElementById("rrK").textContent="SNOWPIT · "+day.d;
+  document.getElementById("rrP").textContent=day.pit;
+  var sel=document.querySelectorAll(".cell.sel");
+  for(var q=0;q<sel.length;q++) sel[q].classList.remove("sel");
+
+  /* hourly, with a short cross-fade */
+  if(reduce){ drawHourly(day); }
+  else{
+    hourly.style.opacity="0";
+    setTimeout(function(){ drawHourly(DAYS[cur]); hourly.style.opacity="1"; }, 170);
+  }
+
+  renderVerdict(day);
+  renderRoutes(day);
+}
+
+/* ================================================================= verdict render */
+function renderVerdict(day){
+  var v=verdictFor(day);
+  var box=document.getElementById("verdict");
+  box.className="verdict "+v.cls;
+  document.getElementById("vWord").textContent=v.word;
+  document.getElementById("vScore").textContent=
+    (v.hard ? "HARD STOP · " : "")+"PENALTY "+v.score+" · GO ≤ 2 · CONDITIONAL 3–5 · NO-GO ≥ 6";
+  document.getElementById("vSum").textContent=v.sum;
+  document.getElementById("vRule").textContent=
+    v.hard || v.word==="NO-GO"
+      ? "We do not guide above avalanche level 3, and we do not lower a threshold because a client has flown in for the week."
+      : "Turn-around time for "+day.dow+" is "+v.turn+":00 at the latest, written on the hut board before anybody leaves it.";
+  var ul=document.getElementById("vChecks");
+  ul.innerHTML="";
+  v.checks.forEach(function(c){
+    var li=document.createElement("li");
+    li.className=c.state;
+    var mark=c.state==="ok"?"✓":(c.state==="warn"?"!":"×");
+    li.innerHTML='<span class="mk">'+mark+'</span>'+
+      '<span><b style="font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ice-3);display:block">'+
+      c.label.toUpperCase()+' · '+c.val+'</b>'+c.text+'</span>'+
+      '<span class="pen">'+(c.pen>=99?"STOP":(c.pen?"+"+c.pen:"0"))+'</span>';
+    ul.appendChild(li);
+  });
+  /* mirror onto the day rail dots */
+  var btns=document.querySelectorAll(".day .verdictdot");
+  for(var i=0;i<btns.length;i++){
+    var vv=verdictFor(DAYS[i]);
+    btns[i].style.background = vv.cls==="go" ? "#79c98f" : (vv.cls==="cond" ? "#ffd166" : "#ff4d4d");
+  }
+}
+
+/* ================================================================= route board */
+var rFilter="all";
+function renderRoutes(day){
+  var body=document.getElementById("rtBody");
+  body.innerHTML="";
+  var shown=0;
+  ROUTES.forEach(function(r){
+    var st=routeState(day,r);
+    if(rFilter!=="all" && st.state!==rFilter) return;
+    shown++;
+    var tr=document.createElement("tr");
+    var label = st.state==="in" ? "IN CONDITION" : (st.state==="marg" ? "MARGINAL" : "OUT");
+    var why="";
+    st.why.forEach(function(w){ why+='<li class="'+(w.f?"f":"")+'">'+(w.f?"× ":"· ")+w.t+'</li>'; });
+    tr.innerHTML=
+      '<td><span class="rname">'+r.name+'<small>'+r.sub+'</small></span></td>'+
+      '<td class="m"><span class="g-'+r.grade+'">'+r.grade+'</span></td>'+
+      '<td class="m">'+ASPECTS[r.aspect]+'</td>'+
+      '<td class="m">'+String(r.top).replace(/\B(?=(\d{3})+(?!\d))/g," ")+' m</td>'+
+      '<td><span class="pill '+st.state+'">'+label+'</span><br>'+
+        '<span style="font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ice-3)">'+st.pts+' PTS</span></td>'+
+      '<td><ul class="why">'+why+'</ul></td>';
+    body.appendChild(tr);
+  });
+  document.getElementById("rtNone").hidden=shown>0;
+  var inN=0;
+  ROUTES.forEach(function(r){ if(routeState(day,r).state==="in") inN++; });
+  document.getElementById("rtHint").innerHTML=inN+" OF 5 IN CONDITION · SEE <a href="+'"routes.html"'+
+    ' style="color:var(--orange)">02 ROUTES</a>';
+}
+var chips=document.querySelectorAll(".chip");
+for(var ci=0;ci<chips.length;ci++){
+  chips[ci].addEventListener("click",function(){
+    rFilter=this.getAttribute("data-f");
+    for(var j=0;j<chips.length;j++) chips[j].setAttribute("aria-pressed", chips[j]===this?"true":"false");
+    renderRoutes(DAYS[cur]);
+  });
+}
+
+/* ================================================================= boot */
+drawHourly(DAYS[0]);
+selectDay(0);
+})();
+</script>
+</body>
+</html>

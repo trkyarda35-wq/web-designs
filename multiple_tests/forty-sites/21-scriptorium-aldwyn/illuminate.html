@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Illuminator&rsquo;s Bench &mdash; Scriptorium of Aldwyn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vellum:#e8dcc0;--ink:#3a2a18;--ink-soft:#6b573c;--rubric:#b2310f;--vermilion:#c8401a;
+  --lapis:#1f3f8f;--lapis-deep:#142a63;--rule:#b9a887;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);font-family:"EB Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  font-size:18px;line-height:27px;overflow-x:hidden;
+  background:
+    radial-gradient(60% 45% at 18% 0%,rgba(255,250,232,.75),rgba(255,250,232,0) 60%),
+    radial-gradient(70% 55% at 95% 70%,rgba(150,120,70,.3),rgba(150,120,70,0) 60%),
+    linear-gradient(170deg,#e3d6b6,#e8dcc0 45%,#d9c9a6);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:80;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23g)' opacity='.55'/></svg>");
+  mix-blend-mode:multiply;opacity:.14;
+}
+:focus-visible{outline:2.5px solid var(--rubric);outline-offset:3px}
+a{color:var(--lapis)}
+
+.band{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(232,220,192,.97),rgba(228,214,182,.94));border-bottom:1.5px solid var(--ink)}
+.band-in{max-width:1560px;margin:0 auto;padding:8px 20px;display:flex;gap:18px;align-items:center}
+.sigil{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.sigil b{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:27px;line-height:1}
+.sigil small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);font-family:"Cormorant SC",Georgia,serif}
+nav.quire{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav.quire a{font-family:"Cormorant SC",Georgia,serif;font-size:15px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:7px 14px;border:1px solid transparent;position:relative}
+nav.quire a::before{content:"";position:absolute;left:6px;right:6px;bottom:4px;height:1px;background:rgba(58,42,24,.22)}
+nav.quire a:hover{color:var(--rubric);border-color:rgba(178,49,15,.45)}
+nav.quire a[aria-current="page"]{color:var(--rubric);border-color:var(--rubric);background:rgba(200,64,26,.08)}
+nav.quire a[aria-current="page"]::after{content:"";position:absolute;left:-1px;top:-1px;width:6px;height:6px;background:var(--rubric)}
+
+.work{max-width:1560px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:26px;align-items:start}
+
+/* ---- bench (controls) ---- */
+.bench{
+  position:sticky;top:66px;border:1.5px solid var(--ink);
+  background:linear-gradient(172deg,rgba(255,252,240,.86),rgba(214,198,162,.5));
+  padding:16px 16px 18px;max-height:calc(100vh - 84px);overflow-y:auto;
+  box-shadow:6px 7px 0 -3px rgba(58,42,24,.18);
+}
+.bench h1{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:34px;margin:0 0 2px;line-height:1.05}
+.bench .sub{font-style:italic;color:var(--ink-soft);font-size:15.5px;margin:0 0 14px}
+fieldset{border:none;border-top:1px solid var(--rule);margin:0;padding:12px 0 4px}
+legend{
+  font-family:"Cormorant SC",Georgia,serif;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--rubric);
+  padding:0 8px 0 0;
+}
+.letters{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.letters button{
+  font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-size:19px;line-height:1;
+  background:rgba(255,253,245,.6);border:1px solid rgba(58,42,24,.3);color:var(--ink);
+  padding:5px 0 6px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+}
+.letters button:hover{background:rgba(200,64,26,.14);border-color:var(--rubric)}
+.letters button[aria-pressed="true"]{background:var(--ink);color:#f4e9cd;border-color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts button{
+  font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.13em;text-transform:uppercase;
+  background:rgba(255,253,245,.6);border:1px solid rgba(58,42,24,.35);color:var(--ink);padding:6px 11px;cursor:pointer;
+}
+.opts button:hover{border-color:var(--rubric);color:var(--rubric)}
+.opts button[aria-pressed="true"]{background:var(--lapis);border-color:var(--lapis-deep);color:#f5ecd4}
+.opts.grounds button[aria-pressed="true"][data-g="gold"]{background:linear-gradient(100deg,#6d4f14,#f6e3a4 45%,#b8902c);color:#2c2008;border-color:#6d4f14}
+.opts.grounds button[aria-pressed="true"][data-g="vermilion"]{background:var(--vermilion);border-color:#8e2c11;color:#fff2e2}
+
+.pigs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.pig{
+  background:rgba(255,253,245,.55);border:1px solid rgba(58,42,24,.3);cursor:pointer;padding:5px 3px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-family:"Cormorant SC",Georgia,serif;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
+}
+.pig i{display:block;width:100%;height:18px;border:1px solid rgba(58,42,24,.55)}
+.pig:hover{border-color:var(--rubric)}
+.pig[aria-pressed="true"]{border-color:var(--ink);background:rgba(58,42,24,.12);box-shadow:inset 0 0 0 1px var(--ink)}
+.pig[aria-pressed="true"] i{box-shadow:0 0 0 2px rgba(255,252,240,.9),0 0 0 3px var(--ink)}
+.pignote{font-size:14px;font-style:italic;color:var(--ink-soft);margin:7px 0 0;min-height:21px}
+
+.slider{margin:2px 0 10px}
+.slider label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:"Cormorant SC",Georgia,serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.slider label b{font-family:"EB Garamond",Georgia,serif;font-size:15px;letter-spacing:0;text-transform:none;color:var(--lapis);font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:4px 0 0;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(90deg,var(--ink),var(--rule));border:1px solid rgba(58,42,24,.5)}
+input[type=range]::-moz-range-track{height:5px;background:linear-gradient(90deg,var(--ink),var(--rule));border:1px solid rgba(58,42,24,.5)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:15px;height:21px;margin-top:-9px;background:linear-gradient(180deg,#f6e3a4,#a97f22);
+  border:1.5px solid var(--ink);clip-path:polygon(50% 0,100% 28%,100% 100%,0 100%,0 28%);
+}
+input[type=range]::-moz-range-thumb{width:15px;height:21px;background:linear-gradient(180deg,#f6e3a4,#a97f22);border:1.5px solid var(--ink);border-radius:0}
+.toggles{display:grid;gap:6px}
+.tog{
+  display:flex;align-items:center;gap:10px;border:1px solid rgba(58,42,24,.35);background:rgba(255,253,245,.5);
+  padding:8px 10px;cursor:pointer;text-align:left;color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:15.5px;
+}
+.tog .box{width:18px;height:18px;border:1.5px solid var(--ink);flex:0 0 auto;display:grid;place-items:center;background:#fffbef}
+.tog .box::after{content:"";width:10px;height:10px;background:var(--rubric);transform:scale(0);transition:transform .18s}
+.tog[aria-pressed="true"] .box::after{transform:scale(1)}
+.tog[aria-pressed="true"]{border-color:var(--ink);background:rgba(58,42,24,.08)}
+.tog small{display:block;font-size:13px;color:var(--ink-soft);font-style:italic;line-height:18px}
+
+/* ---- stage ---- */
+.stage-wrap{display:grid;gap:16px}
+.stagehead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:7px}
+.stagehead h2{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-weight:400;font-size:clamp(26px,3.2vw,40px);margin:0;line-height:1}
+.stagehead .rub{margin-left:auto;font-family:"Cormorant SC",Georgia,serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--rubric)}
+.stage{
+  border:1.5px solid var(--ink);background:#ddcdaa;padding:10px;position:relative;
+  box-shadow:inset 0 0 30px rgba(90,70,35,.3),8px 9px 0 -3px rgba(58,42,24,.16);
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><path d='M3 27 L20 6 q4-5 6 1 q2 6-3 7 L3 27z' fill='%23f4ecd6' stroke='%233a2a18' stroke-width='1.4'/></svg>") 2 26, crosshair;
+}
+.stage svg{display:block;width:100%;height:auto}
+.colophon{
+  border:1.5px solid var(--ink);padding:14px 16px;background:linear-gradient(172deg,rgba(255,252,240,.8),rgba(214,198,162,.45));
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(200px,.8fr);gap:18px;
+}
+.colophon h3{font-family:"Cormorant SC",Georgia,serif;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--rubric);margin:0 0 6px}
+#colText{margin:0;font-size:17.5px;line-height:27px}
+#colText em{color:var(--lapis);font-style:normal;font-variant:small-caps;letter-spacing:.03em}
+.ticket dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:16px}
+.ticket dt{font-family:"Cormorant SC",Georgia,serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);padding-top:4px}
+.ticket dd{margin:0;font-variant-numeric:tabular-nums}
+.ticket .tot{font-family:"UnifrakturMaguntia",'Trattatello',fantasy,serif;font-size:25px;color:var(--rubric);line-height:1.1}
+
+@media (max-width:1080px){
+  .work{grid-template-columns:1fr}
+  .bench{position:static;max-height:none}
+  .colophon{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .band-in{padding:8px 12px}nav.quire{width:100%;margin-left:0}nav.quire a{padding:6px 9px;font-size:13px}
+  .work{padding:14px 12px 30px}
+  .letters{grid-template-columns:repeat(7,1fr)}
+  .pigs{grid-template-columns:repeat(3,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-in">
+    <a class="sigil" href="index.html" aria-label="Scriptorium of Aldwyn, home">
+      <svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4f14"/><stop offset=".45" stop-color="#f6e3a4"/><stop offset=".7" stop-color="#c9a13a"/><stop offset="1" stop-color="#6d4f14"/></linearGradient></defs>
+        <path d="M2 3h30v36l-15-7-15 7z" fill="url(#sg)" stroke="#3a2a18" stroke-width="1.4"/>
+        <path d="M17 9v18M9 14l8 5 8-5" fill="none" stroke="#3a2a18" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="17" cy="30" r="2" fill="#b2310f"/>
+      </svg>
+      <span><b>Aldwyn</b><small>Scriptorium &middot; fd. 1103</small></span>
+    </a>
+    <nav class="quire" aria-label="Main">
+      <a href="index.html">The House</a>
+      <a href="pigments.html">Pigment Cupboard</a>
+      <a href="illuminate.html" aria-current="page">The Illuminator</a>
+      <a href="calendar.html">Kalendar</a>
+    </nav>
+  </div>
+</header>
+
+<main class="work">
+  <form class="bench" id="bench" aria-label="Illuminator's controls" onsubmit="return false">
+    <h1>The Bench</h1>
+    <p class="sub">Wilmot the Younger&rsquo;s working orders. Set the letter, the manner, the ground and no more than three pigments &mdash; the initial builds itself on the leaf beside you.</p>
+
+    <fieldset>
+      <legend>The letter</legend>
+      <div class="letters" id="letters" role="group" aria-label="Choose a letter"></div>
+      <p class="pignote" style="min-height:0;margin-top:6px">Type any letter on the keyboard to set it.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Manner of the work</legend>
+      <div class="opts" id="styles" role="group" aria-label="Choose a decorative manner">
+        <button type="button" data-s="vine" aria-pressed="true">Vine &amp; berry</button>
+        <button type="button" data-s="zoo" aria-pressed="false">Zoomorphic</button>
+        <button type="button" data-s="acanthus" aria-pressed="false">Acanthus</button>
+        <button type="button" data-s="knot" aria-pressed="false">Celtic knot</button>
+      </div>
+      <p class="pignote" id="styleNote">Thin stems with trefoil leaves and clustered berries &mdash; the house&rsquo;s ordinary manner since 1103.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>The ground</legend>
+      <div class="opts grounds" id="grounds" role="group" aria-label="Choose a ground">
+        <button type="button" data-g="gold" aria-pressed="true">Burnished gold</button>
+        <button type="button" data-g="lapis" aria-pressed="false">Lapis</button>
+        <button type="button" data-g="vermilion" aria-pressed="false">Vermilion</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pigments &mdash; three at most</legend>
+      <div class="pigs" id="pigs" role="group" aria-label="Choose up to three pigments"></div>
+      <p class="pignote" id="pigNote">Choose up to three. The first colours the leaves, the second the berries and eyes, the third the fine lines.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Growth &amp; leaf</legend>
+      <div class="slider">
+        <label for="growth">Length of the vine <b><span id="growthV">58</span> parts</b></label>
+        <input type="range" id="growth" min="0" max="100" value="58" aria-describedby="growthHint">
+        <p class="pignote" id="growthHint" style="min-height:0">The tendril is drawn along its path; lengthen it and it puts out more leaves.</p>
+      </div>
+      <div class="slider">
+        <label for="quality">Parchment <b><span id="qualityV">new vellum</span></b></label>
+        <input type="range" id="quality" min="0" max="100" value="12">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Finishing</legend>
+      <div class="toggles">
+        <button type="button" class="tog" id="togBurnish" aria-pressed="true">
+          <span class="box" aria-hidden="true"></span>
+          <span>Burnish the gold<small>Agate and dog&rsquo;s tooth; adds punched tooling to the ground.</small></span>
+        </button>
+        <button type="button" class="tog" id="togGloss" aria-pressed="false">
+          <span class="box" aria-hidden="true"></span>
+          <span>Show the glosses<small>Uncovers the scribe&rsquo;s notes in the margins.</small></span>
+        </button>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="stage-wrap" aria-label="The initial as it builds">
+    <div class="stagehead">
+      <h2>Leaf on the desk</h2>
+      <span class="rub">Every change is laid down at once</span>
+    </div>
+    <div class="stage">
+      <svg id="art" viewBox="0 0 640 560" role="img" aria-label="A decorated initial being assembled" aria-describedby="colText"></svg>
+    </div>
+    <div class="colophon">
+      <div>
+        <h3>Colophon of this initial</h3>
+        <p id="colText">&mdash;</p>
+      </div>
+      <div class="ticket">
+        <h3>Commission ticket</h3>
+        <dl>
+          <dt>Labour</dt><dd id="tDays">&mdash;</dd>
+          <dt>Gold</dt><dd id="tGold">&mdash;</dd>
+          <dt>Colour</dt><dd id="tCol">&mdash;</dd>
+          <dt>Sum</dt><dd class="tot" id="tSum">&mdash;</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- letterforms: uncial-ish strokes in a 100x120 box -------------- */
+var L={
+A:'M20,105 L50,20 L80,105 M33,74 L67,74',
+B:'M30,20 L30,105 M30,20 C70,20 78,54 30,58 M30,58 C82,58 82,105 30,105',
+C:'M78,35 C60,12 22,22 22,62 C22,102 60,112 78,90',
+D:'M30,20 L30,105 M30,20 C86,23 86,102 30,105',
+E:'M75,26 C40,12 22,36 22,62 C22,95 44,112 75,99 M22,62 L58,62',
+F:'M30,105 L30,22 L78,22 M30,60 L64,60',
+G:'M78,32 C58,14 22,24 22,62 C22,100 62,112 78,88 L78,66 L55,66',
+H:'M28,20 L28,105 M72,20 L72,105 M28,62 L72,62',
+I:'M50,20 L50,105 M32,20 L68,20 M32,105 L68,105',
+J:'M65,20 L65,84 C65,107 36,110 28,92',
+K:'M28,20 L28,105 M72,20 L31,62 L74,105',
+L:'M30,20 L30,105 L78,105',
+M:'M22,105 L22,20 L50,80 L78,20 L78,105',
+N:'M25,105 L25,20 L75,105 L75,20',
+O:'M50,18 C78,18 88,40 88,62 C88,88 76,106 50,106 C24,106 12,88 12,62 C12,40 22,18 50,18',
+P:'M30,105 L30,20 C80,20 80,68 30,68',
+Q:'M50,18 C78,18 88,40 88,62 C88,88 76,106 50,106 C24,106 12,88 12,62 C12,40 22,18 50,18 M60,88 L84,114',
+R:'M30,105 L30,20 C78,20 78,64 30,64 M52,64 L78,105',
+S:'M76,32 C60,16 28,18 28,40 C28,62 72,58 72,84 C72,106 38,108 24,92',
+T:'M50,105 L50,22 M20,22 L80,22',
+U:'M25,20 L25,80 C25,104 75,104 75,80 L75,20',
+V:'M20,20 L50,105 L80,20',
+W:'M14,20 L32,105 L50,46 L68,105 L86,20',
+X:'M24,20 L76,105 M76,20 L24,105',
+Y:'M24,20 L50,62 L76,20 M50,62 L50,105',
+Z:'M22,22 L78,22 L24,105 L80,105'
+};
+var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+/* ---------------- pigments available on the bench -------------- */
+var PIG=[
+ {k:'lapis',n:'Lapis',c:'#1f3f8f',d:12,note:'ultramarine, ground from the stone; ruinous but unmatched'},
+ {k:'verm',n:'Vermilion',c:'#c8401a',d:4,note:'quicksilver red, sublimed in the house'},
+ {k:'verd',n:'Verdigris',c:'#2f7d68',d:2,note:'copper green, grown over vinegar in the cellar'},
+ {k:'mal',n:'Malachite',c:'#3e8f5e',d:3,note:'a coarse green; never grind it long'},
+ {k:'mad',n:'Madder',c:'#a3324b',d:3,note:'root lake, laid thin and glazed three times'},
+ {k:'orp',n:'Orpiment',c:'#e0a516',d:3,note:'arsenic yellow; grind it wet, in the yard'},
+ {k:'white',n:'Lead white',c:'#f4efe2',d:1,note:'the last lights go on in three strokes, no more'},
+ {k:'woad',n:'Woad',c:'#2c4a6e',d:1,note:'the poor man&rsquo;s blue, and half the sky in this house'}
+];
+
+var state={letter:'A',style:'vine',ground:'gold',pigs:['lapis','verm','white'],growth:58,quality:12,burnish:true,gloss:false};
+
+var STYLE_NOTE={
+ vine:'Thin stems with trefoil leaves and clustered berries &mdash; the house&rsquo;s ordinary manner since 1103.',
+ zoo:'The stem becomes a beast: scaled body, a head at the tendril&rsquo;s end and biting terminals on the letter itself.',
+ acanthus:'Fat lobed leaves in the southern fashion, curling back on themselves. Slower, and dearer by two days.',
+ knot:'Two strands woven over and under without end. No leaves; the labour is all in the crossings.'
+};
+
+/* ---------------- helpers -------------- */
+function rng(seed){var s=seed>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function smooth(p){
+  if(p.length<2)return '';
+  var d='M'+p[0][0].toFixed(1)+','+p[0][1].toFixed(1);
+  for(var i=0;i<p.length-1;i++){
+    var p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    d+='C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+
+       ' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+
+       ' '+p2[0].toFixed(1)+','+p2[1].toFixed(1);
+  }
+  return d;
+}
+function pigCol(i,fb){
+  var k=state.pigs[i];if(!k)return fb;
+  for(var j=0;j<PIG.length;j++)if(PIG[j].k===k)return PIG[j].c;
+  return fb;
+}
+function mix(a,b,t){
+  function h(x){return [parseInt(x.substr(1,2),16),parseInt(x.substr(3,2),16),parseInt(x.substr(5,2),16)];}
+  var A=h(a),B=h(b),o='#';
+  for(var i=0;i<3;i++){var v=Math.round(A[i]+(B[i]-A[i])*t).toString(16);o+=v.length<2?'0'+v:v;}
+  return o;
+}
+
+/* spine of the ornament: runs the margin then coils into the panel. Seeded by letter+style. */
+function spine(){
+  var seed=state.letter.charCodeAt(0)*37+state.style.length*911+state.letter.charCodeAt(0);
+  var r=rng(seed);
+  var pts=[],i;
+  var x0=160,x1=480,y0=52,y1=498;
+  /* run up the left margin, across the head, down a little of the right */
+  var run=[[x0,y1],[x0-6,y1-70],[x0+4,y1-150],[x0-5,y1-230],[x0+3,y0+120],[x0+10,y0+40],[x0+70,y0-4],[x0+160,y0+8],[x1-40,y0-2],[x1+2,y0+70]];
+  for(i=0;i<run.length;i++)pts.push([run[i][0]+(r()*16-8),run[i][1]+(r()*16-8)]);
+  /* then coil inward */
+  var cx=320,cy=286,turns=1.6+r()*0.5,steps=15,a0=-1.2+r()*1.4;
+  for(i=0;i<=steps;i++){
+    var t=i/steps,ang=a0+t*turns*Math.PI*2,rad=196-t*150;
+    pts.push([cx+Math.cos(ang)*rad*1.02+(r()*10-5),cy+Math.sin(ang)*rad*0.95+(r()*10-5)]);
+  }
+  return smooth(pts);
+}
+
+/* ornament shapes, all drawn at origin pointing +x, rotated into place */
+function leafVine(c1,c2,s){
+  return '<g><path d="M0,0 C7,-11 22,-13 29,-4 C22,5 8,7 0,0 Z" fill="'+c1+'" stroke="#3a2a18" stroke-width="1.2"/>'+
+  '<path d="M2,-1 C10,-5 20,-6 26,-4" fill="none" stroke="'+c2+'" stroke-width="1" opacity=".85"/></g>';
+}
+function berry(c1,c2){
+  return '<g><circle cx="4" cy="0" r="5" fill="'+c1+'" stroke="#3a2a18" stroke-width="1.1"/>'+
+  '<circle cx="13" cy="-5" r="4.4" fill="'+c1+'" stroke="#3a2a18" stroke-width="1.1"/>'+
+  '<circle cx="13" cy="5" r="4.4" fill="'+c2+'" stroke="#3a2a18" stroke-width="1.1"/></g>';
+}
+function leafAcanthus(c1,c2){
+  return '<g><path d="M0,0 C5,-17 22,-24 36,-16 C31,-6 37,3 29,10 C20,18 5,14 0,0 Z" fill="'+c1+'" stroke="#3a2a18" stroke-width="1.3"/>'+
+  '<path d="M4,-1 C12,-10 24,-14 33,-13" fill="none" stroke="'+c2+'" stroke-width="1.4"/>'+
+  '<path d="M8,4 C16,0 24,0 30,4" fill="none" stroke="'+c2+'" stroke-width="1.1" opacity=".8"/>'+
+  '<path d="M30,10 C36,6 38,0 35,-6" fill="none" stroke="#3a2a18" stroke-width="1.2"/></g>';
+}
+function scale(c1){
+  return '<path d="M0,0 a9,9 0 0 1 16,0" fill="none" stroke="'+c1+'" stroke-width="1.6" opacity=".9"/>';
+}
+function beastHead(c1,c2,sc){
+  sc=sc||1;
+  return '<g transform="scale('+sc+')">'+
+  '<path d="M0,0 C4,-12 20,-16 30,-8 C38,-2 35,8 26,10 C28,16 20,20 12,16 C2,11 -3,6 0,0 Z" fill="'+c1+'" stroke="#3a2a18" stroke-width="1.4"/>'+
+  '<path d="M26,10 C34,12 42,9 46,3" fill="none" stroke="#c8401a" stroke-width="1.8" stroke-linecap="round"/>'+
+  '<circle cx="18" cy="-3" r="2.6" fill="#fdf6e3" stroke="#3a2a18" stroke-width="1"/>'+
+  '<circle cx="18.6" cy="-3" r="1.2" fill="#3a2a18"/>'+
+  '<path d="M6,-6 C2,-14 8,-19 14,-17" fill="none" stroke="'+c2+'" stroke-width="1.6"/>'+
+  '<path d="M22,8 l5,3 M27,6 l5,2" stroke="#fdf6e3" stroke-width="1.2"/></g>';
+}
+
+/* ---------------- the renderer -------------- */
+var art=document.getElementById('art');
+
+function render(){
+  var q=state.quality/100;                     /* 0 new vellum -> 1 scraped palimpsest */
+  var gold1=state.burnish?'#5e4210':'#7c6430',
+      gold2=state.burnish?'#f8ecc0':'#c8b076',
+      gold3=state.burnish?'#c9a13a':'#a98c4c',
+      gold4=state.burnish?'#8a6415':'#7a6634';
+  var vellTop=mix('#f6eedb','#cdbb95',q), vellBot=mix('#e6dabc','#b9a67f',q);
+  var bleed=(0.25+q*1.7).toFixed(2);
+  var inkCol=mix('#3a2a18','#4b3a24',q);
+  var c1=pigCol(0,'#2f7d68'),c2=pigCol(1,'#c8401a'),c3=pigCol(2,'#f4efe2');
+
+  var groundFill = state.ground==='gold' ? 'url(#goldG)' : (state.ground==='lapis' ? '#1f3f8f' : '#c8401a');
+  var letterFill = state.ground==='gold' ? pigCol(0,'#1f3f8f') : 'url(#goldG)';
+  if(state.ground!=='gold' && state.pigs.length===0)letterFill='url(#goldG)';
+
+  var s='';
+  s+='<defs>'+
+   '<linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1">'+
+     '<stop offset="0" stop-color="'+gold1+'"/><stop offset="'+(state.burnish?'.30':'.35')+'" stop-color="'+gold3+'"/>'+
+     '<stop offset="'+(state.burnish?'.47':'.5')+'" stop-color="'+gold2+'"/>'+
+     '<stop offset="'+(state.burnish?'.62':'.66')+'" stop-color="'+gold3+'"/><stop offset="1" stop-color="'+gold4+'"/>'+
+   '</linearGradient>'+
+   '<linearGradient id="vellG" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="'+vellTop+'"/><stop offset="1" stop-color="'+vellBot+'"/></linearGradient>'+
+   '<filter id="bleed" x="-20%" y="-20%" width="140%" height="140%">'+
+     '<feGaussianBlur stdDeviation="'+bleed+'" result="b"/>'+
+     '<feComponentTransfer in="b"><feFuncA type="linear" slope="'+(1.4+q*1.6).toFixed(2)+'" intercept="'+(-0.12-q*0.1).toFixed(2)+'"/></feComponentTransfer>'+
+   '</filter>'+
+   '<filter id="scrape" x="0" y="0" width="100%" height="100%">'+
+     '<feTurbulence type="fractalNoise" baseFrequency="'+(0.02+q*0.05).toFixed(3)+' '+(0.08+q*0.3).toFixed(3)+'" numOctaves="4" seed="'+(state.letter.charCodeAt(0))+'" result="t"/>'+
+     '<feColorMatrix in="t" type="saturate" values="0"/>'+
+     '<feComponentTransfer><feFuncA type="linear" slope="'+(0.10+q*0.55).toFixed(2)+'" intercept="0"/></feComponentTransfer>'+
+   '</filter>'+
+   '<pattern id="dotG" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="1.2" fill="#ffffff" opacity=".22"/></pattern>'+
+  '</defs>';
+
+  /* vellum */
+  s+='<rect width="640" height="560" fill="url(#vellG)"/>';
+  s+='<rect width="640" height="560" filter="url(#scrape)" style="mix-blend-mode:multiply" opacity="'+(0.35+q*0.55).toFixed(2)+'"/>';
+
+  /* ghost of the scraped-away text (palimpsest) */
+  if(q>0.18){
+    var gop=((q-0.18)*0.75).toFixed(2);
+    s+='<g opacity="'+gop+'" transform="rotate(-90 320 280) translate(0 -12)" fill="none" stroke="'+mix('#8d7a5c','#6b573c',q)+'" stroke-width="2.1" stroke-linecap="round">';
+    var gr=rng(917);
+    for(var gy=0;gy<15;gy++){
+      var yy=70+gy*30,xx=80;
+      while(xx<560){
+        var w=8+gr()*26;
+        s+='<path d="M'+xx.toFixed(0)+','+yy+' q'+(w/2).toFixed(0)+',-'+(3+gr()*5).toFixed(0)+' '+w.toFixed(0)+',0"/>';
+        xx+=w+5+gr()*9;
+      }
+    }
+    s+='</g>';
+  }
+
+  /* ruling + prickings on the leaf */
+  s+='<g opacity="'+(0.7-q*0.4).toFixed(2)+'" stroke="#8fa8c4" stroke-width="1">';
+  s+='<path d="M130,24 L130,536 M510,24 L510,536 M118,24 L118,536"/>';
+  s+='</g>';
+  for(var pk=0;pk<18;pk++){
+    s+='<circle cx="104" cy="'+(38+pk*28)+'" r="1.8" fill="#6b573c" opacity=".55"/>'+
+       '<circle cx="536" cy="'+(38+pk*28)+'" r="1.8" fill="#6b573c" opacity=".55"/>';
+  }
+
+  /* ---------- the panel ---------- */
+  s+='<g id="panel">';
+  s+='<rect x="130" y="40" width="380" height="480" fill="'+groundFill+'" stroke="#3a2a18" stroke-width="2.5"/>';
+  if(state.ground==='lapis')s+='<rect x="130" y="40" width="380" height="480" fill="url(#dotG)"/>';
+  if(state.ground==='vermilion'){
+    s+='<g stroke="#fdf3e2" stroke-width="1.1" fill="none" opacity=".45">';
+    for(var fi=0;fi<9;fi++){
+      var fy=58+fi*52;
+      s+='<path d="M140,'+fy+' q16,-14 32,0 q16,14 32,0 q16,-14 32,0 q16,14 32,0 q16,-14 32,0 q16,14 32,0 q16,-14 32,0 q16,14 32,0"/>';
+    }
+    s+='</g>';
+  }
+  /* inner rule */
+  s+='<rect x="143" y="53" width="354" height="454" fill="none" stroke="'+(state.ground==='gold'?'#8e2c11':'#f2e3bd')+'" stroke-width="2" opacity=".9"/>';
+  /* tooling dots when burnished */
+  if(state.burnish){
+    var dots='';
+    for(var d=0;d<26;d++){
+      var dx=152+d*13.8; if(dx>488)break;
+      dots+='<circle cx="'+dx.toFixed(1)+'" cy="46.5" r="1.9"/><circle cx="'+dx.toFixed(1)+'" cy="513.5" r="1.9"/>';
+    }
+    for(var d2=0;d2<34;d2++){
+      var dy=60+d2*13.8; if(dy>508)break;
+      dots+='<circle cx="136.5" cy="'+dy.toFixed(1)+'" r="1.9"/><circle cx="503.5" cy="'+dy.toFixed(1)+'" r="1.9"/>';
+    }
+    s+='<g fill="'+(state.ground==='gold'?'#6d4f14':'#fdf3e2')+'" opacity="'+(state.ground==='gold'?'.75':'.5')+'">'+dots+'</g>';
+  }
+  s+='</g>';
+
+  /* ---------- ornament spine (measured after insert) ---------- */
+  s+='<path id="spine" d="'+spine()+'" fill="none" stroke="none"/>';
+  s+='<g id="orn"></g>';
+
+  /* ---------- the letter ---------- */
+  var d=L[state.letter]||L.A;
+  s+='<g filter="url(#bleed)" transform="translate(200,130) scale(2.4)">'+
+     '<path d="'+d+'" fill="none" stroke="'+inkCol+'" stroke-width="'+(15.6+q*1.4).toFixed(1)+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+(0.5+q*0.3).toFixed(2)+'"/>'+
+     '</g>';
+  s+='<g id="letter" transform="translate(200,130) scale(2.4)">'+
+     '<path id="letterPath" d="'+d+'" fill="none" stroke="'+letterFill+'" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'+
+     '<path d="'+d+'" fill="none" stroke="#3a2a18" stroke-width="15.6" stroke-linecap="round" stroke-linejoin="round" opacity=".22" style="mix-blend-mode:multiply"/>'+
+     '<path d="'+d+'" fill="none" stroke="'+c3+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" transform="translate(-2.2,-2.4)"/>'+
+     '</g>';
+
+  /* ---------- glosses ---------- */
+  if(state.gloss)s+=glossMarkup();
+
+  art.innerHTML=s;
+  decorate();
+  writeColophon();
+}
+
+/* place the ornament along the measured spine */
+function decorate(){
+  var sp=art.querySelector('#spine'),g=art.querySelector('#orn');
+  if(!sp||!g)return;
+  var total=sp.getTotalLength();
+  var frac=state.growth/100, drawn=total*frac;
+  var c1=pigCol(0,'#2f7d68'),c2=pigCol(1,'#c8401a'),c3=pigCol(2,'#f4efe2');
+  var out='';
+  if(drawn<2){ g.innerHTML=''; return; }
+
+  function ptAt(l){var p=sp.getPointAtLength(Math.max(0,Math.min(total,l)));return [p.x,p.y];}
+  function angAt(l){
+    var a=ptAt(l-3),b=ptAt(l+3);
+    return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  }
+
+  if(state.style==='knot'){
+    /* two strands woven over and under along the spine */
+    var N=Math.max(8,Math.round(drawn/16)),amp=13,A=[],B=[],i,l,p,a;
+    for(i=0;i<=N;i++){
+      l=drawn*i/N;p=ptAt(l);a=angAt(l)*Math.PI/180;
+      var nx=-Math.sin(a),ny=Math.cos(a),ph=Math.sin(i*0.62);
+      A.push([p[0]+nx*amp*ph,p[1]+ny*amp*ph]);
+      B.push([p[0]-nx*amp*ph,p[1]-ny*amp*ph]);
+    }
+    var dA=smooth(A),dB=smooth(B);
+    function strand(d,col,cls){
+      return '<path d="'+d+'" fill="none" stroke="#3a2a18" stroke-width="10" stroke-linecap="round"/>'+
+             '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="6.4" stroke-linecap="round"/>'+
+             '<path d="'+d+'" fill="none" stroke="'+c3+'" stroke-width="1.4" stroke-linecap="round" opacity=".5" transform="translate(-1,-1.2)"/>';
+    }
+    out+=strand(dA,c1);
+    out+=strand(dB,c2);
+    /* restore strand A above at every other crossing so the weave goes over-under */
+    for(i=0;i<N-2;i+=4){
+      var seg=A.slice(i,Math.min(N+1,i+4));
+      if(seg.length>1)out+=strand(smooth(seg),c1);
+    }
+    /* knot bosses */
+    for(i=2;i<N;i+=7){
+      var q1=A[i];
+      out+='<circle cx="'+q1[0].toFixed(1)+'" cy="'+q1[1].toFixed(1)+'" r="4.2" fill="'+c3+'" stroke="#3a2a18" stroke-width="1.2"/>';
+    }
+  } else {
+    /* stem */
+    var stemW=state.style==='zoo'?7:(state.style==='acanthus'?5.5:3.4);
+    var stemCol=state.style==='zoo'?c1:'#3f6b2f';
+    if(state.style==='acanthus')stemCol=mix(c1,'#3a2a18',0.35);
+    out+='<path d="'+sp.getAttribute('d')+'" fill="none" stroke="#3a2a18" stroke-width="'+(stemW+2.6)+'" stroke-linecap="round" '+
+         'stroke-dasharray="'+total+'" stroke-dashoffset="'+(total-drawn)+'" opacity=".55"/>';
+    out+='<path d="'+sp.getAttribute('d')+'" fill="none" stroke="'+stemCol+'" stroke-width="'+stemW+'" stroke-linecap="round" '+
+         'stroke-dasharray="'+total+'" stroke-dashoffset="'+(total-drawn)+'"/>';
+
+    var step=state.style==='acanthus'?76:(state.style==='zoo'?26:52);
+    var n=0;
+    for(var l2=34;l2<drawn-6;l2+=step){
+      var p2=ptAt(l2),a2=angAt(l2),side=(n%2===0)?1:-1;
+      if(state.style==='vine'){
+        out+='<g transform="translate('+p2[0].toFixed(1)+','+p2[1].toFixed(1)+') rotate('+(a2+side*58).toFixed(1)+') scale(1,'+side+')">'+leafVine(c1,c3)+'</g>';
+        if(n%3===2)out+='<g transform="translate('+p2[0].toFixed(1)+','+p2[1].toFixed(1)+') rotate('+(a2-side*46).toFixed(1)+')">'+berry(c2,c1)+'</g>';
+      }else if(state.style==='acanthus'){
+        out+='<g transform="translate('+p2[0].toFixed(1)+','+p2[1].toFixed(1)+') rotate('+(a2+side*44).toFixed(1)+') scale(1,'+side+')">'+leafAcanthus(c1,c3)+'</g>';
+        out+='<g transform="translate('+p2[0].toFixed(1)+','+p2[1].toFixed(1)+') rotate('+(a2-side*30).toFixed(1)+') scale(.62,'+(-side*0.62)+')">'+leafAcanthus(mix(c1,'#f4efe2',.3),c2)+'</g>';
+      }else{ /* zoomorphic: scales along the body */
+        out+='<g transform="translate('+p2[0].toFixed(1)+','+p2[1].toFixed(1)+') rotate('+(a2+90).toFixed(1)+') translate(-8,0)">'+scale(c3)+'</g>';
+        if(n%5===4)out+='<g transform="translate('+p2[0].toFixed(1)+','+p2[1].toFixed(1)+') rotate('+(a2+side*70).toFixed(1)+') scale(.55)">'+leafVine(c2,c3)+'</g>';
+      }
+      n++;
+    }
+    /* tip: a curl, or a head for the beast */
+    var tp=ptAt(drawn),ta=angAt(drawn);
+    if(state.style==='zoo'){
+      out+='<g transform="translate('+tp[0].toFixed(1)+','+tp[1].toFixed(1)+') rotate('+ta.toFixed(1)+')">'+beastHead(c1,c2,1.15)+'</g>';
+      /* biting terminals on the letter itself */
+      var lp=art.querySelector('#letterPath');
+      if(lp){
+        var lt=lp.getTotalLength();
+        [0,lt].forEach(function(ll,idx){
+          var pp=lp.getPointAtLength(ll);
+          var X=200+pp.x*2.4,Y=130+pp.y*2.4;
+          out+='<g transform="translate('+X.toFixed(1)+','+Y.toFixed(1)+') rotate('+(idx?150:-30)+') scale(.8)">'+beastHead(c2,c1,1)+'</g>';
+        });
+      }
+    }else if(state.style==='acanthus'){
+      out+='<g transform="translate('+tp[0].toFixed(1)+','+tp[1].toFixed(1)+') rotate('+ta.toFixed(1)+') scale(1.25)">'+leafAcanthus(c2,c3)+'</g>';
+    }else{
+      out+='<g transform="translate('+tp[0].toFixed(1)+','+tp[1].toFixed(1)+') rotate('+ta.toFixed(1)+')">'+
+           '<path d="M0,0 c14,-2 18,-12 10,-18 c-7,-5 -16,2 -12,10" fill="none" stroke="#3f6b2f" stroke-width="3" stroke-linecap="round"/>'+
+           berry(c2,c1)+'</g>';
+    }
+  }
+  g.innerHTML=out;
+}
+
+/* margin glosses */
+function glossMarkup(){
+  var SG={
+    vine:['tendril&nbsp;must&nbsp;not','cross&nbsp;the&nbsp;text','block &mdash; W.'],
+    zoo:['the&nbsp;beast&nbsp;bites','at&nbsp;the&nbsp;foot,','not&nbsp;the&nbsp;head'],
+    acanthus:['two&nbsp;days&nbsp;more','for&nbsp;the&nbsp;lobes.','tell&nbsp;the&nbsp;prior'],
+    knot:['count&nbsp;the&nbsp;crossings','before&nbsp;you&nbsp;ink:','five&nbsp;and&nbsp;five']
+  };
+  var lines=SG[state.style];
+  var g='<g font-family="EB Garamond, Georgia, serif" font-style="italic" font-size="14" fill="#6b573c">';
+  /* left margin: pointing hand + note */
+  g+='<g transform="translate(16,150)">'+
+     '<path d="M0,14 c8,-4 14,-4 20,-1 M20,13 c-4,-6 -3,-10 1,-11 c4,-1 6,3 5,7 M26,9 c0,-5 2,-8 6,-7 c3,1 4,4 3,8 M35,10 c1,-4 3,-6 6,-5 c3,1 3,5 2,8 l-2,6 c-2,6 -8,9 -15,8 l-9,-1 c-5,-1 -9,-4 -12,-9" '+
+     'fill="none" stroke="#3a2a18" stroke-width="1.4" stroke-linejoin="round"/></g>';
+  for(var i=0;i<lines.length;i++)g+='<text x="10" y="'+(196+i*19)+'">'+lines[i]+'</text>';
+  g+='<text x="10" y="'+(196+lines.length*19+8)+'" font-size="12" fill="#b2310f" font-style="normal" font-family="Cormorant SC, Georgia, serif" letter-spacing="1.6">NOTA</text>';
+  g+='<path d="M92,190 C112,186 118,196 128,206" fill="none" stroke="#b2310f" stroke-width="1.2" stroke-dasharray="3 3"/>';
+  /* right margin */
+  var right=['probatio&nbsp;pennae:','aaa bbb ccc','&mdash; Ediva, her hand'];
+  for(var j=0;j<right.length;j++)g+='<text x="524" y="'+(400+j*19)+'">'+right[j]+'</text>';
+  g+='<text x="524" y="360" font-size="12" fill="#1f3f8f" font-style="normal" font-family="Cormorant SC, Georgia, serif" letter-spacing="1.6">'+state.letter+' &middot; '+state.ground.toUpperCase()+'</text>';
+  g+='<path d="M518,392 C506,384 502,372 510,356" fill="none" stroke="#1f3f8f" stroke-width="1.2" stroke-dasharray="3 3"/>';
+  /* foot gloss */
+  g+='<text x="130" y="546" font-size="13">quire iv &middot; folio '+(state.letter.charCodeAt(0)-64)+'r &middot; laid down by W. the Younger, his apprentice assisting</text>';
+  return g+'</g>';
+}
+
+/* colophon + commission ticket */
+function writeColophon(){
+  var names=state.pigs.map(function(k){for(var i=0;i<PIG.length;i++)if(PIG[i].k===k)return PIG[i].n;return k;});
+  var styleWord={vine:'vine-and-berry',zoo:'zoomorphic',acanthus:'acanthus',knot:'interlace'}[state.style];
+  var groundWord={gold:'burnished gold',lapis:'lapis',vermilion:'vermilion'}[state.ground];
+  var qual=state.quality<20?'new vellum, the flesh side':state.quality<45?'good vellum, once used and scraped':state.quality<72?'twice-scraped vellum; the ink spreads':'a palimpsest, and a poor one &mdash; the old text walks through';
+  document.getElementById('colText').innerHTML=
+    'Initial <em>'+state.letter+'</em> in the <em>'+styleWord+'</em> manner, upon a ground of <em>'+groundWord+'</em>'+
+    (state.burnish?', burnished and punched':', laid matte and unpunched')+'. '+
+    (names.length?'Coloured with '+names.join(', ')+'. ':'No pigment chosen; the work stands in metal and ink alone. ')+
+    'Vine grown to <em>'+state.growth+' parts in a hundred</em>. Written on '+qual+'.';
+
+  /* costs, in the money of the house */
+  var days=2;
+  days+={vine:1,zoo:3,acanthus:2,knot:4}[state.style];
+  days+=state.growth/100*3;
+  days+=state.pigs.length*0.5;
+  if(state.burnish)days+=1.5;
+  days+=state.quality/100*1.2;
+  var pigPence=0;
+  state.pigs.forEach(function(k){for(var i=0;i<PIG.length;i++)if(PIG[i].k===k)pigPence+=PIG[i].d;});
+  var goldPence=state.ground==='gold'?(state.burnish?34:22):(state.burnish?9:6);
+  var labourPence=Math.round(days*4);
+  var total=labourPence+pigPence+goldPence;
+  function money(p){
+    var s=Math.floor(p/12),d2=p%12;
+    var m=Math.floor(s/13);
+    var out='';
+    if(s>=13)out+=m+' mark'+(m>1?'s ':' ');
+    var rs=s-m*13;
+    if(rs)out+=rs+'s ';
+    if(d2||!out)out+=d2+'d';
+    return out.trim();
+  }
+  document.getElementById('tDays').textContent=days.toFixed(1)+' days at the desk';
+  document.getElementById('tGold').textContent=money(goldPence)+(state.ground==='gold'?' (leaf & gesso)':' (line-gold only)');
+  document.getElementById('tCol').textContent=state.pigs.length?money(pigPence)+' of pigment':'no pigment drawn';
+  document.getElementById('tSum').textContent=money(total);
+}
+
+/* ---------------- controls -------------- */
+var letterBox=document.getElementById('letters');
+LETTERS.forEach(function(ch){
+  var b=document.createElement('button');
+  b.type='button';b.textContent=ch;b.dataset.l=ch;
+  b.setAttribute('aria-pressed',ch===state.letter?'true':'false');
+  b.setAttribute('aria-label','Letter '+ch);
+  b.addEventListener('click',function(){setLetter(ch);});
+  letterBox.appendChild(b);
+});
+function setLetter(ch){
+  state.letter=ch;
+  letterBox.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===ch?'true':'false');});
+  render();
+}
+document.addEventListener('keydown',function(e){
+  if(e.target&&/input|select|textarea/i.test(e.target.tagName))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  var k=(e.key||'').toUpperCase();
+  if(k.length===1&&k>='A'&&k<='Z'){setLetter(k);}
+});
+
+document.querySelectorAll('#styles button').forEach(function(b){
+  b.addEventListener('click',function(){
+    state.style=b.dataset.s;
+    document.querySelectorAll('#styles button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false');});
+    document.getElementById('styleNote').innerHTML=STYLE_NOTE[state.style];
+    render();
+  });
+});
+document.querySelectorAll('#grounds button').forEach(function(b){
+  b.addEventListener('click',function(){
+    state.ground=b.dataset.g;
+    document.querySelectorAll('#grounds button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false');});
+    render();
+  });
+});
+
+var pigBox=document.getElementById('pigs');
+PIG.forEach(function(p){
+  var b=document.createElement('button');
+  b.type='button';b.className='pig';b.dataset.k=p.k;
+  b.setAttribute('aria-pressed',state.pigs.indexOf(p.k)>=0?'true':'false');
+  b.innerHTML='<i style="background:'+p.c+'"></i><span>'+p.n+'</span>';
+  b.addEventListener('click',function(){
+    var i=state.pigs.indexOf(p.k);
+    if(i>=0){state.pigs.splice(i,1);document.getElementById('pigNote').innerHTML='<b>'+p.n+'</b> put back in the cupboard.';}
+    else if(state.pigs.length>=3){
+      document.getElementById('pigNote').innerHTML='Three pans on the desk is the limit &mdash; put one back before you take <b>'+p.n+'</b> down.';
+      b.animate?b.animate([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:240}):0;
+      return;
+    } else {state.pigs.push(p.k);document.getElementById('pigNote').innerHTML='<b>'+p.n+'</b> &mdash; '+p.note+'.';}
+    pigBox.querySelectorAll('.pig').forEach(function(o){o.setAttribute('aria-pressed',state.pigs.indexOf(o.dataset.k)>=0?'true':'false');});
+    render();
+  });
+  pigBox.appendChild(b);
+});
+
+var growth=document.getElementById('growth'),quality=document.getElementById('quality');
+growth.addEventListener('input',function(){
+  state.growth=+growth.value;document.getElementById('growthV').textContent=state.growth;render();
+});
+var QW=[[0,'bare scrape'],[14,'new vellum'],[34,'good skin'],[52,'once scraped'],[70,'twice scraped'],[86,'palimpsest'],[95,'ghost-written']];
+quality.addEventListener('input',function(){
+  state.quality=+quality.value;
+  var w=QW[0][1];QW.forEach(function(e){if(state.quality>=e[0])w=e[1];});
+  document.getElementById('qualityV').textContent=w;
+  render();
+});
+document.getElementById('togBurnish').addEventListener('click',function(){
+  state.burnish=!state.burnish;this.setAttribute('aria-pressed',state.burnish?'true':'false');render();
+});
+document.getElementById('togGloss').addEventListener('click',function(){
+  state.gloss=!state.gloss;this.setAttribute('aria-pressed',state.gloss?'true':'false');render();
+});
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Breads — ten loaves, with their numbers · Crumb &amp; Ember</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --flour:#faf6ee; --flour-2:#f3ead9; --cream:#efe0c7;
+  --crust:#b5702f; --crust-d:#8d5320;
+  --rye:#5c4630; --rye-d:#41301f;
+  --ember:#e8702a; --ember-l:#f6a24a;
+  --char:#2b2016; --chalk:#f7f1e4; --ink:#3a2c1e;
+  --d:"Fraunces",Georgia,"Times New Roman",serif;
+  --s:"Nunito","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--flour);color:var(--ink);font-family:var(--s);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.45;
+  background-image:
+    radial-gradient(circle at 22% 32%, rgba(255,255,255,.9) 0 1.1px, transparent 1.6px),
+    radial-gradient(circle at 71% 18%, rgba(255,255,255,.8) 0 .9px, transparent 1.4px),
+    radial-gradient(circle at 44% 81%, rgba(255,255,255,.75) 0 1.2px, transparent 1.7px);
+  background-size:180px 180px,150px 150px,210px 210px;
+}
+a{color:var(--crust-d)}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--d);font-weight:800;line-height:1.05;letter-spacing:-.015em;margin:0}
+p{margin:0 0 1rem}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(250,246,238,.95);border-bottom:2px solid rgba(92,70,48,.14)}
+.topbar .inner{max-width:1220px;margin:0 auto;padding:.7rem clamp(.9rem,3vw,2rem);display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--rye)}
+.brand svg{width:40px;height:40px;flex:0 0 40px}
+.brand b{font-family:var(--d);font-size:1.26rem;font-weight:800;letter-spacing:-.02em;display:block;line-height:1}
+.brand i{font-style:normal;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--crust);display:block;margin-top:.16rem}
+.nav{display:flex;flex-wrap:wrap;gap:.3rem}
+.nav a{font-weight:700;font-size:.94rem;text-decoration:none;color:var(--rye);padding:.45rem .85rem;border-radius:999px;position:relative;transition:.2s}
+.nav a:hover{background:var(--cream)}
+.nav a[aria-current="page"]{background:var(--rye);color:var(--flour)}
+.nav a[aria-current="page"]::after{content:"";position:absolute;left:12%;right:12%;bottom:-7px;height:6px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6'><path d='M1 4 q8-4 15 0 t15 0 t15 0 t13 0' fill='none' stroke='%23e8702a' stroke-width='2.4' stroke-linecap='round'/></svg>") no-repeat center/100% 100%}
+
+.head{max-width:1220px;margin:0 auto;padding:clamp(1.4rem,4vw,2.6rem) clamp(.9rem,3vw,2rem) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:2rem;align-items:end}
+@media(max-width:800px){.head{grid-template-columns:1fr}}
+.head h1{font-size:clamp(2.2rem,6.4vw,4rem)}
+.head h1 em{font-style:italic;font-weight:600;color:var(--ember)}
+.head p{max-width:56ch;color:var(--rye);margin-top:.7rem}
+.wheatart svg{width:100%;height:auto;max-width:280px;display:block;margin-left:auto}
+
+/* ── control bar ───────────────────────────────────── */
+.controls{
+  position:sticky;top:72px;z-index:40;margin:1.6rem auto 0;max-width:1220px;
+  background:var(--flour-2);border-radius:26px;padding:1rem 1.1rem 1.1rem;
+  box-shadow:inset 0 0 0 2.5px rgba(92,70,48,.15), 0 12px 26px -22px rgba(92,70,48,.6);
+}
+@media(max-width:900px){.controls{position:static}}
+.controls .row{display:flex;flex-wrap:wrap;gap:.7rem 1.6rem;align-items:flex-start}
+.grp{min-width:0}
+.grp h2{font-family:var(--s);font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--crust);margin:0 0 .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.34rem}
+.chip{font-family:var(--s);font-weight:700;font-size:.85rem;background:var(--flour);color:var(--rye);border:2px solid rgba(92,70,48,.2);border-radius:999px;padding:.28rem .78rem;cursor:pointer;transition:.16s}
+.chip:hover{border-color:var(--ember);color:var(--crust-d)}
+.chip[aria-pressed="true"]{background:var(--rye);border-color:var(--rye);color:var(--flour)}
+.dial{flex:1;min-width:240px}
+.dial label{display:flex;justify-content:space-between;align-items:baseline;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--crust)}
+.dial output{font-family:var(--d);font-size:1.5rem;font-weight:800;color:var(--ember);letter-spacing:-.02em;text-transform:none}
+input[type=range]{width:100%;accent-color:#e8702a;margin:.2rem 0 .1rem}
+.dial .hint{font-size:.82rem;color:var(--rye);margin:0}
+.btn{font-family:var(--s);font-weight:700;font-size:.9rem;border:0;cursor:pointer;padding:.5rem 1rem;border-radius:999px;transition:.2s;background:var(--ember);color:#fff;box-shadow:0 5px 0 -1px var(--crust-d)}
+.btn:hover{background:var(--crust)}
+.btn.ghost{background:transparent;color:var(--rye);box-shadow:inset 0 0 0 2.5px rgba(92,70,48,.3)}
+.btn.ghost:hover{background:var(--rye);color:var(--flour)}
+.count{font-size:.9rem;color:var(--rye);font-weight:700;margin:.7rem 0 0}
+
+/* ── loaf cards ────────────────────────────────────── */
+.grid{max-width:1220px;margin:1.6rem auto 0;padding:0 clamp(.9rem,3vw,2rem);display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.3rem}
+.loaf{
+  background:var(--flour-2);border-radius:30px;padding:1.1rem 1.2rem 1.3rem;
+  box-shadow:inset 0 0 0 2.5px rgba(92,70,48,.15);position:relative;transition:transform .25s, box-shadow .25s;
+}
+.loaf:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2.5px rgba(232,112,42,.5), 0 18px 30px -24px rgba(92,70,48,.9)}
+.loaf .top{display:flex;gap:1rem;align-items:flex-start}
+.slice{flex:0 0 118px;width:118px}
+.slice svg{display:block;width:100%;height:auto}
+.loaf h3{font-size:1.42rem;margin-bottom:.15rem}
+.loaf .sub{font-size:.86rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--crust);margin:0 0 .5rem}
+.loaf .desc{font-size:.95rem;margin:.5rem 0 .8rem;color:var(--rye)}
+.hydbar{height:12px;border-radius:8px;background:rgba(92,70,48,.14);position:relative;overflow:hidden;margin:.25rem 0 .6rem}
+.hydbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--ember-l),var(--ember));transition:width .25s}
+.hydbar b{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--rye);border-radius:2px}
+.spec{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .8rem;font-size:.9rem}
+.spec li{display:flex;justify-content:space-between;gap:.4rem;border-bottom:1px dotted rgba(92,70,48,.28);padding:.22rem 0}
+.spec span{color:var(--crust-d);font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:.85rem;gap:.6rem;flex-wrap:wrap}
+.price{font-family:var(--d);font-size:1.5rem;font-weight:800;color:var(--rye)}
+.days{display:flex;gap:.22rem}
+.days span{
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:700;
+  background:rgba(92,70,48,.12);color:rgba(92,70,48,.5);
+}
+.days span.on{background:var(--ember);color:#fff}
+.flag{position:absolute;top:1rem;right:1.1rem;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--rye);color:var(--flour);border-radius:999px;padding:.16rem .6rem}
+.delta{font-size:.82rem;font-weight:700;color:var(--ember);margin-left:.4rem}
+
+.empty{max-width:1220px;margin:2rem auto;padding:2.4rem 1.2rem;text-align:center;border:3px dashed rgba(92,70,48,.25);border-radius:30px}
+.empty svg{width:150px;height:auto;display:block;margin:0 auto 1rem}
+.empty h3{font-size:1.5rem;margin-bottom:.3rem}
+.empty p{color:var(--rye)}
+
+.pagefoot{margin-top:clamp(2.4rem,6vw,4rem);background:var(--rye);color:#f0e3d0;border-radius:40px 40px 0 0;padding:clamp(1.6rem,4vw,2.6rem) clamp(.9rem,3vw,2rem) 2.4rem}
+.pagefoot .inner{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.6rem}
+.pagefoot h3{font-family:var(--d);font-size:1.16rem;font-weight:600;margin-bottom:.4rem;color:#fff}
+.pagefoot a{color:var(--ember-l)}
+.pagefoot ul{list-style:none;margin:0;padding:0}
+.pagefoot .fine{max-width:1220px;margin:1.6rem auto 0;font-size:.8rem;color:#c4ae94;border-top:1px solid rgba(240,227,208,.2);padding-top:.9rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:.6rem;top:.6rem;z-index:99;background:var(--ember);color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#list">Skip to the bread list</a>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M8 38 q2-20 22-22 q20-2 22 18 q2 16 -22 17 q-24 1 -22-13 Z" fill="#b5702f" stroke="#5c4630" stroke-width="2.6"/>
+        <path d="M17 26 q6-6 11 1 M28 22 q6-6 11 2 M38 24 q5-5 8 3" fill="none" stroke="#f3ead9" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M30 12 q-5-6 0-10 M36 13 q-4-5 0-8" fill="none" stroke="#e8702a" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span><b>Crumb &amp; Ember</b><i>Two ovens · Tue–Sat</i></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Bakery</a>
+      <a href="breads.html" aria-current="page">Breads</a>
+      <a href="schedule.html">Bake Calculator</a>
+      <a href="visit.html">Visit &amp; Pre-order</a>
+    </nav>
+  </div>
+</header>
+
+<div class="head">
+  <div>
+    <h1>Ten loaves and<br>their <em>actual</em> numbers</h1>
+    <p>Hydration is baker's percentage on total flour, measured at final dough — not at mix, which is
+    where people fudge it. Bulk times are at 25°C in the trough by the flue; on a cold Tuesday add an hour
+    and stop looking at the clock.</p>
+  </div>
+  <div class="wheatart">
+    <svg viewBox="0 0 220 200" role="img" aria-label="Three hand-drawn ears of wheat">
+      <defs><filter id="w3"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11" result="nn"/><feDisplacementMap in="SourceGraphic" in2="nn" scale="3.5"/></filter></defs>
+      <g filter="url(#w3)" fill="none" stroke="#b5702f" stroke-width="4" stroke-linecap="round">
+        <path d="M60 190 q-4-70 10-120"/><path d="M110 192 q0-80 4-134"/><path d="M160 190 q6-70 -2-118"/>
+      </g>
+      <g filter="url(#w3)" fill="#e8c78e" stroke="#8d5320" stroke-width="2.4">
+        <g id="ear1"></g>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<section class="controls" aria-label="Filter and adjust">
+  <div class="row">
+    <div class="grp">
+      <h2>Flour</h2>
+      <div class="chips" id="fFlour"></div>
+    </div>
+    <div class="grp">
+      <h2>Baked on</h2>
+      <div class="chips" id="fDay"></div>
+    </div>
+    <div class="grp dial">
+      <label for="hyd">What if we pushed hydration to <output id="hydOut">as baked</output></label>
+      <input type="range" id="hyd" min="58" max="94" step="1" value="76" aria-describedby="hydHint">
+      <p class="hint" id="hydHint">Drag to re-draw every crumb at the same hydration. The cells open up, the
+      cell walls thin, and the loaf gets harder to shape. Press <strong>R</strong> to go back to as-baked.</p>
+    </div>
+  </div>
+  <p class="count" id="count"></p>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+    <button class="btn ghost" id="resetHyd">Back to as baked</button>
+    <button class="btn ghost" id="clearAll">Clear filters</button>
+  </div>
+</section>
+
+<main id="list">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <svg viewBox="0 0 200 130" role="img" aria-label="An empty bread basket">
+      <path d="M28 52 h144 l-16 62 q-2 8 -14 8 h-84 q-12 0 -14-8 Z" fill="#efe0c7" stroke="#5c4630" stroke-width="4"/>
+      <path d="M20 52 h160" stroke="#b5702f" stroke-width="8" stroke-linecap="round"/>
+      <path d="M48 62 l10 54 M76 62 l6 54 M104 62 l-2 54 M132 62 l-8 54" stroke="#c9a877" stroke-width="3"/>
+      <path d="M64 40 q36-26 72 0" fill="none" stroke="#5c4630" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+    </svg>
+    <h3>Nothing matches that</h3>
+    <p>We only make ten. Try letting go of the flour, or pick a different day.</p>
+  </div>
+</main>
+
+<footer class="pagefoot">
+  <div class="inner">
+    <div>
+      <h3>Crumb &amp; Ember</h3>
+      <p>14b Pellet Lane. Tuesday to Saturday, 8 till sold out.</p>
+    </div>
+    <div>
+      <h3>Elsewhere</h3>
+      <ul>
+        <li><a href="index.html">The bakery &amp; today's list</a></li>
+        <li><a href="schedule.html">Work out your own bake</a></li>
+        <li><a href="visit.html">Pre-order &amp; pickup slots</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Flour</h3>
+      <p>Stoneground at Hadd's Mill, eleven miles out. Rye from the same. Nothing bleached, nothing improved.</p>
+    </div>
+  </div>
+  <p class="fine">An invented bakery. Crumb illustrations are generated in SVG from each loaf's real
+  hydration figure — move the dial and you are watching a simple cell-packing model, not a swap of pictures.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  function rnd(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+
+  /* decorative wheat ears */
+  (function(){
+    var host=document.getElementById('ear1'); if(!host) return;
+    var out='';
+    [[60,70,-1],[114,58,0],[158,72,1]].forEach(function(st,si){
+      for(var i=0;i<9;i++){
+        var y=st[1]+i*13, x=st[0]+(st[2]*i*1.1);
+        out+='<path d="M'+x+' '+y+' q-16-10 -22 2 q10 10 22-2 Z"/>';
+        out+='<path d="M'+x+' '+y+' q16-10 22 2 q-10 10 -22-2 Z"/>';
+      }
+    });
+    host.innerHTML=out;
+  })();
+
+  /* ── the breads ───────────────────────────────────── */
+  var BREADS=[
+    {n:"Pellet Lane Country", hyd:78, blend:"80% white · 12% wholemeal · 8% rye", flours:["White","Wholemeal","Rye"],
+     bulk:"4h 30 at 25°C", wt:"950 g", price:4.80, days:[2,3,4,5,6], seed:101,
+     d:"The house loaf and the reason for the shop. Long bulk, four folds, twenty hours cold in the retarder. Blistered crust, custardy middle, keeps four days in paper."},
+    {n:"Black Rye & Caraway", hyd:88, blend:"100% dark rye", flours:["Rye"],
+     bulk:"2h 00 at 28°C", wt:"1100 g", price:5.40, days:[2,4,5,6], seed:202,
+     d:"A 36-hour rye sour, scalded caraway, and no wheat at all. Tin-baked, steamed hard, then left a full day before we will sell it to you. Slice it thin or regret it."},
+    {n:"Ember Baguette", hyd:72, blend:"100% T65 white", flours:["White"],
+     bulk:"3h 00 at 24°C", wt:"280 g", price:2.60, days:[2,3,4,5,6], seed:303,
+     d:"Poolish the night before, gentle hands, a short final proof and straight onto the stone. Two bakes a day because a baguette has a working life of about four hours."},
+    {n:"Seeded Spelt Batard", hyd:75, blend:"60% spelt · 40% white", flours:["Spelt","White"],
+     bulk:"3h 15 at 25°C", wt:"820 g", price:5.10, days:[3,4,5,6], seed:404,
+     d:"Linseed soaked overnight so it doesn't rob the dough, plus sunflower and an unreasonable amount of sesame on the outside. Spelt goes from perfect to soup in ten minutes, so we watch it."},
+    {n:"Olive & Rosemary Fougasse", hyd:82, blend:"90% white · 10% semolina", flours:["White","Semolina"],
+     bulk:"2h 30 at 26°C", wt:"420 g", price:4.20, days:[4,5,6], seed:505,
+     d:"Cut into a leaf, stretched wide, and baked flat on the hottest part of Ember's deck. All crust and edges, which is the entire point. Only on days the fire gets properly up."},
+    {n:"Buckwheat Ember Loaf", hyd:85, blend:"45% buckwheat · 45% white · 10% rye", flours:["Buckwheat","White","Rye"],
+     bulk:"3h 45 at 25°C", wt:"900 g", price:5.60, days:[2,3,5,6], seed:606,
+     d:"Dark, faintly bitter, slightly sweet, and heavier than it looks. Best on day two with butter and something salty. Buckwheat has no gluten so the wheat does all the lifting."},
+    {n:"Morning Bun, cardamom", hyd:65, blend:"100% white, enriched", flours:["White","Enriched"],
+     bulk:"1h 30 at 26°C", wt:"105 g", price:3.40, days:[2,3,4,5,6], seed:707,
+     d:"Laminated with cultured butter, rolled in crushed green cardamom and demerara, baked in a muffin tin so the sugar catches. Gone by eleven. We are sorry in advance."},
+    {n:"Slab Focaccia", hyd:90, blend:"100% white", flours:["White"],
+     bulk:"2h 00 at 27°C, then 18h cold", wt:"by weight", price:3.20, days:[2,3,4,5,6], seed:808,
+     d:"Ninety per cent hydration, dimpled with oiled fingers, a fistful of sea salt and rosemary from the yard. Sold by the slab until half twelve, then by weight because it collapses into a trench."},
+    {n:"Barley & Honey Tin", hyd:70, blend:"70% white · 30% barley", flours:["Barley","White"],
+     bulk:"3h 00 at 25°C", wt:"780 g", price:4.60, days:[3,5,6], seed:909,
+     d:"A soft tin loaf for people who do not want a fight with their toast. Barley flour, a spoon of heather honey, milk in the dough. The crumb is tight on purpose."},
+    {n:"Saturday Big Round", hyd:80, blend:"70% white · 20% wholemeal · 10% spelt", flours:["White","Wholemeal","Spelt"],
+     bulk:"5h 00 at 24°C", wt:"1800 g", price:8.90, days:[6], seed:1010,
+     d:"Two kilos of dough, one enormous basket, and the last thing into Ember on a Saturday morning. Twelve of them, never more, because that is all the rack will hold at that size."}
+  ];
+
+  var DAYNAMES={2:"T",3:"W",4:"T",5:"F",6:"S"};
+  var DAYFULL={2:"Tuesday",3:"Wednesday",4:"Thursday",5:"Friday",6:"Saturday"};
+  var FLOURS=["White","Wholemeal","Rye","Spelt","Buckwheat","Barley","Semolina","Enriched"];
+
+  var state={flours:new Set(), days:new Set(), hyd:null};
+
+  /* ── crumb generator: hydration drives cell size, count and irregularity ── */
+  function crumb(seed, hydration, tag){
+    var r=rnd(seed), S=120, cx=60, cy=60, R=52;
+    /* map hydration 58 → 94 onto openness 0 → 1 */
+    var open=Math.max(0,Math.min(1,(hydration-58)/36));
+    var maxR = 2.2 + open*11.5;         /* biggest cell */
+    var minR = 1.0 + open*1.6;
+    var tries = Math.round(520 - open*180);
+    var wobble = 0.24 + open*0.5;
+    var cells=[], out='';
+    for(var i=0;i<tries;i++){
+      var a=r()*Math.PI*2, d=Math.sqrt(r())*(R-4);
+      var x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d;
+      var edge=1-Math.min(1,d/(R-4));               /* smaller cells near the crust */
+      var rad=minR+Math.pow(r(),1.8)*(maxR-minR)*(0.35+0.65*edge);
+      if(cells.some(function(c){return Math.hypot(c[0]-x,c[1]-y) < (c[2]+rad)*0.96;})) continue;
+      if(d+rad>R-3.2) continue;
+      cells.push([x,y,rad]);
+      var pts='';
+      var n=6+Math.floor(r()*3);
+      for(var k=0;k<n;k++){
+        var aa=k/n*Math.PI*2, rr=rad*(1-wobble/2+r()*wobble);
+        pts+=(k?'L':'M')+(x+Math.cos(aa)*rr).toFixed(1)+' '+(y+Math.sin(aa)*rr*0.92).toFixed(1);
+      }
+      out+='<path d="'+pts+'Z"/>';
+    }
+    var crustW=3.5+(1-open)*2.6;
+    return '<svg viewBox="0 0 '+S+' '+S+'" role="img" aria-label="Cross-section of '+tag+' at '+hydration+' per cent hydration">'+
+      '<defs><filter id="cw'+seed+'"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="'+(seed%20)+'" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter></defs>'+
+      '<g filter="url(#cw'+seed+')">'+
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#f6ecd9" stroke="#b5702f" stroke-width="'+crustW.toFixed(1)+'"/>'+
+      '<g fill="#e0cba6">'+out+'</g>'+
+      '</g>'+
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+crustW/2)+'" fill="none" stroke="#5c4630" stroke-width="2"/>'+
+      '</svg>';
+  }
+
+  /* ── filters ──────────────────────────────────────── */
+  document.getElementById('fFlour').innerHTML=FLOURS.map(function(f){
+    return '<button class="chip" type="button" data-f="'+f+'" aria-pressed="false">'+f+'</button>';
+  }).join('');
+  document.getElementById('fDay').innerHTML=[2,3,4,5,6].map(function(d){
+    return '<button class="chip" type="button" data-d="'+d+'" aria-pressed="false">'+DAYFULL[d]+'</button>';
+  }).join('');
+  document.getElementById('fFlour').addEventListener('click',function(e){
+    var b=e.target.closest('[data-f]'); if(!b) return;
+    toggle(state.flours,b.dataset.f,b); render();
+  });
+  document.getElementById('fDay').addEventListener('click',function(e){
+    var b=e.target.closest('[data-d]'); if(!b) return;
+    toggle(state.days,+b.dataset.d,b); render();
+  });
+  function toggle(set,val,btn){
+    if(set.has(val)){set.delete(val);btn.setAttribute('aria-pressed','false');}
+    else{set.add(val);btn.setAttribute('aria-pressed','true');}
+  }
+  var hydEl=document.getElementById('hyd'), hydOut=document.getElementById('hydOut');
+  hydEl.addEventListener('input',function(){ state.hyd=+hydEl.value; hydOut.textContent=state.hyd+'%'; render(); });
+  document.getElementById('resetHyd').addEventListener('click',resetHyd);
+  function resetHyd(){ state.hyd=null; hydOut.textContent='as baked'; render(); }
+  document.getElementById('clearAll').addEventListener('click',function(){
+    state.flours.clear(); state.days.clear();
+    document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false');});
+    render();
+  });
+  document.addEventListener('keydown',function(e){
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if(e.key.toLowerCase()==='r') resetHyd();
+  });
+
+  var cache={};
+  function crumbFor(b,h){
+    var key=b.seed+'-'+h;
+    if(!cache[key]) cache[key]=crumb(b.seed,h,b.n);
+    return cache[key];
+  }
+
+  function render(){
+    var list=BREADS.filter(function(b){
+      if(state.flours.size && !b.flours.some(function(f){return state.flours.has(f);})) return false;
+      if(state.days.size && !b.days.some(function(d){return state.days.has(d);})) return false;
+      return true;
+    });
+    document.getElementById('empty').style.display=list.length?'none':'';
+    var h=state.hyd;
+    document.getElementById('count').textContent =
+      list.length+' of '+BREADS.length+' loaves shown'+
+      (h!==null ? ' — all crumbs redrawn at '+h+'% hydration (as-baked figure shown in brackets).' : ' — each crumb drawn at its own hydration.');
+
+    document.getElementById('grid').innerHTML=list.map(function(b){
+      var used = h===null ? b.hyd : h;
+      var delta = h===null ? '' : '<span class="delta">'+(h>b.hyd?'+':'')+(h-b.hyd)+'</span>';
+      var bracket = h===null ? '' : ' <span style="font-weight:400;color:#8d5320">(baked at '+b.hyd+'%)</span>';
+      return '<article class="loaf">'+
+        (b.days.length===1?'<span class="flag">Saturdays only</span>':'')+
+        '<div class="top">'+
+          '<div class="slice">'+crumbFor(b,used)+'</div>'+
+          '<div style="min-width:0;flex:1">'+
+            '<h3>'+b.n+'</h3>'+
+            '<p class="sub">'+b.blend+'</p>'+
+            '<div style="font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5c4630">Hydration '+used+'%'+delta+bracket+'</div>'+
+            '<div class="hydbar"><i style="width:'+(((used-55)/40)*100).toFixed(1)+'%"></i><b style="left:'+(((b.hyd-55)/40)*100).toFixed(1)+'%"></b></div>'+
+          '</div>'+
+        '</div>'+
+        '<p class="desc">'+b.d+'</p>'+
+        '<ul class="spec">'+
+          '<li>Bulk <span>'+b.bulk+'</span></li>'+
+          '<li>Weight <span>'+b.wt+'</span></li>'+
+          '<li>Flour <span>'+b.flours.slice(0,2).join(', ')+'</span></li>'+
+          '<li>Crumb <span>'+crumbWord(used)+'</span></li>'+
+        '</ul>'+
+        '<div class="foot">'+
+          '<span class="price">£'+b.price.toFixed(2)+'</span>'+
+          '<span class="days" aria-label="Baked on: '+b.days.map(function(d){return DAYFULL[d];}).join(', ')+'">'+
+            [2,3,4,5,6].map(function(d){return '<span class="'+(b.days.indexOf(d)>-1?'on':'')+'" aria-hidden="true">'+DAYNAMES[d]+'</span>';}).join('')+
+          '</span>'+
+        '</div>'+
+      '</article>';
+    }).join('');
+  }
+  function crumbWord(h){
+    if(h<66) return 'tight, even';
+    if(h<73) return 'fine, regular';
+    if(h<79) return 'open, varied';
+    if(h<86) return 'wild, glossy';
+    return 'cavernous';
+  }
+  render();
+})();
+</script>
+</body>
+</html>

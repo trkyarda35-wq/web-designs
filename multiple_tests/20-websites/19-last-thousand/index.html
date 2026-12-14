@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Thousand — Vertebrates at the Edge</title>
+<meta name="description" content="The Last Thousand works on the world's most endangered vertebrates. Population counts, range loss, field programmes and audited accounts, published in full.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────────
+   THE LAST THOUSAND — shared identity
+   ink #0b1410 · moss #1f3a2b · bark #3d2f22 · bone #efeae0
+   alarm #ff4b1f (loss)  ·  live #4fd18b (gain)
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --ink:#0b1410; --ink-2:#0f1d16; --ink-3:#132419;
+  --moss:#1f3a2b; --bark:#3d2f22;
+  --bone:#efeae0; --bone-70:rgba(239,234,224,.70); --bone-45:rgba(239,234,224,.45);
+  --bone-22:rgba(239,234,224,.22); --rule:rgba(239,234,224,.15);
+  --alarm:#ff4b1f; --live:#4fd18b;
+  --disp:'Archivo Black','Archivo',Helvetica,Arial,sans-serif;
+  --sans:'Archivo',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --gut:clamp(16px,3.4vw,44px);
+  --nav-h:58px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ink);color:var(--bone);
+  font-family:var(--sans);font-size:16px;line-height:1.5;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  font-feature-settings:"kern" 1,"liga" 1;
+}
+::selection{background:var(--alarm);color:#0b1410}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,h4{margin:0;font-weight:400}
+p{margin:0}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#08100c}
+::-webkit-scrollbar-thumb{background:var(--moss);border:2px solid #08100c}
+::-webkit-scrollbar-thumb:hover{background:var(--alarm)}
+:focus-visible{outline:2px solid var(--alarm);outline-offset:3px}
+
+/* grain */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.24;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='.5'/></svg>");
+}
+
+/* ── type utilities ───────────────────────────────────── */
+.stencil{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--bone-45)}
+.stencil b{color:var(--alarm);font-weight:500}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.hair{border:0;border-top:1px solid var(--rule);margin:0}
+.heavy{border:0;border-top:3px solid var(--bone);margin:0}
+.alarmrule{border:0;border-top:3px solid var(--alarm);margin:0}
+
+/* ── nav ──────────────────────────────────────────────── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:800;height:var(--nav-h);
+  display:flex;align-items:stretch;gap:0;
+  background:rgba(11,20,16,.86);backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--rule);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;padding:0 var(--gut) 0 var(--gut);
+  text-decoration:none;border-right:1px solid var(--rule);flex:0 0 auto;
+}
+.brand svg{width:22px;height:22px;flex:0 0 auto}
+.brand span{font-family:var(--disp);font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.navlinks{display:flex;align-items:stretch;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{
+  display:flex;align-items:center;gap:7px;padding:0 clamp(12px,1.6vw,22px);
+  text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--bone-45);border-right:1px solid var(--rule);
+  white-space:nowrap;transition:color .18s,background .18s;position:relative;
+}
+.navlinks a i{font-style:normal;color:var(--bone-22)}
+.navlinks a:hover{color:var(--bone);background:var(--ink-3)}
+.navlinks a.on{color:var(--bone)}
+.navlinks a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--alarm)}
+.navmeta{display:none;align-items:center;padding:0 var(--gut);font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--bone-22);border-left:1px solid var(--rule)}
+@media(min-width:1180px){.navmeta{display:flex}}
+
+/* ── hero: the confrontation ──────────────────────────── */
+.confront{position:relative;height:520vh}
+.confront .stick{
+  position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));
+  display:grid;grid-template-columns:1fr;align-content:stretch;overflow:hidden;
+}
+@media(min-width:900px){.confront .stick{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.cf-left{display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut);position:relative;min-width:0}
+.cf-right{border-left:1px solid var(--rule);position:relative;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2vw,26px);min-width:0}
+@media(max-width:899px){.cf-right{border-left:0;border-top:1px solid var(--rule)}}
+.kicker{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:clamp(6px,1.4vh,18px)}
+.kicker span+span{padding-left:14px;border-left:1px solid var(--rule)}
+.hugenum{
+  font-family:var(--disp);font-variant-numeric:tabular-nums;
+  font-size:clamp(6rem,26vw,22rem);line-height:.78;letter-spacing:-.045em;
+  display:flex;align-items:flex-end;flex-wrap:wrap;gap:clamp(4px,1.4vw,22px);
+}
+.hugenum .digits{color:var(--bone);transition:color .3s;flex:0 0 auto;padding-right:.06em;max-width:100%}
+.hugenum.crit .digits{color:var(--alarm)}
+.hugenum .aside{padding-bottom:clamp(6px,1.2vw,20px);max-width:34ch;flex:1 1 240px;min-width:min(240px,100%);
+  letter-spacing:normal;font-variant-numeric:normal}
+.hugenum .aside .sp{font-family:var(--disp);font-size:clamp(15px,1.5vw,22px);line-height:1.05;letter-spacing:.01em;display:block}
+.hugenum .aside .bin{font-family:var(--sans);font-style:italic;font-size:clamp(11px,1vw,14px);color:var(--bone-45);display:block;margin-top:4px}
+.hugenum .aside .unc{font-family:var(--mono);font-size:11px;color:var(--alarm);letter-spacing:.08em;display:block;margin-top:10px}
+.yearline{display:flex;align-items:center;gap:12px;margin-top:clamp(12px,2.4vh,28px);flex-wrap:wrap}
+.yearchip{font-family:var(--mono);font-size:clamp(14px,1.6vw,20px);letter-spacing:.1em;background:var(--bone);color:var(--ink);padding:3px 10px;font-weight:600}
+.yearnote{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--bone-45);max-width:42ch;text-transform:uppercase}
+.scrollbar-mini{margin-top:clamp(14px,3vh,30px);height:3px;background:var(--bone-22);position:relative;max-width:520px}
+.scrollbar-mini i{position:absolute;inset:0 auto 0 0;background:var(--alarm);width:0%}
+.cf-hint{position:absolute;left:var(--gut);bottom:clamp(14px,3vh,34px);display:flex;align-items:center;gap:10px}
+.cf-hint .dot{width:7px;height:7px;background:var(--alarm);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.cf-hint .dot{animation:pulse 2.2s infinite ease-in-out}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.28;transform:scale(.6)}}
+
+/* range map */
+.mapwrap{width:100%;max-width:460px}
+.mapwrap svg{width:100%;height:auto}
+.maplegend{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.maplegend div{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--bone-45);text-transform:uppercase}
+.maplegend .sw{width:16px;height:10px;flex:0 0 auto}
+
+/* ── section frame ────────────────────────────────────── */
+.band{padding:clamp(56px,9vh,120px) var(--gut);border-top:1px solid var(--rule);position:relative}
+.bandhead{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:clamp(22px,4vh,44px)}
+.bandhead h2{font-family:var(--disp);font-size:clamp(26px,5.4vw,64px);line-height:.94;letter-spacing:-.025em;max-width:16ch}
+.bandhead .rt{text-align:right;max-width:34ch}
+
+/* ── six strip ────────────────────────────────────────── */
+.six{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.sp-card{
+  border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:20px 18px 22px;position:relative;overflow:hidden;text-decoration:none;display:block;
+  transition:background .25s;
+}
+.sp-card::before{content:"";position:absolute;left:0;top:0;height:3px;width:0;background:var(--alarm);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.sp-card:hover{background:var(--ink-3)}
+.sp-card:hover::before{width:100%}
+.sp-card .sil{width:100%;height:74px;color:var(--moss);transition:color .3s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.sp-card:hover .sil{color:var(--bone);transform:translateX(6px)}
+.sp-card .cnt{font-family:var(--disp);font-variant-numeric:tabular-nums;font-size:clamp(42px,5.2vw,68px);line-height:.9;letter-spacing:-.03em;margin-top:14px}
+.sp-card .nm{font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.01em;margin-top:6px}
+.sp-card .bn{font-style:italic;font-size:12px;color:var(--bone-45)}
+.sp-card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:2px 6px;border:1px solid currentColor}
+.tag.cr{color:var(--alarm)} .tag.en{color:#ffa640} .tag.ew{color:#c98bff} .tag.vu{color:#ffd24a}
+.trendv{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.trendv.dn{color:var(--alarm)} .trendv.up{color:var(--live)} .trendv.fl{color:var(--bone-45)}
+
+/* ── position ─────────────────────────────────────────── */
+.position{display:grid;gap:0;border-top:1px solid var(--rule)}
+.pos-row{display:grid;grid-template-columns:1fr;gap:clamp(14px,3vw,48px);padding:clamp(26px,5vh,54px) 0;border-bottom:1px solid var(--rule)}
+@media(min-width:840px){.pos-row{grid-template-columns:88px 1.6fr 1fr}}
+.pos-row .idx{font-family:var(--disp);font-size:40px;line-height:.8;color:var(--alarm);letter-spacing:-.03em}
+.pos-row .body p{font-size:clamp(17px,2.1vw,25px);line-height:1.38;letter-spacing:-.012em;max-width:34ch}
+.pos-row .body p+p{margin-top:1em;font-size:clamp(14px,1.4vw,16.5px);color:var(--bone-70);max-width:48ch;line-height:1.6}
+.pos-row .marg{font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--bone-45);border-left:1px solid var(--rule);padding-left:16px}
+.pos-row .marg b{color:var(--bone);font-weight:500;display:block;letter-spacing:.12em;text-transform:uppercase;font-size:10px;margin-bottom:6px}
+
+/* ── allocation ───────────────────────────────────────── */
+.alloc{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1fr)}
+.alloc > *{min-width:0}
+@media(min-width:900px){.alloc{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.allocbar{width:100%;height:auto}
+.alloclist{border-top:1px solid var(--rule)}
+.alloclist .row{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);cursor:default;transition:opacity .2s}
+.alloclist .row .sw{width:14px;height:14px}
+.alloclist .row .lb{font-size:14px}
+.alloclist .row .lb small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--bone-45);letter-spacing:.06em;margin-top:2px}
+.alloclist .row .pc{font-family:var(--mono);font-size:17px;font-variant-numeric:tabular-nums}
+.alloclist.dim .row{opacity:.32}
+.alloclist.dim .row.hot{opacity:1}
+
+/* ── ticker ───────────────────────────────────────────── */
+.ticker{border-top:3px solid var(--alarm);border-bottom:1px solid var(--rule);background:#0a1310;overflow:hidden;padding:13px 0}
+.ticker .track{display:flex;gap:0;width:max-content}
+@media(prefers-reduced-motion:no-preference){.ticker .track{animation:slide 44s linear infinite}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker span{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone-45);padding:0 26px;white-space:nowrap;border-right:1px solid var(--rule)}
+.ticker span b{color:var(--alarm);font-weight:500}
+.ticker span em{color:var(--live);font-style:normal}
+
+/* ── ledger strip ─────────────────────────────────────── */
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.ledger div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 18px}
+.ledger .v{font-family:var(--disp);font-size:clamp(28px,3.6vw,46px);line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ledger .k{margin-top:10px}
+
+/* ── CTA ──────────────────────────────────────────────── */
+.cta{padding:clamp(56px,10vh,140px) var(--gut);border-top:3px solid var(--bone);text-align:left}
+.cta h2{font-family:var(--disp);font-size:clamp(34px,9vw,124px);line-height:.86;letter-spacing:-.04em}
+.cta h2 em{font-style:normal;color:var(--alarm)}
+.btnrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:clamp(22px,4vh,44px)}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:14px 22px;text-decoration:none;
+  font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  border:1px solid var(--bone);background:transparent;color:var(--bone);transition:.2s;
+}
+.btn:hover{background:var(--bone);color:var(--ink)}
+.btn.fill{background:var(--alarm);border-color:var(--alarm);color:#0b1410;font-weight:600}
+.btn.fill:hover{background:var(--bone);border-color:var(--bone)}
+
+/* ── footer ───────────────────────────────────────────── */
+.foot{border-top:1px solid var(--rule);background:#08100c;padding:clamp(40px,7vh,80px) var(--gut) 26px}
+.footgrid{display:grid;gap:clamp(24px,4vw,50px);grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:clamp(34px,6vh,64px)}
+.footgrid h4{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone-45);margin-bottom:14px}
+.footgrid a,.footgrid p{display:block;font-size:13.5px;color:var(--bone-70);text-decoration:none;padding:3px 0;line-height:1.5}
+.footgrid a:hover{color:var(--alarm)}
+.footmark{font-family:var(--disp);font-size:clamp(38px,11.5vw,168px);line-height:.8;letter-spacing:-.045em;color:var(--moss);white-space:nowrap;overflow:hidden}
+.footbase{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid var(--rule)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  *{scroll-behavior:auto!important}
+}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SILHOUETTE SPRITE ══════════ -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="sil-vaquita" viewBox="0 0 240 140"><path d="M30,72 C36,60 46,52 64,49 C82,46 98,47 110,49 L120,22 C126,38 133,46 144,52 C162,57 176,62 188,68 L216,46 L206,72 L218,96 L188,78 C172,85 158,90 144,93 L120,96 L104,124 L112,95 C92,94 72,92 58,87 C46,83 34,79 30,72 Z"/></symbol>
+  <symbol id="sil-kakapo" viewBox="0 0 240 140"><path d="M36,52 C40,42 50,34 64,31 C80,28 96,33 106,43 C128,46 148,58 160,76 C170,91 176,104 196,112 L206,120 L162,114 C154,124 136,131 116,132 L118,120 L104,120 L100,132 C76,131 56,122 48,106 C42,94 44,78 54,68 C46,64 39,59 36,52 Z"/><path d="M94,128 l8,0 l0,7 l12,2 l-1,5 l-22,-2 l0,-12 z"/><path d="M120,127 l8,0 l0,7 l12,2 l-1,5 l-22,-2 l0,-12 z"/></symbol>
+  <symbol id="sil-javanrhino" viewBox="0 0 240 140"><path d="M26,74 C28,62 34,54 44,50 L48,32 L60,52 C72,46 86,44 100,46 C118,42 140,44 158,52 C180,62 192,78 192,96 L192,126 L180,126 L178,102 L148,106 L148,126 L136,126 L136,104 C120,104 106,100 94,94 L92,126 L80,126 L80,88 C68,84 58,80 50,74 L36,82 L26,74 Z"/></symbol>
+  <symbol id="sil-saola" viewBox="0 0 240 140"><path d="M30,58 C32,48 38,42 48,40 L44,30 L86,4 L88,11 L54,34 L92,12 L94,19 L60,41 C70,41 78,45 84,51 C100,47 120,47 138,51 C160,57 176,67 184,81 C190,93 190,107 188,126 L178,126 L176,101 L152,105 L152,126 L142,126 L142,103 C126,103 110,99 98,93 L96,126 L86,126 L86,87 C72,81 62,73 56,63 L40,66 L30,58 Z"/></symbol>
+  <symbol id="sil-amurleopard" viewBox="0 0 240 140"><path d="M28,52 C28,44 34,38 42,36 L40,25 L51,32 L61,32 L71,25 L69,36 C79,40 85,48 87,58 C105,54 127,54 149,58 C169,62 183,70 191,82 C199,72 211,66 225,66 L227,73 C213,75 203,83 197,95 L195,126 L185,126 L185,101 L157,105 L157,126 L147,126 L147,103 C129,103 111,99 97,93 L95,126 L85,126 L85,87 C71,81 61,71 57,61 L38,60 L28,52 Z"/></symbol>
+  <symbol id="sil-hainangibbon" viewBox="0 0 240 140"><path d="M126,16 C114,16 105,25 105,37 C105,43 107,48 111,52 C100,59 94,72 94,87 C94,100 99,111 108,119 L101,136 L110,136 L118,121 L132,121 L139,136 L148,136 L143,117 C152,109 158,98 158,86 C158,75 155,66 148,58 L166,42 L184,25 L190,10 L198,13 L191,32 L171,50 L153,67 C151,60 147,55 141,51 C145,47 147,42 147,37 C147,25 138,16 126,16 Z"/><path d="M105,45 L86,60 L66,74 L47,81 L38,94 L30,91 L41,74 L61,66 L81,52 L98,37 Z"/></symbol>
+  <symbol id="sil-nwrhino" viewBox="0 0 240 140"><path d="M24,80 L30,58 L41,72 L45,50 L55,72 C67,64 83,60 101,60 C123,52 149,54 169,66 C187,76 197,92 195,110 L195,126 L183,126 L181,106 L151,110 L151,126 L139,126 L139,108 C123,108 107,104 95,98 L93,126 L81,126 L81,92 C67,88 55,84 47,78 L34,86 L24,80 Z"/></symbol>
+</svg>
+
+<!-- ══════════ NAV ══════════ -->
+<header class="nav">
+  <a class="brand" href="./index.html" aria-label="The Last Thousand, home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#ff4b1f" stroke-width="2.2"><path d="M3 3v18M8 3v18M13 3v18M18 3v18"/><path d="M1 19L21 5" stroke="#efeae0"/></g></svg>
+    <span>THE LAST THOUSAND</span>
+  </a>
+  <nav class="navlinks" aria-label="Primary">
+    <a class="on" href="./index.html" aria-current="page"><i>01</i> Front</a>
+    <a href="./species.html"><i>02</i> Register</a>
+    <a href="./projects.html"><i>03</i> Field</a>
+    <a href="./donate.html"><i>04</i> Give</a>
+    <a href="./reports.html"><i>05</i> Evidence</a>
+  </nav>
+  <div class="navmeta">CHARITY 1147093 · DATA CC-BY 4.0</div>
+</header>
+
+<main style="padding-top:var(--nav-h)">
+
+<!-- ══════════ THE CONFRONTATION ══════════ -->
+<section class="confront" id="confront" aria-label="Vaquita population countdown">
+  <div class="stick">
+    <div class="cf-left">
+      <div class="kicker">
+        <span class="stencil"><b>■</b> Species 001 · Gulf of California</span>
+        <span class="stencil">IUCN — Critically Endangered</span>
+      </div>
+      <div class="hugenum" id="hugenum">
+        <span class="digits num" id="digits">567</span>
+        <span class="aside">
+          <span class="sp">VAQUITA</span>
+          <span class="bin">Phocoena sinus</span>
+          <span class="unc" id="uncert">± 0 · acoustic survey</span>
+        </span>
+      </div>
+      <div class="yearline">
+        <span class="yearchip num" id="yearchip">1997</span>
+        <span class="yearnote" id="yearnote">First systematic acoustic and visual survey of the Upper Gulf.</span>
+      </div>
+      <div class="scrollbar-mini" aria-hidden="true"><i id="progbar"></i></div>
+      <div class="cf-hint"><span class="dot"></span><span class="stencil">Scroll — twenty-nine years</span></div>
+    </div>
+
+    <div class="cf-right">
+      <div class="mapwrap">
+        <svg viewBox="0 0 400 470" role="img" aria-labelledby="maptitle mapdesc">
+          <title id="maptitle">Vaquita range in the Upper Gulf of California</title>
+          <desc id="mapdesc">A map of the Upper Gulf of California showing the vaquita's occupied range contracting from its 1997 extent to a small residual core.</desc>
+          <defs>
+            <pattern id="sea" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#0d1a15"/><path d="M0 8L8 0" stroke="#132419" stroke-width="1"/>
+            </pattern>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="none"/><path d="M0 0v6" stroke="#ff4b1f" stroke-width="1.4" opacity=".55"/>
+            </pattern>
+          </defs>
+          <rect width="400" height="470" fill="url(#sea)"/>
+          <!-- 1997 extent, fixed reference -->
+          <path id="ref97" d="M150,110 C190,96 250,104 276,132 C296,156 288,196 258,214 C224,234 176,228 152,204 C132,184 128,126 150,110 Z"
+                fill="none" stroke="#efeae0" stroke-width="1.2" stroke-dasharray="5 4" opacity=".5"/>
+          <!-- occupied range, scales with scroll -->
+          <g id="rangeG">
+            <path id="rangeP" d="M150,110 C190,96 250,104 276,132 C296,156 288,196 258,214 C224,234 176,228 152,204 C132,184 128,126 150,110 Z" fill="url(#hatch)" stroke="#ff4b1f" stroke-width="2"/>
+          </g>
+          <!-- land -->
+          <path d="M0,0 L400,0 L400,52 L288,68 L108,80 L0,86 Z" fill="#1f3a2b"/>
+          <path d="M0,86 L108,80 C124,146 138,226 154,296 C170,368 184,446 194,470 L0,470 Z" fill="#1f3a2b"/>
+          <path d="M400,52 L288,68 C276,146 292,216 324,278 C352,332 376,424 400,470 Z" fill="#1f3a2b"/>
+          <!-- delta channel -->
+          <path d="M196,80 C200,60 206,40 212,20" stroke="#0d1a15" stroke-width="7" fill="none"/>
+          <!-- refuge box -->
+          <rect x="176" y="132" width="72" height="62" fill="none" stroke="#4fd18b" stroke-width="1.4"/>
+          <text x="182" y="126" fill="#4fd18b" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.4">ZERO TOLERANCE AREA</text>
+          <text x="42" y="330" fill="#0b1410" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2.6" transform="rotate(-78 42 330)">BAJA CALIFORNIA</text>
+          <text x="336" y="230" fill="#0b1410" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2.6" transform="rotate(76 336 230)">SONORA</text>
+          <text x="212" y="34" fill="#efeae0" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.6" opacity=".55">COLORADO DELTA</text>
+          <!-- scale bar -->
+          <g transform="translate(24,440)">
+            <path d="M0,0 H70" stroke="#efeae0" stroke-width="2"/><path d="M0,-5 V5 M70,-5 V5" stroke="#efeae0" stroke-width="2"/>
+            <text x="0" y="20" fill="#efeae0" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.2" opacity=".7">30 KM</text>
+          </g>
+        </svg>
+        <div class="maplegend">
+          <div><span class="sw" style="background:#ff4b1f;opacity:.55"></span> Occupied range, <span class="num" id="legyear">1997</span></div>
+          <div><span class="sw" style="border:1px dashed rgba(239,234,224,.6)"></span> 1997 extent (reference)</div>
+          <div><span class="sw" style="border:1px solid #4fd18b"></span> Gillnet exclusion zone, est. 2020</div>
+          <div><span class="sw" style="background:#1f3a2b"></span> Land · <span class="num" id="rangeloss">0%</span> range lost</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TICKER ══════════ -->
+<div class="ticker" aria-label="Situation summary">
+  <div class="track" id="tickTrack"></div>
+</div>
+
+<!-- ══════════ SIX ══════════ -->
+<section class="band" aria-labelledby="sixh">
+  <div class="bandhead rv">
+    <h2 id="sixh">Six of the fourteen we count</h2>
+    <div class="rt stencil">Population figures are mature individuals, best estimate at 30 June 2026. Uncertainty ranges and survey methods are published on the register.</div>
+  </div>
+  <div class="six" id="sixGrid"></div>
+  <div style="margin-top:26px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <span class="stencil">Full register — 14 species, 9 countries</span>
+    <a class="btn" href="./species.html">Open the register <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- ══════════ POSITION ══════════ -->
+<section class="band" aria-labelledby="posh">
+  <div class="bandhead rv">
+    <h2 id="posh">Our position, in three parts</h2>
+    <div class="rt stencil">Adopted by the board, 14 March 2011. Reviewed annually. Last revision 9 February 2026.</div>
+  </div>
+  <div class="position">
+
+    <article class="pos-row rv">
+      <div class="idx num">01</div>
+      <div class="body">
+        <p>Extinction is not weather. It is the sum of licences granted, patrols not funded, and nets not lifted.</p>
+        <p>Every species on our register declined for reasons that were written down at the time by someone who had the authority to stop it. The vaquita did not meet a mysterious end; it met a gillnet fishery that three governments knew about and priced as acceptable. We work on the decisions, not the weather.</p>
+      </div>
+      <div class="marg">
+        <b>Evidence</b>
+        Cárdenas &amp; Whitfield, 2024. <i>Attributable drivers in 41 vertebrate declines.</i> LT-DOI 10.5290/lt.2024.017. 68 pp.
+      </div>
+    </article>
+
+    <article class="pos-row rv">
+      <div class="idx num">02</div>
+      <div class="body">
+        <p>We refuse to work on species we cannot count. Sentiment without a denominator is fundraising, not conservation.</p>
+        <p>Before a species enters our register it must have a defensible population estimate with a stated method and a stated error. Where the estimate is poor we say so, fund the survey first, and publish the number even when it is worse than the last one. Four of our fourteen currently sit at our lowest confidence grade. We name them.</p>
+      </div>
+      <div class="marg">
+        <b>Standard</b>
+        LT Survey Protocol v4.2. Minimum: two independent detection methods, ≥3 field seasons, published CV below 0.35.
+      </div>
+    </article>
+
+    <article class="pos-row rv">
+      <div class="idx num">03</div>
+      <div class="body">
+        <p>We publish what fails. Nineteen per cent of our field spend since 2016 produced no measurable outcome.</p>
+        <p>The kākāpō programme worked. The saola search has, so far, not — eleven years, 1,840 camera-trap stations, no confirmed detection since 2013. We keep funding it, and we keep reporting the zero. A sector that only prints its wins cannot learn, and cannot be audited by the people paying for it.</p>
+      </div>
+      <div class="marg">
+        <b>Accounts</b>
+        Failed &amp; discontinued programmes are itemised in the annual report, Note 9. Audited by Harrowgate LLP.
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ══════════ ALLOCATION ══════════ -->
+<section class="band" aria-labelledby="alloch">
+  <div class="bandhead rv">
+    <h2 id="alloch">Where the money went in 2025</h2>
+    <div class="rt stencil">Total expenditure £14,208,400. Audited figures. Hover a segment to isolate it.</div>
+  </div>
+  <div class="alloc">
+    <div class="rv">
+      <svg class="allocbar" viewBox="0 0 1000 190" role="img" aria-label="Stacked bar of 2025 expenditure: field programmes 61 per cent, science and monitoring 19 per cent, policy and enforcement 9 per cent, fundraising 7 per cent, governance 4 per cent">
+        <g id="allocSegs"></g>
+        <g id="allocTicks"></g>
+      </svg>
+      <div style="margin-top:14px" class="stencil">Scale: 0 → 100 per cent of charitable expenditure · £14.21M</div>
+    </div>
+    <div class="alloclist rv" id="allocList"></div>
+  </div>
+</section>
+
+<!-- ══════════ LEDGER ══════════ -->
+<section class="band" aria-label="Organisation at a glance" style="padding-top:0">
+  <div class="ledger rv">
+    <div><div class="v num" data-count="14">0</div><div class="k stencil">Species on register</div></div>
+    <div><div class="v num" data-count="8">0</div><div class="k stencil">Active field projects</div></div>
+    <div><div class="v num" data-count="63">0</div><div class="k stencil">Field staff &amp; rangers</div></div>
+    <div><div class="v num" data-count="9">0</div><div class="k stencil">Countries</div></div>
+    <div><div class="v num" data-count="41">0</div><div class="k stencil">Peer-reviewed outputs</div></div>
+    <div><div class="v num" data-count="2011">0</div><div class="k stencil">Founded</div></div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="cta">
+  <div class="stencil" style="margin-bottom:22px">The ask</div>
+  <h2>£40 buys one<br>ranger patrol day.<br><em>Nothing else</em> has<br>moved the vaquita line.</h2>
+  <div class="btnrow">
+    <a class="btn fill" href="./donate.html">Give — see the unit costs</a>
+    <a class="btn" href="./projects.html">Inspect the field data</a>
+    <a class="btn" href="./reports.html">Read the accounts</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="foot">
+  <div class="footgrid">
+    <div>
+      <h4>Navigate</h4>
+      <a href="./index.html">Front</a>
+      <a href="./species.html">The register</a>
+      <a href="./projects.html">Field projects</a>
+      <a href="./donate.html">Give</a>
+      <a href="./reports.html">Evidence &amp; accounts</a>
+    </div>
+    <div>
+      <h4>Data</h4>
+      <a href="./reports.html">Survey protocol v4.2</a>
+      <a href="./reports.html">Population estimate methods</a>
+      <a href="./reports.html">Confidence grading key</a>
+      <a href="./reports.html">Annual accounts 2025</a>
+    </div>
+    <div>
+      <h4>Office</h4>
+      <p>Unit 4, Fen Causeway Works<br>Cambridge CB3 9EU<br>United Kingdom</p>
+      <p>+44 1223 496 118<br>register@lastthousand.org</p>
+    </div>
+    <div>
+      <h4>Governance</h4>
+      <p>Registered charity 1147093<br>Company 07612884 (England)</p>
+      <p>Auditor: Harrowgate LLP<br>Data licence: CC-BY 4.0</p>
+    </div>
+  </div>
+  <div class="footmark" aria-hidden="true">THE LAST THOUSAND</div>
+  <div class="footbase">
+    <span class="stencil">© 2011–2026 The Last Thousand</span>
+    <span class="stencil">Figures current at <b>30 JUN 2026</b></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── 1. THE CONFRONTATION: scroll-driven countdown + range shrink ── */
+  var STAGES = [
+    {y:1997, p:567, unc:'± 51 · visual line transect', scale:1.00, loss:0,
+     note:'First systematic acoustic and visual survey of the Upper Gulf.'},
+    {y:2008, p:245, unc:'± 38 · visual line transect', scale:0.88, loss:11,
+     note:'Gillnet fishery for shrimp and totoaba expands. No enforcement budget.'},
+    {y:2015, p:59,  unc:'± 14 · acoustic array, 46 sites', scale:0.62, loss:38,
+     note:'Emergency two-year gillnet ban announced. Compliance not measured.'},
+    {y:2018, p:19,  unc:'± 6 · acoustic array, 46 sites', scale:0.44, loss:56,
+     note:'Totoaba swim-bladder trade valued above USD 20,000 per kilogram.'},
+    {y:2021, p:10,  unc:'± 4 · acoustic + photo-ID', scale:0.33, loss:67,
+     note:'Range collapses onto a 24 by 12 km residual core. Calves still recorded.'},
+    {y:2023, p:8,   unc:'± 3 · acoustic + photo-ID', scale:0.27, loss:73,
+     note:'Zero Tolerance Area patrolled 214 days. Net removals: 1,090.'},
+    {y:2026, p:6,   unc:'± 2 · acoustic + photo-ID', scale:0.22, loss:78,
+     note:'Six animals. At least one healthy calf photographed in May 2026.'}
+  ];
+  var digits=document.getElementById('digits'), hn=document.getElementById('hugenum'),
+      yc=document.getElementById('yearchip'), yn=document.getElementById('yearnote'),
+      un=document.getElementById('uncert'), pb=document.getElementById('progbar'),
+      rg=document.getElementById('rangeG'), ly=document.getElementById('legyear'),
+      rl=document.getElementById('rangeloss'), sec=document.getElementById('confront');
+  var CX=206, CY=166; // centroid of the range polygon
+  var lastNote=-1;
+
+  function lerp(a,b,t){return a+(b-a)*t;}
+
+  function paint(){
+    var r=sec.getBoundingClientRect();
+    var navh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'))||58;
+    var total=sec.offsetHeight-(window.innerHeight-navh);
+    var p=Math.min(1,Math.max(0,(-r.top)/Math.max(1,total)));
+    var f=p*(STAGES.length-1), i=Math.min(STAGES.length-2,Math.floor(f)), t=f-i;
+    var a=STAGES[i], b=STAGES[i+1];
+    var pop=Math.round(lerp(a.p,b.p,t));
+    var sc =lerp(a.scale,b.scale,t);
+    var loss=Math.round(lerp(a.loss,b.loss,t));
+    digits.textContent=pop.toLocaleString('en-GB');
+    hn.classList.toggle('crit',pop<=60);
+    rg.setAttribute('transform','translate('+(CX-CX*sc)+','+(CY-CY*sc)+') scale('+sc.toFixed(4)+')');
+    pb.style.width=(p*100).toFixed(2)+'%';
+    rl.textContent=loss+'%';
+    var near = t<0.5?i:i+1;
+    if(near!==lastNote){
+      lastNote=near;
+      yc.textContent=STAGES[near].y;
+      yn.textContent=STAGES[near].note;
+      un.textContent=STAGES[near].unc;
+      ly.textContent=STAGES[near].y;
+    }
+  }
+  var raf=null;
+  function onScroll(){ if(raf) return; raf=requestAnimationFrame(function(){raf=null;paint();}); }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  paint();
+
+  /* ── 2. TICKER ── */
+  var FACTS=[
+    ['Vaquita','6 remain','loss'],['Northern white rhino','2 remain, both female','loss'],
+    ['Kākāpō','242 — up from 51 in 1995','gain'],['Saola','no confirmed sighting since 2013','loss'],
+    ['Javan rhino','76 in a single population','loss'],['Amur leopard','128 — trebled since 2007','gain'],
+    ['Hainan gibbon','37 in five family groups','loss'],['California condor','561, of which 344 wild','gain'],
+    ['Snares removed 2025','21,480','gain'],['Range lost, register mean','61 per cent','loss']
+  ];
+  var track=document.getElementById('tickTrack');
+  function tickHTML(){
+    return FACTS.map(function(f){
+      var v=f[2]==='gain'?'<em>'+f[1]+'</em>':'<b>'+f[1]+'</b>';
+      return '<span>'+f[0]+' — '+v+'</span>';
+    }).join('');
+  }
+  track.innerHTML=tickHTML()+tickHTML();
+
+  /* ── 3. SIX SPECIES STRIP ── */
+  var SIX=[
+    {id:'vaquita',n:'Vaquita',b:'Phocoena sinus',c:6,st:'CR',tr:'−97% since 1997',d:'dn'},
+    {id:'nwrhino',n:'Northern white rhino',b:'Ceratotherium simum cottoni',c:2,st:'EW',tr:'Functionally extinct',d:'dn'},
+    {id:'kakapo',n:'Kākāpō',b:'Strigops habroptilus',c:242,st:'CR',tr:'+374% since 1995',d:'up'},
+    {id:'javanrhino',n:'Javan rhino',b:'Rhinoceros sondaicus',c:76,st:'CR',tr:'−9% since 2021',d:'dn'},
+    {id:'hainangibbon',n:'Hainan gibbon',b:'Nomascus hainanus',c:37,st:'CR',tr:'+32% since 2010',d:'up'},
+    {id:'amurleopard',n:'Amur leopard',b:'Panthera pardus orientalis',c:128,st:'CR',tr:'+248% since 2007',d:'up'}
+  ];
+  var grid=document.getElementById('sixGrid');
+  grid.innerHTML=SIX.map(function(s){
+    return '<a class="sp-card" href="./species.html#'+s.id+'">'+
+      '<svg class="sil" viewBox="0 0 240 140" aria-hidden="true"><use href="#sil-'+s.id+'" fill="currentColor"/></svg>'+
+      '<div class="cnt num" data-count="'+s.c+'">0</div>'+
+      '<div class="nm">'+s.n+'</div><div class="bn">'+s.b+'</div>'+
+      '<div class="meta"><span class="tag '+s.st.toLowerCase()+'">'+s.st+'</span>'+
+      '<span class="trendv '+s.d+'">'+s.tr+'</span></div></a>';
+  }).join('');
+
+  /* ── 4. ALLOCATION STACKED BAR ── */
+  var ALLOC=[
+    {k:'Field programmes',s:'Patrols, translocation, habitat, community payments',v:61,c:'#4fd18b'},
+    {k:'Science &amp; monitoring',s:'Surveys, acoustics, genetics, publication',v:19,c:'#2f7f5b'},
+    {k:'Policy &amp; enforcement',s:'Legal casework, trade interdiction support',v:9,c:'#3d2f22'},
+    {k:'Fundraising',s:'Donor care, legacy administration',v:7,c:'#7a5c3a'},
+    {k:'Governance &amp; admin',s:'Audit, board, insurance, premises',v:4,c:'#1f3a2b'}
+  ];
+  var segs=document.getElementById('allocSegs'), ticks=document.getElementById('allocTicks'),
+      list=document.getElementById('allocList');
+  var x=0, W=1000, H=96, sgHTML='';
+  ALLOC.forEach(function(a,i){
+    var w=a.v/100*W;
+    sgHTML+='<rect class="seg" data-i="'+i+'" x="'+x+'" y="30" width="0" height="'+H+'" fill="'+a.c+'" stroke="#0b1410" stroke-width="2" data-w="'+w+'"></rect>';
+    sgHTML+='<text x="'+(x+10)+'" y="'+(30+H/2+6)+'" fill="'+(i>=2?'#efeae0':'#0b1410')+'" font-family="IBM Plex Mono, monospace" font-size="20" font-weight="600" opacity="0" class="seglab" data-i="'+i+'">'+a.v+'%</text>';
+    x+=w;
+  });
+  segs.innerHTML=sgHTML;
+  var tk='';
+  for(var q=0;q<=100;q+=10){
+    tk+='<path d="M'+(q/100*W)+',126 v12" stroke="rgba(239,234,224,.3)" stroke-width="1"/>';
+    tk+='<text x="'+(q/100*W)+'" y="158" fill="rgba(239,234,224,.45)" font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="'+(q===0?'start':q===100?'end':'middle')+'">'+q+'</text>';
+  }
+  ticks.innerHTML=tk;
+  list.innerHTML=ALLOC.map(function(a,i){
+    return '<div class="row" data-i="'+i+'"><span class="sw" style="background:'+a.c+'"></span>'+
+      '<span class="lb">'+a.k+'<small>'+a.s+'</small></span>'+
+      '<span class="pc">'+a.v.toFixed(1)+'%</span></div>';
+  }).join('');
+  function hilite(i){
+    list.classList.toggle('dim',i!==null);
+    [].forEach.call(list.querySelectorAll('.row'),function(r){ r.classList.toggle('hot', i!==null && +r.dataset.i===i); });
+    [].forEach.call(segs.querySelectorAll('.seg'),function(r){ r.setAttribute('opacity', (i===null||+r.dataset.i===i)?'1':'.35'); });
+  }
+  [].forEach.call(list.querySelectorAll('.row'),function(r){
+    r.addEventListener('mouseenter',function(){hilite(+r.dataset.i);});
+    r.addEventListener('mouseleave',function(){hilite(null);});
+  });
+  [].forEach.call(segs.querySelectorAll('.seg'),function(r){
+    r.addEventListener('mouseenter',function(){hilite(+r.dataset.i);});
+    r.addEventListener('mouseleave',function(){hilite(null);});
+  });
+  function drawAlloc(){
+    [].forEach.call(segs.querySelectorAll('.seg'),function(r,i){
+      var w=+r.dataset.w;
+      if(reduce){ r.setAttribute('width',w); }
+      else{
+        var t0=null, dur=560, delay=i*110;
+        setTimeout(function(){
+          function step(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/dur); k=1-Math.pow(1-k,3);
+            r.setAttribute('width',(w*k).toFixed(1)); if(k<1) requestAnimationFrame(step); }
+          requestAnimationFrame(step);
+        },delay);
+      }
+    });
+    [].forEach.call(segs.querySelectorAll('.seglab'),function(t,i){
+      setTimeout(function(){ t.setAttribute('opacity','1'); t.style.transition='opacity .4s'; }, reduce?0:420+i*110);
+    });
+  }
+
+  /* ── 5. COUNTERS + REVEALS ── */
+  function countUp(el){
+    var target=+el.dataset.count, dur=1100, t0=null;
+    if(reduce){ el.textContent=target.toLocaleString('en-GB'); return; }
+    function step(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/dur); var e=1-Math.pow(1-k,4);
+      el.textContent=Math.round(target*e).toLocaleString('en-GB');
+      if(k<1) requestAnimationFrame(step); else el.textContent=target.toLocaleString('en-GB'); }
+    requestAnimationFrame(step);
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var el=e.target;
+      if(el.classList.contains('rv')) el.classList.add('in');
+      if(el.dataset.count) countUp(el);
+      if(el.id==='allocList') drawAlloc();
+      io.unobserve(el);
+    });
+  },{threshold:.2,rootMargin:'0px 0px -6% 0px'});
+  [].forEach.call(document.querySelectorAll('.rv,[data-count]'),function(el){io.observe(el);});
+  document.querySelectorAll('.sp-card .cnt').forEach(function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>

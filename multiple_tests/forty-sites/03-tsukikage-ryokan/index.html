@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsukikage Ryokan — 月影旅館</title>
+<meta name="description" content="A nine-room inn on the Kiyotaki river, north-west of Kyoto. Since 1687.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#f7f3ea;
+  --washi-2:#f2ece0;
+  --sumi:#1c1a17;
+  --sumi-60:rgba(28,26,23,.60);
+  --sumi-38:rgba(28,26,23,.38);
+  --sumi-16:rgba(28,26,23,.16);
+  --shu:#b8402f;
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --rail:84px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--washi);color:var(--sumi);
+  font-family:var(--serif);font-size:17px;line-height:1.75;
+  padding-right:var(--rail);
+  overflow-x:hidden;
+}
+body::before{
+  /* washi grain */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.5;
+  background-image:
+    radial-gradient(circle at 17% 42%, rgba(28,26,23,.045) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 63% 8%, rgba(28,26,23,.035) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 88% 71%, rgba(28,26,23,.04) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 34% 88%, rgba(28,26,23,.03) 0 1px, transparent 1.4px);
+  background-size:37px 41px,53px 47px,61px 59px,43px 67px;
+  mix-blend-mode:multiply;
+}
+a{color:inherit}
+::selection{background:rgba(184,64,47,.18)}
+
+/* ---------- vertical rail nav ---------- */
+.rail{
+  position:fixed;top:0;right:0;bottom:0;width:var(--rail);z-index:50;
+  border-left:1px solid var(--sumi-16);
+  background:linear-gradient(180deg,var(--washi) 0%,var(--washi-2) 100%);
+  display:flex;flex-direction:column;align-items:center;
+  padding:26px 0 30px;
+}
+.rail__seal{
+  writing-mode:vertical-rl;font-family:var(--mincho);font-size:15px;letter-spacing:.34em;
+  text-decoration:none;color:var(--shu);border:1px solid var(--shu);
+  padding:11px 6px;border-radius:2px;line-height:1;
+}
+.rail__seal:hover{background:var(--shu);color:var(--washi)}
+.rail nav{margin-top:auto;margin-bottom:auto}
+.rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:34px;align-items:center}
+.rail a.lk{
+  writing-mode:vertical-rl;text-orientation:mixed;text-decoration:none;
+  display:flex;align-items:center;gap:12px;padding:6px 4px;position:relative;
+  color:var(--sumi-60);transition:color .5s var(--ease);
+}
+.rail a.lk .jp{font-family:var(--mincho);font-size:19px;letter-spacing:.3em}
+.rail a.lk .en{font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;font-variant:small-caps}
+.rail a.lk:hover,.rail a.lk:focus-visible{color:var(--sumi)}
+.rail a.lk[aria-current="page"]{color:var(--shu)}
+.rail a.lk[aria-current="page"]::after{
+  content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:1px;height:26px;background:var(--shu);
+}
+.rail__year{writing-mode:vertical-rl;font-size:10.5px;letter-spacing:.3em;color:var(--sumi-38)}
+:focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene svg{width:100%;height:100%;display:block}
+.ink{fill:none;stroke:var(--sumi);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hero__plate{position:relative;padding:0 6vw 8vh 8vw;display:flex;align-items:flex-end;gap:min(6vw,70px)}
+.title{
+  writing-mode:vertical-rl;font-family:var(--mincho);font-weight:600;
+  font-size:clamp(46px,7.4vw,96px);letter-spacing:.16em;line-height:1;margin:0;
+  text-shadow:0 0 26px var(--washi);
+}
+.title small{display:block;font-size:.28em;letter-spacing:.5em;color:var(--shu);margin-right:.9em;font-weight:400}
+.hero__note{max-width:34ch;padding-bottom:10px}
+.hero__note p{margin:0 0 .9em;color:var(--sumi-60);font-size:15.5px;line-height:2}
+.hero__note .lede{color:var(--sumi);font-size:19px;font-style:italic}
+.scrollcue{position:absolute;left:8vw;bottom:3vh;font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--sumi-38)}
+.scrollcue span{display:inline-block;animation:sink 3.6s var(--ease) infinite}
+@keyframes sink{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(7px);opacity:1}}
+
+/* ---------- measured rhythm ---------- */
+main{display:block}
+section{padding:clamp(90px,15vh,190px) 8vw}
+.rule{height:1px;background:var(--sumi-16);margin:0 8vw;}
+.eyebrow{font-size:11px;letter-spacing:.36em;text-transform:uppercase;color:var(--shu);margin:0 0 26px}
+h2{font-family:var(--mincho);font-weight:400;font-size:clamp(26px,3.6vw,42px);line-height:1.5;letter-spacing:.03em;margin:0 0 1.1em;max-width:20ch}
+h2 em{font-family:var(--serif);font-style:italic;color:var(--shu)}
+
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:min(9vw,120px);align-items:start}
+.story__body p{margin:0 0 1.5em;max-width:60ch;color:var(--sumi-60)}
+.story__body p:first-child::first-letter{
+  font-family:var(--mincho);float:left;font-size:3.6em;line-height:.86;padding:.06em .16em 0 0;color:var(--sumi);
+}
+.story__aside{border-left:1px solid var(--sumi-16);padding-left:min(5vw,48px)}
+.fact{display:flex;gap:18px;padding:16px 0;border-bottom:1px dotted var(--sumi-16)}
+.fact dt{font-family:var(--mincho);font-size:13px;letter-spacing:.24em;color:var(--sumi-38);min-width:8.5em;margin:0}
+.fact dd{margin:0;font-size:15.5px}
+.fact dd b{font-weight:500;font-variant-numeric:oldstyle-nums}
+
+/* draw-in strokes */
+.draw{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);}
+.draw.in{transition:stroke-dashoffset 2.6s var(--ease);stroke-dashoffset:0}
+
+/* ---------- three vows ---------- */
+.vows{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(34px,5vw,84px)}
+.vow{position:relative;padding-top:56px}
+.vow__num{
+  position:absolute;top:0;left:0;font-family:var(--mincho);font-size:15px;letter-spacing:.2em;color:var(--shu);
+}
+.vow svg{position:absolute;top:-6px;left:34px;width:70px;height:44px;overflow:visible}
+.vow h3{font-family:var(--mincho);font-weight:400;font-size:20px;margin:0 0 .7em;letter-spacing:.05em}
+.vow p{margin:0;color:var(--sumi-60);font-size:15px;line-height:1.95}
+
+/* ---------- the year strip ---------- */
+.yearstrip{background:var(--washi-2);border-top:1px solid var(--sumi-16);border-bottom:1px solid var(--sumi-16)}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--sumi-16);margin-top:44px;border:1px solid var(--sumi-16)}
+.month{background:var(--washi-2);padding:22px 20px 26px;transition:background .6s var(--ease)}
+.month:hover{background:var(--washi)}
+.month__jp{font-family:var(--mincho);font-size:22px;letter-spacing:.14em;display:block;margin-bottom:4px}
+.month__en{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--sumi-38);display:block;margin-bottom:14px}
+.month p{margin:0;font-size:14px;line-height:1.85;color:var(--sumi-60)}
+.month__rate{margin-top:14px;font-size:13px;letter-spacing:.1em;color:var(--shu);font-variant-numeric:oldstyle-nums}
+
+/* ---------- quote ---------- */
+.quote{text-align:center}
+.quote blockquote{
+  margin:0 auto;max-width:24ch;font-family:var(--mincho);font-size:clamp(21px,3vw,30px);
+  line-height:2.1;letter-spacing:.04em;
+}
+.quote cite{display:block;margin-top:34px;font-style:normal;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--sumi-38)}
+
+/* ---------- footer ---------- */
+footer{padding:70px 8vw 90px;border-top:1px solid var(--sumi-16);display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:40px;align-items:start}
+footer h4{font-family:var(--mincho);font-weight:400;font-size:13px;letter-spacing:.26em;margin:0 0 14px;color:var(--sumi-38)}
+footer p,footer li{font-size:14.5px;color:var(--sumi-60);margin:0 0 6px;line-height:1.9}
+footer ul{list-style:none;padding:0;margin:0}
+footer a{text-decoration:none;border-bottom:1px solid var(--sumi-16);padding-bottom:1px}
+footer a:hover{border-color:var(--shu);color:var(--shu)}
+.stamp{width:64px;height:64px}
+
+@media (max-width:880px){
+  :root{--rail:0px}
+  body{padding-right:0;padding-top:52px}
+  .rail{
+    inset:0 0 auto 0;width:auto;height:52px;flex-direction:row;justify-content:space-between;
+    padding:0 16px;border-left:0;border-bottom:1px solid var(--sumi-16);
+    background:rgba(247,243,234,.94);backdrop-filter:blur(6px);
+  }
+  .rail__seal{writing-mode:horizontal-tb;padding:5px 9px;font-size:13px;letter-spacing:.2em;align-self:center}
+  .rail nav{margin:0;align-self:center;overflow-x:auto}
+  .rail ul{flex-direction:row;gap:18px}
+  .rail a.lk{writing-mode:horizontal-tb;gap:7px}
+  .rail a.lk .jp{font-size:15px;letter-spacing:.12em}
+  .rail a.lk .en{display:none}
+  .rail a.lk[aria-current="page"]::after{display:none}
+  .rail__year{display:none}
+  .hero__plate{flex-direction:column;align-items:flex-start;gap:26px;padding:0 7vw 12vh}
+  .title{writing-mode:horizontal-tb}
+  .title small{margin:0 0 .5em}
+  .story{grid-template-columns:1fr;gap:48px}
+  .story__aside{border-left:0;border-top:1px solid var(--sumi-16);padding-left:0;padding-top:24px}
+  .months{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:430px){
+  .months{grid-template-columns:1fr}
+  .fact{flex-direction:column;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .draw{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <a class="rail__seal" href="index.html" aria-label="Tsukikage Ryokan, home">月影</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a class="lk" href="index.html" aria-current="page"><span class="jp">庵</span><span class="en">Arrival</span></a></li>
+      <li><a class="lk" href="rooms.html"><span class="jp">室</span><span class="en">Nine Rooms</span></a></li>
+      <li><a class="lk" href="seasons.html"><span class="jp">節</span><span class="en">Sekki</span></a></li>
+      <li><a class="lk" href="reserve.html"><span class="jp">宿</span><span class="en">Reserve</span></a></li>
+    </ul>
+  </nav>
+  <span class="rail__year">貞享四年 · 1687</span>
+</div>
+
+<header class="hero">
+  <div class="scene" id="scene" aria-hidden="true">
+    <svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4eee1"/>
+          <stop offset="52%" stop-color="#f7f3ea"/>
+          <stop offset="100%" stop-color="#efe8da"/>
+        </linearGradient>
+        <radialGradient id="moonglow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+          <stop offset="55%" stop-color="#fdf7ea" stop-opacity=".55"/>
+          <stop offset="100%" stop-color="#f7f3ea" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f7f3ea" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#f7f3ea" stop-opacity=".92"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="640" fill="url(#sky)"/>
+
+      <!-- moon -->
+      <g id="moon">
+        <circle cx="905" cy="150" r="128" fill="url(#moonglow)"/>
+        <circle cx="905" cy="150" r="52" fill="#fdfaf2"/>
+        <circle cx="905" cy="150" r="52" class="ink" stroke-width=".8" opacity=".45"/>
+        <path d="M886 132 q10 8 4 20 M918 160 q-9 6 -16 1" class="ink" stroke-width=".7" opacity=".3"/>
+      </g>
+
+      <!-- distant ridge -->
+      <path class="ink draw" style="--len:1500" stroke-width="1" opacity=".32"
+        d="M-20 292 C110 244 178 262 252 232 C326 202 378 226 452 258 C516 286 566 274 634 300 C700 324 760 300 812 268 C880 226 946 246 1010 282 C1076 318 1140 302 1220 272"/>
+      <!-- mid ridge -->
+      <path class="ink draw" style="--len:1500" stroke-width="1.6" opacity=".62"
+        d="M-20 372 C90 300 168 246 244 300 C302 341 348 392 428 372 C486 357 520 372 570 396 C616 418 668 410 712 384"/>
+      <!-- near ridge, right -->
+      <path class="ink draw" style="--len:1500" stroke-width="2.1"
+        d="M660 366 C742 268 804 224 878 268 C934 301 986 356 1064 336 C1122 321 1166 344 1220 372"/>
+      <!-- ridge texture strokes -->
+      <g class="ink" stroke-width=".7" opacity=".26">
+        <path d="M232 306 l14 34 M256 300 l10 40 M278 312 l16 30 M840 296 l12 36 M866 288 l8 44 M892 302 l14 34"/>
+      </g>
+
+      <!-- pine, left -->
+      <g id="pine">
+        <path class="ink draw" style="--len:400" stroke-width="2.4" d="M148 560 C152 490 140 442 152 392 C158 366 150 344 156 320"/>
+        <path class="ink draw" style="--len:400" stroke-width="1.6" d="M152 452 C126 438 106 442 82 424 M150 404 C176 390 196 392 220 374 M151 500 C130 490 116 492 96 480"/>
+        <g class="ink" stroke-width="1.1" opacity=".78">
+          <path d="M46 414 q22 -14 44 -6 q22 8 42 -2 M56 428 q20 -10 40 -4 M188 366 q22 -14 46 -8 q20 6 38 -4 M196 380 q24 -12 44 -6 M64 470 q22 -12 42 -6 M130 318 q18 -14 40 -10 q16 4 30 -4 M136 332 q18 -10 36 -6"/>
+        </g>
+      </g>
+
+      <!-- the inn -->
+      <g id="inn" opacity=".9">
+        <path class="ink" stroke-width="1.5" d="M636 424 l52 -30 l52 30"/>
+        <path class="ink" stroke-width="1.5" d="M628 426 l116 0"/>
+        <path class="ink" stroke-width="1.2" d="M650 426 l0 34 l76 0 l0 -34"/>
+        <path class="ink" stroke-width=".8" opacity=".5" d="M668 430 l0 30 M688 430 l0 30 M708 430 l0 30 M650 444 l76 0"/>
+        <rect x="681" y="440" width="14" height="20" fill="#f2b24a" opacity=".55"/>
+        <path class="ink" stroke-width="1" d="M744 440 l40 -20 l40 20 M738 442 l92 0 M754 442 l0 20 l60 0 l0 -20"/>
+      </g>
+
+      <!-- lantern glow -->
+      <circle cx="688" cy="450" r="26" fill="#e8a13a" opacity=".14" id="lantern"/>
+
+      <!-- river -->
+      <g id="river">
+        <path class="ink flow" stroke-width="1.4" opacity=".55" d="M-30 486 C180 466 330 502 520 484 C712 466 892 502 1230 478"/>
+        <path class="ink flow" stroke-width="1"   opacity=".42" d="M-30 512 C200 494 356 526 556 508 C748 490 930 522 1230 500"/>
+        <path class="ink flow" stroke-width="1.6" opacity=".6"  d="M-30 542 C160 526 340 556 540 536 C740 516 950 548 1230 524"/>
+        <path class="ink flow" stroke-width=".9"  opacity=".34" d="M-30 572 C210 556 380 584 590 564 C790 546 980 574 1230 552"/>
+        <path class="ink flow" stroke-width="1.2" opacity=".46" d="M-30 604 C190 590 372 616 580 596 C782 578 1000 604 1230 584"/>
+      </g>
+      <!-- moon on water -->
+      <g opacity=".5">
+        <path class="ink" stroke-width="3" stroke-linecap="round" d="M878 494 l54 0 M886 520 l40 0 M872 548 l62 0 M890 576 l30 0" opacity=".22"/>
+      </g>
+      <!-- rocks -->
+      <g class="ink" stroke-width="1.5">
+        <path d="M300 528 q18 -22 42 -16 q22 6 26 20 q-34 8 -68 -4 Z" fill="#efe8da"/>
+        <path d="M382 556 q12 -14 28 -10 q14 4 16 13 q-22 6 -44 -3 Z" fill="#efe8da"/>
+      </g>
+      <!-- birds -->
+      <g id="birds" class="ink" stroke-width="1.1" opacity=".55">
+        <path d="M400 168 q9 -7 17 0 q8 -7 17 0"/>
+        <path d="M448 190 q7 -5 13 0 q6 -5 13 0"/>
+      </g>
+      <rect y="440" width="1200" height="200" fill="url(#fade)"/>
+      <g id="ripples"></g>
+    </svg>
+  </div>
+
+  <div class="hero__plate">
+    <h1 class="title">月影旅館<small>TSUKIKAGE</small></h1>
+    <div class="hero__note">
+      <p class="lede">Nine rooms. One river. Three hundred and thirty-eight years of not hurrying.</p>
+      <p>Kiyotaki-mura, north-west of Kyoto, where the road ends at a wooden bridge and the valley closes over you like a lid. Check-in from 15:00. Dinner at 18:30, served in your room by Nakai-san, who has done this for twenty-nine years.</p>
+    </div>
+  </div>
+  <p class="scrollcue"><span>Scroll ↓ Descend to the water</span></p>
+</header>
+
+<main>
+  <section class="story">
+    <div>
+      <p class="eyebrow">Ⅰ · The house</p>
+      <h2>An inn built by a papermaker who wanted somewhere <em>quiet</em> to fail.</h2>
+      <svg width="200" height="60" viewBox="0 0 200 60" aria-hidden="true" style="overflow:visible">
+        <path class="ink draw" style="--len:340" stroke-width="2.2" d="M4 44 C46 12 92 50 132 22 C154 6 176 18 196 10"/>
+      </svg>
+    </div>
+    <div class="story__body">
+      <p>Tsukikage was raised in 1687 by Ōno Sōhei, a maker of gampi paper whose workshop had burned twice and whose creditors had stopped writing letters. He came up the Kiyotaki valley with eleven cedar posts, a cart of tools and a plan he described, in the only surviving page of his ledger, as <i>“to sell nothing, and to charge for the room.”</i></p>
+      <p>He put the building side-on to the river so that every room hears water and no room sees another. He set the bathhouse downstream of the kitchen and upstream of nothing, because he could not stand the smell of yesterday's stock. And he cut a single round window into the west wall of the smallest room, at exactly the height of a seated person, because in the eleventh month the moon crosses it.</p>
+      <p>Nine generations later the posts are still cedar, four of them original, and the window is still round. We replaced the roof in 1954, the plumbing in 1981 and 2016, and the futons every autumn. Otherwise the argument for change has not yet been made convincingly enough.</p>
+      <p>We take fourteen guests. There is no lobby, no television, no key. The gate is closed at 23:00 and opened at 06:00, and between those hours the loudest thing in the valley is the weir.</p>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section>
+    <p class="eyebrow">Ⅱ · Particulars</p>
+    <div class="story">
+      <div class="story__aside" style="border-left:0;padding-left:0">
+        <dl style="margin:0">
+          <div class="fact"><dt>所在 · Where</dt><dd>Kiyotaki-mura 41, Ukyō-ku, Kyoto. <b>Forty minutes</b> by car from Shijō, or the 62 bus to Kiyotaki and eight minutes on foot across the bridge.</dd></div>
+          <div class="fact"><dt>客室 · Rooms</dt><dd><b>Nine</b> — six river-side, two garden-side, one on the upper floor with the round window. <a href="rooms.html" style="color:var(--shu);text-decoration:none;border-bottom:1px solid currentColor">See the plans</a>.</dd></div>
+          <div class="fact"><dt>湯 · Bath</dt><dd>One cypress indoor bath and one rock bath on the riverbank. <b>44.1 °C</b> at source, weakly alkaline, drawn from 620 m.</dd></div>
+          <div class="fact"><dt>食事 · Meals</dt><dd>Kaiseki of <b>nine courses</b>, rewritten every fifteen days with the sekki. Breakfast at 07:30: rice gruel, ayu, pickles, one egg.</dd></div>
+          <div class="fact"><dt>料金 · Rates</dt><dd>From <b>¥38,000</b> per person per night, two meals included, tax and service extra. The rate moves with the season, not the calendar.</dd></div>
+          <div class="fact"><dt>言葉 · Language</dt><dd>Japanese and English. Nakai-san also has forty words of French and will use all of them.</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h2 style="max-width:16ch">The valley does most of the work. We stay out of its way.</h2>
+        <p style="color:var(--sumi-60);max-width:46ch">In summer the ayu run and the cicadas make the air feel thick enough to lean on. In November the maples above the weir turn so red that guests stop speaking mid-sentence. In February there is nobody on the road for days and the snow on the far bank goes untouched until the herons land on it.</p>
+        <p style="color:var(--sumi-60);max-width:46ch">Turn the dial on the <a href="seasons.html" style="color:var(--shu);text-decoration:none;border-bottom:1px solid currentColor">sekki page</a> and watch a year pass in your hand.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section>
+    <p class="eyebrow">Ⅲ · House manner</p>
+    <div class="vows">
+      <article class="vow">
+        <span class="vow__num">一</span>
+        <svg viewBox="0 0 70 44" aria-hidden="true"><path class="ink draw" style="--len:120" stroke-width="1.6" d="M2 30 C18 6 38 38 66 12"/></svg>
+        <h3>静 · We do not greet you loudly</h3>
+        <p>Nobody lines up at the door. You will be met by one person, shown to one room, and left alone within four minutes. If you want conversation, ask; it is held in reserve, not withheld.</p>
+      </article>
+      <article class="vow">
+        <span class="vow__num">二</span>
+        <svg viewBox="0 0 70 44" aria-hidden="true"><path class="ink draw" style="--len:120" stroke-width="1.6" d="M4 12 C24 40 42 6 68 26"/></svg>
+        <h3>旬 · Nothing arrives out of season</h3>
+        <p>No strawberries in December, no matsutake in May. If the river is too high for the ayu nets, dinner changes that afternoon and nobody apologises for it. The menu is a report, not a promise.</p>
+      </article>
+      <article class="vow">
+        <span class="vow__num">三</span>
+        <svg viewBox="0 0 70 44" aria-hidden="true"><path class="ink draw" style="--len:120" stroke-width="1.6" d="M3 22 C22 2 40 42 67 18"/></svg>
+        <h3>間 · Empty space is a furnishing</h3>
+        <p>Rooms hold a low table, a scroll, one flower and the light. We are aware this is fewer things than you are used to. That is the entire idea, and it took nine generations to keep it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="yearstrip">
+    <p class="eyebrow">Ⅳ · The year, briefly</p>
+    <h2 style="max-width:24ch">Four moods, twenty-four sekki, one river that never entirely agrees with any of them.</h2>
+    <div class="months">
+      <article class="month">
+        <span class="month__jp">春</span><span class="month__en">Haru · Feb–Apr</span>
+        <p>Meltwater, loud and brown. Wild vegetables from the slope behind the kitchen: fuki-no-tō, kogomi, taranome. Cherry on the far bank for eleven days, then gone.</p>
+        <p class="month__rate">from ¥38,000</p>
+      </article>
+      <article class="month">
+        <span class="month__jp">夏</span><span class="month__en">Natsu · May–Jul</span>
+        <p>Ayu season opens 1 June. The rock bath is best at 05:00 before the heat. Fireflies over the weir for about two weeks around the solstice, no promises.</p>
+        <p class="month__rate">from ¥42,000</p>
+      </article>
+      <article class="month">
+        <span class="month__jp">秋</span><span class="month__en">Aug–Oct</span>
+        <p>Matsutake if the rain has behaved. The maples above the weir turn from the top down over nine days in the second half of November. Book early; we mean it.</p>
+        <p class="month__rate">from ¥52,000</p>
+      </article>
+      <article class="month">
+        <span class="month__jp">冬</span><span class="month__en">Fuyu · Nov–Jan</span>
+        <p>Snow closes the upper road perhaps four times. Crab, duck hotpot, kabura-mushi. The round window catches the moon on the 14th and 15th of the eleventh month.</p>
+        <p class="month__rate">from ¥40,000</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="quote">
+    <blockquote>川の音<br>ばかりの宿や<br>月の秋</blockquote>
+    <p style="max-width:38ch;margin:26px auto 0;color:var(--sumi-60);font-size:15.5px">Only the sound of the river — this inn, and the moon of autumn. Written on the wall of Room Seven in 1911 by a guest who signed himself only <i>Kanzō, of Ōtsu</i>, and never returned.</p>
+    <cite>Room Seven · west wall · undated ink</cite>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <svg class="stamp" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="1" y="1" width="62" height="62" rx="3" fill="none" stroke="#b8402f" stroke-width="2"/>
+      <text x="32" y="27" text-anchor="middle" fill="#b8402f" font-family="Shippori Mincho, serif" font-size="20">月影</text>
+      <text x="32" y="50" text-anchor="middle" fill="#b8402f" font-family="Shippori Mincho, serif" font-size="20">旅館</text>
+    </svg>
+    <p style="margin-top:14px">月影旅館<br>Tsukikage Ryokan</p>
+  </div>
+  <div>
+    <h4>連絡 · Contact</h4>
+    <p>Kiyotaki-mura 41<br>Ukyō-ku, Kyoto 616-8437</p>
+    <p>+81 75 000 0491<br>tomaru@tsukikage.example</p>
+  </div>
+  <div>
+    <h4>案内 · Pages</h4>
+    <ul>
+      <li><a href="rooms.html">The nine rooms &amp; their plans</a></li>
+      <li><a href="seasons.html">The sekki dial</a></li>
+      <li><a href="reserve.html">Check availability</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>注意 · Notes</h4>
+    <p>Children over 12 welcome. No pets. Cash and bank transfer; cards accepted since 2019 with visible reluctance. Tattoos are fine in both baths.</p>
+    <p style="color:var(--sumi-38);font-size:12.5px;margin-top:14px">A fictional inn, invented whole. Nothing here can be booked.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- draw-in ink strokes on scroll ---- */
+  var draws = Array.prototype.slice.call(document.querySelectorAll(".draw"));
+  if ("IntersectionObserver" in window && !reduce){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    },{threshold:.14});
+    draws.forEach(function(d){ io.observe(d); });
+  } else {
+    draws.forEach(function(d){ d.classList.add("in"); });
+  }
+
+  /* ---- slow living scene: moon drift, river flow, birds ---- */
+  var moon = document.getElementById("moon");
+  var river = document.getElementById("river");
+  var birds = document.getElementById("birds");
+  var pine  = document.getElementById("pine");
+  var lantern = document.getElementById("lantern");
+  var flows = river ? river.querySelectorAll(".flow") : [];
+  var hero  = document.querySelector(".hero");
+  var raf = 0, t0 = 0, visible = true, onscreen = true;
+
+  document.addEventListener("visibilitychange", function(){
+    visible = !document.hidden; pump();
+  });
+  if ("IntersectionObserver" in window && hero){
+    new IntersectionObserver(function(es){ onscreen = es[0].isIntersecting; pump(); },{threshold:0}).observe(hero);
+  }
+
+  function frame(ts){
+    if (!t0) t0 = ts;
+    var t = (ts - t0) / 1000;
+    if (moon)  moon.setAttribute("transform","translate(0," + (Math.sin(t*0.07) * -9 - 4) + ")");
+    if (pine)  pine.setAttribute("transform","rotate(" + (Math.sin(t*0.28)*0.24) + " 152 560)");
+    if (birds) birds.setAttribute("transform","translate(" + ((t*7) % 1400 - 200) + "," + (Math.sin(t*0.5)*7) + ")");
+    if (lantern) lantern.setAttribute("opacity", (0.11 + Math.sin(t*1.7)*0.018 + Math.sin(t*0.7)*0.02).toFixed(3));
+    for (var i=0;i<flows.length;i++){
+      var f = flows[i];
+      f.setAttribute("transform","translate(" + (Math.sin(t*0.18 + i*1.1) * (5 + i*1.6)) + "," + (Math.sin(t*0.24 + i)*1.4) + ")");
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function pump(){
+    var want = visible && onscreen && !reduce;
+    if (want && !raf){ t0 = 0; raf = requestAnimationFrame(frame); }
+    if (!want && raf){ cancelAnimationFrame(raf); raf = 0; }
+  }
+  pump();
+
+  /* ---- click the water: an ink ripple spreads and dissolves ---- */
+  var svg = document.querySelector("#scene svg");
+  var rip = document.getElementById("ripples");
+  if (svg && rip){
+    svg.addEventListener("pointerdown", function(ev){
+      var pt = svg.createSVGPoint ? svg.createSVGPoint() : null;
+      var x, y;
+      if (pt && svg.getScreenCTM()){
+        pt.x = ev.clientX; pt.y = ev.clientY;
+        var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+        x = loc.x; y = loc.y;
+      } else {
+        var r = svg.getBoundingClientRect();
+        x = (ev.clientX - r.left) / r.width * 1200;
+        y = (ev.clientY - r.top) / r.height * 640;
+      }
+      if (y < 440) return;               // only the river answers
+      spawnRipple(x, y);
+    });
+  }
+  function spawnRipple(x,y){
+    if (reduce) return;
+    var g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    for (var k=0;k<3;k++){
+      var e = document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+      e.setAttribute("cx",x); e.setAttribute("cy",y);
+      e.setAttribute("rx",4); e.setAttribute("ry",1.4);
+      e.setAttribute("fill","none");
+      e.setAttribute("stroke","#1c1a17");
+      e.setAttribute("stroke-width",(1.2 - k*0.3).toFixed(2));
+      e.setAttribute("opacity","0.5");
+      e.dataset.delay = k * 0.35;
+      g.appendChild(e);
+    }
+    rip.appendChild(g);
+    var start = performance.now();
+    (function grow(now){
+      var t = (now - start)/1000;
+      var alive = false;
+      for (var i=0;i<g.childNodes.length;i++){
+        var el = g.childNodes[i];
+        var lt = t - parseFloat(el.dataset.delay);
+        if (lt < 0){ alive = true; continue; }
+        if (lt > 2.6){ el.setAttribute("opacity","0"); continue; }
+        alive = true;
+        var p = lt / 2.6;
+        el.setAttribute("rx", (4 + p * 78).toFixed(1));
+        el.setAttribute("ry", (1.4 + p * 22).toFixed(1));
+        el.setAttribute("opacity", (0.5 * (1 - p) * (1 - p)).toFixed(3));
+      }
+      if (alive) requestAnimationFrame(grow); else g.remove();
+    })(start);
+  }
+
+  /* ---- keyboard: j / k walk the sections ---- */
+  var stops = Array.prototype.slice.call(document.querySelectorAll("section, header.hero, footer"));
+  var at = 0;
+  document.addEventListener("keydown", function(e){
+    if (e.target.matches("input,textarea,select")) return;
+    if (e.key === "j" || e.key === "k"){
+      at = Math.max(0, Math.min(stops.length - 1, at + (e.key === "j" ? 1 : -1)));
+      stops[at].scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
+    }
+  });
+})();
+</script>
+</body>
+</html>

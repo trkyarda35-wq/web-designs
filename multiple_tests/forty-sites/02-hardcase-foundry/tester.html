@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type tester — Hardcase Foundry</title>
+<meta name="description" content="Live type tester: type into the specimen, drag the size, weight, tracking, leading and measure, switch between all seven Hardcase families, drop glyphs at the caret and run a waterfall.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,100..900&family=Bodoni+Moda:opsz,wght@6..96,400..900&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,100..900&family=Space+Mono:wght@400;700&family=Syne:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2f0e9; --ink:#0a0a0a; --acid:#d7ff00; --red:#ff3b18; --grey:#5a5852;
+  --disp:"Anton","Arial Narrow",Impact,sans-serif;
+  --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"Space Mono",ui-monospace,"Courier New",monospace;
+  --b:4px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.42; overflow-x:hidden}
+::selection{background:var(--acid); color:var(--ink)}
+h1,h2,h3,h4,p,ul,dl{margin:0} ul{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--red); outline-offset:2px}
+
+/* ---------- NAV (shared component) ---------- */
+.topbar{position:sticky; top:0; z-index:60; background:var(--paper); border-bottom:var(--b) solid var(--ink);
+  display:flex; align-items:stretch; justify-content:space-between}
+.logo{display:flex; align-items:center; gap:10px; padding:12px 18px; border-right:var(--b) solid var(--ink); text-decoration:none; color:inherit}
+.logo b{font-family:var(--disp); font-size:24px; line-height:1; text-transform:uppercase}
+.logo span span{font-family:var(--mono); font-size:9px; letter-spacing:.18em; display:block; margin-top:2px}
+nav.main{display:flex}
+nav.main a{display:flex; align-items:center; padding:0 22px; text-decoration:none; color:inherit; font-family:var(--mono);
+  font-weight:700; font-size:12px; letter-spacing:.16em; text-transform:uppercase; border-left:var(--b) solid var(--ink)}
+nav.main a:hover{background:var(--acid)}
+nav.main a[aria-current=page]{background:var(--ink); color:var(--paper)}
+.navtog{display:none; font-family:var(--mono); font-weight:700; font-size:12px; letter-spacing:.16em;
+  background:var(--acid); border:0; border-left:var(--b) solid var(--ink); padding:0 18px; cursor:pointer; text-transform:uppercase}
+
+/* ---------- TICKER ---------- */
+.ticker{border-bottom:var(--b) solid var(--ink); background:var(--ink); color:var(--acid); overflow:hidden}
+.tk{display:flex; width:max-content; animation:roll 40s linear infinite}
+.ticker:hover .tk{animation-play-state:paused}
+.tk span{font-family:var(--disp); font-size:22px; text-transform:uppercase; padding:5px 0; white-space:nowrap; display:flex; align-items:center}
+.tk span i{font-style:normal; padding:0 22px}
+.dia{width:8px; height:8px; background:currentColor; transform:rotate(45deg); flex:0 0 auto}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- LAB LAYOUT ---------- */
+.lab{display:grid; grid-template-columns:352px minmax(0,1fr); align-items:start}
+.rail{border-right:var(--b) solid var(--ink); position:sticky; top:64px; max-height:calc(100vh - 64px); overflow-y:auto; background:var(--paper)}
+.railhead{background:var(--ink); color:var(--paper); padding:14px 16px 12px; border-bottom:var(--b) solid var(--ink)}
+.railhead h1{font-family:var(--disp); text-transform:uppercase; font-size:44px; line-height:.86; color:var(--acid)}
+.railhead p{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; margin-top:8px; line-height:1.7; color:#cfcdc6}
+
+.rack{border-bottom:var(--b) solid var(--ink)}
+.rackbar{display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--ink); color:var(--paper);
+  font-family:var(--mono); font-weight:700; font-size:10px; letter-spacing:.22em; text-transform:uppercase; padding:6px 14px}
+.rackbar em{font-style:normal; color:var(--acid)}
+.rackbody{padding:14px 14px 16px; display:flex; flex-direction:column; gap:14px}
+
+.ctl label.h{display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:6px}
+.ctl .val{font-family:var(--disp); font-size:20px; letter-spacing:.01em; background:var(--acid); border:2px solid var(--ink);
+  padding:0 7px; line-height:1.25; min-width:70px; text-align:right}
+.ctl.off{opacity:.42}
+.ctl .note{font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--grey); margin-top:5px}
+
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:24px; background:transparent; cursor:pointer; display:block; margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:14px; background:var(--paper); border:3px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:24px; height:24px; background:var(--acid); border:3px solid var(--ink); margin-top:-8px}
+input[type=range]:active::-webkit-slider-thumb{background:var(--red)}
+input[type=range]::-moz-range-track{height:14px; background:var(--paper); border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:24px; height:24px; background:var(--acid); border:3px solid var(--ink); border-radius:0}
+input[type=range]:disabled{cursor:not-allowed}
+
+.btnrow{display:flex; flex-wrap:wrap; gap:6px}
+.tb{font-family:var(--mono); font-weight:700; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+  background:var(--paper); color:var(--ink); border:3px solid var(--ink); padding:7px 10px; cursor:pointer; border-radius:0; line-height:1}
+.tb:hover{background:var(--acid)}
+.tb.on{background:var(--ink); color:var(--acid)}
+.tb.wide{flex:1 1 auto; text-align:center}
+.tb.alarm.on{background:var(--red); color:var(--paper); border-color:var(--red)}
+
+select.brut{font-family:var(--mono); font-weight:700; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  background:var(--paper); color:var(--ink); border:3px solid var(--ink); padding:9px 8px; width:100%; border-radius:0; cursor:pointer}
+
+.facepick{display:grid; grid-template-columns:1fr; gap:0; border:3px solid var(--ink)}
+.face{display:grid; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:10px; background:var(--paper); color:var(--ink);
+  border:0; border-bottom:2px solid var(--ink); padding:8px 10px; cursor:pointer; text-align:left; width:100%; font:inherit}
+.face:last-child{border-bottom:0}
+.face:hover{background:var(--acid)}
+.face.on{background:var(--ink); color:var(--acid)}
+.face .aa{font-size:24px; line-height:1; text-align:center}
+.face .nm{font-family:var(--mono); font-weight:700; font-size:11px; letter-spacing:.09em; text-transform:uppercase}
+.face .sb{font-family:var(--mono); font-size:9px; letter-spacing:.09em; text-transform:uppercase; opacity:.7; display:block; margin-top:2px}
+.face .no{font-family:var(--disp); font-size:15px}
+
+/* ---------- STAGE ---------- */
+.stagebar{display:flex; flex-wrap:wrap; gap:0; border-bottom:var(--b) solid var(--ink); background:var(--acid)}
+.stagebar div{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  padding:8px 14px; border-right:2px solid var(--ink); white-space:nowrap}
+.stagebar div:last-child{border-right:0}
+.stagebar b{font-weight:700}
+
+.stage{padding:clamp(16px,3vw,40px) clamp(14px,2.6vw,34px); min-height:46vh; transition:background .12s; overflow:hidden}
+.stage.inv{background:var(--acid); color:var(--ink)}
+.stage.inv .spec{caret-color:var(--red)}
+.spec{outline:0; min-height:1.2em; word-wrap:break-word; overflow-wrap:break-word; caret-color:var(--red);
+  font-size:96px; line-height:.98; letter-spacing:0; max-width:100%; -webkit-font-smoothing:antialiased}
+.spec:focus-visible{outline:3px dashed var(--red); outline-offset:10px}
+.speccap{font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--grey);
+  border-top:2px solid currentColor; padding-top:8px; margin-top:22px; display:flex; gap:18px; flex-wrap:wrap}
+.stage.inv .speccap{color:var(--ink)}
+
+/* ---------- WATERFALL ---------- */
+.wfwrap{border-top:var(--b) solid var(--ink); display:none}
+.wfwrap.show{display:block}
+.wfrow{display:grid; grid-template-columns:78px minmax(0,1fr); border-bottom:1px solid var(--ink); align-items:center}
+.wfrow:last-child{border-bottom:0}
+.wfrow .sz{font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; padding:6px 8px; border-right:1px solid var(--ink); align-self:stretch; display:flex; align-items:center}
+.wfrow .sp{padding:3px clamp(12px,2vw,22px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wfrow:hover{background:var(--acid)}
+
+/* ---------- GLYPHS ---------- */
+.glyphs{border-top:var(--b) solid var(--ink)}
+.gbar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--ink); color:var(--paper); padding:8px 14px}
+.gbar h2{font-family:var(--mono); font-weight:700; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--acid); margin-right:6px}
+.gtab{font-family:var(--mono); font-weight:700; font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  background:transparent; color:var(--paper); border:2px solid var(--paper); padding:5px 9px; cursor:pointer; border-radius:0}
+.gtab:hover{background:var(--acid); color:var(--ink); border-color:var(--acid)}
+.gtab.on{background:var(--acid); color:var(--ink); border-color:var(--acid)}
+.ghint{margin-left:auto; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:#a9a79f}
+.ggrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+.gcell{aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:26px; line-height:1;
+  background:var(--paper); color:var(--ink); border:0; border-right:1px solid var(--ink); border-bottom:1px solid var(--ink);
+  cursor:pointer; border-radius:0; padding:0; position:relative}
+.gcell:hover{background:var(--ink); color:var(--acid)}
+.gcell.hit{animation:pop .32s ease-out}
+@keyframes pop{0%{background:var(--red); color:var(--paper); transform:scale(.88)} 100%{background:var(--paper); color:var(--ink); transform:scale(1)}}
+
+/* ---------- NOTES STRIP ---------- */
+.notes{border-top:var(--b) solid var(--ink); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.notes section{border-right:1px solid var(--ink); padding:16px 18px}
+.notes section:last-child{border-right:0}
+.notes h3{font-family:var(--disp); text-transform:uppercase; font-size:24px; line-height:1}
+.notes p{font-size:13.5px; line-height:1.55; margin-top:8px}
+.notes .k{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; line-height:2; margin-top:10px; border-top:2px solid var(--ink); padding-top:8px}
+kbd{font-family:var(--mono); font-size:10px; border:2px solid var(--ink); padding:1px 5px; background:var(--acid)}
+
+footer{background:var(--ink); color:var(--paper); border-top:var(--b) solid var(--ink)}
+.footbig{font-family:var(--disp); text-transform:uppercase; font-size:clamp(46px,11vw,160px); line-height:.84;
+  padding:20px clamp(14px,2.4vw,30px) 8px; color:var(--acid); white-space:nowrap; overflow:hidden}
+.footgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); border-top:3px solid var(--acid)}
+.footgrid div{padding:18px clamp(14px,2vw,22px); border-right:1px solid #2b2b28}
+.footgrid h4{font-family:var(--mono); font-weight:700; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--acid)}
+.footgrid ul{margin-top:10px; font-family:var(--mono); font-size:12px; line-height:2}
+.footgrid a{text-decoration:none; color:inherit} .footgrid a:hover{color:var(--acid)}
+.legal{padding:12px clamp(14px,2.4vw,30px); border-top:1px solid #2b2b28; font-family:var(--mono); font-size:10px;
+  letter-spacing:.14em; text-transform:uppercase; color:#8e8c85; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap}
+
+@media (max-width:1000px){
+  .lab{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static; max-height:none; border-right:0; border-bottom:var(--b) solid var(--ink)}
+}
+@media (max-width:900px){
+  nav.main{display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column; background:var(--paper); border-bottom:var(--b) solid var(--ink)}
+  nav.main.open{display:flex}
+  nav.main a{border-left:0; border-top:2px solid var(--ink); padding:15px 18px}
+  .navtog{display:block}
+}
+@media (prefers-reduced-motion:reduce){
+  .tk{animation:none}
+  .gcell.hit{animation:none}
+  *{transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="index.html">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="31" height="31" fill="#0a0a0a"/><rect x="5.5" y="5.5" width="23" height="23" fill="#d7ff00"/>
+      <path d="M10 25V9h4v6h6V9h4v16h-4v-6h-6v6z" fill="#0a0a0a"/>
+    </svg>
+    <span><b>HARDCASE</b><span>FOUNDRY · EST. 2011</span></span>
+  </a>
+  <button class="navtog" id="navtog" aria-expanded="false" aria-controls="mainnav">MENU</button>
+  <nav class="main" id="mainnav" aria-label="Main">
+    <a href="index.html">Foundry</a>
+    <a href="typefaces.html">Typefaces</a>
+    <a href="tester.html" aria-current="page">Tester</a>
+    <a href="licensing.html">Licensing</a>
+  </nav>
+</header>
+
+<div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
+
+<main class="lab">
+
+  <!-- ============ CONTROL RAIL ============ -->
+  <div class="rail">
+    <div class="railhead">
+      <h1>THE<br>TESTER</h1>
+      <p>Type into the specimen. Everything on this rail is live — no preview render, no upload, no account.</p>
+    </div>
+
+    <div class="rack">
+      <div class="rackbar"><span>Typeface</span><em id="facecount">7 FAMILIES</em></div>
+      <div class="rackbody">
+        <div class="facepick" id="facepick" role="group" aria-label="Choose a typeface"></div>
+      </div>
+    </div>
+
+    <div class="rack">
+      <div class="rackbar"><span>Axes &amp; metrics</span><em>LIVE</em></div>
+      <div class="rackbody">
+        <div class="ctl" id="ctl-size">
+          <label class="h" for="rSize">Size <span class="val" id="vSize">96 px</span></label>
+          <input type="range" id="rSize" min="12" max="320" step="1" value="96">
+        </div>
+        <div class="ctl" id="ctl-weight">
+          <label class="h" for="rWeight">Weight <span class="val" id="vWeight">700</span></label>
+          <input type="range" id="rWeight" min="100" max="900" step="10" value="700">
+          <div class="note" id="nWeight">Variable axis · wght 100–900</div>
+        </div>
+        <div class="ctl" id="ctl-track">
+          <label class="h" for="rTrack">Letter-spacing <span class="val" id="vTrack">−0.020</span></label>
+          <input type="range" id="rTrack" min="-0.08" max="0.3" step="0.005" value="-0.02">
+          <div class="note">em, applied after the kern pairs</div>
+        </div>
+        <div class="ctl" id="ctl-lead">
+          <label class="h" for="rLead">Line-height <span class="val" id="vLead">0.98</span></label>
+          <input type="range" id="rLead" min="0.7" max="2.2" step="0.01" value="0.98">
+        </div>
+        <div class="ctl" id="ctl-col">
+          <label class="h" for="rCol">Column width <span class="val" id="vCol">100%</span></label>
+          <input type="range" id="rCol" min="24" max="100" step="1" value="100">
+          <div class="note" id="nCol">Measure: full stage width</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rack">
+      <div class="rackbar"><span>Setting</span><em>ALIGN · CASE · FLIP</em></div>
+      <div class="rackbody">
+        <div>
+          <label class="h" style="display:block">Alignment</label>
+          <div class="btnrow" id="alignrow" role="group" aria-label="Text alignment">
+            <button class="tb wide on" data-align="left" aria-pressed="true">Left</button>
+            <button class="tb wide" data-align="center" aria-pressed="false">Centre</button>
+            <button class="tb wide" data-align="right" aria-pressed="false">Right</button>
+          </div>
+        </div>
+        <div>
+          <label class="h" style="display:block">Case</label>
+          <div class="btnrow" id="caserow" role="group" aria-label="Letter case">
+            <button class="tb on" data-case="none" aria-pressed="true">As typed</button>
+            <button class="tb" data-case="uppercase" aria-pressed="false">UPPER</button>
+            <button class="tb" data-case="lowercase" aria-pressed="false">lower</button>
+            <button class="tb" data-case="capitalize" aria-pressed="false">Title</button>
+          </div>
+        </div>
+        <div class="btnrow">
+          <button class="tb wide alarm" id="invBtn" aria-pressed="false">Invert · black on acid</button>
+        </div>
+        <div class="btnrow">
+          <button class="tb wide" id="wfBtn" aria-pressed="false" aria-controls="wfwrap">Waterfall · 9 sizes</button>
+        </div>
+        <div class="btnrow">
+          <button class="tb wide" id="resetBtn">Reset the rig</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rack">
+      <div class="rackbar"><span>Preset text</span><em>5 SAMPLES</em></div>
+      <div class="rackbody">
+        <label class="h" for="preset" style="display:block">Load into the specimen</label>
+        <select class="brut" id="preset">
+          <option value="pangram">Pangram — every letter, once</option>
+          <option value="paragraph">Paragraph — body copy at length</option>
+          <option value="numerals">Numerals &amp; punctuation</option>
+          <option value="url">URL, symbols &amp; interface strings</option>
+          <option value="manifesto">Manifesto — point 02, verbatim</option>
+        </select>
+        <div class="note">Loading a preset replaces the specimen text. Your own typing is safe until you pick one.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STAGE ============ -->
+  <div>
+    <div class="stagebar" aria-live="polite">
+      <div>FACE · <b id="sbFace">Hardcase Grotesk</b></div>
+      <div>SIZE <b id="sbSize">96</b>/PX</div>
+      <div>WGHT <b id="sbWeight">700</b></div>
+      <div>TRACK <b id="sbTrack">−0.020</b>EM</div>
+      <div>LEAD <b id="sbLead">0.98</b></div>
+      <div>CHARS <b id="sbChars">0</b></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="spec" id="spec" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true"
+           aria-label="Editable type specimen — type here">Hardcase Grotesk 550</div>
+      <div class="speccap">
+        <span>EDITABLE · CLICK AND TYPE</span>
+        <span id="capFace">HARDCASE GROTESK · VARIABLE WGHT WDTH</span>
+        <span id="capLic">DESKTOP LICENCE FROM £340</span>
+      </div>
+    </div>
+
+    <div class="wfwrap" id="wfwrap" aria-label="Waterfall">
+      <div class="stagebar" style="background:var(--ink); color:var(--paper)">
+        <div style="border-right-color:#2b2b28">WATERFALL · 9 DESCENDING SIZES</div>
+        <div style="border-right-color:#2b2b28">SAME STRING · SAME AXES</div>
+        <div>SCALED FROM <b id="wfFrom">96</b> PX</div>
+      </div>
+      <div id="wf"></div>
+    </div>
+
+    <section class="glyphs" aria-labelledby="glyphh">
+      <div class="gbar">
+        <h2 id="glyphh">Glyph tray</h2>
+        <button class="gtab on" data-g="upper" aria-pressed="true">A–Z</button>
+        <button class="gtab" data-g="lower" aria-pressed="false">a–z</button>
+        <button class="gtab" data-g="figs" aria-pressed="false">Figures</button>
+        <button class="gtab" data-g="punct" aria-pressed="false">Punctuation</button>
+        <span class="ghint">CLICK A GLYPH — IT DROPS AT THE CARET</span>
+      </div>
+      <div class="ggrid" id="ggrid"></div>
+    </section>
+
+    <div class="notes">
+      <section>
+        <h3>What you are looking at</h3>
+        <p>Substitute webfonts stand in for the retail files. The axes, the tracking and the optical behaviour are honest; the outlines are not ours to serve from a demo page. Licence a family and you get the real OTF, TTF, WOFF2 and variable builds.</p>
+        <div class="k">SUBSTITUTES ARE MARKED ON EVERY FACE</div>
+      </section>
+      <section>
+        <h3>Keyboard</h3>
+        <p>The rig answers to the keyboard as well as the mouse. Shortcuts fire only when the caret is outside the specimen, so you can still type a plus sign.</p>
+        <div class="k">
+          <kbd>+</kbd> / <kbd>−</kbd> size by 4 px<br>
+          <kbd>[</kbd> / <kbd>]</kbd> weight by 50<br>
+          <kbd>I</kbd> invert · <kbd>W</kbd> waterfall<br>
+          <kbd>1</kbd>–<kbd>7</kbd> jump to a family
+        </div>
+      </section>
+      <section>
+        <h3>Then what</h3>
+        <p>When a setting survives ten minutes of staring, take the numbers with you. Every family on this page is priced by the same six-question calculator — seats, pageviews, apps, broadcast, family or single style, term or perpetual.</p>
+        <div class="k"><a href="licensing.html" style="color:inherit">→ PRICE THIS SETTING</a><br><a href="typefaces.html" style="color:inherit">→ FULL SPECIMENS</a></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footbig">TYPE IT YOURSELF.</div>
+  <div class="footgrid">
+    <div><h4>Catalogue</h4><ul>
+      <li><a href="index.html">The manifesto</a></li><li><a href="typefaces.html">All seven families</a></li>
+      <li><a href="tester.html">Type tester</a></li><li><a href="licensing.html">Licensing &amp; prices</a></li></ul></div>
+    <div><h4>Rig</h4><ul><li>Size 12–320 px</li><li>Tracking −0.08 to +0.3 em</li><li>Leading 0.70–2.20</li><li>Measure 24–100 %</li></ul></div>
+    <div><h4>Trial</h4><ul><li>No expiry</li><li>No watermark</li><li>No account needed</li><li>Comps and pitches covered</li></ul></div>
+    <div><h4>Colophon</h4><ul><li>No canvas, no images</li><li>Live text at every size</li><li>Built without a framework</li><li>State kept in memory only</li></ul></div>
+  </div>
+  <div class="legal"><span>HARDCASE FOUNDRY · FICTIONAL FOUNDRY · FAMILIES AND PRICES INVENTED</span><span>SPECIMENS RENDERED WITH SUBSTITUTE WEBFONTS</span></div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- nav ---------- */
+var navtog=document.getElementById("navtog"), mainnav=document.getElementById("mainnav");
+navtog.addEventListener("click",function(){
+  var o=mainnav.classList.toggle("open");
+  navtog.setAttribute("aria-expanded",String(o));
+  navtog.textContent=o?"CLOSE":"MENU";
+});
+
+/* ---------- ticker ---------- */
+var TICK=["TYPE INTO IT","SIZE 12 TO 320 PX","NINE-STEP WATERFALL","CLICK A GLYPH, DROP IT AT THE CARET",
+          "SEVEN FAMILIES ON ONE RIG","TRACKING IN THOUSANDTHS OF AN EM","TRIALS NEVER EXPIRE"];
+document.getElementById("tk").innerHTML=(function(){
+  var one=TICK.map(function(t){ return '<i>'+t+'</i><span class="dia"></span>'; }).join("");
+  return '<span>'+one+'</span><span>'+one+'</span>';
+})();
+
+/* ---------- the seven families ---------- */
+var FACES=[
+ {n:"Hardcase Grotesk", cls:"Grotesque", sub:"9 wt · variable", stack:'"Archivo","Helvetica Neue",Arial,sans-serif',
+  vf:true, axis:"wght", wmin:100, wmax:900, wstep:10, wdef:700, price:340, note:"Variable axis · wght 100–900"},
+ {n:"Blunt Display", cls:"Display", sub:"1 wt · static", stack:'"Anton","Arial Narrow",Impact,sans-serif',
+  vf:false, wmin:400, wmax:400, wstep:100, wdef:400, price:180, note:"Single weight — the slider is locked, on purpose"},
+ {n:"Foundry Mono", cls:"Monospace", sub:"4 wt · static", stack:'"Space Mono",ui-monospace,"Courier New",monospace',
+  vf:false, wmin:400, wmax:700, wstep:300, wdef:400, price:260, note:"Static cuts · 400 and 700 only"},
+ {n:"Signal Wide", cls:"Geometric", sub:"5 wt · variable", stack:'"Syne","Archivo",Arial,sans-serif',
+  vf:true, axis:"wght", wmin:400, wmax:800, wstep:10, wdef:600, price:295, note:"Variable axis · wght 400–800"},
+ {n:"Vitrine", cls:"Didone", sub:"6 wt · variable", stack:'"Bodoni Moda",Didot,"Times New Roman",serif',
+  vf:true, axis:"wght", wmin:400, wmax:900, wstep:10, wdef:500, price:420, note:"Variable · wght 400–900, opsz follows size"},
+ {n:"Truant", cls:"Serif", sub:"7 wt · variable", stack:'"Fraunces",Georgia,"Times New Roman",serif',
+  vf:true, axis:"wght", wmin:100, wmax:900, wstep:10, wdef:500, price:380, note:"Variable · wght 100–900 · soft axis"},
+ {n:"Platen", cls:"Serif", sub:"2 wt · static", stack:'"DM Serif Display",Georgia,"Times New Roman",serif',
+  vf:false, wmin:400, wmax:400, wstep:100, wdef:400, price:220, note:"Regular and italic only — no bold, ever"}
+];
+
+/* ---------- preset copy ---------- */
+var PRESETS={
+ pangram:"Sphinx of black quartz, judge my vow — pack six dozen liquor jugs.",
+ paragraph:"We draw letterforms for the parts of the world that do not get art-directed: parking structures, ferry timetables, hazard placards, invoice footers, and the small print on a warranty that somebody will read at the worst moment of their week. A face that only works at 240 point in a mockup is a poster, not a typeface. This paragraph is here so you can see what happens at twelve point, at a real measure, after four lines — which is where most families quietly fall apart.",
+ numerals:"0123456789 £340 €412 ¥54,800 · 23:40 · 4,118 pairs · 1/2 3/4 · +44 114 2 96 · №7 §4 ¶2 · 6 pt / 96 pt · −0.08em",
+ url:"hardcase.foundry/specimens?family=grotesk&size=96 — {wght: 550, wdth: 78}; @media (min-width: 900px) → 100% · [OK] [CANCEL] · a→b · ©®™ #4 & 50% ~ \\ | ^",
+ manifesto:"SHIP THE UGLY WEIGHTS. Every family here includes the weights nobody photographs: the 300 that is too light to be dramatic, and the 550 that sits awkwardly between Medium and Semibold and solves exactly one real problem in a dense table."
+};
+
+/* ---------- glyph sets ---------- */
+var GLYPHS={
+ upper:"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
+ lower:"abcdefghijklmnopqrstuvwxyz".split(""),
+ figs:"0123456789".split("").concat(["£","€","$","¥","%","‰","+","−","×","÷","=","№","½","¼","¾"]),
+ punct:[".",",",":",";","!","?","·","•","—","–","-","(",")","[","]","{","}","/","\\","|","&","@","#","*","§","¶","«","»","“","”","‘","’","†","‡","°","^","~","¬","©","®","™"]
+};
+
+/* ---------- state ---------- */
+var S={face:0, size:96, weight:700, track:-0.02, lead:0.98, col:100,
+       align:"left", tcase:"none", inv:false, wf:false, gtab:"upper"};
+
+var spec=document.getElementById("spec"), stage=document.getElementById("stage");
+var wfwrap=document.getElementById("wfwrap"), wfBox=document.getElementById("wf");
+var rSize=document.getElementById("rSize"), rWeight=document.getElementById("rWeight"),
+    rTrack=document.getElementById("rTrack"), rLead=document.getElementById("rLead"), rCol=document.getElementById("rCol");
+
+function fmt3(n){ var s=Math.abs(n).toFixed(3); return (n<0?"−":"")+s; }
+
+/* ---------- typeface picker ---------- */
+var facepick=document.getElementById("facepick");
+facepick.innerHTML=FACES.map(function(f,i){
+  return '<button type="button" class="face'+(i===0?" on":"")+'" data-i="'+i+'" aria-pressed="'+(i===0)+'">'+
+    '<span class="aa" style="font-family:'+f.stack.replace(/"/g,"&quot;")+'">Aa</span>'+
+    '<span><span class="nm">'+f.n+'</span><span class="sb">'+f.cls+' · '+f.sub+'</span></span>'+
+    '<span class="no">'+(i+1)+'</span></button>';
+}).join("");
+facepick.addEventListener("click",function(e){
+  var b=e.target.closest(".face"); if(!b) return;
+  setFace(parseInt(b.getAttribute("data-i"),10));
+});
+
+function setFace(i){
+  S.face=i;
+  var f=FACES[i];
+  [].forEach.call(facepick.children,function(el,k){
+    var on=(k===i); el.classList.toggle("on",on); el.setAttribute("aria-pressed",String(on));
+  });
+  /* re-range the weight slider for this face */
+  rWeight.min=f.wmin; rWeight.max=f.wmax; rWeight.step=f.wstep;
+  var locked=(f.wmin===f.wmax);
+  rWeight.disabled=locked;
+  document.getElementById("ctl-weight").classList.toggle("off",locked);
+  document.getElementById("nWeight").textContent=f.note;
+  S.weight=Math.min(f.wmax,Math.max(f.wmin,f.wdef));
+  if(!f.vf){ S.weight=snap(S.weight,f); }
+  rWeight.value=S.weight;
+  document.getElementById("capFace").textContent=(f.n+" · "+(f.vf?"VARIABLE "+f.axis.toUpperCase():"STATIC CUTS")).toUpperCase();
+  document.getElementById("capLic").textContent="DESKTOP LICENCE FROM £"+f.price;
+  drawGlyphs();
+  render();
+}
+function snap(w,f){
+  if(f.vf) return w;
+  var best=f.wmin, d=Infinity;
+  for(var v=f.wmin; v<=f.wmax; v+=f.wstep){
+    var dd=Math.abs(v-w); if(dd<d){ d=dd; best=v; }
+  }
+  return best;
+}
+
+/* ---------- sliders ---------- */
+rSize.addEventListener("input",function(){ S.size=+rSize.value; render(); });
+rWeight.addEventListener("input",function(){ S.weight=snap(+rWeight.value,FACES[S.face]); render(); });
+rTrack.addEventListener("input",function(){ S.track=+rTrack.value; render(); });
+rLead.addEventListener("input",function(){ S.lead=+rLead.value; render(); });
+rCol.addEventListener("input",function(){ S.col=+rCol.value; render(); });
+
+/* ---------- align / case ---------- */
+document.getElementById("alignrow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-align]"); if(!b) return;
+  S.align=b.getAttribute("data-align");
+  [].forEach.call(this.children,function(x){
+    var on=(x===b); x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on));
+  });
+  render();
+});
+document.getElementById("caserow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-case]"); if(!b) return;
+  S.tcase=b.getAttribute("data-case");
+  [].forEach.call(this.children,function(x){
+    var on=(x===b); x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on));
+  });
+  render();
+});
+
+/* ---------- invert / waterfall / reset ---------- */
+var invBtn=document.getElementById("invBtn"), wfBtn=document.getElementById("wfBtn");
+function setInv(v){
+  S.inv=v; invBtn.classList.toggle("on",v); invBtn.setAttribute("aria-pressed",String(v));
+  invBtn.textContent=v?"Invert · on":"Invert · black on acid";
+  stage.classList.toggle("inv",v);
+}
+function setWF(v){
+  S.wf=v; wfBtn.classList.toggle("on",v); wfBtn.setAttribute("aria-pressed",String(v));
+  wfBtn.textContent=v?"Waterfall · on":"Waterfall · 9 sizes";
+  wfwrap.classList.toggle("show",v);
+  if(v) buildWaterfall();
+}
+invBtn.addEventListener("click",function(){ setInv(!S.inv); });
+wfBtn.addEventListener("click",function(){ setWF(!S.wf); });
+document.getElementById("resetBtn").addEventListener("click",function(){
+  S.size=96; S.track=-0.02; S.lead=0.98; S.col=100; S.align="left"; S.tcase="none";
+  rSize.value=96; rTrack.value=-0.02; rLead.value=0.98; rCol.value=100;
+  syncBtnRow("alignrow","data-align","left"); syncBtnRow("caserow","data-case","none");
+  setInv(false); setWF(false);
+  spec.textContent="Hardcase Grotesk 550";
+  setFace(0);
+});
+function syncBtnRow(id,attr,val){
+  var row=document.getElementById(id);
+  [].forEach.call(row.children,function(x){
+    var on=(x.getAttribute(attr)===val); x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on));
+  });
+}
+
+/* ---------- presets ---------- */
+document.getElementById("preset").addEventListener("change",function(e){
+  var t=PRESETS[e.target.value];
+  if(t){ spec.textContent=t; render(); }
+});
+
+/* ---------- glyph tray ---------- */
+var ggrid=document.getElementById("ggrid");
+function drawGlyphs(){
+  var f=FACES[S.face];
+  ggrid.innerHTML=GLYPHS[S.gtab].map(function(g){
+    var safe=g.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    return '<button type="button" class="gcell" data-g="'+safe+'" aria-label="Insert '+safe+'" style="font-family:'+
+      f.stack.replace(/"/g,"&quot;")+'">'+safe+'</button>';
+  }).join("");
+}
+document.querySelector(".gbar").addEventListener("click",function(e){
+  var b=e.target.closest(".gtab"); if(!b) return;
+  S.gtab=b.getAttribute("data-g");
+  [].forEach.call(this.querySelectorAll(".gtab"),function(x){
+    var on=(x===b); x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on));
+  });
+  drawGlyphs();
+});
+ggrid.addEventListener("click",function(e){
+  var b=e.target.closest(".gcell"); if(!b) return;
+  insertAtCaret(b.getAttribute("data-g"));
+  b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+});
+
+/* ---------- caret handling ---------- */
+var savedRange=null;
+document.addEventListener("selectionchange",function(){
+  var sel=window.getSelection();
+  if(!sel || !sel.rangeCount) return;
+  var r=sel.getRangeAt(0);
+  if(spec.contains(r.commonAncestorContainer)) savedRange=r.cloneRange();
+});
+function insertAtCaret(txt){
+  spec.focus();
+  var sel=window.getSelection();
+  var range=null;
+  if(savedRange && spec.contains(savedRange.commonAncestorContainer)) range=savedRange.cloneRange();
+  if(!range){
+    range=document.createRange();
+    range.selectNodeContents(spec);
+    range.collapse(false);
+  }
+  range.deleteContents();
+  var node=document.createTextNode(txt);
+  range.insertNode(node);
+  range.setStartAfter(node); range.collapse(true);
+  if(sel){ sel.removeAllRanges(); sel.addRange(range); }
+  savedRange=range.cloneRange();
+  render();
+}
+spec.addEventListener("input",render);
+/* keep the specimen plain text — strip pasted markup */
+spec.addEventListener("paste",function(e){
+  e.preventDefault();
+  var t=(e.clipboardData||window.clipboardData).getData("text")||"";
+  insertAtCaret(t.replace(/\s+/g," "));
+});
+
+/* ---------- waterfall ---------- */
+var WFSCALE=[1,0.78,0.6,0.46,0.35,0.27,0.2,0.155,0.12];
+function buildWaterfall(){
+  if(!S.wf) return;
+  var f=FACES[S.face], txt=spec.textContent||" ";
+  document.getElementById("wfFrom").textContent=S.size;
+  wfBox.innerHTML=WFSCALE.map(function(k){
+    var px=Math.max(9,Math.round(S.size*k));
+    return '<div class="wfrow"><div class="sz">'+px+' PX</div><div class="sp" style="'+
+      'font-family:'+f.stack.replace(/"/g,"&quot;")+'; font-size:'+px+'px; line-height:'+S.lead+
+      '; letter-spacing:'+S.track+'em; text-align:'+S.align+'; text-transform:'+S.tcase+
+      (f.vf?'; font-variation-settings:&quot;wght&quot; '+S.weight:'; font-weight:'+S.weight)+
+      '">'+escapeHTML(txt)+'</div></div>';
+  }).join("");
+}
+function escapeHTML(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* ---------- render ---------- */
+function render(){
+  var f=FACES[S.face];
+  spec.style.fontFamily=f.stack;
+  spec.style.fontSize=S.size+"px";
+  spec.style.lineHeight=String(S.lead);
+  spec.style.letterSpacing=S.track+"em";
+  spec.style.textAlign=S.align;
+  spec.style.textTransform=S.tcase;
+  spec.style.maxWidth=S.col+"%";
+  if(f.vf){ spec.style.fontVariationSettings='"wght" '+S.weight; spec.style.fontWeight=""; }
+  else { spec.style.fontVariationSettings="normal"; spec.style.fontWeight=String(S.weight); }
+
+  document.getElementById("vSize").textContent=S.size+" px";
+  document.getElementById("vWeight").textContent=S.weight;
+  document.getElementById("vTrack").textContent=fmt3(S.track);
+  document.getElementById("vLead").textContent=S.lead.toFixed(2);
+  document.getElementById("vCol").textContent=S.col+"%";
+  document.getElementById("nCol").textContent=S.col===100?"Measure: full stage width":"Measure: "+S.col+"% of the stage";
+
+  document.getElementById("sbFace").textContent=f.n;
+  document.getElementById("sbSize").textContent=S.size;
+  document.getElementById("sbWeight").textContent=S.weight;
+  document.getElementById("sbTrack").textContent=fmt3(S.track);
+  document.getElementById("sbLead").textContent=S.lead.toFixed(2);
+  document.getElementById("sbChars").textContent=(spec.textContent||"").length;
+
+  buildWaterfall();
+}
+
+/* ---------- keyboard shortcuts (outside the specimen only) ---------- */
+document.addEventListener("keydown",function(e){
+  var t=e.target;
+  if(t===spec || (t && (t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"))) return;
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  var k=e.key, f=FACES[S.face], handled=true;
+  if(k==="+"||k==="="){ S.size=Math.min(320,S.size+4); rSize.value=S.size; }
+  else if(k==="-"||k==="_"){ S.size=Math.max(12,S.size-4); rSize.value=S.size; }
+  else if(k==="]"){ S.weight=snap(Math.min(f.wmax,S.weight+50),f); rWeight.value=S.weight; }
+  else if(k==="["){ S.weight=snap(Math.max(f.wmin,S.weight-50),f); rWeight.value=S.weight; }
+  else if(k==="i"||k==="I"){ setInv(!S.inv); handled=true; }
+  else if(k==="w"||k==="W"){ setWF(!S.wf); handled=true; }
+  else if(k>="1"&&k<="7"){ setFace(parseInt(k,10)-1); }
+  else handled=false;
+  if(handled){ e.preventDefault(); render(); }
+});
+
+/* ---------- boot ---------- */
+setFace(0);
+})();
+</script>
+</body>
+</html>

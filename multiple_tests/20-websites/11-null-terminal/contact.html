@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>contact — message.txt [+]</title>
+<meta name="description" content="Write to Iris Vanterpool in a working vim buffer: NORMAL and INSERT modes, hjkl motion, :w to send. Plus PGP key, contact fields and a location marker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════ null.terminal — shared identity ══════════════════ */
+:root{
+  --bg:#12100e;   --bg1:#1a1714;  --bg2:#241f1a;  --bg3:#332c25;
+  --dim:#6b6055;  --fg:#e8dcc8;   --fg1:#f5efe4;  --white:#fffaf0;
+  --red:#f14c4c;  --orange:#ce9178;--yellow:#dcdcaa;--green:#6a9955;
+  --cyan:#4ec9b0; --blue:#569cd6; --magenta:#c586c0;--brown:#8a6f4e;
+  --mono:'JetBrains Mono','IBM Plex Mono','SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace;
+  --glow:0 0 6px rgba(232,220,200,.13);
+  --tab:34px; --status:24px; --lh:20px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13.5px;
+  line-height:1.5;font-variant-ligatures:none;font-variant-numeric:tabular-nums;
+  text-shadow:var(--glow);overflow:hidden}
+::selection{background:var(--fg);color:var(--bg);text-shadow:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:1px solid var(--cyan);outline-offset:1px}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:900}
+.crt::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 1px,rgba(0,0,0,0) 1px 3px);
+  opacity:.55;mix-blend-mode:multiply}
+.crt::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(120% 100% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:var(--bg1)}
+*::-webkit-scrollbar-thumb{background:var(--bg3)}
+*{scrollbar-width:thin;scrollbar-color:var(--bg3) var(--bg1)}
+.shell{display:grid;grid-template-rows:var(--tab) minmax(0,1fr) auto var(--status);height:100dvh}
+.tabbar{display:flex;align-items:stretch;background:var(--bg1);border-bottom:1px solid var(--bg3);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:.5ch;padding:0 1.2ch;color:var(--magenta);font-weight:700;
+  white-space:nowrap;border-right:1px solid var(--bg3)}
+.brand i{font-style:normal;color:var(--bg);background:var(--magenta);padding:0 .5ch}
+.tabs{display:flex;align-items:stretch}
+.tab{display:flex;align-items:center;gap:.7ch;padding:0 1.4ch;color:var(--dim);
+  border-right:1px solid var(--bg3);white-space:nowrap;transition:color .12s,background .12s}
+.tab span.k{color:var(--bg3)}
+.tab:hover{color:var(--fg);background:var(--bg2)}
+.tab[aria-current="page"]{background:var(--bg2);color:var(--fg1);box-shadow:inset 0 2px 0 var(--cyan)}
+.tab[aria-current="page"] span.k{color:var(--cyan)}
+.tabfill{flex:1}
+.tabmeta{display:flex;align-items:center;gap:1.2ch;padding:0 1.2ch;color:var(--dim);white-space:nowrap;
+  border-left:1px solid var(--bg3)}
+.statusbar{display:flex;align-items:center;background:var(--bg2);border-top:1px solid var(--bg3);
+  font-size:12.5px;white-space:nowrap;overflow:hidden}
+.seg{display:flex;align-items:center;gap:.6ch;padding:0 1.2ch;height:100%}
+.seg.mode{background:var(--cyan);color:var(--bg);font-weight:700;text-shadow:none;letter-spacing:.08em}
+.seg.mode.m-INSERT{background:var(--green)}
+.seg.mode.m-COMMAND{background:var(--yellow)}
+.seg.mode.m-SENT{background:var(--magenta)}
+.seg.file{background:var(--bg3);color:var(--fg1)}
+.seg.file .mod{color:var(--yellow)}
+.seg.br{color:var(--magenta)}
+.seg.grow{flex:1;color:var(--dim);min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;
+  line-height:var(--status)}
+.seg.pos{background:var(--bg3);color:var(--fg1)}
+.seg.clock{background:var(--cyan);color:var(--bg);font-weight:700;text-shadow:none}
+pre{margin:0;font:inherit;white-space:pre}
+.c-cy{color:var(--cyan)}.c-ma{color:var(--magenta)}.c-ye{color:var(--yellow)}
+.c-rd{color:var(--red)}.c-bl{color:var(--blue)}.c-gr{color:var(--green)}
+.c-or{color:var(--orange)}.c-dm{color:var(--dim)}.c-br{color:var(--brown)}.c-w{color:var(--fg1)}
+
+/* ══════════════════ page: vim ══════════════════ */
+main.vimwrap{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,40ch);min-height:0}
+.vrule{background:var(--bg3)}
+.leftcol{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
+
+/* help split */
+.leftstack{display:flex;flex-direction:column;min-height:0;min-width:0}
+.helpsplit{display:none;flex:0 0 auto;max-height:44%;overflow:auto;
+  border-bottom:1px solid var(--bg3);background:var(--bg1)}
+.helpsplit.on{display:block}
+.helpsplit .hh{position:sticky;top:0;background:var(--bg2);border-bottom:1px solid var(--bg3);
+  padding:.1em 1.4ch;color:var(--yellow);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.helpsplit .hb{padding:.7em 2ch 1em}
+.helpsplit table{border-collapse:collapse;font-size:12.6px;width:100%}
+.helpsplit td{padding:.02em 1.6ch .02em 0;vertical-align:baseline}
+.helpsplit td.k{color:var(--magenta);white-space:nowrap}
+.helpsplit td.d{color:var(--fg)}
+.helpsplit .tagl{color:var(--cyan)}
+.helpsplit h4{margin:.9em 0 .25em;font-size:12.5px;color:var(--yellow);font-weight:700}
+.helpsplit h4:first-child{margin-top:0}
+
+/* buffer */
+.editor{flex:1 1 auto;position:relative;overflow:auto;background:var(--bg);outline:0;cursor:text;
+  min-height:0}
+.vline{display:grid;grid-template-columns:6ch minmax(0,1fr);height:var(--lh);line-height:var(--lh);
+  white-space:pre}
+.vline .gut{color:var(--bg3);text-align:right;padding-right:2ch;user-select:none;font-size:12.5px}
+.vline.curline{background:var(--bg1)}
+.vline.curline .gut{color:var(--yellow)}
+.vline .txt{overflow:hidden;text-overflow:clip}
+.vline.tilde .gut{color:transparent}
+.vline.tilde .txt{color:var(--bg3)}
+.hdrkey{color:var(--cyan)}
+.hdrval{color:var(--orange)}
+.sigline{color:var(--dim)}
+.vc{background:var(--fg);color:var(--bg);text-shadow:none;animation:cblink 1.06s steps(1) infinite}
+.vc.ins{background:transparent;color:inherit;box-shadow:inset 1px 0 0 var(--green);animation:none;
+  border-left:1px solid var(--green);margin-left:-1px}
+.vc.off{animation:none;background:var(--bg3);color:var(--fg)}
+@keyframes cblink{0%,55%{background:var(--fg);color:var(--bg)}55.01%,100%{background:transparent;color:inherit}}
+
+/* world map */
+.mapbox{border-top:1px solid var(--bg3);background:var(--bg);padding:.8em 2ch 1em;overflow-x:auto}
+.mapbox .mh{color:var(--dim);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:.4em}
+.map{color:var(--brown);font-size:11px;line-height:1.06;white-space:pre}
+.map .fr{color:var(--bg3)}
+.map .mk{color:var(--magenta);animation:mkblink 2.2s steps(1) infinite}
+@keyframes mkblink{0%,60%{opacity:1}60.01%,100%{opacity:.25}}
+.maploc{color:var(--dim);font-size:11.8px;margin-top:.5em;display:flex;gap:2ch;flex-wrap:wrap}
+.maploc b{color:var(--cyan);font-weight:400}
+
+/* right rail */
+.rail{overflow:auto;padding:1em 1.6ch 3em;background:var(--bg)}
+.card{border:1px solid var(--bg3);margin-bottom:1.1em}
+.card h3{margin:0;padding:.15em 1.2ch;font-size:11.5px;font-weight:400;color:var(--yellow);
+  letter-spacing:.12em;text-transform:uppercase;background:var(--bg1);border-bottom:1px solid var(--bg3);
+  display:flex;gap:1ch}
+.card h3 .tt{color:var(--bg3)}
+.card .bd{padding:.6em 1.2ch}
+dl.fields{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:.06em 1ch;margin:0;font-size:12.6px}
+dl.fields dt{color:var(--cyan)}
+dl.fields dd{margin:0;color:var(--fg);overflow-wrap:anywhere}
+dl.fields dd .sm{color:var(--dim)}
+.pgp{font-size:10.5px;line-height:1.25;color:var(--dim);max-height:12.5em;overflow:auto;
+  white-space:pre;letter-spacing:-.02em}
+.pgp .arm{color:var(--green)}
+.pgp .fp{color:var(--magenta)}
+.copybtn{font:inherit;font-size:11.5px;background:none;border:1px solid var(--bg3);color:var(--dim);
+  padding:0 1ch;margin-top:.5em;cursor:pointer;text-shadow:var(--glow)}
+.copybtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.outbox{font-size:12.3px;color:var(--dim);margin:0;padding:0;list-style:none;max-height:9em;overflow:auto}
+.outbox li{display:flex;gap:1ch;border-bottom:1px dotted var(--bg2);padding:.08em 0}
+.outbox li .t{color:var(--bg3)}
+.outbox li .s{color:var(--green)}
+.outbox li.empty{display:block;color:var(--dim)}
+.keys{font-size:12.2px;color:var(--dim);line-height:1.75}
+.keys b{color:var(--magenta);font-weight:400;border:1px solid var(--bg3);padding:0 .5ch}
+.keys .d{color:var(--fg)}
+
+/* cmdline */
+.cmdline{background:var(--bg);border-top:1px solid var(--bg3);padding:.06em 1.4ch;height:23px;
+  line-height:21px;font-size:12.8px;white-space:nowrap;overflow:hidden;color:var(--fg)}
+.cmdline .pr{color:var(--fg1)}
+.cmdline.err{color:var(--red)}
+.cmdline.ok{color:var(--green)}
+.cmdline .cc{background:var(--fg);color:var(--bg);text-shadow:none;
+  animation:cblink 1.06s steps(1) infinite}
+#sink{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+
+@media (max-width:900px){
+  main.vimwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 1px auto}
+  .vrule{height:1px}
+  .rail{max-height:15rem}
+  .vline{grid-template-columns:5ch minmax(0,1fr)}
+  .mapbox{padding:.6em 1ch .8em}
+}
+@media (max-width:620px){body{font-size:12.5px}.seg.br,.seg.grow{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .vc,.cmdline .cc,.map .mk{animation:none}
+  .vc{background:var(--fg);color:var(--bg)}
+}
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<input id="sink" aria-hidden="true" tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<div class="shell">
+  <nav class="tabbar" aria-label="Primary">
+    <div class="brand"><i>◈</i> null.terminal</div>
+    <div class="tabs">
+      <a class="tab" href="./index.html"><span class="k">1</span> shell</a>
+      <a class="tab" href="./projects.html"><span class="k">2</span> projects</a>
+      <a class="tab" href="./whoami.html"><span class="k">3</span> whoami</a>
+      <a class="tab" href="./logs.html"><span class="k">4</span> logs</a>
+      <a class="tab" href="./contact.html" aria-current="page"><span class="k">5</span> contact</a>
+    </div>
+    <div class="tab tabfill" aria-hidden="true"></div>
+    <div class="tabmeta">vim 9.1 <span class="c-dm">·</span> <span class="c-cy">1</span> buffer</div>
+  </nav>
+
+  <main class="vimwrap">
+    <div class="leftcol">
+      <div class="leftstack">
+        <!-- :help split -->
+        <section class="helpsplit" id="help" aria-label="Vim help">
+          <div class="hh">help.txt — [Help] [RO]</div>
+          <div class="hb">
+            <h4><span class="tagl">*null-vim-motion*</span> Motion</h4>
+            <table>
+              <tr><td class="k">h j k l</td><td class="d">left, down, up, right. Arrow keys also work; nobody is watching.</td></tr>
+              <tr><td class="k">w  b</td><td class="d">forward / backward one word</td></tr>
+              <tr><td class="k">0  ^  $</td><td class="d">start of line, first non-blank, end of line</td></tr>
+              <tr><td class="k">gg  G</td><td class="d">first line, last line</td></tr>
+            </table>
+            <h4><span class="tagl">*null-vim-insert*</span> Entering insert mode</h4>
+            <table>
+              <tr><td class="k">i  a</td><td class="d">insert before / after the cursor</td></tr>
+              <tr><td class="k">I  A</td><td class="d">insert at first non-blank / end of line</td></tr>
+              <tr><td class="k">o  O</td><td class="d">open a line below / above</td></tr>
+              <tr><td class="k">Esc</td><td class="d">back to normal mode</td></tr>
+            </table>
+            <h4><span class="tagl">*null-vim-edit*</span> Editing</h4>
+            <table>
+              <tr><td class="k">x  X</td><td class="d">delete character under / before the cursor</td></tr>
+              <tr><td class="k">dd  D</td><td class="d">delete line / to end of line</td></tr>
+              <tr><td class="k">u</td><td class="d">undo. thirty levels, which is twenty-nine more than you need.</td></tr>
+            </table>
+            <h4><span class="tagl">*null-vim-cmd*</span> Command line</h4>
+            <table>
+              <tr><td class="k">:w</td><td class="d">write the buffer — that is, send the message</td></tr>
+              <tr><td class="k">:q</td><td class="d">quit: clears the buffer back to the template</td></tr>
+              <tr><td class="k">:wq  :x</td><td class="d">send, then clear</td></tr>
+              <tr><td class="k">:e {page}</td><td class="d">edit another page: shell, projects, whoami, logs</td></tr>
+              <tr><td class="k">:tab {n}</td><td class="d">go to tab 1–5</td></tr>
+              <tr><td class="k">:set nu / nonu</td><td class="d">line numbers on or off</td></tr>
+              <tr><td class="k">:help  :q!</td><td class="d">open this split / close it</td></tr>
+              <tr><td class="k">:version</td><td class="d">what this actually is</td></tr>
+            </table>
+            <p style="color:var(--dim);margin:.9em 0 0">Not implemented, in descending order of how often people
+            try it: <span class="c-or">visual mode</span>, <span class="c-or">registers</span>,
+            <span class="c-or">macros</span>, <span class="c-or">:%s///g</span>,
+            <span class="c-or">ctrl-r</span>. This is 400 lines of JavaScript, not Bram&rsquo;s life work.</p>
+          </div>
+        </section>
+
+        <!-- the buffer -->
+        <section class="editor" id="editor" tabindex="0" role="textbox" aria-multiline="true"
+                 aria-label="Message buffer — a vim-style editor. Press i to insert, Escape for normal mode, colon w to send."></section>
+      </div>
+
+      <!-- world map -->
+      <div class="mapbox">
+        <div class="mh">┤ location ├</div>
+        <pre class="map" role="img" aria-label="ASCII world map with a marker on Rotterdam, the Netherlands"><span class="fr">┌──────────────────────────────────────────────────┐</span>
+<span class="fr">│</span>         ▄▄▄▄▄▄                ▄▄▄▄▄▄▄▄▄▄▄        <span class="fr">│</span>
+<span class="fr">│</span>      ▄████████▄▄          ▄▄████████████████▄▄   <span class="fr">│</span>
+<span class="fr">│</span>    ▄███████████▀        ▄███████████████████████▄<span class="fr">│</span>
+<span class="fr">│</span>    ▀███████████        ▐██<span class="mk">◆</span>████████████████████▀ <span class="fr">│</span>
+<span class="fr">│</span>      ▀████████          ▀███████▀▀████████████▀  <span class="fr">│</span>
+<span class="fr">│</span>        ▀████▀             ▀█████▄  ▐███████▀     <span class="fr">│</span>
+<span class="fr">│</span>          ▐██▖              ██████▄   ▀█████▄     <span class="fr">│</span>
+<span class="fr">│</span>           ███▖             ▐██████▖     ▀███▛    <span class="fr">│</span>
+<span class="fr">│</span>           ▐██▌              ▀█████▌       ▀▀     <span class="fr">│</span>
+<span class="fr">│</span>            ▀█▘                ▀███▘   ▄▄▄        <span class="fr">│</span>
+<span class="fr">└──────────────────────────────────────────────────┘</span></pre>
+        <div class="maploc">
+          <span><b>◆</b> Rotterdam, NL</span><span>51.9225° N, 4.4792° E</span>
+          <span>UTC+01:00 <span id="tzoff"></span></span><span>replies in 1–2 days, honestly</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="vrule" aria-hidden="true"></div>
+
+    <aside class="rail" aria-label="Contact details">
+      <div class="card">
+        <h3><span class="tt">┤</span> channels <span class="tt">├</span></h3>
+        <div class="bd">
+          <dl class="fields">
+            <dt>email</dt><dd>iris@null.terminal</dd>
+            <dt>work</dt><dd>iris.v@halide.compute</dd>
+            <dt>matrix</dt><dd>@iris:null.terminal</dd>
+            <dt>irc</dt><dd>irc.libera.chat <span class="sm">— nick</span> vanter</dd>
+            <dt>fediverse</dt><dd>@iris@bsd.town</dd>
+            <dt>git</dt><dd>git.null.terminal/iris</dd>
+            <dt>calls</dt><dd>Tue &amp; Thu, 13:00–16:00 CET</dd>
+            <dt>no</dt><dd class="sm">recruiters for &ldquo;full-stack rockstars&rdquo;</dd>
+            <dt>yes</dt><dd class="sm">anything with a datasheet attached</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="tt">┤</span> public key <span class="tt">├</span></h3>
+        <div class="bd">
+          <pre class="pgp" id="pgpblock"><span class="arm">-----BEGIN PGP PUBLIC KEY BLOCK-----</span>
+Comment: iris vanterpool &lt;iris@null.terminal&gt;
+Comment: ed25519 / cv25519, created 2019-04-02
+
+mDMEXKa1RhYJKwYBBAHaRw8BAQdAq3Vn2sPz9tKm1Yx4Rk0aQe7cGpH0uWm3n4Tt
+Zk9xQ2C0K0lyaXMgVmFudGVycG9vbCA8aXJpc0BudWxsLnRlcm1pbmFsPoiQBBMW
+CAA4FiEEfywqQdDouxNPZ0K2mE1a3xRb9AUCXKa1RgIbAwULCQgHAgYVCgkICwIE
+FgIDAQIeAQIXgAAKCRCYTVrfFFv0BbYtAP9Yq0nZzKjK4x9lTf2vJmQmJ7c1kQxT
+r0h5m1vN6bAqAgEAtq2r8n9YkQ4d1lF5xJqZ2sHc3pT0mW8vN4kR7bQxYQO4OARc
+prVGEgorBgEEAZdVAQUBAQdAJ1n8vQ2m3kR7tYxZ0pW4qLc9nB6sT1mK8vX3yQ7d
+Zk0DAQgHiHgEGBYIACAWIQR/LCpB0Oi7E09nQraYTVrfFFv0BQUCXKa1RgIbDAAK
+CRCYTVrfFFv0BfN3AQCq8vX2mK9nT4bR7yQ1pW3zJm0dHc5sT8kL2vN6bAqxAgD9
+E1kQ8mW4vN7bR2yT0pX9qLc3nB6sJ1mK8vX3yQ7dZk0=
+=nH4c
+<span class="arm">-----END PGP PUBLIC KEY BLOCK-----</span></pre>
+          <div style="margin-top:.4em;font-size:11.8px;color:var(--dim)">fingerprint
+            <span class="fp c-ma">7F2C 9A41 D0E8 BB13 4F67 42B6 984D 5ADF 145B F405</span></div>
+          <button class="copybtn" id="copykey" type="button">[ copy fingerprint ]</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="tt">┤</span> outbox <span class="tt">├</span></h3>
+        <div class="bd">
+          <ul class="outbox" id="outbox"><li class="empty">nothing sent this session. <span class="c-ma">:w</span> writes the buffer.</li></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="tt">┤</span> quick keys <span class="tt">├</span></h3>
+        <div class="bd keys">
+          <b>i</b> <span class="d">insert</span> · <b>Esc</b> <span class="d">normal</span> · <b>h j k l</b> <span class="d">move</span><br>
+          <b>:w</b> <span class="d">send</span> · <b>:q</b> <span class="d">clear</span> · <b>:help</b> <span class="d">this, but longer</span><br>
+          <span style="color:var(--dim)">digits are counts here — use <b style="color:var(--magenta)">:tab 2</b> or the tab bar to navigate.</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="cmdline" id="cmdline">&nbsp;</div>
+
+  <footer class="statusbar">
+    <span class="seg mode m-NORMAL" id="sbmode">NORMAL</span>
+    <span class="seg file">message.txt <span class="mod" id="sbmod">[+]</span></span>
+    <span class="seg br">⑂ draft</span>
+    <span class="seg grow" id="sbmsg">press <b style="color:var(--magenta);font-weight:400">i</b> to start typing · <b style="color:var(--magenta);font-weight:400">:help</b> for the full list</span>
+    <span class="seg pos" id="sbpos">1,1</span>
+    <span class="seg pos" id="sbpct">All</span>
+    <span class="seg clock" id="sbclock">00:00:00</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function p2(n){return String(n).padStart(2,'0')}
+  function hhmmss(){var d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+  var clk=document.getElementById('sbclock');
+  clk.textContent=hhmmss(); setInterval(function(){clk.textContent=hhmmss()},1000);
+  var offs=-new Date().getTimezoneOffset()/60;
+  document.getElementById('tzoff').textContent='· you are at UTC'+(offs>=0?'+':'')+offs;
+
+  /* ════════ vim state ════════ */
+  var TEMPLATE=[
+    'To:      iris@null.terminal',
+    'From:    ',
+    'Subject: ',
+    '',
+    'Hi Iris,',
+    '',
+    '',
+    '',
+    '-- ',
+    'sent from null.terminal'
+  ];
+  var buf=TEMPLATE.slice(), cy=1, cx=9, mode='NORMAL', cmd='', pending='',
+      modified=false, undoStack=[], nu=true, sentCount=0;
+  var HINT='press <b style="color:var(--magenta);font-weight:400">i</b> to start typing · '+
+           '<b style="color:var(--magenta);font-weight:400">:help</b> for the full list';
+  var msg={text:HINT, cls:''};
+
+  var editor=document.getElementById('editor'),
+      cmdline=document.getElementById('cmdline'),
+      sbmode=document.getElementById('sbmode'),
+      sbmod=document.getElementById('sbmod'),
+      sbpos=document.getElementById('sbpos'),
+      sbpct=document.getElementById('sbpct'),
+      sbmsg=document.getElementById('sbmsg'),
+      helpEl=document.getElementById('help'),
+      sink=document.getElementById('sink');
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function clampCursor(){
+    if(cy<0)cy=0; if(cy>buf.length-1)cy=buf.length-1;
+    var max=mode==='INSERT'?buf[cy].length:Math.max(0,buf[cy].length-1);
+    if(cx>max)cx=max; if(cx<0)cx=0;
+  }
+  function snapshot(){
+    undoStack.push({b:buf.slice(),y:cy,x:cx});
+    if(undoStack.length>30) undoStack.shift();
+  }
+
+  /* ── render ── */
+  function paint(){
+    clampCursor();
+    var rows=Math.max(buf.length+1,Math.floor(editor.clientHeight/20));
+    var out='';
+    for(var i=0;i<rows;i++){
+      if(i<buf.length){
+        var line=buf[i], txt='';
+        // header colouring
+        var m=/^([A-Z][A-Za-z-]*:)(\s*)(.*)$/.exec(line);
+        var isHdr = i<3 && m;
+        if(i===cy){
+          var pre=line.slice(0,cx), ch=line.charAt(cx)||' ', post=line.slice(cx+1);
+          txt=esc(pre)+'<span class="vc'+(mode==='INSERT'?' ins':'')+(mode==='COMMAND'?' off':'')+'">'+
+              esc(ch)+'</span>'+esc(post);
+        } else if(isHdr){
+          txt='<span class="hdrkey">'+esc(m[1])+'</span>'+esc(m[2])+'<span class="hdrval">'+esc(m[3])+'</span>';
+        } else if(i>=buf.length-2 && /^(--\s?|sent from)/.test(line)){
+          txt='<span class="sigline">'+esc(line)+'</span>';
+        } else {
+          txt=esc(line);
+        }
+        out+='<div class="vline'+(i===cy?' curline':'')+'"><span class="gut">'+
+             (nu?(i+1):'')+'</span><span class="txt">'+txt+'</span></div>';
+      } else {
+        out+='<div class="vline tilde"><span class="gut"></span><span class="txt">~</span></div>';
+      }
+    }
+    editor.innerHTML=out;
+    // status
+    sbmode.textContent = mode==='COMMAND' ? 'COMMAND' : (mode==='INSERT' ? '-- INSERT --' : 'NORMAL');
+    sbmode.className='seg mode m-'+mode;
+    sbmod.textContent = modified ? '[+]' : '';
+    sbpos.textContent=(cy+1)+','+(buf[cy].length?cx+1:'0-1');
+    var frac = buf.length<=1 ? 100 : Math.round(cy/(buf.length-1)*100);
+    sbpct.textContent = cy===0?'Top':(cy===buf.length-1?'Bot':frac+'%');
+    sbmsg.innerHTML = msg.text;
+    // cmdline
+    if(mode==='COMMAND'){
+      cmdline.className='cmdline';
+      cmdline.innerHTML='<span class="pr">:</span>'+esc(cmd)+'<span class="cc"> </span>';
+    } else {
+      cmdline.className='cmdline'+(msg.cls?' '+msg.cls:'');
+      cmdline.innerHTML = msg.cmdline || '&nbsp;';
+    }
+    // keep cursor line visible
+    var lineTop=cy*20, view=editor.scrollTop, h=editor.clientHeight;
+    if(lineTop<view) editor.scrollTop=lineTop;
+    else if(lineTop+20>view+h) editor.scrollTop=lineTop+20-h;
+  }
+  function say(text, cls, cmdlineText){
+    msg={text:text, cls:cls||'', cmdline: cmdlineText!==undefined?cmdlineText:text};
+    paint();
+  }
+
+  /* ── motions ── */
+  function firstNonBlank(l){ var m=/\S/.exec(l); return m?m.index:0; }
+  function wordFwd(){
+    var l=buf[cy];
+    var i=cx;
+    while(i<l.length && /\S/.test(l[i])) i++;
+    while(i<l.length && /\s/.test(l[i])) i++;
+    if(i>=l.length){
+      if(cy<buf.length-1){ cy++; cx=firstNonBlank(buf[cy]); return; }
+      cx=Math.max(0,l.length-1); return;
+    }
+    cx=i;
+  }
+  function wordBack(){
+    var l=buf[cy], i=cx-1;
+    while(i>=0 && /\s/.test(l[i])) i--;
+    while(i>0 && /\S/.test(l[i-1])) i--;
+    if(i<0){
+      if(cy>0){ cy--; cx=Math.max(0,buf[cy].length-1); return; }
+      cx=0; return;
+    }
+    cx=i;
+  }
+
+  /* ── commands ── */
+  var ROUTES={shell:'index.html',index:'index.html',projects:'projects.html',
+              whoami:'whoami.html',cv:'whoami.html',logs:'logs.html',blog:'logs.html',
+              contact:'contact.html'};
+  var TABS=['index.html','projects.html','whoami.html','logs.html','contact.html'];
+
+  function bodyBytes(){ return buf.join('\n').length; }
+  function doWrite(){
+    var subject=(buf[2]||'').replace(/^Subject:\s*/,'').trim();
+    var end=buf.indexOf('-- '); if(end<0) end=buf.length;
+    var body=buf.slice(3,end).join('\n').replace(/^\s*Hi Iris,\s*/,'').trim();
+    if(!body){
+      say('E32: No message to write — the buffer is still the template','err',
+          'E32: nothing to send. type something first: press <b>i</b>, write, then <b>:w</b>');
+      return false;
+    }
+    sentCount++;
+    modified=false;
+    var stamp=hhmmss();
+    var ob=document.getElementById('outbox');
+    if(ob.querySelector('.empty')) ob.innerHTML='';
+    var li=document.createElement('li');
+    li.innerHTML='<span class="t">'+stamp+'</span><span class="s">sent</span><span>'+
+      esc(subject||'(no subject)').slice(0,26)+'</span>';
+    ob.insertBefore(li, ob.firstChild);
+    say('"message.txt" '+buf.length+'L, '+bodyBytes()+'B written',
+        'ok',
+        '"message.txt" '+buf.length+'L, '+bodyBytes()+'B written — queued for iris@null.terminal ['+
+        sentCount+' this session]');
+    return true;
+  }
+  function doClear(){
+    snapshot();
+    buf=TEMPLATE.slice(); cy=1; cx=9; modified=false;
+  }
+  function runCmd(c){
+    c=c.trim();
+    var parts=c.split(/\s+/), head=parts[0], arg=parts.slice(1).join(' ');
+    if(head==='w'||head==='write'){ doWrite(); return; }
+    if(head==='wq'||head==='x'||head==='xit'){ if(doWrite()){ setTimeout(function(){ doClear();
+      say('buffer cleared. write another if you think of something.','ok'); },700);} return; }
+    if(head==='q'||head==='quit'){
+      if(helpEl.classList.contains('on')){ helpEl.classList.remove('on'); say('help closed',''); return; }
+      doClear(); say('buffer cleared — E37 suppressed, nothing was going to be lost anyway','');
+      return; }
+    if(head==='q!'||head==='qa'||head==='qa!'){ helpEl.classList.remove('on'); doClear();
+      say('buffer discarded','' ); return; }
+    if(head==='help'||head==='h'){ helpEl.classList.add('on');
+      say('help.txt opened in a split — :q closes it',''); return; }
+    if(head==='set'){
+      if(arg==='nu'||arg==='number'){ nu=true; say('line numbers on',''); return; }
+      if(arg==='nonu'||arg==='nonumber'){ nu=false; say('line numbers off',''); return; }
+      say('E518: Unknown option: '+esc(arg),'err'); return;
+    }
+    if(head==='e'||head==='edit'){
+      var t=ROUTES[arg.replace(/^\.\//,'').replace(/\.html$/,'')];
+      if(t){ say('opening '+esc(arg)+' …',''); setTimeout(function(){location.href='./'+t},260); return; }
+      say('E447: Cannot find file "'+esc(arg)+'" in path','err'); return;
+    }
+    if(head==='tab'||head==='tabn'){
+      var n=parseInt(arg,10);
+      if(n>=1&&n<=5){ say('tab '+n+' …',''); setTimeout(function(){location.href='./'+TABS[n-1]},240); return; }
+      say('E474: tab takes 1–5','err'); return;
+    }
+    if(head==='noh'||head==='nohl'||head==='nohlsearch'){ say(HINT,'',''); return; }
+    if(head==='version'){ say('NULL-VIM 0.4 — about 400 lines of JavaScript, no undo tree, no macros, '+
+      'and a great deal of affection for the real thing.',''); return; }
+    if(head==='sh'||head==='!'){ say('E12: Command not allowed from a website. Obviously.','err'); return; }
+    if(head===''){ say(HINT,'',''); return; }
+    say('E492: Not an editor command: '+esc(c),'err');
+  }
+
+  /* ── key handling ── */
+  function insertText(t){
+    snapshot(); modified=true;
+    var l=buf[cy];
+    buf[cy]=l.slice(0,cx)+t+l.slice(cx);
+    cx+=t.length;
+  }
+  function normalKey(k,e){
+    if(pending==='d'){
+      pending='';
+      if(k==='d'){ snapshot(); modified=true;
+        buf.splice(cy,1); if(!buf.length) buf=['']; if(cy>buf.length-1) cy=buf.length-1;
+        cx=firstNonBlank(buf[cy]); return true; }
+      return true;
+    }
+    if(pending==='g'){
+      pending='';
+      if(k==='g'){ cy=0; cx=firstNonBlank(buf[0]); return true; }
+      return true;
+    }
+    switch(k){
+      case 'h': case 'ArrowLeft': cx--; return true;
+      case 'l': case 'ArrowRight': cx++; return true;
+      case 'j': case 'ArrowDown': cy++; return true;
+      case 'k': case 'ArrowUp': cy--; return true;
+      case '0': case 'Home': cx=0; return true;
+      case '^': cx=firstNonBlank(buf[cy]); return true;
+      case '$': case 'End': cx=Math.max(0,buf[cy].length-1); return true;
+      case 'w': wordFwd(); return true;
+      case 'b': wordBack(); return true;
+      case 'G': cy=buf.length-1; cx=firstNonBlank(buf[cy]); return true;
+      case 'g': pending='g'; return true;
+      case 'd': pending='d'; return true;
+      case 'D': snapshot(); modified=true; buf[cy]=buf[cy].slice(0,cx); return true;
+      case 'x': if(buf[cy].length){ snapshot(); modified=true;
+                  buf[cy]=buf[cy].slice(0,cx)+buf[cy].slice(cx+1); } return true;
+      case 'X': if(cx>0){ snapshot(); modified=true;
+                  buf[cy]=buf[cy].slice(0,cx-1)+buf[cy].slice(cx); cx--; } return true;
+      case 'i': mode='INSERT'; say('-- INSERT --','','-- INSERT --'); return true;
+      case 'a': mode='INSERT'; cx=Math.min(buf[cy].length,cx+1);
+                say('-- INSERT --','','-- INSERT --'); return true;
+      case 'A': mode='INSERT'; cx=buf[cy].length; say('-- INSERT --','','-- INSERT --'); return true;
+      case 'I': mode='INSERT'; cx=firstNonBlank(buf[cy]); say('-- INSERT --','','-- INSERT --'); return true;
+      case 'o': snapshot(); modified=true; buf.splice(cy+1,0,''); cy++; cx=0; mode='INSERT';
+                say('-- INSERT --','','-- INSERT --'); return true;
+      case 'O': snapshot(); modified=true; buf.splice(cy,0,''); cx=0; mode='INSERT';
+                say('-- INSERT --','','-- INSERT --'); return true;
+      case 'u': if(undoStack.length){ var s=undoStack.pop(); buf=s.b; cy=s.y; cx=s.x;
+                  say('1 change; before #'+(undoStack.length+1),''); }
+                else say('Already at oldest change','');
+                return true;
+      case ':': mode='COMMAND'; cmd=''; return true;
+      case '/': say('E486: search is not implemented. try reading the whole buffer, it is nine lines.','err');
+                return true;
+      case 'Escape': say(HINT,'',''); return true;
+      case 'Enter': cy++; cx=firstNonBlank(buf[Math.min(cy,buf.length-1)]); return true;
+      case 'Backspace': cx--; return true;
+    }
+    if(/^[0-9]$/.test(k)){
+      say('counts are not implemented — but <b>:tab '+k+'</b> will switch tabs if that is what you meant','',
+          'counts are not implemented. :tab '+k+' switches tabs.');
+      return true;
+    }
+    return false;
+  }
+  function insertKey(k,e){
+    if(k==='Escape'){ mode='NORMAL'; cx=Math.max(0,cx-1); say(HINT,'',''); return true; }
+    if(k==='Enter'){ snapshot(); modified=true;
+      var l=buf[cy]; buf[cy]=l.slice(0,cx); buf.splice(cy+1,0,l.slice(cx)); cy++; cx=0; return true; }
+    if(k==='Backspace'){
+      if(cx>0){ snapshot(); modified=true; buf[cy]=buf[cy].slice(0,cx-1)+buf[cy].slice(cx); cx--; }
+      else if(cy>0){ snapshot(); modified=true; var prev=buf[cy-1]; cx=prev.length;
+        buf[cy-1]=prev+buf[cy]; buf.splice(cy,1); cy--; }
+      return true; }
+    if(k==='Tab'){ insertText('  '); return true; }
+    if(k==='ArrowLeft'){ cx--; return true; }
+    if(k==='ArrowRight'){ cx++; return true; }
+    if(k==='ArrowUp'){ cy--; return true; }
+    if(k==='ArrowDown'){ cy++; return true; }
+    if(k==='Home'){ cx=0; return true; }
+    if(k==='End'){ cx=buf[cy].length; return true; }
+    if(k.length===1){ insertText(k); return true; }
+    return false;
+  }
+  function commandKey(k,e){
+    if(k==='Escape'){ mode='NORMAL'; cmd=''; say(HINT,'',''); return true; }
+    if(k==='Enter'){ var c=cmd; cmd=''; mode='NORMAL'; runCmd(c); return true; }
+    if(k==='Backspace'){ if(cmd.length) cmd=cmd.slice(0,-1); else { mode='NORMAL'; } return true; }
+    if(k==='Tab'){ return true; }
+    if(k.length===1){ cmd+=k; return true; }
+    return false;
+  }
+
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var tag=e.target&&e.target.tagName;
+    if(tag==='INPUT' && e.target!==sink) return;
+    if((tag==='BUTTON'||tag==='A') && (e.key==='Enter'||e.key===' ')) return;
+    var k=e.key, handled=false;
+    if(mode==='NORMAL') handled=normalKey(k,e);
+    else if(mode==='INSERT') handled=insertKey(k,e);
+    else handled=commandKey(k,e);
+    if(handled){
+      if(k===' '||k==='Tab'||k==='Enter'||k==='/'||k==="'"||k.indexOf('Arrow')===0||
+         k==='Backspace'||k==='Home'||k==='End'||k===':') e.preventDefault();
+      if(k.length===1) e.preventDefault();
+      paint();
+    }
+  });
+
+  /* mobile: a hidden input keeps the on-screen keyboard alive */
+  editor.addEventListener('pointerdown',function(e){
+    // place the cursor where the user tapped, roughly
+    var rect=editor.getBoundingClientRect();
+    var row=Math.floor((e.clientY-rect.top+editor.scrollTop)/20);
+    if(row>=0 && row<buf.length){
+      cy=row;
+      var chw=editor.querySelector('.vline .txt');
+      var left=chw?chw.getBoundingClientRect().left:rect.left;
+      var cw=8.1;
+      var probe=document.createElement('span');
+      probe.style.cssText='position:absolute;visibility:hidden;white-space:pre';
+      probe.textContent='0'.repeat(10); editor.appendChild(probe);
+      cw=probe.getBoundingClientRect().width/10; probe.remove();
+      cx=Math.max(0,Math.round((e.clientX-left)/cw));
+      paint();
+    }
+    if(matchMedia('(pointer:coarse)').matches){ sink.focus({preventScroll:true}); }
+  });
+  sink.addEventListener('input',function(){
+    var v=sink.value; sink.value='';
+    if(!v) return;
+    if(mode==='INSERT'){ insertText(v); paint(); }
+    else if(mode==='COMMAND'){ cmd+=v; paint(); }
+    else { for(var i=0;i<v.length;i++){ normalKey(v[i]); } paint(); }
+  });
+
+  document.getElementById('copykey').addEventListener('click',function(e){
+    var fp='7F2C 9A41 D0E8 BB13 4F67 42B6 984D 5ADF 145B F405';
+    var b=e.currentTarget;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(fp).then(function(){
+        b.textContent='[ copied ]'; setTimeout(function(){b.textContent='[ copy fingerprint ]'},1600);
+      }, function(){ b.textContent='[ select it manually, sorry ]'; });
+    } else { b.textContent='[ select it manually, sorry ]'; }
+  });
+
+  addEventListener('resize',paint);
+  paint();
+  // the first paint happens before layout, so the ~ filler is short; repaint once laid out
+  requestAnimationFrame(paint);
+  addEventListener('load',paint);
+  if(window.ResizeObserver){
+    var painting=false;
+    new ResizeObserver(function(){
+      if(painting) return; painting=true;
+      requestAnimationFrame(function(){ paint(); painting=false; });
+    }).observe(editor);
+  }
+  editor.focus({preventScroll:true});
+})();
+</script>
+</body>
+</html>

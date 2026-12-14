@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geometry Calculator</title>
+<meta name="description" content="Drag the drawing or type exact values. Stack, reach, trail, front centre, standover and toe overlap computed live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+ --paper:#eceae4; --paper2:#e3e0d8; --graph:#23262b; --mid:#5d6873; --faint:#9aa3ac;
+ --blue:#7b8792; --orange:#ef5b0c; --line:#c2beb4;
+ --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+ --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--graph);font-family:var(--sans);font-size:16px;line-height:1.55;
+ background-image:linear-gradient(rgba(120,130,140,.055) 1px,transparent 1px),
+                  linear-gradient(90deg,rgba(120,130,140,.055) 1px,transparent 1px);
+ background-size:24px 24px}
+a{color:var(--graph)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 18px}
+
+/* --- nav --- */
+header.top{border-bottom:1.5px solid var(--graph);background:var(--paper);position:sticky;top:0;z-index:60}
+.top-in{max-width:1320px;margin:0 auto;padding:0 18px;display:flex;align-items:stretch;gap:0;flex-wrap:wrap;min-height:52px}
+.brand{display:flex;flex-direction:column;justify-content:center;padding:6px 16px 6px 0;border-right:1px solid var(--line)}
+.brand b{font-family:var(--sans);font-weight:700;letter-spacing:.14em;font-size:15px;line-height:1}
+.brand span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mid);margin-top:3px}
+nav.main{display:flex;margin-left:auto;flex-wrap:wrap}
+nav.main a{display:flex;align-items:center;padding:0 15px;font-family:var(--mono);font-size:11.5px;
+ letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--mid);border-left:1px solid var(--line)}
+nav.main a:hover{background:var(--paper2);color:var(--graph)}
+nav.main a[aria-current="page"]{background:var(--graph);color:var(--paper)}
+nav.main a[aria-current="page"]:after{content:"";}
+
+/* --- drawing sheet --- */
+.sheet{border:1.5px solid var(--graph);background:var(--paper);margin:22px 0 0;position:relative;
+ box-shadow:2px 2px 0 rgba(35,38,43,.12)}
+.sheet .zones{position:absolute;inset:0;pointer-events:none}
+.sheet .zt{position:absolute;font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.1em}
+.sheet-body{padding:16px 16px 0}
+.dwgframe{border:1px solid var(--mid);padding:8px;position:relative;background:
+  repeating-linear-gradient(0deg,transparent 0 23px,rgba(120,130,140,.05) 23px 24px),
+  repeating-linear-gradient(90deg,transparent 0 23px,rgba(120,130,140,.05) 23px 24px)}
+.dwgframe svg{display:block;width:100%;height:auto}
+
+/* title block */
+.tblock{display:grid;grid-template-columns:repeat(6,1fr);border-top:1.5px solid var(--graph);
+ border-left:0;margin-top:14px;font-family:var(--mono)}
+.tblock .c{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 9px;min-width:0}
+.tblock .c:last-child{border-right:0}
+.tblock .k{font-size:8.5px;letter-spacing:.16em;color:var(--mid);text-transform:uppercase}
+.tblock .v{font-size:12.5px;font-weight:500;letter-spacing:.03em;overflow-wrap:anywhere}
+.tblock .wide{grid-column:span 3}
+@media(max-width:760px){.tblock{grid-template-columns:repeat(2,1fr)}.tblock .wide{grid-column:span 2}}
+
+/* headings & rules */
+h1{font-family:var(--sans);font-weight:700;letter-spacing:-.015em;font-size:clamp(30px,5.4vw,54px);
+ line-height:.98;margin:0 0 6px;text-transform:uppercase}
+h1 em{font-style:normal;display:block;font-size:.33em;letter-spacing:.2em;font-weight:500;color:var(--mid);margin-top:10px}
+h2.sec{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--graph);
+ margin:0 0 14px;padding-bottom:6px;border-bottom:1.5px solid var(--graph);display:flex;gap:10px;align-items:baseline}
+h2.sec span{color:var(--orange)}
+h3{font-family:var(--sans);font-weight:600;font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lede{font-size:19px;line-height:1.5;max-width:62ch}
+.mono{font-family:var(--mono)}
+.sm{font-size:14px;color:var(--mid)}
+.sec{margin:46px 0 0}
+
+/* two-col editorial */
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:38px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:24px}}
+dl.specs{margin:0;font-family:var(--mono);font-size:13px;border-top:1px solid var(--line)}
+dl.specs div{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+dl.specs dt{color:var(--mid);letter-spacing:.1em;font-size:10.5px;text-transform:uppercase;width:132px;flex:none;padding-top:2px}
+dl.specs dd{margin:0;flex:1;min-width:0}
+
+/* portrait */
+.port{border:1px solid var(--mid);padding:10px;background:var(--paper2)}
+.port svg{display:block;width:100%;height:auto}
+.port figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mid);margin-top:8px;text-transform:uppercase}
+
+/* queue table */
+.scrollx{overflow-x:auto;border:1px solid var(--line)}
+table.q{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;min-width:640px}
+table.q th{text-align:left;font-weight:500;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+ color:var(--mid);border-bottom:1.5px solid var(--graph);padding:8px 10px;background:var(--paper2)}
+table.q td{padding:7px 10px;border-bottom:1px solid var(--line)}
+table.q tr:hover td{background:rgba(239,91,12,.07)}
+table.q td.st{letter-spacing:.08em;font-size:11px}
+.badge{display:inline-block;border:1px solid var(--mid);padding:1px 6px;font-size:10px;letter-spacing:.1em}
+.badge.cut{border-color:var(--orange);color:var(--orange)}
+.badge.braze{background:var(--graph);color:var(--paper);border-color:var(--graph)}
+
+/* queue calculator */
+.calc{border:1px solid var(--graph);padding:14px 16px;background:var(--paper2);margin-top:16px}
+.calcrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label.fl{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);margin-bottom:4px}
+select,input[type=number],input[type=text],input[type=email]{font-family:var(--mono);font-size:13px;padding:7px 9px;
+ border:1px solid var(--mid);background:var(--paper);color:var(--graph);border-radius:0}
+button.b{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;
+ border:1.5px solid var(--graph);background:var(--paper);color:var(--graph);cursor:pointer}
+button.b:hover{background:var(--graph);color:var(--paper)}
+button.b.acc{border-color:var(--orange);color:var(--orange)}
+button.b.acc:hover{background:var(--orange);color:var(--paper)}
+.out{margin-top:12px;font-family:var(--mono);font-size:13px;border-top:1px dashed var(--mid);padding-top:10px}
+.out b{color:var(--orange);font-size:17px}
+
+/* model rows */
+.mrow{display:grid;grid-template-columns:230px minmax(0,1fr) 190px;gap:24px;align-items:center;
+ border-top:1px solid var(--line);padding:20px 0}
+.mrow:last-of-type{border-bottom:1px solid var(--line)}
+@media(max-width:840px){.mrow{grid-template-columns:1fr;gap:12px}}
+.mrow .mini{border:1px solid var(--line);background:var(--paper2);padding:6px}
+.mrow .mini svg{display:block;width:100%;height:auto}
+.mrow h3{margin:0 0 2px;letter-spacing:.06em}
+.mrow .type{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--orange);text-transform:uppercase}
+.mrow .nums{font-family:var(--mono);font-size:12px;color:var(--mid);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+.mrow .nums b{color:var(--graph);font-weight:500}
+.mrow .go{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+ border:1px solid var(--graph);padding:8px 12px;text-decoration:none;display:inline-block}
+.mrow .go:hover{background:var(--graph);color:var(--paper)}
+
+/* svg drawing styles */
+.tw{stroke:var(--graph);fill:none;stroke-linecap:butt}
+.ti{stroke:var(--paper);fill:none;stroke-linecap:butt}
+.ctr{stroke:var(--blue);stroke-width:1.6;fill:none;stroke-dasharray:26 7 4 7}
+.tyre{fill:none;stroke:var(--graph);stroke-width:3}
+.rim{fill:none;stroke:var(--mid);stroke-width:2}
+.spoke{stroke:var(--faint);stroke-width:1.1}
+.hub{fill:var(--paper);stroke:var(--graph);stroke-width:2.4}
+.shell{fill:var(--paper);stroke:var(--graph);stroke-width:3}
+.shellc{fill:var(--graph)}
+.gnd line{stroke:var(--graph);stroke-width:2}
+.hatchline{stroke:var(--faint);stroke-width:12;stroke-dasharray:2 9;opacity:.7}
+.dim{color:var(--mid);stroke:var(--mid);fill:var(--mid)}
+.dim .dl{stroke-width:1.8;fill:none}
+.dim .ext{stroke-width:1.2;stroke-dasharray:0}
+.dim text.dt{font-family:var(--mono);font-size:25px;fill:var(--mid);stroke:none;text-anchor:middle;letter-spacing:.04em}
+.dim.hot{color:var(--orange);stroke:var(--orange);fill:var(--orange)}
+.dim.hot text.dt{fill:var(--orange)}
+.lead{stroke:var(--mid);fill:var(--mid)}
+.lead .ll{stroke-width:1.2;fill:none}
+.lead text.lt{font-family:var(--mono);font-size:23px;fill:var(--graph);stroke:none;letter-spacing:.06em}
+.lead.hot{stroke:var(--orange);fill:var(--orange)}
+.lead.hot text.lt{fill:var(--orange)}
+.frame .hot{stroke:var(--orange)}
+.sectionmark{stroke:var(--graph);stroke-width:2.4;fill:none}
+.sectionmark text{font-family:var(--mono);font-size:26px;fill:var(--graph);stroke:none}
+
+footer.bot{border-top:1.5px solid var(--graph);margin-top:56px;padding:22px 0 46px}
+.botgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px;font-family:var(--mono);font-size:12px}
+.botgrid h4{font-size:9.5px;letter-spacing:.16em;color:var(--mid);margin:0 0 7px;text-transform:uppercase;font-weight:500}
+.revbar{display:flex;gap:0;border:1px solid var(--line);margin-top:20px;font-family:var(--mono);font-size:10.5px;flex-wrap:wrap}
+.revbar div{padding:5px 10px;border-right:1px solid var(--line)}
+.revbar div:last-child{border-right:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- calculator-specific ---- */
+.calcwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,372px);gap:20px;align-items:start;margin-top:18px}
+@media(max-width:1080px){.calcwrap{grid-template-columns:minmax(0,1fr)}}
+.board{border:1.5px solid var(--graph);background:var(--paper);position:sticky;top:62px}
+@media(max-width:1080px){.board{position:static}}
+.board .bd{padding:10px}
+#dwg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.hnd{cursor:grab}
+.hnd .hit{fill:transparent;stroke:none}
+.hnd .hh{fill:rgba(239,91,12,.13);stroke:var(--orange);stroke-width:2.4}
+.hnd .hc{fill:var(--orange)}
+.hnd:hover .hh,.hnd:focus .hh,.hnd.on .hh{fill:rgba(239,91,12,.32);stroke-width:3.6}
+.hnd:focus{outline:none}
+.hnd:focus .hh{stroke-dasharray:6 4}
+.ghost .ctr{stroke:#b3aea3;stroke-dasharray:14 8;stroke-width:2.4}
+.toecircle{fill:none;stroke:var(--orange);stroke-width:2;stroke-dasharray:10 7;opacity:.75}
+.toecircle.clear{stroke:var(--faint);opacity:.6}
+.dim.hot .dl,.dim.hot .ext{stroke:var(--orange)}
+.dim.hot text.dt{fill:var(--orange);font-weight:600}
+.dim.hot path{fill:var(--orange)}
+
+.ctrl{border:1.5px solid var(--graph);background:var(--paper)}
+.ctrl h2{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin:0;
+ padding:9px 12px;background:var(--graph);color:var(--paper);font-weight:500}
+.ctrl .body{padding:10px 12px 14px}
+.prow{display:grid;grid-template-columns:1fr 86px;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.prow:hover,.prow.act{background:rgba(239,91,12,.09)}
+.prow .lb{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);display:block}
+.prow input[type=range]{width:100%;accent-color:var(--orange);height:18px}
+.prow input[type=number]{width:100%;text-align:right;font-family:var(--mono);font-size:13px;padding:5px 6px;
+ border:1px solid var(--mid);background:var(--paper)}
+.prow.act input[type=number]{border-color:var(--orange);color:var(--orange);font-weight:600}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.selrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.selrow label{flex:1;min-width:120px}
+
+/* derived */
+.derived{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:0;border-top:1.5px solid var(--graph);
+ border-left:1px solid var(--line)}
+.derived .d{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 11px;min-width:0}
+.derived .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
+.derived .v{font-family:var(--mono);font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.15;transition:color .3s}
+.derived .v.chg{color:var(--orange)}
+.derived .u{font-size:11px;color:var(--mid);font-weight:400}
+.derived .d.warn{background:rgba(239,91,12,.12)}
+.derived .d.warn .v{color:var(--orange)}
+
+.hand{border:1px solid var(--line);margin-top:0}
+.hand .h{display:grid;grid-template-columns:132px 1fr;gap:14px;padding:11px 12px;border-bottom:1px solid var(--line);align-items:start}
+@media(max-width:640px){.hand .h{grid-template-columns:1fr;gap:3px}}
+.hand .h:last-child{border-bottom:0}
+.hand .t{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--mid);padding-top:3px}
+.hand .vv{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.02em}
+.hand .why{font-size:14.5px;color:var(--graph);margin-top:3px;max-width:78ch}
+.hand .h.flag .vv{color:var(--orange)}
+
+.fit{border:1.5px solid var(--graph);margin-top:18px}
+.fit .body{padding:12px 14px}
+.fiterr{font-family:var(--mono);font-size:11px;color:var(--orange);min-height:15px;letter-spacing:.05em}
+.fitout{font-family:var(--mono);font-size:13px;border-top:1px dashed var(--mid);margin-top:10px;padding-top:10px}
+.fitout b{color:var(--orange);font-size:17px}
+.warnbar{border:1.5px solid var(--orange);background:rgba(239,91,12,.1);padding:9px 12px;margin:14px 0 0;
+ font-family:var(--mono);font-size:12.5px;display:none}
+.warnbar.on{display:block}
+.work{border:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
+.work .w{display:grid;grid-template-columns:150px minmax(0,1fr) 110px;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:baseline}
+.work .w:last-child{border-bottom:0}
+.work .w:hover{background:rgba(239,91,12,.07)}
+.work .w .nm{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--mid)}
+.work .w .eq{overflow-wrap:anywhere;color:var(--graph)}
+.work .w .eq i{font-style:normal;color:var(--mid)}
+.work .w .rs{text-align:right;font-weight:600}
+.work .w.bad .rs{color:var(--orange)}
+@media(max-width:640px){.work .w{grid-template-columns:1fr;gap:2px}.work .w .rs{text-align:left}}
+.saddle{stroke:var(--graph);stroke-width:5;fill:none}
+.saddlet{font-family:var(--mono);font-size:22px;fill:var(--graph);letter-spacing:.06em}
+.hint{font-family:var(--mono);font-size:11px;color:var(--mid);letter-spacing:.05em;padding:8px 2px 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><b>HALBERD FRAMEWORKS</b><span>EST. 2009 &middot; LOT 4, GREEN WHARF</span></div>
+    <nav class="main" aria-label="Primary">
+      <a href="index.html">Workshop</a>
+      <a href="models.html">Models</a>
+      <a href="geometry.html" aria-current="page">Geometry Calculator</a>
+      <a href="build.html">Build Sheet</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:20px">
+    <h1 style="font-size:clamp(26px,4.4vw,44px)">Geometry<br>calculator<em>drag the drawing, or type the numbers</em></h1>
+    <p class="sm mono" style="max-width:44ch;margin:0 0 6px">Every figure below is computed from the nine
+    inputs, not looked up. Trail is the real formula &mdash; wheel radius, head angle and fork rake &mdash;
+    not a number copied off a catalogue.</p>
+  </div>
+
+  <div class="calcwrap">
+    <section class="board" aria-label="Frame drawing">
+      <div class="bd">
+        <svg id="dwg" viewBox="0 -70 1950 1310" role="application"
+          aria-label="Interactive frame drawing. Six orange handles may be dragged, or focused and adjusted with the arrow keys."></svg>
+        <p class="hint">Orange discs are draggable. Focus one and use the arrow keys for single-unit steps.
+          Hover a control on the right to pick its dimension out of the drawing.</p>
+      </div>
+      <div class="tblock">
+        <div class="c wide"><div class="k">Title</div><div class="v" id="tbTitle">CUSTOM GEOMETRY &mdash; WORKING DRAWING</div></div>
+        <div class="c"><div class="k">Drawing no.</div><div class="v" id="tbNo">HF&ndash;CALC&ndash;0000</div></div>
+        <div class="c"><div class="k">Active dim.</div><div class="v" id="tbAct" style="color:var(--orange)">&mdash;</div></div>
+        <div class="c"><div class="k">Scale</div><div class="v">1 : 5 @ A3</div></div>
+        <div class="c"><div class="k">Drawn</div><div class="v">HALBERD CALC</div></div>
+        <div class="c"><div class="k">Units</div><div class="v">MILLIMETRES</div></div>
+        <div class="c"><div class="k">Ghost</div><div class="v" id="tbGhost">OFF</div></div>
+        <div class="c"><div class="k">Rev</div><div class="v" id="tbRev">&mdash;</div></div>
+      </div>
+    </section>
+
+    <section class="ctrl" aria-label="Geometry inputs">
+      <h2>Inputs &mdash; nine numbers &amp; a wheel</h2>
+      <div class="body">
+        <div class="selrow">
+          <label><span class="lb" style="font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);display:block;margin-bottom:3px">Wheel &amp; tyre</span>
+            <select id="selWheel" style="width:100%"></select></label>
+          <label><span class="lb" style="font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);display:block;margin-bottom:3px">Crank</span>
+            <select id="selCrank" style="width:100%"></select></label>
+          <label><span class="lb" style="font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);display:block;margin-bottom:3px">Shoe past spindle</span>
+            <select id="selToe" style="width:100%"></select></label>
+        </div>
+        <div id="params"></div>
+        <div class="btnrow">
+          <button class="b" data-preset="0">Ascham</button>
+          <button class="b" data-preset="1">Pellet</button>
+          <button class="b" data-preset="2">Cathall</button>
+        </div>
+        <div class="btnrow">
+          <button class="b acc" id="ghostBtn" aria-pressed="true">Ghost overlay on</button>
+          <button class="b" id="snapBtn">Snapshot as ghost</button>
+          <button class="b" id="resetBtn">Reset</button>
+        </div>
+        <p class="hint" style="padding-top:10px">The ghost is whatever the drawing was before your last drag, preset or typed change. Presets animate from the current drawing rather than jumping,
+        so you can watch which tube moves.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="warnbar" id="warnbar"></div>
+
+  <section class="sec" style="margin-top:26px">
+    <h2 class="sec">Derived figures <span>&mdash; computed, not tabulated</span></h2>
+    <div class="derived" id="derived"></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec">What the numbers mean on the road <span>&mdash; with the reasoning</span></h2>
+    <div class="hand" id="handling"></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec">The working <span>&mdash; every derived figure, with its numbers in</span></h2>
+    <div class="work" id="work"></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec">Rider fit <span>&mdash; 005</span></h2>
+    <div class="cols">
+      <div class="fit" style="margin-top:0">
+        <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin:0;padding:9px 12px;background:var(--graph);color:var(--paper);font-weight:500">Two measurements</h2>
+        <div class="body">
+          <div class="calcrow">
+            <div><label class="fl" for="fh">Height (cm)</label><input type="number" id="fh" min="140" max="215" step="0.5" value="178"></div>
+            <div><label class="fl" for="fi">Inseam (cm)</label><input type="number" id="fi" min="58" max="105" step="0.5" value="83"></div>
+            <div><label class="fl" for="fm">Model</label><select id="fm"></select></div>
+            <button class="b acc" id="fitGo">Suggest a size</button>
+          </div>
+          <p class="fiterr" id="fiterr">&nbsp;</p>
+          <div class="fitout" id="fitout">Measure the inseam barefoot against a wall with a book pulled up
+          firmly. It decides the size; height only checks it.</div>
+        </div>
+      </div>
+      <div>
+        <h3>How the shop uses these</h3>
+        <p class="sm">The inseam sets saddle height, and saddle height sets how much seat tube is needed under
+        it. Height is a cross-check: a rider who is tall in the body and short in the leg gets a longer top
+        tube on a smaller frame, which is the entire reason this workshop exists.</p>
+        <p class="sm">Saddle height is figured at <span class="mono">inseam &times; 0.883</span>, measured from
+        the bottom bracket centre along the seat tube. It is a starting point, not a commandment: bring the
+        bike you ride now and the shop will measure what you have actually settled on.</p>
+        <p class="sm">Standover clearance is reported against your inseam directly. Under 20 mm the shop will
+        slope the top tube rather than argue about it.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bot">
+  <div class="wrap">
+    <div class="botgrid">
+      <div><h4>Formulae</h4>trail = (R&middot;cos&theta; &minus; rake) / sin&theta;<br>mech. trail = trail &middot; sin&theta;<br>stack = drop + (HT+ATC)&middot;sin&theta; &minus; rake&middot;cos&theta;</div>
+      <div><h4>Assumptions</h4>Axle-to-crown measured along the steering axis.<br>Toe circle = crank + shoe overhang, about the BB.<br>Standover over a 28.6 mm top tube, at its midpoint.</div>
+      <div><h4>Next</h4><a href="models.html">Compare the three models &rarr;</a><br><a href="build.html">Specify a build &rarr;</a></div>
+      <div><h4>Workshop</h4>Lot 4, Green Wharf Arches<br>Sheffield S3 8QT</div>
+    </div>
+    <div class="revbar">
+      <div>SHEET 3 OF 4</div><div>CALCULATOR REV F</div><div>DRAWN R.H.</div>
+      <div style="margin-left:auto;color:var(--orange)">ALL DIMENSIONS IN MILLIMETRES</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ===== HALBERD FRAMEWORKS — geometry engine & drawing primitives =====
+   World units are millimetres. Origin at the bottom bracket centre.
+   +x forward (toward the front axle), +y up. SVG space: X(x)=x+900, Y(y)=700-y. */
+var VB='0 0 1950 1240';
+function X(x){return (x+900);}
+function Y(y){return (700-y);}
+var D=Math.PI/180;
+function n1(v){return Math.round(v*10)/10;}
+
+function calc(g){
+  var st=g.sta*D, ht=g.hta*D;
+  var atc=g.atc||(g.wheel+38);                       /* axle-to-crown of the matched fork */
+  var stack=g.bbd+(g.htl+atc)*Math.sin(ht)-g.rake*Math.cos(ht);
+  var reach=g.ett-stack/Math.tan(st);
+  var rearX=-Math.sqrt(Math.max(1,g.cs*g.cs-g.bbd*g.bbd));
+  var o={};
+  o.g=g; o.atc=atc; o.stack=stack; o.reach=reach;
+  o.bb={x:0,y:0};
+  o.rear={x:rearX,y:g.bbd};
+  o.htTop={x:reach,y:stack};
+  o.htBot={x:reach+g.htl*Math.cos(ht),y:stack-g.htl*Math.sin(ht)};
+  o.front={x:o.htBot.x+atc*Math.cos(ht)+g.rake*Math.sin(ht),y:g.bbd};
+  o.stTop={x:-g.stl*Math.cos(st),y:g.stl*Math.sin(st)};
+  o.ettBack={x:-stack/Math.tan(st),y:stack};
+  /* top tube meets the seat tube axis at stack minus the slope */
+  var yTT=stack-(g.slope||0);
+  o.ttJoin={x:-yTT/Math.tan(st),y:yTT};
+  o.ground=g.bbd-g.wheel;
+  o.bbHeight=g.wheel-g.bbd;
+  o.trail=(g.wheel*Math.cos(ht)-g.rake)/Math.sin(ht);
+  o.mechTrail=o.trail*Math.sin(ht);
+  o.frontCentre=Math.sqrt(o.front.x*o.front.x+g.bbd*g.bbd);
+  o.wheelbase=o.front.x-rearX;
+  /* standover at the midpoint of the actual top tube, over a 28.6 mm tube */
+  var mx=(o.htTop.x+o.ttJoin.x)/2, my=(o.htTop.y+o.ttJoin.y)/2;
+  o.standoverAt=mx; o.standover=my-o.ground+14.3;
+  /* toe overlap: the circle swept by the shoe tip (crank + shoe overhang) about the BB,
+     tested against the front tyre circle. Negative clearance means they intersect. */
+  o.toeR=g.crank+g.toe;
+  o.toeClear=o.frontCentre-g.wheel-o.toeR;
+  o.overlap=Math.max(0,-o.toeClear);
+  return o;
+}
+
+/* ---------- drawing primitives (all coordinates SVG-space) ---------- */
+function arrow(x,y,ang,s){
+  s=s||13; var a=2.85;
+  return '<path d="M'+n1(x)+' '+n1(y)+' L'+n1(x+Math.cos(ang+a)*s)+' '+n1(y+Math.sin(ang+a)*s)+
+    ' L'+n1(x+Math.cos(ang-a)*s)+' '+n1(y+Math.sin(ang-a)*s)+' Z"/>';
+}
+/* horizontal dimension between world x1,x2 measured at svg y=ys; extension lines rise from wy1,wy2 */
+function dimH(x1,x2,ys,wy1,wy2,label,cls){
+  var a=X(x1),b=X(x2), s='<g class="dim '+(cls||'')+'">';
+  s+='<line class="ext" x1="'+n1(a)+'" y1="'+n1(Y(wy1))+'" x2="'+n1(a)+'" y2="'+n1(ys+(ys>Y(wy1)?10:-10))+'"/>';
+  s+='<line class="ext" x1="'+n1(b)+'" y1="'+n1(Y(wy2))+'" x2="'+n1(b)+'" y2="'+n1(ys+(ys>Y(wy2)?10:-10))+'"/>';
+  s+='<line class="dl" x1="'+n1(a)+'" y1="'+n1(ys)+'" x2="'+n1(b)+'" y2="'+n1(ys)+'"/>';
+  s+=arrow(a,ys,b>a?0:Math.PI)+arrow(b,ys,b>a?Math.PI:0);
+  s+='<text class="dt" x="'+n1((a+b)/2)+'" y="'+n1(ys-11)+'">'+label+'</text></g>';
+  return s;
+}
+function dimV(y1,y2,xs,wx1,wx2,label,cls){
+  var a=Y(y1),b=Y(y2), s='<g class="dim '+(cls||'')+'">';
+  s+='<line class="ext" x1="'+n1(X(wx1))+'" y1="'+n1(a)+'" x2="'+n1(xs+(xs>X(wx1)?10:-10))+'" y2="'+n1(a)+'"/>';
+  s+='<line class="ext" x1="'+n1(X(wx2))+'" y1="'+n1(b)+'" x2="'+n1(xs+(xs>X(wx2)?10:-10))+'" y2="'+n1(b)+'"/>';
+  s+='<line class="dl" x1="'+n1(xs)+'" y1="'+n1(a)+'" x2="'+n1(xs)+'" y2="'+n1(b)+'"/>';
+  s+=arrow(xs,a,b>a?Math.PI/2:-Math.PI/2)+arrow(xs,b,b>a?-Math.PI/2:Math.PI/2);
+  s+='<text class="dt vt" x="'+n1(xs-9)+'" y="'+n1((a+b)/2)+'" transform="rotate(-90 '+n1(xs-9)+' '+n1((a+b)/2)+')">'+label+'</text></g>';
+  return s;
+}
+/* angle arc: world centre, radius in mm, from a1 to a2 (degrees measured from +x, CCW in world) */
+function dimA(cx,cy,r,a1,a2,label,cls){
+  var p1={x:X(cx+Math.cos(a1*D)*r),y:Y(cy+Math.sin(a1*D)*r)};
+  var p2={x:X(cx+Math.cos(a2*D)*r),y:Y(cy+Math.sin(a2*D)*r)};
+  var large=Math.abs(a2-a1)>180?1:0, dir=(a2>a1)?1:-1, sweep=(a2>a1)?1:0;
+  function tang(th){return Math.atan2(-dir*Math.cos(th*D),-dir*Math.sin(th*D));}
+  var mid=(a1+a2)/2;
+  var s='<g class="dim '+(cls||'')+'">';
+  s+='<path class="dl" d="M'+n1(p1.x)+' '+n1(p1.y)+' A'+r+' '+r+' 0 '+large+' '+sweep+' '+n1(p2.x)+' '+n1(p2.y)+'" fill="none"/>';
+  s+=arrow(p1.x,p1.y,tang(a1))+arrow(p2.x,p2.y,tang(a2)+Math.PI);
+  s+='<text class="dt" x="'+n1(X(cx+Math.cos(mid*D)*(r+40)))+'" y="'+n1(Y(cy+Math.sin(mid*D)*(r+40))+8)+'">'+label+'</text></g>';
+  return s;
+}
+/* leader line with a shelf and a dot on the part */
+function leader(wx,wy,dx,dy,label,cls){
+  var a=X(wx),b=Y(wy), ex=a+dx, ey=b+dy, sh=dx>0?54:-54;
+  return '<g class="lead '+(cls||'')+'"><circle cx="'+n1(a)+'" cy="'+n1(b)+'" r="4.5"/>'+
+    '<path class="ll" d="M'+n1(a)+' '+n1(b)+' L'+n1(ex)+' '+n1(ey)+' l'+sh+' 0" fill="none"/>'+
+    '<text class="lt" x="'+n1(ex+(dx>0?sh+8:sh-8))+'" y="'+n1(ey-7)+'" text-anchor="'+(dx>0?'start':'end')+'">'+label+'</text></g>';
+}
+function wheelSVG(cx,cy,r,cls){
+  var s='<g class="wh '+(cls||'')+'">';
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="'+n1(r)+'" class="tyre"/>';
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="'+n1(r-26)+'" class="rim"/>';
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="'+n1(r-34)+'" class="rim"/>';
+  for(var i=0;i<16;i++){
+    var a=i*Math.PI/8+0.2;
+    s+='<line class="spoke" x1="'+n1(X(cx)+Math.cos(a)*24)+'" y1="'+n1(Y(cy)+Math.sin(a)*24)+
+      '" x2="'+n1(X(cx)+Math.cos(a)*(r-30))+'" y2="'+n1(Y(cy)+Math.sin(a)*(r-30))+'"/>';
+  }
+  s+='<circle cx="'+n1(X(cx))+'" cy="'+n1(Y(cy))+'" r="22" class="hub"/>';
+  s+='<path class="ctr" d="M'+n1(X(cx)-r-22)+' '+n1(Y(cy))+' h'+n1(2*r+44)+
+     ' M'+n1(X(cx))+' '+n1(Y(cy)-r-22)+' v'+n1(2*r+44)+'"/>';
+  s+='</g>';
+  return s;
+}
+function tube(p1,p2,w,cls){
+  return {o:'<line class="tw" x1="'+n1(X(p1.x))+'" y1="'+n1(Y(p1.y))+'" x2="'+n1(X(p2.x))+'" y2="'+n1(Y(p2.y))+'" stroke-width="'+w+'"/>',
+          i:'<line class="ti" x1="'+n1(X(p1.x))+'" y1="'+n1(Y(p1.y))+'" x2="'+n1(X(p2.x))+'" y2="'+n1(Y(p2.y))+'" stroke-width="'+(w-3.4)+'"/>',
+          c:'<line class="ctr '+(cls||'')+'" x1="'+n1(X(p1.x))+'" y1="'+n1(Y(p1.y))+'" x2="'+n1(X(p2.x))+'" y2="'+n1(Y(p2.y))+'"/>'};
+}
+/* the frame itself. mode: 'solid' outlines, 'line' centrelines only (for overlays) */
+function frameSVG(o,mode,cls){
+  var g=o.g, ht=g.hta*D;
+  var crownPt={x:o.htBot.x+(o.atc*0.42)*Math.cos(ht),y:o.htBot.y-(o.atc*0.42)*Math.sin(ht)};
+  var ts=[
+    tube(o.bb,o.stTop,g.dST||31,'t-st'),
+    tube(o.bb,o.htBot,g.dDT||34,'t-dt'),
+    tube(o.htTop,o.ttJoin,g.dTT||28,'t-tt'),
+    tube(o.htTop,o.htBot,g.dHT||38,'t-ht'),
+    tube(o.bb,o.rear,g.dCS||22,'t-cs'),
+    tube(o.ttJoin,o.rear,g.dSS||16,'t-ss')
+  ];
+  var s='<g class="frame '+(cls||'')+'">';
+  if(mode==='line'){
+    ts.forEach(function(t){s+=t.c;});
+    s+='<path class="ctr" d="M'+n1(X(o.htBot.x))+' '+n1(Y(o.htBot.y))+' Q'+n1(X(crownPt.x))+' '+n1(Y(crownPt.y))+
+       ' '+n1(X(o.front.x))+' '+n1(Y(o.front.y))+'" fill="none"/>';
+  } else {
+    /* fork blade, drawn as an outline with a rake bend */
+    var bl={x:(crownPt.x+o.front.x)/2+8,y:(crownPt.y+o.front.y)/2};
+    s+='<path class="tw" stroke-width="30" fill="none" d="M'+n1(X(o.htBot.x))+' '+n1(Y(o.htBot.y))+
+      ' Q'+n1(X(bl.x))+' '+n1(Y(bl.y))+' '+n1(X(o.front.x))+' '+n1(Y(o.front.y))+'"/>';
+    ts.forEach(function(t){s+=t.o;});
+    s+='<path class="ti" stroke-width="26.6" fill="none" d="M'+n1(X(o.htBot.x))+' '+n1(Y(o.htBot.y))+
+      ' Q'+n1(X(bl.x))+' '+n1(Y(bl.y))+' '+n1(X(o.front.x))+' '+n1(Y(o.front.y))+'"/>';
+    ts.forEach(function(t){s+=t.i;});
+    ts.forEach(function(t){s+=t.c;});
+    /* bottom bracket shell, dropouts, crank */
+    s+='<circle class="shell" cx="'+n1(X(0))+'" cy="'+n1(Y(0))+'" r="21"/>';
+    s+='<circle class="shellc" cx="'+n1(X(0))+'" cy="'+n1(Y(0))+'" r="3"/>';
+    s+='<path class="ctr" d="M'+n1(X(-60))+' '+n1(Y(0))+' h120 M'+n1(X(0))+' '+n1(Y(-60))+' v120"/>';
+  }
+  s+='</g>';
+  return s;
+}
+function groundSVG(o){
+  return '<g class="gnd"><line x1="60" y1="'+n1(Y(o.ground))+'" x2="1890" y2="'+n1(Y(o.ground))+'"/>'+
+    '<path d="M60 '+n1(Y(o.ground))+' l1830 0" class="hatchline"/></g>';
+}
+
+/* ---------- handling interpretation ---------- */
+function handling(o){
+  var out=[], g=o.g;
+  var t=o.trail;
+  if(t<52)out.push(['STEERING','Quick — trail '+n1(t)+' mm',
+    'Below about 52 mm the front wheel self-centres weakly. The bike will change line with very little input and will feel busy at speed and in a crosswind. Trail is set by head angle, fork rake and wheel radius together: slacken the head angle or cut the rake to raise it.']);
+  else if(t<58)out.push(['STEERING','Lively — trail '+n1(t)+' mm',
+    'A short, alert trail. Responds to a lean rather than a push, holds a line at speed but will not hold it for you. This is where most criterium and track geometry sits.']);
+  else if(t<66)out.push(['STEERING','Neutral — trail '+n1(t)+' mm',
+    'The middle of the road literally: the fork returns to centre firmly without fighting the rider. Nearly every production road frame lands between 56 and 62 mm, and there is a good reason for that.']);
+  else if(t<76)out.push(['STEERING','Stable — trail '+n1(t)+' mm',
+    'Strong self-centring. The bike tracks well loaded and on rough surfaces, and needs a deliberate input to turn. Long trail with a heavy bar bag can wheel-flop at low speed.']);
+  else out.push(['STEERING','Very stable — trail '+n1(t)+' mm',
+    'Above 76 mm the wheel wants the straight line hard. Good under load, slow to turn, and prone to flopping into the corner when the bike is leaned at walking pace.']);
+  var fc=o.frontCentre;
+  if(fc<575)out.push(['FRONT CENTRE','Short — '+n1(fc)+' mm',
+    'The front axle is close to the bottom bracket. Weight sits forward, the bike turns tightly, and toe overlap becomes likely. Fine on a track frame; awkward on anything with mudguards.']);
+  else if(fc<615)out.push(['FRONT CENTRE','Conventional — '+n1(fc)+' mm',
+    'Normal road proportions. Weight distribution close to 45/55 front to rear on the drops.']);
+  else out.push(['FRONT CENTRE','Long — '+n1(fc)+' mm',
+    'The front wheel is well out in front. Calm on descents and over rough ground, slower to change direction, and it clears the rider&rsquo;s foot comfortably.']);
+  var bbh=o.bbHeight;
+  if(bbh<262)out.push(['BOTTOM BRACKET','Low — '+n1(bbh)+' mm high, '+n1(g.bbd)+' mm drop',
+    'A low centre of mass settles the bike in a corner and makes it feel planted. The cost is pedal strike: with 172.5 mm cranks you will clip the inside pedal if you pedal through a tight bend.']);
+  else if(bbh<278)out.push(['BOTTOM BRACKET','Road-normal — '+n1(bbh)+' mm high, '+n1(g.bbd)+' mm drop',
+    'Enough drop to feel stable, enough height to pedal through most corners at road lean angles.']);
+  else out.push(['BOTTOM BRACKET','High — '+n1(bbh)+' mm high, '+n1(g.bbd)+' mm drop',
+    'Plenty of pedal clearance, as a track frame needs. The bike sits on top of its wheels rather than between them and feels tippier at low speed.']);
+  if(o.overlap>0)out.push(['TOE OVERLAP','Present — '+n1(o.overlap)+' mm',
+    'Front centre '+n1(o.frontCentre)+' mm is less than tyre radius '+n1(g.wheel)+' + crank '+g.crank+' + shoe '+g.toe+' = '+n1(g.wheel+o.toeR)+' mm, so the tyre and the shoe can occupy the same space. It matters only below walking pace — turning out of a driveway, a track stand — but it is a fact of the drawing and we will not hide it. Lengthen the front centre, slacken the head angle, add rake, or fit a shorter crank.']);
+  else out.push(['TOE OVERLAP','Clear — '+n1(o.toeClear)+' mm',
+    'The circle the shoe tip sweeps ('+g.crank+' mm crank + '+g.toe+' mm of shoe = '+n1(o.toeR)+' mm) stops '+n1(o.toeClear)+' mm short of the front tyre, even with the crank pointed straight at the front axle. Nothing touches at any steering angle or pedal position.']);
+  var wb=o.wheelbase;
+  out.push(['WHEELBASE',n1(wb)+' mm',
+    (wb<985?'Short. Reacts quickly and picks up its front wheel easily.':wb<1030?'Conventional. A compromise nobody argues with.':'Long. Settles over rough ground and resists being unsettled by load.')]);
+  return out;
+}
+
+/* ---------- the three models ---------- */
+var MODELS=[
+{id:'ascham',name:'ASCHAM',sub:'Road',wheel:340,tyre:'700 × 28C',crank:172.5,toe:95,slope:22,
+ blurb:'The frame the shop was started to build. Fast-road geometry with enough trail to be left alone on a descent, brazed lugless with a fillet at every joint.',
+ use:'Long road days, fast club runs, the occasional race the rider will deny entering.',
+ tubing:'Reynolds 853 main triangle, 0.8/0.5/0.8 butted; 725 chainstays and seatstays; Halberd-cut stainless dropouts.',
+ weight:1685,price:3150,
+ sizes:[
+ {s:48,ett:510,htl:95,hta:71.0,sta:75.0,cs:410,bbd:72,rake:52,stl:450},
+ {s:51,ett:528,htl:110,hta:71.8,sta:74.5,cs:410,bbd:72,rake:50,stl:480},
+ {s:54,ett:545,htl:130,hta:72.5,sta:74.0,cs:412,bbd:71,rake:47,stl:510},
+ {s:57,ett:563,htl:155,hta:73.0,sta:73.5,cs:412,bbd:70,rake:45,stl:540},
+ {s:60,ett:580,htl:180,hta:73.3,sta:73.0,cs:415,bbd:70,rake:45,stl:570},
+ {s:63,ett:598,htl:205,hta:73.5,sta:72.7,cs:415,bbd:69,rake:45,stl:600}]},
+{id:'pellet',name:'PELLET',sub:'All-road',wheel:352,tyre:'700 × 42C',crank:170,toe:100,slope:38,
+ blurb:'Longer, slacker, lower-geared and cleared for a 45 mm tyre with a mudguard over it. Built for surfaces that were never resurfaced.',
+ use:'Unsealed lanes, loaded weekends, commuting in weather that makes a case for mudguards.',
+ tubing:'Columbus Zona main triangle with a Life down tube; Zona stays; 3-point rack mounts; 142 mm thru-axle dropouts.',
+ weight:1910,price:3400,
+ sizes:[
+ {s:48,ett:515,htl:105,hta:70.0,sta:75.0,cs:430,bbd:76,rake:58,stl:445},
+ {s:51,ett:532,htl:120,hta:70.8,sta:74.4,cs:430,bbd:76,rake:55,stl:475},
+ {s:54,ett:550,htl:142,hta:71.5,sta:73.8,cs:432,bbd:75,rake:52,stl:505},
+ {s:57,ett:568,htl:168,hta:72.0,sta:73.3,cs:432,bbd:74,rake:50,stl:535},
+ {s:60,ett:586,htl:194,hta:72.3,sta:72.9,cs:435,bbd:74,rake:50,stl:565},
+ {s:63,ett:604,htl:220,hta:72.5,sta:72.6,cs:435,bbd:73,rake:50,stl:595}]},
+{id:'cathall',name:'CATHALL',sub:'Track',wheel:336,tyre:'700 × 25C',crank:165,toe:88,slope:0,
+ blurb:'Level top tube, no braze-ons at all, and a bottom bracket high enough to pedal through the banking. One gear, one job.',
+ use:'Boards and fixed-gear road use. Not supplied with brake bosses; the shop will braze one on if asked twice.',
+ tubing:'Columbus Spirit main triangle, 0.7/0.4/0.7; Spirit stays; Halberd track ends with 8 mm adjusters.',
+ weight:1560,price:3025,
+ sizes:[
+ {s:48,ett:508,htl:90,hta:73.0,sta:75.5,cs:395,bbd:60,rake:40,stl:450},
+ {s:51,ett:525,htl:102,hta:73.5,sta:75.0,cs:395,bbd:60,rake:38,stl:480},
+ {s:54,ett:542,htl:120,hta:74.0,sta:74.5,cs:397,bbd:59,rake:36,stl:510},
+ {s:57,ett:559,htl:142,hta:74.5,sta:74.2,cs:397,bbd:58,rake:34,stl:540},
+ {s:60,ett:576,htl:165,hta:74.8,sta:74.0,cs:400,bbd:58,rake:34,stl:570},
+ {s:63,ett:593,htl:188,hta:75.0,sta:73.8,cs:400,bbd:57,rake:34,stl:600}]}
+];
+function modelGeom(m,sizeIdx){
+  var z=m.sizes[sizeIdx];
+  return {ett:z.ett,htl:z.htl,hta:z.hta,sta:z.sta,cs:z.cs,bbd:z.bbd,rake:z.rake,stl:z.stl,
+    wheel:m.wheel,crank:m.crank,toe:m.toe,slope:m.slope,size:z.s,model:m.name};
+}
+
+
+
+
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+
+var DEF={ett:545,htl:130,hta:72.5,sta:74.0,cs:412,bbd:71,rake:47,atc:378,stl:510,wheel:340,crank:172.5,toe:95,slope:22};
+var G=Object.assign({},DEF);
+var ghostG=null, ghostOn=true, active=null, anim=null;
+
+var PARAMS=[
+ {k:'ett', t:'Top tube, effective', u:'mm', min:460,max:660,step:1,   dim:'d-ett'},
+ {k:'htl', t:'Head tube length',    u:'mm', min:70, max:280,step:1,   dim:'d-htl'},
+ {k:'hta', t:'Head tube angle',     u:'°',min:66,max:78,step:0.1,dim:'d-hta'},
+ {k:'sta', t:'Seat tube angle',     u:'°',min:69,max:78,step:0.1,dim:'d-sta'},
+ {k:'cs',  t:'Chainstay length',    u:'mm', min:380,max:470,step:1,   dim:'d-cs'},
+ {k:'bbd', t:'Bottom bracket drop', u:'mm', min:40, max:95, step:1,   dim:'d-bbd'},
+ {k:'rake',t:'Fork rake (offset)',  u:'mm', min:25, max:80, step:1,   dim:'d-rake'},
+ {k:'atc', t:'Fork length, axle–crown', u:'mm', min:330,max:420,step:1, dim:'d-atc'},
+ {k:'stl', t:'Seat tube length',    u:'mm', min:400,max:660,step:5,   dim:'d-stl'}
+];
+var WHEELS=[['700 × 25C',336],['700 × 28C',340],['700 × 35C',348],['700 × 42C',352],
+            ['650B × 47',339],['650B × 55',347]];
+var CRANKS=[165,167.5,170,172.5,175];
+var TOES=[70,80,88,95,100,110];
+
+/* ---------- controls ---------- */
+(function(){
+  var h='';
+  PARAMS.forEach(function(p){
+    h+='<div class="prow" data-k="'+p.k+'"><div>'+
+      '<label class="lb" for="i-'+p.k+'">'+p.t+' <span style="color:var(--faint)">'+p.u+'</span></label>'+
+      '<input type="range" id="r-'+p.k+'" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+G[p.k]+
+      '" aria-label="'+p.t+', slider"></div>'+
+      '<input type="number" id="i-'+p.k+'" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+G[p.k]+'"></div>';
+  });
+  document.getElementById('params').innerHTML=h;
+  PARAMS.forEach(function(p){
+    var r=document.getElementById('r-'+p.k), i=document.getElementById('i-'+p.k);
+    function set(v,from){
+      v=clamp(parseFloat(v),p.min,p.max);
+      if(isNaN(v))return;
+      G[p.k]=v;
+      if(from!=='r')r.value=v; if(from!=='i')i.value=v;
+      active=p.k; render();
+    }
+    r.addEventListener('input',function(){set(this.value,'r');});
+    i.addEventListener('input',function(){set(this.value,'i');});
+    i.addEventListener('blur',function(){this.value=Math.round(G[p.k]*10)/10;});
+    i.addEventListener('focus',function(){ghostG=Object.assign({},G);});
+    r.addEventListener('pointerdown',function(){ghostG=Object.assign({},G);});
+    r.addEventListener('keydown',function(){if(active!==p.k)ghostG=Object.assign({},G);});
+    var row=document.querySelector('.prow[data-k="'+p.k+'"]');
+    row.addEventListener('mouseenter',function(){active=p.k;paintActive();});
+    row.addEventListener('mouseleave',function(){active=null;paintActive();});
+  });
+  var sw=document.getElementById('selWheel');
+  sw.innerHTML=WHEELS.map(function(w){return '<option value="'+w[1]+'"'+(w[1]===G.wheel?' selected':'')+'>'+w[0]+' &middot; R'+w[1]+'</option>';}).join('');
+  sw.addEventListener('change',function(){ghostG=Object.assign({},G);G.wheel=+this.value;active='wheel';render();});
+  var sc=document.getElementById('selCrank');
+  sc.innerHTML=CRANKS.map(function(c){return '<option value="'+c+'"'+(c===G.crank?' selected':'')+'>'+c+' mm</option>';}).join('');
+  sc.addEventListener('change',function(){ghostG=Object.assign({},G);G.crank=+this.value;active='crank';render();});
+  var sto=document.getElementById('selToe');
+  sto.innerHTML=TOES.map(function(c){return '<option value="'+c+'"'+(c===G.toe?' selected':'')+'>'+c+' mm</option>';}).join('');
+  sto.addEventListener('change',function(){ghostG=Object.assign({},G);G.toe=+this.value;active='toe';render();});
+  document.getElementById('fm').innerHTML=MODELS.map(function(m,i){return '<option value="'+i+'">'+m.name+' — '+m.sub+'</option>';}).join('');
+})();
+function syncInputs(){
+  PARAMS.forEach(function(p){
+    var r=document.getElementById('r-'+p.k), i=document.getElementById('i-'+p.k);
+    var v=Math.round(G[p.k]*10)/10;
+    r.value=v; i.value=v;
+  });
+  syncWheel();
+  document.getElementById('selCrank').value=String(G.crank);
+  document.getElementById('selToe').value=String(G.toe);
+}
+function syncWheel(){
+  var sw=document.getElementById('selWheel'), v=Math.round(G.wheel);
+  var hit=WHEELS.some(function(w){return w[1]===v;});
+  var cu=sw.querySelector('option[data-custom]');
+  if(!hit){ if(!cu){cu=document.createElement('option');cu.setAttribute('data-custom','1');sw.appendChild(cu);}
+    cu.value=String(v); cu.textContent='Custom · R'+v; }
+  else if(cu){cu.parentNode.removeChild(cu);}
+  sw.value=String(v);
+}
+function paintActive(){
+  Array.prototype.forEach.call(document.querySelectorAll('.prow'),function(r){
+    r.classList.toggle('act',r.getAttribute('data-k')===active);});
+  var p=PARAMS.filter(function(x){return x.k===active;})[0];
+  document.getElementById('tbAct').textContent=p?p.t.toUpperCase():(active?String(active).toUpperCase():'—');
+  var svg=document.getElementById('dwg');
+  Array.prototype.forEach.call(svg.querySelectorAll('.dim'),function(d){
+    d.classList.toggle('hot',!!p&&d.classList.contains(p.dim));});
+}
+
+/* ---------- aligned dimension ---------- */
+function dimL(p1,p2,label,cls,off){
+  var a0={x:X(p1.x),y:Y(p1.y)}, b0={x:X(p2.x),y:Y(p2.y)};
+  var ang=Math.atan2(b0.y-a0.y,b0.x-a0.x);
+  off=off||0;
+  var nx=Math.sin(ang)*off, ny=-Math.cos(ang)*off;
+  var a={x:a0.x+nx,y:a0.y+ny}, b={x:b0.x+nx,y:b0.y+ny};
+  var s='<g class="dim '+(cls||'')+'">';
+  if(off){var ex=Math.sin(ang)*(off>0?10:-10), ey=-Math.cos(ang)*(off>0?10:-10);
+    s+='<line class="ext" x1="'+n1(a0.x)+'" y1="'+n1(a0.y)+'" x2="'+n1(a.x+ex)+'" y2="'+n1(a.y+ey)+'"/>'+
+       '<line class="ext" x1="'+n1(b0.x)+'" y1="'+n1(b0.y)+'" x2="'+n1(b.x+ex)+'" y2="'+n1(b.y+ey)+'"/>';}
+  s+='<line class="dl" x1="'+n1(a.x)+'" y1="'+n1(a.y)+'" x2="'+n1(b.x)+'" y2="'+n1(b.y)+'"/>';
+  s+=arrow(a.x,a.y,ang)+arrow(b.x,b.y,ang+Math.PI);
+  var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+  var ta=ang*180/Math.PI; if(ta>90)ta-=180; if(ta<-90)ta+=180;
+  var tx=mx+Math.sin(ta*D)*14, ty=my-Math.cos(ta*D)*14;
+  s+='<text class="dt" x="'+n1(tx)+'" y="'+n1(ty)+'" transform="rotate('+n1(ta)+' '+n1(tx)+' '+n1(ty)+')">'+label+'</text></g>';
+  return s;
+}
+function handleG(id,wx,wy,label){
+  return '<g class="hnd" data-h="'+id+'" tabindex="0" role="slider" aria-label="'+label+'">'+
+    '<circle class="hit" cx="'+n1(X(wx))+'" cy="'+n1(Y(wy))+'" r="62"/>'+
+    '<circle class="hh" cx="'+n1(X(wx))+'" cy="'+n1(Y(wy))+'" r="26"/>'+
+    '<circle class="hc" cx="'+n1(X(wx))+'" cy="'+n1(Y(wy))+'" r="7"/></g>';
+}
+
+/* ---------- the drawing ---------- */
+function build(){
+  var o=calc(G), g=G, ht=g.hta*D, s='';
+  s+=groundSVG(o);
+  if(ghostOn&&ghostG){
+    var go=calc(ghostG);
+    s+='<g class="ghost">'+frameSVG(go,'line')+
+      '<circle cx="'+n1(X(go.rear.x))+'" cy="'+n1(Y(go.rear.y))+'" r="'+ghostG.wheel+'" fill="none" stroke="#b3aea3" stroke-width="2.2" stroke-dasharray="14 8"/>'+
+      '<circle cx="'+n1(X(go.front.x))+'" cy="'+n1(Y(go.front.y))+'" r="'+ghostG.wheel+'" fill="none" stroke="#b3aea3" stroke-width="2.2" stroke-dasharray="14 8"/></g>';
+  }
+  s+=wheelSVG(o.rear.x,o.rear.y,g.wheel);
+  s+=wheelSVG(o.front.x,o.front.y,g.wheel);
+  /* the toe circle, swept by the shoe with the crank horizontal */
+  var toeR=g.crank+g.toe;
+  s+='<circle class="toecircle'+(o.overlap>0?'':' clear')+'" cx="'+n1(X(0))+'" cy="'+n1(Y(0))+'" r="'+n1(toeR)+'"/>';
+  s+=frameSVG(o,'solid');
+
+  /* dimensions */
+  s+=dimH(o.ettBack.x,o.htTop.x,Y(Math.max(o.stTop.y,o.stack))-44,o.stack,o.stack,'ETT '+n1(g.ett),'d-ett');
+  s+=dimV(o.htBot.y,o.htTop.y,X(o.htTop.x)+250,o.htBot.x,o.htTop.x,'HT '+n1(g.htl),'d-htl');
+  s+=dimA(o.htBot.x,o.htBot.y,150,-g.hta,0,'HA '+n1(g.hta)+'°','d-hta');
+  s+=dimA(0,0,215,180,180-g.sta,'SA '+n1(g.sta)+'°','d-sta');
+  s+=dimH(o.rear.x,0,Y(o.ground)+96,o.rear.y,0,'CS '+n1(g.cs),'d-cs');
+  s+=dimV(0,g.bbd,X(0)+64,0,o.rear.x,'DROP '+n1(g.bbd),'d-bbd');
+  s+=dimL(o.stTop,{x:0,y:0},'ST C–T '+n1(g.stl),'d-stl',-70);
+  /* rake: perpendicular from the steering axis to the front axle */
+  var Ap={x:o.htBot.x+o.atc*Math.cos(ht), y:o.htBot.y-o.atc*Math.sin(ht)};
+  s+='<line class="ctr" x1="'+n1(X(o.htBot.x))+'" y1="'+n1(Y(o.htBot.y))+'" x2="'+n1(X(Ap.x+Math.cos(ht)*60))+'" y2="'+n1(Y(Ap.y-Math.sin(ht)*60))+'"/>';
+  s+=dimL(Ap,o.front,'RAKE '+n1(g.rake),'d-rake');
+  s+=dimL(Ap,o.htBot,'A–C '+n1(o.atc),'d-atc',-70);
+  /* wheel radius */
+  var wa=-0.85;
+  s+=dimL(o.front,{x:o.front.x+Math.cos(wa)*g.wheel,y:o.front.y+Math.sin(wa)*g.wheel},'R '+n1(g.wheel),'d-wheel');
+  /* stack & reach */
+  s+=dimV(0,o.stack,X(o.htTop.x)+370,0,o.htTop.x,'STACK '+n1(o.stack),'d-stack');
+  s+=dimH(0,o.reach,Y(Math.max(o.stTop.y,o.stack))-112,0,o.stack,'REACH '+n1(o.reach),'d-reach');
+  /* wheelbase, front centre, trail */
+  s+=dimH(o.rear.x,o.front.x,Y(o.ground)+178,o.rear.y,o.front.y,'WHEELBASE '+n1(o.wheelbase),'d-wb');
+  s+=dimL({x:0,y:0},o.front,'FRONT CENTRE '+n1(o.frontCentre),'d-fc',-24);
+  var tx=o.front.x+o.trail;
+  s+='<line class="ctr" x1="'+n1(X(o.htTop.x))+'" y1="'+n1(Y(o.htTop.y))+'" x2="'+n1(X(tx))+'" y2="'+n1(Y(o.ground))+'"/>';
+  s+=dimH(o.front.x,tx,Y(o.ground)+46,o.ground,o.ground,'TRAIL '+n1(o.trail),'d-trail');
+  /* standover */
+  var soTop=o.ground+o.standover;
+  s+=dimV(o.ground,soTop,X(o.standoverAt),o.standoverAt,o.standoverAt,'STANDOVER '+n1(o.standover),'d-so');
+  /* toe note: the point of the toe circle nearest the front axle */
+  var fa=Math.atan2(o.front.y,o.front.x);
+  if(o.overlap>0){
+    var ov=o.overlap, cx0=Math.cos(fa)*toeR, cy0=Math.sin(fa)*toeR;
+    s+='<line x1="'+n1(X(cx0))+'" y1="'+n1(Y(cy0))+'" x2="'+n1(X(cx0-Math.cos(fa)*ov))+'" y2="'+n1(Y(cy0-Math.sin(fa)*ov))+'" stroke="#ef5b0c" stroke-width="9"/>';
+    s+=leader(cx0,cy0,120,210,'TOE OVERLAP '+n1(o.overlap)+' — SHOE IN THE TYRE','c-toe hot');
+  } else {
+    s+=leader(Math.cos(fa)*toeR,Math.sin(fa)*toeR,120,210,'TOE CIRCLE R'+n1(toeR)+', CLEAR BY '+n1(o.toeClear),'c-toe');
+  }
+  /* rider fit: saddle height along the seat tube axis */
+  if(fitState){
+    var sh=fitState.inseam*10*0.883, sa=g.sta*D, sp={x:-Math.cos(sa)*sh,y:Math.sin(sa)*sh};
+    s+='<line class="ctr" x1="'+n1(X(o.stTop.x))+'" y1="'+n1(Y(o.stTop.y))+'" x2="'+n1(X(sp.x))+'" y2="'+n1(Y(sp.y))+'"/>';
+    s+='<path class="saddle" d="M'+n1(X(sp.x)-120)+' '+n1(Y(sp.y)-6)+' q60 -14 150 -6 q40 4 60 10 h-210 z"/>';
+    s+='<text class="saddlet" x="'+n1(X(sp.x)-130)+'" y="'+n1(Y(sp.y)-30)+'" text-anchor="end">SADDLE '+Math.round(sh)+'</text>';
+  }
+  /* handles */
+  s+=handleG('ht',o.htTop.x,o.htTop.y,'Head tube top: drag sideways for top tube length, up and down for head tube length');
+  s+=handleG('hb',o.htBot.x,o.htBot.y,'Head tube bottom: drag to set the head tube angle');
+  s+=handleG('fa',o.front.x,o.front.y,'Front axle: drag to set fork rake');
+  s+=handleG('ra',o.rear.x,o.rear.y,'Rear axle: drag for chainstay length and bottom bracket drop');
+  s+=handleG('st',o.stTop.x,o.stTop.y,'Seat tube top: drag for seat tube angle and length');
+  s+=handleG('fk',o.htBot.x+o.atc*0.42*Math.cos(ht),o.htBot.y-o.atc*0.42*Math.sin(ht),'Fork blade: drag along the steering axis for fork length');
+  s+=handleG('wh',o.front.x,o.front.y+g.wheel,'Top of the front tyre: drag to change wheel and tyre radius');
+  return {svg:s,o:o};
+}
+
+var svg=document.getElementById('dwg');
+var pending=false, lastO=null;
+function render(){
+  if(pending)return; pending=true;
+  requestAnimationFrame(function(){
+    pending=false;
+    var r=build();
+    svg.innerHTML=r.svg; lastO=r.o;
+    paintActive(); readouts(r.o);
+  });
+}
+/* ---------- readouts ---------- */
+var prevVals={};
+function readouts(o){
+  var rows=[
+   ['STACK',n1(o.stack),'mm',false],
+   ['REACH',n1(o.reach),'mm',false],
+   ['STACK / REACH',(o.stack/o.reach).toFixed(3),'ratio',false],
+   ['TRAIL',n1(o.trail),'mm',false],
+   ['MECHANICAL TRAIL',n1(o.mechTrail),'mm',false],
+   ['FRONT CENTRE',n1(o.frontCentre),'mm',false],
+   ['WHEELBASE',n1(o.wheelbase),'mm',false],
+   ['BB HEIGHT',n1(o.bbHeight),'mm',false],
+   ['STANDOVER',n1(o.standover),'mm',false],
+   ['AXLE TO CROWN',n1(o.atc),'mm',false],
+   ['TOE CLEARANCE',(o.toeClear>=0?'+':'')+n1(o.toeClear),'mm',o.overlap>0]
+  ];
+  var h='';
+  rows.forEach(function(r){
+    var chg=prevVals[r[0]]!==undefined&&prevVals[r[0]]!==r[1];
+    prevVals[r[0]]=r[1];
+    h+='<div class="d'+(r[3]?' warn':'')+'"><div class="k">'+r[0]+'</div>'+
+       '<div class="v'+(chg?' chg':'')+'">'+r[1]+' <span class="u">'+r[2]+'</span></div></div>';
+  });
+  document.getElementById('derived').innerHTML=h;
+  setTimeout(function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.derived .v.chg'),function(e){e.classList.remove('chg');});
+  },340);
+
+  var hh='';
+  handling(o).forEach(function(x){
+    hh+='<div class="h'+(/Present|Quick|Very/.test(x[1])?' flag':'')+'"><div class="t">'+x[0]+'</div>'+
+        '<div><div class="vv">'+x[1]+'</div><div class="why">'+x[2]+'</div></div></div>';
+  });
+  document.getElementById('handling').innerHTML=hh;
+
+  var wb=document.getElementById('warnbar');
+  if(o.overlap>0){
+    wb.classList.add('on');
+    wb.innerHTML='<b style="color:var(--orange)">TOE OVERLAP &mdash; '+n1(o.overlap)+' mm.</b> With a '+G.crank+
+      ' mm crank and a '+G.toe+' mm shoe pointed at the front axle, the shoe and the front tyre want the same space. Add front centre, '+
+      'slacken the head tube, add rake, or fit a shorter crank. It is drawn on the sheet as the dashed orange circle, with the overlap marked solid.';
+  } else wb.classList.remove('on');
+
+  work(o);
+  document.getElementById('tbNo').textContent='HF–CALC–'+
+    String(Math.round(G.ett+G.htl*3+G.hta*10+G.cs)).slice(-4);
+  document.getElementById('tbRev').textContent=n1(o.stack)+' / '+n1(o.reach);
+  document.getElementById('tbGhost').textContent=ghostOn?(ghostG?'ON':'NO SNAPSHOT'):'OFF';
+  fitReport(o);
+}
+
+/* ---------- the working ---------- */
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+function work(o){
+  var g=G, ht=g.hta, st=g.sta, rh=Math.sqrt(Math.max(1,g.cs*g.cs-g.bbd*g.bbd));
+  var rows=[
+   ['STACK','drop + (HT + A–C)·sin HA − rake·cos HA <i>= '+f1(g.bbd)+' + ('+f1(g.htl)+' + '+f1(o.atc)+')·sin '+f1(ht)+'° − '+f1(g.rake)+'·cos '+f1(ht)+'°</i>',f1(o.stack),0],
+   ['REACH','ETT − stack / tan SA <i>= '+f1(g.ett)+' − '+f1(o.stack)+' / tan '+f1(st)+'°</i>',f1(o.reach),0],
+   ['REAR CENTRE, HORIZ.','√(CS² − drop²) <i>= √('+f1(g.cs)+'² − '+f1(g.bbd)+'²)</i>',f1(rh),0],
+   ['FRONT AXLE, HORIZ.','reach + HT·cos HA + A–C·cos HA + rake·sin HA',f1(o.front.x),0],
+   ['FRONT CENTRE','√(front x² + drop²) <i>= √('+f1(o.front.x)+'² + '+f1(g.bbd)+'²)</i>',f1(o.frontCentre),0],
+   ['WHEELBASE','rear centre + front x <i>= '+f1(rh)+' + '+f1(o.front.x)+'</i>',f1(o.wheelbase),0],
+   ['TRAIL','(R·cos HA − rake) / sin HA <i>= ('+f1(g.wheel)+'·cos '+f1(ht)+'° − '+f1(g.rake)+') / sin '+f1(ht)+'°</i>',f1(o.trail),o.trail<50||o.trail>80],
+   ['MECHANICAL TRAIL','trail · sin HA <i>= '+f1(o.trail)+' · sin '+f1(ht)+'°</i>',f1(o.mechTrail),0],
+   ['BB HEIGHT','R − drop <i>= '+f1(g.wheel)+' − '+f1(g.bbd)+'</i>',f1(o.bbHeight),o.bbHeight<255],
+   ['STANDOVER','TT height at midpoint − ground + ½ tube <i>at x = '+f1(o.standoverAt)+'</i>',f1(o.standover),0],
+   ['TOE CLEARANCE','FC − R − (crank + shoe) <i>= '+f1(o.frontCentre)+' − '+f1(g.wheel)+' − ('+g.crank+' + '+g.toe+')</i>',(o.toeClear>=0?'+':'')+f1(o.toeClear),o.overlap>0]
+  ];
+  document.getElementById('work').innerHTML=rows.map(function(r){
+    return '<div class="w'+(r[3]?' bad':'')+'"><div class="nm">'+r[0]+'</div><div class="eq">'+r[1]+'</div><div class="rs">'+r[2]+' mm</div></div>';
+  }).join('');
+}
+
+/* ---------- dragging ---------- */
+function toWorld(e){
+  var pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  var m=svg.getScreenCTM(); if(!m)return null;
+  var p=pt.matrixTransform(m.inverse());
+  return {x:p.x-900, y:700-p.y};
+}
+var dragging=null;
+var HMAP={ht:'ett',hb:'hta',fa:'rake',ra:'cs',st:'sta',wh:'wheel',fk:'atc'};
+function applyDrag(id,w){
+  var o=lastO||calc(G), ht=G.hta*D;
+  if(id==='ht'){
+    var stack=clamp(w.y,380,720);
+    var htl=(stack-G.bbd+G.rake*Math.cos(ht))/Math.sin(ht)-o.atc;
+    G.htl=clamp(htl,70,280);
+    var stack2=calc(G).stack;
+    G.ett=clamp(w.x+stack2/Math.tan(G.sta*D),460,660);
+  } else if(id==='hb'){
+    var a=Math.atan2(o.htTop.y-w.y,w.x-o.htTop.x)/D;
+    G.hta=clamp(Math.round(a*10)/10,66,78);
+  } else if(id==='fa'){
+    var d=(w.x-o.front.x)*Math.sin(ht)+(w.y-o.front.y)*Math.cos(ht);
+    G.rake=clamp(Math.round(G.rake+d),25,80);
+  } else if(id==='ra'){
+    G.bbd=clamp(Math.round(w.y),40,95);
+    G.cs=clamp(Math.round(Math.sqrt(w.x*w.x+w.y*w.y)),380,470);
+  } else if(id==='st'){
+    G.sta=clamp(Math.round(Math.atan2(Math.max(1,w.y),Math.max(1,-w.x))/D*10)/10,69,78);
+    G.stl=clamp(Math.round(Math.sqrt(w.x*w.x+w.y*w.y)/5)*5,400,660);
+  } else if(id==='wh'){
+    G.wheel=clamp(Math.round(w.y-G.bbd),300,380);
+  } else if(id==='fk'){
+    /* project the pointer onto the steering axis: distance below the head tube = 0.42 of the axle-to-crown */
+    var along=(w.x-o.htBot.x)*Math.cos(ht)-(w.y-o.htBot.y)*Math.sin(ht);
+    G.atc=clamp(Math.round(along/0.42),330,420);
+  }
+  syncInputs();
+}
+svg.addEventListener('pointerdown',function(e){
+  var h=e.target.closest('.hnd'); if(!h)return;
+  dragging=h.getAttribute('data-h');
+  ghostG=Object.assign({},G);
+  active=HMAP[dragging];
+  try{svg.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+});
+svg.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  var w=toWorld(e); if(!w)return;
+  applyDrag(dragging,w); render();
+});
+function endDrag(){ if(dragging){dragging=null; active=null; render();} }
+svg.addEventListener('pointerup',endDrag);
+svg.addEventListener('pointercancel',endDrag);
+/* keyboard on handles */
+svg.addEventListener('keydown',function(e){
+  var h=e.target.closest('.hnd'); if(!h)return;
+  var id=h.getAttribute('data-h'), k=HMAP[id];
+  var p=PARAMS.filter(function(x){return x.k===k;})[0];
+  var d=0;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp')d=1;
+  else if(e.key==='ArrowLeft'||e.key==='ArrowDown')d=-1;
+  else return;
+  e.preventDefault();
+  ghostG=ghostG||Object.assign({},G);
+  active=k;
+  if(k==='wheel'){G.wheel=clamp(G.wheel+d,300,380);}
+  else if(p){G[k]=clamp(Math.round((G[k]+d*p.step)*10)/10,p.min,p.max);}
+  syncInputs(); render();
+  setTimeout(function(){
+    var again=svg.querySelector('.hnd[data-h="'+id+'"]'); if(again)again.focus();
+  },0);
+});
+
+/* ---------- presets, ghost, reset ---------- */
+function animateTo(target,ms){
+  if(anim)cancelAnimationFrame(anim);
+  var from={}, keys=['ett','htl','hta','sta','cs','bbd','rake','atc','stl','wheel','crank','toe','slope'];
+  keys.forEach(function(k){from[k]=G[k];});
+  if(reduce){keys.forEach(function(k){G[k]=target[k];});syncInputs();render();return;}
+  var t0=performance.now();
+  (function step(now){
+    var u=clamp((now-t0)/ms,0,1);
+    var e=u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+    keys.forEach(function(k){G[k]=from[k]+(target[k]-from[k])*e;});
+    syncInputs(); render();
+    if(u<1)anim=requestAnimationFrame(step);
+    else{keys.forEach(function(k){G[k]=target[k];});G.wheel=Math.round(G.wheel);syncInputs();render();anim=null;}
+  })(t0);
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'),function(b){
+  b.addEventListener('click',function(){
+    ghostG=Object.assign({},G);
+    var m=MODELS[+this.getAttribute('data-preset')];
+    var t=modelGeom(m,2); t.atc=t.wheel+38;
+    document.getElementById('tbTitle').textContent=m.name+' — SIZE 54 — WORKING DRAWING';
+    document.getElementById('selCrank').value=String(t.crank);
+    animateTo(t,760);
+  });
+});
+document.getElementById('ghostBtn').addEventListener('click',function(){
+  ghostOn=!ghostOn; this.setAttribute('aria-pressed',ghostOn?'true':'false');
+  this.textContent=ghostOn?'Ghost overlay on':'Ghost overlay off';
+  render();
+});
+document.getElementById('snapBtn').addEventListener('click',function(){
+  ghostG=Object.assign({},G);
+  if(!ghostOn){ghostOn=true;
+    var b=document.getElementById('ghostBtn');b.setAttribute('aria-pressed','true');b.textContent='Ghost overlay on';}
+  render();
+});
+document.getElementById('resetBtn').addEventListener('click',function(){
+  ghostG=Object.assign({},G);
+  document.getElementById('tbTitle').textContent='CUSTOM GEOMETRY — WORKING DRAWING';
+  document.getElementById('selCrank').value=String(DEF.crank);
+  animateTo(Object.assign({},DEF),620);
+});
+
+/* ---------- rider fit ---------- */
+var fitState=null;
+function fitReport(o){
+  if(!fitState)return;
+  var inseamMM=fitState.inseam*10;
+  var saddle=inseamMM*0.883;
+  var clearance=inseamMM-o.standover;
+  var el=document.getElementById('fitout');
+  el.innerHTML='Suggested size <b>'+fitState.size+'</b> in the '+fitState.model+
+    '. Saddle height <b>'+Math.round(saddle)+' mm</b> from the bottom bracket centre along the seat tube'+
+    ' — '+Math.round(saddle-G.stl-45)+' mm of post showing above this '+Math.round(G.stl)+' mm seat tube once the saddle rails are allowed for'+
+    (saddle-G.stl-45>240?' (more than a standard post will give safely; the shop would lengthen the seat tube).':saddle-G.stl-45<80?' (very little; the seat tube is long for this rider).':'.')+
+    '<br>Against the drawing on this page: standover '+n1(o.standover)+' mm, your inseam '+inseamMM+
+    ' mm, clearance <b>'+n1(clearance)+' mm</b>. '+
+    (clearance<0?'That frame will not clear you. Slope the top tube or drop a size.':
+     clearance<20?'Tight. The shop would slope the top tube rather than argue about it.':
+     clearance>110?'Very generous — you may be on a smaller frame than you need.':'Comfortable.')+
+    '<br>Recommended stack/reach for this rider: about '+Math.round(fitState.stack)+' / '+
+    Math.round(fitState.reach)+' mm. This drawing gives '+n1(o.stack)+' / '+n1(o.reach)+' mm.';
+}
+document.getElementById('fitGo').addEventListener('click',function(){
+  var hcm=parseFloat(document.getElementById('fh').value);
+  var icm=parseFloat(document.getElementById('fi').value);
+  var err=document.getElementById('fiterr'), msgs=[];
+  if(isNaN(hcm)||hcm<140||hcm>215)msgs.push('Height must be a number between 140 and 215 cm.');
+  if(isNaN(icm)||icm<58||icm>105)msgs.push('Inseam must be a number between 58 and 105 cm.');
+  if(!msgs.length){
+    var r=icm/hcm;
+    if(r>0.56)msgs.push('An inseam over 56% of your height is very unusual — measure again barefoot.');
+    else if(r<0.41)msgs.push('An inseam under 41% of your height is very unusual — measure again barefoot.');
+  }
+  if(msgs.length){err.textContent=msgs[0];
+    document.getElementById('fitout').textContent='Nothing suggested until both measurements make sense.';
+    fitState=null;return;}
+  err.innerHTML='&nbsp;';
+  var mi=+document.getElementById('fm').value, m=MODELS[mi];
+  /* largest size that leaves at least 10 mm over the top tube, then nudge by torso length */
+  var idx=0;
+  for(var si=0;si<m.sizes.length;si++){var tg=modelGeom(m,si);tg.atc=tg.wheel+38;
+    if(calc(tg).standover<=icm*10-10)idx=si;}
+  var torso=hcm-icm;           /* long body for the leg: prefer the longer top tube if it still clears */
+  if(torso/hcm>0.545&&idx<5){var ng=modelGeom(m,idx+1);ng.atc=ng.wheel+38;if(calc(ng).standover<=icm*10)idx++;}
+  else if(torso/hcm<0.515&&idx>0)idx--;
+  var gg=modelGeom(m,idx); gg.atc=gg.wheel+38; var oo=calc(gg);
+  fitState={inseam:icm,height:hcm,size:gg.size,model:m.name,stack:oo.stack,reach:oo.reach,idx:idx,mi:mi};
+  document.getElementById('tbTitle').textContent=m.name+' — SIZE '+gg.size+' — FIT SUGGESTION';
+  ghostG=Object.assign({},G);
+  document.getElementById('selCrank').value=String(gg.crank);
+  animateTo(gg,760);
+});
+
+render();
+})();
+</script>
+</body>
+</html>
